@@ -115,7 +115,7 @@ def main() -> int:
     args = parser.parse_args()
     files = set()
     for selected in args.directory:
-        if is_link(selected) or not selected.is_dir():
+        if not selected.is_dir() or is_link(selected):
             parser.error(f"select an ordinary explicit directory: {selected}")
         for parent, directories, names in os.walk(selected.resolve(strict=True), followlinks=False):
             directories[:] = [name for name in directories if not is_link(Path(parent) / name)]

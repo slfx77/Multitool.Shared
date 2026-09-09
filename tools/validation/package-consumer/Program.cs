@@ -23,6 +23,16 @@ Require(original.CancellationToken.IsCancellationRequested && !browser.IsCurrent
 await using (var stream = await original.Source.OpenReadAsync(entries[0].Reference))
 using (var reader = new StreamReader(stream))
     Require(await reader.ReadToEndAsync() == "retained source payload", "Leased original source remains readable");
+Require(AssetPath.Normalize("./textures//skin.dds") == "textures/skin.dds", "Relative path normalization");
+try { AssetPath.Normalize("./C:/outside"); throw new Exception("Rooted path unexpectedly succeeded"); }
+catch (ArgumentException) { }
+var selection = new AssetSelection("consumer", StringComparer.InvariantCulture);
+selection.SetSelected("tex\u00adtures/skin.dds", false);
+selection.SetSelected("textures", true);
+Require(selection.IsSelected("tex\u00adtures/skin.dds"), "Linguistically equivalent subtree replacement");
+selection.SetSelected("textures/skin.dds", false);
+selection.SetSelected("\u00ad", true);
+Require(selection.IsSelected("textures/skin.dds"), "Comparer-equivalent root replacement");
 using (var preferences = new PreferencesStore(Path.Combine(outputRoot, "preferences.json")))
 {
     await preferences.SaveAsync(new ApplicationPreferences(ThemeMode.Dark, "en-US"));
@@ -54,7 +64,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
     SourceEntries = entries.Count,
     GltfNodes = roundTrip.LogicalNodes.Count,
     GlbBytes = bytes.Length,
-    Checks = 10
+    Checks = 14
 }, new JsonSerializerOptions { WriteIndented = true }));
 
 /// <summary>Stops package acceptance with the failed check's name when its condition is false.</summary>

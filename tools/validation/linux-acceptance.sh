@@ -2,7 +2,7 @@
 set -euo pipefail
 
 label=${1:?validation label required}
-phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, shared, workflow, awt-dialogue}
+phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive}
 case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
 host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cache_root=/home/slfx77/.cache/multitool-modernization-20260909
@@ -52,15 +52,47 @@ trap 'result=$?; cp evidence/* "$host_evidence/"; exit "$result"' EXIT
 build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false "-p:RestoreConfigFile=$validation_root/NuGet.Config")
 # Shared projects are single-target. Forcing TargetFrameworks on them prevents
 # xUnit's single-target props from disabling MTP's duplicate generated entrypoint.
-if [ "$phase" = bmt ]; then
+if [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then
     build+=(-p:BuildTestsOnly=true -p:EnableWindowsTargeting=true)
+elif [ "$phase" = awt-archive ]; then
+    build+=(-p:EnableWindowsTargeting=true)
 elif [ "$phase" != shared ]; then
     build+=(-p:TargetFrameworks=net10.0)
 fi
 export NUGET_PACKAGES="$validation_root/nuget-apps"
 
 case "$phase" in
-bmt)
+awt-archive)
+    verify_awt_committed_locks() {
+        python3 - <<'PY'
+import hashlib,json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text());checked={}
+for entry in manifest['sources']['awt']['files']:
+    if Path(entry['path']).name!='packages.lock.json': continue
+    path=Path('awt')/entry['path'];actual=hashlib.sha256(path.read_bytes()).hexdigest()
+    assert actual==entry['sha256'],f'Committed lock changed: {path}'
+    checked[str(path)]=actual
+assert checked,'The source manifest contains no AWT package locks.'
+print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent=2))
+PY
+    }
+    verify_awt_committed_locks | tee evidence/awt-archive-locks-before.json
+    dotnet restore awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj \
+        --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
+        -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/awt-archive-locked-restore.log
+    verify_awt_committed_locks | tee evidence/awt-archive-locks-after-restore.json
+    dotnet build awt/tests/AweMultitool.Tests "${build[@]}" --no-restore | tee evidence/awt-archive-build.log
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll \
+        --filter-class '*CabinetBrowsingTests' '*CabinetCorpusTests' '*ExploreWorkspaceTests' \
+        --explicit on --show-live-output on --no-ansi | tee evidence/awt-archive-tests.log
+    dotnet publish awt/src/AweMultitool "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true \
+        -o "$validation_root/publish/awt" | tee evidence/awt-archive-publish.log
+    python3 "$validation_root/validation/awt-archive-smoke.py" "$validation_root/publish/awt/AweMultitool" \
+        "$validation_root/archive-smoke" --corpus "$validation_root/awt/Sample/Builds" | tee evidence/awt-archive-published-summary.json
+    verify_awt_committed_locks | tee evidence/awt-archive-locks-after-publish.json
+    ;;
+bmt|bmt-publish)
     # Restore the committed complete framework/RID graph before selecting portable
     # compilation. Restoring with BuildTestsOnly would prune Windows lock groups.
     verify_bmt_committed_locks() {
@@ -82,20 +114,39 @@ PY
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/bmt-locked-restore.log
     verify_bmt_committed_locks | tee evidence/bmt-locks-after-restore.json
-    dotnet build bmt/tests/BethesdaMultitool.Tests "${build[@]}" --no-restore | tee evidence/bmt-build.log
-    dotnet bmt/tests/BethesdaMultitool.Tests/bin/Release/net10.0/BethesdaMultitool.Tests.dll \
-        --filter-class '*ExploreSourcePlannerTests' --filter-class '*BethesdaBrowseSourceTests' \
-        --filter-class '*AssetNodeTests' --filter-class '*AssetTreeBuilderTests' \
-        --filter-class '*AssetExportServiceTests' --filter-class '*SpriteDecodeBytesTests' \
-        --filter-class '*ThumbnailCacheTests' --filter-class '*ActorInspectorTests' \
-        --filter-class '*DialogueAudioIndexTests' --filter-class '*DialoguePluginIdentityTests' \
-        --filter-class '*DialogueViewReaderTests' --filter-class '*LipDecoderTests' \
-        --no-ansi | tee evidence/bmt-tests.log
+    if [ "$phase" = bmt ]; then
+        dotnet build bmt/tests/BethesdaMultitool.Tests "${build[@]}" --no-restore | tee evidence/bmt-build.log
+        dotnet bmt/tests/BethesdaMultitool.Tests/bin/Release/net10.0/BethesdaMultitool.Tests.dll \
+            --filter-class '*ExploreSourcePlannerTests' --filter-class '*BethesdaBrowseSourceTests' \
+            --filter-class '*AssetNodeTests' --filter-class '*AssetTreeBuilderTests' \
+            --filter-class '*AssetExportServiceTests' --filter-class '*SpriteDecodeBytesTests' \
+            --filter-class '*ThumbnailCacheTests' --filter-class '*ActorInspectorTests' \
+            --filter-class '*DialogueAudioIndexTests' --filter-class '*DialoguePluginIdentityTests' \
+            --filter-class '*DialogueViewReaderTests' --filter-class '*LipDecoderTests' \
+            --filter-class '*ActorInventoryGenerationTests' --filter-class '*NpcGeneratedInventoryEquipmentTests' \
+            --filter-class '*NpcEquipmentResolverTests' --filter-class '*NpcWeaponLeveledListResolverTests' \
+            --filter-class '*NpcBrowserDmpActorListTests' --filter-class '*TriReaderTests' --filter-class '*TriGeometryBindingTests' \
+            --filter-class '*CreatureAssetPathTests' --filter-class '*EgmReaderTests' --filter-class '*EgmShapeDomainTests' \
+            --filter-not-trait 'Category=BucketB' \
+            --no-ansi | tee evidence/bmt-tests.log
+    fi
     dotnet publish bmt/src/BethesdaMultitool "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true \
         -p:PublishSingleFile=true -o "$validation_root/publish/bmt" | tee evidence/bmt-publish.log
     python3 "$validation_root/validation/bmt-published-smoke.py" \
         "$validation_root/publish/bmt/BethesdaMultitool" "$validation_root/bmt-smoke" \
         | tee evidence/bmt-published-summary.json
+    python3 "$validation_root/validation/actor-published-smoke.py" \
+        "$validation_root/publish/bmt/BethesdaMultitool" "$validation_root/actor-smoke" \
+        | tee evidence/actor-published-summary.json
+    python3 "$validation_root/validation/tri-published-smoke.py" \
+        --binary "$validation_root/publish/bmt/BethesdaMultitool" --output "$validation_root/tri-smoke" \
+        | tee evidence/tri-published-summary.json
+    python3 - <<'PY'
+import json,shutil
+from pathlib import Path
+summary=json.loads(Path('evidence/tri-published-summary.json').read_text())
+shutil.copyfile(summary['report'],'evidence/tri-published-report.json')
+PY
     verify_bmt_committed_locks | tee evidence/bmt-locks-after-publish.json
     ;;
 shared)

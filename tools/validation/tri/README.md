@@ -26,3 +26,21 @@ configured missing or mismatched fixture fails.
 This verifies stored format and selected geometry correspondence. It does
 not establish actor-specific shape statistics, phoneme aliases, audio origin
 or rendered animation parity.
+
+## Standalone binary acceptance
+
+The sibling `tools/validation/tri-published-smoke.py` needs Python 3.10+ and
+an explicit built or published application; it generates only synthetic
+fixtures and performs no build or game-data discovery.
+
+```text
+python tools/validation/tri-published-smoke.py --binary <app-or-dll> --output <artifact-parent>
+```
+
+Seventeen actual CLI commands cover minimal input, both morph families,
+quads, UV alternatives, labels and malformed framing/counts/indices/values.
+Windows child processes are hidden, and bare `tri` routing is tested without
+the compatibility GUI flag. Each run creates a unique directory containing
+fixtures, stdout/stderr and `report.json`, including executable/managed-payload
+SHA-256 and per-case output hashes. Any failed assertion or timeout returns
+nonzero. Printed JSON identifies the report for automated Windows/Linux runs.

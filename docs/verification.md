@@ -9,27 +9,27 @@ are distinct claims. See [the coverage ledger](program.md) and
 ## Shared packages and tests
 
 All four package families exist as immutable local versions
-`0.1.0-preview.20260909.2` through `.6`. Packing `.6` used locked restore and
+`0.1.0-preview.20260909.2` through `.7`. Packing `.7` used locked restore and
 completed without warnings or errors. WinUI targets Windows SDK 19041 with minimum 17763; executable targets
 remain separate. Exact adoption pins are BMT `.4`, AWT `.4`, NMT `.5`, OTV `.2`.
 Existing versions are never overwritten when source changes.
 
 | Suite | Windows | Linux | Scope |
 | --- | --- | --- | --- |
-| Core, including workflow settings | 43 passed, 1 explicit symlink-privilege skip | 44 passed, no skips | Source identity/lifetime, selection, worker/cache bounds, folder streams, WAVE, preferences and atomic settings migration |
+| Core, including workflow settings and path fixes | 74 passed, 1 explicit symlink-privilege skip | 75 passed, no skips | Source identity/lifetime, selection, worker/cache bounds, folder streams, WAVE, preferences and atomic settings migration |
 | Media | 8 passed, no skips | 8 passed, no skips | GLB hierarchy, skin, morph/transform animation, materials/extras, stream ownership, cancellation and output preservation |
 | DevTools | 5 passed, no skips | 5 passed, no skips | Inventories, graphs, exclusions, review invalidation and dependency policies |
-| Workspace integration | 6 Python tests passed | Not separately run | Conflict refusal, backups, incremental integration and baseline restoration |
+| Workspace integration | 9 Python tests passed | Not separately run | Conflict refusal, backups, incremental integration, explicit deferred paths and baseline restoration |
 
-These results follow ReSharper cleanup and subsequent fixes. All three Linux
+These results follow ReSharper cleanup and the subsequent [path correctness/performance increment](selection-performance.md). All three Linux
 test builds and the Windows solution build have zero warnings and errors.
 Removing the runner's inappropriate single-project target override resolved the
 duplicate test-entrypoint warnings. GLB tests establish the
 writer's behavior; neutral mesh models and all game-specific adapters remain open.
 
-A Linux consumer restored exact Core/Media `.6` packages in locked mode into an
+A Linux consumer restored exact Core/Media `.7` packages in locked mode into an
 empty cache without project references or a sibling source checkout, then passed
-ten checks. Its committed package lock remained byte-identical.
+fourteen checks. Its committed package lock remained byte-identical.
 No public NuGet publication is implied.
 
 ## Application checks
@@ -40,7 +40,8 @@ No public NuGet publication is implied.
 | BMT dialogue/sidecars | Real FNV audio export, native play/pause/seek, repeated lookup and source replacement release; exact diagram node dimensions/offsets, routes, stale links and scrolling | Complete table-cell styling and other-game bindings |
 | BMT LIP | 12 focused tests including independent comparison of 19,405 files; real FO3/FNV CLI samples and malformed-input exits; GUI 124-frame/33-track inspection and frame-30 selection | Actor morph/body playback and audio-clock alignment |
 | BMT portable entrypoint | 154 focused Linux tests pass; 17 synthetic commands pass through both the Windows-hosted portable executable and published Linux binary: folder/ZIP, selections, partial export, overwrite/traversal refusal, voice identity/export, LIP and sidecar failures | Full corpus/rendering/platform coverage remains open |
-| AWT Explore/export | Windows navigation/source/settings and native thumbnail checks; Linux 330 default tests passed, 186 explicitly filtered; 43 focused corpus/workspace tests passed | Archive-backed GUI adoption, full localization and all-explicit corpus coverage |
+| AWT Explore/export | Windows navigation/source/settings and native thumbnail checks; Linux 330 default tests passed, 186 explicitly filtered; 43 focused corpus/workspace tests passed | Full localization, archive families beyond the verified cabinet adapter and all-explicit corpus coverage |
+| AWT cabinet Explore | Windows build: zero warnings/errors, 351 default tests passed; 19 focused Windows/Linux tests decode 18,653 records across nine cabinets; GUI selection/filter/image/WAVE/export/source replacement and 14 published Linux CLI checks pass; locked restore unchanged | InstallShield 5/7 only; archive companion-dependent models, maps, scripts and dialogue remain explicitly unsupported |
 | AWT dialogue | 16 focused audio tests; GUI clock advance, missing-row disabled playback and refresh cleanup; final Windows build has zero warnings/errors; final Linux eight dialogue tests and published JSON/export/refusal pass | Only verified LCPPC scene layout supported |
 | NMT Explore/export | 63 focused Windows/Linux tests; folder/JAR propagation, native textured pigeon preview, published Linux GLB identical to Windows | Analyzer backlog and full game/platform matrix |
 | NMT workflow settings | Final combined build: zero errors, 328 existing warnings; final Windows test build: zero errors, 357 existing warnings; all 13 Windows migration tests pass; final Linux phase passes 12 with one explicit Windows registry skip | Broader existing analyzer backlog remains open |
@@ -82,19 +83,19 @@ own checks. No macOS host has been validated in this pass.
 
 ## Quality and provenance
 
-The final cleanup shared inventory contains 256 authored callables across eight
+The .7 package checkpoint inventory contains 272 authored callables across nine
 evaluated projects with zero XML-documentation or partial-declaration audit findings. Baseline application
 inventories and exclusions are in [the DevTools report](../src/Slfx77.Multitool.DevTools/BASELINE.md).
-All 16 baseline SVG projections parse. The current shared graph has 1,341 nodes and
-3,083 edges; its four SVG projections parse. Project/package and symbol/call
+All 16 baseline SVG projections parse. The .7 shared graph has 1,453 nodes and
+3,275 edges; its four SVG projections parse. Project/package and symbol/call
 artifacts retain explicit unresolved and runtime-dispatch edges.
 
-Five source-derived complexity ledgers cover 106 current authored callables; all
-five scoped checks pass against exact source hashes. One removed authored getter's
-review remains marked removed. The full 256-callable check deliberately fails until
+Six source-derived complexity ledgers cover 122 checkpoint callables; all
+six scoped checks pass against exact source hashes. One removed authored getter's
+review remains marked removed. The full 272-callable check deliberately fails until
 the remaining 150 callables are reviewed. Changes invalidate affected hashes.
-ReSharper 2026.2.1 CleanupCode completed and its diff was reviewed. InspectCode
-reports zero errors, 36 warnings with [member-specific decisions](inspection-exceptions.md),
+At the earlier .6 checkpoint, ReSharper 2026.2.1 CleanupCode completed and its diff
+was reviewed. That InspectCode run reports zero errors, 36 warnings with [member-specific decisions](inspection-exceptions.md),
 and 62 informational notes retained for follow-up. Independent shared types were manually extracted
 into matching files. No GUI Extract Types action is claimed.
 

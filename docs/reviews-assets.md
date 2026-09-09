@@ -14,8 +14,12 @@ authored implementation bodies and are excluded by the developer-tools inventory
 
 The main findings are:
 
-- `IsSelected` hashes and copies successively shorter ancestor paths. Many short path segments
-  can cause quadratic character work despite expected constant hash-bucket length.
+- `IsSelected` hashes successively shorter ancestor spans for built-in comparers, eliminating
+  temporary ancestor strings. String-only custom comparers retain the fallback. Many short
+  segments still cause quadratic character work despite expected constant hash-bucket length.
+- `Normalize` returns canonical paths without allocation and rejects drive roots exposed by
+  dot removal. `IsWithin` preserves different-length and root-equivalent linguistic spellings;
+  custom-comparer scans and `SetSelected` transitive bounds include their ancestor factor.
 - `SetSelected` examines all dictionary used slots and materializes descendant keys before
   removing them. Retained slots after previous removals matter, as do collision worst cases.
 - `CompanionResolver.FindAsync` enumerates the complete source and retains both exact and
@@ -38,26 +42,29 @@ conditional; custom comparer costs and collision worst cases are stated separate
 This is implementation inspection, not a benchmark or a performance guarantee for arbitrary
 sources. Existing `AssetSelectionTests` and `FolderAssetSourceTests` exercise identity, selection,
 companion ambiguity, cancellation, stream ownership, and linked descendants; those behavioral
-tests do not prove asymptotic costs. No implementation or test source was changed for this review.
+tests do not prove asymptotic costs. The `.7` performance increment changes these path helpers and adds behavioral tests; its
+[measurements and sixteen tool/test reviews](selection-performance.md) are recorded separately.
 
 ## Provenance and invalidation
 
-The authoritative `TestOutput/devtools-final-cleanup/shared/inventory.json` is complete, with
-256 authored callables across eight project/framework evaluations and zero audit findings.
-Its SHA-256 is `d24c5db00ce10f30f6affabc9de8d9afb82f4191e03ab2e8efae955764a98aed`.
+The `.7` checkpoint `TestOutput/devtools-pack-v7/shared/inventory.json` is complete, with
+272 authored callables across nine project/framework evaluations and zero audit findings.
+Its SHA-256 is `1404950dc7229a24388b5017c24168f6ec853a59b9c19a574454c239b5513cec`.
 This ledger covers exactly its 17 matching callable IDs, including the `net10.0` project identity.
 The binding step verified each current source file's SHA-256 before copying exact declaration
 `sourceHash` values. Documentation is part of those fingerprints; the primary-constructor hash
 conservatively covers its complete type declaration.
 
-The refreshed developer tool accepted the 17-method scoped projection with exit 0. Replacing
+The refreshed developer tool accepted the current 17-method scoped projection with exit 0.
+Its final binding receipt is `TestOutput/shared-pack-v7-review-graph-check.json`; all six scoped
+ledgers pass in `TestOutput/selection-reviews`. The previous negative-control check replacing
 one reviewed fingerprint with an intentionally wrong hash in an ignored test ledger produced
 `Stale source fingerprint` and exit 1. Source files were not changed for that check. Evidence,
 including all seven verified file hashes, is under `TestOutput/assets-review-validation`:
 `provenance.json`, `scoped-inventory.json`, `review-check.log`, and `stale-check.log`.
 
 ```powershell
-dotnet src/Slfx77.Multitool.DevTools/bin/Release/net10.0/Slfx77.Multitool.DevTools.dll review-check --inventory TestOutput/assets-review-validation/scoped-inventory.json --ledger reviews/assets-and-selection.json
+dotnet src/Slfx77.Multitool.DevTools/bin/Release/net10.0/Slfx77.Multitool.DevTools.dll review-check --inventory TestOutput/selection-reviews/assets-and-selection-inventory.json --ledger reviews/assets-and-selection.json
 ```
 
 The projection filters the complete inventory by `src/Slfx77.Multitool.Core/Assets/` and the

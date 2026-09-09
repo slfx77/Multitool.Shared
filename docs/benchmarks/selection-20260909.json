@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "3fb3f72",
+  "tieredCompilation": false,
+  "date": "2026-09-09",
+  "baselineSourceManifest": {
+    "src/Slfx77.Multitool.Core/Assets/AssetEntry.cs": "4e18f0647e8302610744e143bf40bb05c3b0bcdb8cd12ba1dd5d47860dae4c8d",
+    "src/Slfx77.Multitool.Core/Assets/AssetPath.cs": "d4fef5301ecd583b2ecc57a30bfb6bc76c2159bd27fc5075a8acf92ad70c8294",
+    "src/Slfx77.Multitool.Core/Assets/AssetReference.cs": "d1a929a68983ee720997a77f8e5a6e7993fe25540f59298afcdc936592a81101",
+    "src/Slfx77.Multitool.Core/Assets/CompanionResolver.cs": "858b527c763fbf9e94a54415bed1204eafda2f52e14013a32a098761987a0012",
+    "src/Slfx77.Multitool.Core/Assets/FolderAssetSource.cs": "651696326203d322e365005df486ff112693eadbb29bed5c96010030c30134d6",
+    "src/Slfx77.Multitool.Core/Assets/IAssetSource.cs": "581cc2f8e47d6343c3641ba80bb55b39184bb0cd704ab00b179dbc81135cc9d0",
+    "src/Slfx77.Multitool.Core/Browsing/AssetSelection.cs": "457904313ea6848e7557d5ee8d65980e490d96c1c5bac5f6dab832b56b4b6bb9",
+    "src/Slfx77.Multitool.Core/Browsing/BrowserLease.cs": "557d435d1e9e9d73bc110b0427781f41679e6f4b662135cd9e990892f012f1bc",
+    "src/Slfx77.Multitool.Core/Browsing/BrowserSession.cs": "15aaaadbd246a2696cac6f57d6c0184ef13ebcb79338206fa5ce04cdd77ce996",
+    "src/Slfx77.Multitool.Core/Browsing/BrowserSnapshot.cs": "39abd0509b141ee8f5616d80e1225fc55b543b5a10270b082d3213c47429d362",
+    "src/Slfx77.Multitool.Core/Browsing/NewestFirstWorker.cs": "567cf91e4c0a9542870d1f06e4fb4a9ac673ba6b47403a76006a42fe77182f57",
+    "src/Slfx77.Multitool.Core/Caching/BoundedLruCache.cs": "c40d6f5fb2159d0a542cc25b38607005adce8e47263488c3f5e0d9a50d8fc8b5",
+    "src/Slfx77.Multitool.Core/Caching/CacheStatistics.cs": "64b1f80ad9cde1c1d6b153ac5e7b936f85ae0bd233a0ce102671aeff39a4f0b9",
+    "src/Slfx77.Multitool.Core/Localization/IStringCatalog.cs": "04b591cc7d597e5235118e1fefdd24cffc2b91def07bd5728c88b035b77ee0a7",
+    "src/Slfx77.Multitool.Core/Localization/SharedStrings.cs": "eb4b75b2f54130d0ce30e177a3086fef9bba0cf294d9de62ba87e6cab0460f8f",
+    "src/Slfx77.Multitool.Core/Localization/StringCatalog.cs": "3a23d1a6d919c6433dfb5683ae4a117c5d961c54bbcf82a1e56ce64b323ec9fa",
+    "src/Slfx77.Multitool.Core/Media/DecodedImage.cs": "a895185a08374cf1b6ed8319f96689d5f5b5d915b87f3429837ea67505392199",
+    "src/Slfx77.Multitool.Core/Media/IAudioSource.cs": "75e8bdea2a67eb98bb3ccec46bb44f275dd147f41e11ff24fdaa1168cd75ba8e",
+    "src/Slfx77.Multitool.Core/Media/IVideoSource.cs": "8f75bf1d4cd8fe13833cbe1de6f231ff9fe7c422da667e2c1157c97657298c1a",
+    "src/Slfx77.Multitool.Core/Media/VideoFrame.cs": "b5e06c08159aece02fb63e279e5c9fd9b9fcb2d7159a296e30ebefe329eecb35",
+    "src/Slfx77.Multitool.Core/Operations/CapabilityRegistry.cs": "45e59d11aa061daf5e3c522c444ff2af8a3321eb8fac7f5af212fe72ee1bd597",
+    "src/Slfx77.Multitool.Core/Operations/OperationCapability.cs": "e0d6b520711930c57221e3484c7eb515dbec8d0eb6856c7c5617f7930156a36d",
+    "src/Slfx77.Multitool.Core/Resources/en-US.json": "77bad1a0c4fd0492dbbd82714eae24524e922217268771fa6657bcdf9bac0717",
+    "src/Slfx77.Multitool.Core/Settings/ApplicationPreferences.cs": "3f122c10ec9294ae9c86c0c3cba846779bf29c30797f0141359491b52c58da2f",
+    "src/Slfx77.Multitool.Core/Settings/PreferencesStore.cs": "f4b8bdb95202cf2631e86cebe519c88c03c716ea47b2ac5cf416cc8ad589e48f",
+    "src/Slfx77.Multitool.Core/Settings/SettingsLocation.cs": "65b00f0713da70a0d1fabb682c0f7d5129fcd6ae72bc5c574f6928c726ad998d",
+    "src/Slfx77.Multitool.Core/Settings/ThemeMode.cs": "3633de48c4af9594a3e299f19c1fe6e24337bac7aca94c69f8fa4960c0f5cec8",
+    "src/Slfx77.Multitool.Core/Settings/WorkflowSettingsStore.cs": "bce77d11bf58436b14470fcb19601b7bfed53cd3b68f0de043d6e290a5961a0f",
+    "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj": "86eed462f7d937d67bca5a48e0540a3ab430a0d92785faefe7f9cd32e190dd58",
+    "src/Slfx77.Multitool.Core/packages.lock.json": "03eeadc5ef377c17f787ab65f41fb4c8a9c936bb7f7f4171111fdeec8a81cb46",
+    "Directory.Build.props": "22b62c4e1dc2f4c07c61db63e849228fe75dcb5195086199cc83366de419b0fb",
+    "Directory.Packages.props": "ff6bef33ecec7c345e291e6b75bac121300ce8c51e890d33c2b2c49221c009e0",
+    "NuGet.Config": "aec93b5637ab6d62470979a008990a4a336a287ab83a3f2541849ae735674055",
+    "README.md": "c6ef14f53c694e8ac2413207f03faaec9c9351c9a5ffed99a435d0f896a0ce54"
+  },
+  "before": {
+    "SchemaVersion": 1,
+    "AssetCount": 50000,
+    "CatalogCount": 60000,
+    "Iterations": 7,
+    "Runtime": ".NET 10.0.12",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "CoreAssemblySha256": "e3272b91b57870e63c16eb7a2a7adcd29e6428c40976771900bc8690c14a1b06",
+    "Samples": [
+      {
+        "Name": "normalize-canonical",
+        "ExpectedChecksum": 3200000,
+        "Milliseconds": [
+          20.3694,
+          19.5084,
+          20.5265,
+          17.9293,
+          18.5725,
+          20.2899,
+          19.7241
+        ],
+        "AllocatedBytes": [
+          30400000,
+          30400000,
+          30400000,
+          30400000,
+          30400000,
+          30400000,
+          30400000
+        ]
+      },
+      {
+        "Name": "select-single-folder",
+        "ExpectedChecksum": 50000,
+        "Milliseconds": [
+          32.8809,
+          34.1552,
+          33.8678,
+          33.835,
+          34.3673,
+          32.9477,
+          32.3823
+        ],
+        "AllocatedBytes": [
+          59600000,
+          59600000,
+          59600000,
+          59600000,
+          59600000,
+          59600000,
+          59600000
+        ]
+      },
+      {
+        "Name": "select-exclusions",
+        "ExpectedChecksum": 45001,
+        "Milliseconds": [
+          33.9535,
+          35.4996,
+          33.5321,
+          34.9878,
+          34.0144,
+          33.0946,
+          36.1213
+        ],
+        "AllocatedBytes": [
+          59399456,
+          59399456,
+          59399456,
+          59399456,
+          59399456,
+          59399456,
+          59399456
+        ]
+      },
+      {
+        "Name": "resolve-overlap",
+        "ExpectedChecksum": 45001,
+        "Milliseconds": [
+          136.2598,
+          140.8006,
+          147.1901,
+          136.8085,
+          136.3434,
+          138.1347,
+          144.1615
+        ],
+        "AllocatedBytes": [
+          74159560,
+          74159560,
+          74159560,
+          74159560,
+          74159560,
+          74159560,
+          74159560
+        ]
+      }
+    ]
+  },
+  "after": {
+    "SchemaVersion": 1,
+    "AssetCount": 50000,
+    "CatalogCount": 60000,
+    "Iterations": 7,
+    "Runtime": ".NET 10.0.12",
+    "OperatingSystem": "Microsoft Windows 10.0.26200",
+    "CoreAssemblySha256": "fd37ddb1d8e0285b5c9c156a857952ebf4700d29ac5dbd4da371553974d05604",
+    "Samples": [
+      {
+        "Name": "normalize-canonical",
+        "ExpectedChecksum": 3200000,
+        "Milliseconds": [
+          2.8667,
+          2.8004,
+          2.9455,
+          2.848,
+          2.6499,
+          2.9142,
+          2.7525
+        ],
+        "AllocatedBytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "Name": "select-single-folder",
+        "ExpectedChecksum": 50000,
+        "Milliseconds": [
+          16.4235,
+          16.4868,
+          16.2147,
+          16.0329,
+          15.9691,
+          15.8073,
+          16.3009
+        ],
+        "AllocatedBytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "Name": "select-exclusions",
+        "ExpectedChecksum": 45001,
+        "Milliseconds": [
+          16.6843,
+          16.7352,
+          17.5925,
+          17.0993,
+          16.7253,
+          17.1281,
+          17.5635
+        ],
+        "AllocatedBytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "Name": "resolve-overlap",
+        "ExpectedChecksum": 45001,
+        "Milliseconds": [
+          105.6885,
+          104.1747,
+          105.8577,
+          101.8825,
+          112.0108,
+          101.2469,
+          102.1199
+        ],
+        "AllocatedBytes": [
+          2880648,
+          2880648,
+          2880648,
+          2880648,
+          2880648,
+          2880648,
+          2880648
+        ]
+      }
+    ]
+  },
+  "medians": [
+    {
+      "name": "normalize-canonical",
+      "beforeMedianMs": 19.7241,
+      "afterMedianMs": 2.848,
+      "beforeAllocatedBytes": 30400000,
+      "afterAllocatedBytes": 0
+    },
+    {
+      "name": "select-single-folder",
+      "beforeMedianMs": 33.835,
+      "afterMedianMs": 16.2147,
+      "beforeAllocatedBytes": 59600000,
+      "afterAllocatedBytes": 0
+    },
+    {
+      "name": "select-exclusions",
+      "beforeMedianMs": 34.0144,
+      "afterMedianMs": 17.0993,
+      "beforeAllocatedBytes": 59399456,
+      "afterAllocatedBytes": 0
+    },
+    {
+      "name": "resolve-overlap",
+      "beforeMedianMs": 138.1347,
+      "afterMedianMs": 104.1747,
+      "beforeAllocatedBytes": 74159560,
+      "afterAllocatedBytes": 2880648
+    }
+  ],
+  "finalSourceHashes": {
+    "src/Slfx77.Multitool.Core/Assets/AssetPath.cs": "da1025d6d71e8d6b36abd2d5bde1e75e79c7cd4b7093bfc121362b61ccca1bd9",
+    "src/Slfx77.Multitool.Core/Browsing/AssetSelection.cs": "40f65bfc14baee12b052494d775ada8b0c7ea500b53c380ddd7f8cb0495aa716",
+    "tools/benchmarks/Selection/SelectionBenchmark.cs": "e49c69b7527265e93447cb3f5ccd7c649c2411f5160e6374a0203f606710d1e2",
+    "tools/benchmarks/Selection/SelectionSample.cs": "7544bacd1adae535226ee2ebbb0d259b29e607708b1cb4c2296259af5e030695"
+  },
+  "limitations": "Single Windows machine; fixed canonical catalog; calling-thread managed allocations only; no I/O, archive, thumbnail or GUI measurements. Both compare runs use tiered compilation disabled; final after run follows correctness fixes."
+}

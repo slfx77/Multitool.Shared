@@ -15,27 +15,27 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetPath.IsWithin(System.String,System.String,System.StringComparer)",
-      "sourceHash": "63532211FA907A09C1F0BEE6D7FB0C7AD01EAB747B3716F572A3403CDCC4FD71",
+      "sourceHash": "93198B5E0999C8D57DD65DC865E8224F7D5D76E8FA6A55017F8D03443FE989CB",
       "status": "reviewed",
-      "inputVariables": "P = path length; D = directory length; E(a,b) = cost of the supplied comparer on strings of lengths a and b.",
-      "time": "Root-directory branch O(1). General upper bound O(1 + E(P,D) + D + E(D,D)); for built-in ordinal comparers expected and worst O(D + 1).",
-      "auxiliarySpace": "O(D + 1) when the boundary branch copies a prefix; O(1) on earlier branches. Custom comparer scratch/retained state is implementation-dependent and additional.",
-      "assumptions": "Inputs are already normalized. A caller-supplied StringComparer may have arbitrary comparison cost, so the ordinal bound is conditional and does not constrain custom implementations.",
-      "externalCosts": "Up to two comparer.Equals calls; their cost is E and may include custom external work. No direct filesystem I/O.",
-      "evidence": "Source inspection on 2026-09-09. The empty-directory and full-equality tests short-circuit. The remaining branch checks two scalar boundaries, slices exactly D characters, then compares that prefix. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "P = path length; D = directory length; A = textual ancestors including root; P_i = visited prefix lengths; E(a,b) = supplied equality cost.",
+      "time": "Empty directory O(1). Built-in ordinal comparers have expected and worst O(D + 1). Other comparers cost O(P + sum(P_i) + A + sum(E(P_i,D))) over visited ancestors, including the initial full-path comparison; can be quadratic in P from copied prefixes.",
+      "auxiliarySpace": "Built-in ordinal branch O(1). Other comparers retain O(P + 1) peak temporary prefix strings and can cumulatively allocate O(sum(P_i)); comparer scratch/retained state is additional.",
+      "assumptions": "Inputs are normalized. Ordinal comparers only equate same-length spellings; their branch checks one actual slash and compares one span. Arbitrary/linguistic comparers can equate different-length strings and the empty root, so every actual ancestor boundary is eligible.",
+      "externalCosts": "No direct I/O. Caller comparers can perform arbitrary external work, accounted for by E rather than bounded by character length alone.",
+      "evidence": "Re-reviewed after the linguistic exclusion defect was found. The fallback walks real slash boundaries through the empty root, matching IsSelected ancestor semantics. SetSelected now removes an exclusion under tex[soft-hyphen]tures when textures is selected with InvariantCulture; the regression pins the resulting selected value. Ordinal prefix comparison uses spans without allocating strings.",
+      "reviewer": "Codex /root; independent behavior review /root/bethesda_audit"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetPath.Normalize(System.String)",
-      "sourceHash": "2E0433F27014A21760074FA02BC160A3020A69F2D5E1838F9AB38EC11D452D7F",
+      "sourceHash": "4C57E788F1ED0E77019BD3B14951226713720E1CCAE1EB20B9B3448D5852D1A4",
       "status": "reviewed",
-      "inputVariables": "P = input characters; K = nonempty slash-separated segments, K <= P for nonempty input.",
-      "time": "Expected and worst O(P + 1); rejected paths can terminate earlier.",
-      "auxiliarySpace": "O(P + K + 1), including replacement/split/filter intermediates and returned normalized text.",
-      "assumptions": "String replace, split, ordinal comparison, and joining scan their input characters. Filtering a dot segment and comparing against the fixed two-character traversal marker do not introduce a second path-length factor.",
-      "externalCosts": "None; all operations are in-memory string/sequence operations.",
-      "evidence": "Source inspection on 2026-09-09. One slash replacement and validation precede Split; one traversal check and one dot filter traverse the segments before a single Join. The lambda is included in this enclosing callable. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "P = input character count; K = nonempty slash-separated segments, at most P for nonempty input.",
+      "time": "Expected and worst O(P + 1). Rejected paths can terminate earlier; normalization that reveals a drive prefix is rejected after joining.",
+      "auxiliarySpace": "O(1) for already canonical paths with forward slashes, including the empty root. Backslash replacement allocates O(P); removing empty/dot segments uses O(P + K + 1) including the returned text.",
+      "assumptions": "Runtime string replacement returns its input when no backslash occurs. The validation loop visits each character once; fixed dot/traversal comparisons are constant-time. Split, filter and join are only used after a noncanonical segment is found.",
+      "externalCosts": "No I/O; managed string scanning and allocation only.",
+      "evidence": "Reviewed the complete new body on 2026-09-09: roots/null are checked first, every segment is inspected even after finding a dot/empty segment, exact parent segments throw, canonical text returns directly, and fallback output is checked again for a drive prefix. The benchmark records zero calling-thread allocation for 50,000 canonical paths; this supports the selected workload, not an arbitrary-source guarantee.",
+      "reviewer": "Codex /root; independent behavior review /root/bethesda_audit"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetReference.#ctor(System.String,System.String)",
@@ -171,15 +171,15 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.IsSelected(System.String)",
-      "sourceHash": "E5AAD1197CA3D0AE550A536D0A97C39A46C85AC7FBE6516309D076F915EA22A5",
+      "sourceHash": "E86B60B1016E143BF7D107B0AE9519F37E6960FE19F188F950EDE517EA1EC7E6",
       "status": "reviewed",
-      "inputVariables": "P = input path length; A = visited normalized ancestor strings, at most segment count + 1 including root; P_i = each visited prefix length; R = live rules; L = maximum queried/rule length; Q(L), J(L) = custom equality/hash costs.",
-      "time": "Expected hash-distribution/ordinal bound O(P + sum(P_i) + A), at most O(P + A*P + A). Collision worst case O(P + sum(P_i) + A*R*L + A). Custom comparers add sum(J(P_i)) and up to A*R equality costs instead of the ordinal assumptions.",
-      "auxiliarySpace": "Peak O(P + 1) normalized/current/next strings; cumulative allocated ancestor text can be O(sum(P_i)). No ancestor list is retained. Custom comparer scratch/retained state is implementation-dependent and additional.",
-      "assumptions": "Each Dictionary lookup hashes a string; it is not an unconditional O(1) path operation. Removing successive tail segments repeatedly copies prefixes. The first explicit ancestor returns immediately; empty unmatched root terminates the loop.",
-      "externalCosts": "No direct I/O. A custom comparer can introduce arbitrary costs through hashing/equality.",
-      "evidence": "Source inspection on 2026-09-09. The loop does one lookup, then searches for the final slash and slices the remaining parent. Repeated hashing/copying dominates deep paths; a chain with many short segments can require quadratic character work even with expected constant bucket lengths. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "P = input length; A = visited normalized ancestors including root; P_i = each prefix length; R = live rules; L = maximum queried/rule length; H(P_i), E(P_i,L) = custom hash/equality costs.",
+      "time": "For ordinal comparers with expected hash distribution: O(P + sum(P_i) + A), at most O(P + A*P + A). Hash-collision worst case adds O(A*R*L). Custom comparers replace hashing/equality terms with their own H/E costs. Deep short segments can still require quadratic character work.",
+      "auxiliarySpace": "O(1) auxiliary allocation for canonical input with built-in alternate span lookup. Noncanonical normalization may allocate O(P + 1). String-only custom comparers additionally retain O(P + 1) peak ancestor strings and cumulatively allocate O(sum(P_i)); custom comparer state is additional.",
+      "assumptions": "Dictionary alternate lookup preserves its comparer contract. Prefix hashing still scans characters; this change eliminates substring allocation, not the repeated-hash time bound. Unsupported alternate comparers retain the original string ancestor walk. Selection mutation is not concurrent.",
+      "externalCosts": "No direct I/O. Custom hash/equality implementations may introduce arbitrary external work.",
+      "evidence": "Reviewed both loops and TryGetAlternateLookup fallback on 2026-09-09. Each returns the nearest explicit rule, includes the empty root once, and terminates when unmatched. New tests cover root inclusion, exclusions, re-inclusion, case folding, caller-defined string-only comparison and different-length linguistic ancestors. Controlled synthetic measurements show zero calling-thread allocation for 50,000 canonical selections.",
+      "reviewer": "Codex /root; independent behavior review /root/bethesda_audit"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.Resolve(System.Collections.Generic.IEnumerable{Slfx77.Multitool.Core.Assets.AssetEntry})",
@@ -197,13 +197,13 @@
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.SetSelected(System.String,System.Boolean)",
       "sourceHash": "29FC7A8DA5D5F33C6CF275F7484062425433FA8CB3768E9EA57A9ABC2D210478",
       "status": "reviewed",
-      "inputVariables": "P = input path length; R = live rules; H = dictionary used-slot high-water count/capacity scale, possibly larger than R after removals; D = removed descendants; L = maximum normalized input/rule length; Q(L) = custom comparer equality cost; J(L) = custom hash cost.",
-      "time": "With ordinal comparers and expected hash distribution: O(P + H + R*L + 1), including scanning, removals, and possible resize. Collision worst case O(P + H + R*L + (D+1)*R*L + 1). For custom comparers, replace string comparison/hash terms by Q and J; each removal/insertion may inspect R collided entries.",
-      "auxiliarySpace": "O(P + D + 1) temporary normalization/slices/descendant references; a dictionary resize adds O(H+1) temporary/new storage. The normalized new key is retained. Existing dictionary capacity may remain O(H) after removals. Custom comparer scratch/retained state is implementation-dependent and additional.",
-      "assumptions": "Dictionary key enumeration scans used slots, including deleted slots in the reviewed .NET implementation; counting only live R understates historical capacity effects. Expected hashing is conditional, not a worst-case guarantee. No concurrent mutation is allowed during selection updates.",
+      "inputVariables": "P = input length; R = live rules; H = used-slot/capacity high-water size; D = removed rules; L = maximum path length; A = maximum non-ordinal ancestors; Q(L)/J(L) = custom equality/hash costs.",
+      "time": "Ordinal expected hashing: O(P + H + R*L + 1); collision worst case adds O((D+1)*R*L). Custom expected bound: O(P + H + R*A*(L+Q(L)) + (D+1)*(J(L)+Q(L)) + 1); collision worst case replaces final equality term with (D+1)*R*Q(L).",
+      "auxiliarySpace": "O(P + L + D + 1) normalized path, live prefixes and removed-key array; resizing adds O(H+1). Non-ordinal prefix copies can cumulatively allocate O(R*A*L). Comparer scratch/state is additional.",
+      "assumptions": "Enumeration includes used/deleted slots. Ordinal IsWithin compares one span; non-ordinal matching examines actual ancestors because equivalent spellings can differ in length. Expected hashing is conditional; no concurrent mutation.",
       "externalCosts": "No direct I/O. Custom StringComparer calls can perform arbitrary external work; that cost is represented by Q/J and cannot be bounded by path length alone.",
-      "evidence": "Source inspection on 2026-09-09. Normalizes once, enumerates every rule key through IsWithin, materializes matching keys before removal, removes D rules, then inserts/replaces one key. The LINQ predicate is included here; ToArray avoids mutating an active dictionary enumeration. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "evidence": "Source and helper reinspection on 2026-09-09. Unchanged body normalizes, materializes matching keys, removes them and stores one rule. Changed non-ordinal IsWithin adds an explicit A factor; the unchanged declaration fingerprint is retained.",
+      "reviewer": "Codex /root; independent helper review /root/bethesda_audit"
     }
   ]
 }

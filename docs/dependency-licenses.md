@@ -1,6 +1,6 @@
 # Package license evidence
 
-The current inventory records 104 exact package versions from 19 application
+The current inventory records 104 exact package versions from 20 application
 and shared lock files. It reads restored NuGet metadata and records its SHA-256,
 declared license expression or file, repository revision, and every project /
 target-framework use. Twenty-four declarations require further review because

@@ -379,3 +379,124 @@ source-lifetime, preferences and GLB checks passed with zero build warnings/erro
 The resolved graph contains packages only, with no sibling source/project
 references; the committed lock remained byte-identical. This portable consumer
 does not load the Windows-only WinUI package. No packages were publicly published.
+
+## AWT InstallShield archive Explore acceptance
+
+`awt-archive-v1` captured 524 AWT source/configuration files with unchanged exact shared `.4` package
+pins, the independent executable-smoke helper and immutable package archives. Source archive SHA-256:
+`3bb4ce7d55ca7eb8f7363766eeb0b7997440640bf141d707db98c5ccc8114a84`.
+Source manifest SHA-256:
+`2bc85571b4a97d671b40caf7f5e50530d2aef49ef8681ce21d01272d272e797b`.
+The AWT source-set digest is
+`f9981874a63567ea8529deceb22041c02ad08c992d396ad39cc8ec4cf347904b`, computed over manifest-order
+UTF-8 `path<TAB>sha256<LF>` records. All 524 snapshot files still matched after the Windows/Linux
+acceptance runs; subsequently added UI automation and documentation are separate validation material.
+The immutable executed shell digest is
+`bee8e3c26ff0a5a029fb225c92c976e7514bd100b8dc0af4766c5e5d8dd1f785`.
+
+Windows orchestration:
+
+```powershell
+python tools/validation/prepare-linux-acceptance.py --label awt-archive-v1 --apps awt
+./tools/validation/run-linux-acceptance.ps1 -Label awt-archive-v1 -Phase prepare
+./tools/validation/run-linux-acceptance.ps1 -Label awt-archive-v1 -Phase awt-archive
+```
+
+The maintained phase uses Ubuntu 24.04 WSL2, SDK 10.0.400, the persistent SDK path recorded above,
+a fresh source directory and independent `nuget-apps` cache. The compiler mutex serializes restore,
+build and publish with Windows work. Core commands, with `$validation_root` set to the fresh label:
+
+```bash
+dotnet restore awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj \
+  --locked-mode --configfile "$validation_root/NuGet.Config" \
+  -p:EnableWindowsTargeting=true -p:Configuration=Release -m:2 -nodeReuse:false
+dotnet build awt/tests/AweMultitool.Tests -c Release -m:2 -nodeReuse:false \
+  -p:UseSharedCompilation=false -p:EnableWindowsTargeting=true \
+  "-p:RestoreConfigFile=$validation_root/NuGet.Config" --no-restore
+dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll \
+  --filter-class '*CabinetBrowsingTests' '*CabinetCorpusTests' '*ExploreWorkspaceTests' \
+  --explicit on --show-live-output on --no-ansi
+dotnet publish awt/src/AweMultitool -c Release -m:2 -nodeReuse:false \
+  -p:UseSharedCompilation=false -p:EnableWindowsTargeting=true \
+  "-p:RestoreConfigFile=$validation_root/NuGet.Config" --no-restore \
+  -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt"
+python3 "$validation_root/validation/awt-archive-smoke.py" \
+  "$validation_root/publish/awt/AweMultitool" "$validation_root/archive-smoke" \
+  --corpus "$validation_root/awt/Sample/Builds"
+```
+
+Unlike the earlier AWT portable runs, this restore preserves the complete committed Windows/portable
+framework and RID matrix: it does not override `TargetFrameworks`. Locked restore, portable build and
+trimmed self-contained publish all passed without warnings or errors. The phase checks committed lock
+hashes before restore, after restore and after publish; both remained exactly:
+
+| Lock | SHA-256 |
+|---|---|
+| `src/AweMultitool/packages.lock.json` | `fb3f39c724d77e8d5c101c41197592dd33f5e6d6d5d4d0b048a7cce6e45b02ba` |
+| `tests/AweMultitool.Tests/packages.lock.json` | `5d8747b6abdc0ce15532291dc38989b24e3369d05ab92ed78a8f5ae881187be5` |
+
+Linux passed **19/19 focused tests with no skips**. The included corpus sweep decoded all **18,653
+records / 4,103,343,018 bytes** from the nine available cabinets and compared **27 SHA-256 values**
+against independently installed originals. This checks the changed inflater's rejection of excessive
+decoded output against every available record, rather than validating only synthetic files. Counts by
+game: Jimmy Neutron 524, Jimmy vs Negatron 1,002, Employee of the Month 1,440, Battle for Bikini Bottom
+1,202, Scooby-Doo 2 1,680, Movie 6,109, Lights Camera Pants 4,658, Nighty Nightmare 1,743 and Operation
+Krabby Patty 295. Four cabinets are IS5; five are IS7.
+
+The actual published executable passed **14 invocations**: independent synthetic metadata, required
+selection, invalid selection, four exact original exports with duplicate paths, refusal to overwrite,
+and all nine real cabinet catalogs. All nonempty stdout reports parsed as JSON. The binary SHA-256 is
+`392666f6516a9524788a95a2f82635679529ea8c38d97717aad440ab3632e502`.
+Evidence is `TestOutput/linux-acceptance/awt-archive-v1/{host.log,awt-archive-*.log,awt-archive-*.json}`.
+
+The matching Windows build passed with zero warnings/errors; 351 default tests passed, with 188
+explicit cases unselected, and the same focused 19 passed with no skips. The Windows GUI executable
+passed the same 14 CLI checks. Its implementation assembly hash is
+`0e1cc3b16d2f702005372aebb8af33ac28f626f9ec1bbddd8794c8d77f5e6c4d`; its matching portable PDB hash is
+`f87a0a7cbe0f94d3da25d0cf84b1378ce969e79e84bc9dba1bc1238becadf367`. The PDB/PE GUID and 319 physical
+source-document checksums matched; 55 virtual generated documents were recorded separately.
+
+Actual owned-process GUI automation passed duplicate selection, filtering without losing checks,
+standalone image preview, WAVE playback progression, stopping on view changes, unsupported native
+preview, four exact-hash exports through the real picker, refresh, folder Maps restoration and archive
+reopening. The process exited cleanly. Evidence is `TestOutput/awt-archive-pdb-final.json`,
+`TestOutput/awt-archive-windows-cli-final`, and isolated AWT `artifacts/modernization/archive-*.log`.
+Windows evidence here uses current build outputs; the earlier Windows publish bundle predates this
+archive increment. Linux did not exercise a GUI or sound device, and macOS remains unverified. Maps,
+companion-based native previews, dialogue binding and nested archive browsing are not claimed for the
+new archive adapter; its supported surface and explicit limits are documented in AWT
+`docs/formats/archive-explore.md`.
+
+
+## Shared selection and immutable package .7
+
+`acceptance-20260909-shared-selection-v7` captures 146 shared files and the
+consumer/validation helpers. Archive SHA-256:
+`471b862bc9b7a1b378f9375073c86d4248f6803ae01c741078390c891b64df17`.
+All 75 Core, eight Media and five DevTools tests pass without skips. Each build
+has zero warnings/errors. The Windows Core gate passes 74 with one explicit
+symlink-privilege skip. Both platforms cover dot-hidden drive roots, different-
+length linguistic ancestors and comparer-equivalent root replacement.
+
+All four immutable `.7` packages then built with locked restore and zero
+warnings/errors. `acceptance-20260909-consumer-v7-final` contains only three consumer
+files, four validation helpers and immutable packages; it has no shared/application
+source checkout. Archive SHA-256:
+`10f9fcec4daa49bbfbe3c37b0683a6d8e0befe8664127c6e3b11d9104a989486`.
+Its empty-cache locked restore and build pass with zero warnings/errors. The
+actual consumer passes 14 checks, including both linguistic replacement fixes,
+relative-path validation, source leases, preferences and GLB hierarchy/metadata.
+The committed lock is byte-identical after the run, and all restored library
+entries are packages with exact Core/Media `.7` identities.
+
+The shared suite executed immutable Bash SHA-256
+`fa1f692637b18930c68fd8b5d33ac964bc5574ca5ed0e494ea26bb19d89cc4ce`;
+the final consumer used
+`32a7370fd2448bb632b8c046cb7cf7690a3fcbf0f72a296b720f165f6641fbd5`.
+The final consumer lock uses committed LF line endings (SHA-256
+`e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab`).
+Detailed evidence is in `TestOutput/linux-acceptance/<label>`; benchmark source,
+raw measurements, review coverage and limits are in
+[selection performance](selection-performance.md). At this package checkpoint, accepted app pins remain
+BMT/AWT `.4`, NMT `.5` and OTV `.2`; package availability does not claim application
+adoption or a public release.

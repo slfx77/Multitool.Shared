@@ -7,6 +7,68 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks recursive selection, safe virtual identities, and ambiguous companion lookup.</summary>
 public sealed class AssetSelectionTests
 {
+    /// <summary>Clears descendant exclusions when a comparer equates a nonempty spelling with the source root.</summary>
+    /// <param name="customComparer">Whether to exercise the fallback for string-only custom comparers.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ComparerEquivalentRootReplacesDescendantExclusions(bool customComparer)
+    {
+        StringComparer comparer = customComparer ? new CustomPathComparer(linguistic: true) : StringComparer.InvariantCulture;
+        Assert.True(comparer.Equals("\u00ad", ""));
+        var selection = new AssetSelection("source", comparer);
+        selection.SetSelected("a/b", false);
+        selection.SetSelected("\u00ad", true);
+        Assert.True(selection.IsSelected("a/b"));
+        selection.SetSelected("a/b", false);
+        Assert.False(selection.IsSelected("a/b"));
+        selection.SetSelected("", true);
+        Assert.True(selection.IsSelected("a/b"));
+    }
+
+    /// <summary>Preserves nearest-rule behavior for comparers with and without span lookup support.</summary>
+    /// <param name="customComparer">Whether to use a caller-defined comparer that only accepts strings.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NearestRulesAndRootFallbackPreserveComparerSemantics(bool customComparer)
+    {
+        StringComparer comparer = customComparer ? new CustomPathComparer() : StringComparer.OrdinalIgnoreCase;
+        var selection = new AssetSelection("source", comparer);
+        Assert.False(selection.IsSelected(""));
+        selection.SetSelected("", true);
+        selection.SetSelected("textures", false);
+        selection.SetSelected("textures/faces", true);
+        selection.SetSelected("textures/faces/missing.dds", false);
+        Assert.True(selection.IsSelected(""));
+        Assert.True(selection.IsSelected("other/a.dds"));
+        Assert.False(selection.IsSelected("TEXTURES"));
+        Assert.False(selection.IsSelected("textures/skin.dds"));
+        Assert.True(selection.IsSelected("Textures\\Faces\\a.dds"));
+        Assert.False(selection.IsSelected("textures/faces/missing.dds"));
+        Assert.True(selection.IsSelected("textures-old/a.dds"));
+        selection.SetSelected("textures", true);
+        Assert.True(selection.IsSelected("textures/faces/missing.dds"));
+    }
+
+    /// <summary>Preserves equality for culture comparers whose equivalent ancestors can have different string lengths.</summary>
+    [Fact]
+    public void LinguisticallyEquivalentAncestorsRetainSelection()
+    {
+        var comparer = StringComparer.InvariantCulture;
+        Assert.True(comparer.Equals("textures", "tex\0tures"));
+        // A soft hyphen is ignorable under the invariant linguistic comparer and is a valid virtual-name character.
+        Assert.True(comparer.Equals("textures", "tex\u00adtures"));
+        var selection = new AssetSelection("source", comparer);
+        selection.SetSelected("textures", true);
+        Assert.True(selection.IsSelected("tex\u00adtures/face.dds"));
+        Assert.False(selection.IsSelected("textures-old/face.dds"));
+        selection.SetSelected("tex\u00adtures/face.dds", false);
+        Assert.False(selection.IsSelected("textures/face.dds"));
+        selection.SetSelected("textures", true);
+        Assert.True(selection.IsSelected("tex\u00adtures/face.dds"));
+    }
+
     /// <summary>Verifies that a folder selection excludes unchecked descendants and collapses case-equivalent file identities.</summary>
     [Fact]
     public void FolderSelectionPreservesIndividualExclusionsAndDeduplicatesEntries()

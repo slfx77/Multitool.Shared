@@ -4,18 +4,18 @@
     "net10.0": {
       "Slfx77.Multitool.Core": {
         "type": "Direct",
-        "requested": "[0.1.0-preview.20260909.6, )",
-        "resolved": "0.1.0-preview.20260909.6",
-        "contentHash": "BG4efwRg9h/A6RvkGqhAstl9tEfqmt2Ax7rf8avF2z/f4oUonX2t/WgMch4ThBkNt73QuXhmevo7eiFtOkxzhQ=="
+        "requested": "[0.1.0-preview.20260909.7, )",
+        "resolved": "0.1.0-preview.20260909.7",
+        "contentHash": "gtFdI2ZKMUENUy1J3N/+MTz7SFwoxAWgcMaHAsubfAREqJRAPymZiqVNvMSjdCF1hdllAr4e1Inuvu1UYYzgrQ=="
       },
       "Slfx77.Multitool.Media": {
         "type": "Direct",
-        "requested": "[0.1.0-preview.20260909.6, )",
-        "resolved": "0.1.0-preview.20260909.6",
-        "contentHash": "jCzRdsyX7pJgTIWQvwU2SVYnGtIZ7VI4szTwqRjsqZC4yzePi049/9Q0U6yA9N4OM1egcJzJUKFrhJ44nLZkxQ==",
+        "requested": "[0.1.0-preview.20260909.7, )",
+        "resolved": "0.1.0-preview.20260909.7",
+        "contentHash": "D84r9qMGdA54Fr7Mmj5ER408mCCo11J0Y77E2OmHafHMfbmtBMIuJdGb+snLOPmb2i0GMy/Yeu29odZ+BphzBw==",
         "dependencies": {
           "SharpGLTF.Core": "1.0.6",
-          "Slfx77.Multitool.Core": "0.1.0-preview.20260909.6"
+          "Slfx77.Multitool.Core": "0.1.0-preview.20260909.7"
         }
       },
       "SharpGLTF.Core": {

@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,
-    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'shared', 'workflow', 'awt-dialogue')][string]$Phase
+    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'bmt-publish', 'shared', 'workflow', 'awt-dialogue', 'awt-archive')][string]$Phase
 )
 $ErrorActionPreference = 'Stop'
 $sourceScript = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'linux-acceptance.sh')).Path

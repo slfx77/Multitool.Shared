@@ -96,8 +96,12 @@ def snapshot(source: Path, target: Path) -> None:
                       "recoveredMetadata": recovered}), flush=True)
 
 
-def integrate(manifest_path: Path, apply: bool) -> None:
-    """Copy implementation changes only when the original still matches its baseline."""
+def integrate(manifest_path: Path, apply: bool, exclude: tuple[str, ...] = ()) -> None:
+    """Copy verified changes with baseline checks, retaining explicitly excluded work for a later increment."""
+    prefixes = [name.replace("\\", "/").rstrip("/") for name in exclude]
+    if any(not name or name.startswith("/") or ":" in name or
+           any(part in ("", ".", "..") for part in name.split("/")) for name in prefixes):
+        raise ValueError("Integration exclusions must be nonempty repository-relative file or directory paths.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     source, target = Path(manifest["source"]), Path(manifest["target"])
     baseline = manifest["files"]
@@ -109,8 +113,12 @@ def integrate(manifest_path: Path, apply: bool) -> None:
         raise RuntimeError("The immutable baseline manifest changed after integration.")
     candidates = sorted(set(baseline) | set(state["files"]) | set(paths(target)))
     changes = []
+    excluded = []
     already_applied = {}
     for name in candidates:
+        if any(name == prefix or name.startswith(prefix + "/") for prefix in prefixes):
+            excluded.append(name)
+            continue
         if (target / name).is_dir():
             continue
         before, after = baseline.get(name), digest(target / name)
@@ -159,7 +167,7 @@ def integrate(manifest_path: Path, apply: bool) -> None:
             state["files"].update(already_applied)
             state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
     print(json.dumps({"applied": apply, "backup": str(backup) if backup and changes else None,
-                      "changes": changes}, indent=2), flush=True)
+                      "changes": changes, "excluded": excluded}, indent=2), flush=True)
 
 
 def main() -> None:
@@ -172,11 +180,13 @@ def main() -> None:
     merge = commands.add_parser("integrate")
     merge.add_argument("manifest", type=Path)
     merge.add_argument("--apply", action="store_true")
+    merge.add_argument("--exclude", action="append", default=[],
+                       help="Defer this repository-relative file or directory; repeat for independent pending increments")
     args = parser.parse_args()
     if args.command == "snapshot":
         snapshot(args.source, args.target)
     else:
-        integrate(args.manifest, args.apply)
+        integrate(args.manifest, args.apply, tuple(args.exclude))
 
 
 if __name__ == "__main__":

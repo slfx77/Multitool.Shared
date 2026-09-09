@@ -41,6 +41,20 @@ public sealed class AssetSelection
     public bool IsSelected(string path)
     {
         var current = AssetPath.Normalize(path);
+        if (_rules.TryGetAlternateLookup<ReadOnlySpan<char>>(out var lookup))
+        {
+            var remaining = current.AsSpan();
+            while (true)
+            {
+                if (lookup.TryGetValue(remaining, out var selected)) return selected;
+                if (remaining.IsEmpty) return false;
+
+                var separator = remaining.LastIndexOf('/');
+                remaining = separator >= 0 ? remaining[..separator] : [];
+            }
+        }
+
+        // Custom comparers may only support string keys. Preserve their exact equality semantics.
         while (true)
         {
             if (_rules.TryGetValue(current, out var selected)) return selected;

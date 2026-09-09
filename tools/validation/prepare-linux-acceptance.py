@@ -75,7 +75,7 @@ def main() -> None:
         manifest["sources"]["consumer"] = {
             "repository": str(root / "tools/validation/package-consumer"), "files": consumer_entries}
         validation_entries = []
-        for name in ["bmt-published-smoke.py"]:
+        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py"]:
             source = root / "tools/validation" / name
             data = source.read_bytes()
             item = tarfile.TarInfo(f"validation/{name}")

@@ -4,9 +4,9 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>An assembled glTF intermediate with its application-supplied source and rendering intent.</summary>
 /// <remarks>
-/// This is a glTF boundary, not a format-neutral parser model. The model retains its complete node,
-/// skin, animation, morph, material and extension graph. The caller owns it and must not mutate it
-/// during export. Source labels describe provenance without changing or replacing native extras.
+///     This is a glTF boundary, not a format-neutral parser model. The model retains its complete node,
+///     skin, animation, morph, material and extension graph. The caller owns it and must not mutate it
+///     during export. Source labels describe provenance without changing or replacing native extras.
 /// </remarks>
 public sealed class GltfDocument
 {
@@ -20,10 +20,7 @@ public sealed class GltfDocument
         ArgumentNullException.ThrowIfNull(model);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceFormat);
         ArgumentNullException.ThrowIfNull(sourceName);
-        if (!Enum.IsDefined(intent))
-        {
-            throw new ArgumentOutOfRangeException(nameof(intent));
-        }
+        if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
 
         Model = model;
         SourceFormat = sourceFormat;

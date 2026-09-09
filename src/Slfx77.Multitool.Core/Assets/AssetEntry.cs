@@ -5,4 +5,8 @@ namespace Slfx77.Multitool.Core.Assets;
 /// <param name="Length">The known decoded length, or null when it is unavailable.</param>
 /// <param name="MediaType">An optional media category or MIME type.</param>
 /// <param name="Provenance">The container, layer, or original record supplying this entry.</param>
-public sealed record AssetEntry(AssetReference Reference, long? Length, string? MediaType = null, string? Provenance = null);
+public sealed record AssetEntry(
+    AssetReference Reference,
+    long? Length,
+    string? MediaType = null,
+    string? Provenance = null);

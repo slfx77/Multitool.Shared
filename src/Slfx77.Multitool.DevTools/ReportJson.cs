@@ -15,8 +15,11 @@ public static class ReportJson
     };
 
     /// <summary>Reads a required JSON artifact and rejects an empty document.</summary>
-    public static T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options)
-        ?? throw new InvalidDataException($"Empty JSON document: {path}");
+    public static T Read<T>(string path)
+    {
+        return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options)
+               ?? throw new InvalidDataException($"Empty JSON document: {path}");
+    }
 
     /// <summary>Writes an artifact through a sibling temporary file before replacement.</summary>
     public static void Write<T>(string path, T value)
@@ -37,15 +40,15 @@ public static class ReportJson
         }
         finally
         {
-            if (File.Exists(temporary))
-            {
-                File.Delete(temporary);
-            }
+            if (File.Exists(temporary)) File.Delete(temporary);
         }
     }
 
     /// <summary>Returns an uppercase SHA-256 fingerprint of exact UTF-8 source text.</summary>
-    public static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+    public static string Hash(string value)
+    {
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+    }
 
     /// <summary>Returns a SHA-256 fingerprint of original file bytes, including any byte-order marker.</summary>
     public static string HashFile(string path)

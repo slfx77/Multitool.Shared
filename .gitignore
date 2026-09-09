@@ -5,3 +5,4 @@
 TestOutput/
 *.user
 __pycache__/
+tools/validation/linux-acceptance.*.sh

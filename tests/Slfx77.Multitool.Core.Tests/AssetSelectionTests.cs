@@ -21,7 +21,10 @@ public sealed class AssetSelectionTests
         Assert.Equal("textures/a.ddx", selected[0].Reference.Path);
     }
 
-    /// <summary>Verifies that explicitly selecting a subtree replaces its previous exclusions without selecting unrelated descendants first.</summary>
+    /// <summary>
+    ///     Verifies that explicitly selecting a subtree replaces its previous exclusions without selecting unrelated
+    ///     descendants first.
+    /// </summary>
     [Fact]
     public void ExplicitSubtreeSelectionReplacesDescendantExclusions()
     {
@@ -44,17 +47,21 @@ public sealed class AssetSelectionTests
     [InlineData("C:\\outside")]
     [InlineData("\\\\server\\outside")]
     public void AssetIdentityRejectsTraversalAndAbsolutePaths(string path)
-        => Assert.Throws<ArgumentException>(() => new AssetReference("source", path));
+    {
+        Assert.Throws<ArgumentException>(() => new AssetReference("source", path));
+    }
 
     /// <summary>Verifies that sibling companions win and that a missing sibling leaves every filename match visible.</summary>
     [Fact]
     public async Task CompanionResolutionPrefersSiblingAndRetainsAmbiguity()
     {
         await using var source = new TestAssetSource("source", "scene/skin.dds", "other/skin.dds", "third/skin.dds");
-        var sibling = await CompanionResolver.FindAsync(source, new AssetReference("source", "scene/actor.nif"), "skin.dds", TestContext.Current.CancellationToken);
+        var sibling = await CompanionResolver.FindAsync(source, new AssetReference("source", "scene/actor.nif"),
+            "skin.dds", TestContext.Current.CancellationToken);
         Assert.Single(sibling);
         Assert.Equal("scene/skin.dds", sibling[0].Reference.Path);
-        var ambiguous = await CompanionResolver.FindAsync(source, new AssetReference("source", "missing/actor.nif"), "skin.dds", TestContext.Current.CancellationToken);
+        var ambiguous = await CompanionResolver.FindAsync(source, new AssetReference("source", "missing/actor.nif"),
+            "skin.dds", TestContext.Current.CancellationToken);
         Assert.Equal(3, ambiguous.Count);
     }
 }

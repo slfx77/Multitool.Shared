@@ -1,4 +1,3 @@
-using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Browsing;
 using Xunit;
 
@@ -59,16 +58,21 @@ public sealed class BrowserSessionTests
         await source.DisposeAsync();
     }
 
-    /// <summary>Verifies that a failing retirement callback still disposes the old source and leaves the replacement published.</summary>
+    /// <summary>
+    ///     Verifies that a failing retirement callback still disposes the old source and leaves the replacement
+    ///     published.
+    /// </summary>
     [Fact]
     public async Task CancellationCallbackFailureStillReleasesThePreviousSource()
     {
         await using var session = new BrowserSession();
         var old = new TestAssetSource("old");
         await session.ReplaceAsync(old, TestContext.Current.CancellationToken);
-        using var registration = session.Current!.CancellationToken.Register(() => throw new InvalidOperationException("callback"));
+        using var registration =
+            session.Current!.CancellationToken.Register(() => throw new InvalidOperationException("callback"));
         var next = new TestAssetSource("next");
-        await Assert.ThrowsAsync<AggregateException>(async () => await session.ReplaceAsync(next, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<AggregateException>(async () =>
+            await session.ReplaceAsync(next, TestContext.Current.CancellationToken));
         Assert.Equal(1, old.DisposeCount);
         Assert.Same(next, session.Current!.Source);
     }
@@ -82,7 +86,8 @@ public sealed class BrowserSessionTests
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         var leases = Enumerable.Range(0, 32).Select(_ => session.AcquireCurrent()!).ToArray();
         await session.DisposeAsync();
-        await Task.WhenAll(leases.Select(lease => Task.Run(async () => await lease.DisposeAsync(), TestContext.Current.CancellationToken)));
+        await Task.WhenAll(leases.Select(lease =>
+            Task.Run(async () => await lease.DisposeAsync(), TestContext.Current.CancellationToken)));
         Assert.Equal(1, source.DisposeCount);
     }
 }

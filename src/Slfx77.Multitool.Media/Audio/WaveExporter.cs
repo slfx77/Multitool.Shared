@@ -17,9 +17,7 @@ public static class WaveExporter
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite || !output.CanSeek)
-        {
             throw new ArgumentException("WAVE output must be writable and seekable.", nameof(output));
-        }
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.SampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(source.Channels, 1);
@@ -48,20 +46,13 @@ public static class WaveExporter
             cancellationToken.ThrowIfCancellationRequested();
             var count = await source.ReadAsync(samples, cancellationToken).ConfigureAwait(false);
             if (count < 0 || count > samples.Length || count % channels != 0)
-            {
                 throw new InvalidDataException("The decoder returned an invalid PCM sample count.");
-            }
 
-            if (count == 0)
-            {
-                break;
-            }
+            if (count == 0) break;
 
             totalSamples += count;
             if (totalSamples * 2 > uint.MaxValue - 36)
-            {
                 throw new InvalidDataException("PCM output exceeds the RIFF WAVE size limit.");
-            }
 
             ConvertSamples(samples, pcm, count);
             await output.WriteAsync(pcm.AsMemory(0, count * 2), cancellationToken).ConfigureAwait(false);

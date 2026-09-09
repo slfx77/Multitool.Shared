@@ -55,7 +55,8 @@ public sealed class GltfExporterTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var stream = new CancelOnFirstWriteStream(cancellation);
-        Assert.Throws<OperationCanceledException>(() => GltfExporter.Write(CreateDocument(), stream, true, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            GltfExporter.Write(CreateDocument(), stream, true, cancellation.Token));
         Assert.True(stream.CanWrite);
         Assert.True(stream.Length > 0);
     }
@@ -75,9 +76,11 @@ public sealed class GltfExporterTests
             Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(path));
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
-            Assert.Throws<OperationCanceledException>(() => GltfExporter.Save(CreateDocument(), directory, "model", true, cancellation.Token));
+            Assert.Throws<OperationCanceledException>(() =>
+                GltfExporter.Save(CreateDocument(), directory, "model", true, cancellation.Token));
             Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(path));
-            Assert.Equal(path, GltfExporter.Save(CreateDocument(), directory, "model", true, TestContext.Current.CancellationToken));
+            Assert.Equal(path,
+                GltfExporter.Save(CreateDocument(), directory, "model", true, TestContext.Current.CancellationToken));
             Assert.Single(ModelRoot.Load(path).LogicalSkins);
             Assert.Single(Directory.GetFiles(directory));
         }
@@ -90,11 +93,10 @@ public sealed class GltfExporterTests
     /// <summary>Deletes only the verified, unique fixture directory under this test suite's owned root.</summary>
     private static void RemoveOwnedFixture(string directory)
     {
-        var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-gltf-tests")) + Path.DirectorySeparatorChar;
+        var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-gltf-tests")) +
+                        Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(directory).StartsWith(ownedRoot, StringComparison.OrdinalIgnoreCase))
-        {
             throw new InvalidOperationException("Fixture escaped its owned temporary root.");
-        }
 
         Directory.Delete(directory, recursive: true);
     }
@@ -117,68 +119,79 @@ public sealed class GltfExporterTests
         using var payload = new MemoryStream();
         using (var writer = new BinaryWriter(payload, Encoding.UTF8, leaveOpen: true))
         {
-            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) { writer.Write(value); }
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) { writer.Write(value); }
-            for (var index = 0; index < 12; index++) { writer.Write((ushort)0); }
+            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) writer.Write(value);
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
+            for (var index = 0; index < 12; index++) writer.Write((ushort)0);
             for (var index = 0; index < 3; index++)
-            {
-                foreach (var value in new float[] { 1, 0, 0, 0 }) { writer.Write(value); }
-            }
+                foreach (var value in new float[] { 1, 0, 0, 0 })
+                    writer.Write(value);
 
-            writer.Write((ushort)0); writer.Write((ushort)1); writer.Write((ushort)2); writer.Write((ushort)0);
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) { writer.Write(value); }
-            for (var index = 0; index < 16; index++) { writer.Write(index % 5 == 0 ? 1f : 0f); }
-            writer.Write(0f); writer.Write(1f);
-            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 }) { writer.Write(value); }
-            writer.Write(0f); writer.Write(1f);
+            writer.Write((ushort)0);
+            writer.Write((ushort)1);
+            writer.Write((ushort)2);
+            writer.Write((ushort)0);
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
+            for (var index = 0; index < 16; index++) writer.Write(index % 5 == 0 ? 1f : 0f);
+            writer.Write(0f);
+            writer.Write(1f);
+            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 }) writer.Write(value);
+            writer.Write(0f);
+            writer.Write(1f);
         }
 
         const string fixtureJson = """
-        {
-          "asset":{"version":"2.0"},"extensionsUsed":["KHR_materials_unlit"],
-          "extras":{"sourceMetadata":{"nativeId":77}},
-          "scene":0,"scenes":[{"nodes":[0]}],
-          "nodes":[{"name":"root","children":[1,2]},{"name":"joint","translation":[1,0,0]},
-                   {"name":"mesh","mesh":0,"skin":0}],
-          "skins":[{"joints":[1],"inverseBindMatrices":6}],
-          "materials":[{"name":"native","extensions":{"KHR_materials_unlit":{}},"extras":{"nativeBlend":"add"}}],
-          "meshes":[{"weights":[0],"primitives":[{"attributes":{"POSITION":0,"NORMAL":1,"JOINTS_0":2,"WEIGHTS_0":3},
-                      "indices":4,"material":0,"targets":[{"POSITION":5}]}]}],
-          "animations":[{"name":"move","extras":{"nativeTrack":"source-animation"},
-            "samplers":[{"input":7,"output":8},{"input":7,"output":9}],
-            "channels":[{"sampler":0,"target":{"node":1,"path":"translation"}},
-                        {"sampler":1,"target":{"node":2,"path":"weights"}}]}],
-          "buffers":[{"byteLength":292}],
-          "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":36},
-            {"buffer":0,"byteOffset":72,"byteLength":24},{"buffer":0,"byteOffset":96,"byteLength":48},
-            {"buffer":0,"byteOffset":144,"byteLength":6},{"buffer":0,"byteOffset":152,"byteLength":36},
-            {"buffer":0,"byteOffset":188,"byteLength":64},{"buffer":0,"byteOffset":252,"byteLength":8},
-            {"buffer":0,"byteOffset":260,"byteLength":24},{"buffer":0,"byteOffset":284,"byteLength":8}],
-          "accessors":[
-            {"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]},
-            {"bufferView":1,"componentType":5126,"count":3,"type":"VEC3"},
-            {"bufferView":2,"componentType":5123,"count":3,"type":"VEC4"},
-            {"bufferView":3,"componentType":5126,"count":3,"type":"VEC4"},
-            {"bufferView":4,"componentType":5123,"count":3,"type":"SCALAR"},
-            {"bufferView":5,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,1],"max":[0,0,1]},
-            {"bufferView":6,"componentType":5126,"count":1,"type":"MAT4"},
-            {"bufferView":7,"componentType":5126,"count":2,"type":"SCALAR","min":[0],"max":[1]},
-            {"bufferView":8,"componentType":5126,"count":2,"type":"VEC3"},
-            {"bufferView":9,"componentType":5126,"count":2,"type":"SCALAR"}]
-        }
-        """;
+                                   {
+                                     "asset":{"version":"2.0"},"extensionsUsed":["KHR_materials_unlit"],
+                                     "extras":{"sourceMetadata":{"nativeId":77}},
+                                     "scene":0,"scenes":[{"nodes":[0]}],
+                                     "nodes":[{"name":"root","children":[1,2]},{"name":"joint","translation":[1,0,0]},
+                                              {"name":"mesh","mesh":0,"skin":0}],
+                                     "skins":[{"joints":[1],"inverseBindMatrices":6}],
+                                     "materials":[{"name":"native","extensions":{"KHR_materials_unlit":{}},"extras":{"nativeBlend":"add"}}],
+                                     "meshes":[{"weights":[0],"primitives":[{"attributes":{"POSITION":0,"NORMAL":1,"JOINTS_0":2,"WEIGHTS_0":3},
+                                                 "indices":4,"material":0,"targets":[{"POSITION":5}]}]}],
+                                     "animations":[{"name":"move","extras":{"nativeTrack":"source-animation"},
+                                       "samplers":[{"input":7,"output":8},{"input":7,"output":9}],
+                                       "channels":[{"sampler":0,"target":{"node":1,"path":"translation"}},
+                                                   {"sampler":1,"target":{"node":2,"path":"weights"}}]}],
+                                     "buffers":[{"byteLength":292}],
+                                     "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":36},
+                                       {"buffer":0,"byteOffset":72,"byteLength":24},{"buffer":0,"byteOffset":96,"byteLength":48},
+                                       {"buffer":0,"byteOffset":144,"byteLength":6},{"buffer":0,"byteOffset":152,"byteLength":36},
+                                       {"buffer":0,"byteOffset":188,"byteLength":64},{"buffer":0,"byteOffset":252,"byteLength":8},
+                                       {"buffer":0,"byteOffset":260,"byteLength":24},{"buffer":0,"byteOffset":284,"byteLength":8}],
+                                     "accessors":[
+                                       {"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]},
+                                       {"bufferView":1,"componentType":5126,"count":3,"type":"VEC3"},
+                                       {"bufferView":2,"componentType":5123,"count":3,"type":"VEC4"},
+                                       {"bufferView":3,"componentType":5126,"count":3,"type":"VEC4"},
+                                       {"bufferView":4,"componentType":5123,"count":3,"type":"SCALAR"},
+                                       {"bufferView":5,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,1],"max":[0,0,1]},
+                                       {"bufferView":6,"componentType":5126,"count":1,"type":"MAT4"},
+                                       {"bufferView":7,"componentType":5126,"count":2,"type":"SCALAR","min":[0],"max":[1]},
+                                       {"bufferView":8,"componentType":5126,"count":2,"type":"VEC3"},
+                                       {"bufferView":9,"componentType":5126,"count":2,"type":"SCALAR"}]
+                                   }
+                                   """;
         var json = Encoding.UTF8.GetBytes(fixtureJson);
         var jsonLength = (json.Length + 3) & ~3;
         using var binary = new MemoryStream();
         using (var writer = new BinaryWriter(binary, Encoding.UTF8, leaveOpen: true))
         {
-            writer.Write(0x46546C67); writer.Write(2); writer.Write(12 + 8 + jsonLength + 8 + (int)payload.Length);
-            writer.Write(jsonLength); writer.Write(0x4E4F534A); writer.Write(json);
-            for (var index = json.Length; index < jsonLength; index++) { writer.Write((byte)' '); }
-            writer.Write((int)payload.Length); writer.Write(0x004E4942); writer.Write(payload.ToArray());
+            writer.Write(0x46546C67);
+            writer.Write(2);
+            writer.Write(12 + 8 + jsonLength + 8 + (int)payload.Length);
+            writer.Write(jsonLength);
+            writer.Write(0x4E4F534A);
+            writer.Write(json);
+            for (var index = json.Length; index < jsonLength; index++) writer.Write((byte)' ');
+            writer.Write((int)payload.Length);
+            writer.Write(0x004E4942);
+            writer.Write(payload.ToArray());
         }
 
-        return new GltfDocument(ModelRoot.ParseGLB(binary.ToArray()), "fixture", "deforming triangle", GltfExportIntent.Viewer);
+        return new GltfDocument(ModelRoot.ParseGLB(binary.ToArray()), "fixture", "deforming triangle",
+            GltfExportIntent.Viewer);
     }
 
     /// <summary>Cancels immediately after the serializer's first physical write.</summary>

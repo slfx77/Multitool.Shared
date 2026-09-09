@@ -17,20 +17,18 @@ public sealed class StringCatalog : IStringCatalog
         ArgumentNullException.ThrowIfNull(catalogs);
         ArgumentNullException.ThrowIfNull(culture);
         if (!catalogs.ContainsKey("en-US"))
-        {
             throw new ArgumentException("An en-US fallback catalog is required.", nameof(catalogs));
-        }
 
         _catalogs = catalogs;
         Culture = culture;
         PseudoLocalize = pseudoLocalize;
     }
 
-    /// <summary>Gets the display and formatting culture without changing the process culture.</summary>
-    public CultureInfo Culture { get; }
-
     /// <summary>Whether display text is expanded for layout validation.</summary>
     public bool PseudoLocalize { get; }
+
+    /// <summary>Gets the display and formatting culture without changing the process culture.</summary>
+    public CultureInfo Culture { get; }
 
     /// <summary>Resolves a key through the selected culture, its parents, and en-US, then optionally expands the display text.</summary>
     /// <param name="key">The nonempty resource key to resolve.</param>
@@ -58,17 +56,16 @@ public sealed class StringCatalog : IStringCatalog
     private string Resolve(string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        for (var culture = Culture; culture != CultureInfo.InvariantCulture; culture = culture.Parent)
-        {
+        for (var culture = Culture; !culture.Equals(CultureInfo.InvariantCulture); culture = culture.Parent)
             if (_catalogs.TryGetValue(culture.Name, out var resources) && resources.TryGetValue(key, out var text))
-            {
                 return text;
-            }
-        }
 
         return _catalogs["en-US"].GetValueOrDefault(key, key);
     }
 
     /// <summary>Expands final display text without modifying composite-format placeholders.</summary>
-    private static string Expand(string text) => "[" + text + new string('~', Math.Max(4, text.Length / 3)) + "]";
+    private static string Expand(string text)
+    {
+        return "[" + text + new string('~', Math.Max(4, text.Length / 3)) + "]";
+    }
 }

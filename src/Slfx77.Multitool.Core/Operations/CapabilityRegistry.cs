@@ -12,17 +12,21 @@ public sealed class CapabilityRegistry
         ArgumentNullException.ThrowIfNull(capability);
         ArgumentException.ThrowIfNullOrWhiteSpace(capability.Id);
         if (!_capabilities.TryAdd(capability.Id, capability))
-        {
             throw new ArgumentException($"Capability '{capability.Id}' is already registered.", nameof(capability));
-        }
     }
 
     /// <summary>Returns a deterministic snapshot suitable for GUI menus and CLI capability output.</summary>
     /// <returns>The implemented capabilities in identifier order.</returns>
-    public IReadOnlyList<OperationCapability> List() => _capabilities.Values.ToArray();
+    public IReadOnlyList<OperationCapability> List()
+    {
+        return _capabilities.Values.ToArray();
+    }
 
     /// <summary>Finds a capability by its invariant identifier.</summary>
     /// <param name="id">The operation identifier.</param>
     /// <returns>The capability, or null when the application does not implement it.</returns>
-    public OperationCapability? Find(string id) => _capabilities.GetValueOrDefault(id);
+    public OperationCapability? Find(string id)
+    {
+        return _capabilities.GetValueOrDefault(id);
+    }
 }

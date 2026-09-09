@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Core.Settings;
 /// <summary>Reads and atomically writes portable theme/language preferences without reflection serialization.</summary>
 public sealed class PreferencesStore : IDisposable
 {
-    private readonly SemaphoreSlim _saveGate = new(1, 1);
     private readonly string _path;
+    private readonly SemaphoreSlim _saveGate = new(1, 1);
     private bool _disposed;
 
     /// <summary>Creates a preference store at an explicit path.</summary>
@@ -16,6 +16,14 @@ public sealed class PreferencesStore : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         _path = Path.GetFullPath(path);
+    }
+
+    /// <summary>Releases the save gate after callers have awaited all pending operations.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _saveGate.Dispose();
     }
 
     /// <summary>Loads stored preferences or the defaults when the file does not exist.</summary>
@@ -27,15 +35,15 @@ public sealed class PreferencesStore : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         try
         {
-            await using var stream = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
+            await using var stream = new FileStream(_path, FileMode.Open, FileAccess.Read,
+                FileShare.Read | FileShare.Delete,
                 4096, FileOptions.Asynchronous);
-            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var version) ||
                 version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number) || number != 1)
-            {
                 throw new JsonException("Unsupported preferences version.");
-            }
 
             var theme = root.TryGetProperty("theme", out var themeValue) && themeValue.ValueKind == JsonValueKind.String
                 ? themeValue.GetString() switch
@@ -46,7 +54,8 @@ public sealed class PreferencesStore : IDisposable
                     _ => throw new JsonException("Unknown theme preference.")
                 }
                 : ThemeMode.System;
-            var language = root.TryGetProperty("language", out var languageValue) && languageValue.ValueKind == JsonValueKind.String
+            var language = root.TryGetProperty("language", out var languageValue) &&
+                           languageValue.ValueKind == JsonValueKind.String
                 ? languageValue.GetString() ?? string.Empty
                 : string.Empty;
             ValidateLanguage(language);
@@ -101,23 +110,22 @@ public sealed class PreferencesStore : IDisposable
         }
         finally
         {
-            if (File.Exists(temporary)) { File.Delete(temporary); }
-            _saveGate.Release();
+            try
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+            finally
+            {
+                // A cleanup failure must not prevent a later save from acquiring the gate.
+                _saveGate.Release();
+            }
         }
-    }
-
-    /// <summary>Releases the save gate after callers have awaited all pending operations.</summary>
-    public void Dispose()
-    {
-        if (_disposed) { return; }
-        _disposed = true;
-        _saveGate.Dispose();
     }
 
     /// <summary>Checks that a display-language name can be resolved without changing process culture.</summary>
     private static void ValidateLanguage(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        if (language.Length > 0) { _ = CultureInfo.GetCultureInfo(language); }
+        if (language.Length > 0) _ = CultureInfo.GetCultureInfo(language);
     }
 }

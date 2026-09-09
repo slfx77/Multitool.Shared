@@ -1,14 +1,16 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Assets;
 
 namespace Slfx77.Multitool.Core.Browsing;
 
 /// <summary>One immutable source generation with reference-counted resource ownership.</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
-    Justification = "The session and leases release ownership through RetireAsync/ReleaseAsync; public disposal would invalidate active readers.")]
+[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
+    Justification =
+        "The session and leases release ownership through RetireAsync/ReleaseAsync; public disposal would invalidate active readers.")]
 public sealed class BrowserSnapshot
 {
-    private readonly object _gate = new();
     private readonly CancellationTokenSource _cancellation = new();
+    private readonly object _gate = new();
     private int _owners = 1;
     private bool _retired;
 
@@ -36,10 +38,7 @@ public sealed class BrowserSnapshot
     {
         lock (_gate)
         {
-            if (_retired)
-            {
-                throw new InvalidOperationException("Cannot acquire a retired source snapshot.");
-            }
+            if (_retired) throw new InvalidOperationException("Cannot acquire a retired source snapshot.");
 
             _owners++;
             return new BrowserLease(this);
@@ -51,10 +50,7 @@ public sealed class BrowserSnapshot
     {
         lock (_gate)
         {
-            if (_retired)
-            {
-                return;
-            }
+            if (_retired) return;
 
             _retired = true;
         }
@@ -74,10 +70,7 @@ public sealed class BrowserSnapshot
     {
         lock (_gate)
         {
-            if (--_owners != 0)
-            {
-                return;
-            }
+            if (--_owners != 0) return;
         }
 
         try

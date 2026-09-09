@@ -1,7 +1,7 @@
 # Linux acceptance, September 9, 2026
 
-OTV, AWT's final package `.4` snapshot, NMT's `.3` snapshot, and an independent package consumer passed real Linux
-execution. This record separates portable runtime evidence from
+All four applications and an independent package consumer passed real Linux
+execution in the focused increments recorded below. This record separates portable runtime evidence from
 the Windows GUI checks in `verification.md`; macOS execution remains unverified because no
 macOS host was available.
 
@@ -205,3 +205,177 @@ separate from the retained source archives and command logs.
 | `linux-acceptance.sh` | `63841819de52fa250ecc524b3f82416ccf9568d2c6e8a9714e8a781b150553c7` |
 | `prepare-linux-acceptance.py` | `c72773ba0130bc235be12e4367a100f90c4f975f39bee9036e001dfbc73178b7` |
 | `run-linux-acceptance.ps1` | `52c44392df1a06ce273bbd181dd2fc7d7a534c8f17ca4e2bc61dc2501f2df826` |
+
+## AWT scene dialogue/audio follow-up
+
+The fresh `acceptance-20260909-awt-dialogue-v2` snapshot adds the verified
+`lcp-pc-scene-vo-v1` resolver, JSON CLI, and original-WAVE export to the earlier `.4` AWT
+acceptance. It retains the same immutable Core/Media `.4` packages. The default suite and
+Windows preview evidence are recorded separately in AWT's `docs/modernization.md`.
+
+```powershell
+python tools/validation/prepare-linux-acceptance.py --label acceptance-20260909-awt-dialogue-v2 --apps awt
+./tools/validation/run-linux-acceptance.ps1 -Label acceptance-20260909-awt-dialogue-v2 -Phase prepare
+./tools/validation/run-linux-acceptance.ps1 -Label acceptance-20260909-awt-dialogue-v2 -Phase awt-dialogue
+```
+
+The Linux phase runs these operations inside the isolated snapshot, with the existing external
+LCP PC corpus supplied read-only through the source's `Sample` symlink:
+
+```bash
+dotnet build awt/tests/AweMultitool.Tests "${build[@]}"
+dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests'
+dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt"
+"$validation_root/publish/awt/AweMultitool" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue"
+```
+
+`build` contains the reusable script's portable-target, restore-source and compiler-concurrency
+arguments. `fixture` is the original LCP PC `DATA1/Dialogue/BM_Front.sbt` file; the export command
+is run a second time to verify exit 1 and an explicit JSON overwrite refusal.
+
+All eight final dialogue tests passed with zero failures or skips, including the available
+99-table corpus: 3,148 rows yielded 1,082 unique matches, 140 missing, 13 ambiguous and 1,913
+unsupported. Portable build and trimmed self-contained publish completed with zero warnings
+and errors. The published executable's stdout parsed directly as JSON and selected original
+line 1 with table hash `258dbede1741eedea8ffc20bb0fba3c89d9383418b27588461bc002e745beb21`.
+It exported `VO/BM_Front/BM_Frontaaa.wav`, whose bytes exactly match the original `.sbv`:
+SHA-256 `9019ca3385dbf7c7ad6bbc0950274a714aaf242b4eb0e76fc6a538e84ce81f63`, mono WAVE,
+22,050 Hz, 49,338 frames. The second export refused the existing destination and preserved it.
+
+The first `awt-dialogue-v1` run passed 16 dialogue and existing audio catalog/command cases,
+but its published-executable JSON check failed because the application's existing ASCII startup
+banner preceded the report. The entry point now suppresses that banner for `dialogue-audio`.
+A fresh v2 source/cache/publish and the Windows GUI-target executable both verified valid JSON.
+The failed attempt remains in the ignored evidence directory. The two test runs overlap.
+
+| Final v2 artifact | SHA-256 |
+|---|---|
+| Source archive | `e544d37091279814033d0d47c59461e161575967fbc5cf87864918717b063f9a` |
+| Source manifest | `d3005213272251609feaf82acf89408d4722c583d727380b67b15d6ee4180cc9` |
+| AWT source set, 513 files | `43d3e56329847884fba21971299958b3247fbaf14baa0f4449c807b5a74085c6` |
+| Published Linux executable | `b72f1ac74afe63ad58891c729a9da37c06b6710aa156478634082fa982c90415` |
+| Immutable executed `linux-acceptance.sh` copy | `b15c9c46829d582be42c40233350b97573413211624b04cbaf503bad9d9d1e3e` |
+
+Evidence under `TestOutput/linux-acceptance/acceptance-20260909-awt-dialogue-v2` includes
+`awt-dialogue-build.log`, `awt-dialogue-tests.log`, `awt-dialogue-publish.log`,
+`awt-dialogue-export.json`, `awt-dialogue-overwrite.json`, and
+`awt-dialogue-published-summary.json`. All app source hashes matched the snapshot after final
+Windows verification; later changes only record evidence and ignore local verification artifacts.
+No Linux audio device or GUI ran. The fixture establishes path/content identity, not semantic
+speaker recognition, lip synchronization, or mappings for other games. macOS remains unverified.
+
+## BMT exact lockfile preservation audit
+
+The accepted `acceptance-20260909-bmt-v4` Linux run compiled and published the portable app and
+passed 154 focused tests, but its restore used `BuildTestsOnly=true` without locked mode. A
+subsequent manifest check found one changed source lock: the app's `packages.lock.json` lost its
+four Windows-TFM target groups. Its four retained `net10.0` and runtime-specific groups have
+exactly identical dependency records, including resolved versions, content hashes and dependency
+edges. Tests and tool locks did not change. This is target-matrix pruning, not package-version drift.
+The structural comparison is retained in `TestOutput/bmt-lock-drift.json`.
+
+A separate `bmt-locked-restore-v1` fixture was extracted from the original acceptance archive into
+`/home/slfx77/.cache/multitool-modernization-20260909/bmt-locked-restore-v1`. All source/package
+hashes matched the archive manifest before execution. It used its own NuGet package directory and
+the same SDK 10.0.400, under the machine-global compiler mutex. Neither the accepted Linux tree
+nor an application source/lockfile was edited. The archive manifest SHA-256 is
+`068772165ffde4268455d0820f9dfdc76b9c88407d681032de42e02205ae8f22`.
+
+These commands restored the complete framework/RID graph, then resolved portable references and
+Linux-RID packages without restoring or compiling application code:
+
+```bash
+dotnet restore bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj --locked-mode --configfile NuGet.Config -p:EnableWindowsTargeting=true -p:Configuration=Release -m:2 -nodeReuse:false
+dotnet build bmt/src/BethesdaMultitool/BethesdaMultitool.csproj --no-restore -f net10.0 -t:ResolveReferences -c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:BuildTestsOnly=true -p:EnableWindowsTargeting=true
+dotnet build bmt/src/BethesdaMultitool/BethesdaMultitool.csproj --no-restore -f net10.0 -r linux-x64 -p:SelfContained=true -t:ResolvePackageAssets -c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:BuildTestsOnly=true -p:EnableWindowsTargeting=true
+```
+
+All commands succeeded; both resolution targets reported zero warnings and errors. All eight app
+framework/RID groups remain in the lock and assets graph. All four source lockfiles remained
+byte-for-byte identical before restore and after both resolution targets:
+
+| BMT lockfile | Unchanged SHA-256 |
+|---|---|
+| `src/BethesdaMultitool/packages.lock.json` | `2ffe350cebc7a9c132aecc09ada58d1eeb3de79e1626f49f38a3bb884b16e750` |
+| `tests/BethesdaMultitool.Tests/packages.lock.json` | `599bfca6ed4a39f41bcd16d1d07241518844fffa70b1d16dba14b566ecd906d0` |
+| `tools/EsmAnalyzer/packages.lock.json` | `38caec220a02ac7b606505d2e2d17d00d2e6ae4328f7eb588af05f1bb2358f3e` |
+| `tools/Shared/packages.lock.json` | `2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a` |
+
+The repeatable sequence is full-matrix `--locked-mode` restore with `EnableWindowsTargeting=true`
+and no portable-only TFM override, followed by portable build/publish with `--no-restore`. The
+maintained BMT runner now uses that sequence and compares every source lock to its original
+manifest before restore, after restore, and after publish. It fails if any lock bytes differ.
+The modified shell script passed `bash -n`. The full 154-test/build/publish acceptance was not
+repeated solely for this runner correction: it already exercised the identical portable package
+records. This new evidence establishes locked restore and reference resolution, not another full
+compile/publish or a Windows GUI build on Linux. Other app runner phases are unchanged and their
+earlier execution does not retroactively become locked-mode evidence.
+
+Evidence is in `TestOutput/bmt-locked-restore-v1`: `initial-hashes.json`, `locked-restore.log`,
+`portable-resolve-references.log`, `linux-rid-resolve-packages.log`, and `final-lock-check.json`.
+The executed experiment script `TestOutput/bmt-locked-restore-v1.sh` has SHA-256
+`cea2b806f2f416e8c7fad5c1ca86b4afd18b7c310b56860a210ae46ed3d3a3a3`;
+the maintained `tools/validation/linux-acceptance.sh` immediately after this correction has SHA-256
+`15971a30a42fa5fe3876ba2c57726858decac56ae483dd29a92ae01cfedadb67`.
+
+## BMT portable integration acceptance
+
+The `acceptance-20260909-bmt-v4` archive contains 5,209 captured BMT source files,
+including the required DDX submodule source. SHA-256 of the archive is
+`5cebc444d76998b3f2658517b74f4c18330fe579d54b61bc1bb9b2aabf307e5d`.
+The immutable executed shell copy is
+`931e1df8e868f1aa630d635f52ea37b18b9e38fa579e79a88913bc36dc65820d`.
+
+The test build completed in 10m52s with zero errors and 70 existing test-project
+warnings. All 154 focused tests passed. The published self-contained Linux binary
+passed all 17 commands in `tools/validation/bmt-published-smoke.py`: folder/ZIP
+enumeration, overlapping selections and exclusions, unique relative outputs,
+partial failure preservation, overwrite and traversal refusals, LIP samples and
+malformed inputs, unique/missing/ambiguous voice identity and selected export, and
+XML sidecar/stale-link handling. These fixtures are synthetic and contain no
+private corpus bytes. The same helper passed against the Windows-hosted portable
+entrypoint. Its float validation compares the resulting float32 representations,
+avoiding an invalid comparison between source float32 and Python float64 values.
+
+The published executable SHA-256 is
+`c1622f8c700622d906ab703302eb0c86238c41aa7fd73fe0e4fc7a08d79d0f6b`.
+The executed Python helper SHA-256 is
+`5336581bdfca08e001f8452af3ec1cea9bcd2700e9f63615cdc7f8f838b16522`.
+Evidence under the label includes `bmt-build.log`, `bmt-tests.log`,
+`bmt-publish.log`, and `bmt-published-summary.json`. Later runner revisions capture
+the Python helper in the immutable source archive. The lock preservation audit
+above states the precise restore limitation and its separate verification.
+
+## NMT workflow migration acceptance
+
+`acceptance-20260909-workflow-v5-final` contains 3,629 NMT source files and uses the
+exact Core `.5` package. Its archive SHA-256 is
+`54f0296aea82e158eeafd53129f94210a245d029bee3276a6b27f034323ea1db`.
+The workflow phase built successfully in 3m39.54s with zero errors and 522 existing
+warnings. All 12 portable workflow tests passed; the thirteenth test explicitly
+skipped Windows registry access. This checks portable persistence, path precedence,
+and settings semantics; the actual one-time registry import passed on Windows.
+No new NMT publish is implied by this test-only follow-up. Evidence is
+`nmt-workflow-build.log` and `nmt-workflow-tests.log` under that label.
+
+## Shared cleanup and package `.6` acceptance
+
+The `acceptance-20260909-shared-cleanup` source archive SHA-256 is
+`9bd7a269f4be64e54a2ef1c39fb417ed1d93f7b5abaf63f057023f5e3a1e86cf`.
+It contains the final cleaned C# source before the package-version metadata bump
+from `.5` to `.6`. Core passed 44 tests, Media eight, and DevTools five, all with no
+failures or skips. All three builds have zero warnings and errors. The reusable
+runner no longer forces `TargetFrameworks` on single-target shared test projects,
+so xUnit imports its correct entrypoint properties without CS8892 warnings.
+
+The subsequent `acceptance-20260909-consumer-v6` run contains only the maintained
+package-consumer source, its exact package lock, validation helper, and immutable
+packages. Archive SHA-256 is
+`d955b8b85dc745fa873c85433e5c984c7a36e96557f3d2a5bea03eb9ad1d2177`;
+executed shell SHA-256 is
+`5a0becd7fd5b1268e59eb7b2b5910de869800414e15b590aebdbab8d05380ee7`.
+An empty Linux package cache restored Core/Media `.6` in locked mode. All ten
+source-lifetime, preferences and GLB checks passed with zero build warnings/errors.
+The resolved graph contains packages only, with no sibling source/project
+references; the committed lock remained byte-identical. This portable consumer
+does not load the Windows-only WinUI package. No packages were publicly published.

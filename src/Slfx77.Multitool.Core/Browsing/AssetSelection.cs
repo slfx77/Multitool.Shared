@@ -5,8 +5,8 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <summary>Tracks checked assets independently of preview focus, using directory selection rules.</summary>
 public sealed class AssetSelection
 {
-    private readonly Dictionary<string, bool> _rules;
     private readonly StringComparer _comparer;
+    private readonly Dictionary<string, bool> _rules;
 
     /// <summary>Creates an empty selection for one source.</summary>
     /// <param name="sourceId">The source to which selected assets belong.</param>
@@ -30,9 +30,7 @@ public sealed class AssetSelection
     {
         var normalized = AssetPath.Normalize(path);
         foreach (var descendant in _rules.Keys.Where(key => AssetPath.IsWithin(key, normalized, _comparer)).ToArray())
-        {
             _rules.Remove(descendant);
-        }
 
         _rules[normalized] = selected;
     }
@@ -45,15 +43,9 @@ public sealed class AssetSelection
         var current = AssetPath.Normalize(path);
         while (true)
         {
-            if (_rules.TryGetValue(current, out var selected))
-            {
-                return selected;
-            }
+            if (_rules.TryGetValue(current, out var selected)) return selected;
 
-            if (current.Length == 0)
-            {
-                return false;
-            }
+            if (current.Length == 0) return false;
 
             var separator = current.LastIndexOf('/');
             current = separator >= 0 ? current[..separator] : string.Empty;
@@ -70,14 +62,9 @@ public sealed class AssetSelection
         foreach (var entry in catalog)
         {
             if (!StringComparer.Ordinal.Equals(entry.Reference.SourceId, SourceId))
-            {
                 throw new ArgumentException("The catalog contains assets from another source.", nameof(catalog));
-            }
 
-            if (IsSelected(entry.Reference.Path))
-            {
-                entries.TryAdd(entry.Reference.Path, entry);
-            }
+            if (IsSelected(entry.Reference.Path)) entries.TryAdd(entry.Reference.Path, entry);
         }
 
         return entries.Values.ToArray();

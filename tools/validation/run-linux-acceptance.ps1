@@ -1,9 +1,19 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,
-    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'shared', 'workflow', 'awt-dialogue')][string]$Phase
+    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'shared', 'workflow', 'awt-dialogue')][string]$Phase
 )
 $ErrorActionPreference = 'Stop'
-$scriptPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'linux-acceptance.sh')).Path
+$sourceScript = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'linux-acceptance.sh')).Path
+$scriptHash = (Get-FileHash -LiteralPath $sourceScript -Algorithm SHA256).Hash.ToLowerInvariant()
+# Bash can read further script bytes after a long command finishes. Keep the exact
+# script beside its source so its relative repository-root calculation is stable.
+$scriptPath = Join-Path $PSScriptRoot ('linux-acceptance.' + $scriptHash + '.sh')
+if (-not (Test-Path -LiteralPath $scriptPath)) { [IO.File]::Copy($sourceScript, $scriptPath, $false) }
+if ((Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $scriptHash -or
+    (Get-FileHash -LiteralPath $sourceScript -Algorithm SHA256).Hash.ToLowerInvariant() -ne $scriptHash) {
+    throw 'Validation script changed while its immutable copy was prepared.'
+}
+Write-Host "Validation script SHA-256: $scriptHash"
 $linuxScript = & wsl -d Ubuntu -- wslpath -a -u $scriptPath.Replace('\', '/')
 if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the validation script path in WSL.' }
 $linuxScript = $linuxScript.Trim()

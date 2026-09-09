@@ -1,5 +1,5 @@
-using System.Xml.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Slfx77.Multitool.DevTools;
 
@@ -11,10 +11,7 @@ public static class DependencyChecks
     {
         Validate(policy);
         var path = Path.Combine(Path.GetFullPath(root), "Directory.Packages.props");
-        if (!File.Exists(path))
-        {
-            return ["Missing Directory.Packages.props; run dependencies sync before restore."];
-        }
+        if (!File.Exists(path)) return ["Missing Directory.Packages.props; run dependencies sync before restore."];
 
         var document = XDocument.Load(path, LoadOptions.PreserveWhitespace);
         var issues = new List<string>();
@@ -28,23 +25,16 @@ public static class DependencyChecks
             }
 
             if (entries[0].AncestorsAndSelf().Any(element => element.Attribute("Condition") is not null))
-            {
                 issues.Add($"{package.Key}: policy-managed PackageVersion has a condition.");
-            }
 
             var actual = Version(entries[0]);
-            if (actual != package.Value)
-            {
-                issues.Add($"{package.Key}: expected {package.Value}, found {actual}.");
-            }
+            if (actual != package.Value) issues.Add($"{package.Key}: expected {package.Value}, found {actual}.");
         }
 
         var enabled = document.Descendants().Any(element => element.Name.LocalName == "ManagePackageVersionsCentrally"
-            && string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase));
-        if (!enabled)
-        {
-            issues.Add("ManagePackageVersionsCentrally is not enabled by Directory.Packages.props.");
-        }
+                                                            && string.Equals(element.Value.Trim(), "true",
+                                                                StringComparison.OrdinalIgnoreCase));
+        if (!enabled) issues.Add("ManagePackageVersionsCentrally is not enabled by Directory.Packages.props.");
 
         return issues;
     }
@@ -57,19 +47,18 @@ public static class DependencyChecks
         var document = File.Exists(path) ? XDocument.Load(path) : new XDocument(new XElement("Project"));
         var project = document.Root ?? throw new InvalidDataException("Central package file has no root element.");
         var namespaceName = project.Name.Namespace;
-        var central = project.Descendants().FirstOrDefault(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
+        var central = project.Descendants()
+            .FirstOrDefault(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
         if (central is null)
-        {
             project.AddFirst(new XElement(namespaceName + "PropertyGroup",
                 new XElement(namespaceName + "ManagePackageVersionsCentrally", "true")));
-        }
         else if (!central.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidDataException("Central package management is explicitly disabled; resolve that policy before syncing.");
-        }
+            throw new InvalidDataException(
+                "Central package management is explicitly disabled; resolve that policy before syncing.");
 
         var group = project.Elements().FirstOrDefault(element => element.Name.LocalName == "ItemGroup"
-            && (string?)element.Attribute("Label") == "Multitool dependency policy");
+                                                                 && (string?)element.Attribute("Label") ==
+                                                                 "Multitool dependency policy");
         if (group is null)
         {
             group = new XElement(namespaceName + "ItemGroup", new XAttribute("Label", "Multitool dependency policy"));
@@ -79,10 +68,10 @@ public static class DependencyChecks
         foreach (var package in policy.Packages.OrderBy(item => item.Key, StringComparer.Ordinal))
         {
             var entries = FindVersions(document, package.Key).ToArray();
-            if (entries.Length > 1 || entries.Any(element => element.AncestorsAndSelf().Any(ancestor => ancestor.Attribute("Condition") is not null)))
-            {
-                throw new InvalidDataException($"Refusing to overwrite ambiguous or conditional versions for {package.Key}.");
-            }
+            if (entries.Length > 1 || entries.Any(element =>
+                    element.AncestorsAndSelf().Any(ancestor => ancestor.Attribute("Condition") is not null)))
+                throw new InvalidDataException(
+                    $"Refusing to overwrite ambiguous or conditional versions for {package.Key}.");
 
             if (entries.Length == 0)
             {
@@ -96,35 +85,39 @@ public static class DependencyChecks
             }
         }
 
-        ReportJson.WriteText(path, document.ToString() + "\n");
+        ReportJson.WriteText(path, document + "\n");
     }
 
     /// <summary>Rejects empty policies and non-exact package versions instead of letting restore select a version.</summary>
     private static void Validate(DependencyPolicy policy)
     {
         if (policy.SchemaVersion != 1 || string.IsNullOrWhiteSpace(policy.Version) || policy.Packages.Count == 0)
-        {
-            throw new InvalidDataException("Dependency policy requires schemaVersion 1, a version, and package entries.");
-        }
+            throw new InvalidDataException(
+                "Dependency policy requires schemaVersion 1, a version, and package entries.");
 
         foreach (var package in policy.Packages)
-        {
             if (string.IsNullOrWhiteSpace(package.Key) || string.IsNullOrWhiteSpace(package.Value)
-                || !Regex.IsMatch(package.Value,
-                    @"^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$",
-                    RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
-            {
-                throw new InvalidDataException($"Policy package {package.Key} requires an exact literal package version.");
-            }
-        }
+                                                       || !Regex.IsMatch(package.Value,
+                                                           @"^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$",
+                                                           RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
+                throw new InvalidDataException(
+                    $"Policy package {package.Key} requires an exact literal package version.");
     }
 
     /// <summary>Finds both Include and Update central-version entries, leaving duplicates visible.</summary>
-    private static IEnumerable<XElement> FindVersions(XDocument document, string name) => document.Descendants()
-        .Where(element => element.Name.LocalName == "PackageVersion"
-            && string.Equals((string?)element.Attribute("Include") ?? (string?)element.Attribute("Update"), name, StringComparison.OrdinalIgnoreCase));
+    private static IEnumerable<XElement> FindVersions(XDocument document, string name)
+    {
+        return document.Descendants()
+            .Where(element => element.Name.LocalName == "PackageVersion"
+                              && string.Equals(
+                                  (string?)element.Attribute("Include") ?? (string?)element.Attribute("Update"), name,
+                                  StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>Reads an MSBuild version attribute or child metadata element.</summary>
-    private static string Version(XElement element) => (string?)element.Attribute("Version")
-        ?? element.Elements().FirstOrDefault(child => child.Name.LocalName == "Version")?.Value ?? "unresolved";
+    private static string Version(XElement element)
+    {
+        return (string?)element.Attribute("Version")
+               ?? element.Elements().FirstOrDefault(child => child.Name.LocalName == "Version")?.Value ?? "unresolved";
+    }
 }

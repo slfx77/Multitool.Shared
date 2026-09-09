@@ -7,17 +7,17 @@ namespace Slfx77.Multitool.Core.Caching;
 /// <typeparam name="TValue">A managed value whose ownership is not transferred on eviction.</typeparam>
 public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
 {
-    private readonly Lock _gate = new();
     private readonly Dictionary<TKey, LinkedListNode<Entry>> _entries;
-    private readonly LinkedList<Entry> _order = new();
-    private readonly int _maximumEntries;
+    private readonly Lock _gate = new();
     private readonly long _maximumBytes;
+    private readonly int _maximumEntries;
+    private readonly LinkedList<Entry> _order = new();
     private readonly Func<TValue, long> _sizeOf;
-    private int _count;
     private long _bytes;
+    private int _count;
+    private long _evictions;
     private long _hits;
     private long _misses;
-    private long _evictions;
 
     /// <summary>Creates a cache with strict positive entry and byte limits.</summary>
     /// <param name="maximumEntries">Maximum resident entries, including negative results.</param>
@@ -56,6 +56,7 @@ public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
                 _hits++;
                 return true;
             }
+
             _misses++;
             value = default;
             return false;
@@ -67,7 +68,10 @@ public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
     /// <returns>Whether a positive or negative result is cached.</returns>
     public bool Contains(TKey key)
     {
-        lock (_gate) return _entries.ContainsKey(key);
+        lock (_gate)
+        {
+            return _entries.ContainsKey(key);
+        }
     }
 
     /// <summary>Stores a value and evicts least-recent entries until both limits hold.</summary>
@@ -106,7 +110,10 @@ public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
     }
 
     /// <summary>Invalidates all entries while retaining cumulative diagnostic counters.</summary>
-    public void Clear() => TrimToBytes(0);
+    public void Clear()
+    {
+        TrimToBytes(0);
+    }
 
     /// <summary>Removes one node while the caller holds the cache lock.</summary>
     private void Remove(LinkedListNode<Entry> node)

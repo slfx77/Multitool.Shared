@@ -2,10 +2,10 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Encodes complete application-assembled glTF graphs and commits GLB files atomically.</summary>
 /// <remarks>
-/// Application adapters retain responsibility for material fallback and native rendering policy.
-/// Encoding does not flatten hierarchy, smooth normals, bake animations, or replace extras.
-/// Cancellation is checked before and after encoding and at stream operations; SharpGLTF's CPU work
-/// between writes is synchronous and cannot be interrupted by this boundary.
+///     Application adapters retain responsibility for material fallback and native rendering policy.
+///     Encoding does not flatten hierarchy, smooth normals, bake animations, or replace extras.
+///     Cancellation is checked before and after encoding and at stream operations; SharpGLTF's CPU work
+///     between writes is synchronous and cannot be interrupted by this boundary.
 /// </remarks>
 public static class GltfExporter
 {
@@ -31,9 +31,7 @@ public static class GltfExporter
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.CanWrite)
-        {
             throw new ArgumentException("The GLB destination must be writable.", nameof(destination));
-        }
 
         using var guarded = new CancellationWriteStream(destination, leaveOpen, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -74,10 +72,7 @@ public static class GltfExporter
         }
         finally
         {
-            if (File.Exists(temporary))
-            {
-                File.Delete(temporary);
-            }
+            if (File.Exists(temporary)) File.Delete(temporary);
         }
     }
 
@@ -87,17 +82,16 @@ public static class GltfExporter
         ArgumentException.ThrowIfNullOrWhiteSpace(stem);
         if (stem is "." or ".." || stem.EndsWith('.') || stem.EndsWith(' ') ||
             stem.Any(character => character < ' ' || "<>:\"/\\|?*".Contains(character, StringComparison.Ordinal)))
-        {
             throw new ArgumentException("The GLB stem must be one portable filename component.", nameof(stem));
-        }
 
         var first = stem.Split('.')[0];
-        if (first.Equals("CON", StringComparison.OrdinalIgnoreCase) || first.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
-            first.Equals("AUX", StringComparison.OrdinalIgnoreCase) || first.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
+        if (first.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
+            first.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
+            first.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
+            first.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
             (first.Length == 4 && first[3] is >= '1' and <= '9' &&
-             (first.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || first.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))))
-        {
+             (first.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
+              first.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))))
             throw new ArgumentException("The GLB stem is reserved by a supported host platform.", nameof(stem));
-        }
     }
 }

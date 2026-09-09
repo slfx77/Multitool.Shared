@@ -5,8 +5,10 @@ public sealed record SourcePolicy
 {
     /// <summary>Gets the supported policy schema revision.</summary>
     public int SchemaVersion { get; init; } = 1;
+
     /// <summary>Gets the repository-relative directories containing managed projects.</summary>
     public string[] SourceRoots { get; init; } = ["src", "tests", "tools"];
+
     /// <summary>Gets exclusions with an explicit ownership or generation reason.</summary>
     public SourceExclusion[] Exclusions { get; init; } = [];
 }

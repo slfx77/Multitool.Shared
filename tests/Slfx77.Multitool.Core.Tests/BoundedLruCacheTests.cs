@@ -10,7 +10,7 @@ public sealed class BoundedLruCacheTests
     [Fact]
     public void NegativeResultsAreCachedAndCountTowardBothLimits()
     {
-        var cache = new BoundedLruCache<string, byte[]?>(2, 10, value => value?.LongLength ?? 0);
+        var cache = new BoundedLruCache<string, byte[]?>(2, 10, payload => payload?.LongLength ?? 0);
         Assert.False(cache.TryGet("missing", out _));
         cache.Set("missing", null);
         Assert.True(cache.TryGet("missing", out var value));

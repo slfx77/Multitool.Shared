@@ -7,7 +7,14 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks durable migration, failed-write preservation, and updates from independent settings instances.</summary>
 public sealed class WorkflowSettingsStoreTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "multitool-workflow-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "multitool-workflow-" + Guid.NewGuid().ToString("N"));
+
+    /// <summary>Deletes only this test instance's generated temporary directory.</summary>
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+    }
 
     /// <summary>A removed migrated value stays removed across store instances and later legacy changes.</summary>
     [Fact]
@@ -16,11 +23,19 @@ public sealed class WorkflowSettingsStoreTests : IDisposable
         var imports = 0;
         var legacy = new Dictionary<string, string> { ["Bank"] = "original.sf2", ["Volume"] = "0.25" };
         var path = Path.Combine(_directory, "workflow.json");
-        var store = new WorkflowSettingsStore(path, () => { imports++; return legacy; });
+        var store = new WorkflowSettingsStore(path, () =>
+        {
+            imports++;
+            return legacy;
+        });
         Assert.Equal("original.sf2", store.Load()["Bank"]);
         Assert.True(store.Set("Bank", null));
         legacy["Bank"] = "changed.dls";
-        var reopened = new WorkflowSettingsStore(path, () => { imports++; return legacy; });
+        var reopened = new WorkflowSettingsStore(path, () =>
+        {
+            imports++;
+            return legacy;
+        });
         Assert.False(reopened.Load().ContainsKey("Bank"));
         Assert.Equal("0.25", reopened.Load()["Volume"]);
         Assert.Equal(1, imports);
@@ -34,7 +49,8 @@ public sealed class WorkflowSettingsStoreTests : IDisposable
         var attempts = 0;
         var path = Path.Combine(_directory, "workflow.json");
         var store = new WorkflowSettingsStore(path, () => ++attempts == 1
-            ? throw new IOException("Unavailable legacy source") : new Dictionary<string, string> { ["Path"] = "restored" });
+            ? throw new IOException("Unavailable legacy source")
+            : new Dictionary<string, string> { ["Path"] = "restored" });
         Assert.Throws<IOException>(() => store.Load());
         Assert.False(File.Exists(path));
         Assert.Equal("restored", store.Load()["Path"]);
@@ -64,7 +80,8 @@ public sealed class WorkflowSettingsStoreTests : IDisposable
     {
         var path = Path.Combine(_directory, "workflow.json");
         await Task.WhenAll(Enumerable.Range(0, 20).Select(index => Task.Run(() =>
-            new WorkflowSettingsStore(path).Set("option" + index, "value" + index), TestContext.Current.CancellationToken)));
+                new WorkflowSettingsStore(path).Set("option" + index, "value" + index),
+            TestContext.Current.CancellationToken)));
         var reader = new WorkflowSettingsStore(path);
         Assert.Equal(20, reader.Load().Count);
         Assert.False(reader.Set("option1", "value1"));
@@ -82,11 +99,5 @@ public sealed class WorkflowSettingsStoreTests : IDisposable
         Assert.Throws<IOException>(() => store.Set("huge", new string('x', 1024 * 1024)));
         Assert.Equal("original", Assert.Single(store.Load()).Value);
         Assert.Empty(Directory.EnumerateFiles(_directory, "*.tmp"));
-    }
-
-    /// <summary>Deletes only this test instance's generated temporary directory.</summary>
-    public void Dispose()
-    {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
     }
 }

@@ -19,7 +19,7 @@ foreach ($packageId in $packageIds) {
     if (Test-Path -LiteralPath $packageFile) { throw "Package version already exists: $packageFile" }
 }
 $packageStaging = Join-Path $packageRoot ('TestOutput/pack-' + [Guid]::NewGuid().ToString('N'))
-& (Join-Path $PSScriptRoot 'build.ps1') -Action pack -BuildArgs @("-p:Version=$Version", '-o', $packageStaging)
+& (Join-Path $PSScriptRoot 'build.ps1') -Action pack -BuildArgs @("-p:Version=$Version", '-p:RestoreLockedMode=true', '-o', $packageStaging)
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 [IO.Directory]::CreateDirectory($packageOutput) | Out-Null
 foreach ($packageId in $packageIds) {

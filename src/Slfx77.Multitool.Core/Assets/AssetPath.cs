@@ -13,15 +13,11 @@ public static class AssetPath
         var normalized = path.Replace('\\', '/');
         if (normalized.StartsWith('/') || normalized.Contains('\0') ||
             (normalized.Length >= 2 && char.IsAsciiLetter(normalized[0]) && normalized[1] == ':'))
-        {
             throw new ArgumentException("Asset paths must be relative to their source.", nameof(path));
-        }
 
         var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Contains("..", StringComparer.Ordinal))
-        {
             throw new ArgumentException("Asset paths cannot traverse outside their source.", nameof(path));
-        }
 
         return string.Join('/', segments.Where(static segment => segment != "."));
     }

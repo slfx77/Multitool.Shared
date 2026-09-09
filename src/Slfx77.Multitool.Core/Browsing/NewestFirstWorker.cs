@@ -4,24 +4,24 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <typeparam name="T">A request whose result will be published by the caller.</typeparam>
 public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
 {
+    private readonly CancellationTokenSource _cancellation = new();
+    private readonly int _capacity;
+    private readonly Action<T>? _discard;
     private readonly Lock _gate = new();
     private readonly LinkedList<T> _pending = new();
-    private readonly SemaphoreSlim _signal = new(0, 1);
-    private readonly CancellationTokenSource _cancellation = new();
     private readonly Action<T, CancellationToken> _process;
-    private readonly Action<T>? _discard;
-    private readonly int _capacity;
-    private readonly Task _worker;
+    private readonly SemaphoreSlim _signal = new(0, 1);
     private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private int _stopping;
-    private int _disposed;
-    private int _pendingCount;
-    private int _inFlight;
-    private int _workerThreadId;
+    private readonly Task _worker;
     private int _cancellationThreadId;
-    private long _processed;
+    private int _disposed;
     private long _failures;
+    private int _inFlight;
     private string? _lastError;
+    private int _pendingCount;
+    private long _processed;
+    private int _stopping;
+    private int _workerThreadId;
 
     /// <summary>Starts a dedicated worker whose callbacks never wait on the UI dispatcher.</summary>
     /// <param name="process">Processes a dequeued request and observes cancellation.</param>
@@ -35,7 +35,8 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
         _capacity = capacity;
         _discard = discard;
         CancellationToken = _cancellation.Token;
-        _worker = Task.Factory.StartNew(Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        _worker = Task.Factory.StartNew(Run, CancellationToken.None, TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
     }
 
     /// <summary>The retained token remains readable after shutdown.</summary>
@@ -56,6 +57,28 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// <summary>The most recent callback error without retaining its exception object graph.</summary>
     public string? LastError => Volatile.Read(ref _lastError);
 
+    /// <summary>Cancels waiting work and asynchronously drains the active callback.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (Volatile.Read(ref _disposed) != 0) return;
+        ThrowIfSelfDisposal();
+        Stop();
+        await _stopped.Task.ConfigureAwait(false);
+        await _worker.ConfigureAwait(false);
+        ReleaseResources();
+    }
+
+    /// <summary>Cancels waiting work and blocks until the active callback releases its source.</summary>
+    public void Dispose()
+    {
+        if (Volatile.Read(ref _disposed) != 0) return;
+        ThrowIfSelfDisposal();
+        Stop();
+        _stopped.Task.GetAwaiter().GetResult();
+        _worker.GetAwaiter().GetResult();
+        ReleaseResources();
+    }
+
     /// <summary>Queues a request, evicting the oldest waiting request when capacity is reached.</summary>
     /// <param name="request">The newly visible request.</param>
     /// <returns>False after shutdown; the caller retains responsibility for rejected requests.</returns>
@@ -72,38 +95,21 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                 _pending.RemoveLast();
                 hasEvicted = true;
             }
+
             _pending.AddFirst(request);
             Volatile.Write(ref _pendingCount, _pending.Count);
             if (_signal.CurrentCount == 0) _signal.Release();
         }
+
         if (hasEvicted) Discard(evicted!);
         return true;
     }
 
     /// <summary>Stops accepting requests and signals cancellation without waiting for the active callback.</summary>
     /// <remarks>The owner must still dispose the worker before releasing its source.</remarks>
-    public void Cancel() => Stop();
-
-    /// <summary>Cancels waiting work and blocks until the active callback releases its source.</summary>
-    public void Dispose()
+    public void Cancel()
     {
-        if (Volatile.Read(ref _disposed) != 0) return;
-        ThrowIfSelfDisposal();
         Stop();
-        _stopped.Task.GetAwaiter().GetResult();
-        _worker.GetAwaiter().GetResult();
-        ReleaseResources();
-    }
-
-    /// <summary>Cancels waiting work and asynchronously drains the active callback.</summary>
-    public async ValueTask DisposeAsync()
-    {
-        if (Volatile.Read(ref _disposed) != 0) return;
-        ThrowIfSelfDisposal();
-        Stop();
-        await _stopped.Task.ConfigureAwait(false);
-        await _worker.ConfigureAwait(false);
-        ReleaseResources();
     }
 
     /// <summary>Publishes shutdown before invoking cancellation callbacks outside the queue lock.</summary>
@@ -114,9 +120,16 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
             if (_stopping != 0) return;
             _stopping = 1;
         }
+
         Volatile.Write(ref _cancellationThreadId, Environment.CurrentManagedThreadId);
-        try { _cancellation.Cancel(); }
-        catch (AggregateException exception) { RecordFailure(exception); }
+        try
+        {
+            _cancellation.Cancel();
+        }
+        catch (AggregateException exception)
+        {
+            RecordFailure(exception);
+        }
         finally
         {
             Volatile.Write(ref _cancellationThreadId, 0);
@@ -160,7 +173,13 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                         found = true;
                     }
                 }
-                if (!found) { _signal.Wait(CancellationToken); continue; }
+
+                if (!found)
+                {
+                    _signal.Wait(CancellationToken);
+                    continue;
+                }
+
                 Volatile.Write(ref _inFlight, 1);
                 try
                 {
@@ -168,12 +187,24 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                     _process(request!, CancellationToken);
                     Interlocked.Increment(ref _processed);
                 }
-                catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested) { Discard(request!); }
-                catch (Exception exception) { RecordFailure(exception); Discard(request!); }
-                finally { Volatile.Write(ref _inFlight, 0); }
+                catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested)
+                {
+                    Discard(request!);
+                }
+                catch (Exception exception)
+                {
+                    RecordFailure(exception);
+                    Discard(request!);
+                }
+                finally
+                {
+                    Volatile.Write(ref _inFlight, 0);
+                }
             }
         }
-        catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested)
+        {
+        }
         finally
         {
             T[] discarded;
@@ -183,6 +214,7 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                 _pending.Clear();
                 Volatile.Write(ref _pendingCount, 0);
             }
+
             foreach (var request in discarded) Discard(request);
         }
     }
@@ -190,8 +222,14 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// <summary>Invokes the optional reset callback without letting one faulty reset end the worker.</summary>
     private void Discard(T request)
     {
-        try { _discard?.Invoke(request); }
-        catch (Exception exception) { RecordFailure(exception); }
+        try
+        {
+            _discard?.Invoke(request);
+        }
+        catch (Exception exception)
+        {
+            RecordFailure(exception);
+        }
     }
 
     /// <summary>Records an isolated callback failure for the application's diagnostics adapter.</summary>

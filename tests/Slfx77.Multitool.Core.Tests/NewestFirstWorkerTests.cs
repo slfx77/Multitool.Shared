@@ -11,17 +11,22 @@ public sealed class NewestFirstWorkerTests
     [Fact]
     public async Task WaitingWorkIsBoundedAndNewestVisibleRequestsRunFirst()
     {
-        using var release = new ManualResetEventSlim();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var processed = new ConcurrentQueue<int>();
         var discarded = new ConcurrentQueue<int>();
         await using var worker = new NewestFirstWorker<int>((item, token) =>
         {
-            if (item == 0) { entered.SetResult(); release.Wait(token); }
+            if (item == 0)
+            {
+                entered.SetResult();
+                release.Task.WaitAsync(token).GetAwaiter().GetResult();
+            }
+
             processed.Enqueue(item);
             if (item == 2) finished.SetResult();
-        }, capacity: 2, discarded.Enqueue);
+        }, 2, discarded.Enqueue);
         Assert.True(worker.Enqueue(0));
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         try
@@ -32,7 +37,11 @@ public sealed class NewestFirstWorkerTests
             Assert.Equal(2, worker.PendingCount);
             Assert.Equal([1], discarded.ToArray());
         }
-        finally { release.Set(); }
+        finally
+        {
+            release.TrySetResult();
+        }
+
         await finished.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.Equal([0, 3, 2], processed.ToArray());
     }
@@ -41,31 +50,37 @@ public sealed class NewestFirstWorkerTests
     [Fact]
     public async Task ShutdownCancelsPendingWorkAndDrainsSourceAccessBeforeReturning()
     {
-        using var release = new ManualResetEventSlim();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var discarded = new ConcurrentQueue<int>();
-        var sourceReads = 0;
-        var worker = new NewestFirstWorker<int>((_, _) =>
+        var sourceReads = new ConcurrentQueue<int>();
+        await using var worker = new NewestFirstWorker<int>((_, _) =>
         {
             entered.SetResult();
-            release.Wait(TestContext.Current.CancellationToken);
-            Interlocked.Increment(ref sourceReads);
+            release.Task.WaitAsync(TestContext.Current.CancellationToken).GetAwaiter().GetResult();
+            sourceReads.Enqueue(1);
         }, discard: discarded.Enqueue);
-        worker.Enqueue(1);
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-        worker.Enqueue(2);
-        var token = worker.CancellationToken;
-        var shutdown = worker.DisposeAsync().AsTask();
+        Task shutdown;
         try
         {
+            worker.Enqueue(1);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            worker.Enqueue(2);
+            var token = worker.CancellationToken;
+            shutdown = worker.DisposeAsync().AsTask();
             Assert.True(token.IsCancellationRequested);
             Assert.False(shutdown.IsCompleted);
             Assert.False(worker.Enqueue(3));
-            Assert.Equal(0, Volatile.Read(ref sourceReads));
+            Assert.Empty(sourceReads);
         }
-        finally { release.Set(); }
+        finally
+        {
+            // Release the deliberately uncancellable callback even when an assertion or start wait fails.
+            release.TrySetResult();
+        }
+
         await shutdown.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-        Assert.Equal(1, sourceReads);
+        Assert.Single(sourceReads);
         Assert.Equal([2], discarded.ToArray());
         Assert.True(worker.CancellationToken.IsCancellationRequested);
         worker.Dispose();
@@ -82,7 +97,11 @@ public sealed class NewestFirstWorkerTests
         {
             if (item == 1) throw new InvalidDataException("decode");
             finished.SetResult();
-        }, discard: _ => { failed.SetResult(); throw new InvalidOperationException("reset"); });
+        }, discard: _ =>
+        {
+            failed.SetResult();
+            throw new InvalidOperationException("reset");
+        });
         worker.Enqueue(1);
         await failed.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         worker.Enqueue(2);
@@ -95,7 +114,7 @@ public sealed class NewestFirstWorkerTests
     [Fact]
     public async Task ThrowingCancellationCallbackDoesNotPreventDrainOrRepeatedDisposal()
     {
-        var worker = new NewestFirstWorker<int>((_, _) => { });
+        await using var worker = new NewestFirstWorker<int>((_, _) => { });
         using var registration = worker.CancellationToken.Register(() => throw new InvalidOperationException("cancel"));
         await worker.DisposeAsync();
         Assert.Equal(1, worker.Failures);
@@ -108,19 +127,27 @@ public sealed class NewestFirstWorkerTests
     [Fact]
     public async Task ConcurrentDisposalWaitsForCancellationCallbacksToReleaseTheirResources()
     {
-        using var release = new ManualResetEventSlim();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var worker = new NewestFirstWorker<int>((_, _) => { });
+        await using var worker = new NewestFirstWorker<int>((_, _) => { });
         using var registration = worker.CancellationToken.Register(() =>
         {
             entered.SetResult();
-            release.Wait(TestContext.Current.CancellationToken);
+            release.Task.WaitAsync(TestContext.Current.CancellationToken).GetAwaiter().GetResult();
         });
         var cancel = Task.Run(worker.Cancel, TestContext.Current.CancellationToken);
-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-        var dispose = worker.DisposeAsync().AsTask();
-        try { Assert.False(dispose.IsCompleted); }
-        finally { release.Set(); }
+        Task dispose;
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            dispose = worker.DisposeAsync().AsTask();
+            Assert.False(dispose.IsCompleted);
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
         await Task.WhenAll(cancel, dispose).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.True(worker.CancellationToken.IsCancellationRequested);
     }

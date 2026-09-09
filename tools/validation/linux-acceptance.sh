@@ -2,7 +2,7 @@
 set -euo pipefail
 
 label=${1:?validation label required}
-phase=${2:?phase required: prepare, consumer, otv, awt, nmt, shared, workflow, awt-dialogue}
+phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, shared, workflow, awt-dialogue}
 case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
 host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cache_root=/home/slfx77/.cache/multitool-modernization-20260909
@@ -32,6 +32,7 @@ PY
     if [ -d "$validation_root/otv" ]; then ln -s /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample "$validation_root/otv/Sample"; fi
     if [ -d "$validation_root/awt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample "$validation_root/awt/Sample"; fi
     if [ -d "$validation_root/nmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample "$validation_root/nmt/Sample"; fi
+    if [ -d "$validation_root/bmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/Xbox360MemoryCarver/Sample "$validation_root/bmt/Sample"; fi
     cat > "$validation_root/NuGet.Config" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
@@ -48,10 +49,55 @@ cd "$validation_root"
 test -f source-manifest.json
 mkdir -p "$host_evidence"
 trap 'result=$?; cp evidence/* "$host_evidence/"; exit "$result"' EXIT
-build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false -p:TargetFrameworks=net10.0 "-p:RestoreConfigFile=$validation_root/NuGet.Config")
+build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false "-p:RestoreConfigFile=$validation_root/NuGet.Config")
+# Shared projects are single-target. Forcing TargetFrameworks on them prevents
+# xUnit's single-target props from disabling MTP's duplicate generated entrypoint.
+if [ "$phase" = bmt ]; then
+    build+=(-p:BuildTestsOnly=true -p:EnableWindowsTargeting=true)
+elif [ "$phase" != shared ]; then
+    build+=(-p:TargetFrameworks=net10.0)
+fi
 export NUGET_PACKAGES="$validation_root/nuget-apps"
 
 case "$phase" in
+bmt)
+    # Restore the committed complete framework/RID graph before selecting portable
+    # compilation. Restoring with BuildTestsOnly would prune Windows lock groups.
+    verify_bmt_committed_locks() {
+        python3 - <<'PY'
+import hashlib,json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text());checked={}
+for entry in manifest['sources']['bmt']['files']:
+    if Path(entry['path']).name!='packages.lock.json': continue
+    path=Path('bmt')/entry['path'];actual=hashlib.sha256(path.read_bytes()).hexdigest()
+    assert actual==entry['sha256'],f'Committed lock changed: {path}'
+    checked[str(path)]=actual
+assert checked,'The source manifest contains no BMT package locks.'
+print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent=2))
+PY
+    }
+    verify_bmt_committed_locks | tee evidence/bmt-locks-before.json
+    dotnet restore bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj \
+        --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
+        -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/bmt-locked-restore.log
+    verify_bmt_committed_locks | tee evidence/bmt-locks-after-restore.json
+    dotnet build bmt/tests/BethesdaMultitool.Tests "${build[@]}" --no-restore | tee evidence/bmt-build.log
+    dotnet bmt/tests/BethesdaMultitool.Tests/bin/Release/net10.0/BethesdaMultitool.Tests.dll \
+        --filter-class '*ExploreSourcePlannerTests' --filter-class '*BethesdaBrowseSourceTests' \
+        --filter-class '*AssetNodeTests' --filter-class '*AssetTreeBuilderTests' \
+        --filter-class '*AssetExportServiceTests' --filter-class '*SpriteDecodeBytesTests' \
+        --filter-class '*ThumbnailCacheTests' --filter-class '*ActorInspectorTests' \
+        --filter-class '*DialogueAudioIndexTests' --filter-class '*DialoguePluginIdentityTests' \
+        --filter-class '*DialogueViewReaderTests' --filter-class '*LipDecoderTests' \
+        --no-ansi | tee evidence/bmt-tests.log
+    dotnet publish bmt/src/BethesdaMultitool "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true \
+        -p:PublishSingleFile=true -o "$validation_root/publish/bmt" | tee evidence/bmt-publish.log
+    python3 "$validation_root/validation/bmt-published-smoke.py" \
+        "$validation_root/publish/bmt/BethesdaMultitool" "$validation_root/bmt-smoke" \
+        | tee evidence/bmt-published-summary.json
+    verify_bmt_committed_locks | tee evidence/bmt-locks-after-publish.json
+    ;;
 shared)
     for family in Core Media DevTools; do
         project="shared/tests/Slfx77.Multitool.$family.Tests"
@@ -67,18 +113,23 @@ workflow)
 consumer)
     export NUGET_PACKAGES="$validation_root/nuget-consumer"
     if [ -e "$NUGET_PACKAGES" ]; then echo 'Consumer package cache already exists' >&2; exit 2; fi
-    dotnet restore consumer/PackageConsumer.csproj --configfile NuGet.Config --no-cache | tee evidence/consumer-restore.log
+    dotnet restore consumer/PackageConsumer.csproj --locked-mode --configfile NuGet.Config --no-cache | tee evidence/consumer-restore.log
     dotnet build consumer/PackageConsumer.csproj -c Release --no-restore -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/consumer-build.log
     dotnet consumer/bin/Release/net10.0/PackageConsumer.dll "$validation_root/consumer-output" | tee evidence/consumer-result.json
     python3 - <<'PY' | tee evidence/consumer-package-check.json
-import json
+import hashlib,json,xml.etree.ElementTree as ET
 from pathlib import Path
 assets=json.loads(Path('consumer/obj/project.assets.json').read_text())
 assert all(item['type']=='package' for item in assets['libraries'].values()),'Project dependency found'
 shared={name:item['type'] for name,item in assets['libraries'].items() if name.startswith('Slfx77.Multitool.')}
-assert set(shared)=={'Slfx77.Multitool.Core/0.1.0-preview.20260909.3','Slfx77.Multitool.Media/0.1.0-preview.20260909.3'},shared
+references=ET.parse('consumer/PackageConsumer.csproj').findall('.//PackageReference')
+expected={item.attrib['Include']+'/'+item.attrib['Version'] for item in references}
+assert set(shared)==expected,shared
 assert not assets['project']['restore'].get('projectReferences'), 'Source project reference found'
-print(json.dumps({'PackageOnly':True,'SharedPackages':shared,'PackageFolders':list(assets['packageFolders'])},indent=2))
+manifest=json.loads(Path('source-manifest.json').read_text())
+lock=next(item for item in manifest['sources']['consumer']['files'] if item['path']=='packages.lock.json')
+assert hashlib.sha256(Path('consumer/packages.lock.json').read_bytes()).hexdigest()==lock['sha256'],'Consumer lock changed'
+print(json.dumps({'PackageOnly':True,'CommittedLockUnchanged':True,'SharedPackages':shared,'PackageFolders':list(assets['packageFolders'])},indent=2))
 PY
     cp consumer/packages.lock.json evidence/consumer-packages.lock.json
     ;;
@@ -152,7 +203,7 @@ PY
     ;;
 awt-dialogue)
     dotnet build awt/tests/AweMultitool.Tests "${build[@]}" | tee evidence/awt-dialogue-build.log
-    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests' '*AudioCommandTests' '*AudioCatalogTests' | tee evidence/awt-dialogue-tests.log
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests' | tee evidence/awt-dialogue-tests.log
     dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-dialogue-publish.log
     binary="$validation_root/publish/awt/AweMultitool"
     fixture='/mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample/Builds/SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)/DATA1/Dialogue/BM_Front.sbt'

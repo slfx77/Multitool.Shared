@@ -5,8 +5,10 @@ public sealed record DependencyPolicy
 {
     /// <summary>Gets the dependency policy schema revision.</summary>
     public int SchemaVersion { get; init; } = 1;
+
     /// <summary>Gets the immutable policy revision selected by a consumer.</summary>
     public string Version { get; init; } = "";
+
     /// <summary>Gets exact package identifiers and literal versions managed by this policy.</summary>
     public Dictionary<string, string> Packages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 }

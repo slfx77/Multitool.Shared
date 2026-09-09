@@ -9,14 +9,18 @@ namespace Slfx77.Multitool.Core.Tests;
 internal sealed class TestAssetSource(string id, params string[] paths) : IAssetSource
 {
     private int _disposeCount;
-    /// <summary>Returns the source identity supplied by the test.</summary>
-    public string Id => id;
-    /// <summary>Uses the test source identity as its display name.</summary>
-    public string DisplayName => id;
-    /// <summary>Compares fixture paths without case to exercise case-insensitive consumers.</summary>
-    public StringComparer PathComparer => StringComparer.OrdinalIgnoreCase;
+
     /// <summary>Returns the number of disposal calls, including accidental repeated disposal.</summary>
     public int DisposeCount => _disposeCount;
+
+    /// <summary>Returns the source identity supplied by the test.</summary>
+    public string Id => id;
+
+    /// <summary>Uses the test source identity as its display name.</summary>
+    public string DisplayName => id;
+
+    /// <summary>Compares fixture paths without case to exercise case-insensitive consumers.</summary>
+    public StringComparer PathComparer => StringComparer.OrdinalIgnoreCase;
 
     /// <summary>Yields every configured path with zero length, checking cancellation before each result.</summary>
     /// <param name="prefix">Ignored by this fixed-list fixture; consumers must apply any required filtering.</param>
@@ -37,7 +41,9 @@ internal sealed class TestAssetSource(string id, params string[] paths) : IAsset
     /// <param name="reference">Ignored because this fixture supplies metadata rather than asset bytes.</param>
     /// <param name="cancellationToken">Ignored by the immediate empty-stream fixture operation.</param>
     public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
-        => ValueTask.FromResult<Stream>(new MemoryStream());
+    {
+        return ValueTask.FromResult<Stream>(new MemoryStream());
+    }
 
     /// <summary>Atomically records each disposal call so lifecycle tests can detect duplicate source disposal.</summary>
     public ValueTask DisposeAsync()

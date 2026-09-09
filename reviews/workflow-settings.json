@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.#ctor(System.String,System.Func{System.Collections.Generic.IReadOnlyDictionary{System.String,System.String}})",
+      "sourceHash": "556CF2F4FE23F9FA1BD0F34C27D2DDC9EEC01695A7154D238F873CAE2DB65D09",
+      "status": "reviewed",
+      "inputVariables": "P = supplied path length",
+      "time": "O(P)",
+      "auxiliarySpace": "O(P)",
+      "assumptions": "Path normalization traverses the supplied path; the optional callback is retained, not executed.",
+      "externalCosts": "Path.GetFullPath includes platform path/current-directory work.",
+      "evidence": "Source inspection on 2026-09-09. Normalizes one path and assigns two fields without enumerating settings. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.AcquireWriteLock",
+      "sourceHash": "FEDE6CC7374634AC8B7F3CA521B6EEEEF53BB41F16F7DDEA086EFB56BE238755",
+      "status": "reviewed",
+      "inputVariables": "P = path length; R = attempted lock opens",
+      "time": "O(P + R * P) excluding waits and filesystem calls",
+      "auxiliarySpace": "O(P)",
+      "assumptions": "Each failed open is followed by a 20 ms sleep while elapsed time is below five seconds. This bounds the retry window, not the duration of an individual OS call.",
+      "externalCosts": "Directory creation, file-open/share-lock latency, scheduling, and R sleeps; successful handle disposal belongs to the caller.",
+      "evidence": "Source inspection on 2026-09-09. One directory creation precedes the retry loop. Each iteration performs one open and, on a retryable failure, one elapsed-time check and one sleep. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.ImportLegacy",
+      "sourceHash": "F262E03898B5CACFF569D9DEF9BA1E9F78C2ADE806FD3B4F6DDF4C98E81157CF",
+      "status": "reviewed",
+      "inputVariables": "K = imported options; S = total key/value character count",
+      "time": "Expected O(K + S) plus legacy callback; worst-case collision chains O(K^2 * L) for maximum key length L",
+      "auxiliarySpace": "O(K) dictionary entries plus callback-owned allocation",
+      "assumptions": "Ordinal dictionary hashing has expected constant bucket access; key hashing is linear in key length. Existing string values are referenced, not copied. Enumeration is assumed constant per item.",
+      "externalCosts": "Arbitrary legacy callback time/allocation and its enumeration costs, including registry I/O for the NMT adapter.",
+      "evidence": "Source inspection on 2026-09-09. Copies each callback pair once through validation and Dictionary.Add; the no-callback path constructs an empty dictionary. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.Load",
+      "sourceHash": "EE4371886222FC6F97CAC7E9C798AFC2F1D549B5E8C050D186A014C2043545BA",
+      "status": "reviewed",
+      "inputVariables": "B = existing/encoded JSON size; K = options; S = imported characters; L = maximum key length; P = path length; R = lock attempts",
+      "time": "Existing file: expected O(B + K). First migration: expected O(B + S + K log K * L + R * P), plus callback and I/O",
+      "auxiliarySpace": "O(B + K + P) plus callback allocation",
+      "assumptions": "Expected dictionary behavior and constant-cost legacy enumeration apply; collision-heavy behavior inherits ReadExisting/ImportLegacy bounds. At most two existing-file reads precede one import/publication.",
+      "externalCosts": "ReadExisting filesystem costs; first import also adds lock waits, legacy callback, and Publish durable-write costs.",
+      "evidence": "Source inspection on 2026-09-09. Fast path returns the first parsed snapshot. Missing input obtains a lock, rechecks for a concurrent writer, then imports and commits only if still absent. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.Publish(System.Collections.Generic.Dictionary{System.String,System.String})",
+      "sourceHash": "D352DD0924F596C69811E89D8B1F505D9174FF588731173C9ADC8BEB45365E37",
+      "status": "reviewed",
+      "inputVariables": "K = options; B = encoded JSON bytes; L = maximum key length; P = path length",
+      "time": "O(K log K * L + B + P)",
+      "auxiliarySpace": "O(K + B + P)",
+      "assumptions": "Ordinal comparison can inspect L characters. OrderBy buffers keys; Utf8JsonWriter may buffer the document until Flush. The 1 MiB limit applies to completed publication and is checked after encoding, so a rejected attempted value can incur larger B.",
+      "externalCosts": "Temporary creation, writing B bytes, durable Flush, same-directory rename, and failure cleanup; input strings remain caller-owned.",
+      "evidence": "Source inspection on 2026-09-09. Sorts options by key, serializes each value once, then flushes, checks size, and publishes. The finally block cleans up an uncommitted temporary file. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.ReadExisting",
+      "sourceHash": "72F3865F591E8AC1BA5CD693D287A74F0565F56E7B34EFFD74DAF8A30BEB9B47",
+      "status": "reviewed",
+      "inputVariables": "B = file bytes; K = option count; L = maximum key length",
+      "time": "Expected O(B + K); worst-case dictionary collisions O(B + K^2 * L)",
+      "auxiliarySpace": "O(B + K)",
+      "assumptions": "JSON depth is limited to eight and initial file length to 1 MiB. Parsing materializes the document and setting strings; ordinal hashing includes key characters already bounded by B.",
+      "externalCosts": "Open/read/dispose filesystem latency and JSON parser allocation costs.",
+      "evidence": "Source inspection on 2026-09-09. One streaming JSON parse and one property enumeration; duplicate/invalid keys fail before returning the dictionary. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.Set(System.String,System.String)",
+      "sourceHash": "AA2305042F54D671E9353BE2B6D4F8B8CC9823790155FCF3D8EBB94D3FE60B9D",
+      "status": "reviewed",
+      "inputVariables": "B = existing/new JSON size; K = options; S = imported characters; L = maximum key length; P = path length; R = lock attempts",
+      "time": "Expected O(B + S + K log K * L + R * P) when publishing; no-change path omits sorting/serialization",
+      "auxiliarySpace": "O(B + K + P) plus callback allocation",
+      "assumptions": "Expected ordinal dictionary operations; collision worst cases inherit ReadExisting/ImportLegacy. Exactly one setting is assigned or removed. Empty first-time imports still publish a migration marker.",
+      "externalCosts": "Lock/OS waits, read costs, optional legacy callback, and optional Publish durable-write costs.",
+      "evidence": "Source inspection on 2026-09-09. Under one lock reads current values, imports only when absent, changes one key, and publishes if changed or if first initialization is required. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Settings.WorkflowSettingsStore.get_StoragePath",
+      "sourceHash": "C4A176DC4A17D4DF4B70C80D284BEAB3728DF1AC24902393385CC5F005668022",
+      "status": "reviewed",
+      "inputVariables": "No input-sized traversal",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Returns the retained immutable string reference without copying it.",
+      "externalCosts": "None.",
+      "evidence": "Source inspection on 2026-09-09. The expression returns _path directly. Behavioral regression evidence: WorkflowSettingsStoreTests (8 cases), shared Core suite 40 passed / 1 explicit Windows symlink skip. Tests establish behavior, not asymptotic proof.",
+      "reviewer": "Codex /root"
+    }
+  ]
+}

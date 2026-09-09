@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "sourceRoots": ["src", "tests", "tools"],
+  "exclusions": [
+    {
+      "path": "src/DDXConv",
+      "kind": "imported-submodule",
+      "reason": "DDXConv is an independently maintained imported submodule; preserve its ownership and analyze it separately."
+    }
+  ]
+}

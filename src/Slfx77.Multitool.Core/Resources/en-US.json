@@ -1,0 +1,21 @@
+{
+  "Explore.Title": "Explore",
+  "Explore.Data": "Data",
+  "Explore.Maps": "Maps",
+  "Explore.Assets": "Assets",
+  "Explore.OpenFolder": "Open folder",
+  "Explore.OpenFile": "Open file or archive",
+  "Explore.Reload": "Reload",
+  "Explore.NoSource": "Open a folder, archive, or data file.",
+  "Explore.SelectRecordSource": "Select a record source",
+  "Settings.Title": "Settings",
+  "Settings.Theme": "Theme",
+  "Settings.Language": "Language",
+  "Settings.System": "System",
+  "Settings.Light": "Light",
+  "Settings.Dark": "Dark",
+  "Operation.Cancel": "Cancel",
+  "Operation.Export": "Export selected",
+  "Selection.All": "Select all",
+  "Selection.None": "Clear selection"
+}

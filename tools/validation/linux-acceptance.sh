@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+label=${1:?validation label required}
+phase=${2:?phase required: prepare, consumer, otv, awt, nmt, shared, workflow, awt-dialogue}
+case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
+host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
+cache_root=/home/slfx77/.cache/multitool-modernization-20260909
+validation_root="$cache_root/$label"
+host_evidence="$host_root/TestOutput/linux-acceptance/$label"
+export DOTNET_ROOT="$cache_root/dotnet"
+export PATH="$DOTNET_ROOT:$PATH"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+export DOTNET_gcServer=0 DOTNET_GCConserveMemory=5 MSBUILDDISABLENODEREUSE=1
+
+if [ "$phase" = prepare ]; then
+    if [ -e "$validation_root" ]; then echo 'Validation destination already exists' >&2; exit 2; fi
+    mkdir -p "$validation_root/evidence"
+    tar -xf "$host_evidence/source.tar" -C "$validation_root"
+    cp "$host_evidence/source-manifest.json" "$validation_root/source-manifest.json"
+    python3 - "$validation_root" <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+root=Path(sys.argv[1]); manifest=json.loads((root/'source-manifest.json').read_text())
+for label,source in manifest['sources'].items():
+    for entry in source['files']:
+        assert hashlib.sha256((root/label/entry['path']).read_bytes()).hexdigest()==entry['sha256'],entry['path']
+for entry in manifest['packages']:
+    assert hashlib.sha256((root/'packages'/entry['path']).read_bytes()).hexdigest()==entry['sha256'],entry['path']
+print('Extracted sources and packages match manifest hashes.')
+PY
+    if [ -d "$validation_root/otv" ]; then ln -s /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample "$validation_root/otv/Sample"; fi
+    if [ -d "$validation_root/awt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample "$validation_root/awt/Sample"; fi
+    if [ -d "$validation_root/nmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample "$validation_root/nmt/Sample"; fi
+    cat > "$validation_root/NuGet.Config" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources><clear /><add key="local" value="$validation_root/packages" /><add key="nuget" value="https://api.nuget.org/v3/index.json" /></packageSources>
+  <packageSourceMapping><packageSource key="local"><package pattern="Slfx77.Multitool.*" /></packageSource><packageSource key="nuget"><package pattern="*" /></packageSource></packageSourceMapping>
+</configuration>
+XML
+    { date -u --iso-8601=seconds; uname -a; dotnet --info; } > "$validation_root/evidence/environment.log"
+    cp "$validation_root/evidence/environment.log" "$host_evidence/"
+    exit 0
+fi
+
+cd "$validation_root"
+test -f source-manifest.json
+mkdir -p "$host_evidence"
+trap 'result=$?; cp evidence/* "$host_evidence/"; exit "$result"' EXIT
+build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false -p:TargetFrameworks=net10.0 "-p:RestoreConfigFile=$validation_root/NuGet.Config")
+export NUGET_PACKAGES="$validation_root/nuget-apps"
+
+case "$phase" in
+shared)
+    for family in Core Media DevTools; do
+        project="shared/tests/Slfx77.Multitool.$family.Tests"
+        dotnet build "$project" "${build[@]}" | tee "evidence/shared-$family-build.log"
+        dotnet "$project/bin/Release/net10.0/Slfx77.Multitool.$family.Tests.dll" | tee "evidence/shared-$family-tests.log"
+    done
+    ;;
+workflow)
+    dotnet build nmt/tests/NeversoftMultitool.Tests "${build[@]}" | tee evidence/nmt-workflow-build.log
+    dotnet nmt/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll \
+        --filter-class '*BlenderLocatorTests' --no-ansi | tee evidence/nmt-workflow-tests.log
+    ;;
+consumer)
+    export NUGET_PACKAGES="$validation_root/nuget-consumer"
+    if [ -e "$NUGET_PACKAGES" ]; then echo 'Consumer package cache already exists' >&2; exit 2; fi
+    dotnet restore consumer/PackageConsumer.csproj --configfile NuGet.Config --no-cache | tee evidence/consumer-restore.log
+    dotnet build consumer/PackageConsumer.csproj -c Release --no-restore -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/consumer-build.log
+    dotnet consumer/bin/Release/net10.0/PackageConsumer.dll "$validation_root/consumer-output" | tee evidence/consumer-result.json
+    python3 - <<'PY' | tee evidence/consumer-package-check.json
+import json
+from pathlib import Path
+assets=json.loads(Path('consumer/obj/project.assets.json').read_text())
+assert all(item['type']=='package' for item in assets['libraries'].values()),'Project dependency found'
+shared={name:item['type'] for name,item in assets['libraries'].items() if name.startswith('Slfx77.Multitool.')}
+assert set(shared)=={'Slfx77.Multitool.Core/0.1.0-preview.20260909.3','Slfx77.Multitool.Media/0.1.0-preview.20260909.3'},shared
+assert not assets['project']['restore'].get('projectReferences'), 'Source project reference found'
+print(json.dumps({'PackageOnly':True,'SharedPackages':shared,'PackageFolders':list(assets['packageFolders'])},indent=2))
+PY
+    cp consumer/packages.lock.json evidence/consumer-packages.lock.json
+    ;;
+otv)
+    dotnet build otv/tests/OregonTrailViewer.Tests "${build[@]}" | tee evidence/otv-build.log
+    dotnet otv/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll | tee evidence/otv-tests.log
+    dotnet publish otv/src/OregonTrailViewer "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -p:PublishSingleFile=true -o "$validation_root/publish/otv" | tee evidence/otv-publish.log
+    binary="$validation_root/publish/otv/OregonTrailViewer"
+    corpus='/mnt/c/Users/mmc99/source/repos/OTWINRe/Sample/Oregon Trail CD/OTWIN32'
+    "$binary" help > evidence/otv-help.log
+    "$binary" capabilities --json > evidence/otv-capabilities.json
+    "$binary" scan "$corpus/OREGON32.DLL" --json > evidence/otv-scan.json
+    "$binary" convert "$corpus/OREGON32.DLL" -o "$validation_root/converted/otv-resources" --json > evidence/otv-convert.json
+    "$binary" convert "$corpus/GRUELING.MID" --dls /mnt/c/Windows/System32/drivers/gm.dls -o "$validation_root/converted/otv-midi" --json > evidence/otv-midi.json
+    python3 - "$validation_root" <<'PY' | tee evidence/otv-published-summary.json
+import hashlib,json,sys,wave
+from pathlib import Path
+root=Path(sys.argv[1]); evidence=root/'evidence'
+scan=json.loads((evidence/'otv-scan.json').read_text()); converted=json.loads((evidence/'otv-convert.json').read_text())
+midi=json.loads((evidence/'otv-midi.json').read_text())
+assert len(scan)==521,len(scan)
+assert len(converted)==421 and all(item['Success'] for item in converted)
+assert len(midi)==1 and midi[0]['Success'],midi
+path=next((root/'converted/otv-midi').rglob('*.wav'))
+with wave.open(str(path),'rb') as audio:
+    pcm={'Channels':audio.getnchannels(),'SampleRate':audio.getframerate(),'Frames':audio.getnframes(),'SampleWidth':audio.getsampwidth()}
+assert pcm=={'Channels':2,'SampleRate':44100,'Frames':2015998,'SampleWidth':2},pcm
+binary=root/'publish/otv/OregonTrailViewer'
+print(json.dumps({'Catalog':len(scan),'Converted':len(converted),'Failures':0,'MidiPcm':pcm,'BinarySha256':hashlib.sha256(binary.read_bytes()).hexdigest()},indent=2))
+PY
+    ;;
+awt)
+    dotnet build awt/tests/AweMultitool.Tests "${build[@]}" | tee evidence/awt-build.log
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off | tee evidence/awt-default-tests.log
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*SkinnedExportTests' '*GltfExportCorpusTests' '*Gr2ModelBuilderTests' '*GrnModelBuilderTests' '*Gr2AnimationReaderTests' '*GrnAnimationTests' '*ExploreWorkspaceTests' '*PreferencesCommandTests' '*LatestOnlyJobTests' | tee evidence/awt-focused-tests.log
+    dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-publish.log
+    binary="$validation_root/publish/awt/AweMultitool"
+    "$binary" --no-gui --help > evidence/awt-help.log
+    "$binary" preferences --help > evidence/awt-preferences-help.log
+    corpus='/mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample/Builds'
+    mesh="$corpus/Jimmy Neutron Boy Genius (2001-10-2, PC - Final)/DATA1/omt/level1.omt"
+    dialogue="$corpus/SpongeBob SquarePants Employee of the Month (2002-9-4, PC - Final)/DATA1/dialogue/c1l2s1.sb2"
+    audio="$corpus/The SpongeBob SquarePants Movie (2004-9-3, PC - Final)/DATA1/Elements/Effects/EffectModels/anemone_click.sbv"
+    "$binary" mesh "$mesh" --no-entities -o "$validation_root/converted/awt-mesh" > evidence/awt-published-mesh.log
+    "$binary" canvas "$mesh" -o "$validation_root/converted/awt-canvas" > evidence/awt-published-canvas.log
+    "$binary" script "$dialogue" --tsv "$validation_root/converted/awt-dialogue.tsv" --json "$validation_root/converted/awt-dialogue-json" > evidence/awt-published-dialogue.log
+    "$binary" audio "$audio" -o "$validation_root/converted/awt-audio" > evidence/awt-published-audio.log
+    python3 - "$validation_root" "$mesh" "$dialogue" "$audio" <<'PY' | tee evidence/awt-published-summary.json
+import hashlib,json,struct,sys,wave
+from pathlib import Path
+root=Path(sys.argv[1]); outputs=root/'converted'
+models=list((outputs/'awt-mesh').rglob('*.glb')); assert len(models)==1,models
+data=models[0].read_bytes(); magic,version,size=struct.unpack_from('<III',data)
+assert (magic,version,size)==(0x46546c67,2,len(data))
+length,kind=struct.unpack_from('<II',data,12); assert kind==0x4e4f534a
+model=json.loads(data[20:20+length]); assert len(model['meshes'])>0
+pngs=list((outputs/'awt-canvas').rglob('*.png')); assert len(pngs)>0
+assert all(path.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n' for path in pngs)
+dialogue=(outputs/'awt-dialogue.tsv').read_text(encoding='utf-8-sig').splitlines(); assert len(dialogue)>1
+json_outputs=list((outputs/'awt-dialogue-json').rglob('*.json')); assert len(json_outputs)==1
+json.loads(json_outputs[0].read_text(encoding='utf-8-sig'))
+sounds=list((outputs/'awt-audio').rglob('*.wav')); assert len(sounds)==1
+with wave.open(str(sounds[0]),'rb') as stream:
+    pcm={'Channels':stream.getnchannels(),'SampleRate':stream.getframerate(),'Frames':stream.getnframes()}
+assert pcm['Frames']>0
+fixtures={str(Path(value).name):hashlib.sha256(Path(value).read_bytes()).hexdigest() for value in sys.argv[2:]}
+print(json.dumps({'GlbFiles':len(models),'GlbMeshes':len(model['meshes']),'PngFiles':len(pngs),
+    'DialogueRows':len(dialogue)-1,'WavFiles':len(sounds),'Pcm':pcm,'FixtureSha256':fixtures,
+    'BinarySha256':hashlib.sha256((root/'publish/awt/AweMultitool').read_bytes()).hexdigest()},indent=2))
+PY
+    ;;
+awt-dialogue)
+    dotnet build awt/tests/AweMultitool.Tests "${build[@]}" | tee evidence/awt-dialogue-build.log
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests' '*AudioCommandTests' '*AudioCatalogTests' | tee evidence/awt-dialogue-tests.log
+    dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-dialogue-publish.log
+    binary="$validation_root/publish/awt/AweMultitool"
+    fixture='/mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample/Builds/SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)/DATA1/Dialogue/BM_Front.sbt'
+    "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-export.json
+    if "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-overwrite.json; then
+        echo 'An existing dialogue output was unexpectedly overwritten.' >&2; exit 1
+    else
+        status=$?; test "$status" -eq 1
+    fi
+    python3 - "$validation_root" <<'PY' | tee evidence/awt-dialogue-published-summary.json
+import hashlib,json,sys,wave
+from pathlib import Path
+root=Path(sys.argv[1]); evidence=root/'evidence'
+report=json.loads((evidence/'awt-dialogue-export.json').read_text()); refusal=json.loads((evidence/'awt-dialogue-overwrite.json').read_text())
+assert report['schemaVersion']==1 and report['profile']=='lcp-pc-scene-vo-v1'
+assert report['tableSha256']=='258dbede1741eedea8ffc20bb0fba3c89d9383418b27588461bc002e745beb21'
+row=report['rows'][0]; assert len(report['rows'])==1 and row['lineIndex']==1 and row['status']=='Matched'
+assert row['expectedPath']=='VO/BM_Front/BM_Frontaaa.sbv' and len(row['candidates'])==1
+output=Path(report['exportedPath']); sha=hashlib.sha256(output.read_bytes()).hexdigest()
+assert sha=='9019ca3385dbf7c7ad6bbc0950274a714aaf242b4eb0e76fc6a538e84ce81f63'
+assert refusal['exportError'] and refusal['exportedPath'] is None
+with wave.open(str(output),'rb') as stream:
+    pcm={'Channels':stream.getnchannels(),'SampleRate':stream.getframerate(),'Frames':stream.getnframes()}
+print(json.dumps({'MatchedOriginal':True,'OverwriteRefused':True,'AudioSha256':sha,'Pcm':pcm,
+    'BinarySha256':hashlib.sha256((root/'publish/awt/AweMultitool').read_bytes()).hexdigest()},indent=2))
+PY
+    ;;
+nmt)
+    dotnet build nmt/tests/NeversoftMultitool.Tests "${build[@]}" | tee evidence/nmt-build.log
+    dotnet nmt/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll --progress off --filter-class '*ExploreArchiveSourceTests' '*GltfModelExporterTests' '*GltfAuthoredNormalTests' '*GltfCollisionGroupExtrasTests' '*GltfSingularBindTests' '*GltfSkinnedTopologyTests' '*ModelExportServiceSkinningTests' | tee evidence/nmt-focused-tests.log
+    dotnet publish nmt/src/NeversoftMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/nmt" | tee evidence/nmt-publish.log
+    binary="$validation_root/publish/nmt/NeversoftMultitool"
+    "$binary" --no-gui --help > evidence/nmt-help.log
+    corpus="/mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample/Builds/Tony Hawk's Underground 2 (2004-10-5, PC - Final)/Installed/Tony Hawk's Underground 2/Game/Data/models/Animals/Anl_Pigeon"
+    "$binary" mesh "$corpus/Anl_Pigeon.skin.xbx" --format glb -o "$validation_root/converted/nmt-pigeon" > evidence/nmt-published-mesh.log
+    python3 - "$validation_root" "$corpus" <<'PY' | tee evidence/nmt-published-summary.json
+import hashlib,json,struct,sys
+from pathlib import Path
+root=Path(sys.argv[1]); corpus=Path(sys.argv[2])
+outputs=list((root/'converted/nmt-pigeon').rglob('*.glb')); assert len(outputs)==1,outputs
+data=outputs[0].read_bytes(); magic,version,size=struct.unpack_from('<III',data)
+assert (magic,version,size)==(0x46546c67,2,len(data))
+length,kind=struct.unpack_from('<II',data,12); assert kind==0x4e4f534a
+model=json.loads(data[20:20+length]); triangles=0
+for mesh in model['meshes']:
+    for primitive in mesh['primitives']:
+        assert primitive.get('mode',4)==4,primitive
+        triangles+=model['accessors'][primitive['indices']]['count']//3
+assert triangles==45,triangles
+assert len(model['materials'])==1 and len(model['images'])==1
+assert 'bufferView' in model['images'][0],model['images'][0]
+sha=hashlib.sha256(data).hexdigest()
+fixtures={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in [corpus/'Anl_Pigeon.skin.xbx',corpus/'Anl_Pigeon.tex.xbx']}
+print(json.dumps({'GlbFiles':len(outputs),'GlbBytes':len(data),'Triangles':triangles,'Materials':len(model['materials']),
+    'EmbeddedImages':len(model['images']),'GlbSha256':sha,'MatchesWindowsExport':sha=='1ff16db1ebdcb694296e3018c6df7be1f7a9c2bdd26cf05b392255df7a189e6f',
+    'FixtureSha256':fixtures,'BinarySha256':hashlib.sha256((root/'publish/nmt/NeversoftMultitool').read_bytes()).hexdigest()},indent=2))
+PY
+    ;;
+*) echo 'Unknown validation phase' >&2; exit 2;;
+esac

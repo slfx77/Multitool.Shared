@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+.worktrees/
+TestOutput/
+*.user
+__pycache__/

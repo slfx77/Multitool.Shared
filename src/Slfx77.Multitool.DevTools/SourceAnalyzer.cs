@@ -1,0 +1,536 @@
+using System.Reflection;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Slfx77.Multitool.DevTools;
+
+/// <summary>Builds evaluated source inventories and conservative static semantic dependency graphs.</summary>
+public static class SourceAnalyzer
+{
+    /// <summary>Evaluates selected projects and inventories authored C# callables without executing project code.</summary>
+    public static async Task<SourceInventory> AnalyzeAsync(string repositoryRoot, SourcePolicy policy,
+        CancellationToken cancellationToken = default)
+    {
+        var root = Path.GetFullPath(repositoryRoot);
+        var inventory = new SourceInventory
+        {
+            RepositoryRoot = root,
+            ToolVersion = typeof(SourceAnalyzer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+                .InformationalVersion ?? "unknown"
+        };
+        var sourceFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var evaluatedSources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var projectPaths = SourceDiscovery.Projects(root, policy, inventory.Exclusions, sourceFiles);
+        if (projectPaths.Count == 0)
+        {
+            inventory.Diagnostics.Add("error: No managed projects found inside the selected source roots.");
+        }
+
+        foreach (var path in projectPaths)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                var evaluations = await MsBuildReader.ReadAsync(path, cancellationToken);
+                if (evaluations.Count == 0)
+                {
+                    inventory.Diagnostics.Add($"error: No target framework evaluated for {Relative(root, path)}.");
+                }
+
+                foreach (var project in evaluations)
+                {
+                    evaluatedSources.UnionWith(project.Sources);
+                    AnalyzeProject(root, policy, project, inventory, cancellationToken);
+                }
+            }
+            catch (Exception exception) when (exception is InvalidDataException or IOException or JsonException)
+            {
+                inventory.Diagnostics.Add($"error: {Relative(root, path)}: {exception.Message}");
+            }
+        }
+
+        foreach (var source in sourceFiles.Except(evaluatedSources, StringComparer.OrdinalIgnoreCase))
+        {
+            var relative = Relative(root, source);
+            var exclusion = SourceDiscovery.Exclusion(relative, policy);
+            inventory.Exclusions.Add(new ExcludedSource(relative, exclusion?.Kind ?? "not-compiled",
+                exclusion?.Reason ?? "Not included in Compile items for any evaluated project/framework; no authored-method coverage is claimed."));
+        }
+
+        return inventory with
+        {
+            Complete = !inventory.Diagnostics.Any(message => message.StartsWith("error:", StringComparison.Ordinal)),
+            Projects = inventory.Projects.OrderBy(project => project.Id, StringComparer.Ordinal).ToList(),
+            Methods = inventory.Methods.OrderBy(method => method.Id, StringComparer.Ordinal).ToList(),
+            Exclusions = inventory.Exclusions.Distinct().OrderBy(item => item.Path, StringComparer.Ordinal).ToList(),
+            AuditIssues = inventory.AuditIssues.Distinct().OrderBy(item => item.File, StringComparer.Ordinal)
+                .ThenBy(item => item.Line).ThenBy(item => item.Rule, StringComparer.Ordinal).ToList(),
+            Nodes = inventory.Nodes.DistinctBy(node => node.Id).OrderBy(node => node.Id, StringComparer.Ordinal).ToList(),
+            Edges = inventory.Edges.Distinct().OrderBy(edge => edge.From, StringComparer.Ordinal)
+                .ThenBy(edge => edge.To, StringComparer.Ordinal).ThenBy(edge => edge.Kind, StringComparer.Ordinal).ToList()
+        };
+    }
+
+    /// <summary>Analyzes one framework independently to keep conditional sources and identities explicit.</summary>
+    private static void AnalyzeProject(string root, SourcePolicy policy, EvaluatedProject project,
+        SourceInventory inventory, CancellationToken cancellationToken)
+    {
+        var projectPath = Relative(root, project.Path);
+        var projectId = $"project:{projectPath}@{project.Framework}";
+        inventory.Nodes.Add(new GraphNode(projectId, "project", $"{projectPath} ({project.Framework})"));
+        AddProjectDependencies(root, project, projectId, inventory);
+        var trees = new List<SyntaxTree>();
+        var generatedTrees = new List<SyntaxTree>();
+        var fileHashes = new Dictionary<string, string>(StringComparer.Ordinal);
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Preview,
+            documentationMode: DocumentationMode.Parse, preprocessorSymbols: project.Constants);
+        foreach (var source in project.Sources.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
+        {
+            var relative = Relative(root, source);
+            var exclusion = SourceDiscovery.Exclusion(relative, policy);
+            if (exclusion is not null)
+            {
+                inventory.Exclusions.Add(new ExcludedSource(relative, exclusion.Kind, exclusion.Reason));
+                continue;
+            }
+
+            if (relative.StartsWith("../", StringComparison.Ordinal))
+            {
+                inventory.Exclusions.Add(new ExcludedSource(relative, "external-linked-source", "Source is outside the selected repository."));
+                inventory.Diagnostics.Add($"error: Linked source requires its own explicit repository inventory: {relative}");
+                continue;
+            }
+
+            if (!File.Exists(source))
+            {
+                inventory.Diagnostics.Add($"error: Evaluated compile item is missing: {relative} ({project.Framework}).");
+                continue;
+            }
+
+            var text = File.ReadAllText(source);
+            if (IsGenerated(relative, text))
+            {
+                inventory.Exclusions.Add(new ExcludedSource(relative, "generated", "Generated filename, output directory, or auto-generated header."));
+                generatedTrees.Add(CSharpSyntaxTree.ParseText(text, parseOptions, source, cancellationToken: cancellationToken));
+                continue;
+            }
+
+            if (HasExcludedSegment(relative))
+            {
+                inventory.Exclusions.Add(new ExcludedSource(relative, "imported-or-native", "Compile item is under an excluded vendor or native directory."));
+                continue;
+            }
+
+            fileHashes[source] = ReportJson.HashFile(source);
+            trees.Add(CSharpSyntaxTree.ParseText(text, parseOptions, source, cancellationToken: cancellationToken));
+        }
+
+        inventory.Projects.Add(new ProjectRecord(projectId, projectPath, project.Framework, trees.Count));
+        if (project.ImplicitUsings)
+        {
+            generatedTrees.Add(CSharpSyntaxTree.ParseText("""
+                global using System;
+                global using System.Collections.Generic;
+                global using System.IO;
+                global using System.Linq;
+                global using System.Net.Http;
+                global using System.Threading;
+                global using System.Threading.Tasks;
+                """, parseOptions, cancellationToken: cancellationToken));
+        }
+
+        var references = ReadMetadataReferences(project, projectId, inventory);
+        var compilation = CSharpCompilation.Create(projectId, trees.Concat(generatedTrees), references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+        var methods = new List<(SyntaxNode Node, IMethodSymbol? Symbol, MethodRecord Record, SemanticModel Model)>();
+        foreach (var tree in trees)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var syntax = tree.GetRoot(cancellationToken);
+            foreach (var diagnostic in tree.GetDiagnostics(cancellationToken).Where(item => item.Severity == DiagnosticSeverity.Error))
+            {
+                inventory.Diagnostics.Add($"error: Syntax coverage: {Relative(root, tree.FilePath)}: {diagnostic}");
+            }
+
+            var model = compilation.GetSemanticModel(tree, ignoreAccessibility: true);
+            var relative = Relative(root, tree.FilePath);
+            AuditPartials(root, relative, syntax, model, inventory);
+            foreach (var node in syntax.DescendantNodes().Where(IsCallable))
+            {
+                var symbol = CallableSymbol(node, model, cancellationToken);
+                var identity = symbol is null
+                    ? $"unresolved:{relative}:{node.SpanStart}"
+                    : SymbolIdentity(symbol);
+                if (symbol?.IsPartialDefinition == true && symbol.PartialImplementationPart is not null)
+                {
+                    identity += "::partial-declaration";
+                }
+                var id = projectId + "::" + identity;
+                var documented = HasDocumentation(node);
+                var line = tree.GetLineSpan(node.Span, cancellationToken).StartLinePosition.Line + 1;
+                var method = new MethodRecord(id, projectPath, project.Framework, symbol?.ToDisplayString() ?? identity,
+                    relative, line, node.Kind().ToString(), ReportJson.Hash(node.ToFullString()), fileHashes[tree.FilePath],
+                    documented, BranchPoints(node));
+                inventory.Methods.Add(method);
+                inventory.Nodes.Add(new GraphNode(id, "method", method.Symbol));
+                inventory.Edges.Add(new GraphEdge(projectId, id, "contains-method", "resolved"));
+                if (!documented)
+                {
+                    inventory.AuditIssues.Add(new AuditIssue("XML_DOCUMENTATION", relative, line, method.Symbol,
+                        "Authored callable requires an XML summary describing its current behavior."));
+                }
+
+                if (symbol is null)
+                {
+                    inventory.Diagnostics.Add($"error: Callable symbol could not be resolved: {relative}:{line}");
+                }
+
+                methods.Add((node, symbol, method, model));
+            }
+
+            AddTypes(projectId, syntax, model, inventory, cancellationToken);
+        }
+
+        var localIds = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
+        foreach (var method in methods.Where(item => item.Symbol is not null))
+        {
+            localIds.TryAdd(method.Symbol!.OriginalDefinition, method.Record.Id);
+        }
+
+        foreach (var method in methods)
+        {
+            AddCalls(method.Node, method.Record.Id, method.Model, localIds, inventory, cancellationToken);
+        }
+
+        inventory.Diagnostics.Add($"note: {projectId}: Static calls do not enumerate possible virtual/interface targets, "
+            + "reflection targets, or generated bodies. Unresolved semantic calls are emitted explicitly. "
+            + "Anonymous-function implementation methods remain part of their authored enclosing callable.");
+    }
+
+    /// <summary>Recognizes authored method, constructor, operator, accessor, and local-function declarations.</summary>
+    private static bool IsCallable(SyntaxNode node) => node is BaseMethodDeclarationSyntax or LocalFunctionStatementSyntax
+        || node is TypeDeclarationSyntax { ParameterList: not null }
+        || node is AccessorDeclarationSyntax { Body: not null } or AccessorDeclarationSyntax { ExpressionBody: not null }
+        || node is PropertyDeclarationSyntax { ExpressionBody: not null } or IndexerDeclarationSyntax { ExpressionBody: not null };
+
+    /// <summary>Returns a declared callable symbol, including expression-bodied property getters.</summary>
+    private static IMethodSymbol? CallableSymbol(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken) =>
+        model.GetDeclaredSymbol(node, cancellationToken) switch
+        {
+            IMethodSymbol method => method,
+            IPropertySymbol property => property.GetMethod,
+            INamedTypeSymbol type => type.InstanceConstructors.FirstOrDefault(constructor => !constructor.IsImplicitlyDeclared),
+            _ => null
+        };
+
+    /// <summary>Produces identities stable across line-number changes and qualified by containing local-function scope.</summary>
+    private static string SymbolIdentity(IMethodSymbol symbol)
+    {
+        if (symbol.MethodKind == MethodKind.LocalFunction && symbol.ContainingSymbol is IMethodSymbol owner)
+        {
+            return SymbolIdentity(owner) + "::local:" + symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
+        }
+
+        var documentationId = symbol.GetDocumentationCommentId();
+        if (documentationId is not null)
+        {
+            return documentationId;
+        }
+
+        return (symbol.ContainingSymbol is IMethodSymbol parent ? SymbolIdentity(parent) : symbol.ContainingSymbol.ToDisplayString())
+            + "::" + symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
+    }
+
+    /// <summary>Accepts substantive XML summaries on a callable or its containing property.</summary>
+    private static bool HasDocumentation(SyntaxNode node)
+    {
+        var owner = node is AccessorDeclarationSyntax ? node.Parent?.Parent ?? node : node;
+        return owner.GetLeadingTrivia().Select(trivia => trivia.GetStructure()).OfType<DocumentationCommentTriviaSyntax>()
+            .SelectMany(comment => comment.Content.OfType<XmlElementSyntax>())
+            .Any(element => element.StartTag.Name.LocalName.ValueText == "summary"
+                && element.Content.ToFullString().Any(char.IsLetterOrDigit));
+    }
+
+    /// <summary>Counts visible branch syntax as an inventory metric, not an asymptotic complexity claim.</summary>
+    private static int BranchPoints(SyntaxNode node) => node.DescendantNodes(descendIntoChildren: child => child == node || !IsCallable(child))
+        .Count(child => child is IfStatementSyntax or ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax
+            or DoStatementSyntax or ConditionalExpressionSyntax or SwitchExpressionArmSyntax or CatchClauseSyntax
+            || child.IsKind(SyntaxKind.LogicalAndExpression) || child.IsKind(SyntaxKind.LogicalOrExpression));
+
+    /// <summary>Audits authored partial declarations while recording the exact generator or XAML exception basis.</summary>
+    private static void AuditPartials(string root, string relative, SyntaxNode syntax, SemanticModel model, SourceInventory inventory)
+    {
+        foreach (var declaration in syntax.DescendantNodes().OfType<TypeDeclarationSyntax>()
+                     .Where(type => type.Modifiers.Any(SyntaxKind.PartialKeyword)))
+        {
+            var symbol = model.GetDeclaredSymbol(declaration);
+            var symbolName = symbol?.ToDisplayString() ?? declaration.Identifier.ValueText;
+            var line = declaration.SyntaxTree.GetLineSpan(declaration.Span).StartLinePosition.Line + 1;
+            var source = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+            var xaml = source.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase) && File.Exists(source[..^3])
+                || symbol?.DeclaringSyntaxReferences.Any(reference =>
+                    reference.SyntaxTree.FilePath.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(reference.SyntaxTree.FilePath[..^3])) == true;
+            var generated = symbol?.BaseType?.Name == "JsonSerializerContext"
+                || declaration.DescendantNodes().OfType<AttributeSyntax>().Any(attribute =>
+                    attribute.Name.ToString() is "GeneratedRegex" or "GeneratedRegexAttribute"
+                        or "LibraryImport" or "LibraryImportAttribute"
+                        or "System.Text.RegularExpressions.GeneratedRegex"
+                        or "System.Runtime.InteropServices.LibraryImport");
+            if (xaml || generated)
+            {
+                inventory.Exclusions.Add(new ExcludedSource(relative + "#" + symbolName, "partial-exception",
+                    xaml ? "Paired XAML code-behind requires a generated partial declaration."
+                        : "JSON, regex, or interop source generation requires a partial declaration."));
+            }
+            else
+            {
+                inventory.AuditIssues.Add(new AuditIssue("NON_GENERATED_PARTIAL", relative, line, symbolName,
+                    "Authored partial type has no recognized XAML or source-generator requirement."));
+            }
+        }
+    }
+
+    /// <summary>Records type ownership and statically declared base/signature dependencies.</summary>
+    private static void AddTypes(string projectId, SyntaxNode syntax, SemanticModel model, SourceInventory inventory,
+        CancellationToken cancellationToken)
+    {
+        foreach (var declaration in syntax.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+        {
+            if (model.GetDeclaredSymbol(declaration, cancellationToken) is not INamedTypeSymbol type)
+            {
+                continue;
+            }
+
+            var typeId = projectId + "::type:" + type.ToDisplayString();
+            inventory.Nodes.Add(new GraphNode(typeId, "type", type.ToDisplayString()));
+            inventory.Edges.Add(new GraphEdge(projectId, typeId, "contains-type", "resolved"));
+            var referenced = new List<ITypeSymbol?> { type.BaseType };
+            referenced.AddRange(type.Interfaces);
+            foreach (var member in type.GetMembers())
+            {
+                switch (member)
+                {
+                    case IFieldSymbol field:
+                        referenced.Add(field.Type);
+                        break;
+                    case IPropertySymbol property:
+                        referenced.Add(property.Type);
+                        break;
+                    case IEventSymbol eventSymbol:
+                        referenced.Add(eventSymbol.Type);
+                        break;
+                    case IMethodSymbol method:
+                        referenced.Add(method.ReturnType);
+                        referenced.AddRange(method.Parameters.Select(parameter => parameter.Type));
+                        break;
+                }
+            }
+
+            referenced.AddRange(declaration.DescendantNodes(child => child == declaration || child is not BaseTypeDeclarationSyntax)
+                .OfType<TypeSyntax>().Select(typeSyntax => model.GetTypeInfo(typeSyntax, cancellationToken).Type));
+            foreach (var dependency in referenced.Where(typeSymbol => typeSymbol is not null)
+                         .SelectMany(typeSymbol => ExpandTypes(typeSymbol!))
+                         .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default))
+            {
+                var local = SymbolEqualityComparer.Default.Equals(dependency.ContainingAssembly, type.ContainingAssembly);
+                var dependencyId = (local ? projectId : "assembly:" + dependency.ContainingAssembly?.Name)
+                    + "::type:" + dependency.OriginalDefinition.ToDisplayString();
+                inventory.Nodes.Add(new GraphNode(dependencyId, "type", dependency.OriginalDefinition.ToDisplayString()));
+                inventory.Edges.Add(new GraphEdge(typeId, dependencyId, "type-signature", dependency.TypeKind == TypeKind.Error ? "unresolved" : "resolved"));
+            }
+        }
+    }
+
+    /// <summary>Includes array, pointer, and generic-argument types in signature dependency edges.</summary>
+    private static IEnumerable<INamedTypeSymbol> ExpandTypes(ITypeSymbol type)
+    {
+        if (type is INamedTypeSymbol named)
+        {
+            yield return named;
+            foreach (var argument in named.TypeArguments.Where(argument => !SymbolEqualityComparer.Default.Equals(argument, named)))
+            {
+                foreach (var child in ExpandTypes(argument))
+                {
+                    yield return child;
+                }
+            }
+        }
+        else if (type is IArrayTypeSymbol array)
+        {
+            foreach (var child in ExpandTypes(array.ElementType))
+            {
+                yield return child;
+            }
+        }
+        else if (type is IPointerTypeSymbol pointer)
+        {
+            foreach (var child in ExpandTypes(pointer.PointedAtType))
+            {
+                yield return child;
+            }
+        }
+    }
+
+    /// <summary>Records direct call sites and distinguishes unknown, dynamic, and virtual dispatch.</summary>
+    private static void AddCalls(SyntaxNode node, string caller, SemanticModel model,
+        Dictionary<ISymbol, string> localIds, SourceInventory inventory, CancellationToken cancellationToken)
+    {
+        foreach (var call in node.DescendantNodes(descendIntoChildren: child => child == node || !IsCallable(child))
+                     .Where(child => child is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or ConstructorInitializerSyntax))
+        {
+            var symbol = model.GetSymbolInfo(call, cancellationToken).Symbol as IMethodSymbol;
+            if (symbol is null)
+            {
+                var position = call.GetLocation().GetLineSpan().StartLinePosition;
+                var expression = call.ToString();
+                var id = caller + "::unresolved:" + position.Line + ":" + position.Character;
+                inventory.Nodes.Add(new GraphNode(id, "unresolved", expression));
+                inventory.Edges.Add(new GraphEdge(caller, id, "call", "unresolved",
+                    "Dynamic dispatch, missing metadata, or unresolved overload; target is not guessed."));
+                continue;
+            }
+
+            var definition = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
+            var target = localIds.GetValueOrDefault(definition)
+                ?? "assembly:" + symbol.ContainingAssembly?.Name + "::" + SymbolIdentity(definition);
+            inventory.Nodes.Add(new GraphNode(target, "method", symbol.ToDisplayString()));
+            var dispatch = symbol.MethodKind == MethodKind.DelegateInvoke ? "delegate-runtime-dispatch"
+                : symbol.IsVirtual || symbol.IsAbstract || symbol.ContainingType.TypeKind == TypeKind.Interface
+                ? "declared-target-runtime-dispatch" : "resolved";
+            inventory.Edges.Add(new GraphEdge(caller, target, "call", dispatch));
+            if (symbol.ContainingNamespace.ToDisplayString().StartsWith("System.Reflection", StringComparison.Ordinal)
+                || symbol.ContainingType.ToDisplayString() == "System.Activator"
+                || symbol.ContainingType.ToDisplayString() == "System.Type" && symbol.Name.StartsWith("Get", StringComparison.Ordinal))
+            {
+                var unresolved = caller + "::reflection-target:" + call.SpanStart;
+                inventory.Nodes.Add(new GraphNode(unresolved, "unresolved", "Runtime reflection target"));
+                inventory.Edges.Add(new GraphEdge(caller, unresolved, "call", "unresolved", "Reflection target depends on runtime data."));
+            }
+        }
+    }
+
+    /// <summary>Records direct project and declared package dependencies from the evaluated MSBuild items.</summary>
+    private static void AddProjectDependencies(string root, EvaluatedProject project, string projectId, SourceInventory inventory)
+    {
+        foreach (var reference in project.ProjectReferences)
+        {
+            var label = Relative(root, reference);
+            var id = "project-file:" + label;
+            inventory.Nodes.Add(new GraphNode(id, "project", label));
+            inventory.Edges.Add(new GraphEdge(projectId, id, "project-reference", "declared"));
+        }
+
+        foreach (var package in project.Packages)
+        {
+            var id = "package-declaration:" + package.Name + "/" + package.Version;
+            inventory.Nodes.Add(new GraphNode(id, "package", package.Name + " " + package.Version));
+            inventory.Edges.Add(new GraphEdge(projectId, id, "package-reference", "declared"));
+        }
+    }
+
+    /// <summary>Loads runtime and restored package metadata while preserving missing-resolution limitations.</summary>
+    private static List<MetadataReference> ReadMetadataReferences(EvaluatedProject project, string projectId,
+        SourceInventory inventory)
+    {
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var platformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "";
+        foreach (var path in platformAssemblies.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            paths.Add(path);
+        }
+
+        var assetsPath = Path.Combine(Path.GetDirectoryName(project.Path)!, "obj", "project.assets.json");
+        if (File.Exists(assetsPath))
+        {
+            using var assets = JsonDocument.Parse(File.ReadAllText(assetsPath));
+            var document = assets.RootElement;
+            var packageFolders = document.GetProperty("packageFolders").EnumerateObject().Select(item => item.Name).ToArray();
+            var targets = document.GetProperty("targets").EnumerateObject()
+                .Where(item => item.Name == project.Framework
+                    || item.Name.StartsWith(project.Framework + "/", StringComparison.Ordinal)).ToArray();
+            if (targets.Length > 0)
+            {
+                var target = targets[0];
+                foreach (var library in target.Value.EnumerateObject())
+                {
+                    var nodeId = "package:" + library.Name;
+                    var packageType = library.Value.TryGetProperty("type", out var type) && type.GetString() == "package";
+                    if (packageType)
+                    {
+                        inventory.Nodes.Add(new GraphNode(nodeId, "package", library.Name));
+                        inventory.Edges.Add(new GraphEdge(projectId, nodeId, "resolved-package", "resolved-from-assets"));
+                    }
+
+                    if (packageType && library.Value.TryGetProperty("dependencies", out var dependencies))
+                    {
+                        foreach (var dependency in dependencies.EnumerateObject())
+                        {
+                            var resolved = target.Value.EnumerateObject().Select(item => item.Name).FirstOrDefault(name =>
+                                name.StartsWith(dependency.Name + "/", StringComparison.OrdinalIgnoreCase));
+                            var dependencyId = "package:" + (resolved ?? dependency.Name + "/unresolved");
+                            inventory.Nodes.Add(new GraphNode(dependencyId, "package", resolved ?? dependency.Name));
+                            inventory.Edges.Add(new GraphEdge(nodeId, dependencyId, "package-dependency",
+                                resolved is null ? "unresolved" : "resolved-from-assets"));
+                        }
+                    }
+
+                    if (!packageType || !library.Value.TryGetProperty("compile", out var compile))
+                    {
+                        continue;
+                    }
+
+                    var libraryPath = document.GetProperty("libraries").GetProperty(library.Name).GetProperty("path").GetString()!;
+                    foreach (var assembly in compile.EnumerateObject().Where(item => item.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        var path = packageFolders.Select(folder => Path.Combine(folder, libraryPath, assembly.Name))
+                            .FirstOrDefault(File.Exists);
+                        if (path is not null)
+                        {
+                            paths.Add(path);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                inventory.Diagnostics.Add($"note: Restored assets have no target {project.Framework}: {project.Path}");
+            }
+        }
+        else
+        {
+            inventory.Diagnostics.Add($"note: No restored assets for {project.Path}; package graph contains declarations only.");
+        }
+
+        var result = new List<MetadataReference>();
+        foreach (var path in paths.Order(StringComparer.Ordinal))
+        {
+            try
+            {
+                result.Add(MetadataReference.CreateFromFile(path));
+            }
+            catch (BadImageFormatException)
+            {
+                inventory.Diagnostics.Add($"note: Non-managed metadata excluded: {path}");
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Recognizes generated-source conventions without confusing ordinary partial types with generated code.</summary>
+    private static bool IsGenerated(string relative, string text) => relative.Split('/').Any(part => part is "obj" or "bin")
+        || relative.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)
+        || relative.EndsWith(".g.i.cs", StringComparison.OrdinalIgnoreCase)
+        || text.AsSpan(0, Math.Min(text.Length, 1024)).Contains("<auto-generated", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Recognizes imported or native path boundaries even for explicitly linked Compile items.</summary>
+    private static bool HasExcludedSegment(string relative) => relative.Split('/').Any(part =>
+        part.Equals("vendor", StringComparison.OrdinalIgnoreCase) || part.Equals("third_party", StringComparison.OrdinalIgnoreCase)
+        || part.Equals("third-party", StringComparison.OrdinalIgnoreCase) || part.Equals("native", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Formats repository-relative report locations.</summary>
+    private static string Relative(string root, string path) => SourceDiscovery.Normalize(Path.GetRelativePath(root, path));
+}

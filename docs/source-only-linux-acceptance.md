@@ -16,6 +16,15 @@ modes and canonical Git line endings. Root/helper and module commits and trees,
 Git blob identities, per-file SHA-256 hashes, exclusions, and the archive hash are
 recorded in `source-manifest.json`.
 
+Use `--repository "bmt=C:/path/to/isolated/BmtNativeViewport" --apps bmt` to
+capture an isolated application candidate. Overrides require distinct selected
+application names and existing absolute directories; unmentioned applications
+keep their default workspace paths. The selected path is recorded in the
+manifest, and the same source, gitlink and corpus-exclusion checks apply.
+`shared` can select a separate clean shared candidate for standalone tests;
+the tooling revision still identifies the repository containing this script.
+Overrides cannot be combined with the package-only `--consumer-only` mode.
+
 The existing flattened BMT `src/DDXConv` dependency is a separate boundary. Its
 explicit baseline file catalog and current byte hashes are retained, with its
 index gitlink identity under `legacyGitlinks`. `sourceClean: null` deliberately

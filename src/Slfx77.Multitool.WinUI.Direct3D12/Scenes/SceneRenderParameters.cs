@@ -1,4 +1,5 @@
 using System.Numerics;
+using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -8,6 +9,19 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// are used only for transparent draw ordering, without altering source coordinates.</remarks>
 internal sealed class SceneRenderParameters
 {
+    /// <summary>Uses one shared camera frame for both the actual clip transform and transparent depth ordering.</summary>
+    /// <param name="camera">The immutable frame also available to the presentation's inspection provider.</param>
+    /// <param name="background">Linear RGB background in the unit interval.</param>
+    /// <param name="lightDirection">Nonzero finite direction from a surface toward the light.</param>
+    /// <param name="lightIntensity">Finite nonnegative directional intensity.</param>
+    /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    internal SceneRenderParameters(CameraFrame camera, Vector3 background, Vector3 lightDirection,
+        float lightIntensity, Vector3 ambient)
+        : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
+            camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient)
+    {
+    }
+
     /// <summary>Validates and retains one complete camera, background and Lambert lighting sample.</summary>
     /// <param name="viewProjection">Finite world-to-clip matrix, already in row-vector multiplication order.</param>
     /// <param name="eye">Finite world-space eye used for transparent depth ordering.</param>

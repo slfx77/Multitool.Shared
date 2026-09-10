@@ -28,7 +28,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     private long _stagingVersion;
     private CancellationToken _stagingCancellationToken;
 
-    /// <summary>Gets the source pose version whose entire vertex bank has been published.</summary>
+    /// <summary>Gets the caller's positive sample revision whose entire vertex bank has been published.</summary>
     internal long PoseVersion { get; private set; }
     /// <summary>Gets whether one complete pose can be drawn.</summary>
     internal bool HasPose => PoseVersion != 0;
@@ -104,7 +104,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     }
 
     /// <summary>Starts a new private bank, replacing any canceled or failed unpublished upload.</summary>
-    /// <param name="poseVersion">Positive source pose version matched to the prepared normals by the renderer.</param>
+    /// <param name="poseVersion">Positive complete sample revision; paired workspaces use their owner's revision, not a pair-local pose version.</param>
     /// <param name="cancellationToken">One token retained through staging and checked immediately before publication.</param>
     /// <exception cref="ArgumentOutOfRangeException">The version is not positive.</exception>
     /// <exception cref="InvalidOperationException">Native initialization or prior GPU retirement is not proven.</exception>

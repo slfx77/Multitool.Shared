@@ -13,3 +13,11 @@ Preserved input snapshots are identified by the localization extraction receipt.
 | Bethesda | `src/BethesdaMultitool/App/MainWindow.xaml.cs` | `42c73bc727cda443a7a70469c869d470d9c4618c121d12ed0bd197bef4d889e9` |
 
 These hashes identify preserved working source, including accepted local changes, rather than claiming a match to an upstream commit.
+
+`WindowLifetime.cs` generalizes Bethesda's accepted cancelable pre-close coordination,
+retaining the donor MIT terms in `LICENSE.BMT.txt`. Its source is
+`src/BethesdaMultitool/App/MainWindow.xaml.cs` at the local accepted consumer
+checkpoint `766b6c33791e4b14cc88a399aa703cbbe5aecd73`, SHA-256
+`9b59d9cd5662a8b8dfdee6c5626f974aac97445f3db36f4322529328a60ad3cf`.
+The shared owner coordinates native closure; each application retains its own
+ordered resource cleanup and diagnostic sink.

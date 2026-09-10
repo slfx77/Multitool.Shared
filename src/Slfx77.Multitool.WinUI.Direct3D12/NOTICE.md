@@ -1,0 +1,34 @@
+# Native Direct3D12 implementation notices
+
+The device, direct queue, non-pumping fence wait and composition swap-chain
+implementation is extracted from the Shared native viewport gallery at
+`afdcbcb67527396d5e07e387aa96b280c7d74f1a`:
+`NativeViewportProbeDevice.cs`, `NativeViewportProbeGraphics.cs` and
+`NativeViewportProbeSurface.cs`. That implementation adapts
+BethesdaMultitool's `GpuDevice12.cs`, `D3D12FenceWaiter.cs`,
+`GpuCommandRecorder12.cs` and `GpuSwapChainSurface12.cs`, from the native
+viewport candidate based on `8d868e72`. BethesdaMultitool is copyright
+(c) 2026 slfx77 under the MIT license reproduced in `LICENSE.BMT.txt`.
+Existing terms are preserved for the extracted implementation.
+
+The development gallery retains generated marker drawing and its explicit
+owned-device removal command. This library contains their shared native
+resource ownership, submission and presentation implementation. No Bethesda
+game scenes, shaders, textures or readers are included.
+
+| Dependency | Version | Upstream source commit | License copy |
+| --- | --- | --- | --- |
+| Vortice.Direct3D12 | 3.8.2 | `6f9ca59c0c37f5178f15e7fa4e2cd197e4733d08` in Vortice.Windows | LICENSE.Vortice.txt |
+| Vortice.DXGI, Vortice.DirectX, Vortice.WinUI | 3.8.3 | `9e609cb9439c9872aa1b339f177e40ec96f77239` in Vortice.Windows | LICENSE.Vortice.txt |
+| SharpGen.Runtime, SharpGen.Runtime.COM | 2.4.2-beta | `6990bcafe124a4c22515ad19cee5a081da8db67b` in SharpGenTools | LICENSE.SharpGen.txt |
+| Vortice.Mathematics | 2.1.0 | `fa05ec6dcba48f3f7331791da6dc7f3d866b2ad6` in Vortice.Mathematics | LICENSE.Vortice.Mathematics.txt |
+
+These dependencies declare MIT licensing. The SharpGen package retains its
+copyright: (c) 2010–2017 Alexandre Mutel, 2017–2023 Jeremy Koritzinsky,
+2023–2024 Amer Koleci. License texts are copied unchanged from the accepted
+gallery. They and this notice accompany library build, publish and package
+output under `notices/Slfx77.Multitool.WinUI.Direct3D12`.
+
+The project also uses the existing Windows App SDK and shared WinUI graph.
+Those projects retain their own licenses and notices. This notice does not
+change their terms or claim that transitive Media dependencies are absent.

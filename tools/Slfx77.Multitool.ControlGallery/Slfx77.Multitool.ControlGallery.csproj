@@ -18,11 +18,11 @@
     <ProjectReference Include="../../src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj"
                       AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;RuntimeIdentifiers=;SelfContained=false;PublishSingleFile=false"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj"
+                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;RuntimeIdentifiers=;SelfContained=false;PublishSingleFile=false"
+                      GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
-    <PackageReference Include="Vortice.Direct3D12" />
-    <PackageReference Include="Vortice.DXGI" />
-    <PackageReference Include="Vortice.WinUI" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Rendering/NOTICE.md;Rendering/LICENSE.BMT.txt;Rendering/LICENSE.Vortice.txt;Rendering/LICENSE.SharpGen.txt;Rendering/LICENSE.Vortice.Mathematics.txt"

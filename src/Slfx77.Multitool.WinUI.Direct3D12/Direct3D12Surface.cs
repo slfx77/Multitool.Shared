@@ -6,11 +6,15 @@ using Slfx77.Multitool.WinUI.Rendering;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
-namespace Slfx77.Multitool.ControlGallery.Rendering;
+namespace Slfx77.Multitool.WinUI.Direct3D12;
 
 /// <summary>Two-buffer composition swap chain owned by one real NativeViewport panel.</summary>
-internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice device, SwapChainPanel panel,
-    string host, NativeViewportProbeTrace trace) : INativeViewportSurface
+/// <param name="device">Borrowed native device, retained through surface retirement.</param>
+/// <param name="panel">Exact native presentation panel on the graphics thread.</param>
+/// <param name="host">Stable diagnostic host identity.</param>
+/// <param name="trace">Borrowed failure-contained diagnostic sink.</param>
+internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel panel,
+    string host, Direct3D12Trace trace) : INativeViewportSurface
 {
     private IDXGISwapChain3? _swapChain;
     private ID3D12DescriptorHeap? _targets;
@@ -21,6 +25,9 @@ internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice devic
     private bool _bindAttempted;
     private uint _descriptorSize;
     private long _identity;
+
+    /// <summary>Gets the borrowed device whose lifetime encloses this surface.</summary>
+    internal Direct3D12Device Device => device;
 
     /// <summary>Gets the successfully allocated physical width.</summary>
     public uint PixelWidth { get; private set; }
@@ -34,6 +41,9 @@ internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice devic
     /// <param name="height">Positive physical height.</param>
     internal void Initialize(uint width, uint height)
     {
+        device.VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfZero(width);
+        ArgumentOutOfRangeException.ThrowIfZero(height);
         var description = new SwapChainDescription1
         {
             Width = width, Height = height, Format = Format.B8G8R8A8_UNorm,
@@ -64,7 +74,10 @@ internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice devic
     /// <param name="height">New positive physical height.</param>
     public void Resize(uint width, uint height)
     {
+        device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        ArgumentOutOfRangeException.ThrowIfZero(width);
+        ArgumentOutOfRangeException.ThrowIfZero(height);
         _bufferCleanup.Dispose();
         _buffers = [];
         _swapChain!.ResizeBuffers(2, width, height, Format.B8G8R8A8_UNorm, SwapChainFlags.None).CheckError();
@@ -93,6 +106,7 @@ internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice devic
     /// <returns>The borrowed current buffer and descriptor handle.</returns>
     internal (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
     {
+        device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         var index = _swapChain!.CurrentBackBufferIndex;
         return (_buffers[index], new CpuDescriptorHandle(_targets!.GetCPUDescriptorHandleForHeapStart(), (int)index, _descriptorSize));
@@ -114,6 +128,7 @@ internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice devic
     /// <summary>Retains failed detachment ahead of buffers, descriptors and the native swap chain.</summary>
     public void Dispose()
     {
+        device.VerifyAccess();
         if (_retirement is null)
         {
             var cleanup = new RetiredResourceDisposal();

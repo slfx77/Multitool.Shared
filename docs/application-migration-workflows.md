@@ -27,7 +27,7 @@ desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | Native Archive selection-controller adoption is active in isolated `AwtBrowserSelection`; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Adopt remaining browser/filter and export-operation components; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
 | Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Extract native viewport/surface lifetime with Bethesda as the first consumer; migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `d49dbdb`; shared image/window lifetime accepted with 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips; a further 15 native checks and clean normal build/publish verify responsive image panes | Extract recursive tree/table presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
@@ -40,8 +40,9 @@ Bethesda's asset-audio adoption has also passed and is integrated. NMT's accepte
 shutdown. Real VID startup, seeking, replay, command retirement and closure passed
 on the recorded fixture and native cases; its original source/submodule rollout
 is complete. AWT's `124f8f7` increment replaces its actual thumbnail template and
-container recycling with the shared gallery; browser filters and export
-orchestration remain separate work.
+container recycling with the shared gallery. Its `3c6615d` increment replaces
+Archive's private checked set with `AssetCheckSelection<CabinetCatalogEntry>`;
+visible filtering, native list presentation and export execution remain adapters.
 The exact source and gitlink
 identities are stored in the receipts below. An original workspace receiving an
 earlier checkpoint does not imply that it contains the latest isolated candidate.
@@ -79,7 +80,7 @@ application views:
 
 | Application | Actual shared instances | Remaining application implementations |
 | --- | --- | --- |
-| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailGallery`, `ThumbnailLoader` and typed items in Textures; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; browser/filter/selection and export orchestration; domain decoders still buffer whole payloads |
+| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailGallery`, `ThumbnailLoader` and typed items in Textures; `AssetCheckSelection<CabinetCatalogEntry>` in Archive; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; native browser/filter presentation and export orchestration; other applicable selection adapters; domain decoders still buffer whole payloads |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset and dialogue audio use `NativeMediaPreview` and `NativeMediaSession` | Asset gallery/tree/cache/loading, image/frame-video controls; native scene/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
@@ -87,7 +88,7 @@ application views:
 | Area | AWT | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- | --- |
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
-| Browsing and images | Shared thumbnail template/recycling and image presentation accepted; extract remaining browser/filter/selection controllers while retaining folder/cabinet sources and texture controls | Adopt shared browser/image behavior while retaining archives, companions and format options | Preserve record-source selection and source leases across Data/Maps/Assets; migrate remaining gallery/image presentation | Preserve recursive checkbox exclusions, resource-language identity and embedded image behavior |
+| Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Adopt the fixed-tree check controller after adapter/native parity; preserve record-source leases, gallery/image behavior and archive discovery | Adopt the fixed-tree check controller after adapter/native parity; preserve exclusions, opaque resource-language identities and embedded images |
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Models, maps and inspection | Adopt shared native viewport, camera and animation controls; preserve AWE scene/animation interpretation before retiring the browser renderer | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
@@ -109,9 +110,62 @@ An actual desktop interaction check of a WebView-hosted scene proves that tested
 application path, not native rendering. Renderer acceptance identifies the graphics
 backend separately from the native window and input used to exercise it.
 
+## Accepted Archive check selection
+
+The [fixed-catalog controller](browser-selection.md) and its
+[32-callable source/complexity review](reviews-browser-selection.md) are merged in
+Shared. AWT Archive uses the window's existing `BrowserSnapshot` and native
+multiple-selection list. The controller owns check state and ordered capture;
+the adapter owns visible filtering, focused preview, source leases and export
+execution. No per-tab session, recursive AWT tree or texture checkboxes were added.
+
+The accepted application commit is `f8cb4ead`, with clean recursive checkpoint
+`8f3f8bbf` (`abs3`) and Shared pin `3c6615d`. The original and primary AWT
+checkouts received exactly these three files and that gitlink:
+
+- `src/AweMultitool/App/Tabs/ArchiveTab.cs`
+- `src/AweMultitool/packages.lock.json`
+- `tests/AweMultitool.Tests/packages.lock.json`
+
+Both HEADs, READMEs, configs, every other staged entry and unrelated working files
+were preserved. Private corpora were not traversed or written. The accepted
+runtime pin remains `3c6615d`; the separately merged test XML/complexity-review
+follow-up changes no executable source lines and asserts no new binary test run.
+
+The normal Windows build/default publish has no errors or authored warnings,
+with 17 existing imported SharpGLTF warnings. Five assembly/PDB/source checks,
+one source-built patched Core and all 25 bundled notices passed. The native
+Archive gate covers six added selection cases, pointer/keyboard filtering,
+hidden checks, Clear with retained focus details, refresh/source replacement,
+stock audio stop/manual replay and four byte-identical cabinet exports. Both
+owned validation processes closed normally and restored preference bytes.
+
+The changed dependency also passed a published real ASE export and textured
+Cursor/Benny pause/resume checks in the existing WebView renderer. Those checks
+establish this dependency smoke, not native rendering migration or broad model
+parity. Core passes 173 cases with one existing Windows symlink-privilege skip;
+the exact Linux snapshot passes all 174, including the 14 new selection cases.
+This increment does not claim a fresh complete AWT Linux or macOS suite.
+
+Bethesda and Oregon Trail still own their recursive check propagation and need
+separate adapters/native gates. Keep OTV resource IDs, including language, opaque
+and separate from tree topology. Late child discovery/nested archive inheritance
+is unsupported by this fixed controller; the existing `AssetSelection` path-rule
+engine remains separate. The fast native fixture did not force a retired
+ItemClick or source replacement during export; exact-node guards were independently
+reviewed and portable tests cover snapshot/lease contracts.
+
+Local records are under `TestOutput/pending-browser-selection/`:
+`acceptance-v3.json`, `accepted-integration-v3.json`, `integration-v3.json`,
+`native-archive-v3-2/navigation-archive-receipt.json`,
+`native-model-v3-3/receipt.json`, `ase-export-v3/receipt.json` and
+`linux-v1/acceptance.json`. `preserved-attempts-v3.json` retains the corrected
+test-query, screenshot-path and fixture-root attempts. These artifacts are
+ignored local evidence, not published fixtures.
+
 ## Checkpoints and local evidence
 
-These paths are under the ignored `TestOutput/pending-stock-controls/` directory;
+The following paths are under the ignored `TestOutput/pending-stock-controls/` directory;
 they are local validation artifacts, not published fixtures or CI guarantees.
 
 | Boundary | Record |

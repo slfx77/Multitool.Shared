@@ -27,8 +27,8 @@ more precise decision. Status and acceptance limits are maintained in
 | Propagate the opened source between panes | M1.1, M1.4 | Window-owned `BrowserSession` with source generations and leases | Replacement, cancellation, retained reads, GUI source propagation |
 | Keep recovery inputs independent | M1.2, M2.6 | Dedicated Recovery panes and existing operation settings | BMT GUI verifies Explore changes leave recovery inputs intact |
 | Group build repacking under Recovery | M1.2, M2.6 | Existing Xbox 360 repacker retained | Repacker regression/provenance coverage pending; PS3 repacking explicitly excluded |
-| Use texture selection for DDX conversion | M2.5 | `AssetSelection` and BMT `AssetExportService`, GUI/CLI selection adapters | Recursive include/exclude, deduplication, per-item failure and provenance tests |
-| Select whole folders and individual files independently | M1.3, M2.5 | Hierarchical export selection remains independent of preview focus | Portable selection tests and checked gallery export integration |
+| Use texture selection for DDX conversion | M2.5 | Existing `AssetSelection` path rules and BMT `AssetExportService`; fixed-catalog check state is a separate shared contract | Existing include/exclude, deduplication and provenance tests retained; AWT Archive adoption adds no texture checkboxes or DDX workflow |
+| Select whole folders and individual files independently | M1.3, M2.5 | Shared `AssetCheckSelection<TNode>` implements fixed-tree descendants, exclusions and coherent check state; AWT Archive's flat catalog uses it with preview focus independent | Fourteen new Core cases; 173 Windows passes with one existing skip and 174 Linux passes; six actual Archive selection cases and four exact exports; original/primary AWT integrated at `3c6615d`; BMT/OTV recursive adapters and late-discovery semantics remain open |
 | Retain DMP-to-ESM conversion | M1.2, M2.6 | Existing converter and donor/reconstruction options under Recovery | Broader recovery acceptance remains pending |
 | Hide dump-only raw/gap diagnostics for plugins | M1.1 | BMT native record views retain their input-specific visibility rules | Plugin input navigation exercised; all applicable report combinations pending |
 | Remove main-browser output path and add a carver pane | M1.2, M4.1 | BMT Explore has source controls; File Carver has its own destination/options | GUI workflow controls and independent inputs checked |
@@ -48,17 +48,23 @@ more precise decision. Status and acceptance limits are maintained in
 | Centralize application strings for localization | M4.2 | Shared `StringCatalog`, en-US resources, pseudo-localization and invariant JSON | Infrastructure and new GUI strings implemented; full GUI/CLI/viewer extraction pending |
 | Expose portable GUI functionality through CLI | M3.5 | Existing commands retained; new asset/dialogue operations and OTV portable CLI | Published Linux binaries checked for all four applications; full capability/operation inventory pending |
 | Generate visual and textual dependency graphs | M6.1 | DevTools project/package/type/static-call analysis, JSON/text/DOT/SVG | Last recorded shared graph has 1,444 nodes and 4,691 edges; later source additions require regeneration; source-project semantic linking and authored top-level coverage implemented |
-| Review every method's complexity and improve bottlenecks | M6.2, M6.3 | Source-hashed review queues and invalidation | Last recorded inventory reviews 213 of 373 shared callables; later source changes invalidate affected reviews and require a fresh inventory; selection allocation and timing have before/after evidence |
+| Review every method's complexity and improve bottlenecks | M6.2, M6.3 | Source-hashed review queues and invalidation | Historical inventory reviewed 213 of 373 shared callables; the new [selection review](reviews-browser-selection.md) covers all 32 scoped callables with explicit costs/invalidation; these counts do not establish current repository-wide coverage |
 | Run ReSharper type extraction and cleanup | M6.4, M6.6 | Pinned ReSharper command tools; new shared type extraction | Shared .6 cleanup/inspection completed with explicit diagnostic decisions; subsequent increments and full application pass remain open; GUI type extraction not claimed |
 | Resolve Roslyn/Sonar and Visual Studio diagnostics | M6.6 | Existing compiler analyzers retained; fresh diagnostics required | New diagnostics fixed during work; full backlog pending; installed VS Community lacks Enterprise clone analysis |
 | Find duplicate code | M6.6 | Pinned PMD CPD, exact source manifests | Initial shared run has five raw-string lexer gaps; no clean-coverage claim |
 | Remove unnecessary AI credits, decorative prose and revision stories | M6.5, M6.7 | Current authored files describe behavior; preserve required provenance | Broad current-file prose audit pending; approved program preserves Git history |
 | Standardize American English | M6.5 | New authored prose and localization defaults | Full existing-source review pending |
-| Document every method, including private methods | M6.5 | XML documentation plus authored callable audit | New shared source has zero documentation audit findings; application-wide coverage pending |
+| Document every method, including private methods | M6.5 | XML documentation plus authored callable audit | The new 32-callable selection scope has zero XML findings, including private helpers and test constructors; its XML-only follow-up preserves executable lines; broader source/application coverage remains pending |
 | Review permissive licensing and imported obligations | M6.7 | New original shared code is 0BSD; package/license inventory | Existing/imported terms retained; complete ownership and distribution review pending |
 | Match and play dialogue audio | M4.4, M4.5 | BMT plugin/INFO/response/voice/provenance resolver; verified AWT scene adapter | BMT real audio export/play/pause/seek and explicit ambiguity; AWT verified scene-table GUI playback and Linux JSON/export checks pass |
 | Render the speaker with dialogue animation and lip sync | M5.1, M5.2 | Verified FO3/FNV LIP decoder and inspector; existing actor renderer retained | LIP comparison, TRI topology binding and EGM shape-domain fixture checks pass; native clock/setting and the documented Eee/Ee compatibility mapping pass 25 staged tests; actor playback integration remains pending |
 | View Skyrim DialogueViews XML alongside records | M5.3 | Optional folder/ZIP sidecars, XML preservation, diagram nodes/routes/stale links | Parser/CLI and GUI geometry/navigation checked; complete table-cell styling pending; treated as Creation Kit diagrams, not prototype backups |
+
+The accepted selection increment and integration of three files plus the gitlink are
+recorded in the [AWT workflow](application-migration-workflows.md#accepted-archive-check-selection).
+Its native Archive input checks, published ASE export, retained WebView model
+sanity and exact Linux Core run are distinct evidence. They do not complete the
+other browser adapters, export orchestration or native renderer migration.
 
 CorpusTool assists fixture preparation. Its redesign, OTV native game reconstruction,
 future PS3 repacking, history rewriting, and public release publication are outside

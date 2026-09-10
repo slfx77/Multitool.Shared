@@ -88,7 +88,8 @@ into the original working repository.
 | Submodule source builds | All four original workspaces contain accepted pinned source increments backed by clean recursive consumer restores/builds | Continue exact consumer checks for each increment; public remote availability remains a separate publication operation |
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
-| Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
+| Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence | Remaining browser/filter presentation and application adapters; Bethesda gallery/image adoption, discovery and cache/cancellation parity |
+| Export check selection | Shared `AssetCheckSelection<TNode>` implements fixed-tree aggregation, exclusions and ordered snapshot-bound capture; AWT Archive adoption is integrated at `3c6615d`, with six selection cases and four exact exports | Bethesda/OTV recursive adapters and native parity; other applicable callers, late-discovery policy and export operations remain separate |
 | Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Shared indexed scenes now retain skins, complete influence sets, TRS/cubic tracks and explicit full-matrix protocols; portable encoding and source ownership are verified | Extract shared native Direct3D/Win2D presentation; application adapters and rendered skeletal parity, source-bound picking and 2D/3D continuity; retire existing browser renderers after native parity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
@@ -97,7 +98,7 @@ into the original working repository.
 | Quality/licensing | Historical accepted checkpoints retained | Current graphs/reviews/diagnostics, duplication reduction and preserved notices |
 
 The [scene contract and exporter increment](neutral-scenes.md) is merged in Shared.
-Merged Windows execution passes 159 Core cases with one existing symbolic-link
+Windows execution for that increment passes 159 Core cases with one existing symbolic-link
 privilege skip and all 77 Media cases; Linux passes all 160 Core and 77 Media cases.
 Independent four-, eight- and ten-influence GLBs pass Khronos validation and raw
 geometry/weight checks. Application adapters and renderer adoption remain open.
@@ -175,7 +176,7 @@ Linux gate (Core 117, Media 44, DevTools 25), with unchanged portable paths veri
 through the later WinUI-only failure-message fix. These results do not claim a
 fresh complete AWT Linux/macOS or private-corpus run.
 
-AWT's original workspace now uses `124f8f7` for the shared thumbnail gallery.
+AWT's earlier `124f8f7` increment adopted the shared thumbnail gallery.
 Its Textures pane removes the application tile template and phased recycling
 handler and instantiates `ThumbnailGallery`; format filtering, decoding and
 export remain adapters. The clean recursive `awtg2` Windows build and default
@@ -189,6 +190,30 @@ the six-test dialogue gate remain unchanged; this GUI extraction adds no fresh
 Linux/macOS claim. `awt-thumbnail-gallery-v2-acceptance.json` and
 `awt-thumbnail-gallery-v2-integration.json` record the exact source, payload,
 limits and preserved original HEAD/staged entries.
+
+AWT's original and primary workspaces now use `3c6615d`. Archive replaces its
+private checked set with the actual shared
+[fixed-catalog controller](browser-selection.md), retaining the existing window
+snapshot, native list, opaque cabinet record IDs, independent preview and export
+source lease. Three application/lock files and the gitlink were integrated from
+the accepted `abs3` checkpoint; the
+[application workflow](application-migration-workflows.md#accepted-archive-check-selection)
+lists their exact paths and local receipts. Both HEADs, READMEs, configs and all
+other staged entries/working files were preserved.
+
+Fourteen new cases cover the controller; Windows Core passes 173 with one existing
+symlink-privilege skip and Linux passes all 174 on the exact captured source.
+The [32-callable review](reviews-browser-selection.md) includes private helpers,
+input/callback costs, collision bounds and invalidation. Its separate XML-only
+test documentation update does not imply another binary test run. The accepted
+normal Windows application build/publish has no errors or authored warnings and
+17 existing imported SharpGLTF warnings. Five PDB/source checks and 25 bundle
+notices pass. Actual Archive pointer/keyboard, hidden checks, Clear, source reset,
+native audio and four exact exports pass with normal closure and restored settings.
+The same published payload passes real ASE export and textured Cursor/Benny
+animation sanity in the retained WebView renderer; native renderer migration is
+still open. Forced delayed ItemClick/export replacement, full application Linux
+coverage, Bethesda/OTV tree adoption and late archive discovery are not claimed.
 
 Shared `WindowLifetime` coordinates asynchronous owner cleanup before native
 window destruction. Seven native modes exercise ordinary, delayed, reentrant,

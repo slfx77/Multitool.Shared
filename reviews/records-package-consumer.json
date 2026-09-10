@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.AuditIssue.#ctor(System.String,System.String,System.Int32,System.String,System.String)",
+      "sourceHash": "ACE14B483EB6B17CC6347EDA68DE748B92540E48568C1F09A545874653F4C775",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: four strings and one integer; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores rule, file, symbol and message references, plus line number. Does not compute a diagnostic or read the referenced file.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.EvaluatedPackage.#ctor(System.String,System.String)",
+      "sourceHash": "5B529D5DB608DABB46A8B3FF88786FDAECFAD968F22B05DA663F2EC3CACAB2D7",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: two strings; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores declared name and evaluated version references. Does not resolve a package, compare semantic versions, or contact a feed.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ExcludedSource.#ctor(System.String,System.String,System.String)",
+      "sourceHash": "135A653638C58F95FEAB27297A08D9D1688485E6846B6360A0F35A16E12B6738",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: three strings; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores path, exclusion kind and reason references. Does not enumerate or validate the excluded path.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphEdge.#ctor(System.String,System.String,System.String,System.String,System.String)",
+      "sourceHash": "7FE38B21A1F73CFFFA741FBB8869F6C6CE364198F6ACD34E8D53692DE9E12206",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: five string slots, with nullable optional detail; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores from/to identity, kind, resolution and optional detail references. Does not walk a graph or resolve either endpoint.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphNode.#ctor(System.String,System.String,System.String)",
+      "sourceHash": "79D99678E5533DEE664C4A81FDC8D53B8E5B9C4F2E5F918454B39923763C899F",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: three strings; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores identity, node kind and display label references. Does not generate an identity or deduplicate nodes.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.MethodRecord.#ctor(System.String,System.String,System.String,System.String,System.String,System.Int32,System.String,System.String,System.String,System.Boolean,System.Int32)",
+      "sourceHash": "173989611C7ECC0274BF0C2D3B8ADC9F8FA31BBBED03305BB9C1E9C4967DF4C1",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: eight strings, two integers and one boolean; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores identity/project/framework/symbol/file/kind/hash references and scalar line/documentation/branch facts. Does not hash source, parse code or review complexity; supplied fact correctness is established by callers.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectRecord.#ctor(System.String,System.String,System.String,System.Int32)",
+      "sourceHash": "E71F0C9C63F8A7F40EB3D3E8CB1684E451B69B19E23723F6A1D90416B304F8B1",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: three strings and one integer; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores project identity/path/framework references and source-file count. Does not evaluate MSBuild or enumerate source.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.SourceExclusion.#ctor(System.String,System.String,System.String)",
+      "sourceHash": "C9C2C73AA1A1526015E707335AE58087865A6FF6F6BE56BC0AD5BE3E1B9EA3D6",
+      "status": "reviewed",
+      "inputVariables": "Fixed arity: three strings; S=total characters in referenced strings.",
+      "time": "O(1) authored positional construction; reference/scalar assignments do not scan string contents.",
+      "auxiliarySpace": "O(1) new record object; retains referenced strings of total O(S), without copying them.",
+      "assumptions": "Applies to the authored positional constructor represented by RecordDeclaration. Compiler-generated equality/hash/print/deconstruction/copy members are separate generated code and are not assigned this bound.",
+      "externalCosts": "Managed object allocation and caller-created argument strings. No I/O, external process or collection traversal.",
+      "evidence": "Stores relative path, exclusion kind and reason references. Does not apply exclusion matching or modify source policy.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:tools/validation/package-consumer/PackageConsumer.csproj@net10.0::M:Slfx77.Multitool.PackageConsumer.Program.CreateGlb(System.String)",
+      "sourceHash": "B19A463C55D90937A638359C516EF3CD91261162206E7BB9CEECA1FA415059C4",
+      "status": "reviewed",
+      "inputVariables": "c=source JSON characters; b=UTF-8 bytes; p=aligned byte length (b through b+3).",
+      "time": "O(c+b) encoding, MemoryStream growth/copy, binary writes and final ToArray; the padding loop runs at most3 iterations.",
+      "auxiliarySpace": "O(b) encoded input, MemoryStream capacity and returned copied GLB bytes live together.",
+      "assumptions": "Called with the small literal hierarchy fixture. Sizes fit signed32-bit arithmetic for b+3 and20+p; this helper has no general large-input overflow admission and does not validate JSON syntax.",
+      "externalCosts": "Encoding.UTF8, BinaryWriter/MemoryStream allocation and growth. Disposal is local memory cleanup, without filesystem I/O.",
+      "evidence": "Writes fixed GLB/chunk headers, encoded JSON, up to3 space bytes and returns a new array. No BIN chunk or game assets.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:tools/validation/package-consumer/PackageConsumer.csproj@net10.0::M:Slfx77.Multitool.PackageConsumer.Program.Main(System.String[])",
+      "sourceHash": "DB907914DDFB2F580D031E9C65A3A5DF99679C8FFF59E33BC35B0997829B0867",
+      "status": "reviewed",
+      "inputVariables": "a=argument count (must1); L=output/source paths; e=source entries (1 fixture); J=preferences JSON bytes; g=GLB JSON/model/output bytes (2 nodes in fixed fixture); r=selection rules; external library work T_GLTF includes parse/encode/save/reparse.",
+      "time": "O(a+L+e+J+g) visible argument/path/list/JSON/string work plus folder enumeration/metadata/read, selection normalization/rule comparisons, fixed browser ownership actions, T_GLTF and filesystem operations. Library glTF work remains delegated, not presumed linear for arbitrary graphs.",
+      "auxiliarySpace": "O(L+e+J+g+r) retained source entries, strings, JSON/model/GLB buffers plus delegated SharpGLTF intermediate memory and fixed stream buffers. Leaves source/settings/GLB artifacts on disk for the caller.",
+      "assumptions": "Caller supplies one fresh owned output directory; Directory.CreateDirectory itself does not reject an existing tree. Uses a small synthetic hierarchy with no textures/skins/animation. The literal Checks=14 records a fixed program suite, not a dynamically counted assertion list.",
+      "externalCosts": "BrowserSession leases/retirement; FolderAssetSource I/O; AssetSelection with invariant culture; PreferencesStore file replacement; SharpGLTF parser/exporter; reflection-based JsonSerializer in this general consumer; Console receipt and asynchronous scheduling. No total timeout or explicit cancellation token wraps the full program.",
+      "evidence": "Checks retained source reads after replacement, normalized/rejected paths, comparer-aware rules, preferences, hierarchy/native metadata, atomic save/non-overwrite and precanceled encoding. Runtime use of exact packages is exercised here; empty-cache restore and sibling-checkout absence must be established by the invoking validation script.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:tools/validation/package-consumer/PackageConsumer.csproj@net10.0::M:Slfx77.Multitool.PackageConsumer.Program.Require(System.Boolean,System.String)",
+      "sourceHash": "BB04C61B46A1CD98025558B14EBCDCBE32BAB59DA585915849997CE8AF009D47",
+      "status": "reviewed",
+      "inputVariables": "Condition plus failure description length L.",
+      "time": "O(1) successful check or exception construction retaining the supplied message; exception stack capture is framework cost.",
+      "auxiliarySpace": "O(1) normal path; one exception and framework stack state on failure, retaining the existing name reference.",
+      "assumptions": "No interpolation or traversal of name is authored here; success does not increment a dynamic counter.",
+      "externalCosts": "InvalidOperationException allocation/stack capture and caller handling.",
+      "evidence": "Throws only when condition is false, using the check name as the message.",
+      "reviewer": "Codex /root"
+    }
+  ]
+}

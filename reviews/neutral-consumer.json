@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:tools/validation/neutral-scene-consumer/NeutralSceneConsumer.csproj@net10.0::M:Slfx77.Multitool.Validation.NeutralSceneConsumer.Program.Check(System.Boolean,System.String)",
+      "sourceHash": "AD2BFC9B02BC69FFA1CD5821F58B662F162CC5377DF4700F750FCF347D6A1540",
+      "status": "reviewed",
+      "reviewer": "Codex /root/neutral_acceptance",
+      "inputVariables": "D = failure-description character count; the successful path has no variable-sized traversal.",
+      "time": "O(1) on success; O(D) message construction on failure plus exception stack capture.",
+      "auxiliarySpace": "O(1) on success; O(D) failure message plus exception/stack metadata.",
+      "assumptions": "Only Main calls this private helper, sequentially fourteen times; _checks cannot overflow for the authored run. The counter advances only after a successful condition. The description is a fixed literal at each current call.",
+      "externalCosts": "InvalidDataException construction/throw and runtime stack metadata on failure. No assertion framework, I/O or asynchronous operation.",
+      "evidence": "Direct individual source review against current declaration/file SHA-256 F6C1811F37F1CBEEFB9B9720E9AEEA739093AD5EBF38CE42C6388154F1A18F22 after standalone Linux14/14 acceptance. Failure throws immediately and prevents the machine-readable success receipt; success increments exactly once."
+    },
+    {
+      "id": "project:tools/validation/neutral-scene-consumer/NeutralSceneConsumer.csproj@net10.0::M:Slfx77.Multitool.Validation.NeutralSceneConsumer.Program.Main",
+      "sourceHash": "2BE4F016CFE2F195D0A6A4A7FAC29B86A46031209E641917C430152FF71CF34A",
+      "status": "reviewed",
+      "reviewer": "Codex /root/neutral_acceptance",
+      "inputVariables": "V = base vertices; I = indices; M = morph targets; K = keys per track; A = tracks/instances; P = encoded PNG bytes; N/E/R = node/edge/root counts; B = encoded GLB bytes; J = final receipt JSON bytes. Current fixture: V=3, I=3, M=12, K=2, A=2, N=3, E=1, R=2.",
+      "time": "O(V*M + K*M*A + N + E + R + I + P + B + J) authored assembly/copy/inspection/hash work, plus T_Build, T_WriteGLB, T_ParseGLB, three imported curve-sampler construction/evaluation sequences, and shared triangle-count validation.",
+      "auxiliarySpace": "O(V*M + K*M*A + N + E + R + I + P + B + J) retained arrays, source graph, encoded bytes and receipt, plus shared builder, SharpGLTF graph/parser/writer/curve peak storage.",
+      "assumptions": "The executable has one fixed independently assembled fixture and fourteen Check calls, not a variable external model input. Copies are deliberate: source vertices, PNG and weights are mutated after constructing the immutable scene. Shared mesh instances and track times remain distinct. SharpGLTF CPU work between stream writes is synchronous. No project checkout is required by the built consumer.",
+      "externalCosts": "BCL base64 decode, LINQ enumeration, MemoryStream growth/ToArray and SHA-256; shared Scene DTO copies/validation/build/count/JSON; SharpGLTF WriteGLB, ParseGLB, hierarchy and curve sampling. Console.WriteLine has external terminal/pipe latency. No files, network, native viewport or game readers are used by Main.",
+      "evidence": "Direct source review after the fresh standalone Linux build passed with zero warnings/errors and all14checks. Source SHA-256 F6C1811F37F1CBEEFB9B9720E9AEEA739093AD5EBF38CE42C6388154F1A18F22. Runtime receipt TestOutput/linux-acceptance/acceptance-20260909-neutral-consumer-v10-standalone/neutral-consumer-result.json. Reviews exact hierarchy/ownership, ushort colors, image/sampler identity,12target weights and independent timing, provenance, cancellation and reflection-disabled JSON. Source assembly declarations are independent of application adapters; imported costs are not assumed constant."
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
@@ -54,7 +58,7 @@ internal static class Program
         Check(model.LogicalNodes[0].Mesh == model.LogicalNodes[2].Mesh, "shared mesh instance identity");
         Check(model.LogicalNodes[0].WorldMatrix == source.Nodes[0].LocalTransform * source.Nodes[1].LocalTransform, "hierarchy world transform");
         Check(model.LogicalMeshes[0].Primitives[0].GetVertexAccessor("POSITION").AsVector3Array()[0] == Vector3.Zero, "owned source vertices");
-        Check(model.LogicalImages[0].Content.Content.Array![model.LogicalImages[0].Content.Content.Offset] == 137, "owned encoded PNG");
+        Check(model.LogicalImages[0].Content.Content.Span[0] == 137, "owned encoded PNG");
         Check(model.LogicalMeshes[0].Primitives[0].GetVertexAccessor("COLOR_0").Encoding == EncodingType.UNSIGNED_SHORT, "explicit color precision");
         var first = model.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
         var second = model.LogicalMaterials[1].FindChannel("BaseColor")!.Value;

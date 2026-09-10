@@ -56,6 +56,7 @@ No public NuGet publication is implied.
 | NMT Explore/export | 63 focused Windows/Linux tests; folder/JAR propagation, native textured pigeon preview, published Linux GLB identical to Windows | Analyzer backlog and full game/platform matrix |
 | NMT workflow settings | Final combined build: zero errors, 328 existing warnings; final Windows test build: zero errors, 357 existing warnings; all 13 Windows migration tests pass; final Linux phase passes 12 with one explicit Windows registry skip | Broader existing analyzer backlog remains open |
 | OTV portable CLI/Explore | Both targets build without warnings/errors; 170 Windows tests pass; Linux 163 pass, seven explicit Windows-font skips; GUI/source/settings and published corpus conversion checks | Additional fonts/platforms and broader GUI matrix |
+| OTV compact navigation `.10` | Native checkbox flyout, preserved preview/selection, owned picker actions and final 800×520 layout pass; Linux 163 tests pass with seven explicit skips, 421 resources convert and explicit-DLS MIDI renders; app/test locks unchanged | Earlier and final presentation-only binary boundaries recorded; minimum-OS and broader GUI/platform coverage remain open |
 
 AWT and OTV also passed [published Windows executable checks](windows-publish-awt-otv.md),
 including startup, native-pane navigation, dialogue playback, and CLI JSON routing.
@@ -96,19 +97,21 @@ own checks. No macOS host has been validated in this pass.
 The current shared inventory contains 373 authored callables across ten evaluated
 project/framework combinations, with zero XML-documentation or partial-declaration
 audit findings. Every inventoried source file hash was verified against the current
-checkout before generating the graph: 1,444 nodes and 4,691 edges, with all four SVG
+checkout before generating the graph: 1,443 nodes and 4,691 edges, with all four SVG
 projections parsed. Baseline application inventories and exclusions remain in
 [the DevTools report](../src/Slfx77.Multitool.DevTools/BASELINE.md). Project/package
 and symbol/call artifacts retain explicit unresolved and runtime-dispatch edges.
 
-Individual source-derived complexity reviews now cover 213 of 373 current callables.
-The additional scopes include 49 neutral-scene production callables and 19 Explore
-shell callables; both scoped checks pass. Four historical identities remain marked
-removed. The full check deliberately exits 1 because 160 current shared callables
-are unreviewed. Changes invalidate affected hashes. The exact current inventory
-hash is `2349acb861ab653e940b8aec6c503ef9176d4fa2238a2a85edee3314d85890f4`;
-merged reviews, graphs, checks and receipt are under
-`TestOutput/pending-navigation/shared-quality-v10/`. This does not complete M6.
+Individual source-derived complexity reviews cover all 373 current shared
+callables, including maintained C# tools and tests. Four historical identities
+remain marked removed. The full review check passes with no missing or stale
+reviews. The corrected standalone neutral consumer prompted a fresh semantic
+inventory and graph; every source file hash was verified. Inventory SHA-256 is
+`cbb2e00842d22ea92cf21f1e166b710c5f66bf96272d4e94bb08a5de8aacb2ca`.
+Merged reviews, graph projections, hashes and the successful receipt are under
+`TestOutput/pending-navigation/shared-quality-v10-consumer-fixed/`. Changes
+invalidate affected reviews. Application-wide review coverage and other M6 gates
+remain outstanding.
 At the earlier .6 checkpoint, ReSharper 2026.2.1 CleanupCode completed and its diff
 was reviewed. That InspectCode run reports zero errors, 36 warnings with [member-specific decisions](inspection-exceptions.md),
 and 62 informational notes retained for follow-up. Independent shared types were manually extracted

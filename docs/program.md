@@ -56,7 +56,7 @@ modernization work.
 | M5.2 | Skyrim FUZ and animation | Verified container/codec and animation adapters | Supported revisions, malformed data and end-to-end fixture validation | Pending |
 | M5.3 | Skyrim DialogueViews sidecars | Optional Data/DialogueViews/*.xml in folders/ZIPs | Preserve layout/text and stale links separately from plugin records | Parser/CLI and exact GUI node/route/scroll geometry verified; complete table-cell styling remains pending |
 | M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Baseline application graphs; current shared source has 1,444 nodes/4,691 edges and four valid SVG projections |
-| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Current shared source covers 213/373 callables with individual source-hashed reviews; 160 shared and broader application reviews remain pending |
+| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Current shared source covers 373/373 callables with individual source-hashed reviews; full shared check passes, broader application reviews remain pending |
 | M6.3 | Measured performance improvements | Scans, selection, archives, thumbnail queues, MIDI, conversion/rendering | Correctness and before/after benchmark evidence | Core path/selection fixes pass Windows/Linux; final overlap benchmark reduces allocation from 74.2 MB to 2.9 MB and median time from 138.1 to 104.2 ms; broader bottlenecks remain pending |
 | M6.4 | Type extraction and partial rule | One independent type per file; generator/GUI exceptions | Authored-code audit and builds | Pending full pass |
 | M6.5 | XML documentation and American English | Current behavior, parameters/results/errors; no revision storytelling | Authored method coverage and prose review | Applied to new shared code; existing code pending |
@@ -124,3 +124,13 @@ backups are under
 `.worktrees/.integration-backups/Xbox360MemoryCarver/8c1bc10c558f48d2905d0e5278fa22d5`.
 See [the navigation report](compact-navigation.md) for binary boundaries and
 remaining coverage, including the existing analyzer backlog.
+
+OTV's native Explore navigation and eleven-category checkbox dropdown are
+integrated into `OTWINRe`. Its final Windows bundle passes the compact layout,
+localized accessibility and keyboard checks. Linux passes 163 tests with seven
+explicit platform-fixture skips and the published resource/MIDI checks, with
+unchanged app/test locks. The report is
+`TestOutput/pending-navigation/otv-integration-applied.json` (12 changed files);
+backups are under
+`.worktrees/.integration-backups/OTWINRe/3b62fc5eb74a4155a398320158b48bde`.
+Original Git metadata remains untouched.

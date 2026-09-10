@@ -62,13 +62,25 @@ backlog. Source archive, dispatched script and binary hashes are recorded in
 `TestOutput/pending-navigation/bmt-final-acceptance.json`.
 
 OTV's clean Windows build and published category-selection checks pass, including
-both native picker cancellations and source replacement. Its final narrow-window
-text/localization follow-up and fresh Linux package-adoption gates are in progress.
-NMT's corrected ordinary-DDM adapter passes 92 focused tests, including native
-normal comparisons and coincident-corner fallback. Its final native Windows
-build has zero errors and 164 existing warnings; no warning targets the changed
-Explore, main-window, neutral adapter or exporter files. Native preview and
-navigation checks are in progress. Shared package bytes remain unchanged.
+both native picker cancellations and source replacement. Its final bundle passes
+the localized Categories accessibility label, keyboard navigation and 800×520
+wrapping check. Linux locked restore, build and publish preserve both app/test
+locks; 163 tests pass with seven explicit Windows-fixture skips. The published
+Linux binary catalogs 521 resources, converts all 421 supported items, and renders
+MIDI with an explicit DLS bank. Its twelve accepted files are integrated with
+preservation backups; the receipt is
+`TestOutput/pending-navigation/otv/acceptance-final.json`.
+NMT's ordinary-DDM and explicit ZIP adapter passes 103 focused Linux tests with
+no skips. Its Windows build has zero errors and 164 existing warnings. The final
+published bundle passes ten native navigation, source retention, keyboard and
+850x650 checks across all seven destinations. Input rows and fifteen empty-pane
+source buttons are removed while output/options and Maps cross-navigation stay
+available. Real textured loose/ZIP previews were checked before the final
+XAML-only corrections; exact binary boundaries remain recorded. Published Linux
+exports pass semantic/Khronos checks, and the corrected standalone package
+consumer passes fourteen checks. Its 23 accepted files are integrated with
+preservation backups; the receipt is
+`TestOutput/pending-navigation/nmt/acceptance-final-v10.json`.
 
 Local screenshots, exact source/binary hashes, unsuccessful attempts, focused
 harness corrections and completed receipts remain under

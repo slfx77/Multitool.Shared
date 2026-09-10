@@ -2,7 +2,7 @@
 set -euo pipefail
 
 label=${1:?validation label required}
-phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive, neutral-scenes}
+phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive, neutral-scenes, neutral-consumer}
 case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
 host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cache_root=/home/slfx77/.cache/multitool-modernization-20260909
@@ -61,7 +61,46 @@ elif [ "$phase" != shared ] && [ "$phase" != otv ]; then
 fi
 export NUGET_PACKAGES="$validation_root/nuget-apps"
 
+# Validate the neutral public API with a fresh cache and no source project references.
+run_neutral_consumer() {
+    verify_neutral_consumer_lock() {
+        python3 - <<'PYLOCK'
+import hashlib,json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text())
+entry=next(x for x in manifest['sources']['consumer']['files'] if x['path']=='packages.lock.json')
+actual=hashlib.sha256(Path('consumer/packages.lock.json').read_bytes()).hexdigest()
+assert actual==entry['sha256'],'Committed neutral consumer lock changed'
+print(json.dumps({'CommittedLocksUnchanged':1,'Locks':{'consumer/packages.lock.json':actual}},indent=2))
+PYLOCK
+    }
+    verify_neutral_consumer_lock | tee evidence/neutral-consumer-lock-before.json
+    export NUGET_PACKAGES="$validation_root/nuget-neutral-consumer"
+    test ! -e "$NUGET_PACKAGES"
+    dotnet restore consumer/NeutralSceneConsumer.csproj --locked-mode --configfile "$validation_root/NuGet.Config" \
+        --no-cache | tee evidence/neutral-consumer-restore.log
+    dotnet build consumer/NeutralSceneConsumer.csproj -c Release --no-restore \
+        -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/neutral-consumer-build.log
+    dotnet consumer/bin/Release/net10.0/NeutralSceneConsumer.dll | tee evidence/neutral-consumer-result.json
+    python3 - <<'PY' | tee evidence/neutral-consumer-package-check.json
+import hashlib,json,xml.etree.ElementTree as ET
+from pathlib import Path
+assets=json.loads(Path('consumer/obj/project.assets.json').read_text())
+assert all(item['type']=='package' for item in assets['libraries'].values()),'Consumer has source project references'
+references=ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//PackageReference')
+assert not ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//ProjectReference')
+for reference in references:
+    key=reference.attrib['Include']+'/'+reference.attrib['Version']
+    assert key in assets['libraries'],key
+print(json.dumps({'SourceProjectReferences':0,'ExactPackages':[item.attrib for item in references]},indent=2))
+PY
+    verify_neutral_consumer_lock | tee evidence/neutral-consumer-lock-final.json
+}
+
 case "$phase" in
+neutral-consumer)
+    run_neutral_consumer
+    ;;
 neutral-scenes)
     verify_neutral_locks() {
         python3 - <<'PY'
@@ -100,7 +139,7 @@ PY
         '*Gr2ModelBuilderTests' '*GrnModelBuilderTests' '*Gr2AnimationReaderTests' '*GrnAnimationTests' \
         --explicit on --show-live-output on --no-ansi | tee evidence/neutral-awt-tests.log
     dotnet nmt/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll \
-        --filter-class '*DdmNeutralSceneAdapterTests' '*DdmGeometryWriterTextureVariantTests' '*DdmCommandTests' \
+        --filter-class '*ArchiveAssetBackendZipTests' '*DdmNeutralSceneAdapterTests' '*DdmGeometryWriterTextureVariantTests' '*DdmCommandTests' \
         '*DdmFileTests' '*GltfModelExporterTests' '*GltfAuthoredNormalTests' '*GltfSingularBindTests' \
         '*GltfSkinnedTopologyTests' '*ModelExportServiceSkinningTests' \
         --explicit on --show-live-output on --no-ansi | tee evidence/neutral-nmt-tests.log
@@ -114,25 +153,7 @@ PY
     python3 "$validation_root/validation/neutral-published-smoke.py" \
         --awt "$validation_root/publish/awt/AweMultitool" --nmt "$validation_root/publish/nmt/NeversoftMultitool" \
         --output "$validation_root/neutral-published" | tee evidence/neutral-published-summary.json
-    export NUGET_PACKAGES="$validation_root/nuget-neutral-consumer"
-    test ! -e "$NUGET_PACKAGES"
-    dotnet restore consumer/NeutralSceneConsumer.csproj --locked-mode --configfile "$validation_root/NuGet.Config" \
-        --no-cache | tee evidence/neutral-consumer-restore.log
-    dotnet build consumer/NeutralSceneConsumer.csproj -c Release --no-restore \
-        -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/neutral-consumer-build.log
-    dotnet consumer/bin/Release/net10.0/NeutralSceneConsumer.dll | tee evidence/neutral-consumer-result.json
-    python3 - <<'PY' | tee evidence/neutral-consumer-package-check.json
-import hashlib,json,xml.etree.ElementTree as ET
-from pathlib import Path
-assets=json.loads(Path('consumer/obj/project.assets.json').read_text())
-assert all(item['type']=='package' for item in assets['libraries'].values()),'Consumer has source project references'
-references=ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//PackageReference')
-assert not ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//ProjectReference')
-for reference in references:
-    key=reference.attrib['Include']+'/'+reference.attrib['Version']
-    assert key in assets['libraries'],key
-print(json.dumps({'SourceProjectReferences':0,'ExactPackages':[item.attrib for item in references]},indent=2))
-PY
+    run_neutral_consumer
     verify_neutral_locks | tee evidence/neutral-locks-final.json
     ;;
 awt-archive)

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.CentralSettings(System.Xml.Linq.XDocument)",
+      "sourceHash": "E6F75254FE9F8255F7E7FB75BC59C7265CEE8F519FDC941D12934628BB70F77A",
+      "status": "reviewed",
+      "inputVariables": "N = all descendant XML nodes visited, including non-element siblings traversed by Descendants; C = matching central-setting elements. The document is an already materialized input tree.",
+      "time": "O(1) to create the deferred query. A complete enumeration costs O(N); stopping early costs the visited prefix. Every re-enumeration repeats traversal.",
+      "auxiliarySpace": "O(1) new iterator state during construction/enumeration; no C-sized materialization here. The returned iterator retains the input document. Callers choosing ToArray separately allocate O(C) references.",
+      "assumptions": "The document is non-null and not mutated during enumeration. The fixed literal local-name comparison has bounded character length. This reviews the enclosing predicate lambda as part of this authored callable, as the inventory specifies.",
+      "externalCosts": "LINQ Where and .NET 10 XContainer.Descendants use deferred iterators; the latter follows existing tree/parent links. No XML load, filesystem operation, or directory enumeration occurs here.",
+      "evidence": "Only Descendants().Where(...) is returned. There is no eager loop, sorting, or collection allocation. The predicate accepts every matching local name so duplicate declarations remain observable. Traversal implementation reference: https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XContainer.cs .",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.Check(System.String,Slfx77.Multitool.DevTools.DependencyPolicy)",
+      "sourceHash": "DCF72E2C2944030A36B4A08AA3A02406F585B91531B609B39DB48D037412DAB2",
+      "status": "reviewed",
+      "inputVariables": "P = policy entries; K = maximum key length; L = resolved path length; B = file bytes read; D = materialized XML tree footprint, including nodes/attributes/text; N = XML descendant nodes; m_i = matching version entries for package i; C = central settings; J = total returned diagnostic characters. F_i, A_i, V_i, U_c are the reviewed FindVersions, actual ancestor Condition scan, Version-plus-value-comparison, and IsUnconditionalTrue costs. T_validate is the reviewed Validate cost.",
+      "time": "T_validate + O(L + P*log(P+1)*(1+K) + N + J + sum_i m_i) + sum_i F_i + sum_{i:m_i=1}(A_i + V_i) + conditional U_c + T_load(B,D) + T_path/filesystem(L). Each F_i scans the same document: the repeated-scan term is genuinely P-sized, not a single XML pass.",
+      "auxiliarySpace": "Peak O(L + D + P + max_i m_i + C + J), plus the maximum transient regex/parser/getter stack or allocation not already counted. This includes the owned DOM, sorted policy buffers, ToArray results, and returned issue strings. Match arrays are allocated per package (total reference allocation sum_i m_i), even though only one is live for the current iteration. Supplied policy strings are not copied by sorting.",
+      "assumptions": "The policy is stable; XML load succeeds or costs stop at failure. XML tree footprint D is explicit and is not presumed proportional to raw B under every parser configuration. Ancestor depth, attribute counts, actual version text and diagnostic lengths are not fixed. A missing file still incurs validation/path checks before returning one fixed issue. Successful complete checking creates at most 2P+1 issues.",
+      "externalCosts": "One Path.GetFullPath/Combine and File.Exists, then at most one XDocument.Load with PreserveWhitespace. T_load includes parsing, buffering, reader behavior and I/O waits; no total I/O timeout is imposed. LINQ sorting compares variable-length keys. Reviewed XML helpers are expanded through F_i/A_i/V_i/U_c. Exactly one named props file is read; this method does not enumerate directories, evaluate MSBuild imports/conditions, restore packages, or contact feeds.",
+      "evidence": "After loading, OrderBy is consumed once. For every package, FindVersions is fully materialized; only exactly one match receives ancestor/version checks. CentralSettings is then fully materialized once, with value validation only for exactly one declaration. Each issue owns its formatted strings. The file and mutable document are local; the method returns diagnostics without retaining the document. This is source-derived worst-case accounting, not a benchmark.",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.FindVersions(System.Xml.Linq.XDocument,System.String)",
+      "sourceHash": "3F10DB07E88E62230FE79DF5952F4375B5762C55F68F8A2ACA91D7CA2C7A2822",
+      "status": "reviewed",
+      "inputVariables": "N = descendant XML nodes visited; Q = visited PackageVersion elements; A = sum of their attribute counts; I = total character length of their selected Include-or-Update values; k = requested package-name length; M = matching elements yielded.",
+      "time": "O(1) query construction. Full consumption has upper bound O(N + A + I + Q*k), accounting for attribute searches and ordinal-ignore-case comparisons. A prefix consumption costs its visited nodes/attributes/characters; repeated consumption repeats that work.",
+      "auxiliarySpace": "O(1) new closure/iterator state, retaining the document and requested name without copying them. It does not allocate an M-element output array; Check/Sync do so when consuming it.",
+      "assumptions": "A stable non-null materialized document is supplied. Name strings and attribute values are immutable. Local-name comparison is against a fixed literal. Include takes precedence over Update when present, even when empty. No assumption of one matching entry is made.",
+      "externalCosts": "Deferred Descendants/Where, linear attribute-name lookup, and character-dependent OrdinalIgnoreCase equality. The conservative I+Q*k term allows non-ASCII name comparison; no filesystem work or MSBuild import expansion occurs. Attribute lookup reference: https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XElement.cs .",
+      "evidence": "The lambda visits each candidate's Include and, only if absent, Update attribute. Every duplicate remains in the sequence. The method does not index package identities or cache a document scan, so P independent package queries can require P complete traversals.",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.IsUnconditionalTrue(System.Xml.Linq.XElement)",
+      "sourceHash": "9EA82C6DEC28E0204FEE158B29BCB337CC73DDE883A2E0E95F870740508C837A",
+      "status": "reviewed",
+      "inputVariables": "h = parent-chain length examined to obtain the owning document; d = document-level nodes inspected to find its root; a = attributes inspected on the condition-check ancestor chain; n,t,z = nodes, total text characters, and maximum depth of the supplied element's value subtree.",
+      "time": "Worst-case O(1 + h + d + a + n + t). Structure checks short-circuit. Under the actual callers' attached-document contract, a successful structure check limits the subsequent condition scan to the property, PropertyGroup, and project root; nested text is still not length-bounded.",
+      "auxiliarySpace": "O(1) local/ancestor-iterator state plus up to O(t + z) for mixed-content Value concatenation/recursive traversal and Trim's possible new string. Simple text may reuse its existing string; the boolean result is fixed-size.",
+      "assumptions": "Check/Sync pass elements discovered in their loaded document; there is no concurrent mutation. A fixed three-element condition chain on the valid attached path does not make arbitrary attribute counts or text length constant. No XML schema/type validation is implied.",
+      "externalCosts": "Parent/Document/Root navigation, attribute searches, XElement.Value, Trim, and ordinal-ignore-case comparison. Value can gather descendant text; its stack and allocation are included rather than treating a property getter as constant. References: https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XObject.cs and https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XElement.cs .",
+      "evidence": "The && chain first checks placement, then rejects any Condition attribute, then trims and compares the complete value. Early structural rejection avoids the value work. XContainer.AppendText recursively gathers mixed content; deeply nested inputs therefore have a stack-depth cost and are not accepted under an assumed constant text size.",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.Sync(System.String,Slfx77.Multitool.DevTools.DependencyPolicy)",
+      "sourceHash": "632F576F78A6A727E2F663A9FCE632E339A8E5DABD571A6CA647BBC3BDE2C0C8",
+      "status": "reviewed",
+      "inputVariables": "P = policy entries; K = maximum key length; L = resolved path length; B = original file bytes; D = peak materialized DOM footprint; N0 = initial descendant nodes; G = root lookup, root-child/Label-attribute search, and selected policy-group ancestor/Condition-attribute work. F_i is FindVersions on the document as it exists at iteration i. A_i = matching-entry ancestor/attribute condition work; c_i = direct child nodes in an updated entry; r_i = Version children removed; h_i = update depth; S = serialized output characters. T_validate and U_c are reviewed helper costs.",
+      "time": "T_validate + O(L + P*log(P+1)*(1+K) + N0 + G + S) + U_c when evaluated + sum_i [F_i + A_i + O(c_i + r_i*(c_i+h_i) + h_i + attribute-search work)] + T_load(B,D) + T_serialize(D,S) + T_WriteText(L,S). Full rescans after inserting packages can contribute P*N0 + P^2 node work. Removing many child versions can contribute quadratic sibling-search work; no linear-sync claim is made.",
+      "auxiliarySpace": "Peak O(L + D + P + S + max_i(m_i+r_i)), plus peak delegated parser/regex/serializer/I/O storage. m_i counts matching entries materialized at iteration i. The owned DOM may grow by O(P) elements/attributes while retaining policy strings; its footprint D includes that growth. ToArray and Remove snapshots allocate per iteration. Serialization and newline concatenation materialize output-sized strings; ReportJson.WriteText also creates one sibling temporary disk file of O(encoded S) bytes.",
+      "assumptions": "Policy/tree state is stable within this synchronous operation. The DOM is created/loaded privately with no user event handlers. All mutations are in memory until the final write; unsupported central placement or duplicate/conditional versions throws before writing. Initial file absence uses a new Project tree. Nodes, attributes, depth, values, number of versions, serialization size and filesystem latency have no authored cap. A failure can stop on any prefix; replacement/cleanup failures remain possible.",
+      "externalCosts": "At most one props XML load; central-query/placement validation; per-package FindVersions; XML insert/remove/set-attribute mechanics, including ancestor notification checks; XDocument.ToString serialization; and the existing ReportJson.WriteText path resolution, directory creation, UTF-8 temporary write, replacement and finally cleanup. Directory creation may inspect/create parent components but this path does not enumerate repository files or evaluate MSBuild imports. Filesystem and serializer costs remain explicit delegated terms, with no total time bound.",
+      "evidence": "The policy list is sorted once, but each package rescans a DOM that earlier iterations may enlarge. Existing child Version elements are removed through Extensions.Remove snapshot semantics; XContainer.RemoveNode searches a singly linked sibling ring, yielding the r_i*c_i upper bound when nonremoved siblings remain. New elements and final text are locally owned. References: https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/Extensions.cs and https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XContainer.cs .",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.Validate(Slfx77.Multitool.DevTools.DependencyPolicy)",
+      "sourceHash": "06D788F36524F083F4A28EACA5BC45A54B7A53B47C174B79757416AC181C1754",
+      "status": "reviewed",
+      "inputVariables": "P = policy dictionary entries visited before completion/failure; W = total characters examined by whitespace checks in the policy revision, keys and values; v_i = version-string length for regex call i; k_fail = package-key length included in an error message. R_t(v_i), R_s(v_i) denote regex-engine work and peak storage for the fixed authored pattern/options.",
+      "time": "O(1 + P + W + k_fail) + sum_i R_t(v_i). On success k_fail is zero. The regex's one-second timeout is not an asymptotic O(1) proof or a whole-policy wall-clock guarantee.",
+      "auxiliarySpace": "O(1) own successful-path enumeration state plus max_i R_s(v_i). A failing package allocates an O(1 + k_fail) diagnostic/exception. Input strings/dictionary are retained, not copied; shared regex cache/runtime storage remains delegated.",
+      "assumptions": "The policy and Packages dictionary are non-null and not concurrently changed. Count/schema checks can reject before enumeration. Regex engine/cache/JIT state and timeout-check scheduling vary by runtime; no measured throughput or NuGet semantic-version-parser equivalence is claimed.",
+      "externalCosts": "String whitespace scans, dictionary enumeration, and Regex.IsMatch with a fixed pattern, CultureInvariant and an explicit timeout. Engine backtracking/state costs remain R_t/R_s rather than being hidden by the timeout. No XML operation, file enumeration, restore, or network call is performed.",
+      "evidence": "One dictionary loop applies up to two key/value whitespace checks and one regex call per entry; the policy revision has an earlier whitespace check. The first invalid entry throws with its key interpolated. This derivation does not assume that policy entry counts or version-string lengths are bounded by common package files.",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.DependencyChecks.Version(System.Xml.Linq.XElement)",
+      "sourceHash": "776E037E044DB88144F0C482746FCC4BCBBF48AEDD0047DCACC0E3860C0B9850",
+      "status": "reviewed",
+      "inputVariables": "a = attributes on the input element; c = direct child nodes examined before the first Version element or exhaustion; n,t,z = nodes, text characters, and depth in the selected Version child's subtree, or zero when no child is read.",
+      "time": "O(1 + a) when a Version attribute exists; otherwise O(1 + a + c + n + t). The first matching child ends the child scan; later children are not read.",
+      "auxiliarySpace": "O(1) local/iterator state. Attribute or simple-text returns can reuse an input string. Mixed-content child Value may allocate O(t) output/building storage and use O(z) recursive stack. The unresolved fallback is a fixed interned literal.",
+      "assumptions": "The XElement is stable and non-null. Version attribute takes precedence over child metadata, including an empty attribute. Text may contain nested content and is not assumed to be a short version literal; this helper neither trims nor validates it.",
+      "externalCosts": "XElement.Attribute, XContainer.Elements/FirstOrDefault and optional XElement.Value. No file read, package lookup, XML parse, or string copy is required by the attribute branch. Value behavior reference: https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.Xml.Linq/src/System/Xml/Linq/XElement.cs .",
+      "evidence": "The null-coalescing chain prevents child enumeration on the attribute branch. The predicate compares a fixed local-name literal; only the selected child's Value is obtained. Attribute lookup, direct-child traversal and descendant text gathering are separate input-dependent operations.",
+      "reviewer": "Codex /root/nmt_arch_audit"
+    }
+  ]
+}

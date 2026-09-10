@@ -1,0 +1,128 @@
+--- a/src/SharpGLTF.Core/Schema2/gltf.Accessors.cs
++++ b/src/SharpGLTF.Core/Schema2/gltf.Accessors.cs
+@@ -577,12 +577,22 @@
+             if (attributes.TryGetValue("NORMAL", out Accessor normals)) normals._ValidateNormals(validate);
+             if (attributes.TryGetValue("TANGENT", out Accessor tangents)) tangents._ValidateTangents(validate);
+ 
+-            if (attributes.TryGetValue("JOINTS_0", out Accessor joints0)) joints0._ValidateJoints(validate, "JOINTS_0", skinsMaxJointCount);
+-            if (attributes.TryGetValue("JOINTS_1", out Accessor joints1)) joints1._ValidateJoints(validate, "JOINTS_1", skinsMaxJointCount);
+-
+-            attributes.TryGetValue("WEIGHTS_0", out Accessor weights0);
+-            attributes.TryGetValue("WEIGHTS_1", out Accessor weights1);
+-            _ValidateWeights(validate, weights0, weights1);
++            var jointSetCount = attributes.Keys.Count(key => key.StartsWith("JOINTS_", StringComparison.Ordinal));
++            var weightSetCount = attributes.Keys.Count(key => key.StartsWith("WEIGHTS_", StringComparison.Ordinal));
++            validate.AreEqual("Skin attribute set count", weightSetCount, jointSetCount);
++            var weights = new Accessor[weightSetCount];
++            for (int set = 0; set < weightSetCount; ++set)
++            {
++                var suffix = set.ToString(System.Globalization.CultureInfo.InvariantCulture);
++                var jointName = "JOINTS_" + suffix;
++                var weightName = "WEIGHTS_" + suffix;
++                attributes.TryGetValue(jointName, out var joints);
++                attributes.TryGetValue(weightName, out var weight);
++                validate.NotNull(jointName, joints).NotNull(weightName, weight);
++                joints._ValidateJoints(validate, jointName, skinsMaxJointCount);
++                weights[set] = weight;
++            }
++            _ValidateWeights(validate, weights);
+         }
+ 
+         private void _ValidatePositions(VALIDATIONCTX validate)
+@@ -659,15 +669,23 @@
+                 .AreJoints(attributeName, this.AsVector4Array(), skinsMaxJointCount);
+         }
+ 
+-        private static void _ValidateWeights(VALIDATIONCTX validate, Accessor weights0, Accessor weights1)
+-        {
+-            weights0?._ValidateWeights(validate);
+-            weights1?._ValidateWeights(validate);
+-
+-            var memory0 = (weights0?._TryGetMemoryAccessor("WEIGHTS_0", out var mem0) ?? false) ? mem0 : null;
+-            var memory1 = (weights1?._TryGetMemoryAccessor("WEIGHTS_1", out var mem1) ?? false) ? mem1 : null;
+-
+-            validate.That(() => MemoryAccessor.VerifyWeightsSum(memory0, memory1));
++        // Multitool validation patch: validate the complete ordered skin domain.
++        private static void _ValidateWeights(VALIDATIONCTX validate, IReadOnlyList<Accessor> weights)
++        {
++            if (weights.Count == 0) return;
++            var memories = new List<MemoryAccessor>(weights.Count);
++            for (int set = 0; set < weights.Count; ++set)
++            {
++                var weight = weights[set];
++                weight._ValidateWeights(validate);
++                validate.AreEqual("Skin weight count", weight.Count, weights[0].Count);
++                validate.EnumsAreEqual("Skin weight encoding", weight.Encoding, weights[0].Encoding);
++                var name = "WEIGHTS_" + set.ToString(System.Globalization.CultureInfo.InvariantCulture);
++                // An accessor without a buffer view contributes only zero values.
++                if (weight._TryGetMemoryAccessor(name, out var memory)) memories.Add(memory);
++            }
++            validate.IsTrue("Skin weights", memories.Count > 0, "All skin weights are zero.");
++            validate.That(() => MemoryAccessor.VerifyWeightsSum(memories));
+         }
+ 
+         private void _ValidateWeights(VALIDATIONCTX validate)
+--- a/src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs
++++ b/src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs
+@@ -221,13 +221,51 @@
+             }
+         }
+ 
++        /// <summary>Validates all declared sets using the existing raw-component sum rules.</summary>
++        /// <param name="weights">Nonempty ordered weight accessors with matching encoding and count.</param>
++        /// <remarks>No source bytes are modified or normalized by this validation-only overload.</remarks>
++        internal static void VerifyWeightsSum(IReadOnlyList<MemoryAccessor> weights)
++        {
++            Guard.NotNull(weights, nameof(weights));
++            if (weights.Count == 0) throw new ArgumentException("No weight data.", nameof(weights));
++            var encoding = weights[0].Attribute.Encoding;
++            var itemCount = weights[0].Attribute.ItemsCount;
++            var itemLength = weights[0].Attribute.ByteLength;
++            var row = new byte[checked(itemLength * weights.Count)];
++            var iterators = new IEnumerator<BYTES>[weights.Count];
++            try
++            {
++                for (int set = 0; set < weights.Count; ++set)
++                {
++                    var info = weights[set].Attribute;
++                    if (info.Encoding != encoding || info.ByteLength != itemLength || info.ItemsCount != itemCount)
++                        throw new ArgumentException("Skin weight sets have mismatched format or count.", nameof(weights));
++                    iterators[set] = weights[set].GetItemsAsRawBytes().GetEnumerator();
++                }
++                for (int index = 0; index < itemCount; ++index)
++                {
++                    for (int set = 0; set < iterators.Length; ++set)
++                    {
++                        if (!iterators[set].MoveNext()) throw new ArgumentException("Incomplete skin weight set.", nameof(weights));
++                        iterators[set].Current.AsSpan().CopyTo(row.AsSpan(set * itemLength, itemLength));
++                    }
++                    if (!_CheckWeightSum(row, encoding))
++                        throw new ArgumentException($"Weight Sum invalid at Index {index}", nameof(weights));
++                }
++            }
++            finally
++            {
++                foreach (var iterator in iterators) iterator?.Dispose();
++            }
++        }
++
+         private static bool _CheckWeightSum(ReadOnlySpan<byte> src, ENCODING encoding)
+         {
+             if (encoding == ENCODING.UNSIGNED_BYTE)
+             {
+                 var weights = src;
+ 
+-                int r = 0;
++                long r = 0;
+                 for (int j = 0; j < weights.Length; ++j) r += weights[j];
+                 return r == 255;
+             }
+@@ -236,7 +274,7 @@
+             {
+                 var weights = System.Runtime.InteropServices.MemoryMarshal.Cast<Byte, UInt16>(src);
+ 
+-                int r = 0;
++                long r = 0;
+                 for (int j = 0; j < weights.Length; ++j) r += weights[j];
+                 return r == 65535;
+             }

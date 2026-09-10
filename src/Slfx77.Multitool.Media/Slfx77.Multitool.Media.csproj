@@ -6,11 +6,14 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
-    <PackageReference Include="SharpGLTF.Core" />
+    <ProjectReference Include="../../third_party/SharpGLTF/SharpGLTF.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Media/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Target Name="RequireExplicitPatchedCorePackageDelivery" BeforeTargets="GenerateNuspec">
+    <Error Text="This Media build uses source-patched SharpGLTF.Core. NuGet packaging is disabled until patched dependency delivery is explicitly implemented; consume Media through its project reference." />
+  </Target>
 </Project>

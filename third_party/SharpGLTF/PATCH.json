@@ -1,0 +1,18 @@
+{
+  "id": "multitool.validation.1",
+  "upstreamCommit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
+  "patch": "patches/0001-validate-all-skin-sets.patch",
+  "patchSha256": "716926dbda5b5495ebbb1095a07c80ced9883bb3bf0e49ce7fb38da32e1014c3",
+  "files": [
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
+      "upstreamSha256": "fa2368753c8f307a833b2eabdef3f506a5cb9b16a75c57fc53f2a419c825aad9",
+      "patchedSha256": "f187d6e98c6673c08e6f0b350f53ccb58486fe9ba42775ce4c28651433363d31"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs",
+      "upstreamSha256": "45b685515c58bbf11c4edf3986c034a2301baab8bfefa43f6133f68809a42031",
+      "patchedSha256": "2b00bcae9c12947b3565d7243fe3cfbd55c2756b1879ecb525eb2236dd50c7da"
+    }
+  ]
+}

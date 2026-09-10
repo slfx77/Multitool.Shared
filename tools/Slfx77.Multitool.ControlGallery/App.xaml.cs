@@ -16,7 +16,9 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            _window = arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"
+            _window = arguments.Length == 3 && arguments[1] == "--native-viewport-lifecycle-probe"
+                ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"
                 ? new Rendering.NativeViewportProbeWindow(arguments[2], removalProbe: true)
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-probe"
                 ? new Rendering.NativeViewportProbeWindow(arguments[2])

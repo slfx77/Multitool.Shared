@@ -30,6 +30,20 @@ internal sealed class NativeViewportProbeGraphics : IDisposable
     /// <summary>Gets the last actual proven queue completion.</summary>
     internal ulong LastCompletedFence => _graphics.Device?.LastCompletedFence ?? 0;
 
+    /// <summary>Reads current native health from the retained device, including zero-lease intervals.</summary>
+    /// <returns>Owned native identity, initialization, removed-reason and fence observations.</returns>
+    internal JsonObject ReadCurrentDeviceState()
+    {
+        var device = _graphics.Device;
+        device?.VerifyAccess();
+        return new JsonObject
+        {
+            ["device"] = device?.Identity ?? 0, ["initialized"] = device?.IsInitialized ?? false,
+            ["removedReason"] = device?.Device?.DeviceRemovedReason.Code,
+            ["completedFence"] = device?.CompletedFenceValue ?? 0
+        };
+    }
+
     /// <summary>Creates a borrowed panel provider using the shared native implementation.</summary>
     /// <param name="panel">Exact native presentation panel.</param>
     /// <param name="host">Stable diagnostic host identity.</param>

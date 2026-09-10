@@ -36,13 +36,28 @@ objects for the explicit removal gate; the removal command and generated-color
 drawing remain in the control gallery. There is one implementation of device,
 queue, fence and swap-chain ownership used by that gallery and future scenes.
 
-This extraction is under validation. Prior native gallery receipts remain bound
-to their original implementation. New normal and device-removal runs must pass
-against this project before adoption. The current extraction does not draw a
-SceneDocument, replace AWT or NMT viewers, or establish material/scene fidelity.
-The portable ScenePoseEvaluator is the next rendering input. Native scene work
+The extraction passes 11 native presentation checks and seven actual device-removal
+checks at `a31abe8`. The separate lifecycle probe passes 12 checks at `fa63c81`,
+including a failed unsubmitted frame, an independently progressing sibling, and
+device reuse after both original leases close. The combined `7f3fd13` source with
+the portable scene-pose evaluator passes a normal Windows build with no warnings
+or errors and a fresh 12-check lifecycle run. Each run closes normally; source,
+PE/PDB, deployed assemblies and license texts are recorded separately.
+
+These checks use actual hardware presentation of generated colors and moving
+rectangles. They establish native ownership and lifecycle behavior. SceneDocument
+drawing, AWT/NMT viewer adoption and material/scene fidelity remain outstanding.
+The portable ScenePoseEvaluator is the scene rendering input. Native scene work
 still includes exact float attributes, 32-bit indices, pose buffers, materials,
 textures, explicit normal policy, camera/picking, captures and source retirement.
+
+Local receipts are `TestOutput/pending-direct3d12/acceptance-v1.json`,
+`lifecycle/acceptance-v1.json` and `combined-7f3-v1/acceptance-v1.json` under that
+directory. The combined gate verifies 563 source/configuration inputs, five
+assembly/PDB pairs and 37 deployed notices. Portable pose tests remain bound to
+their actual Windows/Linux `4ac81fc` source; input equivalence qualifies the merge
+without relabeling those executions. Arbitrary recorder reentrancy, an actual
+failing native Close and device recovery are outside these checks.
 
 The library retains the extracted MIT provenance and dependency license texts
 beside its project. Package versions are centrally pinned. The gallery references

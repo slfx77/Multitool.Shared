@@ -5,7 +5,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <summary>Launches the development gallery using the same shared controls that applications reference.</summary>
 public sealed partial class App : Application, IAsyncDisposable
 {
-    private GalleryWindow? _window;
+    private Window? _window;
 
     /// <summary>Loads the shared theme resources before constructing gallery controls.</summary>
     public App() => InitializeComponent();
@@ -15,7 +15,10 @@ public sealed partial class App : Application, IAsyncDisposable
     {
         try
         {
-            _window = new GalleryWindow();
+            var arguments = Environment.GetCommandLineArgs();
+            _window = arguments.Length == 4 && arguments[1] == "--window-lifetime-probe"
+                ? new WindowLifetimeProbe(arguments[2], arguments[3])
+                : new GalleryWindow();
             _window.Activate();
         }
         catch (Exception error)
@@ -26,5 +29,5 @@ public sealed partial class App : Application, IAsyncDisposable
     }
 
     /// <summary>Drains the owned window's shared settings and preview lifetime when the gallery is retired.</summary>
-    public ValueTask DisposeAsync() => _window?.DisposeAsync() ?? ValueTask.CompletedTask;
+    public ValueTask DisposeAsync() => (_window as IAsyncDisposable)?.DisposeAsync() ?? ValueTask.CompletedTask;
 }

@@ -99,13 +99,17 @@ swap-chain storage and driver allocations are outside these payload limits.
 
 The accepted geometry component has actual GPU readback evidence for full-float
 vertex lanes, original 32-bit indices, repeated placements and canceled staging.
-The accepted pipeline component has actual native shader compiler/reflection
-checks. The combined normal gallery build passes with zero warnings/errors and
-an exact native-backend source/PDB check. These do not yet establish this renderer's complete native frame,
-texture decoding/upload, material pixel output, resize behavior or application
-adoption. Those require the native render gates on the combined source.
-The complete-pair admission and shared camera overload are a further increment;
-their combined build and native presentation checks remain outstanding here.
+The pipeline gate includes shader compiler/reflection checks, restricted material
+pixel cases and a static gray-textured entry through this renderer. The separate
+[atomic native gate](native-scene-atomic-probe.md) exercises complete-pair
+admission through eleven actual frames and nineteen complete vertex readbacks.
+It checks distinct global revisions despite equal pair-local versions, retained
+geometry and pixels after failed/canceled CPU sampling, a later successful CPU sample, camera/aspect
+changes and native surface remounting. Its normal gallery build passes with zero
+warnings/errors and five assembly/PDB/runtime pairs verified. The paired fixture
+uses constant-axis lighting and no source images; it does not extend texture or
+material format coverage. Public scene-control ownership/playback integration and
+application rendering parity remain separate acceptance gates.
 
 Game-specific terrain, water, lighting, authored mip behavior, additive and
 alpha-to-coverage effects, PBR, collision, animated picking and capture remain

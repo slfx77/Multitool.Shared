@@ -29,7 +29,7 @@ compatibility implementations, not a second permanent shared GUI backend.
 
 ## Accepted scene foundation
 
-Shared `c6876f3` contains the normalized scene contracts, portable
+The shared foundation contains the normalized scene contracts, portable
 [pose evaluation](scene-pose.md), [normal preparation](scene-normals.md), camera
 math and paired sampling, plus the optional Direct3D 12 scene resource and
 pipeline implementation. These are reusable renderer inputs and a restricted
@@ -41,9 +41,11 @@ native drawing profile. They do not complete the application viewer migration.
 | [Scene pipeline and textures](native-scene-pipeline-probe.md) | All 12 alpha/sidedness/winding PSOs, 52 fenced pixel readbacks and 101,879 compared pixels; 79 direct indexed draws and 53 Presents | Restricted profile plus one static gray-textured `SceneRenderer` entry path; broader animated rendering and sampler/material parity remain open |
 | [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Not full PNG semantic validation; 16-bit input is unsupported, and ancillary semantics, palette-index validity and nondefault APNG frames are outside admission |
 | [Portable camera frames](camera-frame.md) | 12 camera cases in the Core suite: Windows 224 passed with one existing symlink-privilege skip; Linux 225 passed with no skips | Camera/projection/ray math only; no interaction, collision or source-bound picking implementation |
-| [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | Atomic CPU pair publication only; GPU publication and renderer integration require their own gate |
+| [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; current Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
+| [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | CPU pair publication; the separate atomic native gate below establishes its restricted GPU integration |
+| [Atomic native renderer](native-scene-atomic-probe.md) | Eleven real target readbacks, nineteen complete GPU vertex readbacks and 71,834 frozen pixel checks; cancellation after inactive pose publication and before normal publication, followed by a successful sample; camera/aspect changes, surface remounting, mounted cleanup and normal exit | Restricted two-placement and large analytic sources; full control lifecycle, arbitrary materials, skin/morph/game rendering and application adoption remain open |
 
-Both GPU probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
+The buffer and pipeline probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
 normally with zero retained device owners. The pixel oracle was frozen before
 native output; its declared blend tolerance is not a guarantee for every driver.
 Full sampler behavior, varying-normal interpolation, perspective/clipping edges,
@@ -53,7 +55,7 @@ it does not relabel it as a successful integrity check. Native decoding retains
 its owned stream through actual completion, with current-operation cancellation
 latency and decoder working memory explicitly external.
 
-The combined same-commit normal build passed with zero warnings and errors,
+The initial combined build at `c6876f3` passed with zero warnings and errors,
 628 unchanged captured inputs and five verified assembly/PDB pairs. Its receipt
 records 32 CRLF/LF-only differences between those built bytes and main; raw-byte
 equality across those checkouts is not claimed. Correspondence with the earlier
@@ -71,13 +73,21 @@ fixtures:
 | Pipeline pixels | `scene-pipeline-native-v1/acceptance-v1.json` and `root-acceptance-v1.json` in that directory |
 | Strict PNG | `png-admission-v1/acceptance-v1.json`; original codec observations remain in `png-preparation-v1/acceptance-v1.json` |
 | Camera math | `camera-frame-v1/root-acceptance-v1.json` |
+| Posed bounds and framing | `scene-framing-v1/root-windows-acceptance-v2.json` and `scene-framing-v1/acceptance-v1.json` |
 | Paired sampling | `scene-samples-v1/acceptance-final.json` |
+| Atomic renderer | `scene-atomic-native-v1/acceptance-v1.json`; actual successful run in `native-v2/receipt.json` |
 | Combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
 
-The next bounded acceptance must connect a complete sample revision to GPU
-staging and renderer publication, retaining the prior visible sample on failure
-or cancellation. Valid zero-scale animation must remain a per-draw normal
-diagnostic with later recovery. `NativeSceneView` and its controller still need
+The paired renderer's complete revision is now checked through actual GPU staging
+and publication. The prior complete GPU geometry and frame survive failed or
+canceled CPU sampling. Its first native attempt lacked two required format fields
+in capture metadata; that failed report and unchanged readbacks remain preserved.
+The correction changed only dev metadata, and the second full native run passed
+the unchanged pixel and attribute oracles. Both runs closed their exact owned
+windows normally. This does not extend the earlier pipeline's format coverage.
+
+Valid zero-scale animation must remain a per-draw normal diagnostic with later
+recovery. `NativeSceneView` and its controller still need
 actual preparation/source replacement, retained cleanup-failure ownership,
 mount/unmount and GPU-retirement checks. Camera gestures and native animation
 controls, inspection, map presentation and application adapters remain separate

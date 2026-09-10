@@ -27,7 +27,7 @@ desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Adopt remaining browser/filter and export-operation components; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Begin native Models adoption with eligible opaque, unlit ASE using the existing shared-scene adapter; camera, texture and morph parity precede cutover; Levels, Granny and raw GLB require separate adapters; browser/filter and export-operation consolidation remains open |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
 | Bethesda | `.worktrees/Xbox360MemoryCarver` | Original and primary use `1f420da`; shared native viewport passes 277 native checks; Assets uses shared fixed-tree selection with 34 UI checks, eight new adapter tests and published Linux export checks; accepted dialogue/media/cards/Help/actor behavior is retained | Extract remaining browser/gallery presentation, normalized native rendering and broader viewer controls; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original and primary use `31b6bf8`; shared recursive selection and nullable native checkbox display pass 50 native checks and four exact exports, preserving accepted image/media paths; final GUI changes are qualified against the prior 179-pass Linux source | Extract remaining tree/table/filter presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
@@ -59,16 +59,29 @@ assembly/PDB pairs; 32 CRLF/LF-only checkout differences are explicitly recorded
 That build does not add a native execution claim or advance any application pin
 listed above.
 
-The next shared renderer gate must publish a complete sample revision through
-GPU staging and drawing before the application adapters use it. The accepted
-static `SceneRenderer` entry case does not establish that atomic animated path.
+The paired renderer now publishes complete sample revisions through GPU staging
+and drawing. Its [atomic native gate](native-scene-atomic-probe.md) checks eleven
+actual frames, complete GPU attributes, canceled and failed samples, camera
+changes, physical resizing and surface remounting. These are restricted analytic
+scenes; application skin, morph, texture and interaction parity remains open.
 `NativeSceneView`/controller still needs source replacement, preparation failure,
-retained owner cleanup and mounted GPU retirement acceptance. Camera math must
-then gain actual native pointer/keyboard interaction and animation controls;
+retained owner cleanup and mounted GPU retirement acceptance. Shared
+[posed bounds and framing](native-scene-framing.md) pass Windows/Linux checks;
+camera presentation still needs native pointer/keyboard interaction and animation controls;
 source-bound inspection, selection history and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
 retain their own fixture/parity gate before replacing working renderers. Oregon
 Trail receives only applicable controls, without invented 3D/map capabilities.
+
+AWT's first bounded adapter can call `AseNeutralSceneAdapter.TryAdapt` directly
+after the existing parser, welding and companion/texture resolution. Native
+presentation must not encode GLB and parse it again. Folder previews acquire the
+matching current `BrowserSnapshot` lease inside the shared input factory; direct
+file picking needs its own explicit source context. The existing Models viewer's
+framing, orbit/fly/walk controls, animation, wireframe and capture remain required
+before replacing that user-visible route. The read-only producer/fixture map is
+`TestOutput/pending-native-viewer/awt-native-adapter-map-v1/source-map.json`; it
+records preserved source and existing fixtures, not a new application run.
 
 ## Per-component sequence in every application
 

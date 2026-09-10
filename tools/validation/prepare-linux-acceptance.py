@@ -176,6 +176,31 @@ def add_repository(archive: tarfile.TarFile, label: str, repository: Path, works
             "legacyGitlinks": legacy_gitlinks, "excluded": omissions}
 
 
+def repository_paths(root: Path, applications: list[str], overrides: list[str], consumer_only: bool = False) -> dict[str, Path]:
+    """Select default or explicit candidate roots; reject ambiguous or unused overrides before writing output."""
+    defaults = {"otv": root / ".worktrees/OTWINRe", "awt": root / ".worktrees/JimmyPCTool",
+                "nmt": root / ".worktrees/NeversoftMultitool",
+                "bmt": root / ".worktrees/Xbox360MemoryCarver", "shared": root}
+    if any(application not in defaults for application in applications):
+        raise ValueError("Repository selection requires known application names.")
+    if consumer_only:
+        if overrides:
+            raise ValueError("Repository overrides cannot be used with --consumer-only.")
+        return {}
+    selected = {key: value for key, value in defaults.items() if key in applications}
+    overridden = set()
+    for declaration in overrides:
+        application, separator, name = declaration.partition("=")
+        if not separator or application not in selected or application in overridden:
+            raise ValueError("Each repository override requires a distinct APP selected by --apps.")
+        candidate = Path(name)
+        if not candidate.is_absolute() or not candidate.is_dir():
+            raise ValueError(f"Repository override requires an existing absolute directory: {declaration}")
+        selected[application] = candidate.resolve()
+        overridden.add(application)
+    return selected
+
+
 def main() -> None:
     """Archive one fresh validation label, preserving legacy package gates or selecting source-only dependencies explicitly."""
     parser = argparse.ArgumentParser()
@@ -186,12 +211,14 @@ def main() -> None:
     parser.add_argument("--corpus", action="append", default=[], metavar="APP=ABSOLUTE_PATH", help="Record an explicitly selected external corpus; its bytes are never archived")
     parser.add_argument("--fixture", action="append", default=[], metavar="NAME=ABSOLUTE_FILE", help="Record an external named fixture and SHA-256; currently otv-dls supplies the MIDI gate")
     parser.add_argument("--apps", nargs="+", choices=["otv", "awt", "nmt", "bmt", "shared"], default=["otv", "awt"])
+    parser.add_argument("--repository", action="append", default=[], metavar="APP=ABSOLUTE_PATH", help="Capture an explicitly selected candidate checkout instead of its default workspace")
     args = parser.parse_args()
     if not args.label.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Validation label must be a single portable directory component")
     if args.source_only and args.consumer_only:
         raise ValueError("Source-only snapshots cannot select the historical package-only consumer.")
     root = Path(__file__).resolve().parents[2]
+    repositories = repository_paths(root, args.apps, args.repository, args.consumer_only)
     spec = importlib.util.spec_from_file_location("workspace", root / "tools/workspace.py")
     workspace = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(workspace)
@@ -213,12 +240,6 @@ def main() -> None:
         if not separator or identifier != "otv-dls" or identifier in manifest["externalFixtures"] or not Path(name).is_absolute() or not Path(name).is_file():
             raise ValueError("Each fixture requires a distinct supported NAME=ABSOLUTE_FILE (otv-dls).")
         manifest["externalFixtures"][identifier] = {"path": str(Path(name).resolve()), "sha256": workspace.digest(Path(name))}
-    repositories = {"otv": root / ".worktrees/OTWINRe", "awt": root / ".worktrees/JimmyPCTool",
-                    "nmt": root / ".worktrees/NeversoftMultitool",
-                    "bmt": root / ".worktrees/Xbox360MemoryCarver", "shared": root}
-    repositories = {key: value for key, value in repositories.items() if key in args.apps}
-    if args.consumer_only:
-        repositories = {}
     with tarfile.open(output / "source.tar", "w") as archive:
         for label, repository in repositories.items():
             baseline = repository.parent / f"{repository.name}.baseline.json"

@@ -49,6 +49,8 @@ class SourceSnapshotTests(unittest.TestCase):
         self.write(self.donor / ".gitignore", "bin/\nobj/\nTestOutput/\nSample/\n.worktrees/\n__pycache__/\n")
         self.write(self.donor / "read me.txt", "source line one\nsource line two\n")
         self.write(self.donor / "tools/run.sh", "#!/bin/sh\nexit 0\n")
+        if os.name != "nt":
+            (self.donor / "tools/run.sh").chmod(0o755)
         self.git(self.donor, "add", ".")
         self.git(self.donor, "update-index", "--chmod=+x", "tools/run.sh")
         self.commit(self.donor)
@@ -300,6 +302,39 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256((output / "source.tar").read_bytes()).hexdigest(), manifest["archiveSha256"])
         with tarfile.open(output / "source.tar") as archive:
             self.assertFalse(any(item.name.startswith(("packages/", "consumer/")) for item in archive))
+
+        candidate = self.root / "candidate = selected"
+        (root / ".worktrees/OTWINRe").rename(candidate)
+        self.write(root / ".worktrees/OTWINRe/wrong-checkout.txt", "must not be captured")
+        self.write(candidate / "Sample/private.bin", "must remain external")
+        run = subprocess.run([sys.executable, str(root / "tools/validation/prepare-linux-acceptance.py"),
+                              "--label", "candidate", "--source-only", "--apps", "otv",
+                              "--repository", f"otv={candidate}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(0, run.returncode, run.stderr.decode(errors="replace"))
+        output = root / "TestOutput/linux-acceptance/candidate"
+        manifest = json.loads((output / "source-manifest.json").read_text())
+        self.assertEqual(str(candidate), manifest["sources"]["otv"]["repository"])
+        self.assertEqual(self.git(candidate / SNAPSHOT.SHARED_SUBMODULE, "rev-parse", "HEAD").decode().strip(),
+                         manifest["sources"]["otv"]["submodules"][0]["commit"])
+        with tarfile.open(output / "source.tar") as archive:
+            self.assertFalse(any(item.name.endswith(("wrong-checkout.txt", "private.bin")) for item in archive))
+            self.assertIsNotNone(archive.getmember("otv/" + self.project_name))
+
+    def test_repository_overrides_reject_ambiguous_or_unused_paths(self) -> None:
+        """Reject misspelled, duplicate, unselected, relative and absent candidates without mutating the repositories."""
+        declarations = [
+            [f"unknown={self.application}"], [f"awt={self.application}"],
+            [f"otv={self.application}", f"otv={self.donor}"], ["otv=relative"],
+            [f"otv={self.root / 'absent'}"], [f"otv={self.application / self.project_name}"], ["otv"],
+        ]
+        for override in declarations:
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                SNAPSHOT.repository_paths(self.root, ["otv"], override)
+        with self.assertRaisesRegex(ValueError, "consumer-only"):
+            SNAPSHOT.repository_paths(self.root, ["otv"], [f"otv={self.application}"], True)
+        self.assertEqual({}, SNAPSHOT.repository_paths(self.root, ["otv"], [], True))
+        self.assertEqual({"otv": self.root / ".worktrees/OTWINRe"},
+                         SNAPSHOT.repository_paths(self.root, ["otv"], []))
 
     @unittest.skipIf(sys.platform == "win32", "The real Bash prepare harness runs in the Linux test pass.")
     def test_bash_prepare_public_config_and_package_phase_refusal(self) -> None:

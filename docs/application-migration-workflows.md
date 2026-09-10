@@ -9,6 +9,12 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+The GUI target is native WinUI, including a shared native rendering surface for
+models, maps and characters. The [native viewer migration](native-viewer-migration.md)
+supersedes the earlier shared WebView rollout. Existing AWT/NMT browser renderers
+remain in their accepted applications until native replacements pass parity;
+consolidating their browser hosts no longer completes the viewer milestone.
+
 ## Work assignment
 
 The work is divided into bounded component and consumer tasks. The primary agent
@@ -21,9 +27,9 @@ desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | First shared WebView lifecycle/payload adoption is active in isolated `AwtWebViewHost`; browser/filter/selection and job controllers remain in the queue |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | Native Archive selection-controller adoption is active in isolated `AwtBrowserSelection`; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
-| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
+| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Extract native viewport/surface lifetime with Bethesda as the first consumer; migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `d49dbdb`; shared image/window lifetime accepted with 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips; a further 15 native checks and clean normal build/publish verify responsive image panes | Extract recursive tree/table presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
@@ -83,7 +89,7 @@ application views:
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
 | Browsing and images | Shared thumbnail template/recycling and image presentation accepted; extract remaining browser/filter/selection controllers while retaining folder/cabinet sources and texture controls | Adopt shared browser/image behavior while retaining archives, companions and format options | Preserve record-source selection and source leases across Data/Maps/Assets; migrate remaining gallery/image presentation | Preserve recursive checkbox exclusions, resource-language identity and embedded image behavior |
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
-| Models, maps and inspection | Move shared WebView host/assets and camera behavior; retain AWE scene/animation interpretation | Adopt the same host/assets and source-bound inspection; retain Neversoft scene interpretation | Adapt native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
+| Models, maps and inspection | Adopt shared native viewport, camera and animation controls; preserve AWE scene/animation interpretation before retiring the browser renderer | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
 | Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
@@ -99,6 +105,9 @@ For every viewer migration, preserve hierarchy, animation, material behavior and
 game-specific extensions before removing the old backend. Inspection must identify
 source generation and placement/node identity, reject stale results and distinguish
 exact geometry from bounds fallbacks. These broader viewer migrations remain open.
+An actual desktop interaction check of a WebView-hosted scene proves that tested
+application path, not native rendering. Renderer acceptance identifies the graphics
+backend separately from the native window and input used to exercise it.
 
 ## Checkpoints and local evidence
 

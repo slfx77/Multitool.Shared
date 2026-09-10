@@ -6,6 +6,10 @@ Pinned submodule source builds replace the earlier mandatory package-adoption
 decision. All functionality rows remain subject to component-level parity checks.
 The [application workflows](application-migration-workflows.md) track each tool's
 adoption sequence, current checkpoint and remaining UI/processing work.
+The [native viewer migration](native-viewer-migration.md) records the requirement
+to use native shared presentation and rendering in place of the planned common
+embedded-browser backend. Existing browser previews remain temporary compatibility
+paths; their presence is not native viewer migration evidence.
 
 This maps every distinct request in the supplied two-part brainstorming document
 to the approved program. The program supersedes the brainstorm where it made a

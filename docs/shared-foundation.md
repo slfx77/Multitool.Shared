@@ -35,6 +35,16 @@ scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
 pixel inspection, scene rendering and game-domain resolution remain legitimate
 shared responsibilities where platform controls do not implement those behaviors.
 
+The same native requirement applies inside preview panes. Models, maps, characters,
+inspection, scripts and dialogue must not use an embedded browser as the common
+GUI implementation. The [native viewer migration](native-viewer-migration.md)
+replaces the earlier AWT/NMT WebView consolidation target with shared native
+rendering based on Bethesda's existing Direct3D 12 and Win2D machinery. Existing
+browser renderers remain temporary application compatibility paths until their
+native replacements preserve the supported behavior. Their pending extraction is
+isolated and is not being adopted. Portable scene and processing contracts remain
+independent of any Windows or GPU implementation.
+
 ## Source builds
 
 Each application owns a Git submodule at `shared/Multitool.Shared`, pinned by its
@@ -80,7 +90,7 @@ into the original working repository.
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
 | Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
 | Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
-| Models/maps/inspection | Shared indexed scenes now retain skins, complete influence sets, TRS/cubic tracks and explicit full-matrix protocols; portable encoding and source ownership are verified | Application adapters and rendered skeletal parity, shared render hosts, source-bound picking and 2D/3D continuity |
+| Models/maps/inspection | Shared indexed scenes now retain skins, complete influence sets, TRS/cubic tracks and explicit full-matrix protocols; portable encoding and source ownership are verified | Extract shared native Direct3D/Win2D presentation; application adapters and rendered skeletal parity, source-bound picking and 2D/3D continuity; retire existing browser renderers after native parity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
 | Immersive dialogue/Skyrim | Verified individual formats and staged clock work | Actual actor/audio/morph integration and fixture-backed GUI/CLI acceptance |

@@ -112,12 +112,47 @@ snapshot and retain unrelated staged or working changes. NMT's original workspac
 has not received that integration; its video startup and subsequent UI feedback
 are being verified in the isolated implementation checkout.
 
-The four implementation checkouts now pin the AWT panel-style foundation at
+AWT subsequently received shared revision `73da470` and the Archive WAVE native
+transport increment. The clean recursive Windows build and default publish passed
+with normal analyzer settings and zero warnings/errors. Application checks cover
+the four-record archive preview/export/source workflow, keyboard-focused settings,
+and 17 longer native playback/lifetime checks. Five published archive CLI commands
+retain their exit codes and original exported bytes. This increment removes the
+Archive custom transport and second playback-file copy; Audio and Scripts still
+use their existing player, and upstream whole-entry decoding remains unchanged.
+The exact accepted source and original integration are recorded in
+`TestOutput/pending-stock-controls/awt-archive-media-acceptance73.json` and
+`awt-media-original-integration73.json`. Unrelated original staged entries and
+working source were preserved.
+
+OTV also received `73da470` with its shared workflow cards and column splitter.
+The clean Windows build/publish passed with zero warnings/errors; its published
+application passed 41 native WAV/MCI/timestamp checks and 15 styling, resizing and
+theme checks. Published CLI help, capabilities and a 521-resource scan passed.
+The accepted application C# remains unchanged from its previous checkpoint;
+native playback changes come from the shared implementation. The exact boundary
+and original-workspace update are recorded in
+`TestOutput/pending-stock-controls/otv73-acceptance.json` and
+`otv-media73-integration.json`. Earlier portable tests remain prior evidence;
+this increment does not claim a fresh Linux or macOS run.
+
+Bethesda received `73da470` and its shared-style/compact-layout increment after a
+clean recursive build/publish and 82 native checks across Assets, Actors and the
+real animated NIF viewer. The checks preserve splitter input, source/settings,
+rounded Help in both themes, complete actor side panels at 850 pixels, and the
+native animation toolbar within its viewport. Model Tools retains a separate
+minimum-width limitation: its entire pane is not claimed responsive at 850 pixels.
+The Windows UI build explicitly used `SkipAnalyzers=true`, so this is not the full
+quality gate. Source/PDB and integration evidence are
+`TestOutput/pending-stock-controls/bmt73-acceptance.json` and
+`bmt-media73-integration.json`; unrelated original staged changes remain intact.
+
+The four implementation checkouts adopted the AWT panel-style foundation at
 `551650b95be3bc05eb17931359a312499cf30681`. Its gallery passes 31 native style checks.
 The Bethesda style candidate additionally builds and publishes from a clean
 recursive checkout and passes 24 focused native checks for its seven domain
 cards, Assets panels, resizing, inputs and dark/light Help. These application
-changes have not yet been integrated into the original workspace. The revised
+changes precede the subsequently integrated `73da470` increment above. The revised
 source toolbar additionally passes 31 native checks, and shared settings keyboard
 focus retains field dimensions with complete outlines in both themes. Media
 timestamps and controls below video are checked in the shared gallery; consumer

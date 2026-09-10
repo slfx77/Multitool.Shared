@@ -20,14 +20,15 @@ desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Shared shell, source controls, settings and extracted image helpers; original workspace received the verified `91fb857` checkpoint | Adopt revised shared styles/settings; validate the isolated Archive WAVE native-player migration before copying it into the primary checkout |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace now uses `73da470`, revised shared styles/settings and native Archive WAVE playback; clean build/publish, archive export regression, 17 longer playback checks and keyboard-focused settings passed | Migrate Audio and Scripts callers next; complete bounded decoding and broader gallery/controller extraction |
 | Neversoft | `.worktrees/NeversoftMultitool` | Shared shell/image helpers and native audio/video exist in the candidate; VID startup fix has separate fixture evidence; original workspace adoption pending | Finish actual stock seek/Play input diagnosis, then build and exercise the combined shared toolbar, below-video transport, timestamps and settings candidate |
-| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace received `91fb857`; later AWT-style domain cards pass a separate clean build/publish and 24 native checks | Validate the new shared pin and compact actor/animation layout, then integrate the accepted style increment |
-| Oregon Trail | `.worktrees/OTWINRe` | Original workspace received `91fb857`; native WAV and MCI compatibility playback have an accepted application checkpoint | Build and exercise the new shared pin with the remaining workflow-card styles, WAV timestamps and keyboard-focused settings; retain MCI behavior |
+| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace now uses `73da470` and shared cards/rounded inputs/Help plus compact actor and animation-toolbar fixes; clean build/publish and 82 native checks passed | Migrate existing audio/video and broader viewer presentation; retain explicit Model Tools minimum-width limitation and incomplete full analyzer gate |
+| Oregon Trail | `.worktrees/OTWINRe` | Original workspace now uses `73da470`; clean Windows build/publish, 41 native playback/timestamp checks and 15 style checks passed | Extract remaining image/tree/table presentation and conversion orchestration while retaining resource-language identity and MCI behavior |
 
-Shared revision `551650b` supplies the accepted card-style foundation. Subsequent
-toolbar, settings-focus and native-media changes have shared-gallery evidence;
-each consumer still needs its own adoption check. The exact source and gitlink
+Shared revision `551650b` supplies the accepted card-style foundation. Revision
+`73da470` adds toolbar, settings-focus and native-media changes; all four primary
+implementation checkouts pin it. AWT's, Bethesda's and OTV's current consumer increments are integrated;
+the other consumer checks remain separate. The exact source and gitlink
 identities are stored in the receipts below. An original workspace receiving an
 earlier checkpoint does not imply that it contains the latest isolated candidate.
 
@@ -64,7 +65,7 @@ application views:
 
 | Application | Actual shared instances | Remaining application implementations |
 | --- | --- | --- |
-| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailLoader`/`ThumbnailItem`; common shell/settings/source controls | `AudioPlayer` and Audio/Archive/Scripts transports; `ModelViewerControl`; gallery/filter/selection markup and export orchestration |
+| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailLoader`/`ThumbnailItem`; `NativeMediaPreview` in Archive; common shell/settings/source controls | `AudioPlayer` and Audio/Scripts transports; `ModelViewerControl`; gallery/filter/selection markup and export orchestration |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases | Asset gallery/tree/cache/loading, image/audio/video controls; native scene/maps and domain tables/toolbars |
 | Oregon Trail | Common shell/settings/source controls; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, image/scroll viewer, text inspection and conversion actions; MCI source owner remains an adapter |
@@ -99,10 +100,12 @@ they are local validation artifacts, not published fixtures or CI guarantees.
 | Boundary | Record |
 | --- | --- |
 | AWT accepted application source and integration | `awt-recursive-checkpoint-v6.json`, `awt-foundation-acceptance-v6.json`, `awt-settings-integration-applied.json` |
-| AWT isolated Archive WAVE work, not yet built or accepted | `awt-archive-playback-source.json`, `awt-archive-playback-module.json`, `awt-archive-playback-validation-plan.md`; checkout `.worktrees/AwtArchivePlayback` |
+| AWT accepted Archive WAVE/styles/settings increment and original integration | `awt-archive-media-checkpoint-v3.json`, `awt-archive-media-acceptance73.json`, `awt-media-original-integration73.json`; prepared in `.worktrees/AwtArchivePlayback` and validated in clean `recursive/awma` |
 | Neversoft VID startup | `nmt-vid-startup-evidence-v5.json`; later immediate seek/Play diagnosis remains separate |
 | Bethesda accepted settings integration and later style candidate | `bmt-settings-integration-applied.json`, `bmt-styles-checkpoint.json`, `bmt-styles-acceptance.json`; compact layout source in `bmt-actor-responsive-source.json` |
-| Oregon Trail accepted native playback and integration | `otv-final91-acceptance.json`, `otv-settings-integration-applied.json`; pending card source in `otv-card-styles-source.json` |
+| Bethesda accepted shared styles/compact layout increment | `bmt73-checkpoint.json`, `bmt73-acceptance.json`, `bmt-media73-integration.json`; the Windows UI build uses `SkipAnalyzers=true` |
+| Oregon Trail previous native playback and integration | `otv-final91-acceptance.json`, `otv-settings-integration-applied.json`; initial card proposal in `otv-card-styles-source.json` |
+| Oregon Trail accepted shared styles/timestamps increment | `otv73-acceptance.json`, `otv73-integration-manifest.json`, `otv-media73-integration.json` |
 | Shared revised toolbar and settings focus | `settings-toolbar-acceptance.json` |
 | Shared below-video transport, timestamps and lifecycle | `video-transport-final-acceptance.json` |
 

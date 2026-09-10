@@ -52,4 +52,17 @@ NMT's existing composition rectangle clip was extracted into `WinUI.Layout.Round
 
 AWT's `AudioPlayer` (also used by ScriptsTab), BMT's `AssetAudioPlayer` (also used by `DialogueAudioControl`) and BMT's frame-based `AssetVideoPreview` remain application implementations. Their migration is outstanding.
 
+AWT's Archive pane now instantiates `NativeMediaPreview`. Its application-owned
+`PreparedArchiveWave` retains the prepared cabinet file, source lease, native
+source and player. The view borrows that player and detaches before native teardown,
+then the owner releases the file and source lease. This removes Archive's custom
+transport/progress notifications and its second playback-file copy. The four-record
+preview/export regression, 17 longer playback/lifetime checks, and shared settings
+keyboard checks pass in the published AWT candidate at `73da470`. The longer gate
+uses an explicit 1300-by-850 window and completed native keyboard seeks; stationary
+hover/continuous pointer-scrub geometry remains shared-gallery evidence. In-flight
+preparation replacement and malformed native WAVE failures were not forced by this
+fixture. Its acceptance boundary is
+`TestOutput/pending-stock-controls/awt-archive-media-acceptance73.json`.
+
 The initial extraction does not make existing full-file image, embedded-audio or direct-video decoding bounded. Streaming decoder migration, loop controls, waveform rendering and synchronized dialogue/character clocks are separate work.

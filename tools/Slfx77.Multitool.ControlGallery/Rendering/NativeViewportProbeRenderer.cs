@@ -13,6 +13,7 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
 {
     private Direct3D12GraphicsLease? _graphics;
     private bool _disposed;
+    private bool _abandonNextFrame;
     private readonly Vortice.RawRect[] _marker = new Vortice.RawRect[1];
 
     /// <summary>Gets readiness from the actual attached native lease.</summary>
@@ -24,6 +25,20 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
     public event EventHandler? StateChanged;
     /// <summary>Gets the number of completed native Present calls from this exact renderer.</summary>
     internal long PresentedFrames { get; private set; }
+
+    /// <summary>Gets the exact deliberate exception thrown after recording and before native submission.</summary>
+    internal InvalidOperationException? AbandonedFrameFailure { get; private set; }
+
+    /// <summary>Arms one separate lifecycle probe failure after a future real BeginFrame and recorded draw.</summary>
+    /// <remarks>Ordinary presentation and device-removal modes never call this method.</remarks>
+    internal void AbandonNextFrame()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_graphics is null || PresentedFrames < 3 || _abandonNextFrame || AbandonedFrameFailure is not null)
+            throw new InvalidOperationException("A deliberate abandonment requires one already-presented, not-yet-abandoned renderer.");
+        _graphics.Device.VerifyAccess();
+        _abandonNextFrame = true;
+    }
 
     /// <summary>Attaches the actual counted native lease once.</summary>
     /// <param name="graphics">Borrowed device owner whose lifetime encloses this renderer.</param>
@@ -54,6 +69,17 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
         var left = (int)(PresentedFrames % Math.Max(1, width - markerWidth));
         _marker[0] = new Vortice.RawRect(left, height / 4, left + markerWidth, Math.Max(height / 4 + 1, height / 2));
         commands.ClearRenderTargetView(target, new Color4(1f, 0.85f, 0.2f, 1f), 1, _marker);
+        if (_abandonNextFrame)
+        {
+            _abandonNextFrame = false;
+            AbandonedFrameFailure = new InvalidOperationException("The lifecycle probe deliberately abandoned its recorded native frame before submission.");
+            trace.Write("frame-abandoned", new JsonObject
+            {
+                ["host"] = host, ["device"] = _graphics.Device.Identity, ["surface"] = native.Identity,
+                ["frames"] = PresentedFrames, ["generation"] = frame.Generation
+            });
+            throw AbandonedFrameFailure;
+        }
         _graphics.Device.Present(native);
         PresentedFrames++;
         if (PresentedFrames <= 3 || PresentedFrames % 30 == 0)

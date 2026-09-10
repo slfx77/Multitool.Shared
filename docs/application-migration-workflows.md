@@ -29,7 +29,7 @@ desktop owner at a time.
 | --- | --- | --- | --- |
 | AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Adopt remaining browser/filter and export-operation components; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
-| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original and primary workspaces use `1f420da`; native asset viewport uses shared scheduling, panel and surface lifetime; fresh recursive build/default publish and 277 native checks pass; accepted dialogue/media/cards/Help/actor behavior is retained | Complete the separate shared-selection adoption gate; extract normalized native rendering and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
+| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original and primary use `1f420da`; shared native viewport passes 277 native checks; Assets uses shared fixed-tree selection with 34 UI checks, eight new adapter tests and published Linux export checks; accepted dialogue/media/cards/Help/actor behavior is retained | Extract remaining browser/gallery presentation, normalized native rendering and broader viewer controls; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original and primary use `31b6bf8`; shared recursive selection and nullable native checkbox display pass 50 native checks and four exact exports, preserving accepted image/media paths; final GUI changes are qualified against the prior 179-pass Linux source | Extract remaining tree/table/filter presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
@@ -82,13 +82,13 @@ application views:
 | --- | --- | --- |
 | AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailGallery`, `ThumbnailLoader` and typed items in Textures; `AssetCheckSelection<CabinetCatalogEntry>` in Archive; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; native browser/filter presentation and export orchestration; other applicable selection adapters; domain decoders still buffer whole payloads |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
-| Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset and dialogue audio use `NativeMediaPreview` and `NativeMediaSession` | Asset gallery/tree/cache/loading, image/frame-video controls; native scene/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
+| Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 
 | Area | AWT | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- | --- |
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
-| Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Adopt the fixed-tree check controller after adapter/native parity; preserve record-source leases, gallery/image behavior and archive discovery | Adopt the fixed-tree check controller after adapter/native parity; preserve exclusions, opaque resource-language identities and embedded images |
+| Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Models, maps and inspection | Adopt shared native viewport, camera and animation controls; preserve AWE scene/animation interpretation before retiring the browser renderer | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
@@ -147,8 +147,8 @@ parity. Core passes 173 cases with one existing Windows symlink-privilege skip;
 the exact Linux snapshot passes all 174, including the 14 new selection cases.
 This increment does not claim a fresh complete AWT Linux or macOS suite.
 
-Bethesda still owns its recursive check propagation and needs a separate adapter
-and native gate. Oregon Trail now adopts this controller through its accepted
+Bethesda adopts this controller through its accepted `AssetTreeSelection` adapter.
+Oregon Trail adopts it through its accepted
 `ScanCheckSelection` adapter. Keep resource IDs, including language, opaque
 and separate from tree topology. Late child discovery/nested archive inheritance
 is unsupported by this fixed controller; the existing `AssetSelection` path-rule
@@ -164,7 +164,7 @@ Local records are under `TestOutput/pending-browser-selection/`:
 test-query, screenshot-path and fixture-root attempts. These artifacts are
 ignored local evidence, not published fixtures.
 
-## Oregon Trail recursive selection candidate
+## Integrated Oregon Trail recursive selection
 
 The isolated Oregon Trail checkpoint `ee2f0a25` uses Shared `31b6bf8`.
 `ScanCheckSelection` adapts the existing source snapshot and opaque resource IDs
@@ -201,6 +201,35 @@ same evidence directory. Late child
 discovery and in-flight export/source replacement are not established by this
 native fixture; the complete eager tree, snapshot guards and lease tests remain
 the documented boundary.
+
+## Integrated Bethesda recursive selection
+
+Bethesda's `AssetTreeSelection` adapts the current `BrowserSnapshot` and exact
+existing `AssetNode` identities to shared fixed-tree aggregation. Native tree and
+gallery checkboxes use the shared nullable-state bridge. The superseded recursive
+check propagation is removed. Export captures original nodes under the existing
+source lease before opening a destination picker; VFS ordering, DDX format filters
+and individual export failure behavior remain in their existing operations.
+
+The `bms2` Windows source passes normal build/default publish with nine existing
+application warnings and 34 actual UI checks. Checks cover mixed states, pointer
+and keyboard toggles, preview identity retention on Clear, pane return with media
+stopped, source refresh/replacement, and three exact unique exports. Preview
+identity retention does not mean the Clear button leaves keyboard focus unchanged.
+The corrected `bms3` test source differs in one static expected-value array; all
+eight adapter tests pass. The full scoped Windows run has 161 passes and 13
+existing corpus/disabled skips. The actual Linux `bms3` snapshot has 160 passes and
+14 skips, plus seven published assets CLI checks. Its extra skip is unavailable
+external Redguard data. The normal Linux build retains 87 baseline warnings.
+
+The original and primary checkouts received exactly ten source/test files, with
+their entire indices, HEADs, READMEs, native viewport changes, dependency locks,
+Shared `1f420da` and DDX state preserved. Local evidence lives under
+`TestOutput/pending-bmt-selection/`: `acceptance-final.json`,
+`independent-linux-review-v1.json`, `integration-applied-v1/acceptance.json`,
+`integration-applied-v1/independent-verification.json` and
+`integration-applied-v1/root-verification.json`. The fixed eager tree does not
+establish late nested discovery or a native source-replacement-during-picker gate.
 
 ## Integrated native Bethesda viewport
 

@@ -91,9 +91,15 @@ Local receipts are under `TestOutput/pending-native-viewport/`:
 `pixel-comparison-root-v1.json` and `linux-acceptance-v1/acceptance.json`.
 Private fixtures and rendered images remain external to tracked source.
 
-The real two-host gallery, additional physical DPI and device-failure scenarios
-remain separate acceptance work. These checks establish host extraction and the
+The real two-host [gallery probe](native-viewport-probe.md) also passes in the
+combined Shared graph: 11 actual native checks, a normal build with no warnings
+or errors, exact source/PDB/runtime-copy checks and normal process closure. Its
+receipt is `merged-gallery-v1/acceptance.json` under the same output root.
+Additional physical DPI and device-failure scenarios remain separate work. These checks establish host extraction and the
 preserved Bethesda adapter path. They do not establish a shared normalized scene
 renderer, AWT/NMT native parity, map/character adoption or inspection behavior.
-The new native/retirement source also needs current graph and source-hashed
-complexity review coverage; the earlier scene/selection report does not cover it.
+The [retirement collection review](reviews-retired-resource-disposal.md) covers
+all 15 authored production/test callables in its two files. Its later XML-only
+merge preserves executable lines and is qualified separately from the tested
+binaries. Other native sources and the full updated graph still require review;
+the earlier scene/selection report does not cover them.

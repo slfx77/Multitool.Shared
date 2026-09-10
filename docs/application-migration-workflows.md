@@ -30,7 +30,7 @@ desktop owner at a time.
 | AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Adopt remaining browser/filter and export-operation components; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
 | Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Extract native viewport/surface lifetime with Bethesda as the first consumer; migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
-| Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `d49dbdb`; shared image/window lifetime accepted with 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips; a further 15 native checks and clean normal build/publish verify responsive image panes | Extract recursive tree/table presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
+| Oregon Trail | `.worktrees/OTWINRe` | Original and primary use `31b6bf8`; shared recursive selection and nullable native checkbox display pass 50 native checks and four exact exports, preserving accepted image/media paths; final GUI changes are qualified against the prior 179-pass Linux source | Extract remaining tree/table/filter presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
 `73da470` adds toolbar, settings-focus and native-media changes. AWT's accepted
@@ -83,7 +83,7 @@ application views:
 | AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailGallery`, `ThumbnailLoader` and typed items in Textures; `AssetCheckSelection<CabinetCatalogEntry>` in Archive; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; native browser/filter presentation and export orchestration; other applicable selection adapters; domain decoders still buffer whole payloads |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset and dialogue audio use `NativeMediaPreview` and `NativeMediaSession` | Asset gallery/tree/cache/loading, image/frame-video controls; native scene/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
-| Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
+| Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 
 | Area | AWT | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- | --- |
@@ -147,8 +147,9 @@ parity. Core passes 173 cases with one existing Windows symlink-privilege skip;
 the exact Linux snapshot passes all 174, including the 14 new selection cases.
 This increment does not claim a fresh complete AWT Linux or macOS suite.
 
-Bethesda and Oregon Trail still own their recursive check propagation and need
-separate adapters/native gates. Keep OTV resource IDs, including language, opaque
+Bethesda still owns its recursive check propagation and needs a separate adapter
+and native gate. Oregon Trail now adopts this controller through its accepted
+`ScanCheckSelection` adapter. Keep resource IDs, including language, opaque
 and separate from tree topology. Late child discovery/nested archive inheritance
 is unsupported by this fixed controller; the existing `AssetSelection` path-rule
 engine remains separate. The fast native fixture did not force a retired
@@ -191,7 +192,12 @@ are source-equivalence statements, not newly executed final portable binaries.
 
 `TestOutput/pending-otv-selection/acceptance-final.json`,
 `shared-checkbox-acceptance.json` and `root-independent-review-v1.json` bind this
-candidate. Original/primary source handoff remains outstanding. Late child
+candidate. Original and primary received exactly five replacements, two additions, one
+deleted superseded test and the shared gitlink. Root independently verified all
+1,164 present files and the one absence in each checkout, the 1,131 unrelated index
+tuples, retained HEAD/README bytes and clean modules. The receipts are
+`integration-applied-v1.json` and `integration-root-verification-v1.json` in the
+same evidence directory. Late child
 discovery and in-flight export/source replacement are not established by this
 native fixture; the complete eager tree, snapshot guards and lease tests remain
 the documented boundary.
@@ -209,8 +215,10 @@ five frames with exact donor pixels, source replacement and camera input/reset.
 The captured portable source passes Linux builds, focused tests and published CLI
 checks, with its one final excluded GUI edit qualified separately. These results
 are recorded in `TestOutput/pending-native-viewport/bmt-native-v5-acceptance.json`
-and `linux-acceptance-v1/acceptance.json`. The two-host gallery and original-source
-handoff remain outstanding. The work-assignment table above continues to describe
+and `linux-acceptance-v1/acceptance.json`. The combined Shared two-host gallery passes 11 actual native checks after a
+normal locked build with no warnings or errors. Its exact source/PDB/runtime-copy
+evidence is `merged-gallery-v1/acceptance.json`. Bethesda still needs a fresh final
+recursive consumer build and original-source handoff. The work-assignment table above continues to describe
 the original accepted application, rather than this isolated candidate.
 
 ## Checkpoints and local evidence

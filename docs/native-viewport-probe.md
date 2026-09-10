@@ -63,3 +63,14 @@ The reusable `test-gallery-native-v2.ps1` accepts `-Executable` and
 `-OutputDirectory`; it uses the adjacent pixel checker and the maintained local
 exact-HWND capture helper recorded in the acceptance manifest. The original
 v1 harness/run remain unchanged historical evidence.
+
+The combined Shared graph at `e9c8f38` also passes the normal locked build and all
+11 native checks. Its gallery PDB binds 31 physical and 8 virtual generated
+documents; the combined WinUI PDB binds 61 and 19 respectively, including the
+accepted checkbox display bridge. All 535 captured tracked inputs remain unchanged
+through that run. Final actual fence target/completion are both 897; normal exit
+and zero owners are verified. The receipt is
+`TestOutput/pending-native-viewport/merged-gallery-v1/acceptance.json`. A subsequent
+15-callable Core quality merge changes only XML and review files;
+`quality-merge-equivalence.json` records that distinction without relabeling this
+native execution.

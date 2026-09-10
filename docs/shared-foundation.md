@@ -24,11 +24,11 @@ creates an obligation to maintain that copy when WinUI changes.
 
 The initial custom `PlaybackTransport` extraction is preserved in Git history.
 `NativeMediaPreview` composes the stock controls for AWT Audio/Archive/Scripts,
-Bethesda asset audio, NMT audio/video and OTV WAV. AWT and Bethesda asset audio use the shared `NativeMediaSession` for native
+Bethesda asset/dialogue audio, NMT audio/video and OTV WAV. AWT and Bethesda audio use the shared `NativeMediaSession` for native
 player, prepared-file and source-lease ownership. OTV's existing MCI sequencer uses
-the narrowly named `ExternalPlaybackTransport` compatibility path. AWT, Bethesda and OTV have
-accepted consumer increments. NMT's combined video candidate and the remaining
-application media callers still require their gates.
+the narrowly named `ExternalPlaybackTransport` compatibility path. All four have
+accepted consumer increments. Remaining application media callers and bounded
+source decoding still require separate migration gates.
 
 The same review applies to shell/navigation, command bars, flyouts, trees, galleries,
 scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
@@ -75,11 +75,11 @@ into the original working repository.
 
 | Component | Current boundary | Required completion evidence |
 | --- | --- | --- |
-| Submodule source builds | Four isolated applications use pinned source references; one clean recursive NMT checkout and locked restore pass | Final consumer snapshots, complete locks, fresh recursive checkout builds |
+| Submodule source builds | All four original workspaces contain accepted pinned source increments backed by clean recursive consumer restores/builds | Continue exact consumer checks for each increment; public remote availability remains a separate publication operation |
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
-| Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the actual shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV image adoption has 31 native checks and current Windows/Linux gates | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
-| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive and dialogue accepted with 45 plus 27 native checks; Bethesda asset audio accepted with 82 native checks; OTV native WAV/MCI accepted; NMT candidate pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
+| Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
+| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
@@ -105,11 +105,20 @@ privilege skip after cancellation-callback cleanup; the previously verified Medi
 suite passes 44 tests. These receipts do not establish native application parity.
 Broader shared quality coverage must be refreshed after extraction.
 
-Three original application workspaces (AWT, Bethesda and OTV) contain the accepted
-shared-source increments listed below. Their preserved integration receipts bind each application to its accepted source
-snapshot and retain unrelated staged or working changes. NMT's original workspace
-has not received that integration; its video startup and subsequent UI feedback
-are being verified in the isolated implementation checkout.
+All four original application workspaces contain the accepted shared-source
+increments listed below. Their integration receipts bind each application to its
+accepted source snapshot and retain unrelated staged or working changes.
+
+NMT's original workspace uses `cd27421` after accepting clean checkpoint
+`341687f2` (`nmt-combined-v19`). Normal locked restores, Windows build and default
+single-file publish pass with 164 unchanged existing warnings. Actual VID startup,
+EOF replay and pointer seek/Play advance both the native clock and captured pixels.
+Eight seek/lifetime cases, 13 WAV checks, 16 toolbar/layout checks, three compact
+close regressions and a static textured model preview pass. The prior 90 portable
+tests retain explicit final-input equivalence; this is not a fresh Linux execution
+or animated-model fixture claim. `nmt-v19-native-acceptance.json` and
+`nmt-v19-original-integration.json` record the exact source, limitations and initial
+submodule rollout. Source-rig dialog cancellation is a separate follow-up.
 
 AWT's accepted audio increment uses shared revision `5561f70`. Audio and Archive both
 instantiate the actual shared native preview and session owner; the separate
@@ -174,7 +183,7 @@ and original-workspace update are recorded in
 `otv-media73-integration.json`. Earlier portable tests remain prior evidence;
 this increment does not claim a fresh Linux or macOS run.
 
-OTV's original workspace now uses `cd27421` for shared image presentation and
+OTV adopted `cd27421` for shared image presentation and
 coordinated window shutdown. The clean `otim2` normal Windows build/publish has
 zero warnings/errors; all 184 Windows tests pass. Linux passes 177 tests, with
 seven existing Windows sound-bank skips; published Linux conversion processes
@@ -185,8 +194,14 @@ compact close while decoding. Exact private cursor and complete strip pixels
 match their existing decoders. MIT image notices match the published bundle and
 runtime extraction. `otv-image-acceptance.json` and
 `otv-image-cd274-integration.json` bind the six source changes and preserve the
-original HEAD and unrelated staged entries. Whole-image decoding, recursive
-tree/table extraction and an inherited right-edge width limitation remain open.
+original HEAD and unrelated staged entries. Its subsequent `d49dbdb` increment
+corrects the inherited right-edge clipping through shared two-pane width handling.
+The clean `otrs2` normal build/default publish has no warnings/errors; 15 native
+checks verify pointer/keyboard splitters, shrink/grow after dragging, full scroll
+ranges, retained source/zoom/check state and separate pseudo-localized image
+controls at 800 pixels. `otv-responsive-acceptance.json` and
+`otv-responsive-d49-integration.json` bind this accepted two-page change.
+Whole-image decoding and recursive tree/table extraction remain open.
 
 Bethesda received `73da470` and its shared-style/compact-layout increment after a
 clean recursive build/publish and 82 native checks across Assets, Actors and the
@@ -207,8 +222,22 @@ seek/time/volume, source replacement and release of prepared files and archive
 handles. Two compact close regressions pass after moving owner teardown before
 native window closure; the exact prior SDK throw site remains undetermined.
 `bmt-audio-session-acceptance.json` and `bmt-media-owner556-final-integration.json`
-bind accepted source, PDBs, bundled MIT notices and original integration. Dialogue
-audio, frame video, bounded decoding and the broader quality gate remain open.
+bind accepted source, PDBs, bundled MIT notices and original integration.
+
+Bethesda's original workspace subsequently adopted `1c5c463` for dialogue audio.
+The shared native preview/session replaces the remaining `AssetAudioPlayer`
+caller and implementation. Clean checkpoint `bmd7` builds and publishes normally
+with no errors and nine unchanged prior warnings. Forty-nine native checks cover
+explicit voice candidates, ambiguity/missing input, seeking, language/navigation
+retention, preparation cleanup and closing with LIP inspection open. The close
+callback wraps the projected dialog method in a managed lambda; paired tests of
+the pinned runtime establish why the direct method-group delegate failed to
+marshal. The final native checks contain no diagnostic callback instrumentation.
+Fifteen previously executed resolver/LIP tests retain exact input-equivalence
+evidence. `bmt-dialogue-native-acceptance.json` and
+`bmt-dialogue-native-final-integration.json` bind source, PDBs, MIT notices and
+original integration. Frame video, bounded voice extraction, synchronized actor
+playback and the broader quality gate remain open.
 
 The four implementation checkouts adopted the AWT panel-style foundation at
 `551650b95be3bc05eb17931359a312499cf30681`. Its gallery passes 31 native style checks.

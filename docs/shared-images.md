@@ -74,7 +74,7 @@ including card insets, within the proposed 420-pixel preview minimum. Ten native
 checks passed on the final fixture with normal process exit at 1.0 DPI; the
 normal build had no warnings or errors and both assembly/PDB source checks
 passed. Scaled or rotated ancestors and additional display DPIs were not tested.
-OTV adoption of this two-pane overload remains a separate consumer gate.
+OTV's separate `otrs2` consumer gate below validates adoption of this overload.
 
 AWT retires the previous preview job and decoded export cache before changing
 the focused texture or clearing selection. A decode failure therefore cannot
@@ -154,13 +154,35 @@ the corrected helper uses the retained zoom selector before pointer input.
 The ignored `otv-image-acceptance.json` receipt records the exact sources,
 compiled XAML, binaries, native observations and bundled image notices. Tests use
 1.0 DPI and mouse/keyboard input. Whole-image decoding remains unchanged; no touch,
-second-DPI, frame-animation, or bounded-decoding claim is made. The inherited OTV
-minimum-width column layout still clips the rightmost dimension label at a
-1100-pixel window with expanded navigation. Original application integration is
+second-DPI, frame-animation, or bounded-decoding claim is made. That checkpoint's
+inherited minimum-width columns clipped the rightmost dimension label at a
+1100-pixel window with expanded navigation. Its original application integration is
 recorded in `TestOutput/pending-stock-controls/otv-image-cd274-integration.json`:
 the six accepted source files and `cd27421` pin are applied with original HEAD
-and unrelated staged entries preserved. The width limitation is a separate
-follow-up in the application workflow.
+and unrelated staged entries preserved.
+
+The subsequent isolated `otrs2` checkpoint uses the accepted two-pane component
+at `d49dbdb0ebef8502655ca7ae8faf077a97f7f31a`. OTV retains its normal 360-pixel
+tree, permits it to shrink to 280 pixels, and reserves 420 pixels for the
+star-sized preview. Fifteen native checks on the default published executable
+verify the complete dimension label and right scroll edge at 800 and 850 pixels,
+actual pointer and keyboard splitter changes, resizing after dragging, both
+scroll ranges reaching their far edge, retained source/selection/zoom/export
+checks, and separate pseudo-localized fit/filter/dimension captions at 800 pixels.
+The process exits normally. Normal Windows build and public locked restore pass
+with zero warnings/errors; app PDB 78+10 and Shared PDB 45+17 match their compiled
+checkpoint. Exact bundled and runtime-extracted layout notices match the source.
+The GUI-only delta preserves 87 authored portable/test PDB inputs and all 76
+Core/Media source/resource/project files; existing portable results are reused
+with explicit generated-input limits, without claiming a new portable run.
+`otv-responsive-acceptance.json` binds the two page changes, source hashes,
+published payload and native evidence. The shared merged gallery separately
+passes nine navigation, remount identity and responsive allocation checks
+(`responsive-merged-gallery-native-1/receipt.json`) after a normal zero-warning
+build and exact gallery/shared PDB checks. OTV keeps its exact accepted `d49`
+component pin. `otv-responsive-d49-integration.json` records the two accepted
+page changes and pin applied to the original application, preserving unrelated
+staged entries and its HEAD.
 
 The nine portable pixel cases pass within the 44-case Media suite. They exercise
 complete transparency, intermediate and opaque alpha, channel order, adjacent

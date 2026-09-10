@@ -13,6 +13,7 @@
     <Platforms>x64;AnyCPU</Platforms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj"
@@ -25,6 +26,7 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets/NativeScenePipeline/*" />
     <None Update="Rendering/NOTICE.md;Rendering/LICENSE.BMT.txt;Rendering/LICENSE.Vortice.txt;Rendering/LICENSE.SharpGen.txt;Rendering/LICENSE.Vortice.Mathematics.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

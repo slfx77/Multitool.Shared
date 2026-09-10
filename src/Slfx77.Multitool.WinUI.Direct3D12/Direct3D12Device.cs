@@ -89,6 +89,31 @@ internal sealed class Direct3D12Device : IDisposable
         _trace.Write("device-created", new JsonObject { ["device"] = Identity, ["adapter"] = Adapter, ["software"] = false });
     }
 
+    /// <summary>Proves that previously submitted reads have finished before changing mapped scene resources.</summary>
+    /// <remarks>Updates are admitted only between recordings on the device's owning thread.
+    /// A failed wait leaves all buffers owned and rejects the write; it does not authorize reuse.</remarks>
+    /// <exception cref="InvalidOperationException">The device is uninitialized, retiring, or recording a frame.</exception>
+    internal void PrepareResourceUpdates()
+    {
+        VerifyAccess();
+        if (!IsInitialized || _recordingSurface is not null)
+            throw new InvalidOperationException("Scene resources can change only between native frames.");
+        Device.DeviceRemovedReason.CheckError();
+        WaitForCompletion(reportCompletion: false);
+    }
+
+    /// <summary>Admits only this device's exact current shared recorder without callbacks or a new submission.</summary>
+    /// <param name="commands">Borrowed recorder returned by the current successful BeginFrame call.</param>
+    /// <exception cref="ArgumentNullException">The recorder is null.</exception>
+    /// <exception cref="InvalidOperationException">The device is unavailable, no frame is active, or the recorder is foreign.</exception>
+    internal void VerifyRecording(ID3D12GraphicsCommandList commands)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(commands);
+        if (!IsInitialized || _recordingSurface is null || !ReferenceEquals(commands, _commands))
+            throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
+    }
+
     /// <summary>Drains the previous submission and begins one direct command list for the exact surface.</summary>
     /// <param name="surface">Borrowed live surface created by this device.</param>
     /// <returns>Borrowed recorder valid only until Present or final retirement; callers must not submit it independently.</returns>
@@ -163,7 +188,9 @@ internal sealed class Direct3D12Device : IDisposable
     }
 
     /// <summary>Performs a bounded, non-pumping native fence wait with explicit completion-value verification.</summary>
-    private void WaitForCompletion()
+    /// <param name="reportCompletion">Whether to notify the borrowed trace sink after the wait.
+    /// Resource-update admission disables callbacks so retirement cannot be invalidated by reentry.</param>
+    private void WaitForCompletion(bool reportCompletion = true)
     {
         if (!_submitted) return;
         var target = _nextFence++;
@@ -188,7 +215,7 @@ internal sealed class Direct3D12Device : IDisposable
             throw new InvalidOperationException("Native graphics fence completion is not proven.");
         LastCompletedFence = completed;
         _submitted = false;
-        if (target <= 3 || target % 30 == 0)
+        if (reportCompletion && (target <= 3 || target % 30 == 0))
             _trace.Write("fence-completed", new JsonObject
             { ["device"] = Identity, ["target"] = target, ["completed"] = completed });
     }

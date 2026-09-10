@@ -1,0 +1,84 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Orders original draw instances without changing their source indices or merging placements.</summary>
+/// <remarks>Opaque and masked draws retain source order. Blended draws follow in decreasing
+/// camera depth of their referenced world-space bounds centers, with source instance order as a
+/// deterministic tie-breaker. Intersecting transparent triangles require a richer rendering extension.</remarks>
+internal sealed class SceneDrawOrder : IComparer<int>
+{
+    private readonly ScenePoseWorkspace _pose;
+    private readonly double[] _depths;
+    private readonly bool[] _blended;
+    private readonly int[] _indices;
+
+    /// <summary>Allocates reusable order storage for one exact validated placement domain.</summary>
+    /// <param name="pose">Borrowed workspace whose arrays and topology remain fixed.</param>
+    /// <remarks>Retained array payload is thirteen bytes per instance, excluding array/object headers.</remarks>
+    internal SceneDrawOrder(ScenePoseWorkspace pose)
+    {
+        _pose = pose;
+        _indices = new int[pose.Instances.Count];
+        _depths = new double[_indices.Length];
+        _blended = new bool[_indices.Length];
+        for (var index = 0; index < _indices.Length; index++)
+        {
+            var instance = pose.Instances[index];
+            var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            _blended[index] = primitive.MaterialIndex is { } material && pose.Document.Materials[material].AlphaMode == SceneAlphaMode.Blend;
+        }
+    }
+
+    /// <summary>Gets borrowed stable draw indices valid until the next Update.</summary>
+    internal ReadOnlySpan<int> Indices => _indices;
+
+    /// <summary>Recomputes referenced bounds and sorting for an already-published pose and finite camera.</summary>
+    /// <param name="parameters">One coherent camera sample for the entire native frame.</param>
+    /// <exception cref="InvalidOperationException">No complete pose is available.</exception>
+    /// <remarks>Costs O(I + D log D) time for blended index references I and draw instances D,
+    /// with no per-update owned arrays. The comparison-based sort uses bounded stack storage.</remarks>
+    internal void Update(SceneRenderParameters parameters)
+    {
+        if (!_pose.HasPose) throw new InvalidOperationException("Draw ordering requires a published scene pose.");
+        for (var index = 0; index < _indices.Length; index++)
+        {
+            _indices[index] = index;
+            if (!_blended[index]) continue;
+            var instance = _pose.Instances[index];
+            var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            var positions = _pose.GetWorldPositions(index).Span;
+            var minimum = new Vector3(float.PositiveInfinity);
+            var maximum = new Vector3(float.NegativeInfinity);
+            foreach (var vertex in primitive.Indices)
+            {
+                var position = positions[checked((int)vertex)];
+                minimum = Vector3.Min(minimum, position);
+                maximum = Vector3.Max(maximum, position);
+            }
+            // Double intermediates retain finite centers and distances even at opposite float extrema.
+            var x = ((double)minimum.X + maximum.X) * 0.5 - parameters.Eye.X;
+            var y = ((double)minimum.Y + maximum.Y) * 0.5 - parameters.Eye.Y;
+            var z = ((double)minimum.Z + maximum.Z) * 0.5 - parameters.Eye.Z;
+            _depths[index] = x * parameters.Forward.X + y * parameters.Forward.Y + z * parameters.Forward.Z;
+        }
+        Array.Sort(_indices, this);
+    }
+
+    /// <summary>Compares one opaque-first ordering with descending transparent depth and stable identity ties.</summary>
+    /// <param name="left">Exact source instance index on the left.</param>
+    /// <param name="right">Exact source instance index on the right.</param>
+    /// <returns>Negative, zero or positive according to the documented draw order.</returns>
+    public int Compare(int left, int right)
+    {
+        var kind = _blended[left].CompareTo(_blended[right]);
+        if (kind != 0) return kind;
+        if (_blended[left])
+        {
+            var depth = _depths[right].CompareTo(_depths[left]);
+            if (depth != 0) return depth;
+        }
+        return left.CompareTo(right);
+    }
+}

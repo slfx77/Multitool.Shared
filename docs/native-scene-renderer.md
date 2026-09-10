@@ -1,0 +1,95 @@
+# Native SceneDocument rendering
+
+This component is under implementation. It is internal to the optional
+`Slfx77.Multitool.WinUI.Direct3D12` project. Applications do not yet instantiate
+it, and AWT/NMT browser viewers remain until their native parity checks pass.
+The shared WinUI shell, media controls and ordinary non-3D consumers do not
+acquire this optional GPU dependency.
+
+`SceneRenderer` implements the existing `INativeViewportRenderer` contract. It
+uses the shared `NativeViewportSession`, window-owned device, current surface,
+recorder and presentation loop. It creates no browser, second window, second
+graphics queue or independent frame scheduler.
+
+## Preparation and ownership
+
+The caller supplies one validated `ScenePoseWorkspace`, its matching
+`SceneNormalWorkspace`, and completed `SceneTexturePixels`. Their document and
+instance identities must match by reference. Before a native frame, both samples
+must be published and the normal workspace must name the exact pose version.
+The caller serializes preparation, animation sampling and rendering; version
+checks do not make borrowed workspace arrays safe for concurrent mutation.
+
+The containing native session retains the renderer before initialization. Each
+geometry, texture, pipeline and frame-target owner is retained before its first
+fallible operation. The renderer borrows the session's graphics lease. Partial
+initialization, a failed draw recording or a failed Present permanently disables
+further native use of that renderer. The session proves GPU retirement before
+disposing its children and retains any failed native releases for retry.
+
+PNG admission checks the leading IHDR and dimensions before invoking Windows
+imaging. Only referenced images are decoded, by exact image index. Encoded and
+decoded payload limits are separate. Current decoding returns straight RGBA8 and
+explicitly rejects 16-bit PNGs. ICC metadata and orientation do not transform
+texture pixels. The first frame is used without mip generation or atlas changes.
+Both Windows operations are awaited through actual completion before stream
+disposal; cancellation prevents further work and result publication. Native
+codec memory and current-operation latency remain external costs.
+
+## Drawing profile
+
+Geometry retains source order, full float positions/normals/colors/UVs and 32-bit
+indices. Every placement has its own two vertex banks; immutable index buffers
+are shared only for the same exact mesh/primitive index. Failed pose staging
+does not publish its private bank. This renderer supplies world-space pose
+positions and matching prepared world-space normals, without applying a second
+node transform or narrowing skin influences.
+
+The frame uses an explicit row-vector world-to-clip matrix with Direct3D's
+zero-to-one clip depth. Rigid negative world determinants reverse the front-face
+convention without decomposing source transforms. A conservative Double error
+filter uses an exact integer fallback when cancellation leaves the determinant
+sign uncertain. Skinned triangles can change
+orientation independently; no single joint is used to guess a common reflection.
+
+Material behavior is the shared pipeline's base-color product, opaque/mask/blend
+alpha, double-sided rasterization and explicit Lambert or unlit lighting. An
+absent material uses white, opaque, single-sided, lit fallback behavior. Undefined
+prepared normals retain the normal diagnostic and receive ambient light only.
+The shader separately guards an invalid interpolated normal. Source vertex and
+material colors are linear; texture RGB sampling and target encoding use sRGB.
+Alpha remains linear.
+
+Opaque and mask instances retain source order. Blended instances follow in
+decreasing camera depth of their referenced world-space bounds centers, with
+original instance index breaking ties. Double intermediates preserve finite
+centers/distances across the float coordinate domain. This instance sorting does
+not solve intersecting transparent triangles. Camera eye/direction and clip
+matrix must describe the same view.
+
+The renderer requests frames on invalidation. Camera/lighting changes retain its
+resource owners. A future scene controller must provide absolute animation
+sampling, transport, camera interaction, inspection, browser-source leases and
+source-generation handling. The recorded viewport presentation generation is
+not a substitute for browser source identity.
+
+## Budgets and validation
+
+`SceneRenderBudget` separately limits adapter-aligned geometry, textures with
+retained upload staging, and current depth allocation. CPU pose, normal and
+decoded-image payloads have their own preparation budgets. Draw ordering owns
+thirteen payload bytes per instance. Managed headers, descriptor/pipeline storage,
+swap-chain storage and driver allocations are outside these payload limits.
+
+The accepted geometry component has actual GPU readback evidence for full-float
+vertex lanes, original 32-bit indices, repeated placements and canceled staging.
+The accepted pipeline component has actual native shader compiler/reflection
+checks. The combined normal gallery build passes with zero warnings/errors and
+an exact native-backend source/PDB check. These do not yet establish this renderer's complete native frame,
+texture decoding/upload, material pixel output, resize behavior or application
+adoption. Those require the native render gates on the combined source.
+
+Game-specific terrain, water, lighting, authored mip behavior, additive and
+alpha-to-coverage effects, PBR, collision, animated picking and capture remain
+explicit extensions or later integrations. The current component does not claim
+AWT/NMT rendering parity or removal of their preserved implementations.

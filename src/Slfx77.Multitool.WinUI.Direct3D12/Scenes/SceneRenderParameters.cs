@@ -1,0 +1,83 @@
+using System.Numerics;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>One finite native scene camera and explicit linear lighting profile.</summary>
+/// <remarks>The caller keeps the world-to-clip matrix, eye and forward direction coherent.
+/// The matrix uses row-vector order and Direct3D's zero-to-one clip depth. Eye and forward
+/// are used only for transparent draw ordering, without altering source coordinates.</remarks>
+internal sealed class SceneRenderParameters
+{
+    /// <summary>Validates and retains one complete camera, background and Lambert lighting sample.</summary>
+    /// <param name="viewProjection">Finite world-to-clip matrix, already in row-vector multiplication order.</param>
+    /// <param name="eye">Finite world-space eye used for transparent depth ordering.</param>
+    /// <param name="forward">Nonzero finite world-space view direction, normalized here.</param>
+    /// <param name="background">Linear RGB background in the unit interval; native targets remain opaque.</param>
+    /// <param name="lightDirection">Nonzero finite direction from a surface toward the light, normalized here.</param>
+    /// <param name="lightIntensity">Finite nonnegative directional light intensity.</param>
+    /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A matrix, direction, color or intensity is outside its stated domain.</exception>
+    internal SceneRenderParameters(Matrix4x4 viewProjection, Vector3 eye, Vector3 forward,
+        Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient)
+    {
+        if (!Finite(viewProjection)) throw new ArgumentOutOfRangeException(nameof(viewProjection));
+        if (!Finite(eye)) throw new ArgumentOutOfRangeException(nameof(eye));
+        if (!Finite(background) || background.X < 0 || background.Y < 0 || background.Z < 0 ||
+            background.X > 1 || background.Y > 1 || background.Z > 1)
+            throw new ArgumentOutOfRangeException(nameof(background));
+        if (!float.IsFinite(lightIntensity) || lightIntensity < 0)
+            throw new ArgumentOutOfRangeException(nameof(lightIntensity));
+        if (!Finite(ambient) || ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0)
+            throw new ArgumentOutOfRangeException(nameof(ambient));
+        ViewProjection = viewProjection;
+        Eye = eye;
+        Forward = Unit(forward, nameof(forward));
+        Background = background;
+        LightDirectionAndIntensity = new Vector4(Unit(lightDirection, nameof(lightDirection)), lightIntensity);
+        Ambient = new Vector4(ambient, 0);
+    }
+
+    /// <summary>Gets the exact finite row-vector clip transform.</summary>
+    internal Matrix4x4 ViewProjection { get; }
+    /// <summary>Gets the world-space eye for transparent draw ordering.</summary>
+    internal Vector3 Eye { get; }
+    /// <summary>Gets a unit world-space forward direction for transparent draw ordering.</summary>
+    internal Vector3 Forward { get; }
+    /// <summary>Gets the explicit linear background RGB.</summary>
+    internal Vector3 Background { get; }
+    /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
+    internal Vector4 LightDirectionAndIntensity { get; }
+    /// <summary>Gets nonnegative linear RGB ambient light; W is reserved.</summary>
+    internal Vector4 Ambient { get; }
+
+    /// <summary>Checks all sixteen source coefficients without decomposition or matrix normalization.</summary>
+    /// <param name="value">Matrix to admit.</param>
+    /// <returns>True when every coefficient is finite.</returns>
+    private static bool Finite(Matrix4x4 value) =>
+        float.IsFinite(value.M11) && float.IsFinite(value.M12) && float.IsFinite(value.M13) && float.IsFinite(value.M14) &&
+        float.IsFinite(value.M21) && float.IsFinite(value.M22) && float.IsFinite(value.M23) && float.IsFinite(value.M24) &&
+        float.IsFinite(value.M31) && float.IsFinite(value.M32) && float.IsFinite(value.M33) && float.IsFinite(value.M34) &&
+        float.IsFinite(value.M41) && float.IsFinite(value.M42) && float.IsFinite(value.M43) && float.IsFinite(value.M44);
+
+    /// <summary>Checks a vector's components without changing authored magnitude.</summary>
+    /// <param name="value">Vector to admit.</param>
+    /// <returns>True when all components are finite.</returns>
+    private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+
+    /// <summary>Normalizes a finite nonzero direction with scaled double arithmetic.</summary>
+    /// <param name="value">Direction, including supported very small or large finite magnitudes.</param>
+    /// <param name="parameter">Name of the caller's direction parameter for a domain error.</param>
+    /// <returns>A finite unit direction rounded once to the shader's float domain.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The direction is zero or nonfinite.</exception>
+    private static Vector3 Unit(Vector3 value, string parameter)
+    {
+        if (!Finite(value)) throw new ArgumentOutOfRangeException(parameter);
+        var scale = Math.Max(Math.Abs((double)value.X), Math.Max(Math.Abs((double)value.Y), Math.Abs((double)value.Z)));
+        if (scale == 0) throw new ArgumentOutOfRangeException(parameter);
+        var x = value.X / scale;
+        var y = value.Y / scale;
+        var z = value.Z / scale;
+        var length = Math.Sqrt(x * x + y * y + z * z);
+        return new Vector3((float)(x / length), (float)(y / length), (float)(z / length));
+    }
+}

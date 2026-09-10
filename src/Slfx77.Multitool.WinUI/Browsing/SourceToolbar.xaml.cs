@@ -1,0 +1,94 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.WinUI.Browsing;
+
+/// <summary>Hosts native source commands and a retained, copyable source path for an application workspace.</summary>
+/// <remarks>The application owns source operations and command state. This control owns only display bindings and native command layout.</remarks>
+public sealed partial class SourceToolbar : UserControl
+{
+    private LocalizationController? _localization;
+    private string _sourcePath = "";
+
+    /// <summary>The application's optional record-source selector, source status or other contextual controls.</summary>
+    public static readonly DependencyProperty ContextContentProperty = DependencyProperty.Register(
+        nameof(ContextContent), typeof(object), typeof(SourceToolbar), new PropertyMetadata(null));
+
+    /// <summary>Creates the stock command bar; configure its display owner before adding commands.</summary>
+    public SourceToolbar() => InitializeComponent();
+
+    /// <summary>The retained application-specific context displayed below the source commands.</summary>
+    public object? ContextContent
+    {
+        get => GetValue(ContextContentProperty);
+        set => SetValue(ContextContentProperty, value);
+    }
+
+    /// <summary>The exact, untranslated path published by the source owner; an empty value displays the localized placeholder.</summary>
+    /// <remarks>Setting this property does not open a source or reset any workspace state.</remarks>
+    public string SourcePath
+    {
+        get => _sourcePath;
+        set
+        {
+            _sourcePath = value ?? "";
+            SourcePathText.Text = _sourcePath;
+            ToolTipService.SetToolTip(SourcePathText, string.IsNullOrEmpty(_sourcePath) ? null : _sourcePath);
+        }
+    }
+
+    /// <summary>The native primary command collection, including commands temporarily displayed in the overflow menu.</summary>
+    public IList<ICommandBarElement> PrimaryCommands => SourceCommands.PrimaryCommands;
+
+    /// <summary>Associates the window's display owner while retaining path text, controls and source operations.</summary>
+    /// <param name="localization">The window-owned controller; the caller disposes it after draining window operations.</param>
+    /// <param name="emptySourceKey">The application's resource key for an unopened source.</param>
+    /// <param name="pathAutomationId">The existing path control's stable automation identity.</param>
+    /// <param name="sourceNameKey">An optional distinct accessible name; otherwise the unopened-source key identifies the field.</param>
+    /// <exception cref="ArgumentNullException">The display owner is null.</exception>
+    /// <exception cref="ArgumentException">The resource key or automation identity is blank.</exception>
+    /// <exception cref="InvalidOperationException">A different window already owns this toolbar.</exception>
+    public void SetLocalization(LocalizationController localization, string emptySourceKey,
+        string pathAutomationId = "Explore.SourcePath", string? sourceNameKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(localization);
+        ArgumentException.ThrowIfNullOrWhiteSpace(emptySourceKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(pathAutomationId);
+        if (_localization is not null && !ReferenceEquals(_localization, localization))
+            throw new InvalidOperationException("A source toolbar belongs to one window's localization controller.");
+        _localization = localization;
+        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
+        AutomationProperties.SetAutomationId(SourcePathText, pathAutomationId);
+        localization.Bind(SourcePathText, TextBox.PlaceholderTextProperty, emptySourceKey);
+        localization.Bind(SourcePathText, AutomationProperties.NameProperty, sourceNameKey ?? emptySourceKey);
+    }
+
+    /// <summary>Adds one localized native command without taking ownership of its source operation.</summary>
+    /// <param name="key">The application's existing caption resource key.</param>
+    /// <param name="automationId">The application's existing command identity.</param>
+    /// <param name="icon">The native icon owned by the returned button.</param>
+    /// <param name="handler">The existing click handler, or null when the caller attaches a native flyout.</param>
+    /// <param name="secondary">Whether this contextual command always belongs in the overflow menu.</param>
+    /// <returns>The retained native button; the caller controls enabled state, visibility, flyout and cancellation behavior.</returns>
+    /// <exception cref="InvalidOperationException">The window's localization owner has not been configured.</exception>
+    /// <exception cref="ArgumentException">The caption key or automation identity is blank.</exception>
+    /// <exception cref="ArgumentNullException">The icon is null.</exception>
+    public AppBarButton AddCommand(string key, string automationId, IconElement icon,
+        RoutedEventHandler? handler = null, bool secondary = false)
+    {
+        var localization = _localization ?? throw new InvalidOperationException("Configure the source toolbar's localization owner first.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
+        ArgumentNullException.ThrowIfNull(icon);
+        var command = new AppBarButton { Icon = icon };
+        AutomationProperties.SetAutomationId(command, automationId);
+        localization.Bind(command, AppBarButton.LabelProperty, key);
+        localization.Bind(command, AutomationProperties.NameProperty, key);
+        localization.Bind(command, ToolTipService.ToolTipProperty, key);
+        if (handler is not null) command.Click += handler;
+        (secondary ? SourceCommands.SecondaryCommands : SourceCommands.PrimaryCommands).Add(command);
+        return command;
+    }
+}

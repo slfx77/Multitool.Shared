@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Browsing.SourceToolbar"
+    x:Name="ToolbarRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <CommandBar x:Name="SourceCommands" IsDynamicOverflowEnabled="True"
+                    DefaultLabelPosition="Collapsed" ClosedDisplayMode="Compact"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.AutomationId="Explore.SourceCommands">
+            <CommandBar.Content>
+                <TextBox x:Name="SourcePathText" IsReadOnly="True" MinWidth="80" MaxWidth="320"
+                         VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                         AutomationProperties.AutomationId="Explore.SourcePath" />
+            </CommandBar.Content>
+        </CommandBar>
+        <ContentPresenter Grid.Row="1" Content="{Binding ContextContent, ElementName=ToolbarRoot}"
+                          HorizontalContentAlignment="Stretch" />
+    </Grid>
+</UserControl>

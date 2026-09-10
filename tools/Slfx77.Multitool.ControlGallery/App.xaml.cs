@@ -1,0 +1,30 @@
+using Microsoft.UI.Xaml;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Launches the development gallery using the same shared controls that applications reference.</summary>
+public sealed partial class App : Application, IAsyncDisposable
+{
+    private GalleryWindow? _window;
+
+    /// <summary>Loads the shared theme resources before constructing gallery controls.</summary>
+    public App() => InitializeComponent();
+
+    /// <summary>Opens one gallery window using generated fixtures and the platform's WAV playback support.</summary>
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try
+        {
+            _window = new GalleryWindow();
+            _window.Activate();
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            throw;
+        }
+    }
+
+    /// <summary>Drains the owned window's shared settings and preview lifetime when the gallery is retired.</summary>
+    public ValueTask DisposeAsync() => _window?.DisposeAsync() ?? ValueTask.CompletedTask;
+}

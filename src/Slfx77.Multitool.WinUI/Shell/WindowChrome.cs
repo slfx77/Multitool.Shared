@@ -1,13 +1,12 @@
 using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
 namespace Slfx77.Multitool.WinUI.Shell;
 
-/// <summary>Applies common native window backdrop, drag-region and theme-aware caption behavior.</summary>
+/// <summary>Connects the native TitleBar and backdrop, and keeps system caption colors consistent with the app's selected theme.</summary>
 /// <remarks>The host retains its sizing and placement policy and disposes this adapter when the window closes.</remarks>
 public sealed class WindowChrome : IDisposable
 {
@@ -29,7 +28,6 @@ public sealed class WindowChrome : IDisposable
             window.SystemBackdrop = new DesktopAcrylicBackdrop();
         window.ExtendsContentIntoTitleBar = true;
         window.SetTitleBar(shell.TitleBar);
-        window.AppWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
         shell.ActualThemeChanged += OnThemeChanged;
         UpdateCaptionColors();
     }
@@ -48,6 +46,7 @@ public sealed class WindowChrome : IDisposable
     private void OnThemeChanged(FrameworkElement sender, object args) => UpdateCaptionColors();
 
     /// <summary>Uses the current theme for caption foregrounds while allowing the shared backdrop through.</summary>
+    /// <remarks>WinUI TitleBar themes its own content; system caption buttons remain AppWindowTitleBar's responsibility.</remarks>
     private void UpdateCaptionColors()
     {
         if (_window is null || _shell is null) return;

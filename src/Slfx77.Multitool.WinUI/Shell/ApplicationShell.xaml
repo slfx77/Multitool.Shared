@@ -5,21 +5,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Grid x:Name="WindowTitleBar" Background="Transparent">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Title, ElementName=ShellRoot}"
-                       Style="{ThemeResource CaptionTextBlockStyle}"
-                       VerticalAlignment="Center" Margin="16,0,0,0" />
-            <ContentPresenter Grid.Column="1" Margin="12,0,140,0" VerticalAlignment="Center"
-                              Content="{Binding TitleActions, ElementName=ShellRoot}" />
-        </Grid>
+        <TitleBar x:Name="WindowTitleBar"
+                  Title="{Binding Title, ElementName=ShellRoot}"
+                  AutoRefreshDragRegions="True"
+                  AutomationProperties.AutomationId="Application.TitleBar" />
         <NavigationView x:Name="MainNavigation" Grid.Row="1"
                         PaneDisplayMode="Auto" IsPaneOpen="True"
                         OpenPaneLength="224" CompactPaneLength="48"

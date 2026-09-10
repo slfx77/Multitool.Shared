@@ -252,8 +252,8 @@ public sealed partial class ImagePreviewControl : UserControl
         })) _rescalePending = false;
     }
 
-    /// <summary>Queues a background update only while transparency is visible.</summary>
-    private void TransparencyBackground_SizeChanged(object sender, SizeChangedEventArgs e)
+    /// <summary>Queues a visible background update when the allocated image surface changes size.</summary>
+    private void ImageSurface_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (TransparencyBackground.Visibility == Visibility.Visible)
         {
@@ -283,8 +283,9 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <summary>Reuses matching checkerboard geometry and limits its longest dimension to 1024 pixels.</summary>
     private void UpdateCheckerboard()
     {
-        var displayWidth = TransparencyBackground.ActualWidth;
-        var displayHeight = TransparencyBackground.ActualHeight;
+        // The surface has an allocated size before the background has a source bitmap.
+        var displayWidth = ImageSurface.ActualWidth;
+        var displayHeight = ImageSurface.ActualHeight;
         if (!double.IsFinite(displayWidth) || !double.IsFinite(displayHeight) ||
             displayWidth < 1 || displayHeight < 1)
         {

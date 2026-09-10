@@ -53,14 +53,13 @@
         </Grid>
 
         <Border Grid.Row="1" Style="{StaticResource MultitoolCardBorderStyle}" Padding="4">
-            <Grid>
+            <Grid x:Name="ImageSurface" SizeChanged="ImageSurface_SizeChanged">
                 <!--  A neutral checkerboard makes retained alpha visible. It sits behind the image rather
               than being baked into exports.  -->
                 <Image x:Name="TransparencyBackground"
                        Stretch="Fill"
                        Visibility="Collapsed"
-                       IsHitTestVisible="False"
-                       SizeChanged="TransparencyBackground_SizeChanged" />
+                       IsHitTestVisible="False" />
 
                 <ScrollViewer x:Name="Scroller"
                               HorizontalScrollBarVisibility="Disabled"

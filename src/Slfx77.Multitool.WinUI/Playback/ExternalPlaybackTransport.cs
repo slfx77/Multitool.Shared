@@ -6,15 +6,18 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Layout;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Displays and controls any borrowed playback session with common timeline, volume and accessibility behavior.</summary>
-/// <remarks>The source owner disposes sessions. Hiding or localizing this control never stops or recreates its player.</remarks>
+/// <summary>Provides the explicit fallback for external playback backends that cannot attach to MediaPlayerElement.</summary>
+/// <remarks>The source owner disposes sessions. Leaving the visible pane stops its backend; localization preserves the displayed state.</remarks>
 [WinRT.GeneratedWinRTExposedType]
-public sealed partial class PlaybackTransport : UserControl, IDisposable
+public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
 {
     private readonly PlaybackController _controller = new();
+    private readonly PresentationActivity _activity;
+    private CancellationTokenSource _playCancellation = new();
     private readonly Button _playPause = new() { MinWidth = 40, Padding = new Thickness(8) };
     private readonly Button _stop = new() { MinWidth = 40, Padding = new Thickness(8), Content = new FontIcon { Glyph = "\uE71A", FontSize = 14 } };
     private readonly FontIcon _playIcon = new() { Glyph = "\uE768", FontSize = 16 };
@@ -31,8 +34,8 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
     private bool _updating;
     private bool _disposed;
 
-    /// <summary>Creates the actual shared buttons and sliders; no application transport controls are required.</summary>
-    public PlaybackTransport()
+    /// <summary>Creates the external-backend fallback; native audio and video use stock MediaPlayerElement controls.</summary>
+    public ExternalPlaybackTransport()
     {
         var panel = new StackPanel { Spacing = 4 };
         panel.Children.Add(_position);
@@ -56,6 +59,7 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
         Loaded += OnLoaded;
         UpdateAutomationIds();
         Refresh();
+        _activity = new PresentationActivity(this, OnPresentationDeactivated);
     }
 
     /// <summary>The borrowed source; assigning another source cancels this control's obsolete commands.</summary>
@@ -118,12 +122,21 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        Loaded -= OnLoaded;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
-        _localization = null;
-        _controller.Changed -= OnPlaybackChanged;
-        _controller.Dispose();
-        _session = null;
+        _activity.Dispose();
+        try
+        {
+            _playCancellation.Cancel();
+        }
+        finally
+        {
+            _playCancellation.Dispose();
+            Loaded -= OnLoaded;
+            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            _localization = null;
+            _controller.Changed -= OnPlaybackChanged;
+            try { _controller.Dispose(); }
+            finally { _session = null; }
+        }
     }
 
     /// <summary>Discovers the nearest window's localization context after the control is mounted.</summary>
@@ -196,7 +209,41 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
     }
 
     /// <summary>Dispatches the current play/pause action through the shared controller.</summary>
-    private async void OnPlayPause(object sender, RoutedEventArgs args) => await RunCommandAsync(() => _controller.TogglePlayPauseAsync());
+    private async void OnPlayPause(object sender, RoutedEventArgs args)
+    {
+        if (!_activity.IsActive)
+        {
+            return;
+        }
+
+        var token = _playCancellation.Token;
+        await RunCommandAsync(() => _controller.TogglePlayPauseAsync(token), token);
+    }
+
+    /// <summary>Cancels an obsolete pending play and dispatches the backend's existing stop/reset command on pane departure.</summary>
+    private async void OnPresentationDeactivated()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var previous = _playCancellation;
+        _playCancellation = new CancellationTokenSource();
+        try
+        {
+            await RunCommandAsync(() =>
+            {
+                previous.Cancel();
+                return ValueTask.FromResult(true);
+            });
+        }
+        finally
+        {
+            previous.Dispose();
+            await RunCommandAsync(() => _controller.StopAsync());
+        }
+    }
 
     /// <summary>Dispatches stop through the shared controller.</summary>
     private async void OnStop(object sender, RoutedEventArgs args) => await RunCommandAsync(() => _controller.StopAsync());
@@ -218,7 +265,7 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
     }
 
     /// <summary>Reports current-source command failures in the shared control; obsolete failures are discarded by the controller.</summary>
-    private async ValueTask<bool> RunCommandAsync(Func<ValueTask<bool>> command)
+    private async ValueTask<bool> RunCommandAsync(Func<ValueTask<bool>> command, CancellationToken expectedCancellation = default)
     {
         try
         {
@@ -226,6 +273,10 @@ public sealed partial class PlaybackTransport : UserControl, IDisposable
             var completed = await command();
             Refresh();
             return completed;
+        }
+        catch (OperationCanceledException) when (expectedCancellation.IsCancellationRequested)
+        {
+            return false;
         }
         catch (Exception ex)
         {

@@ -1,0 +1,47 @@
+using System.Globalization;
+using Slfx77.Multitool.Core.Localization;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Contains gallery-specific explanations; shared controls retain their own common resource keys.</summary>
+internal static class GalleryStrings
+{
+    private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Catalogs =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>
+        {
+            ["en-US"] = new Dictionary<string, string>
+            {
+                ["Gallery.Title"] = "Multitool control gallery",
+                ["Gallery.Media"] = "Media controls",
+                ["Gallery.Toolbar"] = "Source toolbar",
+                ["Gallery.Toolbar.Empty"] = "Open a source",
+                ["Gallery.Toolbar.Folder"] = "Open folder",
+                ["Gallery.Toolbar.File"] = "Open file or archive",
+                ["Gallery.Toolbar.Refresh"] = "Refresh source",
+                ["Gallery.Toolbar.Tools"] = "Dependency tools",
+                ["Gallery.Toolbar.Count"] = "Source actions: {0}",
+                ["Gallery.Toolbar.Width"] = "Toggle narrow or wide toolbar",
+                ["Gallery.Image"] = "Generated RGBA image",
+                ["Gallery.Playback"] = "External backend fallback: synthetic clock, no audio",
+                ["Gallery.Explanation"] = "The standard player uses WinUI's built-in media controls with a generated silent WAV. The image and optional external-backend demonstration are generated locally.",
+                ["Gallery.NativePlayback"] = "Native audio: standard WinUI controls",
+                ["Gallery.NativeSource"] = "Generated WAV source {0}: 90 seconds of silence",
+                ["Gallery.ReplaceNative"] = "Replace WAV source",
+                ["Gallery.RetemplateNative"] = "Reapply SDK template",
+                ["Gallery.NarrowNative"] = "Toggle 320-pixel audio strip",
+                ["Gallery.NativeFixture"] = "Native layout checks",
+                ["Gallery.InPaneLanguage"] = "Toggle language in this pane",
+                ["Gallery.LateNativePlay"] = "Simulate late backend play",
+                ["Gallery.TitleAction"] = "Action {0}",
+                ["Gallery.ToggleTitleAction"] = "Show extra action",
+                ["Gallery.OptionalTitleAction"] = "Extra action",
+                ["Gallery.Replace"] = "Replace synthetic source",
+                ["Gallery.Capabilities"] = "Enable seeking and volume",
+                ["Gallery.Source"] = "Synthetic source {0}",
+                ["Gallery.Status"] = "Leaving the media pane stops playback and resets position. Volume is retained. SDK-owned captions use Windows resources."
+            }
+        };
+
+    /// <summary>Creates the requested display catalog with English fallback and optional pseudo expansion.</summary>
+    public static IStringCatalog Create(CultureInfo culture, bool pseudoLocalize) => new StringCatalog(Catalogs, culture, pseudoLocalize);
+}

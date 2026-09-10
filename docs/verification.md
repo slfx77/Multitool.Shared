@@ -1,17 +1,24 @@
 # Modernization verification
 
-These checks were executed on September 9, 2026 from isolated source snapshots.
+The historical checks below were executed on September 9, 2026 from isolated source snapshots.
 Private inputs remain external; logs, corpus exports and packages are ignored.
 A build, a focused test suite, an interactive preview and full milestone acceptance
 are distinct claims. See [the coverage ledger](program.md) and
 [brainstorming traceability](brainstorming-coverage.md) for remaining work.
 
+The [current source foundation](shared-foundation.md) replaces mandatory package
+adoption with Git submodules and direct project references. Its extracted controls
+and current source changes require their own acceptance; the results below do not
+validate them. In particular, historical all-method reviews and analyzer reports
+must be regenerated after extraction.
+
 ## Shared packages and tests
 
 All four package families now also exist as immutable local version
 `0.1.0-preview.20260909.10`. Its package/source hashes are recorded in
-`TestOutput/pending-neutral/package-source-v10.json`. The current application
-checkouts pin `.10`; their new navigation and conversion acceptance is in progress.
+`TestOutput/pending-neutral/package-source-v10.json`. The accepted package-based
+application checkpoints pinned `.10`; current implementation checkouts use shared
+source project references and are undergoing separate native and recursive-build gates.
 Earlier accepted pins were BMT `.4`, AWT `.4`, NMT `.5`, OTV `.2`. The following
 suite table records the earlier `.7` shared checkpoint. Existing package versions
 are never overwritten. WinUI retains Windows SDK 19041 with minimum 17763;

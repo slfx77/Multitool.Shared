@@ -15,9 +15,14 @@ original idea to these program requirements.
 ## Baseline
 
 Source snapshots include tracked modifications and nonignored untracked source.
-Original working state is preserved in immutable snapshots and integration backups. OTV metadata was recovered only in its copied
-checkout, retaining its original HEAD and reading original objects through a Git
-alternate. The copied repository passes `git fsck --connectivity-only --no-dangling`.
+Original working state is preserved in immutable snapshots and integration backups.
+OTV metadata was first recovered in a copied checkout, retaining its original HEAD
+and reading original objects through a Git alternate. A later independent copy
+verified that the original metadata lacked only the `refs` directory. After backing
+up and hashing its metadata, creating that empty directory restored the original
+repository. Its HEAD remains unchanged, existing metadata file hashes match, and
+connectivity checks pass. The repair receipt is
+`TestOutput/pending-submodule-foundation/otv-original-metadata-repair.json`.
 
 | Application | Original HEAD | Snapshot source files |
 | --- | --- | ---: |
@@ -36,7 +41,7 @@ modernization work.
 | ID | Requirement | Existing implementation / selected approach | Acceptance | State |
 | --- | --- | --- | --- | --- |
 | M0.1 | Preserve working state | Isolated current-source snapshots and conflict-checked integration | Hash manifests; original source remains unchanged until integration | Implemented |
-| M0.2 | Recover OTV Git metadata | Copied metadata with original object alternate | Original HEAD and connectivity verified | Verified in copy |
+| M0.2 | Recover OTV Git metadata | Copied metadata validation followed by original empty-refs-directory repair | Original HEAD, unchanged metadata hashes and connectivity verified | Verified; source content unchanged by repair |
 | M0.3 | Record current build, CLI, export and fixture baseline | Existing checks per app plus generated inventories | Fresh versioned logs and explicit missing fixtures | In progress |
 | M1.1 | One Explore source for Data, Maps and Assets | BMT rich SingleFile plus AssetBrowser composition | Source propagation, record selection, native map and navigation preservation | Native sidebar, one source toolbar, retained selection and compact layout verified; full browsing/rendering matrix remains pending |
 | M1.2 | Independent recovery inputs | Dedicated File Carver plus existing recovery tools | Explore changes do not change recovery jobs | Implemented; GUI input independence verified |
@@ -48,7 +53,7 @@ modernization work.
 | M2.4 | Remove Core-to-CLI orchestration | Move sprite/media operations to portable service layer | No Core references to CLI; thumbnail parity | Sprite pipeline moved to Core; focused parity tests pass |
 | M2.5 | DDX gallery conversion | Checked identities captured with source leases | Exclusions, relative paths, per-item failures, successful outputs retained | GUI/CLI selected export implemented; synthetic failures/path tests pass |
 | M2.6 | Recovery/repacker parity | Preserve baseline/donor ordering and existing conversion paths | Existing affected recovery fixtures and provenance checks | Pending |
-| M3.1 | Adopt shared foundation in AWT | Shared shell and sources with existing media views | Windows GUI, portable CLI, independent package restore | Folder and InstallShield 5/7 archive Explore integrated; Windows GUI and Linux locked restore/published CLI pass; other archive families remain pending |
+| M3.1 | Adopt shared foundation in AWT | Shared shell and sources with existing media views | Windows GUI, portable CLI, pinned recursive source builds | Earlier package-based folder and InstallShield 5/7 archive acceptance retained; source-build controls and other archive families require their current gates |
 | M3.2 | Adopt shared foundation in NMT | Shared shell/source lifecycle with existing render backends | Existing mesh and CLI compatibility gates | 63 focused Windows/Linux tests, folder/JAR GUI and native preview verified; published Linux GLB byte-identical to Windows |
 | M3.3 | Portable OTV CLI | Managed PE provider, stable asset identities, conversion operations | Synthetic PE/CLI/MIDI tests plus Linux execution | Verified Windows/Linux and integrated into original checkout |
 | M3.4 | Portable OTV MIDI | Explicit SF2/DLS; streamed blocks | Cancellation, bounded memory, no Windows dependency for explicit fonts | Windows tests and explicit-DLS Linux published-binary rendering pass |
@@ -61,15 +66,15 @@ modernization work.
 | M5.1 | FO3/FNV immersive dialogue | LIP timeline, verified morphs, native actor renderer | Audio-driven seek/pause, deformation resets, corpus fixtures | Strict LIP decoder/CLI/GUI inspector pass 19,405-file comparison; strict TRI/parser/topology and explicit rest-pose binding pass 17 Windows tests including 49 private TRI files and real NIF bindings; the Eee/Ee compatibility repair and staged clock/pose evaluator pass 25 focused tests; actor morph/body/clock integration pending |
 | M5.2 | Skyrim FUZ and animation | Verified container/codec and animation adapters | Supported revisions, malformed data and end-to-end fixture validation | Pending |
 | M5.3 | Skyrim DialogueViews sidecars | Optional Data/DialogueViews/*.xml in folders/ZIPs | Preserve layout/text and stale links separately from plugin records | Parser/CLI and exact GUI node/route/scroll geometry verified; complete table-cell styling remains pending |
-| M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Baseline application graphs; current shared source has 1,444 nodes/4,691 edges and four valid SVG projections |
-| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Current shared source covers 373/373 callables with individual source-hashed reviews; full shared check passes, broader application reviews remain pending |
+| M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Historical shared graph has 1,444 nodes/4,691 edges and four SVG projections; refresh required for extracted controls and source dependencies |
+| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Historical checkpoint covers 373/373 callables; extracted and changed methods invalidate that current-coverage claim, and full application reviews remain pending |
 | M6.3 | Measured performance improvements | Scans, selection, archives, thumbnail queues, MIDI, conversion/rendering | Correctness and before/after benchmark evidence | Core path/selection fixes pass Windows/Linux; final overlap benchmark reduces allocation from 74.2 MB to 2.9 MB and median time from 138.1 to 104.2 ms; broader bottlenecks remain pending |
 | M6.4 | Type extraction and partial rule | One independent type per file; generator/GUI exceptions | Authored-code audit and builds | Pending full pass |
 | M6.5 | XML documentation and American English | Current behavior, parameters/results/errors; no revision storytelling | Authored method coverage and prose review | Applied to new shared code; existing code pending |
-| M6.6 | Analyzer and duplicate cleanup | Roslyn/Sonar/ReSharper/CPD with narrow documented exceptions | Fresh actionable-diagnostic triage and zero unresolved defects | Shared cleanup/builds/tests pass; InspectCode zero errors, 36 member-specific warning decisions and 62 retained notes; full application pass pending |
+| M6.6 | Analyzer and duplicate cleanup | Roslyn/Sonar/ReSharper/CPD with narrow documented exceptions | Fresh actionable-diagnostic triage and zero unresolved defects | Historical InspectCode checkpoint: zero errors, 36 warning decisions and 62 notes; current extraction and full application analysis remain pending |
 | M6.7 | Ownership and distribution audit | 0BSD only for eligible code; preserve imported obligations | Source provenance and distributed package notices | New original shared code only; app audit pending |
 | R1 | Pinned shared source and rollout | Git submodules, direct project references, common production dependency versions and tracked locks | Fresh recursive builds without sibling checkouts or private shared feeds | Migration in progress; immutable package acceptance remains historical evidence |
-| R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Windows GUI and all four Linux published binaries verified in focused checks; all four published Windows GUI applications verified; macOS matrix pending |
+| R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Earlier application checkpoints passed focused Windows/Linux publish checks; final shared-source consumer matrix and macOS validation remain pending |
 | R3 | Publication | Separate prepared release action | Notices, package identity and consumer checks complete | Not published |
 
 ## Fixed decisions
@@ -98,8 +103,8 @@ MIDI changes were integrated into `OTWINRe` after Windows and Linux acceptance.
 The integration report is `TestOutput/otv-integration-applied.json`; every
 overwritten original working file is backed up under
 `.worktrees/.integration-backups/OTWINRe/669b82c71f9d481ebac43fccfd959e34`.
-A follow-up integration preview reports no remaining changes. Original OTV Git
-metadata remains untouched; only the isolated copy has recovered metadata.
+A follow-up integration preview at that checkpoint reported no remaining changes.
+The later original metadata repair is recorded in the baseline section above.
 
 AWT's verified Explore, portable preferences, thumbnails, shared GLB writer and
 scene dialogue/audio increment is integrated into `JimmyPCTool`. Its report is
@@ -139,4 +144,5 @@ unchanged app/test locks. The report is
 `TestOutput/pending-navigation/otv-integration-applied.json` (12 changed files);
 backups are under
 `.worktrees/.integration-backups/OTWINRe/3b62fc5eb74a4155a398320158b48bde`.
-Original Git metadata remains untouched.
+Original Git metadata was unchanged by that source integration; the subsequent
+metadata-only repair is recorded above.

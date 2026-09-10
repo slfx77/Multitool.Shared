@@ -31,6 +31,10 @@ Consumer builds require no sibling checkout or private shared-package feed. The
 remaining application implementations and local-only remote availability. Existing
 immutable packages remain historical artifacts; public publication is separate.
 
+Common presentation composes stock WinUI controls before adding custom behavior.
+The [control audit](docs/stock-winui-controls.md) records the platform controls,
+public configuration and narrow compatibility requirements used by the foundation.
+
 Development application checkouts live under the ignored `.worktrees/` directory.
 Their adjacent baseline manifests capture original file hashes, including unfinished
 edits. `tools/workspace.py integrate <manifest>` previews implementation changes;

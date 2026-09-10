@@ -34,6 +34,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _element.AreTransportControlsEnabled = true;
         _element.TransportControls = new PreviewMediaTransportControls
         {
+            IsEnabled = false,
             IsCompact = true,
             IsStopButtonVisible = true,
             IsStopEnabled = true,
@@ -96,7 +97,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Reports actual volume changes of the current player after attachment, suitable for debounced preferences.</summary>
     public event EventHandler<double>? VolumeChanged;
 
-    /// <summary>Attaches a borrowed player without starting playback, changing its source or taking ownership.</summary>
+    /// <summary>Attaches a borrowed player and enables stock commands without starting playback, changing its source or taking ownership.</summary>
     /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
     public void SetPlayer(MediaPlayer? player)
     {
@@ -118,6 +119,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _player = player;
         _playbackSession = player?.PlaybackSession;
         _element.SetMediaPlayer(player);
+        _element.TransportControls.IsEnabled = player is not null;
         if (player is not null)
         {
             _volume = player.Volume;

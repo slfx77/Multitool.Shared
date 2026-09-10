@@ -1,7 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using Windows.Foundation;
 
 namespace Slfx77.Multitool.WinUI.Shell;
 
@@ -10,24 +12,39 @@ namespace Slfx77.Multitool.WinUI.Shell;
 public sealed partial class ApplicationShell : UserControl
 {
     private ContentPresenter? _titleActionsPresenter;
+    private ContentPresenter? _trailingTitleActionsPresenter;
+    private bool _titleLayoutSubscribed;
+    private TextBlock? _nativeTitleText;
+    private double _unconstrainedTitleMaxWidth;
+    private bool _titleWidthConstrained;
 
     /// <summary>The application-specific title; branding is separate from translated navigation.</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
-        nameof(Title), typeof(string), typeof(ApplicationShell), new PropertyMetadata("Multitool"));
+        nameof(Title), typeof(string), typeof(ApplicationShell), new PropertyMetadata("Multitool", OnTitleChanged));
+
+    /// <summary>The application's full-color or symbolic icon displayed by the native title bar before its title.</summary>
+    public static readonly DependencyProperty IconSourceProperty = DependencyProperty.Register(
+        nameof(IconSource), typeof(IconSource), typeof(ApplicationShell), new PropertyMetadata(null));
 
     /// <summary>The persistent application workspace; normal navigation changes its retained presenters.</summary>
     public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(
         nameof(Workspace), typeof(object), typeof(ApplicationShell), new PropertyMetadata(null));
 
-    /// <summary>Optional domain navigation or help controls hosted beside the application title.</summary>
+    /// <summary>Optional domain navigation controls aligned with the current sidebar boundary.</summary>
     public static readonly DependencyProperty TitleActionsProperty = DependencyProperty.Register(
         nameof(TitleActions), typeof(object), typeof(ApplicationShell), new PropertyMetadata(null, OnTitleActionsChanged));
+
+    /// <summary>Optional trailing actions hosted in the native right header before its reserved drag region and caption controls.</summary>
+    public static readonly DependencyProperty TrailingTitleActionsProperty = DependencyProperty.Register(
+        nameof(TrailingTitleActions), typeof(object), typeof(ApplicationShell), new PropertyMetadata(null, OnTitleActionsChanged));
 
     /// <summary>Creates the shared native navigation, title bar, workspace presenter and collapsed empty status row.</summary>
     public ApplicationShell()
     {
         InitializeComponent();
         MainNavigation.SelectionChanged += OnNavigationSelectionChanged;
+        Loaded += OnShellLoaded;
+        Unloaded += OnShellUnloaded;
         ApplyTitleActions();
         var strings = SharedStrings.Create();
         ExploreGroup.Content = strings.GetString("Explore.Title");
@@ -43,6 +60,13 @@ public sealed partial class ApplicationShell : UserControl
         set => SetValue(TitleProperty, value);
     }
 
+    /// <summary>The native icon source; ownership and resource URI resolution remain with the consuming application.</summary>
+    public IconSource? IconSource
+    {
+        get => (IconSource?)GetValue(IconSourceProperty);
+        set => SetValue(IconSourceProperty, value);
+    }
+
     /// <summary>The retained root containing the application's registered views and settings destination.</summary>
     public object? Workspace
     {
@@ -50,11 +74,18 @@ public sealed partial class ApplicationShell : UserControl
         set => SetValue(WorkspaceProperty, value);
     }
 
-    /// <summary>The application's optional title-bar actions, retained across destination changes.</summary>
+    /// <summary>The application's optional leading navigation actions, retained across destination changes.</summary>
     public object? TitleActions
     {
         get => GetValue(TitleActionsProperty);
         set => SetValue(TitleActionsProperty, value);
+    }
+
+    /// <summary>The application's optional help or other trailing actions, retained in the native right header.</summary>
+    public object? TrailingTitleActions
+    {
+        get => GetValue(TrailingTitleActionsProperty);
+        set => SetValue(TrailingTitleActionsProperty, value);
     }
 
     /// <summary>The implemented application tools appended after the shared Explore group.</summary>
@@ -119,6 +150,12 @@ public sealed partial class ApplicationShell : UserControl
     private static void OnTitleActionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
         => ((ApplicationShell)sender).ApplyTitleActions();
 
+    /// <summary>Refreshes the native displayed title while retaining the complete public branding value.</summary>
+    /// <param name="sender">The shell whose application title changed.</param>
+    /// <param name="args">The previous and current title dependency-property values.</param>
+    private static void OnTitleChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+        => ((ApplicationShell)sender).UpdateTitleAlignment();
+
     /// <summary>Retains one presenter for arbitrary host content and leaves an empty native title bar compact.</summary>
     private void ApplyTitleActions()
     {
@@ -127,12 +164,144 @@ public sealed partial class ApplicationShell : UserControl
         {
             WindowTitleBar.Content = null;
             if (_titleActionsPresenter is not null) _titleActionsPresenter.Content = null;
-            return;
+        }
+        else
+        {
+            _titleActionsPresenter ??= new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
+            _titleActionsPresenter.Content = TitleActions;
+            WindowTitleBar.Content = _titleActionsPresenter;
         }
 
-        _titleActionsPresenter ??= new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
-        _titleActionsPresenter.Content = TitleActions;
-        WindowTitleBar.Content = _titleActionsPresenter;
+        if (TrailingTitleActions is null)
+        {
+            WindowTitleBar.RightHeader = null;
+            if (_trailingTitleActionsPresenter is not null) _trailingTitleActionsPresenter.Content = null;
+        }
+        else
+        {
+            _trailingTitleActionsPresenter ??= new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
+            _trailingTitleActionsPresenter.Content = TrailingTitleActions;
+            WindowTitleBar.RightHeader = _trailingTitleActionsPresenter;
+        }
+
+        UpdateTitleAlignment();
+    }
+
+    /// <summary>Adjusts only leading content spacing after native title or sidebar layout changes.</summary>
+    /// <param name="sender">The shell receiving the completed layout notification.</param>
+    /// <param name="args">The framework layout notification.</param>
+    private void OnTitleLayoutUpdated(object? sender, object args) => UpdateTitleAlignment();
+
+    /// <summary>Observes title geometry only while this shell is mounted.</summary>
+    /// <param name="sender">The mounted shell.</param>
+    /// <param name="args">The framework loaded notification.</param>
+    private void OnShellLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_titleLayoutSubscribed) return;
+        _titleLayoutSubscribed = true;
+        LayoutUpdated += OnTitleLayoutUpdated;
+        UpdateTitleAlignment();
+    }
+
+    /// <summary>Detaches layout observation when the shell leaves its visual tree.</summary>
+    /// <param name="sender">The unmounted shell.</param>
+    /// <param name="args">The framework unloaded notification.</param>
+    private void OnShellUnloaded(object sender, RoutedEventArgs args)
+    {
+        if (!_titleLayoutSubscribed) return;
+        LayoutUpdated -= OnTitleLayoutUpdated;
+        _titleLayoutSubscribed = false;
+        RestoreTitleWidth();
+        _nativeTitleText = null;
+    }
+
+    /// <summary>Aligns navigation with the sidebar while the stock title bar retains caption insets and drag-region ownership.</summary>
+    /// <remarks>
+    /// A compact sidebar hides only the native displayed title when leading navigation is present, preserving the icon and public title.
+    /// In minimal mode the icon may occupy more width than a closed zero-width pane; leading actions follow that branding without overlap.
+    /// Measurements use the arranged presenter rather than fixed icon, title or caption pixel widths. A half-DIP tolerance prevents layout churn.
+    /// </remarks>
+    private void UpdateTitleAlignment()
+    {
+        if (WindowTitleBar is null || MainNavigation is null) return;
+        var hasNavigation = TitleActions is not null && TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed };
+        var sidebarWidth = 0d;
+        if (MainNavigation.IsPaneOpen)
+        {
+            sidebarWidth = MainNavigation.OpenPaneLength;
+        }
+        else if (MainNavigation.DisplayMode != NavigationViewDisplayMode.Minimal)
+        {
+            sidebarWidth = MainNavigation.CompactPaneLength;
+        }
+        var displayedTitle = !hasNavigation || sidebarWidth >= MainNavigation.OpenPaneLength ? Title : string.Empty;
+        if (WindowTitleBar.Title != displayedTitle) WindowTitleBar.Title = displayedTitle;
+        if (!hasNavigation)
+        {
+            RestoreTitleWidth();
+            if (_titleActionsPresenter is { } inactivePresenter && inactivePresenter.Margin != default)
+            {
+                inactivePresenter.Margin = default;
+            }
+            return;
+        }
+        if (_titleActionsPresenter is not { IsLoaded: true } presenter) return;
+
+        var currentLeft = presenter.TransformToVisual(this).TransformPoint(new Point()).X;
+        var unpaddedLeft = currentLeft - presenter.Margin.Left;
+        if (string.IsNullOrEmpty(displayedTitle))
+        {
+            RestoreTitleWidth();
+        }
+        else if (GetNativeTitleText() is { IsLoaded: true } nativeTitle)
+        {
+            // The arranged content starts after the native icon, title and margins.
+            // Removing just the actual title width measures all non-title spacing.
+            var maximumTitleWidth = Math.Max(0, sidebarWidth - (unpaddedLeft - nativeTitle.ActualWidth));
+            if (Math.Abs(nativeTitle.MaxWidth - maximumTitleWidth) >= 0.5)
+            {
+                if (!_titleWidthConstrained)
+                {
+                    _unconstrainedTitleMaxWidth = nativeTitle.MaxWidth;
+                    _titleWidthConstrained = true;
+                }
+                nativeTitle.MaxWidth = maximumTitleWidth;
+            }
+        }
+        var desiredMargin = Math.Max(0, sidebarWidth - unpaddedLeft);
+        if (Math.Abs(presenter.Margin.Left - desiredMargin) >= 0.5)
+        {
+            presenter.Margin = new Thickness(desiredMargin, 0, 0, 0);
+        }
+    }
+
+    /// <summary>Finds the pinned native title text without traversing application action content or copying its template.</summary>
+    /// <returns>The existing native text block, or null while its deferred template part is not instantiated.</returns>
+    /// <remarks>WinUI 2.3.6 places PART_TitleText directly inside the template's root Grid and already uses CharacterEllipsis.</remarks>
+    private TextBlock? GetNativeTitleText()
+    {
+        if (_nativeTitleText is { IsLoaded: true }) return _nativeTitleText;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(WindowTitleBar); index++)
+        {
+            if (VisualTreeHelper.GetChild(WindowTitleBar, index) is not Panel root) continue;
+            foreach (var child in root.Children)
+            {
+                if (child is TextBlock { Name: "PART_TitleText" } text)
+                {
+                    _nativeTitleText = text;
+                    return text;
+                }
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Restores the native title's previous width constraint when leading navigation no longer needs space.</summary>
+    private void RestoreTitleWidth()
+    {
+        if (!_titleWidthConstrained || _nativeTitleText is null) return;
+        _nativeTitleText.MaxWidth = _unconstrainedTitleMaxWidth;
+        _titleWidthConstrained = false;
     }
 
     /// <summary>Only allocates the status row's height when it contains a visible message.</summary>

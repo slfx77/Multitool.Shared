@@ -148,6 +148,16 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         AutomationProperties.SetAutomationId(late, "Gallery.LateNativePlay");
         late.Click += OnLateNativePlay;
         nativeChecks.Children.Add(late);
+        var detach = new Button();
+        _localization.Bind(detach, ContentControl.ContentProperty, "Gallery.DetachNative");
+        AutomationProperties.SetAutomationId(detach, "Gallery.DetachNative");
+        detach.Click += OnDetachNative;
+        nativeChecks.Children.Add(detach);
+        var attach = new Button();
+        _localization.Bind(attach, ContentControl.ContentProperty, "Gallery.AttachNative");
+        AutomationProperties.SetAutomationId(attach, "Gallery.AttachNative");
+        attach.Click += OnAttachNative;
+        nativeChecks.Children.Add(attach);
         nativeChecks.Children.Add(_activityProbe.Root);
         var nativeFixture = new Expander { Content = nativeChecks, HorizontalAlignment = HorizontalAlignment.Stretch };
         _localization.Bind(nativeFixture, Expander.HeaderProperty, "Gallery.NativeFixture");
@@ -199,6 +209,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     /// <summary>Demonstrates native titlebar hit regions with one retained action and a dynamically shown sibling.</summary>
     private void BuildTitleActions()
     {
+        _shell.IconSource = new FontIconSource { Glyph = "\uE8A5" };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         _localization.Bind(_titleAction, ContentControl.ContentProperty, "Gallery.TitleAction", _titleActionCount);
         AutomationProperties.SetAutomationId(_titleAction, "Gallery.TitleAction");
@@ -214,6 +225,18 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _optionalTitleAction.Click += OnTitleAction;
         actions.Children.Add(_optionalTitleAction);
         _shell.TitleActions = actions;
+        var help = new Button
+        {
+            Width = 32,
+            Height = 32,
+            Padding = new Thickness(0),
+            Content = new FontIcon { Glyph = "\uE897", FontSize = 14 }
+        };
+        AutomationProperties.SetAutomationId(help, "Gallery.TrailingTitleAction");
+        _localization.Bind(help, AutomationProperties.NameProperty, "Gallery.TrailingTitleAction");
+        _localization.Bind(help, ToolTipService.ToolTipProperty, "Gallery.TrailingTitleAction");
+        help.Click += OnTitleAction;
+        _shell.TrailingTitleActions = help;
     }
 
     /// <summary>Records a titlebar action without invoking window dragging or caption commands.</summary>
@@ -257,6 +280,17 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     /// <summary>Changes only the current pane's display language so localization can be checked independently of departure.</summary>
     private void OnInPaneLanguage(object sender, RoutedEventArgs args) =>
         _language.SetLanguage(_language.IsPseudoLocalized ? "en-US" : "qps-ploc");
+
+    /// <summary>Pauses the owned source before detaching it to exercise disabled stock commands during source preparation.</summary>
+    private void OnDetachNative(object sender, RoutedEventArgs args)
+    {
+        _nativeSource.Player.Pause();
+        _nativePreview.SetPlayer(null);
+    }
+
+    /// <summary>Reattaches the same paused source so readiness can be verified without replacing its player, volume or clock.</summary>
+    private void OnAttachNative(object sender, RoutedEventArgs args) =>
+        _nativePreview.SetPlayer(_nativeSource.Player);
 
     /// <summary>Simulates a late backend start so the shared native hidden-pane guard can be exercised.</summary>
     private async void OnLateNativePlay(object sender, RoutedEventArgs args)

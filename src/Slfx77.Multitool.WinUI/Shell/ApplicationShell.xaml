@@ -10,9 +10,13 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TitleBar x:Name="WindowTitleBar"
-                  Title="{Binding Title, ElementName=ShellRoot}"
+                  IconSource="{Binding IconSource, ElementName=ShellRoot}"
                   AutoRefreshDragRegions="True"
-                  AutomationProperties.AutomationId="Application.TitleBar" />
+                  AutomationProperties.AutomationId="Application.TitleBar">
+            <TitleBar.Resources>
+                <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Left</HorizontalAlignment>
+            </TitleBar.Resources>
+        </TitleBar>
         <NavigationView x:Name="MainNavigation" Grid.Row="1"
                         PaneDisplayMode="Auto" IsPaneOpen="True"
                         OpenPaneLength="224" CompactPaneLength="48"

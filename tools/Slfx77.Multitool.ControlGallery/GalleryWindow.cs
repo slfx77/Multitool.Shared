@@ -30,6 +30,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
+    private readonly MediaRemountPreview _remount;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -75,12 +76,18 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_imageZoom.View);
         _thumbnails = new ThumbnailGalleryPreview(_localization);
         workspace.Children.Add(_thumbnails.View);
+        _remount = new MediaRemountPreview(_localization);
+        _remount.View.Visibility = Visibility.Collapsed;
+        workspace.Children.Add(_remount.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
         _localization.Bind(mediaItem, ContentControl.ContentProperty, "Gallery.Media");
         AutomationProperties.SetAutomationId(mediaItem, "Gallery.Media");
         _shell.ExploreNavigationItem.MenuItems.Add(mediaItem);
+        var remountItem = new NavigationViewItem { Tag = "remount", Content = "Media remount" };
+        AutomationProperties.SetAutomationId(remountItem, "Gallery.Remount");
+        _shell.ExploreNavigationItem.MenuItems.Add(remountItem);
         var toolbarItem = new NavigationViewItem { Tag = "toolbar", Icon = new SymbolIcon(Symbol.OpenFile) };
         _localization.Bind(toolbarItem, ContentControl.ContentProperty, "Gallery.Toolbar");
         AutomationProperties.SetAutomationId(toolbarItem, "Gallery.SourceToolbar");
@@ -370,7 +377,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
         var thumbnails = args.SelectedItem is NavigationViewItem { Tag: "thumbnails" };
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails ? Visibility.Collapsed : Visibility.Visible;
+        var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
+        _remount.View.Visibility = remount ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>
@@ -409,6 +418,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativePreview.Dispose();
         _video.Dispose();
         _thumbnails.Dispose();
+        _remount.Dispose();
         _chrome.Dispose();
         await _settings.DisposeAsync();
         _localization.Dispose();

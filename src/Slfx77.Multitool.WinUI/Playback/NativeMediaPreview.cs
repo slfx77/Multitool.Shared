@@ -198,16 +198,22 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Finds the retained window-owned display service after the view is mounted.</summary>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        if (_disposed) return;
         SetShell(FindShell());
         if (_localization is null) SetLocalization(Localization.Localization.GetContext(this));
+        // SDK Enter only resubscribes. Enable also refreshes captions from the retained player's state.
+        _element.AreTransportControlsEnabled = true;
         RefreshAudioLayout();
     }
 
-    /// <summary>Retires only transient UI and the navigation subscription when this view leaves its visual owner.</summary>
+    /// <summary>Retires transient UI and suspends stock presentation until its next visual mount.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        if (_disposed) return;
         DismissTransientUi();
         SetShell(null);
+        // Native playback events can be missed after the stock transport leaves the visual tree.
+        _element.AreTransportControlsEnabled = false;
     }
 
     /// <summary>Stops and resets the borrowed native source, then invalidates pending autoplay from the departed pane.</summary>

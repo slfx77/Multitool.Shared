@@ -83,3 +83,26 @@ preparation cancellation. Shared deterministic ownership tests cover late
 preparation and disposal separately.
 
 The extraction does not make existing full-file image, embedded-audio or direct-video decoding bounded. AWT's finite loop rendering still buffers its output. Streaming decoder migration, waveform rendering and synchronized dialogue/character clocks remain separate work.
+
+Actual removal and remount of a retained media pane now refreshes the stock
+transport from its borrowed player's current state. The view disables
+`MediaPlayerElement.AreTransportControlsEnabled` on `Unloaded` and enables it on
+`Loaded`. It preserves the player, source, volume, transport instance and
+readiness state. Existing presentation activity still stops and resets playback
+when the pane leaves. The SDK's enter path only resubscribes to playback events;
+its enable path also initializes visual state, including the Play/Pause caption.
+See the primary [MediaTransportControls implementation](https://github.com/microsoft/microsoft-ui-xaml/blob/main/dxaml/xcp/dxaml/lib/MediaTransportControls_partial.cpp)
+and [MediaPlayerElement property routing](https://github.com/microsoft/microsoft-ui-xaml/blob/main/dxaml/xcp/dxaml/lib/MediaPlayerElement_partial.cpp).
+
+The maintained `Media remount` gallery destination removes and readds the same
+native WAVE content through a real `TabView`. The baseline visibly retained a
+Pause icon while the native session was Paused at zero. After the correction,
+`validate-remount-native.ps1` passed 27 assertions across three remount cycles,
+retaining the native host and stock button identities, source, 27% volume and
+90-second duration. It also verified no automatic resume, explicit manual replay
+and stock Stop. The normal build had zero warnings and errors; PDB verification
+covered 44 shared and 21 gallery authored documents. Receipts and the exact
+baseline/fixed source boundary are in
+`TestOutput/pending-stock-controls/media-remount-acceptance.json`. This is shared
+component evidence; BMT's dialogue and Maps path still requires acceptance after
+adopting the corrected source pin.

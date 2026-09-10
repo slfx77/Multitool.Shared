@@ -71,3 +71,83 @@ These results use an unpackaged working-tree DevTools build after the immutable
 `.9` package snapshot. The receipt's DLL hash identifies it; they do not claim
 that the already captured `.9` package contains this increment. No application
 originals or public packages were changed by this analysis work.
+
+## Explicit imported source references
+
+`SourcePolicy.SemanticReferenceProjects` is an optional list of exact
+repository-relative `.csproj` paths. It supplies imported declarations needed
+to resolve authored signatures and calls while preserving the ownership
+boundary. For example, a source-built dependency under `third_party` can be
+selected explicitly:
+
+```json
+{
+  "schemaVersion": 1,
+  "sourceRoots": ["src", "tests", "tools"],
+  "semanticReferenceProjects": ["third_party/SharpGLTF/SharpGLTF.Core.csproj"],
+  "exclusions": []
+}
+```
+
+The ordinary source roots and exclusions still control authored discovery.
+Only the named project files are additionally evaluated, once per declared
+framework; their directories and nearby upstream project files are not walked.
+Their evaluated Compile inputs, constants and implicit usings form source
+compilations used by the existing project-reference resolver. No build,
+restore, assembly emission, application output DLL or tool-runtime application
+assembly is used as a substitute. Runtime and already restored package metadata
+retain their existing documented limits.
+
+The imported project and every parsed Compile input receive explicit
+`semantic-reference-project` / `semantic-reference-source` exclusions, with
+SHA-256 fingerprints of the actual file bytes. Compile-source fingerprints
+come from the same byte read used to parse syntax. An explicit semantic project
+admits its contained Compile inputs for binding even under an ownership
+exclusion or generated/vendor path. All those trees remain outside authored
+method, accessor, constructor, local-function, type-body and XML/partial audit
+traversal. Its ProjectRecord.SourceFiles is zero, and its framework graph node
+has kind `semantic-project`. A caller can still have resolved type/call edges
+to that imported project: such target nodes do not claim that its body was
+inventoried or reviewed. The separate `project-file:` node describes the
+declared project reference rather than the framework's ownership role.
+
+Missing inputs, malformed imported syntax, project-evaluation failures and
+outside/link-following Compile inputs make the inventory incomplete. Before
+evaluation, invalid or missing project paths, non-project files, normalized
+duplicates, and projects already discovered as authored are rejected. Relative
+paths must remain within the selected repository, and no file/directory link
+below that root is followed. This is a source-ownership boundary, not a sandbox
+for arbitrary MSBuild evaluation; project/props files remain trusted inputs,
+and concurrent filesystem mutation is outside the snapshot guarantee.
+
+The allowlist does not inject every imported assembly into every compilation
+and does not recursively admit dependencies. A normal evaluated ProjectReference
+must reach the imported project, directly or through supported transitive
+references. Additional imported dependencies need their own explicit entries.
+Existing alias, framework, ReferenceOutputAssembly, transitivity, conflict and
+cycle rules remain unchanged; unresolved boundaries stay visible. An empty or
+omitted option preserves ordinary discovery and ordinary exclusion JSON.
+
+This fixes the scene inventory's source-built SharpGLTF ownership boundary:
+excluding its bodies must not degrade `SharpGLTF.Schema2.ModelRoot` in an
+authored signature to an unresolved `ModelRoot`. A fresh inventory is required
+after selecting the dependency. Historical degraded identities and failed
+review checks remain evidence; reviewed costs must be rebound only after
+verifying the newly qualified IDs and unchanged declaration/file hashes.
+Imported source hashes also require dependent semantic/cost review when they
+change even if a caller's declaration hash remains unchanged. Complete authored
+coverage still does not mean complete virtual/reflection/generated dispatch,
+full target-framework metadata, or imported-library review coverage.
+
+The isolated September 10 implementation passed all 43 DevTools cases (25
+existing and 18 new) with no skips. Public locked restore and the normal tool/test
+build passed with zero warnings and errors. New cases cover exact qualified
+signature/call identities, changed imported-source fingerprints, zero imported
+body/audit counts, semantic graph ownership after consumer-first discovery,
+root paths with trailing separators, supported transitive visibility without
+global injection, malformed policy/project/input boundaries, and optional JSON
+hash fields. The fixtures refuse Build/Restore execution and verify unchanged
+files/no output directories. Filesystem-link rejection is source-reviewed but
+not a privilege-dependent native-link test in this Windows run. These tool
+results are separate from the subsequent scene inventory/review regeneration.
+Exact payload/source receipts are under `TestOutput/pending-semantic-imports/`.

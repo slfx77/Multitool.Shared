@@ -28,3 +28,16 @@ The format research and private evidence hashes are documented in Bethesda
 Multitool's `docs/formats/lip-fo3-fnv.md`. The initial independent check covered
 19,224 FO3 and 181 FNV files; these are coverage observations, not a claim of
 support for every platform or later Bethesda LIP revision.
+
+`inspect_pair.py` accepts one explicit same-directory, same-stem LIP/audio pair,
+plus an optional source archive to hash. It requires `ffprobe` and `ffmpeg` on
+PATH, bounds encoded inputs and decoded audio, and writes only hashes, metadata,
+PCM sample counts/RMS windows and track-activity statistics. It refuses existing
+output paths and never derives an audio origin from file duration.
+
+```text
+python tools/validation/lip/inspect_pair.py --lip <voice.lip> --audio <voice.ogg> --source-archive <voices.bsa> --output <new-report.json>
+```
+
+The source-dependent native clock and the remaining mapping limits are recorded
+in `docs/m5-lip-clock-binding.md`; generated reports and private inputs stay ignored.

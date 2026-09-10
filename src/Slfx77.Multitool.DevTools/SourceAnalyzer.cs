@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Slfx77.Multitool.DevTools;
 
@@ -431,7 +432,8 @@ public static class SourceAnalyzer
 
             referenced.AddRange(declaration
                 .DescendantNodes(child => child == declaration || child is not BaseTypeDeclarationSyntax)
-                .OfType<TypeSyntax>().Select(typeSyntax => model.GetTypeInfo(typeSyntax, cancellationToken).Type));
+                .OfType<TypeSyntax>().Where(typeSyntax => !IsLanguageOnlySyntax(typeSyntax, model, cancellationToken))
+                .Select(typeSyntax => model.GetTypeInfo(typeSyntax, cancellationToken).Type));
             foreach (var dependency in referenced.Where(typeSymbol => typeSymbol is not null)
                          .SelectMany(typeSymbol => ExpandTypes(typeSymbol!))
                          .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default))
@@ -444,6 +446,22 @@ public static class SourceAnalyzer
                     dependency.TypeKind == TypeKind.Error ? "unresolved" : "resolved"));
             }
         }
+    }
+
+    /// <summary>Recognizes only semantic language constructs that use identifier-shaped syntax without denoting a type.</summary>
+    /// <param name="syntax">One candidate from type/signature traversal; argument descendants are visited independently.</param>
+    /// <param name="model">Current source semantic model.</param>
+    /// <param name="cancellationToken">Cancels operation and constraint-symbol resolution.</param>
+    /// <returns>Whether this exact operator/constraint identifier must not create a pseudo-type edge.</returns>
+    private static bool IsLanguageOnlySyntax(TypeSyntax syntax, SemanticModel model, CancellationToken cancellationToken)
+    {
+        if (syntax.Parent is InvocationExpressionSyntax invocation && invocation.Expression == syntax
+            && model.GetOperation(invocation, cancellationToken) is INameOfOperation)
+            return true;
+
+        return syntax is IdentifierNameSyntax { Identifier.Text: "notnull" }
+            && syntax.Parent is TypeConstraintSyntax { Parent: TypeParameterConstraintClauseSyntax clause }
+            && model.GetSymbolInfo(clause.Name, cancellationToken).Symbol is ITypeParameterSymbol { HasNotNullConstraint: true };
     }
 
     /// <summary>Includes array, pointer, and generic-argument types in signature dependency edges.</summary>
@@ -476,6 +494,7 @@ public static class SourceAnalyzer
                      .Where(child => child is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax
                          or ConstructorInitializerSyntax))
         {
+            if (model.GetOperation(call, cancellationToken) is INameOfOperation) continue;
             var symbol = model.GetSymbolInfo(call, cancellationToken).Symbol as IMethodSymbol;
             if (symbol is null)
             {

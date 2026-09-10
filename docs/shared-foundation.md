@@ -78,7 +78,7 @@ into the original working repository.
 | Submodule source builds | Four isolated applications use pinned source references; one clean recursive NMT checkout and locked restore pass | Final consumer snapshots, complete locks, fresh recursive checkout builds |
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
-| Browser/gallery/images | Shared image control and pixel/layout helpers adopted in AWT/NMT; AWT uses the actual shared thumbnail template/recycling plus scheduler/items, with 13 application checks and a clean build/publish | Remaining browser/filter/selection controller extraction; other consumer gallery/image adoption, recursion and cache/cancellation parity |
+| Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the actual shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV image adoption has 31 native checks and current Windows/Linux gates | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
 | Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive and dialogue accepted with 45 plus 27 native checks; Bethesda asset audio accepted with 82 native checks; OTV native WAV/MCI accepted; NMT candidate pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
@@ -173,6 +173,20 @@ and original-workspace update are recorded in
 `TestOutput/pending-stock-controls/otv73-acceptance.json` and
 `otv-media73-integration.json`. Earlier portable tests remain prior evidence;
 this increment does not claim a fresh Linux or macOS run.
+
+OTV's original workspace now uses `cd27421` for shared image presentation and
+coordinated window shutdown. The clean `otim2` normal Windows build/publish has
+zero warnings/errors; all 184 Windows tests pass. Linux passes 177 tests, with
+seven existing Windows sound-bank skips; published Linux conversion processes
+421 assets without failure and explicit-bank MIDI rendering produces valid PCM.
+Thirty-one native checks cover same-path source/palette replacement, resource
+language identity, zoom, stale-image clearing, pending-decode supersession and
+compact close while decoding. Exact private cursor and complete strip pixels
+match their existing decoders. MIT image notices match the published bundle and
+runtime extraction. `otv-image-acceptance.json` and
+`otv-image-cd274-integration.json` bind the six source changes and preserve the
+original HEAD and unrelated staged entries. Whole-image decoding, recursive
+tree/table extraction and an inherited right-edge width limitation remain open.
 
 Bethesda received `73da470` and its shared-style/compact-layout increment after a
 clean recursive build/publish and 82 native checks across Assets, Actors and the

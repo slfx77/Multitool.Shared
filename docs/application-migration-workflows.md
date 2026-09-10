@@ -23,7 +23,7 @@ desktop owner at a time.
 | AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | Extract common browser/filter/selection and job controllers; complete bounded decoding while preserving verified dialogue identities and prepared-file ownership |
 | Neversoft | `.worktrees/NeversoftMultitool` | Shared shell/image helpers and native audio/video exist in the candidate; VID startup fix has separate fixture evidence; original workspace adoption pending | Finish actual stock seek/Play input diagnosis, then build and exercise the combined shared toolbar, below-video transport, timestamps and settings candidate |
 | Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `5561f70`; shared asset-audio preview/session and pre-close teardown passed 82 native audio checks and two close regressions; normal build/publish has 14 unchanged prior warnings; earlier cards/Help/actor layout checks remain recorded | Migrate dialogue audio, remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation and incomplete full analyzer gate |
-| Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `73da470`; clean Windows build/publish, 41 native playback/timestamp checks and 15 style checks passed | Adopt shared image presentation with optional continuous 25–1600% zoom; correct same-path palette invalidation, then extract tree/table presentation and conversion orchestration |
+| Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `cd27421`; shared image presentation and window lifetime accepted with a clean normal build/publish, 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips | Correct the inherited image-pane width clipping; extract recursive tree/table presentation and conversion orchestration |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
 `73da470` adds toolbar, settings-focus and native-media changes. AWT's accepted
@@ -74,7 +74,7 @@ application views:
 | AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailGallery`, `ThumbnailLoader` and typed items in Textures; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; browser/filter/selection and export orchestration; domain decoders still buffer whole payloads |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset audio uses `NativeMediaPreview` and `NativeMediaSession` | Asset gallery/tree/cache/loading, image/dialogue-audio/frame-video controls; native scene/maps and domain tables/toolbars |
-| Oregon Trail | Common shell/settings/source controls; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, image/scroll viewer, text inspection and conversion actions; MCI source owner remains an adapter |
+| Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 
 | Area | AWT | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- | --- |
@@ -116,6 +116,7 @@ they are local validation artifacts, not published fixtures or CI guarantees.
 | Bethesda shared asset audio, pre-close teardown and original integration | `bma6-checkpoint.json`, `bmt-audio-session-acceptance.json`, `bmt-media-owner556-final-integration.json`; clean `recursive/bma6`, normal analyzers with 14 prior warnings, 82 native checks and two compact close regressions |
 | Oregon Trail previous native playback and integration | `otv-final91-acceptance.json`, `otv-settings-integration-applied.json`; initial card proposal in `otv-card-styles-source.json` |
 | Oregon Trail accepted shared styles/timestamps increment | `otv73-acceptance.json`, `otv73-integration-manifest.json`, `otv-media73-integration.json` |
+| Oregon Trail shared image and window-lifetime adoption | `otv-image-checkpoint-v2.json`, `otv-image-acceptance.json`, `otv-image-cd274-integration.json`; clean `recursive/otim2`, zero warnings/errors, 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips; published Linux conversion and explicit-bank MIDI pass; private cursor/strip pixels and bundled MIT notices verified |
 | Shared revised toolbar and settings focus | `settings-toolbar-acceptance.json` |
 | Shared below-video transport, timestamps and lifecycle | `video-transport-final-acceptance.json` |
 | Shared prepared-media ownership and native error reporting | `native-owner-acceptance.json`, `native-owner-linux-acceptance.json`, `native-error-fallback-acceptance.json`; Windows and Linux owner/file tests plus actual AWT native failure recovery |
@@ -123,7 +124,7 @@ they are local validation artifacts, not published fixtures or CI guarantees.
 | Shared coordinated window shutdown | `window-lifetime-component-acceptance.json`, `window-lifetime-native-v2-1/receipt.json`; seven actual close/failure/reentry modes pass; consumer cleanup coverage remains application-specific |
 | Shared virtualized thumbnail gallery | `thumbnail-gallery-component-acceptance.json`; six isolated and eight combined native checks, normal builds, source/PDB identity and MIT donor notices; AWT adoption is recorded separately above |
 | Shared retained media pane remount | `media-remount-acceptance.json`, `media-remount-combined-2/receipt.json`; 27 checks on the combined payload refresh stock captions while retaining the player, source and volume; Bethesda's actual Dialogue/Maps gate remains pending |
-| Oregon Trail next image adoption proposal | `otv-shared-image-proposal.md`, `otv-shared-image-inventory.json`; source/fixture inventory only, with continuous zoom and palette invalidation still requiring implementation |
+| Oregon Trail original image adoption inventory | `otv-shared-image-proposal.md`, `otv-shared-image-inventory.json`; historical proposal, superseded by the accepted image increment above |
 
 The source-preservation and integration mechanism is `tools/workspace.py`.
 `tools/validation/clone-source-checkpoint.py` captures clean consumer checkpoints;

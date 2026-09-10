@@ -69,7 +69,7 @@ applicable license text. The root 0BSD license does not replace those notices.
 
 ## OTV image adapter
 
-The OTV candidate replaces its separate image/scroll controls with one shared
+The accepted OTV image checkpoint replaces its separate image/scroll controls with one shared
 `ImagePreviewControl`, opting into continuous zoom. Its resource decoders still
 select the original PE/NE resource and language, resolve game palettes, preserve
 complete frame strips, and apply their existing cursor/icon alpha rules. The
@@ -86,7 +86,8 @@ and current request must still match before publication. Display-language change
 refresh retained controls rather than decoding a different resource language.
 Preview selection remains independent of checked exports. The page registers
 work before invoking callbacks and drains preview/conversion owners before the
-window retires its workspace.
+window retires its workspace. Its window uses the common `WindowLifetime`
+coordinator to await those owners while the native tree is still mounted.
 
 Palette resolution now reads the selected container or existing sibling fallback
 before consulting a bounded cache keyed by validated palette bytes. Cached colors
@@ -108,8 +109,39 @@ two runs, not a claim of a single uninterrupted suite. Touch pinch and another
 display scale remain untested in this increment. Seven synthetic OTV palette
 identity tests pass on Windows net10.0, including actual rendered pixels,
 same-path and sibling replacement, retired readers, language identity,
-immutable colors and malformed replacement. OTV's clean GUI consumer and Linux
-gates remain pending; older consumer receipts do not validate this candidate.
+immutable colors and malformed replacement.
+
+OTV's clean `otim2` consumer checkpoint uses shared commit `cd2742122ab5852e7027fb421f77d8cfff033caa`.
+Its locked public-NuGet restore, normal Windows build and default single-file
+publish pass without warnings. Exact app and shared PDB checks cover 78 and 45
+file documents, with 10 and 17 separately recorded virtual generated documents.
+All 184 Windows tests pass. The independently prepared Linux source snapshot
+passes 177 tests; seven existing Windows special-folder bank tests are skipped.
+Linux's explicit supplied-bank CLI gate separately succeeds, along with 421
+conversions and a self-contained publish.
+
+The published OTV payload passes 31 native checks across three focused runs:
+same-path BMP and palette replacement, independent PE language rows, live display
+language, malformed-image clearing, full-size scrolling, actual Ctrl+wheel,
+superseded pending decoding, and compact close while decoding. The real cursor
+matches all 380 opaque pixels while its 644 transparent pixels reveal the shared
+checkerboard; the complete 416-by-43 strip matches all 17,888 source pixels. Those
+private resource payloads are repacked into small synthetic PE envelopes, with
+the unchanged sibling palette policy. The first cursor probe assumed the center
+of a clipped viewport instead of the actual image peer; its failure is preserved.
+A separate first gesture probe attempted to focus a nonfocusable ScrollViewer;
+the corrected helper uses the retained zoom selector before pointer input.
+
+The ignored `otv-image-acceptance.json` receipt records the exact sources,
+compiled XAML, binaries, native observations and bundled image notices. Tests use
+1.0 DPI and mouse/keyboard input. Whole-image decoding remains unchanged; no touch,
+second-DPI, frame-animation, or bounded-decoding claim is made. The inherited OTV
+minimum-width column layout still clips the rightmost dimension label at a
+1100-pixel window with expanded navigation. Original application integration is
+recorded in `TestOutput/pending-stock-controls/otv-image-cd274-integration.json`:
+the six accepted source files and `cd27421` pin are applied with original HEAD
+and unrelated staged entries preserved. The width limitation is a separate
+follow-up in the application workflow.
 
 The nine portable pixel cases pass within the 44-case Media suite. They exercise
 complete transparency, intermediate and opaque alpha, channel order, adjacent
@@ -119,11 +151,17 @@ selected fit caption, unopened zoom options, and retained selection during
 language changes. AWT's first successful adoption build also completed without
 warnings and preserved its higher Windows compilation target.
 
-AWT native checks reproduced a stale preview after selecting malformed input
-and a missing transparency background. The subsequent preview-cache,
-checkerboard-sizing, and filter-layout corrections require a fresh application
-build and native acceptance. Gallery recycling, application image/language/source
-retention, and the combined stock shell remain pending that coordinated gate.
-The ignored `TestOutput/pending-image-extraction` directory retains source hashes,
-PDB checks, the earlier binaries, and the native failure screenshot; those older
-receipts do not validate subsequent edits.
+AWT's final `awtg2` clean recursive build and publish passed with zero
+warnings/errors. Its Textures pane now uses the actual shared `ThumbnailGallery`
+template and recycling implementation, removing the application copies. Thirteen
+native checks cover alpha/checkerboard presentation, retained checkbox filters,
+three complete scrolling round trips, source refresh, image/language/navigation
+retention, and malformed-image selection. Failed decoding clears the previous
+pixels and cannot export them under another source name. Both application
+processes exited normally; an independent source review and embedded MIT notice
+checks passed. The accepted two-file increment and `124f8f7` pin are integrated
+into AWT's original workspace. The earlier failure screenshots remain historical
+evidence in `TestOutput/pending-image-extraction`; current acceptance and exact
+payload/source records are `TestOutput/pending-stock-controls/awt-thumbnail-gallery-v2-acceptance.json`
+and `awt-thumbnail-gallery-v2-integration.json`. Broader browser, checkbox-selection
+and job orchestration extraction remains outstanding.

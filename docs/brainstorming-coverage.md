@@ -11,6 +11,13 @@ to use native shared presentation and rendering in place of the planned common
 embedded-browser backend. Existing browser previews remain temporary compatibility
 paths; their presence is not native viewer migration evidence.
 
+The [accepted scene foundation](native-viewer-migration.md#accepted-scene-foundation)
+now includes GPU buffer readback, the 12-PSO/52-readback pixel gate, strict PNG
+preparation, portable camera math and atomic CPU pose/normal sampling. Its combined
+main build is separately qualified; it is not another native run or an application
+pin update. Atomic renderer integration, `NativeSceneView`/controller, camera
+interactions, inspection and shared map/application adapters remain outstanding.
+
 This maps every distinct request in the supplied two-part brainstorming document
 to the approved program. The program supersedes the brainstorm where it made a
 more precise decision. Status and acceptance limits are maintained in
@@ -33,7 +40,7 @@ more precise decision. Status and acceptance limits are maintained in
 | Hide dump-only raw/gap diagnostics for plugins | M1.1 | BMT native record views retain their input-specific visibility rules | Plugin input navigation exercised; all applicable report combinations pending |
 | Remove main-browser output path and add a carver pane | M1.2, M4.1 | BMT Explore has source controls; File Carver has its own destination/options | GUI workflow controls and independent inputs checked |
 | Introduce common format interfaces | M2.1, M2.2 | Core asset/media contracts and capability registry | Shared source, PCM, image, video, and export contracts implemented |
-| Route NIF, Shadowkey, Oblivion PSP through one mesh interface | M2.1 | Existing game-specific readers and native extensions preserved | Neutral mesh model and these adapters remain pending |
+| Route NIF, Shadowkey, Oblivion PSP through one mesh interface | M2.1 | Shared normalized scene model, pose/normal sampling and bounded native scene foundation; existing game-specific readers and native extensions preserved | The neutral contract is implemented; these game adapters and rendered parity remain pending |
 | Generalize related parsers when layouts permit | M2.3 | Application adapters retain variant detection | Format-by-format layout and regression review pending |
 | Organize readers by category, then format | M2.3 | New BMT audio/dialogue/LIP services use media-category directories | Existing reader-tree consolidation pending |
 | Remove manual non-GUI partial classes | M6.4 | Source audit identifies authored partial declarations | New shared independent types split; full application extraction pending |
@@ -43,12 +50,12 @@ more precise decision. Status and acceptance limits are maintained in
 | Add Statistics and Inventory beside actor rendering | M4.3 | BMT `ActorInspector`, GUI panels and `esm actor-details` | Authored/inherited/candidate distinctions and no-mesh fallback exercised |
 | Generate leveled inventory for a chosen level | M4.3 | Existing level eligibility retained; candidates exposed in inspector | Bounded seeded generation, exact rendered equipment and GUI controls pass Windows gates; 247 focused Linux tests pass; 46 published Linux and Windows commands and two full published Windows actor GUI runs pass |
 | Compare all four forks and extract their strongest implementations | M0.3, M1.3, M2.1, M3.1–M3.3 | Baseline inventories; AWT thumbnails, BMT cache, OTV tree semantics, NMT/AWT exports | Shared project families and exact submodule adapters implemented; per-caller adoption documented separately; full consolidation pending |
-| Share GUI look and dependency management | M3.1–M3.3, R1 | Four shared project families, WinUI shell, exact submodule pins, central dependency files and committed locks | Per-application recursive source build and native adoption receipts in the workflow ledger; prior package-only checks remain historical |
+| Share GUI look and dependency management | M3.1–M3.3, R1 | Shared Core/Media/WinUI projects, optional Direct3D 12 backend, tooling, exact submodule pins, central dependency files and committed locks | Per-application recursive source build and native adoption receipts in the workflow ledger; prior package-only checks remain historical |
 | Put workflow options beside their workflows | M4.1 | Explore/export/recovery/audio controls; global preferences limited to theme/language | Windows controls exercised; NMT migration passes 13 Windows tests and 12 Linux tests with one explicit registry skip |
 | Centralize application strings for localization | M4.2 | Shared `StringCatalog`, en-US resources, pseudo-localization and invariant JSON | Infrastructure and new GUI strings implemented; full GUI/CLI/viewer extraction pending |
 | Expose portable GUI functionality through CLI | M3.5 | Existing commands retained; new asset/dialogue operations and OTV portable CLI | Published Linux binaries checked for all four applications; full capability/operation inventory pending |
-| Generate visual and textual dependency graphs | M6.1 | DevTools project/package/type/static-call analysis, JSON/text/DOT/SVG | The last verified [scene/selection snapshot](neutral-scenes.md) has 1,292 nodes and 5,004 edges with eight explicit unresolved edges; imported binding inputs are separately hashed; WinUI, DevTools and application graphs still require current coverage |
-| Review every method's complexity and improve bottlenecks | M6.2, M6.3 | Source-hashed review queues and invalidation | The scene/selection snapshot inventory has 452 callables; four ledgers cover all 143 callables in 29 selected files, including the [32-callable selection review](reviews-browser-selection.md); the separate [retirement review](reviews-retired-resource-disposal.md) covers 15 new callables, while an updated full graph and repository-wide coverage remain outstanding |
+| Generate visual and textual dependency graphs | M6.1 | DevTools project/package/type/static-call analysis, JSON/text/DOT/SVG | The historical [scene/selection snapshot](neutral-scenes.md) has 1,292 nodes and 5,004 edges with eight explicit unresolved edges; imported binding inputs are separately hashed; these counts exclude later scene-foundation additions, and current combined WinUI, DevTools and application coverage remains outstanding |
+| Review every method's complexity and improve bottlenecks | M6.2, M6.3 | Source-hashed review queues and invalidation | The historical scene/selection inventory has 452 callables; four ledgers cover its 143 callables in 29 selected files, including the [32-callable selection review](reviews-browser-selection.md); the separate [retirement review](reviews-retired-resource-disposal.md) covers 15 callables; these are scoped counts, not current scene-foundation or repository-wide coverage |
 | Run ReSharper type extraction and cleanup | M6.4, M6.6 | Pinned ReSharper command tools; new shared type extraction | Shared .6 cleanup/inspection completed with explicit diagnostic decisions; subsequent increments and full application pass remain open; GUI type extraction not claimed |
 | Resolve Roslyn/Sonar and Visual Studio diagnostics | M6.6 | Existing compiler analyzers retained; fresh diagnostics required | New diagnostics fixed during work; full backlog pending; installed VS Community lacks Enterprise clone analysis |
 | Find duplicate code | M6.6 | Pinned PMD CPD, exact source manifests | Initial shared run has five raw-string lexer gaps; no clean-coverage claim |

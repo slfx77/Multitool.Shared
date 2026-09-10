@@ -12,9 +12,9 @@ The shared shell, settings, source controls, image controls, thumbnail gallery a
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
 `MediaPlayerElement` and stock transport controls. AWT's accepted Archive selection
 adoption uses its existing native `ListView` and the shared portable check controller.
-The [native viewport candidate](native-viewport.md) extracts real panel, scheduling
-and lifetime behavior with a verified Bethesda adapter. Its game renderer remains
-application-owned; native AWT/NMT scene rendering is still outstanding.
+The accepted [native viewport](native-viewport.md) shares real panel, scheduling
+and lifetime behavior through Bethesda's integrated adapter. Its game renderer
+remains application-owned; native AWT/NMT scene rendering is still outstanding.
 
 AWT and NMT still render their 3D scenes with application-owned WebView/JavaScript
 viewers. Bethesda already has native Direct3D 12 `SwapChainPanel` viewports and a
@@ -26,6 +26,62 @@ and evidence. Their adoption is paused; no candidate WebView pin has been applie
 to the accepted applications. Existing working browser viewers remain available
 until each native replacement passes its application gate. They are temporary
 compatibility implementations, not a second permanent shared GUI backend.
+
+## Accepted scene foundation
+
+Shared `c6876f3` contains the normalized scene contracts, portable
+[pose evaluation](scene-pose.md), [normal preparation](scene-normals.md), camera
+math and paired sampling, plus the optional Direct3D 12 scene resource and
+pipeline implementation. These are reusable renderer inputs and a restricted
+native drawing profile. They do not complete the application viewer migration.
+
+| Accepted slice | Actual evidence | Boundary still open |
+| --- | --- | --- |
+| [GPU geometry buffers](native-scene-buffer-probe.md) | 24 internal assertions, 28 complete fenced GPU byte comparisons and seven harness checks; independent arithmetic checked 332,825 vertices / 3,993,900 Float32 lanes | Explicit packing/publication inputs; no animation evaluator or material draw claim |
+| [Scene pipeline and textures](native-scene-pipeline-probe.md) | All 12 alpha/sidedness/winding PSOs, 52 fenced pixel readbacks and 101,879 compared pixels; 79 direct indexed draws and 53 Presents | Restricted profile plus one static gray-textured `SceneRenderer` entry path; broader animated rendering and sampler/material parity remain open |
+| [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Not full PNG semantic validation; 16-bit input is unsupported, and ancillary semantics, palette-index validity and nondefault APNG frames are outside admission |
+| [Portable camera frames](camera-frame.md) | 12 camera cases in the Core suite: Windows 224 passed with one existing symlink-privilege skip; Linux 225 passed with no skips | Camera/projection/ray math only; no interaction, collision or source-bound picking implementation |
+| [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | Atomic CPU pair publication only; GPU publication and renderer integration require their own gate |
+
+Both GPU probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
+normally with zero retained device owners. The pixel oracle was frozen before
+native output; its declared blend tolerance is not a guarantee for every driver.
+Full sampler behavior, varying-normal interpolation, perspective/clipping edges,
+MSAA, arbitrary transparent scene ordering and game rendering extensions remain outside that
+pixel gate. Strict PNG admission retains the original permissive-codec evidence;
+it does not relabel it as a successful integrity check. Native decoding retains
+its owned stream through actual completion, with current-operation cancellation
+latency and decoder working memory explicitly external.
+
+The combined same-commit normal build passed with zero warnings and errors,
+628 unchanged captured inputs and five verified assembly/PDB pairs. Its receipt
+records 32 CRLF/LF-only differences between those built bytes and main; raw-byte
+equality across those checkouts is not claimed. Correspondence with the earlier
+614-input pipeline snapshot found only four documentation differences among its
+inputs; camera and paired sampling have separate portable receipts. This combined
+build is not a fresh native run and changes no application pin.
+
+Local acceptance records below are relative to
+`TestOutput/pending-native-viewer/`. They are ignored evidence, not distributed
+fixtures:
+
+| Scope | Receipt |
+| --- | --- |
+| GPU buffers | `scene-buffer-probe-v1/acceptance-v1.json` |
+| Pipeline pixels | `scene-pipeline-native-v1/acceptance-v1.json` and `root-acceptance-v1.json` in that directory |
+| Strict PNG | `png-admission-v1/acceptance-v1.json`; original codec observations remain in `png-preparation-v1/acceptance-v1.json` |
+| Camera math | `camera-frame-v1/root-acceptance-v1.json` |
+| Paired sampling | `scene-samples-v1/acceptance-final.json` |
+| Combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
+
+The next bounded acceptance must connect a complete sample revision to GPU
+staging and renderer publication, retaining the prior visible sample on failure
+or cancellation. Valid zero-scale animation must remain a per-draw normal
+diagnostic with later recovery. `NativeSceneView` and its controller still need
+actual preparation/source replacement, retained cleanup-failure ownership,
+mount/unmount and GPU-retirement checks. Camera gestures and native animation
+controls, inspection, map presentation and application adapters remain separate
+work. Accepted portable sampling or one static draw does not close those gates.
 
 ## Implementation boundary
 
@@ -54,8 +110,10 @@ and the [Win2D quick start](https://learn.microsoft.com/en-us/windows/apps/devel
 Bethesda's `App/Controls/BethesdaSceneViewer/BethesdaSceneViewerControl` hosts a
 real `SwapChainPanel`; its lifecycle owns frame recording, resolve/readback,
 submission and presentation. `IBethesdaSceneViewerRenderSession12` supplies the
-scene, animation time, readiness and synchronization boundary. These are the first
-donors to evaluate for a native host with an explicitly supplied graphics owner.
+scene, animation time, readiness and synchronization boundary. The accepted
+shared host extraction preserves this caller through its application adapter and
+an explicitly supplied graphics owner. Game rendering and map extraction remain
+separate from that host adoption.
 
 Do not move the existing graphics classes unchanged into Shared.
 `BethesdaSceneViewerGraphicsContext12` uses application singletons and caches
@@ -81,15 +139,15 @@ existing notices and obligations until the distribution review is complete.
 
 ## Extraction and adoption sequence
 
-1. Inventory Bethesda's native viewport, device/surface lifetime, camera, picking
-   and map machinery. Record application dependencies and imported obligations
-   before extraction. Its current renderer is not assumed to implement every AWT
-   or NMT animation/material path.
-2. Extract the smallest usable native host and lifetime boundary, preserving an
-   actual Bethesda caller through an adapter. Verify resize, DPI, device failure,
-   cancellation, pane departure and window closure in the shared gallery and the
-   actual application. A blank surface is only a host gate.
-3. Connect the normalized scene model to the shared native renderer. Preserve full
+1. Retain the completed native-host inventory and dependency/provenance boundaries.
+   Continue the separate camera, picking and map inventory before extracting those
+   implementations. Bethesda's renderer is not assumed to implement every AWT or
+   NMT animation/material path.
+2. Preserve the accepted native host and actual Bethesda adapter, including their
+   resize, cancellation, pane and closure behavior. Device-failure evidence remains
+   tied to its recorded gallery cases; a host gate does not establish scene parity.
+3. Extend the accepted scene foundation into an atomic renderer and owned native
+   scene control, then validate their actual integration. Preserve full
    skin influences, hierarchy, instances, morphs, cubic and matrix animation,
    texture behavior and source metadata. Port rendering extensions explicitly and
    compare rendered output and sampled poses with existing application fixtures.

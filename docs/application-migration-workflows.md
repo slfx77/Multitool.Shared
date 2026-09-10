@@ -47,6 +47,29 @@ The exact source and gitlink
 identities are stored in the receipts below. An original workspace receiving an
 earlier checkpoint does not imply that it contains the latest isolated candidate.
 
+## Shared scene foundation and consumer gates
+
+The accepted Shared foundation at `c6876f3` adds GPU geometry/texture owners,
+the restricted 12-PSO/52-readback native pixel gate, strict PNG preparation,
+portable camera math and atomic CPU pose/normal sampling. The
+[foundation ledger](native-viewer-migration.md#accepted-scene-foundation) binds
+the actual native and Windows/Linux evidence and its limits. Its combined normal
+build covers 628 captured inputs with zero warnings/errors and five verified
+assembly/PDB pairs; 32 CRLF/LF-only checkout differences are explicitly recorded.
+That build does not add a native execution claim or advance any application pin
+listed above.
+
+The next shared renderer gate must publish a complete sample revision through
+GPU staging and drawing before the application adapters use it. The accepted
+static `SceneRenderer` entry case does not establish that atomic animated path.
+`NativeSceneView`/controller still needs source replacement, preparation failure,
+retained owner cleanup and mounted GPU retirement acceptance. Camera math must
+then gain actual native pointer/keyboard interaction and animation controls;
+source-bound inspection, selection history and 2D/3D maps remain separate work.
+AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
+retain their own fixture/parity gate before replacing working renderers. Oregon
+Trail receives only applicable controls, without invented 3D/map capabilities.
+
 ## Per-component sequence in every application
 
 1. Inventory the existing behavior, source lifetime, dependencies and fixtures.

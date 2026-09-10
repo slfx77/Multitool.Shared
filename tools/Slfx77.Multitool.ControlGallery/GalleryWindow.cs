@@ -26,6 +26,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly SourceToolbar _sourceToolbar = new() { Width = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _toolbarCount = new();
     private readonly StackPanel _toolbarPage;
+    private readonly LayoutPreview _layout;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -63,6 +64,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _toolbarPage = BuildSourceToolbar();
         _toolbarPage.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_toolbarPage);
+        _layout = new LayoutPreview(_localization);
+        workspace.Children.Add(_layout.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
@@ -73,6 +76,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(toolbarItem, ContentControl.ContentProperty, "Gallery.Toolbar");
         AutomationProperties.SetAutomationId(toolbarItem, "Gallery.SourceToolbar");
         _shell.ExploreNavigationItem.MenuItems.Add(toolbarItem);
+        var layoutItem = new NavigationViewItem { Tag = "layout", Icon = new SymbolIcon(Symbol.AllApps) };
+        _localization.Bind(layoutItem, ContentControl.ContentProperty, "Gallery.Layout");
+        AutomationProperties.SetAutomationId(layoutItem, "Gallery.Layout");
+        _shell.ExploreNavigationItem.MenuItems.Add(layoutItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.Navigation.SelectedItem = mediaItem;
         _transport.SetLocalization(_localization);
@@ -334,7 +341,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _settings.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
         var toolbar = args.SelectedItem is NavigationViewItem { Tag: "toolbar" };
         _toolbarPage.Visibility = toolbar ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar ? Visibility.Collapsed : Visibility.Visible;
+        var layout = args.SelectedItem is NavigationViewItem { Tag: "layout" };
+        _layout.View.Visibility = layout ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>

@@ -124,6 +124,11 @@ provide records, blocks and primitives. Picking preserves visibility, occlusion,
 repeat-click cycling and explicit bounds fallbacks. Unsupported capabilities do not
 create empty destinations, particularly OTV's absent 3D/map/character/video views.
 
+The [shared visual styles](shared-visual-styles.md) provide AWT's section cards,
+native rounded text fields and dialogs, and Toolkit resize handles. Application
+adoption must retain the native default-style inheritance, input behavior and
+existing pane contents; importing the dictionary alone does not complete adoption.
+
 The original brainstorming obligations remain open until their actual integrations
 and validation pass. Existing Git history and imported licenses remain intact.
 CorpusTool assists fixtures; its redesign, OTV native game reconstruction and future

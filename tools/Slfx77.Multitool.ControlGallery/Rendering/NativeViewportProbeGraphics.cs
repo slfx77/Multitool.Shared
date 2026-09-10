@@ -21,6 +21,26 @@ internal sealed class NativeViewportProbeGraphics(NativeViewportProbeTrace trace
     internal ulong LastSignaledFence => _device?.LastSignaledFence ?? 0;
     /// <summary>Gets the last real completion observed on the retained common queue.</summary>
     internal ulong LastCompletedFence => _device?.LastCompletedFence ?? 0;
+    /// <summary>Gets actual removal-interface support from the retained device, or null before the explicit query.</summary>
+    internal bool? RemovalInterfaceSupported => _device?.RemovalInterfaceSupported;
+    /// <summary>Gets the actual explicit API call count while the device remains owned.</summary>
+    internal int RemovalCallCount => _device?.RemovalCallCount ?? 0;
+    /// <summary>Gets the actual observed removed-reason HRESULT while the device remains owned.</summary>
+    internal int NativeRemovedReason => _device?.NativeRemovedReason ?? 0;
+    /// <summary>Gets the actual observed post-removal fence value while the device remains owned.</summary>
+    internal ulong NativeRemovalFence => _device?.NativeRemovalFence ?? 0;
+    /// <summary>Gets whether an observed native failure HRESULT proves the retained device terminal.</summary>
+    internal bool IsRemovalProven => _device?.IsRemovalProven == true;
+
+    /// <summary>Runs the separately admitted explicit removal command against this pool's one owned device.</summary>
+    /// <returns>Actual interface availability; false leaves an explicit test gap.</returns>
+    internal bool RemoveOwnedDevice()
+    {
+        ObjectDisposedException.ThrowIf(_retired, this);
+        if (_device is null || _leases.Count != 2)
+            throw new InvalidOperationException("The removal probe requires both counted native host leases.");
+        return _device.RemoveOwnedDevice();
+    }
 
     /// <summary>Creates a borrowed provider bound to one native panel; it does not acquire graphics yet.</summary>
     /// <param name="panel">Actual NativeViewport panel.</param>

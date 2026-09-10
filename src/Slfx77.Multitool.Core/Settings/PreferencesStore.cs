@@ -126,6 +126,7 @@ public sealed class PreferencesStore : IDisposable
     private static void ValidateLanguage(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        if (language.Length > 0) _ = CultureInfo.GetCultureInfo(language);
+        if (language.Length > 0 && !string.Equals(language, Localization.DisplayLanguage.PseudoLanguage,
+                StringComparison.OrdinalIgnoreCase)) _ = CultureInfo.GetCultureInfo(language);
     }
 }

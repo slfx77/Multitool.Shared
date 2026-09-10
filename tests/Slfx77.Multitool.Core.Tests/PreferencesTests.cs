@@ -12,8 +12,10 @@ public sealed class PreferencesTests
     ///     Verifies default loading and persisted theme/language values without process-culture changes or leftover
     ///     temporary files.
     /// </summary>
-    [Fact]
-    public async Task PreferencesRoundTripWithoutChangingMachineCulture()
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData(DisplayLanguage.PseudoLanguage)]
+    public async Task PreferencesRoundTripWithoutChangingMachineCulture(string language)
     {
         var root = Path.Combine(Path.GetTempPath(), "multitool-preferences-" + Guid.NewGuid().ToString("N"));
         var originalCulture = CultureInfo.CurrentCulture;
@@ -21,7 +23,7 @@ public sealed class PreferencesTests
         {
             using var store = new PreferencesStore(Path.Combine(root, "preferences.json"));
             Assert.Equal(new ApplicationPreferences(), await store.LoadAsync(TestContext.Current.CancellationToken));
-            var value = new ApplicationPreferences(ThemeMode.Dark, "de-DE");
+            var value = new ApplicationPreferences(ThemeMode.Dark, language);
             await store.SaveAsync(value, TestContext.Current.CancellationToken);
             Assert.Equal(value, await store.LoadAsync(TestContext.Current.CancellationToken));
             Assert.Same(originalCulture, CultureInfo.CurrentCulture);

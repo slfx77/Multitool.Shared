@@ -70,6 +70,20 @@ public sealed partial class ExploreShell : UserControl
     /// <remarks>The host owns global selection and routes these items through <see cref="TrySelectView"/>.</remarks>
     public IReadOnlyList<NavigationViewItem> NavigationItems => _navigationItems;
 
+    /// <summary>Refreshes visible navigation text in place without replacing views or changing selection.</summary>
+    /// <param name="strings">The new display catalog; invariant view tags and automation identifiers are retained.</param>
+    /// <remarks>The host calls this on the control's dispatcher thread after applying its display language.</remarks>
+    public void RefreshLocalization(IStringCatalog strings)
+    {
+        ArgumentNullException.ThrowIfNull(strings);
+        var data = strings.GetString("Explore.Data");
+        var maps = strings.GetString("Explore.Maps");
+        var assets = strings.GetString("Explore.Assets");
+        _navigation["data"].Content = data;
+        _navigation["maps"].Content = maps;
+        _navigation["assets"].Content = assets;
+    }
+
     /// <summary>The navigation item matching the current view, for synchronizing an active Explore host.</summary>
     /// <remarks>Hosts must not change global navigation for background updates while another workspace is active.</remarks>
     public NavigationViewItem SelectedNavigationItem => _navigation[_selectedView];

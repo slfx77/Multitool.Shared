@@ -28,15 +28,36 @@ Before resizing or disposing native resources, the graphics lease explicitly
 reports Drained, DeviceTerminal or Uncertain. A thrown fence wait alone is never
 proof. Uncertain retirement keeps all potentially live resources owned and blocks
 rendering and remount reuse. The caller must retain the session and retry cleanup
-after the device owner establishes a safe boundary. After proof, each independent
-owned resource gets a disposal attempt even when another throws. Failed Dispose
-instances remain in a retired retry collection and never return to rendering.
+after the device owner establishes a safe boundary. After proof, the surface and
+renderer each get a disposal attempt even when their sibling throws. The graphics
+lease remains alive until both have completed, including any retry. Failed Dispose
+instances remain owned and never return to rendering. A graphics-only retry does
+not call a partially disposed lease's proof API again.
 The adapter remains responsible for honoring its own internal disposal contract;
 retaining its instance cannot repair an internal early-disposed flag.
+
+`Core.Lifetime.RetiredResourceDisposal` contains the reusable dependency staging.
+It accepts only `IDisposable` or owned release actions and has no platform API.
+Same-stage actions are independent; a failed stage retains its later prerequisites.
+New actions added during a release remain for a later pass and defer any later
+prerequisite stages. Callers retain the collection while `HasPending` is true.
+An action cannot transfer a new earlier-stage dependent once its prerequisite
+stage has begun. The caller must establish execution/GPU retirement before using
+this collection; the collection provides no fence or thread-drain proof.
+
+The Bethesda graph applies those stages to bindings, texture workers/copy queues,
+texture and geometry caches, their resolver, recorder retirements, descriptor
+allocators, and finally the device. A failed device-removal attempt retains the
+graph rather than substituting COM-wrapper disposal for completion evidence.
+The native control stops scheduling after a failure; cleanup retry establishes
+safe release, without automatically replaying or reopening a failed source.
 
 The first consumer keeps Bethesda scene assembly, shaders, tonemap/water passes,
 camera gestures, animation UI and capture/readback policy in its adapter. Shared
 contains the actual reused panel/scheduling/lifetime code, not a browser or a
 second copy of the Bethesda renderer. AWT/NMT rendering and world picking are
-separate, still-pending adoption work. The current candidate has focused ownership
-tests and a normal WinUI build; native gallery/application acceptance is pending.
+separate, still-pending adoption work. The current staged candidate has Windows
+Core/owner-test acceptance (168 Core passes, including nine retirement cases, plus
+one existing symlink-privilege skip; 21 source-linked viewport-owner passes).
+Normal WinUI and Bethesda builds, native gallery/application acceptance and the
+changed portable Bethesda cleanup paths require their own final-source gates.

@@ -1,3 +1,5 @@
+using Slfx77.Multitool.Core.Lifetime;
+
 namespace Slfx77.Multitool.WinUI.Rendering;
 
 /// <summary>Owns one native renderer, graphics lease and panel surface on the caller's UI thread.</summary>
@@ -11,7 +13,9 @@ public sealed class NativeViewportSession : IDisposable
     private readonly INativeViewportGraphicsProvider _provider;
     private readonly Action _verifyAccess;
     private readonly Action<string, Exception>? _report;
-    private readonly NativeResourceDisposal _cleanup;
+    private readonly RetiredResourceDisposal _surfaceCleanup;
+    private readonly RetiredResourceDisposal _rendererCleanup;
+    private readonly RetiredResourceDisposal _graphicsCleanup;
     private INativeViewportRenderer? _renderer;
     private INativeViewportGraphicsLease? _graphics;
     private INativeViewportSurface? _surface;
@@ -37,7 +41,9 @@ public sealed class NativeViewportSession : IDisposable
         _renderer = renderer;
         _verifyAccess = verifyAccess;
         _report = report;
-        _cleanup = new NativeResourceDisposal(report);
+        _surfaceCleanup = new RetiredResourceDisposal(report);
+        _rendererCleanup = new RetiredResourceDisposal(report);
+        _graphicsCleanup = new RetiredResourceDisposal(report);
     }
 
     /// <summary>Gets the current source/presentation generation.</summary>
@@ -53,7 +59,7 @@ public sealed class NativeViewportSession : IDisposable
     /// <summary>Gets whether cleanup is retaining resources because GPU safety is uncertain.</summary>
     public bool RetirementPending { get; private set; }
     /// <summary>Gets whether a failed Dispose is retained for retry, without further rendering use.</summary>
-    public bool CleanupPending => _cleanup.HasPending;
+    public bool CleanupPending => _surfaceCleanup.HasPending || _rendererCleanup.HasPending || _graphicsCleanup.HasPending;
     /// <summary>Gets the current surface as a borrowed reference.</summary>
     public INativeViewportSurface? Surface => _surface;
     /// <summary>Gets the current graphics lease as a borrowed reference.</summary>
@@ -188,7 +194,7 @@ public sealed class NativeViewportSession : IDisposable
         }
     }
 
-    /// <summary>Clears ownership before disposal and visits every independently releasable resource.</summary>
+    /// <summary>Retires sibling dependents before their graphics prerequisite, including reentrant final retirement.</summary>
     private void DrainRequestedCleanup()
     {
         if (!_releaseSurface && !_retired && !CleanupPending && !RetirementPending) { return; }
@@ -199,20 +205,40 @@ public sealed class NativeViewportSession : IDisposable
             _releaseSurface = false;
             var surface = _surface;
             _surface = null;
-            _cleanup.Add(surface, "surface");
+            _surfaceCleanup.Add(surface, "surface");
+            List<Exception>? failures = null;
+            DrainStage(_surfaceCleanup, ref failures);
+            // A surface callback may request final disposal while the outer operation is draining.
+            // Observe that request here rather than returning a retired session with live owners.
             if (_retired)
             {
                 var renderer = _renderer;
                 _renderer = null;
-                _cleanup.Add(renderer, "renderer");
-                var graphics = _graphics;
-                _graphics = null;
-                _cleanup.Add(graphics, "graphics lease");
+                _rendererCleanup.Add(renderer, "renderer");
                 _initialized = false;
+                DrainStage(_rendererCleanup, ref failures);
+                // Both siblings borrow graphics, including during a failed disposal retry.
+                if (!_surfaceCleanup.HasPending && !_rendererCleanup.HasPending)
+                {
+                    var graphics = _graphics;
+                    _graphics = null;
+                    _graphicsCleanup.Add(graphics, "graphics lease");
+                    DrainStage(_graphicsCleanup, ref failures);
+                }
             }
-            _cleanup.Dispose();
+            _releaseSurface = false;
+            if (failures is not null) { throw new AggregateException("Native viewport retirement remains incomplete.", failures); }
         }
         finally { _operationDepth--; }
+    }
+
+    /// <summary>Attempts every member of one dependency stage while preserving failures for the caller.</summary>
+    /// <param name="stage">Already retired sibling resources whose prerequisites remain owned.</param>
+    /// <param name="failures">Accumulated errors; later independent stages may still be attempted.</param>
+    private static void DrainStage(RetiredResourceDisposal stage, ref List<Exception>? failures)
+    {
+        try { stage.Dispose(); }
+        catch (Exception exception) { (failures ??= []).Add(exception); }
     }
 
     /// <summary>Contains an application reporter failure so native cleanup can continue.</summary>

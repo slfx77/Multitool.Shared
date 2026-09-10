@@ -201,8 +201,12 @@ public sealed class NativeViewport : ContentControl, IDisposable
     }
 
     /// <summary>Mounts the existing owner without replacing its device or renderer.</summary>
+    /// <param name="sender">The mounted viewport.</param>
+    /// <param name="args">Native loaded notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args) { _mounted = !_disposed; Invalidate(); }
     /// <summary>Unmounts the surface while retaining the reusable native backend.</summary>
+    /// <param name="sender">The unmounted viewport.</param>
+    /// <param name="args">Native unloaded notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _mounted = false;
@@ -213,11 +217,17 @@ public sealed class NativeViewport : ContentControl, IDisposable
         catch (Exception exception) { ReportFailure("unmount native surface", exception); }
     }
     /// <summary>Responds to allocated layout changes.</summary>
+    /// <param name="sender">Actual presentation panel.</param>
+    /// <param name="args">New allocated layout bounds.</param>
     private void OnPanelSizeChanged(object sender, SizeChangedEventArgs args) => Invalidate();
     /// <summary>Responds to the native panel's composition scaling.</summary>
+    /// <param name="sender">Actual panel whose DPI scale changed.</param>
+    /// <param name="args">Native composition-scale notification.</param>
     private void OnPanelCompositionScaleChanged(SwapChainPanel sender, object args) => Invalidate();
 
     /// <summary>Rejects stale backend identities and marshals notifications onto the owning thread.</summary>
+    /// <param name="sender">Exact subscribed renderer.</param>
+    /// <param name="args">Backend state notification.</param>
     private void OnRendererStateChanged(object? sender, EventArgs args)
     {
         var session = _session;
@@ -263,6 +273,8 @@ public sealed class NativeViewport : ContentControl, IDisposable
     }
 
     /// <summary>Renders the current scene once, retaining static-scene idle behavior.</summary>
+    /// <param name="sender">Native composition callback source.</param>
+    /// <param name="args">Current composition tick.</param>
     private void OnRendering(object? sender, object args)
     {
         var session = _session;

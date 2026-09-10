@@ -203,11 +203,64 @@ public sealed class NativeViewportSessionTests
         Assert.Throws<AggregateException>(fixture.Session.Dispose);
         Assert.True(fixture.Session.CleanupPending);
         Assert.Contains("surface-dispose", fixture.Events);
-        Assert.Contains("graphics-dispose", fixture.Events);
+        Assert.DoesNotContain("graphics-dispose", fixture.Events);
+        Assert.Same(fixture.Graphics, fixture.Session.Graphics);
         fixture.Session.Dispose();
         Assert.False(fixture.Session.CleanupPending);
         Assert.Equal(2, fixture.Events.Count(item => item == "renderer-dispose"));
         Assert.Single(fixture.Events, item => item == "graphics-dispose");
+    }
+
+    [Fact]
+    public void FailedSiblingsKeepTheirGraphicsPrerequisiteUsableForBothRetries()
+    {
+        var fixture = new Fixture();
+        fixture.Session.EnsureSurface(128, 96);
+        var surface = (Surface)fixture.Session.Surface!;
+        surface.Disposing = fixture.Graphics.AssertUsable;
+        fixture.Renderer.Disposing = fixture.Graphics.AssertUsable;
+        surface.DisposeFailures = 1;
+        fixture.Renderer.DisposeFailures = 1;
+        Assert.Throws<AggregateException>(fixture.Session.Dispose);
+        Assert.Contains("surface-dispose", fixture.Events);
+        Assert.Contains("renderer-dispose", fixture.Events);
+        fixture.Graphics.AssertUsable();
+        Assert.False(fixture.Session.Render(1, 0));
+        fixture.Session.Dispose();
+        Assert.False(fixture.Session.CleanupPending);
+        Assert.Equal(2, fixture.Events.Count(item => item == "surface-dispose"));
+        Assert.Equal(2, fixture.Events.Count(item => item == "renderer-dispose"));
+        Assert.Equal("graphics-dispose", fixture.Events[^1]);
+    }
+
+    [Fact]
+    public void FinalRetirementRequestedDuringSurfaceReleaseDrainsTheRemainingOwners()
+    {
+        var fixture = new Fixture();
+        fixture.Session.EnsureSurface(128, 96);
+        ((Surface)fixture.Session.Surface!).Disposing = fixture.Session.Dispose;
+        fixture.Session.ReleaseSurface();
+        Assert.True(fixture.Session.IsRetired);
+        Assert.False(fixture.Session.CleanupPending);
+        Assert.Null(fixture.Session.Graphics);
+        Assert.Single(fixture.Events, item => item == "renderer-dispose");
+        Assert.Single(fixture.Events, item => item == "graphics-dispose");
+    }
+
+    [Fact]
+    public void GraphicsFailureRetriesAfterDependentsWithoutReusingItsPartiallyDisposedProof()
+    {
+        var fixture = new Fixture();
+        fixture.Session.EnsureSurface(128, 96);
+        fixture.Graphics.DisposeFailures = 1;
+        Assert.Throws<AggregateException>(fixture.Session.Dispose);
+        fixture.Graphics.Proving = () => throw new InvalidOperationException("already retired graphics");
+        Assert.True(fixture.Session.CleanupPending);
+        fixture.Session.Dispose();
+        Assert.False(fixture.Session.CleanupPending);
+        Assert.Single(fixture.Events, item => item == "proof");
+        Assert.Single(fixture.Events, item => item == "renderer-dispose");
+        Assert.Equal(2, fixture.Events.Count(item => item == "graphics-dispose"));
     }
 
     [Fact]
@@ -247,6 +300,8 @@ public sealed class NativeViewportSessionTests
 
     private sealed class Graphics(List<string> events) : INativeViewportGraphicsLease
     {
+        private bool _disposed;
+        internal int DisposeFailures { get; set; }
         internal Action? Proving { get; set; }
         internal Action? Creating { get; set; }
         internal NativeViewportRetirement Proof { get; set; } = NativeViewportRetirement.Drained;
@@ -264,11 +319,18 @@ public sealed class NativeViewportSessionTests
             failure = Failure;
             return Proof;
         }
-        public void Dispose() => events.Add("graphics-dispose");
+        internal void AssertUsable() => Assert.False(_disposed);
+        public void Dispose()
+        {
+            events.Add("graphics-dispose");
+            _disposed = true;
+            if (DisposeFailures-- > 0) { throw new InvalidOperationException("graphics"); }
+        }
     }
 
     private sealed class Surface(List<string> events, uint width, uint height) : INativeViewportSurface
     {
+        internal Action? Disposing { get; set; }
         internal int DisposeFailures { get; set; }
         public uint PixelWidth { get; private set; } = width;
         public uint PixelHeight { get; private set; } = height;
@@ -280,12 +342,14 @@ public sealed class NativeViewportSessionTests
         public void Dispose()
         {
             events.Add("surface-dispose");
+            Disposing?.Invoke();
             if (DisposeFailures-- > 0) { throw new InvalidOperationException("surface"); }
         }
     }
 
     private sealed class Renderer(List<string> events) : INativeViewportRenderer
     {
+        internal Action? Disposing { get; set; }
         internal Action? Initializing { get; set; }
         internal Action? Rendering { get; set; }
         internal bool Presented { get; set; } = true;
@@ -306,6 +370,7 @@ public sealed class NativeViewportSessionTests
         public void Dispose()
         {
             events.Add("renderer-dispose");
+            Disposing?.Invoke();
             if (DisposeFailures-- > 0) { throw new InvalidOperationException("renderer"); }
         }
     }

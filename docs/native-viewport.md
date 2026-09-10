@@ -58,15 +58,19 @@ contains the actual reused panel/scheduling/lifetime code, not a browser or a
 second copy of the Bethesda renderer. AWT/NMT rendering and world picking are
 separate, still-pending adoption work.
 
-## Verified Bethesda candidate
+## Integrated Bethesda consumer
 
-Shared commit `a12cc51` is consumed by the isolated Bethesda candidate
-`0b4c56fc`, based on accepted `8d868e72`. Its normal Windows build and default
-publish pass with no errors and nine existing donor warnings. Assembly/PDB source
-identity, the actual single-file bundle and native MIT notices are checked.
-This candidate has not yet been transferred into the original application.
+The original and primary Bethesda workspaces consume Shared `1f420da`. The final
+source candidate `1e319988` and clean recursive checkout `05a36033` build directly
+from that recorded submodule plus the real DDX `805ef26` gitlink. Public locked
+restore, normal Windows build and default publish pass. The cold build has no
+errors, 17 existing imported SharpGLTF warnings and nine existing Bethesda warnings.
+Assembly/PDB source identity, the single-file bundle and native MIT notices are
+checked. Exact compiled bytes for 29 files and the Shared gitlink are integrated;
+HEAD, README, unrelated working/staged edits and each target's DDX layout remain
+unchanged. Root and independent post-transfer checks pass.
 
-Three native gates pass 277 assertions against that published executable. Five
+Three native gates pass 277 assertions against the final published executable. Five
 rendered frames match the accepted donor exactly as decoded RGBA pixels: initial
 pose, an animated pose at 1.2 seconds, seek-back, pane return and resized rendering.
 The real Morrowind banner fixture includes its resolved DDS texture and preserved
@@ -76,19 +80,22 @@ pressing R after each restores the original image. Control identities remain
 stable. Every owned process closes normally, with exit-code and HWND evidence,
 and restores the user's settings and environment. The tested physical DPI is 96.
 
-The captured Linux source passes 247 focused application cases and 172 of 173
+The earlier captured native candidate at Shared `a12cc51` passes 247 focused application cases on Linux and 172 of 173
 additional worker, resource and source-contract cases, with one private Fallout
 corpus test skipped. Shared Core passes 169 cases and portable viewport ownership
 passes 21. The test scopes overlap and must not be added as a unique case count.
 The published Linux executable passes 46 synthetic browsing, dialogue, actor and
 TRI checks. Its normal build has 87 existing application/test warnings and no
-errors; the broader diagnostic cleanup remains outstanding. The final Windows
-candidate differs from the Linux capture in one excluded WinUI lifecycle method;
-source equivalence is recorded separately rather than relabeling execution.
+errors; the broader diagnostic cleanup remains outstanding. That native candidate
+differs from the Linux capture in one excluded WinUI lifecycle method, with a
+separate source qualification. The later final Shared pin is not relabeled as
+Linux execution of that capture.
 
 Local receipts are under `TestOutput/pending-native-viewport/`:
-`bmt-native-v5-acceptance.json`, `bmt-native-v5-candidate-commit.json`,
-`pixel-comparison-root-v1.json` and `linux-acceptance-v1/acceptance.json`.
+`bmt-final-native-acceptance-v1.json`, `bmt-final-v1/acceptance-final.json`,
+`integration-applied-v1/acceptance.json`, its independent/root verification,
+`final-baseline-pixel-comparison-v1.json` and the separately scoped
+`linux-acceptance-v1/acceptance.json`.
 Private fixtures and rendered images remain external to tracked source.
 
 The real two-host [gallery probe](native-viewport-probe.md) also passes in the

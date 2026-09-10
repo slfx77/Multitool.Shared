@@ -134,3 +134,12 @@ This component alone does not establish native rendering or AWT/NMT adoption. Na
 normal policy, uploaded-buffer ownership, application multi-clip behavior, matrix extensions,
 billboards/sky/flipbooks, camera controls and capture still require their own direct source adapters
 and actual renderer gates. Existing GLB export and application routes are unchanged.
+
+The isolated `4ac81fc` component passed normal Windows Core tests (212 passed,
+one existing platform symlink skip) and Media tests (77 passed). Actual Linux
+execution passed Core 213 and Media 77 with no skips, including all 30 new pose
+cases. Exact source, public locked dependencies and PE/PDB identities are bound
+in `TestOutput/pending-scene-pose/acceptance-v1.json` and
+`linux-acceptance-v1.json`. Imported SharpGLTF, package-provided test runners and
+generated documents are classified separately. This execution evidence does not
+complete the source-hashed callable review or native rendering gates.

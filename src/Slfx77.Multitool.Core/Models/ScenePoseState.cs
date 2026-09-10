@@ -1,0 +1,62 @@
+using System.Numerics;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>One private numeric buffer bank; an unpublished bank may be overwritten after a failed sample.</summary>
+internal sealed class ScenePoseState
+{
+    /// <summary>Allocates the already budgeted arrays without publishing a partly constructed state.</summary>
+    /// <param name="document">Validated immutable source.</param>
+    /// <param name="instances">The selected scene's exact draw instances.</param>
+    /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
+    internal ScenePoseState(SceneDocument document, IReadOnlyList<ScenePoseInstance> instances,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        LocalMatrices = new Matrix4x4[document.Nodes.Count];
+        WorldMatrices = new Matrix4x4[document.Nodes.Count];
+        Components = new SceneTrs[document.Nodes.Count];
+        MorphWeights = new float[document.Nodes.Count][];
+        for (var node = 0; node < document.Nodes.Count; node++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = document.Nodes[node].MeshIndex is { } mesh
+                ? document.Meshes[mesh].Primitives[0].MorphTargets.Count : 0;
+            MorphWeights[node] = new float[count];
+        }
+        SkinMatrices = new Matrix4x4[document.Skins.Count][];
+        for (var skin = 0; skin < document.Skins.Count; skin++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SkinMatrices[skin] = new Matrix4x4[document.Skins[skin].JointNodeIndices.Count];
+        }
+        Positions = new Vector3[instances.Count][];
+        for (var instance = 0; instance < instances.Count; instance++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var identity = instances[instance];
+            Positions[instance] = new Vector3[document.Meshes[identity.MeshIndex].Primitives[identity.PrimitiveIndex].Vertices.Count];
+        }
+    }
+
+    /// <summary>Local matrices indexed by the original document node.</summary>
+    internal Matrix4x4[] LocalMatrices { get; }
+    /// <summary>World matrices indexed by the original document node.</summary>
+    internal Matrix4x4[] WorldMatrices { get; }
+    /// <summary>Working authored components; matrix-only nodes never consume these values.</summary>
+    internal SceneTrs[] Components { get; }
+    /// <summary>Working node-targeted morph vectors, including nodes outside the selected scene.</summary>
+    internal float[][] MorphWeights { get; }
+    /// <summary>Inverse-bind times joint-world matrices, in each source palette's order.</summary>
+    internal Matrix4x4[][] SkinMatrices { get; }
+    /// <summary>World-space positions for each selected instance, preserving its vertex order.</summary>
+    internal Vector3[][] Positions { get; }
+    /// <summary>Index of the fully sampled clip, or null for rest.</summary>
+    internal int? ClipIndex { get; set; }
+    /// <summary>Absolute sample time; zero for rest.</summary>
+    internal float SampleTimeSeconds { get; set; }
+    /// <summary>Unmodified authored clip duration, which does not clamp sample time.</summary>
+    internal float? AuthoredDurationSeconds { get; set; }
+    /// <summary>Successful publication number assigned immediately before publication.</summary>
+    internal long Version { get; set; }
+}

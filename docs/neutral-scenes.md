@@ -2,6 +2,8 @@
 
 The shared `Core.Models` contracts snapshot normalized scene data before `Media.Models.SceneGltfBuilder` constructs an owned glTF graph. The existing `GltfExporter` still performs binary encoding, cancellation checks, stream ownership, and atomic file export. Core uses only BCL types. SharpGLTF remains a Media dependency.
 
+The [direct pose evaluator](scene-pose.md) consumes the same owned document without GLB serialization. It samples exact indexed transforms and complete morph/linear-skin positions into caller-owned workspaces; application animation policy and native rendering remain separate.
+
 ## Preserved data
 
 Scenes, nodes, meshes, images, samplers, materials, and animation targets use explicit indices. Names are labels and may repeat. The builder retains child-before-parent node order, hierarchy, local matrices, shared mesh instances, coincident vertices, exact triangle indices, and original encoded PNG bytes. Separate image and sampler identities allow one image to be sampled differently by two materials. Colors explicitly select normalized byte, normalized unsigned short, or floating-point components. Scoped JSON metadata is copied independently of the source.

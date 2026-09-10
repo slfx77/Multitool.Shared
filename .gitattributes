@@ -1,1 +1,2 @@
-* text=auto eol=lf
+# NuGet writes platform-native line endings; restores must not dirty pinned source.
+**/packages.lock.json text eol=lf

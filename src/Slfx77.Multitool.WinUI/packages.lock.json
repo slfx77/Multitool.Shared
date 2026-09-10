@@ -146,7 +146,7 @@
         "type": "Project",
         "dependencies": {
           "SharpGLTF.Core": "[1.0.6, )",
-          "Slfx77.Multitool.Core": "[0.1.0-preview.20260909.3, )"
+          "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )"
         }
       },
       "SharpGLTF.Core": {

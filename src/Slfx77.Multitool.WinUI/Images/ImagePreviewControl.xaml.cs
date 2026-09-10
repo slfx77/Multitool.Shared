@@ -155,7 +155,7 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(controller);
         _localization = controller;
-        controller.Bind(FitModeItem, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ZoomToFit"));
+        controller.Bind(FitModeItem, ImageZoomOption.LabelProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ZoomToFit"));
         controller.Bind(FilteringCheckbox, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Filtering"));
         controller.Bind(FilteringCheckbox, ToolTipService.ToolTipProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FilteringHelp"));
         BindPlaceholder();

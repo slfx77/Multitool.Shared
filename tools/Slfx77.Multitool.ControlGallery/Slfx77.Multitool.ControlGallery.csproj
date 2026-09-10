@@ -20,5 +20,12 @@
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Vortice.Direct3D12" />
+    <PackageReference Include="Vortice.DXGI" />
+    <PackageReference Include="Vortice.WinUI" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Rendering/NOTICE.md;Rendering/LICENSE.BMT.txt;Rendering/LICENSE.Vortice.txt;Rendering/LICENSE.SharpGen.txt;Rendering/LICENSE.Vortice.Mathematics.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

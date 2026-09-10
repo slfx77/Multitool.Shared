@@ -1,0 +1,133 @@
+using System.Numerics;
+using static Slfx77.Multitool.Core.Models.SceneValidation;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>Validates complete channel domains, exact targets and explicit interpolation semantics.</summary>
+internal static class SceneAnimationValidation
+{
+    /// <summary>Checks all clips without selecting channels by their display names.</summary>
+    /// <param name="document">The document with validated topology and mesh references.</param>
+    /// <param name="targetCounts">The validated morph target count for each mesh.</param>
+    /// <param name="cancellationToken">Cancellation observed throughout channel and key traversal.</param>
+    internal static void Validate(SceneDocument document, int[] targetCounts, CancellationToken cancellationToken)
+    {
+        foreach (var animation in document.Animations)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0)
+                Fail("Animation clips require at least one channel.");
+            if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
+                Fail("An authored clip duration must be finite and nonnegative.");
+            var morphNodes = new HashSet<int>();
+            foreach (var track in animation.MorphTracks)
+            {
+                RequireIndex(track.NodeIndex, document.Nodes.Count, "morph animation node");
+                if (!morphNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's morph channel.");
+                if (document.Nodes[track.NodeIndex].MeshIndex is not { } mesh ||
+                    track.TargetCount <= 0 || targetCounts[mesh] != track.TargetCount)
+                    Fail("A morph channel must match the target node's exact mesh target domain.");
+                ValidateValues(track.Times, track.Weights, track.TargetCount, track.Interpolation, cancellationToken);
+            }
+            var components = new HashSet<(int Node, SceneTransformProperty Property)>();
+            foreach (var track in animation.TransformTracks)
+            {
+                RequireIndex(track.NodeIndex, document.Nodes.Count, "transform animation node");
+                if (!Enum.IsDefined(track.Property)) Fail("Unknown transform animation component.");
+                if (!components.Add((track.NodeIndex, track.Property))) Fail("A clip cannot repeat a node's transform component.");
+                if (document.Nodes[track.NodeIndex].LocalTrs is null)
+                    Fail("Transform channels require explicit authored base components; matrix decomposition is not implicit.");
+                var stride = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
+                ValidateValues(track.Times, track.Values, stride, track.Interpolation, cancellationToken);
+                if (track.Property == SceneTransformProperty.Rotation) ValidateRotations(track, cancellationToken);
+            }
+            var matrixNodes = new HashSet<int>();
+            foreach (var track in animation.MatrixTracks)
+            {
+                RequireIndex(track.NodeIndex, document.Nodes.Count, "matrix animation node");
+                if (!matrixNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's matrix channel.");
+                ValidateMatrixTrack(track, cancellationToken);
+            }
+            foreach (var (node, _) in components)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (matrixNodes.Contains(node)) Fail("A clip cannot drive both a full matrix and a transform component on one node.");
+            }
+        }
+    }
+
+    /// <summary>Checks one immutable matrix curve before its sampler or writer uses it.</summary>
+    /// <param name="track">The exact-node authored matrix channel.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout key validation.</param>
+    internal static void ValidateMatrixTrack(SceneMatrixTrack track, CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
+        ValidateTimes(track.Times, false, cancellationToken);
+        if (track.Matrices.Count != track.Times.Count) Fail("A matrix channel requires one complete matrix per key time.");
+        foreach (var matrix in track.Matrices)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!IsFiniteAffine(matrix)) Fail("Matrix animation keys must be finite and affine.");
+        }
+    }
+
+    /// <summary>Checks finite unit quaternion values without changing their signs or components.</summary>
+    /// <param name="value">The authored quaternion; this method is not used for cubic tangents.</param>
+    /// <returns>Whether its squared length is within 0.0001 of one.</returns>
+    internal static bool IsUnitRotation(Quaternion value) =>
+        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W) &&
+        MathF.Abs(value.LengthSquared() - 1) <= 0.0001f;
+
+    /// <summary>Checks complete key-major vectors and cubic tangent triples without resampling.</summary>
+    /// <param name="times">The key times in seconds.</param>
+    /// <param name="values">Owned component values and optional tangents.</param>
+    /// <param name="stride">Components per value vector.</param>
+    /// <param name="interpolation">The explicit interpolation policy.</param>
+    /// <param name="cancellationToken">Cancellation checked while validating values.</param>
+    private static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
+        SceneInterpolation interpolation, CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(interpolation)) Fail("Unsupported animation interpolation.");
+        var cubic = interpolation == SceneInterpolation.CubicSpline;
+        ValidateTimes(times, cubic, cancellationToken);
+        var parts = cubic ? 3 : 1;
+        if (values.Count % parts != 0 || (long)times.Count * stride != values.Count / parts)
+            Fail("Animation values must contain complete vectors and all declared cubic tangents.");
+        for (var index = 0; index < values.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!float.IsFinite(values[index])) Fail("Animation values and tangents must be finite.");
+        }
+    }
+
+    /// <summary>Checks strict increasing time order and the minimum key count for the interpolation mode.</summary>
+    /// <param name="times">Source key times.</param>
+    /// <param name="cubic">Whether at least two keys are required.</param>
+    /// <param name="cancellationToken">Cancellation checked during time traversal.</param>
+    private static void ValidateTimes(IReadOnlyList<float> times, bool cubic, CancellationToken cancellationToken)
+    {
+        if (times.Count < (cubic ? 2 : 1)) Fail("Animation channels require keys; cubic interpolation requires at least two.");
+        for (var index = 0; index < times.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var time = times[index];
+            if (!float.IsFinite(time) || time < 0 || (index > 0 && time <= times[index - 1]))
+                Fail("Animation times must be finite, nonnegative and strictly increasing.");
+        }
+    }
+
+    /// <summary>Checks quaternion values while retaining unrestricted finite cubic tangent vectors.</summary>
+    /// <param name="track">A structurally validated rotation channel.</param>
+    /// <param name="cancellationToken">Cancellation checked for each key.</param>
+    private static void ValidateRotations(SceneTransformTrack track, CancellationToken cancellationToken)
+    {
+        var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
+        for (var key = 0; key < track.Times.Count; key++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var offset = cubic ? key * 12 + 4 : key * 4;
+            var rotation = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2], track.Values[offset + 3]);
+            if (!IsUnitRotation(rotation)) Fail("Rotation keys must be unit quaternions within 0.0001 squared-length tolerance.");
+        }
+    }
+}

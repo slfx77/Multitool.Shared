@@ -4,22 +4,35 @@ using System.Text;
 using System.Text.Json.Nodes;
 using SharpGLTF.Memory;
 using SharpGLTF.Schema2;
+using SharpGLTF.Transforms;
+using SharpGLTF.Validation;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Builds an owned indexed glTF graph from the supported neutral rigid/morph scene contracts.</summary>
+/// <summary>Builds an indexed glTF graph with exact skin, morph, transform and matrix-channel source identities.</summary>
 /// <remarks>No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.</remarks>
 public static class SceneGltfBuilder
 {
     /// <summary>Validates and builds a graph while preserving exact node and mesh index identities.</summary>
+    /// <param name="document">The immutable normalized source; no parser-owned buffers are changed.</param>
+    /// <param name="intent">Whether native matrix protocols are permitted for a compatible internal viewer.</param>
+    /// <param name="cancellationToken">Cancellation observed during source validation and graph construction.</param>
+    /// <returns>An owned graph for the shared exporter; complete glTF validation occurs during encoding.</returns>
+    /// <exception cref="ArgumentNullException">The source document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The export intent is unknown.</exception>
+    /// <exception cref="InvalidDataException">The source graph is inconsistent or source metadata collides with a reserved key.</exception>
+    /// <exception cref="NotSupportedException">A requested representation cannot preserve the authored data.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before construction finishes.</exception>
     public static GltfDocument Build(SceneDocument document, GltfExportIntent intent,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
-        var model = CreateHierarchy(document, cancellationToken);
+        if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation => animation.MatrixTracks.Count > 0))
+            throw new NotSupportedException("Full matrix animation requires the explicit viewer extension; no interchange fallback is declared.");
+        var model = CreateHierarchy(document, intent, cancellationToken);
         AddMaterials(model, document, cancellationToken);
         AddMeshes(model, document, cancellationToken);
         for (var index = 0; index < document.Nodes.Count; index++)
@@ -28,13 +41,18 @@ public static class SceneGltfBuilder
             if (document.Nodes[index].MeshIndex is { } mesh)
                 model.LogicalNodes[index].Mesh = model.LogicalMeshes[mesh];
         }
-        AddAnimations(model, document, cancellationToken);
+        SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
+        SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new GltfDocument(model, document.SourceFormat, document.Name, intent);
     }
 
     /// <summary>Uses the public schema reader for the small hierarchy so arbitrary source node order survives.</summary>
-    private static ModelRoot CreateHierarchy(SceneDocument document, CancellationToken cancellationToken)
+    /// <param name="document">The validated indexed source graph.</param>
+    /// <param name="intent">Whether exact native rest matrices can use the declared viewer protocol.</param>
+    /// <param name="cancellationToken">Cancellation observed while copying hierarchy metadata.</param>
+    /// <returns>The internal node/skin graph, whose mesh and accessor content is attached by the remaining build steps.</returns>
+    private static ModelRoot CreateHierarchy(SceneDocument document, GltfExportIntent intent, CancellationToken cancellationToken)
     {
         var root = new JsonObject
         {
@@ -50,16 +68,38 @@ public static class SceneGltfBuilder
         });
         root["extras"] = extras;
         var nodes = new JsonArray();
-        foreach (var node in document.Nodes)
+        var extendedMatrices = new JsonArray();
+        for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var node = document.Nodes[nodeIndex];
             var item = new JsonObject { ["name"] = node.Name };
-            if (node.LocalTransform != Matrix4x4.Identity) item["matrix"] = MatrixJson(node.LocalTransform);
+            if (node.LocalTrs is { } transform)
+            {
+                item["translation"] = new JsonArray(transform.Translation.X, transform.Translation.Y, transform.Translation.Z);
+                item["rotation"] = new JsonArray(transform.Rotation.X, transform.Rotation.Y, transform.Rotation.Z, transform.Rotation.W);
+                item["scale"] = new JsonArray(transform.Scale.X, transform.Scale.Y, transform.Scale.Z);
+            }
+            else if (node.LocalTransform != Matrix4x4.Identity)
+            {
+                if (Matrix4x4Factory.IsValid(node.LocalTransform, Matrix4x4Factory.MatrixCheck.LocalTransform))
+                    item["matrix"] = MatrixJson(node.LocalTransform);
+                else
+                {
+                    if (intent == GltfExportIntent.Interchange)
+                        throw new NotSupportedException("This authored local matrix requires the explicit viewer extension; the pinned glTF graph cannot retain it as a standard matrix.");
+                    extendedMatrices.Add(new JsonObject { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) });
+                }
+            }
+            if (node.SkinIndex is { } skin) item["skin"] = skin;
             if (node.Children.Count > 0) item["children"] = IntArray(node.Children);
             if (node.ExtrasJson is not null) item["extras"] = CloneExtras(node.ExtrasJson);
             nodes.Add(item);
         }
         if (nodes.Count > 0) root["nodes"] = nodes;
+        if (extendedMatrices.Count > 0)
+            AddReserved(extras, "multitoolNodeMatrices", new JsonObject { ["version"] = 1, ["nodes"] = extendedMatrices });
+        if (document.Skins.Count > 0) root["skins"] = SceneGltfSkinBuilder.CreatePaletteMetadata(document, cancellationToken);
         var scenes = new JsonArray();
         foreach (var scene in document.Scenes)
         {
@@ -72,12 +112,19 @@ public static class SceneGltfBuilder
         root["scenes"] = scenes;
         using var json = new MemoryStream(Encoding.UTF8.GetBytes(SceneJson.Serialize(root)));
         var context = ReadContext.Create(static _ => throw new InvalidDataException("The hierarchy has no external resources."));
+        // This trusted internal skeleton precedes mesh/accessor construction. Seeding
+        // node.skin also preserves valid local transforms that the public setter rejects.
+        // GltfExporter validates the completed graph during final encoding.
+        if (document.Skins.Count > 0) context.Validation = ValidationMode.Skip;
         var model = context.ReadTextSchema2(json);
         cancellationToken.ThrowIfCancellationRequested();
         return model;
     }
 
     /// <summary>Copies encoded images and binds independent sampling policies without matching labels.</summary>
+    /// <param name="model">The output graph, which receives source-ordered images and materials.</param>
+    /// <param name="document">The validated source images, samplers and material bindings.</param>
+    /// <param name="cancellationToken">Cancellation checked between images and materials.</param>
     private static void AddMaterials(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
     {
         foreach (var source in document.Images)
@@ -122,6 +169,10 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>
+    /// <param name="model">The graph with source-ordered materials already installed.</param>
+    /// <param name="document">The validated source meshes and their owned buffers.</param>
+    /// <param name="cancellationToken">Cancellation observed during primitive and buffer construction.</param>
+    /// <exception cref="InvalidDataException">Source extras use a reserved primitive or morph-name key.</exception>
     private static void AddMeshes(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
     {
         foreach (var source in document.Meshes)
@@ -145,6 +196,7 @@ public static class SceneGltfBuilder
                 }
                 output.Extras = extras;
                 AddVertices(model, output, primitive, cancellationToken);
+                SceneGltfSkinBuilder.AddInfluences(model, output, primitive, cancellationToken);
                 AddIndices(model, output, primitive, cancellationToken);
                 for (var target = 0; target < primitive.MorphTargets.Count; target++)
                     output.SetMorphTargetAccessors(target, new Dictionary<string, Accessor>
@@ -158,6 +210,11 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Writes one interleaved vertex buffer with explicit little-endian components.</summary>
+    /// <param name="model">The graph that owns the encoded buffer.</param>
+    /// <param name="output">The primitive receiving position, normal, color and UV attributes.</param>
+    /// <param name="primitive">The validated source vertices and explicit color encoding.</param>
+    /// <param name="cancellationToken">Cancellation checked every 1024 vertices.</param>
+    /// <exception cref="OverflowException">The encoded buffer exceeds the managed array length domain.</exception>
     private static void AddVertices(ModelRoot model, MeshPrimitive output, ScenePrimitive primitive,
         CancellationToken cancellationToken)
     {
@@ -197,6 +254,14 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Creates a typed view into already owned vertex bytes.</summary>
+    /// <param name="model">The owning output graph.</param>
+    /// <param name="view">The encoded vertex buffer view.</param>
+    /// <param name="offset">The byte offset of the attribute within each vertex.</param>
+    /// <param name="count">The number of vertices.</param>
+    /// <param name="dimensions">The number and layout of components.</param>
+    /// <param name="encoding">The stored component type.</param>
+    /// <param name="normalized">Whether integer components represent normalized values.</param>
+    /// <returns>The new accessor, without copying or reordering vertices.</returns>
     private static Accessor VertexAccessor(ModelRoot model, BufferView view, int offset, int count,
         DimensionType dimensions, EncodingType encoding = EncodingType.FLOAT, bool normalized = false)
     {
@@ -206,6 +271,11 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Writes the exact original triangle indices without builder-side welding or triangle filtering.</summary>
+    /// <param name="model">The owning output graph.</param>
+    /// <param name="output">The primitive receiving the index accessor.</param>
+    /// <param name="primitive">The validated ordered triangle indices.</param>
+    /// <param name="cancellationToken">Cancellation checked every 1024 indices in each pass.</param>
+    /// <exception cref="OverflowException">The encoded index buffer exceeds the managed array length domain.</exception>
     private static void AddIndices(ModelRoot model, MeshPrimitive output, ScenePrimitive primitive,
         CancellationToken cancellationToken)
     {
@@ -225,6 +295,9 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Reserves the component maximum for primitive restart as required by glTF 2.0.</summary>
+    /// <param name="indices">Validated nonnegative vertex references.</param>
+    /// <param name="cancellationToken">Cancellation checked every 1024 indices.</param>
+    /// <returns>Whether every index fits below the reserved unsigned-short maximum.</returns>
     private static bool UseShortIndices(IReadOnlyList<int> indices, CancellationToken cancellationToken)
     {
         for (var index = 0; index < indices.Count; index++)
@@ -236,6 +309,11 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Copies position deltas in the same vertex order as the rest geometry.</summary>
+    /// <param name="model">The graph that owns the output buffer.</param>
+    /// <param name="target">The validated vertex-parallel position deltas.</param>
+    /// <param name="cancellationToken">Cancellation checked every 1024 deltas.</param>
+    /// <returns>A three-component floating-point accessor retaining every delta.</returns>
+    /// <exception cref="OverflowException">The encoded delta buffer exceeds the managed array length domain.</exception>
     private static Accessor CreateMorphAccessor(ModelRoot model, SceneMorphTarget target,
         CancellationToken cancellationToken)
     {
@@ -249,32 +327,10 @@ public static class SceneGltfBuilder
             0, target.PositionDeltas.Count, DimensionType.VEC3);
     }
 
-    /// <summary>Uses exact logical node indices and complete target arrays, including more than eight targets.</summary>
-    private static void AddAnimations(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
-    {
-        foreach (var source in document.Animations)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var animation = model.CreateAnimation(source.Name);
-            if (source.ExtrasJson is not null) animation.Extras = CloneExtras(source.ExtrasJson);
-            foreach (var track in source.MorphTracks)
-            {
-                var keys = new Dictionary<float, ArraySegment<float>>(track.Times.Count);
-                for (var key = 0; key < track.Times.Count; key++)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var weights = new float[track.TargetCount];
-                    for (var target = 0; target < weights.Length; target++)
-                        weights[target] = track.Weights[key * track.TargetCount + target];
-                    keys.Add(track.Times[key], weights);
-                }
-                animation.CreateMorphChannel(model.LogicalNodes[track.NodeIndex], keys, track.TargetCount,
-                    track.Interpolation == SceneInterpolation.Linear);
-            }
-        }
-    }
-
     /// <summary>Converts an explicit wrapping policy without a platform-dependent default.</summary>
+    /// <param name="value">The source texture wrapping policy.</param>
+    /// <returns>The corresponding glTF sampler policy.</returns>
+    /// <exception cref="InvalidDataException">The source policy is unknown.</exception>
     private static TextureWrapMode Wrap(SceneTextureWrap value) => value switch
     {
         SceneTextureWrap.Repeat => TextureWrapMode.REPEAT,
@@ -284,6 +340,9 @@ public static class SceneGltfBuilder
     };
 
     /// <summary>Retains explicit or consumer-default minification instead of introducing a new mip policy.</summary>
+    /// <param name="value">The source minification filter.</param>
+    /// <returns>The equivalent filter or the consumer default.</returns>
+    /// <exception cref="InvalidDataException">The source filter is unknown.</exception>
     private static TextureMipMapFilter MinFilter(SceneTextureFilter value) => value switch
     {
         SceneTextureFilter.Automatic => TextureMipMapFilter.DEFAULT,
@@ -293,6 +352,9 @@ public static class SceneGltfBuilder
     };
 
     /// <summary>Retains explicit or consumer-default magnification.</summary>
+    /// <param name="value">The source magnification filter.</param>
+    /// <returns>The equivalent filter or the consumer default.</returns>
+    /// <exception cref="InvalidDataException">The source filter is unknown.</exception>
     private static TextureInterpolationFilter MagFilter(SceneTextureFilter value) => value switch
     {
         SceneTextureFilter.Automatic => TextureInterpolationFilter.DEFAULT,
@@ -302,9 +364,15 @@ public static class SceneGltfBuilder
     };
 
     /// <summary>Creates independent mutable output metadata from the immutable source representation.</summary>
+    /// <param name="json">Validated object JSON, or null for empty metadata.</param>
+    /// <returns>A new mutable JSON object with no source-owned nodes.</returns>
     private static JsonObject CloneExtras(string? json) => json is null ? new JsonObject() : JsonNode.Parse(json)!.AsObject();
 
     /// <summary>Refuses to overwrite application data with a shared metadata key.</summary>
+    /// <param name="extras">The output metadata object.</param>
+    /// <param name="key">The reserved key to install.</param>
+    /// <param name="value">The unattached metadata value transferred to this object.</param>
+    /// <exception cref="InvalidDataException">The key is already present.</exception>
     private static void AddReserved(JsonObject extras, string key, JsonNode value)
     {
         if (extras.ContainsKey(key)) throw new InvalidDataException($"Source extras already contain reserved key '{key}'.");
@@ -312,6 +380,8 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Copies exact integer references into the graph seed without serializer reflection.</summary>
+    /// <param name="values">The finite ordered references to enumerate once.</param>
+    /// <returns>A newly owned array preserving the original reference order.</returns>
     private static JsonArray IntArray(IEnumerable<int> values)
     {
         var array = new JsonArray();
@@ -320,6 +390,8 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Preserves row-vector matrix component order in glTF's column-major JSON convention.</summary>
+    /// <param name="matrix">The finite affine source matrix.</param>
+    /// <returns>All 16 original components in serialized order.</returns>
     private static JsonArray MatrixJson(Matrix4x4 matrix) =>
         new(matrix.M11, matrix.M12, matrix.M13, matrix.M14,
             matrix.M21, matrix.M22, matrix.M23, matrix.M24,
@@ -327,6 +399,8 @@ public static class SceneGltfBuilder
             matrix.M41, matrix.M42, matrix.M43, matrix.M44);
 
     /// <summary>Writes three IEEE single-precision components in little-endian order.</summary>
+    /// <param name="destination">A writable span containing at least 12 bytes.</param>
+    /// <param name="value">The exact source components.</param>
     private static void WriteVector3(Span<byte> destination, Vector3 value)
     {
         BinaryPrimitives.WriteSingleLittleEndian(destination, value.X);
@@ -335,6 +409,9 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Quantizes only when the adapter explicitly requests normalized integer colors.</summary>
+    /// <param name="destination">A writable span sized for the selected four-component encoding.</param>
+    /// <param name="color">The validated source RGBA components.</param>
+    /// <param name="encoding">The source-selected normalized integer or floating-point encoding.</param>
     private static void WriteColor(Span<byte> destination, Vector4 color, SceneColorEncoding encoding)
     {
         Span<float> values = [color.X, color.Y, color.Z, color.W];

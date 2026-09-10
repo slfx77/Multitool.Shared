@@ -6,25 +6,55 @@ namespace Slfx77.Multitool.Core.Models;
 public sealed class SceneNode
 {
     /// <summary>Copies child identities and retains an authored affine transform without decomposition.</summary>
+    /// <param name="name">The display label; the containing document's node index supplies identity.</param>
+    /// <param name="localTransform">The exact local matrix, composed before its parent for row vectors.</param>
+    /// <param name="children">Ordered child indices to snapshot; null supplies no children.</param>
+    /// <param name="meshIndex">An optional reusable mesh index.</param>
+    /// <param name="extrasJson">Optional object-shaped source metadata copied independently.</param>
+    /// <param name="skinIndex">An optional skin palette bound to this mesh instance.</param>
+    /// <remarks>Numeric values and document-relative references are checked by <see cref="SceneValidation.Validate"/>.</remarks>
+    /// <exception cref="ArgumentNullException">The label is null.</exception>
+    /// <exception cref="ArgumentException">Metadata is valid JSON but is not an object.</exception>
+    /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public SceneNode(string name, Matrix4x4 localTransform, IEnumerable<int>? children = null,
-        int? meshIndex = null, string? extrasJson = null)
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
         LocalTransform = localTransform;
         Children = SceneCollections.Copy(children ?? []);
         MeshIndex = meshIndex;
+        SkinIndex = skinIndex;
         ExtrasJson = SceneCollections.Extras(extrasJson);
+    }
+
+    /// <summary>Retains explicit authored transform components for channels that target individual components.</summary>
+    /// <param name="name">The source label, which need not be unique.</param>
+    /// <param name="transform">The authored translation, rotation and scale.</param>
+    /// <param name="children">Ordered child node indices.</param>
+    /// <param name="meshIndex">An optional reusable mesh index.</param>
+    /// <param name="extrasJson">Optional object-shaped source metadata.</param>
+    /// <param name="skinIndex">An optional skin index bound to this mesh instance.</param>
+    /// <remarks>The hierarchy uses these components for child transforms even when the node itself contains a skinned mesh.</remarks>
+    public SceneNode(string name, SceneTrs transform, IEnumerable<int>? children = null,
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null)
+        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex)
+    {
+        LocalTrs = transform;
     }
 
     /// <summary>The node label; repeated names are allowed.</summary>
     public string Name { get; }
     /// <summary>The authored model-space local matrix.</summary>
     public Matrix4x4 LocalTransform { get; }
+    /// <summary>Explicit authored components, or null for a matrix-only node.</summary>
+    public SceneTrs? LocalTrs { get; }
     /// <summary>Exact child node indices, in source order.</summary>
     public IReadOnlyList<int> Children { get; }
     /// <summary>The reusable mesh index, or no geometry.</summary>
     public int? MeshIndex { get; }
+    /// <summary>The exact skin palette used by this mesh instance, or no skin.</summary>
+    public int? SkinIndex { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

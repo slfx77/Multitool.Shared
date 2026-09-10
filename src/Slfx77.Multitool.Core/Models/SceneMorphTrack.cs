@@ -20,8 +20,8 @@ public sealed class SceneMorphTrack
     public int TargetCount { get; }
     /// <summary>Finite, nonnegative, strictly increasing seconds.</summary>
     public IReadOnlyList<float> Times { get; }
-    /// <summary>Key-major weights with exactly time count times target count entries.</summary>
+    /// <summary>Key-major weights; cubic keys contain complete incoming-tangent, value and outgoing-tangent vectors.</summary>
     public IReadOnlyList<float> Weights { get; }
-    /// <summary>Explicit supported interpolation; native next-key and cubic tracks are not represented.</summary>
+    /// <summary>Explicit interpolation, including authored cubic tangents without resampling.</summary>
     public SceneInterpolation Interpolation { get; }
 }

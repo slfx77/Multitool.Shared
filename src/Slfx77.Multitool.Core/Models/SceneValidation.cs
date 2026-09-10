@@ -24,7 +24,8 @@ public static class SceneValidation
                 ValidatePrimitive(primitive, document.Materials.Count, targetCounts[meshIndex], cancellationToken);
         }
 
-        ValidateAnimations(document, targetCounts, cancellationToken);
+        SceneSkinValidation.Validate(document, cancellationToken);
+        SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -64,6 +65,8 @@ public static class SceneValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsFiniteAffine(node.LocalTransform)) Fail("Node transforms must be finite affine matrices.");
+            if (node.LocalTrs is { } transform && !SceneAnimationValidation.IsUnitRotation(transform.Rotation))
+                Fail("Authored local rotations must be unit quaternions within 0.0001 squared-length tolerance.");
             if (node.MeshIndex is { } mesh) RequireIndex(mesh, document.Meshes.Count, "node mesh");
             foreach (var child in node.Children)
             {
@@ -163,52 +166,17 @@ public static class SceneValidation
         }
     }
 
-    /// <summary>Checks exact node targets, strict time order and complete key-major weight buffers.</summary>
-    private static void ValidateAnimations(SceneDocument document, int[] targetCounts,
-        CancellationToken cancellationToken)
-    {
-        foreach (var animation in document.Animations)
-        {
-            if (animation.MorphTracks.Count == 0) Fail("Animation clips require at least one channel.");
-            var nodes = new HashSet<int>();
-            foreach (var track in animation.MorphTracks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                RequireIndex(track.NodeIndex, document.Nodes.Count, "animation node");
-                if (!nodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's morph channel.");
-                if (document.Nodes[track.NodeIndex].MeshIndex is not { } mesh ||
-                    track.TargetCount <= 0 || targetCounts[mesh] != track.TargetCount)
-                    Fail("A morph channel must match the target node's exact mesh target domain.");
-                if (!Enum.IsDefined(track.Interpolation)) Fail("Unsupported morph interpolation.");
-                if (track.Times.Count == 0 || (long)track.Times.Count * track.TargetCount != track.Weights.Count)
-                    Fail("Morph weights must contain one complete target vector per time.");
-                for (var index = 0; index < track.Times.Count; index++)
-                {
-                    if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    var time = track.Times[index];
-                    if (!float.IsFinite(time) || time < 0 || (index > 0 && time <= track.Times[index - 1]))
-                        Fail("Morph times must be finite, nonnegative and strictly increasing.");
-                }
-                for (var index = 0; index < track.Weights.Count; index++)
-                {
-                    if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    if (!float.IsFinite(track.Weights[index])) Fail("Morph weights must be finite.");
-                }
-            }
-        }
-    }
-
     /// <summary>Checks a signed index without accepting negative values through unsigned conversion.</summary>
-    private static void RequireIndex(int index, int count, string role)
+    internal static void RequireIndex(int index, int count, string role)
     {
         if ((uint)index >= (uint)count) Fail($"Invalid {role} index {index} for {count} entries.");
     }
 
     /// <summary>Reports invalid normalized data without silently selecting a less strict exporter.</summary>
-    private static void Fail(string message) => throw new InvalidDataException(message);
+    internal static void Fail(string message) => throw new InvalidDataException(message);
 
     /// <summary>Checks all vector components without normalization.</summary>
-    private static bool IsFinite(Vector3 value) =>
+    internal static bool IsFinite(Vector3 value) =>
         float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
 
     /// <summary>Checks finite standard glTF color factors without clamping native values.</summary>
@@ -217,7 +185,7 @@ public static class SceneValidation
         value.Z is >= 0 and <= 1 && value.W is >= 0 and <= 1;
 
     /// <summary>Checks the full authored affine matrix; shear and singular scales are retained.</summary>
-    private static bool IsFiniteAffine(Matrix4x4 matrix) =>
+    internal static bool IsFiniteAffine(Matrix4x4 matrix) =>
         IsFinite(new Vector3(matrix.M11, matrix.M12, matrix.M13)) &&
         IsFinite(new Vector3(matrix.M21, matrix.M22, matrix.M23)) &&
         IsFinite(new Vector3(matrix.M31, matrix.M32, matrix.M33)) &&

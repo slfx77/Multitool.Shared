@@ -15,12 +15,23 @@ public sealed class PresentationActivity : IDisposable
 {
     private readonly FrameworkElement _owner;
     private readonly Action _onDeactivated;
+    private readonly Action? _onActivated;
     private readonly List<(UIElement Element, long Token)> _registrations = [];
     private bool _loaded;
     private bool _wasActive;
+    private bool _reportedActive;
     private bool _evaluationQueued;
     private bool _disposed;
     private int _generation;
+
+    /// <summary>Preserves the existing departure-only constructor for source and binary consumers.</summary>
+    /// <param name="owner">The presentation whose loaded state and visible ancestry are observed.</param>
+    /// <param name="onDeactivated">The owning UI thread's playback-stop or departure callback.</param>
+    /// <exception cref="ArgumentNullException">The owner or callback is null.</exception>
+    public PresentationActivity(FrameworkElement owner, Action onDeactivated)
+        : this(owner, onDeactivated, null)
+    {
+    }
 
     /// <summary>Observes an existing presentation without invoking its callback for an initial hidden mount.</summary>
     /// <param name="owner">The retained media body whose own visibility and visual ancestors determine activity.</param>
@@ -28,13 +39,16 @@ public sealed class PresentationActivity : IDisposable
     /// A synchronous UI-thread callback invoked once per active-to-inactive transition. The caller owns
     /// playback cancellation, asynchronous work, error handling, and any final stop during disposal.
     /// </param>
+    /// <param name="onActivated">Optional UI-thread wake-up after a visible load or settled inactive-to-active
+    /// transition. It requests presentation only; it must not implicitly restart stopped playback.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
-    public PresentationActivity(FrameworkElement owner, Action onDeactivated)
+    public PresentationActivity(FrameworkElement owner, Action onDeactivated, Action? onActivated)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(onDeactivated);
         _owner = owner;
         _onDeactivated = onDeactivated;
+        _onActivated = onActivated;
         _owner.Loaded += OnLoaded;
         _owner.Unloaded += OnUnloaded;
         _loaded = _owner.IsLoaded;
@@ -42,6 +56,7 @@ public sealed class PresentationActivity : IDisposable
         {
             RegisterAncestors();
             _wasActive = IsActive;
+            _reportedActive = _wasActive;
         }
     }
 
@@ -80,6 +95,7 @@ public sealed class PresentationActivity : IDisposable
         _disposed = true;
         _loaded = false;
         _wasActive = false;
+        _reportedActive = false;
         InvalidateEvaluation();
         _owner.Loaded -= OnLoaded;
         _owner.Unloaded -= OnUnloaded;
@@ -101,6 +117,8 @@ public sealed class PresentationActivity : IDisposable
         _loaded = true;
         RegisterAncestors();
         _wasActive = IsActive;
+        _reportedActive = _wasActive;
+        if (_reportedActive) _onActivated?.Invoke();
     }
 
     /// <summary>Retires an active presentation immediately when its visual-tree lifetime ends.</summary>
@@ -116,6 +134,7 @@ public sealed class PresentationActivity : IDisposable
         var wasActive = _wasActive;
         _loaded = false;
         _wasActive = false;
+        _reportedActive = false;
         InvalidateEvaluation();
         UnregisterAncestors();
         if (wasActive)
@@ -188,10 +207,16 @@ public sealed class PresentationActivity : IDisposable
         _evaluationQueued = false;
         var active = IsActive;
         var departed = _wasActive && !active;
+        var activated = !_reportedActive && active;
         _wasActive = active;
+        _reportedActive = active;
         if (departed)
         {
             _onDeactivated();
+        }
+        else if (activated)
+        {
+            _onActivated?.Invoke();
         }
     }
 

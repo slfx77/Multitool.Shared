@@ -1,0 +1,102 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Native WinUI scene presentation sharing source ownership, camera, animation and Direct3D rendering.</summary>
+/// <remarks>Configure once with the owning window's shared graphics provider. Keep this outer control
+/// through navigation/language changes and publish retained-pane activity explicitly. The window must
+/// await DisposeAsync before destroying its handle, then retire its shared graphics provider. Failed
+/// cleanup retains owners in this control and must be reported instead of claiming successful shutdown.</remarks>
+public sealed class NativeSceneView : ContentControl, IAsyncDisposable
+{
+    private readonly NativeSceneController _controller;
+
+    /// <summary>Creates a stable native presentation host without acquiring graphics or a source.</summary>
+    public NativeSceneView()
+    {
+        IsTabStop = false;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        VerticalContentAlignment = VerticalAlignment.Stretch;
+        _controller = new NativeSceneController(this);
+        _controller.StateChanged += OnControllerStateChanged;
+    }
+
+    /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
+    public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;
+    /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
+    public event EventHandler? StateChanged;
+
+    /// <summary>Borrows one owning-window graphics provider for every source opened in this view.</summary>
+    /// <param name="graphics">Shared provider whose lifetime encloses this view and its retained failed owners.</param>
+    public void Configure(Direct3D12Graphics graphics) => _controller.Configure(graphics);
+
+    /// <summary>Opens one normalized source using the shared CPU preparation and native renderer implementation.</summary>
+    /// <param name="acquire">Acquires and transfers a fresh NativeSceneInput inside its invocation; do not capture untracked leases.</param>
+    /// <param name="preparation">Independent sample, encoded-image and pixel budgets.</param>
+    /// <param name="appearance">Explicit source-coordinate camera and lighting settings.</param>
+    /// <param name="limits">Independent aligned GPU allocation limits.</param>
+    /// <param name="sourceCancellation">Source lifetime, observed during preparation and after adoption.</param>
+    /// <returns>True after preparation and host attachment; Snapshot separately reports actual presentation.</returns>
+    public Task<bool> ReplaceAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
+        NativeScenePreparationOptions preparation, NativeSceneAppearance appearance, NativeSceneLimits limits,
+        CancellationToken sourceCancellation = default) =>
+        _controller.ReplaceAsync(acquire, preparation, appearance, limits, sourceCancellation);
+
+    /// <summary>Clears the source and waits for native dependents and source retention to retire.</summary>
+    /// <returns>The tracked clear operation, including any retained cleanup error.</returns>
+    public Task ClearAsync() => _controller.ClearAsync();
+
+    /// <summary>Changes camera and lighting without replacing the source, sample or native resource graph.</summary>
+    /// <param name="appearance">Complete immutable settings for the actual surface aspect.</param>
+    public void SetAppearance(NativeSceneAppearance appearance) => _controller.SetAppearance(appearance);
+
+    /// <summary>Samples rest state and stops the previous animation.</summary>
+    /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
+    /// <returns>True after both positions and normals publish successfully.</returns>
+    public bool SampleRest(CancellationToken cancellationToken = default) => _controller.SampleRest(cancellationToken);
+
+    /// <summary>Seeks an exact original clip index using absolute sample time.</summary>
+    /// <param name="clipIndex">Original document index, independent of duplicate clip names.</param>
+    /// <param name="seconds">Finite nonnegative time with no implicit looping.</param>
+    /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
+    /// <returns>True after the complete sample publishes; failures retain the previous complete frame.</returns>
+    public bool Seek(int clipIndex, float seconds, CancellationToken cancellationToken = default) =>
+        _controller.Seek(clipIndex, seconds, cancellationToken);
+
+    /// <summary>Plays a verified explicit clip interval while the presentation is active.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="durationSeconds">Positive finite interval end, supplied from authored timing or an explicit adapter policy.</param>
+    /// <param name="loop">Whether that interval repeats.</param>
+    /// <returns>False for an inactive/hidden view or a failed starting sample.</returns>
+    public bool Play(int clipIndex, float durationSeconds, bool loop = false) =>
+        _controller.Play(clipIndex, durationSeconds, loop);
+
+    /// <summary>Pauses at the last complete sample without restarting on navigation or remount.</summary>
+    public void Pause() => _controller.Pause();
+
+    /// <summary>Stops animation and resets the selected clip to its start, or samples rest.</summary>
+    /// <returns>Whether the complete reset sample succeeds.</returns>
+    public bool Stop() => _controller.Stop();
+
+    /// <summary>Publishes retained-pane navigation activity and stops/resets playback when leaving.</summary>
+    /// <param name="active">Whether this view's containing pane is selected.</param>
+    public void SetPresentationActive(bool active) => _controller.SetPresentationActive(active);
+
+    /// <summary>Drains owned source/native work before the owning window destroys its native handle.</summary>
+    /// <returns>The same shutdown task for repeated calls; failure does not authorize releasing graphics prerequisites.</returns>
+    public ValueTask DisposeAsync() => _controller.DisposeAsync();
+
+    /// <summary>Forwards stable outer-control identity while containing independent observer failures.</summary>
+    /// <param name="sender">The exclusively owned controller.</param>
+    /// <param name="args">Queued state notification after native work completes.</param>
+    private void OnControllerStateChanged(object? sender, EventArgs args)
+    {
+        if (StateChanged is not { } handlers) return;
+        foreach (EventHandler handler in handlers.GetInvocationList())
+        {
+            try { handler(this, EventArgs.Empty); }
+            catch (Exception) { /* State observers do not own the source or native renderer. */ }
+        }
+    }
+}

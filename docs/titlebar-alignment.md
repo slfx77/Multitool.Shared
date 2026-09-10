@@ -56,8 +56,23 @@ These receipts are `TestOutput/pending-stock-controls/`'s
 Earlier failed geometry attempts remain preserved, including the native long
 title failure that prompted the width constraint. The checks cover the pinned
 default template and normal shell lifetime; an SDK or runtime-template change
-requires renewed template-part and lifetime verification. App-specific bitmap
-icon resolution still requires each app's published-bundle check.
+requires renewed template-part and lifetime verification.
+
+Bethesda's clean recursive checkout at application checkpoint
+`a5d8cf4cccae10827a1946336670d649fc1a6a4a`, with shared commit
+`257ae9e21b4d5ded956ec512ad5a11ea5abe66f7`, restored from public NuGet in locked
+mode, built and published with zero warnings or errors. Its established GUI
+`SkipAnalyzers=true` setting applies; this is not analyzer acceptance. The
+published executable's SHA-256 is
+`7bc98a94b8fe900354ea12755d2ffc992f7f7746504b1ab282829514e29449a4`.
+Native checks passed expanded, collapsed, reopened and narrow layouts, retained
+Help outside Explore, invoked the actual shortcuts dialog and retained the
+title-bar instance. Visual review confirms that the existing full-color icon
+resolves from the published bundle and appears before the title. The receipt is
+`TestOutput/pending-stock-controls/bmt-titlebar-native-2/receipt.json`; the first
+attempt preserves a harness failure from looking for a child navigation item
+inside the closed compact sidebar. Neversoft's bitmap still requires its own
+published-bundle check.
 
 [Microsoft's TitleBar guidance](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/title-bar)
 describes these native regions and their relationship to system caption buttons.

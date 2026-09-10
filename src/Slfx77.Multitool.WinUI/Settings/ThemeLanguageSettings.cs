@@ -134,11 +134,13 @@ public sealed partial class ThemeLanguageSettings : UserControl, IAsyncDisposabl
     /// <param name="tag">The invariant preference value.</param>
     /// <param name="id">The stable automation identifier.</param>
     /// <param name="arguments">Captured values for fallback-language captions.</param>
-    /// <returns>The existing item registered for in-place refresh.</returns>
+    /// <returns>A stable item whose visual and accessible captions refresh without replacing its preference value.</returns>
     private ComboBoxItem Choice(string key, object tag, string id, params object?[] arguments)
     {
-        var item = new ComboBoxItem { Tag = tag };
-        Bind(item, ContentControl.ContentProperty, key, arguments);
+        var caption = new TextBlock();
+        var item = new ComboBoxItem { Tag = tag, Content = caption };
+        Bind(caption, TextBlock.TextProperty, key, arguments);
+        Bind(item, AutomationProperties.NameProperty, key, arguments);
         AutomationProperties.SetAutomationId(item, id);
         return item;
     }

@@ -1,0 +1,758 @@
+{
+  "upstream": "https://github.com/vpenades/SharpGLTF",
+  "tag": "v1.0.6",
+  "commit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
+  "scope": "Core source closure and unchanged provenance/build metadata",
+  "files": [
+    {
+      "path": "Directory.Packages.props",
+      "gitBlob": "77021b91934bdd91e15d5ac7798269875ee5cd78",
+      "sha256": "4a0df7b3d6357821f75d4f99da2b9baffed536dcb01c3187738e9fb576f5c7fd",
+      "length": 2746
+    },
+    {
+      "path": "LICENSE",
+      "gitBlob": "d9d42e98d0a53ea2cf289a33189743986905f51e",
+      "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469",
+      "length": 1072
+    },
+    {
+      "path": "src/Directory.Build.props",
+      "gitBlob": "3ee82d0d80668d9f65f8d9441b3be1e31c45a61f",
+      "sha256": "28fcb717e64e691e4a45dc3f2b837e69b5f92473dc3115a99ef70d17d6153743",
+      "length": 5296
+    },
+    {
+      "path": "src/Shared/Guard.cs",
+      "gitBlob": "b3a63294b361e715f14cb29dbe3b43ebd8417edf",
+      "sha256": "7b353ada78707682b83e89d1b3c7f43c01d808e91a06b798646c8ac30cc6e5b1",
+      "length": 15719
+    },
+    {
+      "path": "src/Shared/SharpGLTF.PublicKey.props",
+      "gitBlob": "45748a70e1d0221b8c0affbe6e851c6858c09ae5",
+      "sha256": "cc03fe9c2759df3391628e028d97687f9540f1c33273df3e10d6d375cfe356d6",
+      "length": 787
+    },
+    {
+      "path": "src/Shared/SharpGLTF.snk",
+      "gitBlob": "23492613af7dc634d6c4767124dcc3818ee4c014",
+      "sha256": "7288624ea8d5cfff20d107e73626f60db90e4fcc9a1ae51aed7d76f902219532",
+      "length": 596
+    },
+    {
+      "path": "src/Shared/_Extensions.cs",
+      "gitBlob": "e4ffad9423ae60446f3f7d7e132fe7e70fe13af4",
+      "sha256": "0e3a5662d97f4b97f90c78accb033100bc8f00b3d62ea912e699c82514f29b32",
+      "length": 38052
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSampler.cs",
+      "gitBlob": "c8a14a0d975b7abf566a9d9a8dbefb0044f4b0fe",
+      "sha256": "667da827dfdd481a3ded36068e791fb24b368ed9e538005588b59ad78e081de8",
+      "length": 26836
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSamplers.Cubic.cs",
+      "gitBlob": "aac5901411bcf3cdf4d7920607363ca503aa90d5",
+      "sha256": "50006d39176858246f9a3a1b7f0fa75f5f53582a617935054c1e731c65127d84",
+      "length": 2877
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSamplers.Fixed.cs",
+      "gitBlob": "7aef624766f7ea2399da66cf44c8027f05b90d51",
+      "sha256": "d2d674c32d200c9d4f1aff246ca43ffb79a0fe53e256dd5bc5552c0edf6bb5a6",
+      "length": 1806
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSamplers.Linear.cs",
+      "gitBlob": "719ad998fe4318a72313d8801f9938810cc14036",
+      "sha256": "875352a22dbb0efc6b70ab05e3faac3ed5c185792e96f9c396cb3d0f4f2c07d6",
+      "length": 2259
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSamplers.Step.cs",
+      "gitBlob": "6db57d048fa44ab2f3de11d12410df616fa11d9e",
+      "sha256": "7411fd0b67fc07e29c483032b0c9c5a4d38a8102d871ea955237429090cbb286",
+      "length": 2237
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/CurveSamplers.Traits.cs",
+      "gitBlob": "4b82ea8686ff04a4238791f36254afe1fc7322b4",
+      "sha256": "9f147762064d3a288cc5a27fc77adc38bb600c49d60f2ea465af6060ced6b91c",
+      "length": 6578
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/FastCurveSampler.cs",
+      "gitBlob": "041720bef732d5b43af2309959953624ce901837",
+      "sha256": "f327dd959b826ac24525e95076526ab01c0fc57831e853d0eeba38bc80ee16f7",
+      "length": 2735
+    },
+    {
+      "path": "src/SharpGLTF.Core/Animations/Interfaces.cs",
+      "gitBlob": "7632538310a8d9c8a162862c084ede587a091622",
+      "sha256": "46a6a283cd2319518a3e5f4103155b10616658ab9d470906717deae0dd0990a3",
+      "length": 2096
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/ChildSetter.cs",
+      "gitBlob": "41cfcae7c9d45124f91395b829d18e494d664c9b",
+      "sha256": "7567bcff88cd2e2bae2a60c3239f04bc73aa175c746e6c06221a49c37bb25db1",
+      "length": 1370
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/ChildrenDictionary.cs",
+      "gitBlob": "75f56456cade40a9b78277f739f1ec791b895926",
+      "sha256": "7d3c75e522eedac47e4bdd83e1b95e068a36f7509a742411562b4197aaf69a1a",
+      "length": 5731
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/ChildrenList.cs",
+      "gitBlob": "871633fb717cf4b4eb047557eb65cd4b00457c5f",
+      "sha256": "868ab94983223b71bd9446db4c665f4c5a334bcc87035c487af327bf129ef3fb",
+      "length": 7527
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/IChildOf.cs",
+      "gitBlob": "6b55b0524481b51573d51fc75e5d4568c7126dfd",
+      "sha256": "670061faed78d65e37e7a727306ea5c54b9b48d2f89defd6c90aed3090aed0a0",
+      "length": 908
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/IChildOfDictionary.cs",
+      "gitBlob": "428138f276ab37edbfe40378b47ebd528c3f9ed2",
+      "sha256": "b9384ac1dc854701f60d43a4d7828cfc145c2b09e03bbb627b269f3bf0b2ae8c",
+      "length": 1323
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/IChildOfList.cs",
+      "gitBlob": "45fe9b31eba755d833648ca3826feece31be4e16",
+      "sha256": "d1f5a1188b51372e603e4f6ff6e40efd6552afd84c2174cac6ef15087ee93476",
+      "length": 1201
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/LinqDictionary.cs",
+      "gitBlob": "e475519c57406d29252583a7624970af46ffb6ad",
+      "sha256": "65311f2805e06411614b3045672020402fdd99f329ff0d43548ea95c7f0a5112",
+      "length": 5663
+    },
+    {
+      "path": "src/SharpGLTF.Core/Collections/ReferenceComparer.cs",
+      "gitBlob": "3a31f5516a4bda00ef7351a816a8d37f7dd5d0f1",
+      "sha256": "3d4b8c6252af627a51f8f7a4c70e272d67447ee8049b5ae0805756db4863cfd3",
+      "length": 952
+    },
+    {
+      "path": "src/SharpGLTF.Core/Diagnostics/DebugViews.cs",
+      "gitBlob": "8177af8c86ea646087a0fbf918a6cea52fdcacf4",
+      "sha256": "f434baa1a8977819ce0bff22a1e180cf324c4766c158a2594a3dbd92d01a1d6f",
+      "length": 4934
+    },
+    {
+      "path": "src/SharpGLTF.Core/Diagnostics/DebuggerDisplay.cs",
+      "gitBlob": "7ba224709da6f7e99516286274258f792e5ef8a2",
+      "sha256": "6542df9898b0024c49abe849b692d94ae04071d99a08d183e600c376da79802e",
+      "length": 6886
+    },
+    {
+      "path": "src/SharpGLTF.Core/IO/JsonSerializable.cs",
+      "gitBlob": "e37ae58867d1e15a2eab45b134ef889629675107",
+      "sha256": "530cac0d478785f6ee4de11974d17e3ffb71bae50cd95d202f39971bb0b61604",
+      "length": 24762
+    },
+    {
+      "path": "src/SharpGLTF.Core/IO/Serialization.cs",
+      "gitBlob": "13d48dbd25be33f83f97f754cd615e1449bb4bba",
+      "sha256": "293ec3c3031278d6bb0f931b0a3b1435817827696a31e8010e60007c311c17ba",
+      "length": 11405
+    },
+    {
+      "path": "src/SharpGLTF.Core/IO/UnknownNode.cs",
+      "gitBlob": "90381219677915b510c4a822de076245ca04b046",
+      "sha256": "88df32122bfe5fbfbbbf488cb174b2a12db4243d5dc8e841d73d27ef3417f8e9",
+      "length": 2578
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/AttributeFormat.cs",
+      "gitBlob": "a81b3c630f9d801b61988b963df62426f2db2902",
+      "sha256": "9198b35332b987577d267846b0a3d3dbe214197fbfeb881b6eae3625bc187c84",
+      "length": 5640
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/ColorArray.cs",
+      "gitBlob": "29f67d0a01556deb5aafe6f98d72beec315e22db",
+      "sha256": "23395da2d08234ff920fac2e713018966587efd235313cfa1f2ea7a4ae1f4db2",
+      "length": 5891
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/EncodedArrays.cs",
+      "gitBlob": "8103fadecb9e6dcb4364b565e53e733c5ad8fb5d",
+      "sha256": "e0ac293ef3af406b99f79ebac92039388a04aaaf31d2bbcfa5001b1784d28213",
+      "length": 2531
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/FloatingArrays.cs",
+      "gitBlob": "ccce77d52ed601c1b699470be34c789a3d1f3557",
+      "sha256": "9c91f965af1cb40da76c4a085f624c37a33b5259084f7be806a1aa2121b095e1",
+      "length": 52087
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/IAccessorArray.cs",
+      "gitBlob": "889ecd30b4dda9588a108bac488bfdcb3bf41192",
+      "sha256": "474c899842c01c4449d2cd60c2fa1b369a9c409db99a8ced2d81ed97ee79114b",
+      "length": 5415
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/IntegerArrays.cs",
+      "gitBlob": "487de9479335525558ecdea708ba2b52ef5d7583",
+      "sha256": "470ff60432edcae34ff6f04793cf0a95cd1f1fc2c0934db88b2433c998d6cda9",
+      "length": 6264
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs",
+      "gitBlob": "c17d06a5786f496989b42482bd07a900d598b10a",
+      "sha256": "45b685515c58bbf11c4edf3986c034a2301baab8bfefa43f6133f68809a42031",
+      "length": 11694
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/MemoryAccessor.cs",
+      "gitBlob": "311a89229f070d1402c139e8876af9fab2a27d21",
+      "sha256": "0a4f55c6be00ca5fdd408e193352ab1ca20d35b06775c2384593cfa8fb6a386a",
+      "length": 13947
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/MemoryAccessorInfo.cs",
+      "gitBlob": "6ce57f9f16a9beb7059fb1b0c934710241de35fb",
+      "sha256": "32f41f6c5f4479b9d19df615579b5a106581c7c40656cdb1525e710c368dd65c",
+      "length": 10750
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/MemoryImage.cs",
+      "gitBlob": "c73acdaa955811089c4dbcd73f9a15c1fe2086be",
+      "sha256": "b4bec338c1793d04cc1c9d4508d77a1a0264c3982e3f5fd136bd448d48006cc8",
+      "length": 21846
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/README.md",
+      "gitBlob": "3172e467be4fcddeaac462550e68cd1581ec3529",
+      "sha256": "241761b0a9d4e582baa19003134c9728a69e71a2096a48ada61e08bbd2a1da83",
+      "length": 1115
+    },
+    {
+      "path": "src/SharpGLTF.Core/Memory/SparseArrays.cs",
+      "gitBlob": "42327519c30b7bcd675a15b7d97f632beabb305f",
+      "sha256": "4a8d1aa7e6c18321c9d06eec1f6c1bc29ebe05de877e8cf80177cb97c92476fe",
+      "length": 3712
+    },
+    {
+      "path": "src/SharpGLTF.Core/README.md",
+      "gitBlob": "217543e83273222f7485c15a58046f60671d0dfe",
+      "sha256": "60546b264adcba7606fdfb0a3baee42015cfa374c12f8b7f7875addae86f5b38",
+      "length": 5869
+    },
+    {
+      "path": "src/SharpGLTF.Core/Reflection/FieldInfo.cs",
+      "gitBlob": "27d1ea16545292d46304d5290f3a8ccd928c1e14",
+      "sha256": "6f55b81e6eb22a48cb12e07a6ee08b7855babe59d9fc91c1082275dc86201721",
+      "length": 3612
+    },
+    {
+      "path": "src/SharpGLTF.Core/Reflection/Interfaces.cs",
+      "gitBlob": "eca8f026781e4a6d31600dd11821044b64654628",
+      "sha256": "17d0344c1e354bba85a8ddd7b294a31c2409ac776d4a1f369a801d74b3959a09",
+      "length": 1050
+    },
+    {
+      "path": "src/SharpGLTF.Core/Reflection/JsonReflectable.cs",
+      "gitBlob": "8ad1549f3af27df67ab4aa469f4b14cccff75a51",
+      "sha256": "3b578091a9519de6cee0ca162ae957403d7d466cb7a6e906b84fe079343bfd42",
+      "length": 1918
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.AnimPointer.g.cs",
+      "gitBlob": "94279086572fdb47e021ad872b3c01c68aeca1fa",
+      "sha256": "edc58ea8c450eb1131b4e5a9c419f434af804fb13ea077d549f4570603ba557e",
+      "length": 2684
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Anisotropy.g.cs",
+      "gitBlob": "561c2cc682dc50eb208a84b300ab1d397759ca7d",
+      "sha256": "34bd3cd31675b9a44c8a33bcf91c1d95b1e2823064597f7e47b5e0efe52729b1",
+      "length": 3963
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.ClearCoat.g.cs",
+      "gitBlob": "3539c9ce818c981faa02eba0d73f205015c7470a",
+      "sha256": "f948f9cd6b73707ba8725a6cb88aa6249b792670ad95047e7680a730c7c0784d",
+      "length": 5247
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.DiffuseTransmission.g.cs",
+      "gitBlob": "17ef848f4a2df0385ba69137c797878b9288e86b",
+      "sha256": "50022a15ab089af979b446e2104a12283a3f6a9fa393f7b7def19c0ba91b606b",
+      "length": 4961
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Dispersion.g.cs",
+      "gitBlob": "f27ecafe7b3db6d60b1343a1a9159ac22e7b9e70",
+      "sha256": "d7b31d2f2f099991189c6abcb9e70b0f5fb4d7dc59103d54dd551855e6058244",
+      "length": 2846
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Ior.g.cs",
+      "gitBlob": "7e2f2ba4a9664ebbdae8fe6e6490081bad45f1ee",
+      "sha256": "c24c5adf85696e808c8ee152cff4e2d698203c2b9cde46f982e1e3103c0336e4",
+      "length": 2803
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Iridescence.g.cs",
+      "gitBlob": "d37a1c4828484773b15e52c1af70f44d0ff6926d",
+      "sha256": "314b5326807671790dc6f6f005d45ad65bde16bb70f0e6ce4cd72e3d72a9a6b5",
+      "length": 6075
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.MSFT.TextureDDS.g.cs",
+      "gitBlob": "701a965b156c8917cf7cd7f77d7ded407df88817",
+      "sha256": "278e02a269f376ddeb6fb828285aa2e38561ed0dba655cdb1a3276db69b8afc5",
+      "length": 2764
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.MaterialsEmissiveStrength.g.cs",
+      "gitBlob": "d1b02a8be2cb2ed1b0b86747371ff1f82a2ceb65",
+      "sha256": "08017e2193e996ee50ebf093fc91d02138e35c3c6123d68adbf0728bbc316abf",
+      "length": 3056
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.MaterialsVolume.g.cs",
+      "gitBlob": "2ce25f02b25b82e25183e9a83b9f89a0232a243b",
+      "sha256": "a9f1216c16ad34925d54d2baed9a856fc8775cc94d924804d6e1e96cbd20663e",
+      "length": 4493
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.MeshGpuInstancing.g.cs",
+      "gitBlob": "b2a6aac2a441f9cb02bb3e432a497867542530c4",
+      "sha256": "c759d5742ef9760aeeef5bf99964790d00e66c035130a71dcdbe71aca9228f21",
+      "length": 2823
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.ModelLightsPunctual.g.cs",
+      "gitBlob": "49059042c82a37ed27e1654da0bc96e6c0119489",
+      "sha256": "a512ddc7522ecc77d781c8c6107a65e54939c9d207cc8a562e2aa6772f1e479e",
+      "length": 8653
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.NodeLightsPunctual.g.cs",
+      "gitBlob": "4f2c1ea1870f519317195c90f65abfe79903bcef",
+      "sha256": "d70f29f68e59b7d6368725dcbc0e411361e358d9d548c1d731b33458a5754551",
+      "length": 2650
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.NodeVisibility.g.cs",
+      "gitBlob": "4f3f35cbca0a25cbe849878cfa06b19cbea55b59",
+      "sha256": "37eb5b675b1c1b8e1ba5f75583703b6883913890a72efa29e66eaaad76bbd716",
+      "length": 2762
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Sheen.g.cs",
+      "gitBlob": "bc5fe82bbfe1a6059b80824e0027be820b9c7882",
+      "sha256": "cd48dd9c41e6699b5b39ea41ef3f8676d73890c23d011f20106f38e3fbaf3a10",
+      "length": 4568
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.TextureKTX2.g.cs",
+      "gitBlob": "d87a675ca3687857e21ab64833ca911e9d16af47",
+      "sha256": "8c7cd3c342acee8d3639220e0c29a1e0f2af747f7c51bb54c8e72b8fa7debd6c",
+      "length": 2783
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.TextureTransform.g.cs",
+      "gitBlob": "fa43828c2c7014c21b46460282b726fb4264b327",
+      "sha256": "e40546ef0ea2c86df578c9c597725b6064a33d06c3a2080940de83fed9d789b3",
+      "length": 4140
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.TextureWEBP.g.cs",
+      "gitBlob": "f720686e94138f32853dbd3ff190f29cfaa50299",
+      "sha256": "68c5a137dfd74c686c0eae4d8d27ef2a404cae649d3e1875c3427faded662aa8",
+      "length": 2747
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Transmission.g.cs",
+      "gitBlob": "6062f42de041d6feef5143998e520ddf889fd830",
+      "sha256": "04733c3cbc2f8fe1ace6ca594ec24ebf26f098dad5de4083903150b9484fd102",
+      "length": 3576
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.Unlit.g.cs",
+      "gitBlob": "11cc960575679776bdbefabe25edca35c82f12f0",
+      "sha256": "381749da4a4282ca095829925edf6387cd2235c3082583f928778c03b4fd9b01",
+      "length": 2427
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.XmpJsonLinkedData.Prop.g.cs",
+      "gitBlob": "77fae911f63d129a56beacebde3e5b6a7cce4e72",
+      "sha256": "18cc8d6d3db39f4461aebf4636a62b51f6332e94354540029ecede66b39871ee",
+      "length": 2669
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.XmpJsonLinkedData.Root.g.cs",
+      "gitBlob": "b5f273620d58e7d5e66a6be7078b98ecfdf28eaf",
+      "sha256": "2d87de808e7a07106d9d2d94edc432eeb6b648f4679b7fc15d408535401e2c43",
+      "length": 2738
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.pbrSpecular.g.cs",
+      "gitBlob": "b3d02aaa82a421aa4b7b60635596cb8a49c732d4",
+      "sha256": "17c79e38d966ce1550b1e7ce4a34120ad6ff2937fe4fe8b5c605463f5db4259d",
+      "length": 4524
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/ext.pbrSpecularGlossiness.g.cs",
+      "gitBlob": "5c5f3c02d763bbfbe487a4de541fc623f824a097",
+      "sha256": "884dce66851092ace6bccddab0c99c8b8942169c987ccf13314a5e66915f8f38",
+      "length": 5189
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Generated/gltf.g.cs",
+      "gitBlob": "a13ac71feb54e389e6a1f36fedbf2fccf5241fec",
+      "sha256": "31a3f7b9a019c8aefd20003ac34a65ece39578fd2c5bd905b403517804e19599",
+      "length": 89986
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/IConvertibleToGltf2.cs",
+      "gitBlob": "963691a808b4a82741d80237baad09624dc97e74",
+      "sha256": "04d7cfd42ce534a00d092aac7be5e8092fcc1c7a029c318969562e8ec7a3e680",
+      "length": 331
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/README.md",
+      "gitBlob": "10d50ed0cd9fddef136ea5759f159a63fe0eda89",
+      "sha256": "cc78bab4f4a235458e5a3de02bd3bab21968de0209459b97998658ab5f77bbd4",
+      "length": 2218
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Serialization.Binary.cs",
+      "gitBlob": "324f81e8e1d4e080b58ec531f46bdfca762825ea",
+      "sha256": "d0130f228ee21eea16680db17957979b70e304f2761d7437848e11fbb2cac187",
+      "length": 9878
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Serialization.ReadContext.cs",
+      "gitBlob": "a18e9f78df722c69a9314c69a66c55e686fa7f28",
+      "sha256": "a5e0672ec59635bcf3a9f9b6a49bb5655bf375276c46f918bb4d209bf7b8c99e",
+      "length": 14943
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Serialization.ReadSettings.cs",
+      "gitBlob": "123b6215a409a0b0af6ca662ee50a333501c41b3",
+      "sha256": "6b48734ac27b6d039b589f20ecc13773f3fa1c4dbdc03973c3bb9339f256a372",
+      "length": 9652
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Serialization.WriteContext.cs",
+      "gitBlob": "ff21c2c33acdaf5eab2a214142991968ee945c3b",
+      "sha256": "8bdf13f03a062b2783dedd15ac3e54a7c0f8942f6af7251eb61724a19feeade1",
+      "length": 15404
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/Serialization.WriteSettings.cs",
+      "gitBlob": "31a1c1e8ca7ea3c02df64ba294a6393f87d875f4",
+      "sha256": "df248bf8b24998b5c9f5386c8d4fe5fb81087e1485a3b21e402e28552c212770",
+      "length": 13698
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/_Extensions.MorphWeights.cs",
+      "gitBlob": "be7e8218c04f07c3f000be861a1dc53f6c559086",
+      "sha256": "33b134dacb4d866b0628b235a30e5dc45490b4d298c1d995189c5547fd5a6fd2",
+      "length": 1438
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/_Extensions.Nullables.cs",
+      "gitBlob": "70d8e9be8fdb2b178adcac6bd65846438c061978",
+      "sha256": "56b9f2f422fca31b6da2a0a17b3ce13daad181e7a31fc0812f583871c92030c8",
+      "length": 2522
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/ext.XmpJsonLinkedData.cs",
+      "gitBlob": "0ce508182ee6243b849cc185980f0808257fdc24",
+      "sha256": "f748c95635fd7d99302e82b94e7efb84eefac7d2c7a851a8f1d2a4c3eb0f9f80",
+      "length": 2088
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.AccessorSparse.cs",
+      "gitBlob": "60302c265842489d721b2646f844ea9e8a0ce67b",
+      "sha256": "e95b46cf7692f357b74cc008bcad46ce79a75a02a2fc4f0786ee171eb30f18d9",
+      "length": 5684
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.Arrays.cs",
+      "gitBlob": "b90991e0538c842d7b68fe5af843db088c2346ab",
+      "sha256": "98accde774f42661ac0bdd08446c7b91d1e9158762c29349ccebb21103be9f32",
+      "length": 6056
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
+      "gitBlob": "79dae3f5c21d49799efcde32ddade61f024fa7c3",
+      "sha256": "fa2368753c8f307a833b2eabdef3f506a5cb9b16a75c57fc53f2a419c825aad9",
+      "length": 30550
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.AnimationChannel.cs",
+      "gitBlob": "57afc77d3ede91040f5d49900dc2d554dbe819b4",
+      "sha256": "36a1dfc9751170b22813d5564d94c3fb4681795285c6b22951b9da4a528fce2d",
+      "length": 5632
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.AnimationChannelTarget.cs",
+      "gitBlob": "e29fec06162afd3746a64dc24bfb2d7cb160dea9",
+      "sha256": "6cc05a21f521bd059120ee006edb78e7a696a00a69c5f8869baecc5208c48343",
+      "length": 6868
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.AnimationSampler.cs",
+      "gitBlob": "ada06d2fb355d673bf9aee6d6ecb76c7e2b0c497",
+      "sha256": "e8fbc00e4f214ca3430d289836808b29328f36e872789ee1dda581b830553e0e",
+      "length": 40307
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Animations.cs",
+      "gitBlob": "ee15ee0927d86034f9361a38117665cfaed4ebcc",
+      "sha256": "2123ff37978705b4ee0d8c2ef48eacab37f76c559a58b7400ade5fd95f320204",
+      "length": 14250
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Asset.cs",
+      "gitBlob": "f8dac3b1ed2cc7511217b4d584b422e3f86cd0e1",
+      "sha256": "c4232356310d63db45be321142997aa765c38205d78a17f1ce77fb77cee42135",
+      "length": 3343
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Buffer.cs",
+      "gitBlob": "781f37e3bda7d255f60fd437adbdfce3e1d0737c",
+      "sha256": "d57f465fdcc86d3ee845ef328a370286cd925b630808b2694a968fd7aafeaee4",
+      "length": 10467
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.BufferView.cs",
+      "gitBlob": "48a540cca75e10c7cec6e2094cb15912b3196211",
+      "sha256": "e6f6944fc599ffec04da8d32479495373dc1e0703cb5b7ca000fc926bdebb5bb",
+      "length": 15994
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Camera.cs",
+      "gitBlob": "c5de3c93983aa3ab35c72bce792b3d4262e69c39",
+      "sha256": "e6aafb99008708a874dea73af651cdc00e662e9cb4e0b6f56eca6717b15d6a7b",
+      "length": 9929
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.ExtensionsFactory.cs",
+      "gitBlob": "efb0bac12397071ccaa1575bac9292106994f70b",
+      "sha256": "4ac5556e7741bb7445e5dd6af5501926c48c930395b718cec28e199accb67062",
+      "length": 14204
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.ExtraProperties.cs",
+      "gitBlob": "947cb041c040f7554215c9762a685e13b6a16e55",
+      "sha256": "7c1cec9de3bc89b47aff3121a670fd73c4ac5c66440f537ba28d71fd877e5f65",
+      "length": 12347
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Images.cs",
+      "gitBlob": "fdfc5ea56d13571628b4955ffa72e70a75718a99",
+      "sha256": "d3b7a39ce1bcd2896982ed20f650d813744d1524566916819de719fda336568f",
+      "length": 12478
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.LogicalChildOfRoot.cs",
+      "gitBlob": "51762fa96f1dd8d3a1895cefe89d9802a74fa1cd",
+      "sha256": "72f3f646435c4b88ca0df3c93f7756adb9ed90babdd089aff766b4308fe803e7",
+      "length": 3797
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Material.cs",
+      "gitBlob": "70d33c64c3bf6f5b9bebdb26e4570722bb24f8cb",
+      "sha256": "723dcde6f5a9830767b605a5330af85f3022ce2c0df16d75ac35b773a32dd68e",
+      "length": 6735
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialChannel.cs",
+      "gitBlob": "a95e361c004942083e615a6e8d19fef103c13da0",
+      "sha256": "2a70f0fdc005156d61c0b5d56f4a593a86889f1a223e187c8eed3fd489043e34",
+      "length": 9432
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialParameter.cs",
+      "gitBlob": "c673932b60dc4acfea7a099e4374884844e28a44",
+      "sha256": "c63416e8ec5e1f2d7e24d451ea383c31b69a5b0bc56f6c4262d6b2c629e22888",
+      "length": 4880
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialsFactory.cs",
+      "gitBlob": "572a0d4d6729873ecccfc9285e92bd4123953715",
+      "sha256": "90279b779f3a96a95a2cae3e2e91c73f3952a3c3b2b1031485606fd9009d0d86",
+      "length": 39902
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Mesh.cs",
+      "gitBlob": "1bde42c0457873d493b1bbcd1b29d5bb90c26cd0",
+      "sha256": "b9f70da507bbbe15edd08c4c987888db05838b48c196ab10474856dc80c444aa",
+      "length": 4021
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MeshPrimitive.cs",
+      "gitBlob": "6adedf41a6778bb41eac519f5b3fc08bf04c20a4",
+      "sha256": "3066128d0b6b64bc4de2916ae3a38da79e1cd4d1878f83bf8023b9cc4128b770",
+      "length": 17004
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Node.MeshInstancing.cs",
+      "gitBlob": "803a1ab7e7b21d72dcdc3d033fedd199db2a9481",
+      "sha256": "d702995cba9df476b7fe6c6fd3c72604e638fcf22ab8a3a1e67c7fa593b114dd",
+      "length": 4239
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Node.PunctualLight.cs",
+      "gitBlob": "92e1b6985916d3e05f02b9e8d71cb3ebf029e64f",
+      "sha256": "516fd7a6eb823606b41b6f535058c87ed585033cbae1d5127cf9944bf277f463",
+      "length": 1599
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Node.Visibility.cs",
+      "gitBlob": "8c1460e040b926081dde8c8e1ec9dbf7d94cf899",
+      "sha256": "468a8fb1fe4e501cc662fd14a5b129dd9ede1f6cc3c941a43f69cfc8eb2b05c9",
+      "length": 1374
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Node.cs",
+      "gitBlob": "eb66c148a78085345087f8dfe9b1f9714c6fd0d5",
+      "sha256": "542818c5e1f05ff0efa19c18d4227bd9ba03c5f5c31f5c8e41d02e9008631e29",
+      "length": 34728
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.PunctualLight.cs",
+      "gitBlob": "0a03c1db91a78fbe842e78bf549c915adabfbbc1",
+      "sha256": "a26eea61099ef4283e94f2898bd382a250c33b937ced02372a450f4a9c4cbd89",
+      "length": 8520
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Root.PunctualLights.cs",
+      "gitBlob": "e1a204925e6fde78bf3a2a80fa05bb339d5ce756",
+      "sha256": "fe15f3476d4031e2972724f6d4587160c680e082863898815daf05289914a29d",
+      "length": 2559
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Root.cs",
+      "gitBlob": "5f62fae09b6c840548766647546077bb2ffa4e5f",
+      "sha256": "9ac74fc1e962c5af8b910d15d0f0e511a11d974fed411f544158e74abdcf9133",
+      "length": 7124
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Scene.cs",
+      "gitBlob": "af4efdf1772069881adc3b2808c0eb386ba6b976",
+      "sha256": "d2cadcc9f3c51896c4987491305cc20db8db5193592dddcadefe00f883d1224b",
+      "length": 4751
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Skin.cs",
+      "gitBlob": "bb36cc6784fd1c19a71977a6268b035e71920033",
+      "sha256": "2d8e7e57a51602a5e8a6b304fefa018f58d06bce73ab32748d064dac06b61c84",
+      "length": 14377
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.TextureInfo.cs",
+      "gitBlob": "7be7d6070fd4d75ad0bc67a6ddc30a14509c76e8",
+      "sha256": "c2902418688356d2f28e1508743cadb53856f0ab1d7375dc51314e4d97806984",
+      "length": 3876
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.TextureTransform.cs",
+      "gitBlob": "9b7afa9bb004b65dd1741e9d86071c5a6b5c6e22",
+      "sha256": "ed51f4bf0e1df1107f78d7ce9bae363df8a81f37ed599f4392286ded2f1f0b4f",
+      "length": 2247
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Textures.cs",
+      "gitBlob": "d9aca71e114c476dad827e3c4481d8f881c341ec",
+      "sha256": "da315411669367dc7004a494b5b8e684c55c44f37f71fa35f756c0ba1ef1f83b",
+      "length": 14271
+    },
+    {
+      "path": "src/SharpGLTF.Core/SharpGLTF.Core.csproj",
+      "gitBlob": "9c41ee7d68ccde82083c36a279d8b3c7ed0f3b19",
+      "sha256": "f29aeff472f51c12c49d43eaf6a67ed15be6cd71ec0760081075ea8c7ca6d454",
+      "length": 980
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/AffineTransform.cs",
+      "gitBlob": "ce3df67333aee8229f9ae20c434b19be1caa9695",
+      "sha256": "a62d9dadc033c309ea2b3754bbb7bd7282b2aca063222cdcc817d59ecb6bc971",
+      "length": 29514
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/IndexWeight.cs",
+      "gitBlob": "d2f5b42c51ac35463a809a190fae8341130063e2",
+      "sha256": "4c03c89c608c9040e8e6a23378cf73d57e98634f8ade4140ab4443a5061fcd51",
+      "length": 13379
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/Matrix4x4Double.cs",
+      "gitBlob": "b7b1279cbe88bf48c0017efc68003a65f6d7a411",
+      "sha256": "240723b02458a65c575cd141e86305582862681024697a401475dc2fe2283ea8",
+      "length": 26068
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/Matrix4x4Factory.cs",
+      "gitBlob": "2e25a7742fda10066f705f8da43eb5dbfd64a8d0",
+      "sha256": "9409718cd6495598d3543d33a031736f848feb2bbb668a569c9dcee2779df60e",
+      "length": 10080
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/MeshTransforms.cs",
+      "gitBlob": "ecc7df46358b071f38cc6239c800000d5321d018",
+      "sha256": "785ee0e623e5d5a3d90ca46e0025252cd70e734290de60d3f94ea49e872374d7",
+      "length": 20069
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/Projection.cs",
+      "gitBlob": "425d947557cff7d1fd9120d4c85392f26b9b1859",
+      "sha256": "6dfb786b7a539eafc91e4145829f5c8b905cffde072e5ac146ad0ab997776b3e",
+      "length": 3371
+    },
+    {
+      "path": "src/SharpGLTF.Core/Transforms/SparseWeight8.cs",
+      "gitBlob": "10ac8579fbb38cd8b3b4b727bb870c579a8ec179",
+      "sha256": "4b99e23ec6bc21a68137f4c074a027896ca8932d9023f017b76570fd97b90edc",
+      "length": 32606
+    },
+    {
+      "path": "src/SharpGLTF.Core/Validation/ModelException.cs",
+      "gitBlob": "a58e2be26beae96852fd3d8fde67687f334784a3",
+      "sha256": "0b735be75d6731c7cdb397596627cbdbf6468df7e0866ed4270a7e001b3c5b49",
+      "length": 4166
+    },
+    {
+      "path": "src/SharpGLTF.Core/Validation/ValidationContext.Guards.cs",
+      "gitBlob": "4370d29772f50858606dd7a79353779b67c909e5",
+      "sha256": "5fdc1126138d96787ef5e4cbf16a183b2013f4b7cfb85b85880a50b4849fcdf5",
+      "length": 14760
+    },
+    {
+      "path": "src/SharpGLTF.Core/Validation/ValidationContext.cs",
+      "gitBlob": "d0064398c2a8222a1683817f293e6157678cd4da",
+      "sha256": "d5dc3638b13bea200f314f2cfdf27f68a5c768560400f2ceefafc5d33f798058",
+      "length": 3322
+    },
+    {
+      "path": "src/SharpGLTF.Core/Validation/ValidationMode.cs",
+      "gitBlob": "0c77584f04379886b1ac4178eeb99a2f8c3ef8b4",
+      "sha256": "2024a685e823043540377e3ea2c9c5bb983649cc59a7844bf9d3d476b650f309",
+      "length": 1781
+    },
+    {
+      "path": "src/SharpGLTF.Core/Validation/ValidationResult.cs",
+      "gitBlob": "299655b9b7db1b150d521e50088c2704ec13fe36",
+      "sha256": "8c5ffa342eebbbd3e28c57146e0e7e82cd80e2003d4b432e3d2be626c0010d54",
+      "length": 2195
+    }
+  ]
+}

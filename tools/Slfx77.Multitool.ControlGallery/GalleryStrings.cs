@@ -24,6 +24,8 @@ internal static class GalleryStrings
                 ["Gallery.Video.Detach"] = "Detach player",
                 ["Gallery.Video.Attach"] = "Attach player",
                 ["Gallery.Video.Long"] = "Toggle long source",
+                ["Gallery.Video.TransportTemplate"] = "Reapply transport template",
+                ["Gallery.Video.DisposeTransport"] = "Retire transport observers",
                 ["Gallery.Layout.Assets"] = "Assets",
                 ["Gallery.Layout.Search"] = "Filter assets",
                 ["Gallery.Layout.Preview"] = "Preview",

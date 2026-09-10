@@ -47,6 +47,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             IsZoomEnabled = false,
             ShowAndHideAutomatically = false
         };
+        ((PreviewMediaTransportControls)_element.TransportControls).NativeStopRequested += OnNativeStopRequested;
         _videoLayout = new NativeVideoLayout(_element);
         Content = _element;
         Loaded += OnLoaded;
@@ -68,6 +69,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
     /// <summary>Lets application adapters cancel pending source preparation when the media pane is left.</summary>
     public event EventHandler? PresentationDeactivated;
+
+    /// <summary>Lets the current source owner retire pending intent after an explicit stock Stop activation.</summary>
+    /// <remarks>The SDK performs Stop; this event does not replace the action or infer it from a zero seek.</remarks>
+    public event EventHandler? NativeStopRequested;
 
     /// <summary>Reserves the stock compact panel's full height and margins for an audio-only strip.</summary>
     /// <remarks>The 72-pixel minimum prevents a shorter host from clipping the SDK's rounded top corners.</remarks>
@@ -165,7 +170,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         if (_disposed) return;
         SetPlayer(null);
-        if (_element.TransportControls is PreviewMediaTransportControls controls) controls.Dispose();
+        if (_element.TransportControls is PreviewMediaTransportControls controls)
+        {
+            controls.NativeStopRequested -= OnNativeStopRequested;
+            controls.Dispose();
+        }
         _disposed = true;
         _activity.Dispose();
         _videoLayout.Dispose();
@@ -175,6 +184,15 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = null;
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Forwards only the currently mounted stock transport's explicit Stop activation.</summary>
+    /// <param name="sender">The transport which owns the activated template button.</param>
+    /// <param name="args">The observation notification; native playback behavior remains unchanged.</param>
+    private void OnNativeStopRequested(object? sender, EventArgs args)
+    {
+        if (!_disposed && _player is not null && ReferenceEquals(sender, _element.TransportControls))
+            NativeStopRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Finds the retained window-owned display service after the view is mounted.</summary>

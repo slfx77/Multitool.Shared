@@ -16,6 +16,8 @@ internal sealed class VideoPreview : IDisposable
     private GeneratedVideoSource _source = new();
     private readonly TextBox _state = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 120 };
     private readonly LocalizationController _localization;
+    private int _stopNotifications;
+    private bool _transportDisposed;
 
     /// <summary>Builds a retained video fixture with stock transport and explicitly requested diagnostic snapshots.</summary>
     /// <param name="localization">The existing window display-language controller.</param>
@@ -26,6 +28,7 @@ internal sealed class VideoPreview : IDisposable
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _preview.SetLocalization(localization);
+        _preview.NativeStopRequested += OnNativeStopRequested;
         _preview.SetPlayer(_source.Player);
         AutomationProperties.SetAutomationId(_preview, "Gallery.Video.Player");
         View.Children.Add(_preview);
@@ -45,6 +48,8 @@ internal sealed class VideoPreview : IDisposable
         actions.Children.Add(Button("Detach", OnDetach));
         actions.Children.Add(Button("Attach", OnAttach));
         actions.Children.Add(Button("Long", OnLong));
+        actions.Children.Add(Button("TransportTemplate", OnTransportTemplate));
+        actions.Children.Add(Button("DisposeTransport", OnDisposeTransport));
         Grid.SetRow(actions, 1);
         View.Children.Add(actions);
         AutomationProperties.SetAutomationId(_state, "Gallery.Video.StateValue");
@@ -59,6 +64,7 @@ internal sealed class VideoPreview : IDisposable
     public void Dispose()
     {
         _preview.SetPlayer(null);
+        _preview.NativeStopRequested -= OnNativeStopRequested;
         _source.Dispose();
         _preview.Dispose();
     }
@@ -92,7 +98,33 @@ internal sealed class VideoPreview : IDisposable
         var previewBounds = Bounds(_preview);
         var session = _source.Player.PlaybackSession;
         _state.Text = string.Create(CultureInfo.InvariantCulture,
-            $"{{\"video\":{videoBounds},\"transport\":{transportBounds},\"thumb\":{thumbBounds},\"seek\":{seekBounds},\"timeline\":{timelineBounds},\"preview\":{previewBounds},\"position\":{session.Position.TotalSeconds},\"duration\":{session.NaturalDuration.TotalSeconds},\"state\":\"{session.PlaybackState}\",\"volume\":{_preview.Volume},\"attached\":{(_preview.NativeElement.MediaPlayer is not null ? "true" : "false")},\"presentationVersion\":{_preview.PresentationVersion}}}");
+            $"{{\"video\":{videoBounds},\"transport\":{transportBounds},\"thumb\":{thumbBounds},\"seek\":{seekBounds},\"timeline\":{timelineBounds},\"preview\":{previewBounds},\"position\":{session.Position.TotalSeconds},\"duration\":{session.NaturalDuration.TotalSeconds},\"state\":\"{session.PlaybackState}\",\"volume\":{_preview.Volume},\"attached\":{(_preview.NativeElement.MediaPlayer is not null ? "true" : "false")},\"presentationVersion\":{_preview.PresentationVersion},\"stopNotifications\":{_stopNotifications},\"transportDisposed\":{(_transportDisposed ? "true" : "false")}}}");
+    }
+
+    /// <summary>Counts observations of actual stock Stop activations without changing the player.</summary>
+    /// <param name="sender">The retained shared preview forwarding the native button event.</param>
+    /// <param name="args">The observation notification.</param>
+    private void OnNativeStopRequested(object? sender, EventArgs args) => _stopNotifications++;
+
+    /// <summary>Rebuilds the actual SDK transport template while retaining its controls and borrowed source.</summary>
+    /// <param name="sender">The transport-template diagnostic button.</param>
+    /// <param name="args">The native button invocation.</param>
+    private void OnTransportTemplate(object sender, RoutedEventArgs args)
+    {
+        var controls = _preview.TransportControls;
+        var template = controls.Template;
+        controls.Template = null;
+        controls.Template = template;
+        controls.ApplyTemplate();
+    }
+
+    /// <summary>Retires shared observers while leaving stock controls mounted to test post-disposal native clicks.</summary>
+    /// <param name="sender">The observer-disposal diagnostic button.</param>
+    /// <param name="args">The native button invocation.</param>
+    private void OnDisposeTransport(object sender, RoutedEventArgs args)
+    {
+        ((PreviewMediaTransportControls)_preview.TransportControls).Dispose();
+        _transportDisposed = true;
     }
 
     /// <summary>Reapplies the existing platform template in place to exercise presenter-row reconstruction.</summary>

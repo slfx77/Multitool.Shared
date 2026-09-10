@@ -11,6 +11,11 @@ namespace Slfx77.Multitool.WinUI.Playback;
 public sealed partial class PreviewMediaTransportControls : MediaTransportControls, IDisposable
 {
     private FlyoutBase? _volumeFlyout;
+    private ButtonBase? _stopButton;
+    private bool _disposed;
+
+    /// <summary>Identifies an explicit activation of the stock Stop action after its normal SDK handler.</summary>
+    internal event EventHandler? NativeStopRequested;
     private readonly NativeMediaTimeline _timeline = new();
 
     /// <summary>Keeps the SDK's default style, responsive layout, commands and accessibility peers.</summary>
@@ -19,9 +24,13 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <summary>Removes only the casting action after the SDK has initialized its current template.</summary>
     protected override void OnApplyTemplate()
     {
+        DetachStopButton();
         DismissTransientUi();
         _timeline.DetachTemplate();
         base.OnApplyTemplate();
+        if (_disposed) return;
+        _stopButton = GetTemplateChild("StopButton") as ButtonBase;
+        if (_stopButton is not null) _stopButton.Click += OnNativeStop;
         _volumeFlyout = (GetTemplateChild("VolumeMuteButton") as AppBarButton)?.Flyout;
         if (GetTemplateChild("CastButton") is AppBarButton castButton)
         {
@@ -42,13 +51,35 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
 
     /// <summary>Observes the current borrowed native session for duration presentation only.</summary>
     /// <param name="session">The current native session, or null before its player is disposed.</param>
-    internal void SetTimelineSession(MediaPlaybackSession? session) => _timeline.SetSession(session);
+    internal void SetTimelineSession(MediaPlaybackSession? session)
+    {
+        if (!_disposed) _timeline.SetSession(session);
+    }
 
     /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+        DetachStopButton();
+        NativeStopRequested = null;
         _timeline.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Observes the exact stock button without replacing or handling its native action.</summary>
+    /// <param name="sender">The retained template button which was activated.</param>
+    /// <param name="args">The SDK routed event; its handling state remains unchanged.</param>
+    private void OnNativeStop(object sender, RoutedEventArgs args)
+    {
+        if (!_disposed && ReferenceEquals(sender, _stopButton)) NativeStopRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Releases the old template before replacement or permanent disposal.</summary>
+    private void DetachStopButton()
+    {
+        if (_stopButton is not null) _stopButton.Click -= OnNativeStop;
+        _stopButton = null;
     }
 
     /// <summary>Closes this transport's transient flyout and marker tooltip without changing playback state.</summary>

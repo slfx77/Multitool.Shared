@@ -63,6 +63,15 @@ equality across those checkouts is not claimed. Correspondence with the earlier
 inputs; camera and paired sampling have separate portable receipts. This combined
 build is not a fresh native run and changes no application pin.
 
+The later combined build at `eeb6167` adds the accepted atomic renderer, native
+fixture and portable framing helpers. It passes with zero warnings/errors,
+639 captured inputs, five verified assembly/PDB/runtime pairs, the PRI and 37
+matching notices. Compared with its atomic native snapshot, differences are five
+documentation changes and three CRLF/LF-only changes; the three new production
+framing files have separate Windows/Linux acceptance. Its same-commit main
+checkout has 609 raw-equal inputs and 30 explicit CRLF/LF-only differences. Neither
+comparison is a fresh native execution or an application pin advance.
+
 Local acceptance records below are relative to
 `TestOutput/pending-native-viewer/`. They are ignored evidence, not distributed
 fixtures:
@@ -76,7 +85,8 @@ fixtures:
 | Posed bounds and framing | `scene-framing-v1/root-windows-acceptance-v2.json` and `scene-framing-v1/acceptance-v1.json` |
 | Paired sampling | `scene-samples-v1/acceptance-final.json` |
 | Atomic renderer | `scene-atomic-native-v1/acceptance-v1.json`; actual successful run in `native-v2/receipt.json` |
-| Combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
+| Initial combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
+| Atomic/framing combined build and main adoption | `scene-sampling-integration-v1/root-build-acceptance-v1.json` and `root-main-rollout-v1.json` in that directory |
 
 The paired renderer's complete revision is now checked through actual GPU staging
 and publication. The prior complete GPU geometry and frame survive failed or

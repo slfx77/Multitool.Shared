@@ -1,11 +1,14 @@
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Supported morph interpolation; native next-key and cubic semantics require a later adapter.</summary>
+/// <summary>Portable morph and transform interpolation policies.</summary>
 public enum SceneInterpolation
 {
     /// <summary>Interpolate neighboring weights linearly.</summary>
     Linear,
 
     /// <summary>Retain the previous key's weights until the next key.</summary>
-    Step
+    Step,
+
+    /// <summary>Uses authored incoming and outgoing Hermite tangents at every key.</summary>
+    CubicSpline
 }

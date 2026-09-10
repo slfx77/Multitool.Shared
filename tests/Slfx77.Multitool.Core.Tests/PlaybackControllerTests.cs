@@ -14,13 +14,16 @@ public sealed class PlaybackControllerTests
         var source = new PlaybackTestSession();
         using var controller = new PlaybackController();
         controller.SetSession(source);
-        Assert.True(await controller.TogglePlayPauseAsync());
+        Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.Equal(PlaybackState.Playing, controller.Snapshot.State);
-        Assert.True(await controller.TogglePlayPauseAsync());
+        Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.Equal(PlaybackState.Paused, controller.Snapshot.State);
-        Assert.True(await controller.StopAsync());
+        Assert.True(await controller.StopAsync(TestContext.Current.CancellationToken));
         Assert.Equal(PlaybackState.Stopped, controller.Snapshot.State);
-        Assert.Equal(new[] { "play", "pause", "stop" }, source.Commands);
+        Assert.Collection(source.Commands,
+            command => Assert.Equal("play", command),
+            command => Assert.Equal("pause", command),
+            command => Assert.Equal("stop", command));
     }
 
     /// <summary>Clamps absolute seeks to the known source duration and preserves an exact accepted volume.</summary>
@@ -30,14 +33,16 @@ public sealed class PlaybackControllerTests
         var source = new PlaybackTestSession();
         using var controller = new PlaybackController();
         controller.SetSession(source);
-        Assert.True(await controller.SeekAsync(TimeSpan.FromSeconds(-3)));
+        Assert.True(await controller.SeekAsync(TimeSpan.FromSeconds(-3), TestContext.Current.CancellationToken));
         Assert.Equal(TimeSpan.Zero, source.Snapshot.Position);
-        Assert.True(await controller.SeekAsync(TimeSpan.FromMinutes(20)));
+        Assert.True(await controller.SeekAsync(TimeSpan.FromMinutes(20), TestContext.Current.CancellationToken));
         Assert.Equal(source.Snapshot.Duration, source.Snapshot.Position);
-        Assert.True(await controller.SetVolumeAsync(0.35));
+        Assert.True(await controller.SetVolumeAsync(0.35, TestContext.Current.CancellationToken));
         Assert.Equal(0.35, source.Snapshot.Volume);
-        Assert.Throws<ArgumentOutOfRangeException>(() => controller.SetVolumeAsync(double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => controller.SetVolumeAsync(1.1));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+            await controller.SetVolumeAsync(double.NaN, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+            await controller.SetVolumeAsync(1.1, TestContext.Current.CancellationToken));
         Assert.Equal(3, source.Commands.Count);
     }
 
@@ -49,12 +54,12 @@ public sealed class PlaybackControllerTests
         source.Publish(source.Snapshot with { Capabilities = PlaybackCapabilities.Play, Duration = null });
         using var controller = new PlaybackController();
         controller.SetSession(source);
-        Assert.False(await controller.StopAsync());
-        Assert.False(await controller.SeekAsync(TimeSpan.FromSeconds(1)));
-        Assert.False(await controller.SetVolumeAsync(0.5));
+        Assert.False(await controller.StopAsync(TestContext.Current.CancellationToken));
+        Assert.False(await controller.SeekAsync(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+        Assert.False(await controller.SetVolumeAsync(0.5, TestContext.Current.CancellationToken));
         Assert.Empty(source.Commands);
-        Assert.True(await controller.TogglePlayPauseAsync());
-        Assert.False(await controller.TogglePlayPauseAsync());
+        Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
+        Assert.False(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.Single(source.Commands);
     }
 
@@ -66,13 +71,13 @@ public sealed class PlaybackControllerTests
         var second = new PlaybackTestSession();
         using var controller = new PlaybackController();
         controller.SetSession(first);
-        var active = controller.TogglePlayPauseAsync().AsTask();
+        var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
         await first.PlayStarted.Task;
-        var queued = controller.StopAsync().AsTask();
+        var queued = controller.StopAsync(TestContext.Current.CancellationToken).AsTask();
         controller.SetSession(second);
         Assert.True(first.CommandToken.IsCancellationRequested);
         Assert.False(await queued);
-        Assert.True(await controller.TogglePlayPauseAsync());
+        Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.Equal(PlaybackState.Playing, controller.Snapshot.State);
         first.Publish(first.Snapshot with { State = PlaybackState.Failed, ErrorMessage = "obsolete" });
         first.HoldPlay.SetException(new InvalidDataException("late failure"));
@@ -80,6 +85,62 @@ public sealed class PlaybackControllerTests
         Assert.Equal(second.Snapshot, controller.Snapshot);
         Assert.Equal(0, first.SubscriberCount);
         Assert.False(first.Disposed);
+    }
+
+    /// <summary>A failing backend cancellation callback cannot suppress the replacement notification or retain the retired subscription.</summary>
+    [Fact]
+    public async Task SourceReplacementIsPublishedWhenCancellationCallbackThrows()
+    {
+        var first = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var second = new PlaybackTestSession();
+        using var controller = new PlaybackController();
+        controller.SetSession(first);
+        var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
+        await first.PlayStarted.Task;
+        using var registration = first.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
+        var notifications = 0;
+        controller.Changed += (_, _) => notifications++;
+        try
+        {
+            var error = Assert.Throws<AggregateException>(() => controller.SetSession(second));
+            Assert.IsType<InvalidOperationException>(Assert.Single(error.Flatten().InnerExceptions));
+            Assert.Equal(1, notifications);
+            Assert.Equal(second.Snapshot, controller.Snapshot);
+            Assert.Equal(0, first.SubscriberCount);
+            Assert.False(first.Disposed);
+            Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            first.HoldPlay.TrySetResult();
+            Assert.False(await active);
+        }
+    }
+
+    /// <summary>Disposal remains complete and repeatable even when an active backend rejects cancellation.</summary>
+    [Fact]
+    public async Task DisposalReleasesSubscriptionsWhenCancellationCallbackThrows()
+    {
+        var source = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var controller = new PlaybackController();
+        controller.SetSession(source);
+        var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
+        await source.PlayStarted.Task;
+        using var registration = source.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
+        try
+        {
+            Assert.Throws<AggregateException>(controller.Dispose);
+            controller.Dispose();
+            Assert.Equal(0, source.SubscriberCount);
+            Assert.Equal(PlaybackSnapshot.Empty, controller.Snapshot);
+            Assert.False(source.Disposed);
+            Assert.Throws<ObjectDisposedException>(() => controller.SetSession(source));
+        }
+        finally
+        {
+            source.HoldPlay.TrySetResult();
+            Assert.False(await active);
+        }
     }
 
     /// <summary>Caller cancellation remains observable for the current source and stops a queued command before dispatch.</summary>

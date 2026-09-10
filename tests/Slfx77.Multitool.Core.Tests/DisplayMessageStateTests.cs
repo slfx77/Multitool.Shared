@@ -94,7 +94,7 @@ public sealed class DisplayMessageStateTests
     /// <param name="name">The display culture.</param>
     /// <param name="pseudo">Whether to expand the formatted display text.</param>
     /// <returns>The bounded fixture catalog.</returns>
-    private static IStringCatalog Catalog(string name, bool pseudo = false) => new StringCatalog(
+    private static StringCatalog Catalog(string name, bool pseudo = false) => new(
         new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
             ["en-US"] = new Dictionary<string, string> { ["Loaded"] = "Loaded {0:N1} from {1}", ["Empty"] = "Select a record" },

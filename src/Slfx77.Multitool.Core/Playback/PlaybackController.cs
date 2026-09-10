@@ -20,6 +20,7 @@ public sealed class PlaybackController : IDisposable
 
     /// <summary>Changes the borrowed source, retaining neither subscriptions nor queued commands from the old source.</summary>
     /// <param name="session">A source owned by the caller, or null to clear playback.</param>
+    /// <exception cref="AggregateException">An obsolete command's cancellation callback failed; the replacement and its notification still take effect.</exception>
     public void SetSession(IPlaybackSession? session)
     {
         CancellationTokenSource previous;
@@ -36,9 +37,12 @@ public sealed class PlaybackController : IDisposable
             if (session is not null) session.Changed += OnSessionChanged;
             _snapshot = session?.Snapshot ?? PlaybackSnapshot.Empty;
         }
-        previous.Cancel();
-        previous.Dispose();
-        Changed?.Invoke(this, EventArgs.Empty);
+        try { previous.Cancel(); }
+        finally
+        {
+            previous.Dispose();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Pauses a playing source or starts any other playable state; unsupported actions return false.</summary>
@@ -75,6 +79,7 @@ public sealed class PlaybackController : IDisposable
     }
 
     /// <summary>Unsubscribes and cancels commands without stopping or disposing the application's session.</summary>
+    /// <exception cref="AggregateException">A command's cancellation callback failed; subscriptions and generation resources are still released.</exception>
     public void Dispose()
     {
         CancellationTokenSource generation;
@@ -88,8 +93,8 @@ public sealed class PlaybackController : IDisposable
             _snapshot = PlaybackSnapshot.Empty;
             generation = _generation;
         }
-        generation.Cancel();
-        generation.Dispose();
+        try { generation.Cancel(); }
+        finally { generation.Dispose(); }
         // Pending commands can still release this managed semaphore after cooperative cancellation.
     }
 

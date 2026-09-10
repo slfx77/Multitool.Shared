@@ -6,6 +6,10 @@ namespace Slfx77.Multitool.Core.Lifetime;
 /// users of these resources. Actions added during a release remain owned for a later call. Reentrant
 /// disposal never executes the same action twice. Actions must support retry after partial failure.
 /// Lower-numbered stages release dependents first; a failed stage retains every later prerequisite.
+/// This collection does not own a thread, timer, GPU fence, or automatic retry loop. The caller
+/// retains it and retries <see cref="Dispose"/> until <see cref="HasPending"/> becomes false.
+/// Callbacks and the reporter run synchronously on the caller's thread; their duration is unbounded
+/// by this collection. Separate calls may add new retired resources after an earlier successful drain.
 /// </remarks>
 public sealed class RetiredResourceDisposal : IDisposable
 {
@@ -19,13 +23,20 @@ public sealed class RetiredResourceDisposal : IDisposable
     /// <param name="report">Diagnostic sink whose failure cannot interrupt independent releases.</param>
     public RetiredResourceDisposal(Action<string, Exception>? report = null) => _report = report;
 
-    /// <summary>Gets whether any retired release remains owned.</summary>
+    /// <summary>Gets whether releases are queued or a drain is currently executing callbacks.</summary>
     public bool HasPending => _pending.Count != 0 || _releasing;
 
     /// <summary>Transfers one already-retired disposable resource into the collection.</summary>
     /// <param name="resource">Owned resource, or null for an absent optional allocation.</param>
     /// <param name="label">Diagnostic ownership label.</param>
     /// <param name="stage">Nonnegative dependency stage; all earlier stages must succeed first.</param>
+    /// <remarks>
+    /// Null resources are ignored after validating the stage. A nonnull resource is retained by
+    /// a release delegate until disposal succeeds; a failed disposal must be safe to retry.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="stage"/> is negative.</exception>
+    /// <exception cref="ArgumentNullException">A nonnull resource has a null <paramref name="label"/>.</exception>
+    /// <exception cref="InvalidOperationException">A callback tries to add a stage earlier than the stage already executing.</exception>
     public void Add(IDisposable? resource, string label, int stage = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(stage);
@@ -36,6 +47,14 @@ public sealed class RetiredResourceDisposal : IDisposable
     /// <param name="release">Release action retaining its own captured resource identity.</param>
     /// <param name="label">Diagnostic ownership label.</param>
     /// <param name="stage">Nonnegative dependency stage; equal-stage siblings are independent.</param>
+    /// <remarks>
+    /// Validated actions transfer into this owner without executing. During disposal, a newly
+    /// added action is deferred to a later call and blocks later prerequisite stages in this pass.
+    /// Rejected actions remain the caller's responsibility. Duplicate actions are separate transfers.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="release"/> or <paramref name="label"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="stage"/> is negative.</exception>
+    /// <exception cref="InvalidOperationException">A callback tries to add a stage earlier than the stage already executing.</exception>
     public void Add(Action release, string label, int stage = 0)
     {
         ArgumentNullException.ThrowIfNull(release);
@@ -50,6 +69,14 @@ public sealed class RetiredResourceDisposal : IDisposable
     }
 
     /// <summary>Attempts independent siblings once; failures retain that action and every later prerequisite stage.</summary>
+    /// <remarks>
+    /// The current queue is snapshotted and sorted by stage; equal stages retain insertion order.
+    /// Each admitted snapshot action is attempted at most once in this pass. A recursive call
+    /// returns immediately; newly transferred actions wait for a later outer call. Successful
+    /// actions are removed, while failures and blocked prerequisites remain reachable for retry.
+    /// Reporter failures are contained and do not replace the actual release failures.
+    /// </remarks>
+    /// <exception cref="AggregateException">At least one attempted action failed; its ownership and blocked prerequisites remain pending.</exception>
     public void Dispose()
     {
         if (_releasing || _pending.Count == 0) { return; }

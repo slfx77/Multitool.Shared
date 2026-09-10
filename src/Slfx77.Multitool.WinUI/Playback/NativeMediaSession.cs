@@ -1,4 +1,6 @@
 using Slfx77.Multitool.Core.Playback;
+using Slfx77.Multitool.Core.Localization;
+using System.Globalization;
 using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -119,10 +121,33 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
     {
         var message = args.ErrorMessage;
+        var error = args.Error;
+        var extended = args.ExtendedErrorCode;
+        var extendedMessage = extended?.Message;
+        var extendedCode = extended?.HResult;
         _preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && ReferenceEquals(sender, _player)) Failed?.Invoke(this, message);
+            if (!_disposed && ReferenceEquals(sender, _player))
+                Failed?.Invoke(this, DescribeFailure(message, extendedMessage, error, extendedCode));
         });
+    }
+
+    /// <summary>Preserves native error text or supplies a localized fallback with the actual native error identity.</summary>
+    /// <param name="message">The platform's preferred description, which can be blank for malformed media.</param>
+    /// <param name="extendedMessage">The optional platform exception's detail.</param>
+    /// <param name="error">The native category, retained as an invariant identifier.</param>
+    /// <param name="extendedCode">The optional original HRESULT, displayed as eight invariant hexadecimal digits.</param>
+    /// <returns>A nonblank current-language description without changing native category or error-code identity.</returns>
+    private string DescribeFailure(string? message, string? extendedMessage, MediaPlayerError error, int? extendedCode)
+    {
+        if (!string.IsNullOrWhiteSpace(message)) return message;
+        var identity = extendedCode is { } code
+            ? string.Create(CultureInfo.InvariantCulture, $"{error} (0x{unchecked((uint)code):X8})")
+            : error.ToString();
+        var detail = string.IsNullOrWhiteSpace(extendedMessage) ? identity : $"{identity}: {extendedMessage}";
+        var language = Localization.Localization.GetContext(_preview)?.Language;
+        return SharedStrings.Create(language?.Culture, language?.IsPseudoLocalized ?? false)
+            .Format("Playback.Error", detail);
     }
 
     /// <summary>Retires only the source whose cancellation callback reached the owning dispatcher.</summary>

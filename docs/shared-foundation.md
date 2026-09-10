@@ -6,6 +6,33 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+## Use platform controls before adding custom behavior
+
+The shared GUI composes and configures WinUI's existing controls. Shared ownership
+does not require replacing the platform's implementations. Prefer the stock control,
+then its public configuration and styling APIs, and add application behavior only
+where a verified requirement remains unmet.
+
+Native audio/video presentation uses `MediaPlayerElement` with
+`AreTransportControlsEnabled` and `MediaTransportControls`. WinUI supplies transport,
+seeking, volume, resizing behavior and system media integration. The shared layer
+owns source/lease lifetime, decoder adapters and game-specific commands. Microsoft's
+[media guidance](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/media-playback)
+and [customization guidance](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/custom-transport-controls)
+favor the built-in implementation for ordinary playback. Copying its template also
+creates an obligation to maintain that copy when WinUI changes.
+
+The initial custom `PlaybackTransport` extraction is preserved as a candidate, not
+accepted as the common native media UI. Its general use is being replaced by the
+stock media controls. A backend such as OTV's existing MCI sequencer needs a separate,
+documented compatibility path until it can supply a supported media source; that
+exception must not determine the controls for ordinary audio/video playback.
+
+The same review applies to shell/navigation, command bars, flyouts, trees, galleries,
+scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
+pixel inspection, scene rendering and game-domain resolution remain legitimate
+shared responsibilities where platform controls do not implement those behaviors.
+
 ## Source builds
 
 Each application owns a Git submodule at `shared/Multitool.Shared`, pinned by its
@@ -30,11 +57,11 @@ tracked `.gitmodules` file and cannot establish public-clone availability.
 
 | Component | Current boundary | Required completion evidence |
 | --- | --- | --- |
-| Submodule source builds | Migration in progress | Pinned gitlinks, complete locks, fresh recursive checkout builds |
-| AWT-derived shell/styles | Explore navigation shared; application shells remain | Shared styles, shell and settings instantiated by all applications |
-| Localization | Live catalog service shared; pending app binding implementations preserved | One binding/settings implementation, immediate text refresh, state retention |
-| Browser/gallery/images | Core sessions/selection/cache shared; preview extraction in progress | Shared gallery/viewer adoption, recursion, alpha, cache and cancellation parity |
-| Audio/video | Streaming media contracts shared; common transport extraction in progress | Shared transport/controllers, bounded sources, retained backend semantics |
+| Submodule source builds | Four isolated applications use pinned source references; one clean recursive NMT checkout and locked restore pass | Final consumer snapshots, complete locks, fresh recursive checkout builds |
+| AWT-derived shell/styles | All four window sources instantiate ApplicationShell and common settings; stock TitleBar adoption in progress | Final shared styles/shell/settings build and native interaction checks in all applications |
+| Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
+| Browser/gallery/images | Shared AWT image control, thumbnail scheduler/items, pixel conversion and layout helpers adopted in AWT/NMT source | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity |
+| Audio/video | Native MediaPlayerElement/MediaTransportControls adoption replaces the initial general custom transport candidate | Stock shared media hosts, bounded sources, retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
@@ -42,10 +69,13 @@ tracked `.gitmodules` file and cannot establish public-clone availability.
 | Quality/licensing | Historical accepted checkpoints retained | Current graphs/reviews/diagnostics, duplication reduction and preserved notices |
 
 The accepted compact-navigation checkpoint uses shared package version
-`0.1.0-preview.20260909.10`. Subsequent live-localization work is preserved separately
-and is not an accepted four-application GUI migration. The standalone shared live
-catalog checkpoint builds cleanly and passes 83 tests with one Windows symlink
-privilege skip. Broader shared quality coverage must be refreshed after extraction.
+`0.1.0-preview.20260909.10`. Shared source revisions `3215a57` and `794b1b2`
+extract actual controls and correct live selected zoom captions; consumers currently
+pin `593f2ef`. The combined Core/Media suite passes 140 tests with one Windows
+symlink privilege skip. The development gallery passes 20 native checks, including
+live selected/unopened zoom captions. These receipts do not establish native
+application parity or acceptance of the superseded custom media transport design.
+Broader shared quality coverage must be refreshed after extraction.
 
 ## Interaction requirements
 

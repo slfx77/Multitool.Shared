@@ -5,7 +5,7 @@ label=${1:?validation label required}
 phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive, neutral-scenes, neutral-consumer}
 case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
 host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
-cache_root=/home/slfx77/.cache/multitool-modernization-20260909
+cache_root=${MULTITOOL_ACCEPTANCE_CACHE_ROOT:-$HOME/.cache/multitool-modernization-20260909}
 validation_root="$cache_root/$label"
 host_evidence="$host_root/TestOutput/linux-acceptance/$label"
 export DOTNET_ROOT="$cache_root/dotnet"
@@ -16,6 +16,21 @@ export DOTNET_gcServer=0 DOTNET_GCConserveMemory=5 MSBUILDDISABLENODEREUSE=1
 if [ "$phase" = prepare ]; then
     if [ -e "$validation_root" ]; then echo 'Validation destination already exists' >&2; exit 2; fi
     mkdir -p "$validation_root/evidence"
+    python3 - "$host_evidence" <<'PYARCHIVE'
+import hashlib,json,sys,tarfile
+from pathlib import Path,PurePosixPath
+root=Path(sys.argv[1]); manifest=json.loads((root/'source-manifest.json').read_text())
+with (root/'source.tar').open('rb') as stream:
+    assert hashlib.file_digest(stream,'sha256').hexdigest()==manifest['archiveSha256'],'Archive bytes changed'
+with tarfile.open(root/'source.tar') as archive:
+    names=set()
+    for item in archive:
+        name=item.name
+        assert item.isfile() and not PurePosixPath(name).is_absolute() and '\\' not in name and ':' not in name,name
+        assert all(part not in {'','.','..'} for part in name.split('/')),name
+        assert name not in names, name
+        names.add(name)
+PYARCHIVE
     tar -xf "$host_evidence/source.tar" -C "$validation_root"
     cp "$host_evidence/source-manifest.json" "$validation_root/source-manifest.json"
     python3 - "$validation_root" <<'PY'
@@ -29,6 +44,11 @@ for entry in manifest['packages']:
     assert hashlib.sha256((root/'packages'/entry['path']).read_bytes()).hexdigest()==entry['sha256'],entry['path']
 print('Extracted sources and packages match manifest hashes.')
 PY
+    dependency_mode=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("dependencyMode","historical-packages"))' "$validation_root/source-manifest.json")
+    if [ "$dependency_mode" = source-only ]; then
+        python3 "$validation_root/validation/verify-source-snapshot.py" --root "$validation_root" --prepare \
+            | tee "$validation_root/evidence/source-only-prepare.json"
+    elif [ "$dependency_mode" = historical-packages ]; then
     if [ -d "$validation_root/otv" ]; then ln -s /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample "$validation_root/otv/Sample"; fi
     if [ -d "$validation_root/awt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample "$validation_root/awt/Sample"; fi
     if [ -d "$validation_root/nmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample "$validation_root/nmt/Sample"; fi
@@ -40,6 +60,9 @@ PY
   <packageSourceMapping><packageSource key="local"><package pattern="Slfx77.Multitool.*" /></packageSource><packageSource key="nuget"><package pattern="*" /></packageSource></packageSourceMapping>
 </configuration>
 XML
+    else
+        echo 'Unknown dependency mode' >&2; exit 2
+    fi
     { date -u --iso-8601=seconds; uname -a; dotnet --info; } > "$validation_root/evidence/environment.log"
     cp "$validation_root/evidence/environment.log" "$host_evidence/"
     exit 0
@@ -50,9 +73,35 @@ test -f source-manifest.json
 mkdir -p "$host_evidence"
 trap 'result=$?; cp evidence/* "$host_evidence/"; exit "$result"' EXIT
 build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false "-p:RestoreConfigFile=$validation_root/NuGet.Config")
+dependency_mode=$(python3 -c 'import json;print(json.load(open("source-manifest.json")).get("dependencyMode","historical-packages"))')
+source_restore=()
+required_projects=()
 # Shared projects are single-target. Forcing TargetFrameworks on them prevents
 # xUnit's single-target props from disabling MTP's duplicate generated entrypoint.
-if [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then
+if [ "$dependency_mode" = source-only ]; then
+    case "$phase" in consumer|neutral-consumer) echo 'Package-only consumers are historical compatibility gates, unavailable in source-only mode.' >&2; exit 2;; esac
+    build+=(--no-restore -p:EnableWindowsTargeting=true)
+    if [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then build+=(-p:BuildTestsOnly=true); fi
+    source_restore+=(-p:RestoreSources=https://api.nuget.org/v3/index.json -p:RestoreAdditionalProjectSources=)
+    python3 validation/verify-source-snapshot.py --root "$validation_root" | tee "evidence/source-only-$phase-before.json"
+    corpus_inputs=()
+    case "$phase" in
+    awt|awt-dialogue|awt-archive) corpus_inputs+=(awt);;
+    nmt) corpus_inputs+=(nmt);;
+    neutral-scenes) corpus_inputs+=(awt nmt);;
+    otv) corpus_inputs+=(otv);;
+    esac
+    for application in "${corpus_inputs[@]}"; do
+        python3 validation/verify-source-snapshot.py --root "$validation_root" --external "$application" \
+            | tee "evidence/source-input-$application.log"
+    done
+    if [ "$phase" = otv ]; then
+        python3 validation/verify-source-snapshot.py --root "$validation_root" --external otv-dls --fixture \
+            | tee evidence/source-input-otv-dls.log
+    fi
+elif [ "$dependency_mode" != historical-packages ]; then
+    echo 'Unknown dependency mode' >&2; exit 2
+elif [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then
     build+=(-p:BuildTestsOnly=true -p:EnableWindowsTargeting=true)
 elif [ "$phase" = awt-archive ] || [ "$phase" = neutral-scenes ]; then
     build+=(-p:EnableWindowsTargeting=true)
@@ -60,6 +109,54 @@ elif [ "$phase" != shared ] && [ "$phase" != otv ]; then
     build+=(-p:TargetFrameworks=net10.0)
 fi
 export NUGET_PACKAGES="$validation_root/nuget-apps"
+
+# Source builds restore the complete committed app graph before selecting net10.0
+# for compilation. Never pass app TargetFrameworks overrides into the MTP tests.
+if [ "$dependency_mode" = source-only ]; then
+    case "$phase" in
+    shared)
+        for family in Core Media DevTools; do
+            project="shared/tests/Slfx77.Multitool.$family.Tests/Slfx77.Multitool.$family.Tests.csproj"
+            dotnet restore "${source_restore[@]}" "$project" --locked-mode --configfile "$validation_root/NuGet.Config" \
+                -p:Configuration=Release -m:2 -nodeReuse:false \
+                | tee "evidence/source-shared-$family-restore.log"
+            required_projects+=(--project "$project")
+        done
+        ;;
+    awt|awt-dialogue|nmt|workflow)
+        application=awt; project=AweMultitool
+        if [ "$phase" = nmt ] || [ "$phase" = workflow ]; then application=nmt; project=NeversoftMultitool; fi
+        dotnet restore "${source_restore[@]}" "$application/tests/$project.Tests/$project.Tests.csproj" --locked-mode \
+            --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
+            -p:Configuration=Release -m:2 -nodeReuse:false | tee "evidence/source-$phase-restore.log"
+        required_projects+=(--project "$application/src/$project/$project.csproj" --project "$application/tests/$project.Tests/$project.Tests.csproj")
+        ;;
+    otv) required_projects+=(--project otv/src/OregonTrailViewer/OregonTrailViewer.csproj --project otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj);;
+    bmt|bmt-publish) required_projects+=(--project bmt/src/BethesdaMultitool/BethesdaMultitool.csproj --project bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj);;
+    awt-archive) required_projects+=(--project awt/src/AweMultitool/AweMultitool.csproj --project awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj);;
+    neutral-scenes)
+        required_projects+=(--project shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj
+            --project awt/src/AweMultitool/AweMultitool.csproj --project awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj
+            --project nmt/src/NeversoftMultitool/NeversoftMultitool.csproj --project nmt/tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj)
+        ;;
+    esac
+fi
+
+# The source-only route requires explicit inputs; historical labels retain their
+# original corpus locations so their recorded acceptance behavior remains replayable.
+corpus_root() {
+    if [ "$dependency_mode" = source-only ]; then
+        python3 validation/verify-source-snapshot.py --root "$validation_root" --external "$1"
+    else
+        case "$1" in
+        otv) printf '%s\n' /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample;;
+        awt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample;;
+        nmt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample;;
+        bmt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/Xbox360MemoryCarver/Sample;;
+        *) return 2;;
+        esac
+    fi
+}
 
 # Validate the neutral public API with a fresh cache and no source project references.
 run_neutral_consumer() {
@@ -77,7 +174,7 @@ PYLOCK
     verify_neutral_consumer_lock | tee evidence/neutral-consumer-lock-before.json
     export NUGET_PACKAGES="$validation_root/nuget-neutral-consumer"
     test ! -e "$NUGET_PACKAGES"
-    dotnet restore consumer/NeutralSceneConsumer.csproj --locked-mode --configfile "$validation_root/NuGet.Config" \
+    dotnet restore "${source_restore[@]}" consumer/NeutralSceneConsumer.csproj --locked-mode --configfile "$validation_root/NuGet.Config" \
         --no-cache | tee evidence/neutral-consumer-restore.log
     dotnet build consumer/NeutralSceneConsumer.csproj -c Release --no-restore \
         -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/neutral-consumer-build.log
@@ -107,7 +204,7 @@ neutral-scenes)
 import hashlib,json
 from pathlib import Path
 manifest=json.loads(Path('source-manifest.json').read_text());checked={}
-for name in ['shared','awt','nmt','consumer']:
+for name in ['shared','awt','nmt']+(['consumer'] if 'consumer' in manifest['sources'] else []):
     source=manifest['sources'][name]
     for entry in source['files']:
         if Path(entry['path']).name!='packages.lock.json': continue
@@ -119,7 +216,7 @@ print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent
 PY
     }
     verify_neutral_locks | tee evidence/neutral-locks-before.json
-    dotnet restore shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
+    dotnet restore "${source_restore[@]}" shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
         -m:2 -nodeReuse:false | tee evidence/neutral-shared-restore.log
     dotnet test shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
@@ -127,7 +224,7 @@ PY
     for application in awt nmt; do
         project=AweMultitool
         if [ "$application" = nmt ]; then project=NeversoftMultitool; fi
-        dotnet restore "$application/tests/$project.Tests/$project.Tests.csproj" \
+        dotnet restore "${source_restore[@]}" "$application/tests/$project.Tests/$project.Tests.csproj" \
             --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
             -p:Configuration=Release -m:2 -nodeReuse:false | tee "evidence/neutral-$application-restore.log"
         dotnet build "$application/tests/$project.Tests/$project.Tests.csproj" "${build[@]}" --no-restore \
@@ -153,7 +250,11 @@ PY
     python3 "$validation_root/validation/neutral-published-smoke.py" \
         --awt "$validation_root/publish/awt/AweMultitool" --nmt "$validation_root/publish/nmt/NeversoftMultitool" \
         --output "$validation_root/neutral-published" | tee evidence/neutral-published-summary.json
-    run_neutral_consumer
+    if [ "$dependency_mode" = historical-packages ]; then
+        run_neutral_consumer
+    else
+        printf '%s\n' 'Pinned source dependencies validated; package-consumer compatibility is a separate historical gate.' | tee evidence/neutral-source-dependencies.log
+    fi
     verify_neutral_locks | tee evidence/neutral-locks-final.json
     ;;
 awt-archive)
@@ -172,7 +273,7 @@ print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent
 PY
     }
     verify_awt_committed_locks | tee evidence/awt-archive-locks-before.json
-    dotnet restore awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj \
+    dotnet restore "${source_restore[@]}" awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/awt-archive-locked-restore.log
     verify_awt_committed_locks | tee evidence/awt-archive-locks-after-restore.json
@@ -204,7 +305,7 @@ print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent
 PY
     }
     verify_bmt_committed_locks | tee evidence/bmt-locks-before.json
-    dotnet restore bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj \
+    dotnet restore "${source_restore[@]}" bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/bmt-locked-restore.log
     verify_bmt_committed_locks | tee evidence/bmt-locks-after-restore.json
@@ -258,7 +359,7 @@ workflow)
 consumer)
     export NUGET_PACKAGES="$validation_root/nuget-consumer"
     if [ -e "$NUGET_PACKAGES" ]; then echo 'Consumer package cache already exists' >&2; exit 2; fi
-    dotnet restore consumer/PackageConsumer.csproj --locked-mode --configfile NuGet.Config --no-cache | tee evidence/consumer-restore.log
+    dotnet restore "${source_restore[@]}" consumer/PackageConsumer.csproj --locked-mode --configfile NuGet.Config --no-cache | tee evidence/consumer-restore.log
     dotnet build consumer/PackageConsumer.csproj -c Release --no-restore -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/consumer-build.log
     dotnet consumer/bin/Release/net10.0/PackageConsumer.dll "$validation_root/consumer-output" | tee evidence/consumer-result.json
     python3 - <<'PY' | tee evidence/consumer-package-check.json
@@ -298,11 +399,11 @@ PYLOCKS
     # The app normally offers only its portable target on Linux. Restore its
     # committed complete framework/RID graph separately from the test project,
     # so a global TargetFrameworks override cannot alter the MTP test entrypoint.
-    dotnet restore otv/src/OregonTrailViewer/OregonTrailViewer.csproj --locked-mode \
+    dotnet restore "${source_restore[@]}" otv/src/OregonTrailViewer/OregonTrailViewer.csproj --locked-mode \
         --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         '-p:TargetFrameworks=net10.0%3Bnet10.0-windows10.0.19041.0' -p:Configuration=Release \
         -m:2 -nodeReuse:false | tee evidence/otv-app-locked-restore.log
-    dotnet restore otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
+    dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
         --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
         -m:2 -nodeReuse:false | tee evidence/otv-tests-locked-restore.log
     verify_otv_committed_locks | tee evidence/otv-locks-after-restore.json
@@ -311,12 +412,17 @@ PYLOCKS
     dotnet publish otv/src/OregonTrailViewer "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true -p:PublishSingleFile=true -o "$validation_root/publish/otv" | tee evidence/otv-publish.log
     verify_otv_committed_locks | tee evidence/otv-locks-after-publish.json
     binary="$validation_root/publish/otv/OregonTrailViewer"
-    corpus='/mnt/c/Users/mmc99/source/repos/OTWINRe/Sample/Oregon Trail CD/OTWIN32'
+    corpus="$(corpus_root otv)/Oregon Trail CD/OTWIN32"
+    if [ "$dependency_mode" = source-only ]; then
+        dls=$(python3 validation/verify-source-snapshot.py --root "$validation_root" --external otv-dls --fixture)
+    else
+        dls=/mnt/c/Windows/System32/drivers/gm.dls
+    fi
     "$binary" help > evidence/otv-help.log
     "$binary" capabilities --json > evidence/otv-capabilities.json
     "$binary" scan "$corpus/OREGON32.DLL" --json > evidence/otv-scan.json
     "$binary" convert "$corpus/OREGON32.DLL" -o "$validation_root/converted/otv-resources" --json > evidence/otv-convert.json
-    "$binary" convert "$corpus/GRUELING.MID" --dls /mnt/c/Windows/System32/drivers/gm.dls -o "$validation_root/converted/otv-midi" --json > evidence/otv-midi.json
+    "$binary" convert "$corpus/GRUELING.MID" --dls "$dls" -o "$validation_root/converted/otv-midi" --json > evidence/otv-midi.json
     python3 - "$validation_root" <<'PY' | tee evidence/otv-published-summary.json
 import hashlib,json,sys,wave
 from pathlib import Path
@@ -342,7 +448,7 @@ awt)
     binary="$validation_root/publish/awt/AweMultitool"
     "$binary" --no-gui --help > evidence/awt-help.log
     "$binary" preferences --help > evidence/awt-preferences-help.log
-    corpus='/mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample/Builds'
+    corpus="$(corpus_root awt)/Builds"
     mesh="$corpus/Jimmy Neutron Boy Genius (2001-10-2, PC - Final)/DATA1/omt/level1.omt"
     dialogue="$corpus/SpongeBob SquarePants Employee of the Month (2002-9-4, PC - Final)/DATA1/dialogue/c1l2s1.sb2"
     audio="$corpus/The SpongeBob SquarePants Movie (2004-9-3, PC - Final)/DATA1/Elements/Effects/EffectModels/anemone_click.sbv"
@@ -379,7 +485,7 @@ awt-dialogue)
     dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests' | tee evidence/awt-dialogue-tests.log
     dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-dialogue-publish.log
     binary="$validation_root/publish/awt/AweMultitool"
-    fixture='/mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample/Builds/SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)/DATA1/Dialogue/BM_Front.sbt'
+    fixture="$(corpus_root awt)/Builds/SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)/DATA1/Dialogue/BM_Front.sbt"
     "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-export.json
     if "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-overwrite.json; then
         echo 'An existing dialogue output was unexpectedly overwritten.' >&2; exit 1
@@ -410,7 +516,7 @@ nmt)
     dotnet publish nmt/src/NeversoftMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/nmt" | tee evidence/nmt-publish.log
     binary="$validation_root/publish/nmt/NeversoftMultitool"
     "$binary" --no-gui --help > evidence/nmt-help.log
-    corpus="/mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample/Builds/Tony Hawk's Underground 2 (2004-10-5, PC - Final)/Installed/Tony Hawk's Underground 2/Game/Data/models/Animals/Anl_Pigeon"
+    corpus="$(corpus_root nmt)/Builds/Tony Hawk's Underground 2 (2004-10-5, PC - Final)/Installed/Tony Hawk's Underground 2/Game/Data/models/Animals/Anl_Pigeon"
     "$binary" mesh "$corpus/Anl_Pigeon.skin.xbx" --format glb -o "$validation_root/converted/nmt-pigeon" > evidence/nmt-published-mesh.log
     python3 - "$validation_root" "$corpus" <<'PY' | tee evidence/nmt-published-summary.json
 import hashlib,json,struct,sys
@@ -437,3 +543,8 @@ PY
     ;;
 *) echo 'Unknown validation phase' >&2; exit 2;;
 esac
+
+if [ "$dependency_mode" = source-only ]; then
+    python3 validation/verify-source-snapshot.py --root "$validation_root" "${required_projects[@]}" \
+        | tee "evidence/source-only-$phase-final.json"
+fi

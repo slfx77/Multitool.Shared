@@ -1,4 +1,4 @@
-"""Archive exact Git-cataloged app sources and packages for a fresh Linux validation run."""
+"""Archive app edits and pinned shared Git source, or historical packages, for Linux validation."""
 from __future__ import annotations
 
 import argparse
@@ -6,27 +6,213 @@ import hashlib
 import importlib.util
 import io
 import json
+import stat
+import subprocess
 import tarfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+SHARED_SUBMODULE = "shared/Multitool.Shared"
+SHARED_URL = "https://github.com/slfx77/Multitool.Shared.git"
+EXCLUDED_ROOTS = {"sample", "corpus", "testoutput", "artifacts", ".worktrees", ".git"}
+
+
+def git(repository: Path, *arguments: str) -> bytes:
+    """Read exact Git metadata or objects without optional index writes or network operations."""
+    return subprocess.check_output(["git", "--no-optional-locks", "-C", str(repository), *arguments])
+
+
+def excluded(name: str) -> bool:
+    """Exclude fixture/output roots and any nested build or Git metadata directory."""
+    parts = PurePosixPath(name).parts
+    return not parts or parts[0].lower() in EXCLUDED_ROOTS or any(part.lower() in {"bin", "obj", ".git"} for part in parts)
+
+
+def reject_linked_path(repository: Path, relative: str) -> None:
+    """Reject every symlink or Windows reparse component before consulting submodule metadata."""
+    current = repository
+    for part in Path(relative).parts:
+        current /= part
+        status = current.lstat()
+        if stat.S_ISLNK(status.st_mode) or getattr(status, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+            raise ValueError(f"Linked source paths are not accepted: {current}")
+
+
+def clean_commit(repository: Path) -> dict:
+    """Require a complete, clean checkout and record its commit/tree without capturing ignored artifacts."""
+    if Path(git(repository, "rev-parse", "--show-toplevel").decode().strip()).resolve() != repository.resolve():
+        raise ValueError(f"Source is not an initialized repository: {repository}")
+    commit = git(repository, "rev-parse", "HEAD").decode().strip()
+    if git(repository, "status", "--porcelain=v1", "--untracked-files=all"):
+        raise ValueError(f"Pinned shared source has uncommitted changes: {repository}")
+    return {"commit": commit, "tree": git(repository, "rev-parse", f"{commit}^{{tree}}").decode().strip(), "sourceClean": True}
+
+
+def shared_submodule(repository: Path) -> dict | None:
+    """Validate the agreed submodule's index gitlink, checkout and portable repository identity."""
+    raw = git(repository, "ls-files", "--stage", "-z", "--", SHARED_SUBMODULE)
+    if not raw:
+        return None
+    records = [entry for entry in raw.split(b"\0") if entry]
+    if len(records) != 1:
+        raise ValueError("The shared dependency must be exactly one unconflicted Git submodule.")
+    metadata, path = records[0].split(b"\t", 1)
+    mode, commit, stage = metadata.decode().split()
+    if mode != "160000" or stage != "0" or path.decode() != SHARED_SUBMODULE:
+        raise ValueError("The shared dependency must be one staged Git submodule gitlink.")
+    reject_linked_path(repository, SHARED_SUBMODULE)
+    module = repository / SHARED_SUBMODULE
+    result = clean_commit(module)
+    if result["commit"] != commit:
+        raise ValueError("The shared checkout does not match its index gitlink commit.")
+    url = git(repository, "config", "-f", ".gitmodules", "--get", "submodule.Multitool.Shared.url").decode().strip()
+    configured_path = git(repository, "config", "-f", ".gitmodules", "--get", "submodule.Multitool.Shared.path").decode().strip()
+    if url != SHARED_URL or configured_path != SHARED_SUBMODULE:
+        raise ValueError("Shared submodule metadata must use the agreed portable path and repository URL.")
+    return {**result, "path": SHARED_SUBMODULE, "url": url, "gitlinkCommit": commit, "gitlinkOrigin": "index"}
+
+
+def add_bytes(archive: tarfile.TarFile, archive_name: str, data: bytes, mode: int = 0o644) -> str:
+    """Add owned file bytes with deterministic tar metadata and return their SHA-256."""
+    item = tarfile.TarInfo(archive_name)
+    item.size = len(data)
+    item.mode = mode
+    archive.addfile(item, io.BytesIO(data))
+    return hashlib.sha256(data).hexdigest()
+
+
+def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, prefix: str) -> tuple[list[dict], list[dict]]:
+    """Archive canonical Git blobs from one pinned tree; exclude artifacts and reject unrepresented nested links."""
+    files, omissions = [], []
+    for entry in git(repository, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_name = entry.split(b"\t", 1)
+        mode, kind, oid = metadata.decode().split()
+        name = raw_name.decode("utf-8")
+        if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name or ":" in name:
+            raise ValueError(f"Nonportable committed source path: {name}")
+        if excluded(name):
+            omissions.append({"path": name, "reason": "fixture/output/build metadata exclusion"})
+            continue
+        if kind != "blob" or mode not in {"100644", "100755"}:
+            raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
+        data = git(repository, "cat-file", "blob", oid)
+        digest = add_bytes(archive, f"{prefix}/{name}", data, 0o755 if mode == "100755" else 0o644)
+        files.append({"path": name, "sha256": digest, "gitBlob": oid, "gitMode": mode})
+    return files, omissions
+
+
+def add_repository(archive: tarfile.TarFile, label: str, repository: Path, workspace, baseline: Path | None = None,
+                   source_only: bool = False) -> dict:
+    """Capture app edits plus pinned shared source, or a clean committed root Shared tree, with separate provenance."""
+    head = git(repository, "rev-parse", "HEAD").decode().strip()
+    if source_only and label == "shared":
+        revision = clean_commit(repository)
+        entries, omissions = add_committed_tree(archive, repository, revision["commit"], label)
+        if clean_commit(repository) != revision:
+            raise RuntimeError("Shared root changed during snapshot.")
+        return {"repository": str(repository), "files": entries, "revision": revision,
+                "snapshotKind": "committed-git-blobs", "excluded": omissions}
+    module = shared_submodule(repository) if label != "shared" else None
+    if source_only and module is None:
+        raise ValueError(f"Source-only app snapshot requires {SHARED_SUBMODULE}: {repository}")
+    catalog = set(workspace.paths(repository))
+    names = set(catalog)
+    if baseline is not None and baseline.is_file():
+        names.update(json.loads(baseline.read_text(encoding="utf-8"))["files"])
+    entries = []
+    omissions = []
+    legacy_gitlinks = []
+    for raw in git(repository, "ls-files", "--stage", "-z").split(b"\0"):
+        if not raw:
+            continue
+        metadata, raw_name = raw.split(b"\t", 1)
+        mode, commit, stage = metadata.decode().split()
+        name = raw_name.decode("utf-8")
+        if mode == "160000" and name != SHARED_SUBMODULE:
+            if stage != "0":
+                raise ValueError(f"Conflicted legacy gitlink: {name}")
+            if not any(candidate.startswith(name + "/") for candidate in names):
+                raise ValueError(f"Legacy gitlink has no explicit flattened source catalog: {name}")
+            legacy_gitlinks.append({"path": name, "gitlinkCommit": commit, "gitlinkOrigin": "index",
+                                   "snapshotKind": "baseline-cataloged-working-files", "sourceClean": None})
+    for name in sorted(names):
+        if excluded(name) or (module is not None and (name == SHARED_SUBMODULE or name.startswith(SHARED_SUBMODULE + "/"))):
+            omissions.append({"path": name, "reason": "fixture/output exclusion or separately captured shared gitlink"})
+            continue
+        if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name or ":" in name:
+            raise ValueError(f"Nonportable application source path: {name}")
+        source = repository / name
+        if not source.exists() and not source.is_symlink():
+            omissions.append({"path": name, "reason": "deleted working source"})
+            continue
+        reject_linked_path(repository, name)
+        if not source.is_file():
+            if any(item["path"] == name for item in legacy_gitlinks):
+                omissions.append({"path": name, "reason": "legacy gitlink directory; explicit baseline children captured separately"})
+                continue
+            raise ValueError(f"Unrepresented application directory or gitlink: {name}")
+        data = source.read_bytes()
+        digest = add_bytes(archive, f"{label}/{name}", data)
+        if workspace.digest(source) != digest:
+            raise RuntimeError(f"Source changed during snapshot: {source}")
+        entries.append({"path": name, "sha256": digest})
+    modules = []
+    if module is not None:
+        files, module_omissions = add_committed_tree(archive, repository / SHARED_SUBMODULE, module["commit"], f"{label}/{SHARED_SUBMODULE}")
+        entries.extend({**entry, "path": SHARED_SUBMODULE + "/" + entry["path"]} for entry in files)
+        if shared_submodule(repository) != module:
+            raise RuntimeError("Shared submodule changed during snapshot.")
+        modules.append({**module, "snapshotKind": "committed-git-blobs", "fileCount": len(files), "excluded": module_omissions})
+    if git(repository, "rev-parse", "HEAD").decode().strip() != head or set(workspace.paths(repository)) != catalog:
+        raise RuntimeError("Application revision or file catalog changed during snapshot.")
+    for entry in entries:
+        if "gitBlob" not in entry and workspace.digest(repository / entry["path"]) != entry["sha256"]:
+            raise RuntimeError(f"Application source changed during snapshot: {entry['path']}")
+    return {"repository": str(repository), "files": sorted(entries, key=lambda entry: entry["path"]),
+            "baseCommit": head, "snapshotKind": "working-app-and-pinned-submodule" if module is not None else "working-app",
+            "submodules": modules,
+            "legacyGitlinks": legacy_gitlinks, "excluded": omissions}
 
 
 def main() -> None:
+    """Archive one fresh validation label, preserving legacy package gates or selecting source-only dependencies explicitly."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--label", default=datetime.now(timezone.utc).strftime("acceptance-%Y%m%dT%H%M%SZ"))
     parser.add_argument("--consumer-only", action="store_true")
     parser.add_argument("--consumer", choices=["standard", "neutral"], default="standard")
+    parser.add_argument("--source-only", action="store_true", help="Capture clean pinned shared source; omit historical packages and package-consumer artifacts")
+    parser.add_argument("--corpus", action="append", default=[], metavar="APP=ABSOLUTE_PATH", help="Record an explicitly selected external corpus; its bytes are never archived")
+    parser.add_argument("--fixture", action="append", default=[], metavar="NAME=ABSOLUTE_FILE", help="Record an external named fixture and SHA-256; currently otv-dls supplies the MIDI gate")
     parser.add_argument("--apps", nargs="+", choices=["otv", "awt", "nmt", "bmt", "shared"], default=["otv", "awt"])
     args = parser.parse_args()
     if not args.label.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Validation label must be a single portable directory component")
+    if args.source_only and args.consumer_only:
+        raise ValueError("Source-only snapshots cannot select the historical package-only consumer.")
     root = Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location("workspace", root / "tools/workspace.py")
     workspace = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(workspace)
+    tooling_revision = clean_commit(root) if args.source_only else {"baseCommit": git(root, "rev-parse", "HEAD").decode().strip()}
     output = root / "TestOutput/linux-acceptance" / args.label
     output.mkdir(parents=True, exist_ok=False)
-    manifest = {"label": args.label, "createdUtc": datetime.now(timezone.utc).isoformat(), "sources": {}, "packages": []}
+    manifest = {"label": args.label, "createdUtc": datetime.now(timezone.utc).isoformat(), "sources": {}, "packages": [],
+                "dependencyMode": "source-only" if args.source_only else "historical-packages", "externalCorpora": {}, "externalFixtures": {},
+                "toolingRevision": tooling_revision}
+    for declaration in args.corpus:
+        application, separator, name = declaration.partition("=")
+        if not separator or application not in {"awt", "nmt", "bmt", "otv"} or application in manifest["externalCorpora"] or not Path(name).is_absolute():
+            raise ValueError("Each corpus requires a distinct known APP=ABSOLUTE_PATH.")
+        if not Path(name).is_dir():
+            raise ValueError(f"Explicit corpus directory is missing: {name}")
+        manifest["externalCorpora"][application] = str(Path(name).resolve())
+    for declaration in args.fixture:
+        identifier, separator, name = declaration.partition("=")
+        if not separator or identifier != "otv-dls" or identifier in manifest["externalFixtures"] or not Path(name).is_absolute() or not Path(name).is_file():
+            raise ValueError("Each fixture requires a distinct supported NAME=ABSOLUTE_FILE (otv-dls).")
+        manifest["externalFixtures"][identifier] = {"path": str(Path(name).resolve()), "sha256": workspace.digest(Path(name))}
     repositories = {"otv": root / ".worktrees/OTWINRe", "awt": root / ".worktrees/JimmyPCTool",
                     "nmt": root / ".worktrees/NeversoftMultitool",
                     "bmt": root / ".worktrees/Xbox360MemoryCarver", "shared": root}
@@ -35,35 +221,15 @@ def main() -> None:
         repositories = {}
     with tarfile.open(output / "source.tar", "w") as archive:
         for label, repository in repositories.items():
-            entries = []
-            names = set(workspace.paths(repository))
             baseline = repository.parent / f"{repository.name}.baseline.json"
-            if repository.parent == root / ".worktrees" and baseline.is_file():
-                # Gitlinks have no nested index in the isolated source copies.
-                # Their captured source paths remain in the immutable baseline.
-                names.update(json.loads(baseline.read_text(encoding="utf-8"))["files"])
-            for name in sorted(names):
-                if name.split("/")[0].lower() in {"sample", "corpus", "testoutput", "artifacts", ".worktrees"}:
-                    continue
-                source = repository / name
-                if not source.is_file() or source.is_symlink():
-                    continue
-                data = source.read_bytes()
-                item = tarfile.TarInfo(f"{label}/{name}")
-                item.size = len(data)
-                item.mode = 0o644
-                archive.addfile(item, io.BytesIO(data))
-                digest = hashlib.sha256(data).hexdigest()
-                if workspace.digest(source) != digest:
-                    raise RuntimeError(f"Source changed during snapshot: {source}")
-                entries.append({"path": name, "sha256": digest})
-            manifest["sources"][label] = {"repository": str(repository), "files": entries}
-        for package in sorted((root / "TestOutput/packages").glob("*.nupkg")):
+            manifest["sources"][label] = add_repository(archive, label, repository, workspace,
+                baseline if repository.parent == root / ".worktrees" else None, args.source_only)
+        for package in ([] if args.source_only else sorted((root / "TestOutput/packages").glob("*.nupkg"))):
             archive.add(package, arcname=f"packages/{package.name}", recursive=False)
             manifest["packages"].append({"path": package.name, "sha256": workspace.digest(package)})
         consumer_entries = []
         consumer_root = root / "tools/validation" / ("neutral-scene-consumer" if args.consumer == "neutral" else "package-consumer")
-        for source in sorted(consumer_root.glob("*")):
+        for source in ([] if args.source_only else sorted(consumer_root.glob("*"))):
             if source.is_file():
                 data = source.read_bytes()
                 item = tarfile.TarInfo(f"consumer/{source.name}")
@@ -74,10 +240,10 @@ def main() -> None:
                 if workspace.digest(source) != digest:
                     raise RuntimeError(f"Consumer source changed during snapshot: {source}")
                 consumer_entries.append({"path": source.name, "sha256": digest})
-        manifest["sources"]["consumer"] = {
-            "repository": str(consumer_root), "files": consumer_entries}
+        if not args.source_only:
+            manifest["sources"]["consumer"] = {"repository": str(consumer_root), "files": consumer_entries}
         validation_entries = []
-        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py", "neutral-published-smoke.py"]:
+        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py", "neutral-published-smoke.py", "verify-source-snapshot.py"]:
             source = root / "tools/validation" / name
             data = source.read_bytes()
             item = tarfile.TarInfo(f"validation/{name}")
@@ -90,6 +256,8 @@ def main() -> None:
             validation_entries.append({"path": name, "sha256": digest})
         manifest["sources"]["validation"] = {"repository": str(root / "tools/validation"), "files": validation_entries}
     manifest["archiveSha256"] = workspace.digest(output / "source.tar")
+    if args.source_only and clean_commit(root) != tooling_revision:
+        raise RuntimeError("Root Shared source changed during snapshot.")
     (output / "source-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps({"label": args.label, "archive": str(output / "source.tar"),
                       "sha256": manifest["archiveSha256"],

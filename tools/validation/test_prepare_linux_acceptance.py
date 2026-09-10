@@ -1,0 +1,343 @@
+"""Exercise portable source snapshots using isolated real Git histories and restored-graph fixtures."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+
+def load(name: str, file: Path):
+    """Load a maintained helper without executing its CLI entry point."""
+    spec = importlib.util.spec_from_file_location(name, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+HERE = Path(__file__).resolve().parent
+SNAPSHOT = load("prepare_acceptance", HERE / "prepare-linux-acceptance.py")
+VERIFY = load("verify_snapshot", HERE / "verify-source-snapshot.py")
+WORKSPACE = load("snapshot_workspace", HERE.parent / "workspace.py")
+
+
+class SourceSnapshotTests(unittest.TestCase):
+    """Prove identity, isolation, refusal and public-source invariants without restoring or compiling."""
+
+    def setUp(self) -> None:
+        """Create committed shared source and a separate app with a pinned local-cloned submodule."""
+        artifacts = HERE.parents[1] / "TestOutput/source-snapshot-tests"
+        artifacts.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(dir=artifacts)
+        self.root = Path(temporary.name).resolve()
+        self.assertTrue(self.root.is_relative_to(artifacts.resolve()))
+        self.addCleanup(temporary.cleanup)
+        self.donor = self.root / "donor"
+        self.donor.mkdir()
+        self.git(self.donor, "init", "-q")
+        self.git(self.donor, "config", "core.autocrlf", "false")
+        self.shared_project = "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj"
+        self.write(self.donor / self.shared_project, '<Project Sdk="Microsoft.NET.Sdk" />\n')
+        self.write(self.donor / ".gitignore", "bin/\nobj/\nTestOutput/\nSample/\n.worktrees/\n__pycache__/\n")
+        self.write(self.donor / "read me.txt", "source line one\nsource line two\n")
+        self.write(self.donor / "tools/run.sh", "#!/bin/sh\nexit 0\n")
+        self.git(self.donor, "add", ".")
+        self.git(self.donor, "update-index", "--chmod=+x", "tools/run.sh")
+        self.commit(self.donor)
+        self.application = self.root / "app"
+        self.application.mkdir()
+        self.git(self.application, "init", "-q")
+        self.git(self.application, "-c", "protocol.file.allow=always", "submodule", "add", "--quiet",
+                 "--name", "Multitool.Shared", str(self.donor), SNAPSHOT.SHARED_SUBMODULE)
+        self.git(self.application, "config", "-f", ".gitmodules", "submodule.Multitool.Shared.url", SNAPSHOT.SHARED_URL)
+        self.module = self.application / SNAPSHOT.SHARED_SUBMODULE
+        self.reference = "../../" + SNAPSHOT.SHARED_SUBMODULE + "/" + self.shared_project
+        self.project_name = "src/Example/Example.csproj"
+        self.write(self.application / self.project_name,
+                   f'<Project><ItemGroup><ProjectReference Include="{self.reference}" /></ItemGroup></Project>\n')
+        self.write(self.application / "src/Example/packages.lock.json", json.dumps({"version": 1,
+                   "dependencies": {"net10.0": {"Slfx77.Multitool.Core": {"type": "Project"}}}}))
+        self.write(self.application / ".gitignore", "obj/\nTestOutput/\nSample/\n")
+        self.git(self.application, "add", ".")
+        self.commit(self.application)
+
+    @staticmethod
+    def write(path: Path, value: str) -> None:
+        """Write an explicitly owned fixture while preserving LF Git-object bytes."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value, encoding="utf-8", newline="\n")
+
+    @staticmethod
+    def git(root: Path, *arguments: str) -> bytes:
+        """Perform a fixture-only Git operation without user identity or network requirements."""
+        return subprocess.check_output(["git", "-C", str(root), *arguments], stderr=subprocess.PIPE)
+
+    def commit(self, repository: Path) -> None:
+        """Create one fixture commit using an explicit non-user identity."""
+        self.git(repository, "-c", "user.name=Snapshot Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", "Fixture revision")
+
+    def capture(self, repository: Path | None = None, label: str = "otv", baseline: Path | None = None) -> tuple[dict, bytes]:
+        """Run the real snapshot operation and return its manifest entry and tar bytes."""
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            result = SNAPSHOT.add_repository(archive, label, repository or self.application, WORKSPACE, baseline, True)
+        return result, stream.getvalue()
+
+    def extract(self, source: dict, data: bytes) -> Path:
+        """Materialize one owned captured archive with the same source-only manifest used on Linux."""
+        destination = self.root / "extracted"
+        destination.mkdir()
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(destination, filter="data")
+        self.write(destination / "source-manifest.json", json.dumps({"label": "fixture", "dependencyMode": "source-only",
+                   "sources": {"otv": source}, "packages": [], "externalCorpora": {}, "externalFixtures": {}}))
+        return destination
+
+    def test_exact_shared_blobs_survive_without_original_checkout(self) -> None:
+        """Captured relative source references work after both original repositories become unavailable."""
+        source, data = self.capture()
+        self.assertEqual(self.git(self.module, "rev-parse", "HEAD").decode().strip(), source["submodules"][0]["commit"])
+        destination = self.extract(source, data)
+        self.application.rename(self.root / "retired-app")
+        self.donor.rename(self.root / "retired-donor")
+        receipt = VERIFY.verify(destination)
+        self.assertEqual(1, len(receipt["sources"]["otv"]["projectReferences"]))
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            executable = archive.getmember("otv/" + SNAPSHOT.SHARED_SUBMODULE + "/tools/run.sh")
+            self.assertEqual(0o755, executable.mode)
+            self.assertFalse(any(".git" in Path(entry.name).parts for entry in archive))
+
+    def test_canonical_git_bytes_ignore_checkout_line_endings_and_ignored_outputs(self) -> None:
+        """A text-clean CRLF checkout cannot change the archived LF Git blob, and ignored outputs stay external."""
+        self.git(self.module, "config", "core.autocrlf", "true")
+        (self.module / "read me.txt").write_bytes(b"source line one\r\nsource line two\r\n")
+        # Re-stage the unchanged normalized blob after changing the fixture's
+        # checkout policy; Git can otherwise retain a stale pre-policy stat entry.
+        self.git(self.module, "add", "--", "read me.txt")
+        self.write(self.module / "obj/private.bin", "not source")
+        self.write(self.module / "Sample/private.bin", "not source")
+        source, data = self.capture()
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(b"source line one\nsource line two\n",
+                             archive.extractfile("otv/" + SNAPSHOT.SHARED_SUBMODULE + "/read me.txt").read())
+        self.assertFalse(any("private.bin" in entry["path"] for entry in source["files"]))
+
+    def test_dirty_and_untracked_shared_source_are_rejected(self) -> None:
+        """Neither tracked edits nor an untracked authored file may masquerade as the gitlink revision."""
+        path = self.module / "read me.txt"
+        path.write_text("changed", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture()
+        path.write_bytes(self.git(self.module, "show", "HEAD:read me.txt"))
+        self.write(self.module / "new.cs", "class New {}")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture()
+
+    def test_gitlink_mismatch_and_local_url_are_rejected(self) -> None:
+        """A clean but differently pinned revision or machine-local remote fails identity admission."""
+        self.git(self.application, "config", "-f", ".gitmodules", "submodule.Multitool.Shared.url", str(self.donor))
+        with self.assertRaisesRegex(ValueError, "repository URL"):
+            self.capture()
+        self.git(self.application, "config", "-f", ".gitmodules", "submodule.Multitool.Shared.url", SNAPSHOT.SHARED_URL)
+        self.write(self.module / "read me.txt", "next revision\n")
+        self.git(self.module, "add", ".")
+        self.commit(self.module)
+        with self.assertRaisesRegex(ValueError, "gitlink commit"):
+            self.capture()
+
+    def test_clean_root_shared_revision_is_required(self) -> None:
+        """Root Shared snapshots name a commit/tree and refuse dirty source instead of silently dropping it."""
+        source, _ = self.capture(self.donor, "shared")
+        self.assertEqual("committed-git-blobs", source["snapshotKind"])
+        self.assertTrue(source["revision"]["sourceClean"])
+        self.write(self.donor / "new.cs", "class New {}")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture(self.donor, "shared")
+
+    def test_git_symlink_is_rejected_without_host_symlink_privilege(self) -> None:
+        """A symlink Git blob is rejected before extraction even when Windows cannot create a real symlink."""
+        oid = subprocess.check_output(["git", "-C", str(self.donor), "hash-object", "-w", "--stdin"], input=b"../../outside")
+        self.git(self.donor, "update-index", "--add", "--cacheinfo", "120000," + oid.decode().strip() + ",unsafe-link")
+        self.commit(self.donor)
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            with self.assertRaisesRegex(ValueError, "unsupported symlink"):
+                SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+
+    def test_changed_captured_source_and_package_lock_are_rejected(self) -> None:
+        """Post-extraction edits fail source hashes; correctly hashed stale package locks still fail source policy."""
+        source, data = self.capture()
+        destination = self.extract(source, data)
+        path = destination / "otv/src/Example/packages.lock.json"
+        self.write(path, json.dumps({"dependencies": {"net10.0": {"Slfx77.Multitool.Core": {"type": "Direct"}}}}))
+        with self.assertRaisesRegex(ValueError, "source bytes changed"):
+            VERIFY.verify(destination)
+        manifest_path = destination / "source-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        entry = next(entry for entry in manifest["sources"]["otv"]["files"] if entry["path"] == "src/Example/packages.lock.json")
+        entry["sha256"] = VERIFY.file_hash(path)
+        self.write(manifest_path, json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "Shared package remains in lock"):
+            VERIFY.verify(destination)
+
+    def test_sibling_project_reference_is_rejected(self) -> None:
+        """A real file outside the snapshot cannot stand in for a shared project."""
+        outside = self.root / "Slfx77.Multitool.Core.csproj"
+        self.write(outside, "<Project />")
+        self.write(self.application / self.project_name,
+                   '<Project><ItemGroup><ProjectReference Include="../../../Slfx77.Multitool.Core.csproj" /></ItemGroup></Project>')
+        source, data = self.capture()
+        with self.assertRaisesRegex(ValueError, "leaves captured source"):
+            VERIFY.verify(self.extract(source, data))
+
+    def test_actual_restored_graph_requires_public_source_and_shared_projects(self) -> None:
+        """Validate the produced assets graph rather than inferring restore identity from project XML alone."""
+        source, data = self.capture()
+        destination = self.extract(source, data)
+        assets = destination / "otv/src/Example/obj/project.assets.json"
+        graph = {"project": {"restore": {"sources": {VERIFY.PUBLIC_SOURCE: {}}}},
+                 "libraries": {"Slfx77.Multitool.Core/1.0.0": {"type": "project", "path": self.reference}}}
+        self.write(assets, json.dumps(graph))
+        result = VERIFY.verify(destination, ("otv/" + self.project_name,))
+        self.assertEqual(["Slfx77.Multitool.Core/1.0.0"], result["restoredGraphs"][0]["sharedProjects"])
+        graph["libraries"]["Slfx77.Multitool.Core/1.0.0"]["type"] = "package"
+        self.write(assets, json.dumps(graph))
+        with self.assertRaisesRegex(ValueError, "not source"):
+            VERIFY.verify(destination, ("otv/" + self.project_name,))
+        graph["project"]["restore"]["sources"]["C:/private-feed"] = {}
+        self.write(assets, json.dumps(graph))
+        with self.assertRaisesRegex(ValueError, "unexpected package sources"):
+            VERIFY.verify(destination, ("otv/" + self.project_name,))
+
+    def test_source_prepare_uses_no_implicit_private_input(self) -> None:
+        """The default source preparation needs no local package feed or corpus and creates no Sample link."""
+        source, data = self.capture()
+        destination = self.extract(source, data)
+        VERIFY.prepare(destination)
+        config = (destination / "NuGet.Config").read_text()
+        self.assertIn(VERIFY.PUBLIC_SOURCE, config)
+        self.assertNotIn('key="local"', config)
+        self.assertFalse((destination / "otv/Sample").exists())
+        with self.assertRaisesRegex(ValueError, "Missing explicit corpus"):
+            VERIFY.external_path({}, "otv")
+        with self.assertRaisesRegex(ValueError, "Missing explicit fixture"):
+            VERIFY.external_path({}, "otv-dls", fixture=True)
+
+    def test_portable_path_validation_rejects_traversal(self) -> None:
+        """Cross-platform absolute, traversal, separator and drive spellings cannot escape the extracted tree."""
+        for path in ("../outside", "/outside", "C:/outside", "a\\b", "a//b", "a/./b", ""):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                VERIFY.relative_name(path)
+
+    def test_flattened_legacy_gitlink_has_separate_honest_provenance(self) -> None:
+        """Preserve explicitly cataloged DDX-like working bytes without certifying a nonexistent clean checkout."""
+        oid = self.git(self.donor, "rev-parse", "HEAD").decode().strip()
+        self.git(self.application, "update-index", "--add", "--cacheinfo", "160000," + oid + ",src/Legacy")
+        self.write(self.application / "src/Legacy/Legacy.csproj", "<Project />")
+        baseline = self.root / "baseline.json"
+        self.write(baseline, json.dumps({"files": {"src/Legacy/Legacy.csproj": None}}))
+        source, _ = self.capture(baseline=baseline)
+        self.assertEqual(oid, source["legacyGitlinks"][0]["gitlinkCommit"])
+        self.assertIsNone(source["legacyGitlinks"][0]["sourceClean"])
+        self.assertIn("src/Legacy/Legacy.csproj", {entry["path"] for entry in source["files"]})
+
+    def test_historical_source_without_shared_submodule_remains_supported(self) -> None:
+        """Existing package-era archives can still capture app source without fabricating a shared gitlink."""
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            source = SNAPSHOT.add_repository(archive, "nmt", self.donor, WORKSPACE, source_only=False)
+        self.assertEqual([], source["submodules"])
+        self.assertEqual("working-app", source["snapshotKind"])
+
+    def test_historical_consumer_sources_are_retained_but_not_source_build_inputs(self) -> None:
+        """Committed package-compatibility examples stay hash-accounted without becoming source-only restore targets."""
+        name = "tools/validation/package-consumer/PackageConsumer.csproj"
+        self.write(self.module / name, '<Project><ItemGroup><PackageReference Include="Slfx77.Multitool.Core" Version="1.0.0" /></ItemGroup></Project>')
+        self.git(self.module, "add", ".")
+        self.commit(self.module)
+        self.git(self.application, "add", SNAPSHOT.SHARED_SUBMODULE)
+        source, data = self.capture()
+        receipt = VERIFY.verify(self.extract(source, data))
+        self.assertIn(SNAPSHOT.SHARED_SUBMODULE + "/" + name,
+                      receipt["sources"]["otv"]["historicalPackageConsumerSourceOnly"])
+
+    def test_source_only_cli_omits_packages_and_records_root_and_module_revisions(self) -> None:
+        """Exercise the actual command with exact root/module commits and no hidden package-consumer payload."""
+        root = self.root / "program"
+        self.git(self.root, "clone", "--quiet", str(self.donor), str(root))
+        for name in ("prepare-linux-acceptance.py", "verify-source-snapshot.py", "bmt-published-smoke.py",
+                     "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py", "neutral-published-smoke.py"):
+            destination = root / "tools/validation" / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(HERE / name, destination)
+        shutil.copyfile(HERE.parent / "workspace.py", root / "tools/workspace.py")
+        self.git(root, "add", ".")
+        self.commit(root)
+        (root / ".worktrees").mkdir()
+        self.application.rename(root / ".worktrees/OTWINRe")
+        # Submodule .git uses a relative path into this app, so moving the app as
+        # a unit preserves its Git ownership without access to the donor source.
+        self.write(root / "TestOutput/packages/Slfx77.Multitool.Core.99.nupkg", "must not ship")
+        run = subprocess.run([sys.executable, str(root / "tools/validation/prepare-linux-acceptance.py"),
+                        "--label", "fixture", "--source-only", "--apps", "shared", "otv"],
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(0, run.returncode, run.stderr.decode(errors="replace"))
+        output = root / "TestOutput/linux-acceptance/fixture"
+        manifest = json.loads((output / "source-manifest.json").read_text())
+        self.assertEqual([], manifest["packages"])
+        self.assertNotIn("consumer", manifest["sources"])
+        self.assertEqual(self.git(root, "rev-parse", "HEAD").decode().strip(), manifest["sources"]["shared"]["revision"]["commit"])
+        self.assertEqual(SNAPSHOT.SHARED_URL, manifest["sources"]["otv"]["submodules"][0]["url"])
+        self.assertEqual(hashlib.sha256((output / "source.tar").read_bytes()).hexdigest(), manifest["archiveSha256"])
+        with tarfile.open(output / "source.tar") as archive:
+            self.assertFalse(any(item.name.startswith(("packages/", "consumer/")) for item in archive))
+
+    @unittest.skipIf(sys.platform == "win32", "The real Bash prepare harness runs in the Linux test pass.")
+    def test_bash_prepare_public_config_and_package_phase_refusal(self) -> None:
+        """Run the actual source-only prepare/consumer branches with a stub SDK and no build or package access."""
+        source, data = self.capture()
+        program = self.root / "bash-program"
+        script = program / "tools/validation/linux-acceptance.sh"
+        script.parent.mkdir(parents=True)
+        shutil.copyfile(HERE / "linux-acceptance.sh", script)
+        output = program / "TestOutput/linux-acceptance/fixture"
+        output.mkdir(parents=True)
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            with tarfile.open(fileobj=io.BytesIO(data)) as original:
+                for member in original:
+                    archive.addfile(member, original.extractfile(member))
+            helper = (HERE / "verify-source-snapshot.py").read_bytes()
+            digest = SNAPSHOT.add_bytes(archive, "validation/verify-source-snapshot.py", helper)
+        (output / "source.tar").write_bytes(stream.getvalue())
+        manifest = {"label": "fixture", "dependencyMode": "source-only", "packages": [],
+                    "sources": {"otv": source, "validation": {"files": [{"path": "verify-source-snapshot.py", "sha256": digest}]}},
+                    "archiveSha256": hashlib.sha256(stream.getvalue()).hexdigest(), "externalCorpora": {}, "externalFixtures": {}}
+        self.write(output / "source-manifest.json", json.dumps(manifest))
+        cache = self.root / "cache"
+        sdk = cache / "dotnet/dotnet"
+        self.write(sdk, '#!/bin/sh\nif [ "$1" = --info ]; then echo "synthetic SDK receipt"; else exit 97; fi\n')
+        sdk.chmod(0o755)
+        environment = {**os.environ, "MULTITOOL_ACCEPTANCE_CACHE_ROOT": str(cache)}
+        prepare = subprocess.run(["bash", str(script), "fixture", "prepare"], env=environment, capture_output=True)
+        self.assertEqual(0, prepare.returncode, prepare.stderr.decode(errors="replace"))
+        config = (cache / "fixture/NuGet.Config").read_text()
+        self.assertIn(VERIFY.PUBLIC_SOURCE, config)
+        self.assertNotIn('key="local"', config)
+        self.assertFalse((cache / "fixture/otv/Sample").exists())
+        consumer = subprocess.run(["bash", str(script), "fixture", "consumer"], env=environment, capture_output=True)
+        self.assertEqual(2, consumer.returncode, consumer.stderr.decode(errors="replace"))
+        self.assertIn(b"historical compatibility gates", consumer.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

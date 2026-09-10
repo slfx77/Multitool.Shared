@@ -23,7 +23,7 @@ internal static class MsBuildReader
             var root = evaluation.RootElement;
             var projectDirectory = Path.GetDirectoryName(path)!;
             var compile = Items(root, "Compile").Select(item => ItemPath(item, projectDirectory)).ToArray();
-            var references = Items(root, "ProjectReference").Select(item => ItemPath(item, projectDirectory)).ToArray();
+            var references = Items(root, "ProjectReference").Select(item => ReadReference(item, projectDirectory)).ToArray();
             var central = Items(root, "PackageVersion")
                 .GroupBy(item => String(item, "Identity"), StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => String(group.Last(), "Version"),
@@ -40,8 +40,14 @@ internal static class MsBuildReader
             var constants = String(root.GetProperty("Properties"), "DefineConstants")
                 .Split(';', StringSplitOptions.RemoveEmptyEntries);
             var implicitUsings = String(root.GetProperty("Properties"), "ImplicitUsings");
+            var evaluated = root.GetProperty("Properties");
+            var assetsFile = String(evaluated, "ProjectAssetsFile");
             result.Add(new EvaluatedProject(path, framework, compile, references, packages, constants,
-                implicitUsings is "enable" or "true"));
+                implicitUsings is "enable" or "true", String(evaluated, "AssemblyName"), String(evaluated, "OutputType"),
+                String(evaluated, "TargetFrameworkIdentifier"), String(evaluated, "TargetFrameworkVersion"),
+                String(evaluated, "TargetPlatformIdentifier"),
+                string.Equals(String(evaluated, "DisableTransitiveProjectReferences"), "true", StringComparison.OrdinalIgnoreCase),
+                Path.GetFullPath(Path.Combine(projectDirectory, assetsFile.Length == 0 ? "obj/project.assets.json" : assetsFile))));
         }
 
         return result;
@@ -62,7 +68,7 @@ internal static class MsBuildReader
         start.ArgumentList.Add("msbuild");
         start.ArgumentList.Add(path);
         start.ArgumentList.Add("-nologo");
-        start.ArgumentList.Add("-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings");
+        start.ArgumentList.Add("-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile");
         start.ArgumentList.Add("-getItem:Compile,ProjectReference,PackageReference,PackageVersion");
         if (framework is not null) start.ArgumentList.Add("-p:TargetFramework=" + framework);
 
@@ -113,5 +119,37 @@ internal static class MsBuildReader
     {
         var path = String(item, "FullPath");
         return Path.GetFullPath(path.Length > 0 ? path : Path.Combine(directory, String(item, "Identity")));
+    }
+
+    /// <summary>Captures compile participation, explicit framework and aliases without running reference-resolution targets.</summary>
+    /// <param name="item">Evaluated ProjectReference metadata.</param>
+    /// <param name="directory">Absolute containing project directory.</param>
+    /// <returns>A reference with unsupported configuration overrides retained as an explicit limitation.</returns>
+    private static EvaluatedProjectReference ReadReference(JsonElement item, string directory)
+    {
+        string? framework = null;
+        var unsupported = new List<string>();
+        foreach (var name in new[] { "SetTargetFramework", "AdditionalProperties" })
+        {
+            foreach (var assignment in String(item, name).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var parts = assignment.Split('=', 2);
+                if (parts.Length == 2 && parts[0].Trim().Equals("TargetFramework", StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = parts[1].Trim();
+                    if (framework is not null && framework != value) unsupported.Add("conflicting framework overrides");
+                    framework = value;
+                }
+                else unsupported.Add(name + "=" + assignment);
+            }
+        }
+        foreach (var name in new[] { "SetConfiguration", "SetPlatform", "GlobalPropertiesToRemove", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets" })
+            if (String(item, name).Length > 0) unsupported.Add(name + "=" + String(item, name));
+        if (string.Equals(String(item, "EmbedInteropTypes"), "true", StringComparison.OrdinalIgnoreCase))
+            unsupported.Add("EmbedInteropTypes=true");
+        var aliases = String(item, "Aliases").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return new EvaluatedProjectReference(ItemPath(item, directory), framework,
+            !string.Equals(String(item, "ReferenceOutputAssembly"), "false", StringComparison.OrdinalIgnoreCase), aliases,
+            unsupported.Count == 0 ? null : string.Join("; ", unsupported));
     }
 }

@@ -23,11 +23,17 @@ cover the original file bytes, including any byte-order marker. No timestamps ar
 
 The authored callable inventory covers constructors, primary constructors,
 methods, operators, destructors, explicit accessor bodies, expression-bodied
-properties/indexers, and local functions. Compiler-generated accessors, record
+properties/indexers, local functions, and authored top-level statement bodies. Compiler-generated accessors, record
 members, and lambda implementation methods do not create independent authored
 method entries. Lambda bodies are included in their enclosing authored method's
 source hash and direct call analysis. A primary constructor's conservative source
-fingerprint covers its type declaration, including initializers.
+fingerprint covers its type declaration, including initializers. A top-level
+entry point has a stable identity based on its project, framework and source path;
+its conservative fingerprint covers the complete source file, including using
+aliases that can change call targets. Local function and declared type bodies
+remain separate from its branch and direct-call attribution. Multiple top-level
+files are individually inventoried but make source coverage incomplete because
+the compiler cannot select a unique entry point.
 
 Each human-reviewed method needs defined input-size variables, time and auxiliary
 space bounds, assumptions, symbolic external costs (or `None`), evidence, and a
@@ -60,6 +66,28 @@ coverage incomplete; they are never silently treated as a clean review.
 writes its fingerprint and revision to `snapshot-provenance.json`. It records
 provenance rather than claiming the current source is unchanged from that
 snapshot. Current source hashes remain in each method record.
+
+Project references bind to captured current source compilations, with exact
+project/framework ownership on cross-project method and type edges. The evaluator
+supports exact framework matches, explicit `TargetFramework` overrides, and a
+Windows/platform target referencing the same .NET runtime version's portable
+framework. Direct assembly aliases and `ReferenceOutputAssembly=false` retain
+their evaluated meaning. Ordinary source references are transitive unless
+`DisableTransitiveProjectReferences` is true. Unsupported framework negotiation,
+configuration/output/asset overrides, non-global transitive aliases, unavailable
+projects, cycles and duplicate assembly names remain explicit unresolved edges.
+The tool never substitutes a project DLL from `bin` or `obj` for current source.
+Framework metadata comes from the executing .NET runtime, so target-specific
+missing APIs remain unresolved. Restored package compile metadata is used when
+available; generated support sources can contribute semantics but are excluded
+from authored review coverage. Source text and raw-byte hashes are taken from
+the same read for each project/framework snapshot.
+
+Correcting a formerly unresolved semantic signature can change a method's
+identity even when its source text is unchanged. Review merging retains the old
+identity and evidence as `removed`; the corrected identity starts `unreviewed`
+until its assumptions and current dependency costs are reviewed. It does not
+transfer approval merely because source hashes match.
 
 Graphs contain project references, declared and restored package dependencies,
 type dependencies, and direct call targets. JSON, text, and DOT preserve full

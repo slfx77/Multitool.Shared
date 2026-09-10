@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectReferenceResolver.Link(System.Collections.Generic.IReadOnlyList{Slfx77.Multitool.DevTools.ProjectCompilation},Slfx77.Multitool.DevTools.SourceInventory,System.Threading.CancellationToken)",
+      "sourceHash": "91F4AAC8445D7BD2D796D3A38B7C1B351D71747FEED2A6672D31FCCFA71B161F",
+      "status": "reviewed",
+      "inputVariables": "P = captured project/framework count; E = direct binding count; Q = total transitive compilation references visited by all LinkOne calls; A = total alias entries processed; L = maximum path, identity or alias length; S = emitted diagnostic characters; C = summed Roslyn reference-attachment cost.",
+      "time": "Expected O((P + E + Q + A) * (L + 1) + (P + A) * log(P + A + 2) * (L + 1) + S + C). Conservative collision/candidate-scan bound O((P + E + Q + A + 1)^2 * (L + 1) + S + C).",
+      "auxiliarySpace": "O(P + E + Q + A + S) retained graph, ordering and reference state, plus Roslyn compilation/reference storage.",
+      "assumptions": "Project IDs are unique; each captured project has finite source/reference collections. Candidate framework scans are charged in the conservative bound. Traversal is iterative, so reference cycles do not recurse. Runtime/compiler costs are separated.",
+      "externalCosts": "Path normalization and Roslyn immutable compilation reference creation/attachment; no build, restore, assembly emission or filesystem writes. Cancellation may stop a project or dependency-order step.",
+      "evidence": "Direct current source inspection on 2026-09-09. Groups all snapshots by path and maps IDs, validates direct metadata once, selects only justified framework candidates, constructs adjacency/pending sets, then uses Kahn ordering. Every remaining cycle/dependent edge is explicitly unresolved; only references to already linked independent projects are attached. LinkOne costs and final projection are included.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectReferenceResolver.SelectFramework(Slfx77.Multitool.DevTools.EvaluatedProject,Slfx77.Multitool.DevTools.EvaluatedProjectReference,Slfx77.Multitool.DevTools.ProjectCompilation[])",
+      "sourceHash": "316BE214D3561761C13169281A55FF3463D9373DE7F192BEC3C237FFDD1D6695",
+      "status": "reviewed",
+      "inputVariables": "F = candidate framework count; L = maximum framework or framework-property length.",
+      "time": "O(F * (L + 1)).",
+      "auxiliarySpace": "O(F) materialized exact or portable candidate arrays.",
+      "assumptions": "String comparisons use bounded identifier text; only exact/explicit or same-runtime-version platform-to-portable choices are supported. No general NuGet compatibility ranking is implied.",
+      "externalCosts": "None.",
+      "evidence": "Direct current source inspection on 2026-09-09. Scans for an exact declared candidate, returns only a unique match, then optionally scans portable candidates with identical framework identifier/version. It never builds or evaluates another target.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectReferenceResolver.LinkOne(Slfx77.Multitool.DevTools.ProjectCompilation,System.Collections.Generic.List{Slfx77.Multitool.DevTools.SourceProjectBinding},System.Collections.Generic.Dictionary{System.String,Slfx77.Multitool.DevTools.ProjectCompilation},Slfx77.Multitool.DevTools.SourceInventory)",
+      "sourceHash": "6940A1DDAD94FBDFE9EDE176AC7EFB3E18A0320CD6321EEEAB3CC7053076CE65",
+      "status": "reviewed",
+      "inputVariables": "D = direct safe bindings; T = transitive compilation references visited; R = distinct referenced source compilations; A = alias entries processed; L = maximum identity/alias length; S = diagnostic characters; C = Roslyn reference creation/attachment cost.",
+      "time": "Expected O((D + T + R + A) * (L + 1) + A * log(A + 2) * (L + 1) + S + C). Conservative collision bound O((D + T + R + A + 1)^2 * (L + 1) + S + C).",
+      "auxiliarySpace": "O(R + A + S) managed reference/alias/conflict/output state plus Roslyn compilation/reference storage.",
+      "assumptions": "Bindings point only to completed current snapshots. Alias hash sets are finite. Compilation keys retain reference identity; no recursive transitive traversal occurs here because linked compilations already carry their reference closure.",
+      "externalCosts": "Roslyn ToMetadataReference and AddReferences internal allocation/computation are represented by C. No filesystem access or assembly emission.",
+      "evidence": "Direct current source inspection on 2026-09-09. Collects direct and allowed global transitive references, keeps aliases per caller, groups assembly names to reject conflicts including the caller name, emits binding provenance, then attaches one metadata reference per surviving exact compilation. Aliases are sorted before immutable materialization.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectReferenceResolver.AddReference(Microsoft.CodeAnalysis.Compilation,System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.Dictionary{Microsoft.CodeAnalysis.Compilation,System.Collections.Generic.HashSet{System.String}})",
+      "sourceHash": "A1560BBC4B9939DA27CCD20185A90171F2A83BAB369D729DF5297518CBFB71AE",
+      "status": "reviewed",
+      "inputVariables": "R = existing compilation keys; A = supplied alias entries; U = existing aliases for the selected key; L = maximum alias length.",
+      "time": "Expected O(1 + A * (L + 1)); worst O(R + A * (U + A + 1) * (L + 1)) under hash collisions.",
+      "auxiliarySpace": "O(A) additional alias entries and at most one hash-set/dictionary entry; string contents are retained by reference.",
+      "assumptions": "Compilation dictionary keys use runtime reference identity. The input alias enumerable is finite; enumeration cost is included per yielded alias, with any custom producer cost external.",
+      "externalCosts": "Costs of an arbitrary supplied IEnumerable producer, if any; actual callers use evaluated arrays or immutable Roslyn alias arrays.",
+      "evidence": "Direct current source inspection on 2026-09-09. Looks up one exact compilation, creates its alias set if absent, then unions each supplied alias. It neither traverses source syntax nor copies alias strings.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectReferenceResolver.Unresolved(System.String,System.String,System.String,Slfx77.Multitool.DevTools.SourceInventory)",
+      "sourceHash": "CAFAEF13EFAD285024A4765E1612988581DC9EA6499DBF4ECBE87209B5DD7DB5",
+      "status": "reviewed",
+      "inputVariables": "O/T/R = owner, target and reason character lengths; G = existing output collection sizes.",
+      "time": "O(O + T + R) amortized appends and diagnostic construction; an individual backing-array growth can cost O(G).",
+      "auxiliarySpace": "O(O + T + R) newly constructed diagnostic/output state amortized, with O(G) transient backing-array growth possible.",
+      "assumptions": "Inventory lists are mutable owned output collections. Prefix matching uses a fixed literal. Existing owner/target/reason strings are otherwise retained by reference.",
+      "externalCosts": "None.",
+      "evidence": "Direct current source inspection on 2026-09-09. Appends one target node, one unresolved project edge, and one diagnostic string. It does not search existing graph entries; normalization/deduplication happens later.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.MsBuildReader.ReadReference(System.Text.Json.JsonElement,System.String)",
+      "sourceHash": "9FE0B7F77DAE935A288A58695A38EF76953CB267ABE4F61F25D3228B2CD4F893",
+      "status": "reviewed",
+      "inputVariables": "M = evaluated JSON metadata property count; S = total metadata string characters visited; P = resulting project path length.",
+      "time": "O(M + S + P) for a fixed set of metadata keys and bounded assignment/alias parsing.",
+      "auxiliarySpace": "O(S + P) split arrays, unsupported-reason text, aliases and normalized path.",
+      "assumptions": "The number of queried metadata names is fixed. JSON string fields follow the evaluated item schema. Duplicate framework overrides are retained as unsupported when they disagree.",
+      "externalCosts": "Path.GetFullPath platform normalization; no target execution or file reads. Invalid path/input exceptions propagate to inventory handling.",
+      "evidence": "Direct current source inspection on 2026-09-09. Parses only explicit TargetFramework assignments, records other property overrides plus target/asset visibility options as unsupported, captures aliases and compile participation, and resolves the evaluated reference path. No target framework is guessed here.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.SourceAnalyzer.ScopeDescendants(Microsoft.CodeAnalysis.SyntaxNode)",
+      "sourceHash": "EC7CED5FC3323F97428B85B8EDCD75C6B75398DB5ED837FAE0F1751D1A9954C6",
+      "status": "reviewed",
+      "inputVariables": "N = visited syntax nodes in the selected callable/top-level statements; D = syntax depth; G = top-level statement count.",
+      "time": "O(1) enumerable construction; O(N + G) for complete enumeration.",
+      "auxiliarySpace": "O(D + 1) traversal/enumerator state while consuming the sequence; returned nodes are not materialized.",
+      "assumptions": "Roslyn descendant traversal is charged by visited syntax. IsCallable is a fixed set of syntax type checks. Top-level type bodies and separately inventoried local functions are excluded from traversal.",
+      "externalCosts": "Roslyn syntax enumeration internals; no semantic binding or filesystem access.",
+      "evidence": "Direct current source inspection on 2026-09-09. A compilation unit selects only GlobalStatement members and flattens each descendant walk. Other callables use one descendant iterator with the same callable boundary predicate. This prevents local-function work being charged again to top-level callers.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.SourceAnalyzer.AssemblyOwner(Microsoft.CodeAnalysis.IAssemblySymbol,System.Collections.Generic.Dictionary{Microsoft.CodeAnalysis.IAssemblySymbol,System.String})",
+      "sourceHash": "E5040123C3E5BFBE7393C557A9DE0CE55DCFDBB6462F8CBC1F9E9ABFD991C9E8",
+      "status": "reviewed",
+      "inputVariables": "P = assembly-to-project owner entries; L = fallback assembly-name length; H/E = Roslyn symbol hash/equality costs.",
+      "time": "Expected O(H + E + L); worst O(H + P * E + L) under symbol-hash collisions.",
+      "auxiliarySpace": "O(1) on an owned source assembly hit; O(L) for a fallback external/unresolved identity string.",
+      "assumptions": "Dictionary uses SymbolEqualityComparer.Default and exact symbols as observed by the caller compilation. Existing owner identity strings are returned without copying.",
+      "externalCosts": "Roslyn symbol hash/equality implementation represented by H and E; no symbol discovery or I/O.",
+      "evidence": "Direct current source inspection on 2026-09-09. Uses one owner lookup when an assembly exists, otherwise creates an explicit assembly identity. It never maps by name alone, which prevents conflating separate source assemblies.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.EvaluatedProject.#ctor(System.String,System.String,System.String[],Slfx77.Multitool.DevTools.EvaluatedProjectReference[],Slfx77.Multitool.DevTools.EvaluatedPackage[],System.String[],System.Boolean,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.String)",
+      "sourceHash": "4C38E7F3A6942B70BA8F1DA5DAB35C56D2649F2932379DC6A806105B833AB93F",
+      "status": "reviewed",
+      "inputVariables": "14 positional fields; referenced strings, arrays, collections and compilations may be large but are not enumerated.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) object fields; input buffers and collections are retained by reference.",
+      "assumptions": "The authored positional declaration has no custom constructor body, validation, copying or field initializers. Compiler-generated record equality/printing/cloning methods are not included in this constructor claim.",
+      "externalCosts": "Managed object allocation; no I/O, hashing of contents or compiler analysis.",
+      "evidence": "Direct current source inspection on 2026-09-09. Inspected the complete positional record declaration: construction assigns exactly 14 fields and does not traverse any referenced input.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.EvaluatedProjectReference.#ctor(System.String,System.String,System.Boolean,System.String[],System.String)",
+      "sourceHash": "C9D2A1554BCD1696450FD2AA98294BC87961E9F8503B376EEEA9E99723EA1312",
+      "status": "reviewed",
+      "inputVariables": "5 positional fields; referenced strings, arrays, collections and compilations may be large but are not enumerated.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) object fields; input buffers and collections are retained by reference.",
+      "assumptions": "The authored positional declaration has no custom constructor body, validation, copying or field initializers. Compiler-generated record equality/printing/cloning methods are not included in this constructor claim.",
+      "externalCosts": "Managed object allocation; no I/O, hashing of contents or compiler analysis.",
+      "evidence": "Direct current source inspection on 2026-09-09. Inspected the complete positional record declaration: construction assigns exactly 5 fields and does not traverse any referenced input.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ProjectCompilation.#ctor(Slfx77.Multitool.DevTools.EvaluatedProject,System.String,System.String,System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.SyntaxTree},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},Microsoft.CodeAnalysis.CSharp.CSharpCompilation)",
+      "sourceHash": "9C30D925B7C49ADD613F1555F0130459B3177342914EB880A925155E9AADEA73",
+      "status": "reviewed",
+      "inputVariables": "6 positional fields; referenced strings, arrays, collections and compilations may be large but are not enumerated.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) object fields; input buffers and collections are retained by reference.",
+      "assumptions": "The authored positional declaration has no custom constructor body, validation, copying or field initializers. Compiler-generated record equality/printing/cloning methods are not included in this constructor claim.",
+      "externalCosts": "Managed object allocation; no I/O, hashing of contents or compiler analysis.",
+      "evidence": "Direct current source inspection on 2026-09-09. Inspected the complete positional record declaration: construction assigns exactly 6 fields and does not traverse any referenced input.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.SourceProjectBinding.#ctor(System.String,System.String[])",
+      "sourceHash": "BA9FA521103A844F157D548C2F8C19AC6DCC7BB9993F989C10B642E1931B7CE5",
+      "status": "reviewed",
+      "inputVariables": "2 positional fields; referenced strings, arrays, collections and compilations may be large but are not enumerated.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) object fields; input buffers and collections are retained by reference.",
+      "assumptions": "The authored positional declaration has no custom constructor body, validation, copying or field initializers. Compiler-generated record equality/printing/cloning methods are not included in this constructor claim.",
+      "externalCosts": "Managed object allocation; no I/O, hashing of contents or compiler analysis.",
+      "evidence": "Direct current source inspection on 2026-09-09. Inspected the complete positional record declaration: construction assigns exactly 2 fields and does not traverse any referenced input.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    }
+  ]
+}

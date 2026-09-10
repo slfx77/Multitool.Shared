@@ -31,10 +31,9 @@ public static class DependencyChecks
             if (actual != package.Value) issues.Add($"{package.Key}: expected {package.Value}, found {actual}.");
         }
 
-        var enabled = document.Descendants().Any(element => element.Name.LocalName == "ManagePackageVersionsCentrally"
-                                                            && string.Equals(element.Value.Trim(), "true",
-                                                                StringComparison.OrdinalIgnoreCase));
-        if (!enabled) issues.Add("ManagePackageVersionsCentrally is not enabled by Directory.Packages.props.");
+        var central = CentralSettings(document).ToArray();
+        if (central.Length != 1 || !IsUnconditionalTrue(central[0]))
+            issues.Add("Directory.Packages.props requires exactly one unconditional true ManagePackageVersionsCentrally property.");
 
         return issues;
     }
@@ -47,14 +46,13 @@ public static class DependencyChecks
         var document = File.Exists(path) ? XDocument.Load(path) : new XDocument(new XElement("Project"));
         var project = document.Root ?? throw new InvalidDataException("Central package file has no root element.");
         var namespaceName = project.Name.Namespace;
-        var central = project.Descendants()
-            .FirstOrDefault(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
-        if (central is null)
+        var central = CentralSettings(document).ToArray();
+        if (central.Length == 0)
             project.AddFirst(new XElement(namespaceName + "PropertyGroup",
                 new XElement(namespaceName + "ManagePackageVersionsCentrally", "true")));
-        else if (!central.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase))
+        else if (central.Length != 1 || !IsUnconditionalTrue(central[0]))
             throw new InvalidDataException(
-                "Central package management is explicitly disabled; resolve that policy before syncing.");
+                "Central package management must have one unconditional true property before syncing.");
 
         var group = project.Elements().FirstOrDefault(element => element.Name.LocalName == "ItemGroup"
                                                                  && (string?)element.Attribute("Label") ==
@@ -64,6 +62,8 @@ public static class DependencyChecks
             group = new XElement(namespaceName + "ItemGroup", new XAttribute("Label", "Multitool dependency policy"));
             project.Add(group);
         }
+        else if (group.AncestorsAndSelf().Any(element => element.Attribute("Condition") is not null))
+            throw new InvalidDataException("The Multitool dependency policy ItemGroup must be unconditional.");
 
         foreach (var package in policy.Packages.OrderBy(item => item.Key, StringComparer.Ordinal))
         {
@@ -113,6 +113,16 @@ public static class DependencyChecks
                                   (string?)element.Attribute("Include") ?? (string?)element.Attribute("Update"), name,
                                   StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>Retains every central-management declaration so duplicate or misplaced settings remain visible.</summary>
+    private static IEnumerable<XElement> CentralSettings(XDocument document) =>
+        document.Descendants().Where(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
+
+    /// <summary>Accepts a literal true property only in a direct, unconditional project PropertyGroup.</summary>
+    private static bool IsUnconditionalTrue(XElement element) =>
+        element.Parent?.Name.LocalName == "PropertyGroup" && element.Parent.Parent == element.Document?.Root &&
+        !element.AncestorsAndSelf().Any(ancestor => ancestor.Attribute("Condition") is not null) &&
+        element.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Reads an MSBuild version attribute or child metadata element.</summary>
     private static string Version(XElement element)

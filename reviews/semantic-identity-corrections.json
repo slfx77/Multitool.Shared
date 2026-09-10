@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj@net10.0::M:Slfx77.Multitool.Media.Audio.WaveExporter.ExportAsync(Slfx77.Multitool.Core.Media.IAudioSource,System.IO.Stream,System.Threading.CancellationToken)",
+      "sourceHash": "F71E20ED0F4465AA6DFD5894DB6A4253F23DF9F6D5FD3C364248006B5E894846",
+      "status": "reviewed",
+      "inputVariables": "C = stable channel count in [1,32]; N = accepted interleaved samples; R = read calls including terminal zero; R <= N/C + 1 on success.",
+      "time": "O(C + N + R) local work plus symbolic decoder/stream operation costs.",
+      "auxiliarySpace": "O(C) local array payloads: 24,576*C + 44 bytes, at most 786,476 bytes, plus decoder/destination peak allocations. Output region is 44 + 2*N bytes.",
+      "assumptions": "Source channel/rate getters remain stable; positive reads contain whole frames within the supplied buffer. RIFF uint32 limits bound successful output. Failure/cancellation may leave partial output; buffers never accumulate the full recording. Existing destination prefix/trailing data is retained.",
+      "externalCosts": "R calls to the now-resolved Slfx77.Multitool.Core.Media.IAudioSource.ReadAsync contract and all source getters; output capability/position access, seeks, initial/final header writes and block writes. Blocking I/O time and caller stream storage remain symbolic.",
+      "evidence": "Re-reviewed current source and resolved dependency contract on 2026-09-09. Verified the shared IAudioSource ownership/read contract and exporter loop. Two buffers scale only with channel count; each accepted sample is converted once, counts are checked before writing, and the header is patched by seeking. Neither caller-owned source nor output is disposed. Prior identity and evidence remain in reviews/media.json: project:src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj@net10.0::M:Slfx77.Multitool.Media.Audio.WaveExporter.ExportAsync(IAudioSource,System.IO.Stream,System.Threading.CancellationToken). The old identity is retained as removed when ledgers merge; this is a new explicit review, not automatic hash-based approval.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:tools/benchmarks/Selection/Selection.csproj@net10.0::M:Slfx77.Multitool.Benchmarks.Selection.SelectionBenchmark.Select(System.String[],Slfx77.Multitool.Core.Browsing.AssetSelection)",
+      "sourceHash": "18352301D1C71D646515D58DA02B02FDA3DC35AC547BC08EAF602B98EDACCC13",
+      "status": "reviewed",
+      "inputVariables": "N = paths; P_i = each canonical path length; A_i = ancestor count; R = fixed rules in the benchmark.",
+      "time": "Expected ordinal O(N + sum(P_i*A_i)); worst O(N + R*sum(P_i*A_i)) for pathological rule hash collisions.",
+      "auxiliarySpace": "O(1) authored auxiliary state for the benchmark canonical paths and span-capable ordinal comparer.",
+      "assumptions": "Actual private callers construct fixed ordinal-ignore-case rules and canonical paths and do not mutate selection during measurement. String-only custom comparers are outside this benchmark fixture and its stated space bound.",
+      "externalCosts": "Runtime comparer/dictionary implementation and exception construction on failure; no direct I/O, timer, GC or finalizer calls in this method.",
+      "evidence": "Re-reviewed current source and resolved dependency contract on 2026-09-09. Verified source resolution points to Core.Browsing.AssetSelection.IsSelected. The loop performs exactly one query per path and increments a scalar. Its dependency normalizes canonical paths without copying and walks parent spans without allocating. Prior identity and evidence remain in reviews/selection-performance.json: project:tools/benchmarks/Selection/Selection.csproj@net10.0::M:Slfx77.Multitool.Benchmarks.Selection.SelectionBenchmark.Select(System.String[],AssetSelection). The old identity is retained as removed when ledgers merge; this is a new explicit review, not automatic hash-based approval.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    },
+    {
+      "id": "project:tools/benchmarks/Selection/Selection.csproj@net10.0::M:Slfx77.Multitool.Benchmarks.Selection.SelectionBenchmark.Resolve(Slfx77.Multitool.Core.Assets.AssetEntry[],Slfx77.Multitool.Core.Browsing.AssetSelection)",
+      "sourceHash": "C3A311EDB60380B718D712C5F0E4D00FCD1219B984B7C1459CCB89B18A77274B",
+      "status": "reviewed",
+      "inputVariables": "N = catalog entries including overlaps; U = selected unique paths; L = maximum canonical path length; A = maximum ancestor count; R = fixed selection rule count.",
+      "time": "Expected ordinal O(N*(A*L + L*log(U+1) + 1) + U*L). Worst rule-hash collisions add O(N*R*A*L).",
+      "auxiliarySpace": "O(U + 1) result array and sorted-map storage for canonical span-capable paths; immutable entries/paths are referenced, not copied.",
+      "assumptions": "Actual benchmark callers use one source identity, fixed ordinal-ignore-case rules and canonical paths. SortedDictionary comparison examines up to L characters. The result must be strictly increasing under that comparer.",
+      "externalCosts": "Runtime dictionary/tree/comparer costs are included above; failure creates an exception. No direct I/O, timer, GC or finalizer calls in this method.",
+      "evidence": "Re-reviewed current source and resolved dependency contract on 2026-09-09. Verified resolved Core.AssetSelection.Resolve checks source identity, queries each entry, deduplicates into a sorted dictionary and materializes one array. The benchmark then compares each adjacent result pair once; it does not add a second set or perform all-pairs duplicate checking. Prior identity and evidence remain in reviews/selection-performance.json: project:tools/benchmarks/Selection/Selection.csproj@net10.0::M:Slfx77.Multitool.Benchmarks.Selection.SelectionBenchmark.Resolve(AssetEntry[],AssetSelection). The old identity is retained as removed when ledgers merge; this is a new explicit review, not automatic hash-based approval.",
+      "reviewer": "Codex /root/semantic_acceptance"
+    }
+  ]
+}

@@ -163,6 +163,39 @@ Local records are under `TestOutput/pending-browser-selection/`:
 test-query, screenshot-path and fixture-root attempts. These artifacts are
 ignored local evidence, not published fixtures.
 
+## Oregon Trail recursive selection candidate
+
+The isolated Oregon Trail checkpoint `ee2f0a25` uses Shared `31b6bf8`.
+`ScanCheckSelection` adapts the existing source snapshot and opaque resource IDs
+to `AssetCheckSelection<ScanNode>`. The removed private tree propagation and
+ancestor rescans are replaced by shared aggregation. The native tree and category
+commands remain application presentation adapters; category commands change export
+checks rather than hiding asset kinds.
+
+The shared `CheckBoxState.Value` bridge preserves a nullable mixed parent state
+through native toggles. Actual WinUI checks cover mouse, keyboard and automation
+input, mixed/checked/unchecked states, hidden Clear, independent preview focus,
+pane return, same-path refresh and a new source. All 50 checks pass, and four
+exports match exact expected bytes, including duplicate WAVE names and two PE
+resource languages. The published process closes normally with verified exit code
+and HWND disappearance. The normal build/default publish has no errors and 17
+existing imported warnings.
+
+The prior actual portable candidate passes 156 Windows cases with 30 unavailable
+corpus skips and 179 Linux cases with seven Windows-bank skips. All seven new
+adapter tests pass. The Linux published CLI independently scans 521 resources and
+converts 421 with no failures, including explicit DLS MIDI rendering. Final GUI
+and shared display changes are qualified against 288 unchanged portable repository
+PDB documents; 17 generated/package documents are accounted for separately. These
+are source-equivalence statements, not newly executed final portable binaries.
+
+`TestOutput/pending-otv-selection/acceptance-final.json`,
+`shared-checkbox-acceptance.json` and `root-independent-review-v1.json` bind this
+candidate. Original/primary source handoff remains outstanding. Late child
+discovery and in-flight export/source replacement are not established by this
+native fixture; the complete eager tree, snapshot guards and lease tests remain
+the documented boundary.
+
 ## Native Bethesda viewport candidate
 
 The [native host extraction](native-viewport.md) has an isolated Bethesda consumer

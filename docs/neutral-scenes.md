@@ -51,19 +51,20 @@ Independent Khronos validation of actual four-, eight- and ten-influence GLBs re
 
 Linux's isolated source snapshot passes all 160 Core and 77 Media cases with no skips. Its published portable consumer generates four-, eight- and ten-influence files byte-identical to the separately Khronos-validated Windows outputs. All captured inputs remain unchanged during the run, with public-only locked source-project restores and all six dependency notices copied exactly. `TestOutput/pending-scene-fidelity/linux-v1/acceptance.json` records the snapshot and output hashes. This is actual Linux execution; it does not imply macOS validation or native Windows rendering.
 
-The current source review covers 36 Core, 34 Media and 41 test callables in `reviews/scene-fidelity-{core,media,tests}.json`. Each record binds its exact declaration hash and states input variables, time, auxiliary space, assumptions and external costs. The accompanying `docs/reviews-scene-*.md` files define scope and invalidation. The current v4 inventory evaluates four authored projects plus the explicitly selected SharpGLTF wrapper for source-based type binding. It has 420 authored callables, zero XML/partial audit findings, and graphs with 1,265 nodes and 4,689 static edges; 58 unresolved static edges remain explicit. Imported project/source hashes are recorded separately and contribute no authored bodies. `TestOutput/pending-scene-fidelity/reviews-v4/combined-scene-review-receipt.json` verifies complete review coverage for every callable in the 25 reviewed source files. Earlier v3 reports retain their missing-reference limitation and do not establish current type binding. Runtime metadata, reflection/dynamic targets and case-distinct Linux Compile paths retain the analyzer limitations documented for this boundary. The 111-callable increment review does not complete the remaining repository review queue. Imported SharpGLTF provenance and its narrowly changed validator are accounted for separately; the 17 preserved upstream warnings remain visible rather than being suppressed globally.
+The current source review covers 36 Core, 34 Media and 41 test callables in `reviews/scene-fidelity-{core,media,tests}.json`. Each record binds its exact declaration hash and states input variables, time, auxiliary space, assumptions and external costs. The accompanying `docs/reviews-scene-*.md` files define scope and invalidation. The current v8 inventory evaluates four authored projects plus the explicitly selected SharpGLTF wrapper for source-based type binding. It has 420 authored callables, zero XML/partial audit findings, and graphs with 1,239 nodes and 4,648 static edges; eight unresolved static edges remain explicit. Imported project/source hashes are recorded separately and contribute no authored bodies. `TestOutput/pending-semantic-language/scene-qualification-v8.json` verifies unchanged source and complete review coverage for every callable in the 25 reviewed source files. Earlier v3 reports retain their missing-reference limitation and do not establish current type binding. Runtime metadata, reflection/dynamic targets and case-distinct Linux Compile paths retain the analyzer limitations documented for this boundary. The 111-callable increment review does not complete the remaining repository review queue. Imported SharpGLTF provenance and its narrowly changed validator are accounted for separately; the 17 preserved upstream warnings remain visible rather than being suppressed globally.
 
-The merged v6 graph reproduces these counts after refreshing both test projects'
-locked restore metadata. Its 111 reviewed callables still match their current
-declaration and file hashes. The graph's unresolved edges include six actual
-source/package assembly-identity defects: the analyzer has not yet represented
-the imported source project's signed identity for calls through packaged Toolkit
-APIs. Separate `nameof`/`notnull` false positives and JSON-generator/reflection
-limits are classified in
-`TestOutput/pending-scene-fidelity/reviews-v4/unresolved-edge-review.json`.
-This is an outstanding analyzer correction; source-coverage completion does not
-establish complete semantic resolution. Merged review evidence is
-`TestOutput/pending-scene-fidelity/reviews-v6-merged/combined-scene-review-receipt.json`.
+The source-identity correction resolves all six prior signed-project/package call
+defects, including the actual Toolkit `SceneBuilder.ToGltf2` call. The separate
+language correction removes 44 `nameof`/`notnull` false positives while preserving
+every other edge and all 420 authored declarations. All 111 reviewed callables
+still match their declaration and file hashes. The remaining eight unresolved
+edges are two omitted JSON source-generator edges and six explicit runtime
+reflection targets; complete semantic resolution is not claimed. The corrected
+DevTools source passes 77 focused tests with a normal build and no warnings/errors.
+Evidence is `TestOutput/pending-semantic-identity/scene-qualification-v7.json`,
+`TestOutput/pending-semantic-language/acceptance-v2.json` and
+`TestOutput/pending-semantic-language/scene-qualification-v8.json`; current graphs
+are in `TestOutput/pending-scene-fidelity/reviews-v8-language-merged/graphs`.
 
 ## Application adapters
 

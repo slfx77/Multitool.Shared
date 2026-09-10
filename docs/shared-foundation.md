@@ -118,7 +118,14 @@ close regressions and a static textured model preview pass. The prior 90 portabl
 tests retain explicit final-input equivalence; this is not a fresh Linux execution
 or animated-model fixture claim. `nmt-v19-native-acceptance.json` and
 `nmt-v19-original-integration.json` record the exact source, limitations and initial
-submodule rollout. Source-rig dialog cancellation is a separate follow-up.
+submodule rollout. The subsequent one-file `19c1099f` checkpoint corrects the
+source-rig dialog's queued cancellation callback. Six actual chooser, cancellation
+and window-close checks pass with a normal exit, alongside a normal build/publish
+and the same 164 warnings. `nmt-rig-dialog-native-acceptance.json` and
+`nmt-rig-dialog-final-integration.json` bind that increment; the shared pin,
+original/primary indexes, READMEs and other captured primary bytes remain unchanged.
+Its clean checkout's line-ending differences are explicitly recorded separately
+from the one approved source change. This does not establish animated-model parity.
 
 AWT's accepted audio increment uses shared revision `5561f70`. Audio and Archive both
 instantiate the actual shared native preview and session owner; the separate

@@ -6,6 +6,7 @@ namespace Slfx77.Multitool.Core.Tests;
 
 public sealed class AssetCheckSelectionTests
 {
+    /// <summary>Checks that filtered batches preserve hidden choices, catalog ordering and immutable export captures after clear.</summary>
     [Fact]
     public async Task FlatCatalogPreservesHiddenSelectionAndCaptureOrder()
     {
@@ -24,6 +25,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(3, capture.Count);
     }
 
+    /// <summary>Checks nested exclusions and folder reselection without selecting a similarly named sibling outside the subtree.</summary>
     [Fact]
     public async Task FolderExclusionAndReselectionKeepUnrelatedSiblingUnchecked()
     {
@@ -49,6 +51,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Null(selection.GetState(root));
     }
 
+    /// <summary>Checks last-command precedence when repeated parent commands override earlier descendant exclusions.</summary>
     [Fact]
     public async Task LaterParentCommandReplacesEarlierNestedCommands()
     {
@@ -64,6 +67,7 @@ public sealed class AssetCheckSelectionTests
         Assert.True(selection.GetState(root));
     }
 
+    /// <summary>Checks one final-state notification, coherent ancestor reads, rejected reentrant mutation and silence for a net no-op.</summary>
     [Fact]
     public async Task NotificationsContainOnlyFinalChangesAndReadCoherentAncestors()
     {
@@ -89,6 +93,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Single(events);
     }
 
+    /// <summary>Checks that observer failure preserves committed checks and releases the mutation guard for the next operation.</summary>
     [Fact]
     public async Task ThrowingNotificationDoesNotRollBackCommittedStateOrLockController()
     {
@@ -105,6 +110,7 @@ public sealed class AssetCheckSelectionTests
         Assert.False(selection.GetState(node));
     }
 
+    /// <summary>Checks that a foreign node late in a batch rejects every command before any attached state changes.</summary>
     [Fact]
     public async Task InvalidLaterCommandLeavesWholeBatchUnchanged()
     {
@@ -116,6 +122,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(0, selection.SelectedCount);
     }
 
+    /// <summary>Checks that equal source labels and per-session generation numbers cannot substitute for the exact attached snapshot.</summary>
     [Fact]
     public async Task ExactSnapshotRequiredEvenForEqualSourceIdAndGeneration()
     {
@@ -130,6 +137,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(0, selection.SelectedCount);
     }
 
+    /// <summary>Checks source replacement rejects stale handles while a captured identity list and retained lease preserve the old export source.</summary>
     [Fact]
     public async Task ReplacementRejectsOldCallbacksButRetainsCapturedExportAndLease()
     {
@@ -154,6 +162,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(1, source.DisposeCount);
     }
 
+    /// <summary>Checks opaque resource-language and record-index identities remain distinct through repeated selections and exclusions.</summary>
     [Fact]
     public async Task OpaqueResourceLanguagesAndDuplicateAuthoredNamesRemainDistinct()
     {
@@ -170,6 +179,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(3, selection.SelectedCount);
     }
 
+    /// <summary>Checks source-comparer identity collisions and references from a foreign source fail during attachment.</summary>
     [Fact]
     public async Task ConflictingIdentityAndForeignSourceAreRejectedAtAttachment()
     {
@@ -179,6 +189,7 @@ public sealed class AssetCheckSelectionTests
             node => node.Children, node => new AssetReference("foreign", node.Identity!)));
     }
 
+    /// <summary>Checks shared-node topology, cycles and nodes discovered after attachment cannot enter the fixed selection graph.</summary>
     [Fact]
     public async Task RepeatedNodesCyclesAndLateHandlesAreRejected()
     {
@@ -195,6 +206,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Throws<ArgumentException>(() => selection.SetChecked(owner.Current!, late, true));
     }
 
+    /// <summary>Checks nonexportable children affect tri-state parents while only eligible checked nodes contribute to export count.</summary>
     [Fact]
     public async Task UnsupportedChildrenAffectMixedStateButNeverExportCount()
     {
@@ -212,6 +224,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(1, selection.SelectedCount);
     }
 
+    /// <summary>Checks nullable leaf state, boolean-only nonempty containers and nonexportable empty-node behavior.</summary>
     [Fact]
     public async Task NullableLeafAndEmptyContainerStateAreExplicit()
     {
@@ -230,6 +243,7 @@ public sealed class AssetCheckSelectionTests
         Assert.Empty(selection.CaptureSelected(owner.Current!));
     }
 
+    /// <summary>Checks a ten-thousand-level chain and two-thousand-wide batch without recursion or reenumerating child collections.</summary>
     [Fact]
     public async Task DeepAndWideBatchesNeverReenumerateTopology()
     {
@@ -255,6 +269,8 @@ public sealed class AssetCheckSelectionTests
         Assert.Equal(12002, visits);
     }
 
+    /// <summary>Creates an independently owned in-memory session with the fixed source identity used by these tests.</summary>
+    /// <returns>The opened session, which the calling test must dispose.</returns>
     private static async Task<BrowserSession> OpenAsync()
     {
         var owner = new BrowserSession();
@@ -262,10 +278,17 @@ public sealed class AssetCheckSelectionTests
         return owner;
     }
 
+    /// <summary>Attaches the supplied fixed node graph and maps eligible strings to opaque source references.</summary>
+    /// <param name="owner">The existing test session supplying the exact current snapshot.</param>
+    /// <param name="roots">Ordered roots, whose child lists are captured once by the controller.</param>
+    /// <returns>An initially unchecked controller that borrows the current snapshot without owning a lease.</returns>
     private static AssetCheckSelection<Node> Attach(BrowserSession owner, params Node[] roots) =>
         new(owner.Current!, roots, node => node.Children,
             node => node.Identity is { } identity ? new AssetReference("source", identity) : null);
 
+    /// <summary>Creates a reference-identity test node while copying its initial child array into a mutable list.</summary>
+    /// <param name="identity">The opaque export key, or null for a nonexportable node.</param>
+    /// <param name="children">Initially known ordered children; later mutations test fixed-topology rejection.</param>
     private sealed class Node(string? identity, params Node[] children)
     {
         public string? Identity { get; } = identity;

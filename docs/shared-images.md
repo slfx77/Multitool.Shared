@@ -15,6 +15,18 @@ catalog. Shared labels resolve from the common `Image.*` vocabulary.
 The zoom selector binds the labels of persistent option objects, including the
 selected caption; localization does not toggle its selected index.
 
+`ContinuousZoomEnabled` is an optional capability, disabled by default. Enabling
+it selects 100% and permits the same native `ScrollViewer` to zoom from 25% to
+1600% with Ctrl+wheel or touch gestures. `SetZoomFactor(float)` accepts that
+inclusive finite range; the control reports the retained factor through
+`ZoomFactor`. A persistent custom-percentage item reflects native zoom changes
+beside the existing fit and 100% commands. Fit retains its established filtered
+or integer behavior; selecting 100% resets optical zoom. Disabling the optional
+capability restores the original two choices. Numeric percentages remain
+invariant during localization, and the source bitmap is never enlarged into a
+second buffer for continuous zoom. The implementation uses the native
+[zoom and ChangeView APIs](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/scroll-controls).
+
 `Slfx77.Multitool.Media.Images.PixelBuffers` converts straight RGBA or opaque RGB
 into new premultiplied BGRA buffers. The WinUI `BitmapHelper` validates dimensions
 before allocating a native bitmap. Transparent RGB values cannot leak into the
@@ -55,7 +67,49 @@ The extracted implementations retain scoped MIT terms. Each implementation
 directory contains a source-hash mapping in `NOTICE.md` and the original
 applicable license text. The root 0BSD license does not replace those notices.
 
+## OTV image adapter
+
+The OTV candidate replaces its separate image/scroll controls with one shared
+`ImagePreviewControl`, opting into continuous zoom. Its resource decoders still
+select the original PE/NE resource and language, resolve game palettes, preserve
+complete frame strips, and apply their existing cursor/icon alpha rules. The
+adapter keeps the existing PNG intermediary and awaits native decoding to
+premultiplied BGRA before calling `BitmapHelper.CreateFromBgra`. Loose BMP files
+use an explicitly owned stream as well. Native decoding applies the frame's
+orientation and color profile through the documented
+[BitmapDecoder pixel-data API](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.imaging.bitmapdecoder.getpixeldataasync).
+This is still whole-image decoding, with no bounded-memory claim.
+
+A new selection clears the preceding pixels immediately. The source lease stays
+alive through rendering and native decoding; the source snapshot, cancellation,
+and current request must still match before publication. Display-language changes
+refresh retained controls rather than decoding a different resource language.
+Preview selection remains independent of checked exports. The page registers
+work before invoking callbacks and drains preview/conversion owners before the
+window retires its workspace.
+
+Palette resolution now reads the selected container or existing sibling fallback
+before consulting a bounded cache keyed by validated palette bytes. Cached colors
+are immutable. A retired reader can retain its own palette without replacing a
+new file's colors at the same pathname. The existing sibling enumeration policy
+is unchanged; this migration adds no palette picker or frame player.
+
 ## Validation scope
+
+The image-zoom increment currently has a clean shared/gallery build and matching
+PDB source checks. Nine native checks verify the default two modes, physical
+100%, 25%/137.5%/1600%, actual mouse panning, language and Settings retention, and
+the unchanged 100% menu. Four further checks on the same payload verify actual
+Ctrl+wheel to 110%, complete strip replacement, clearing and opt-out. The first
+wheel probe did not hold its injected modifier long enough; the corrected helper
+verifies cursor and modifier readiness. Source-hashed receipts preserve both
+runs, including the earlier failures. These are 13 distinct assertions across
+two runs, not a claim of a single uninterrupted suite. Touch pinch and another
+display scale remain untested in this increment. Seven synthetic OTV palette
+identity tests pass on Windows net10.0, including actual rendered pixels,
+same-path and sibling replacement, retired readers, language identity,
+immutable colors and malformed replacement. OTV's clean GUI consumer and Linux
+gates remain pending; older consumer receipts do not validate this candidate.
 
 The nine portable pixel cases pass within the 44-case Media suite. They exercise
 complete transparency, intermediate and opaque alpha, channel order, adjacent

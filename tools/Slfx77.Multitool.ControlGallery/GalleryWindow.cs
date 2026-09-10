@@ -28,6 +28,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly StackPanel _toolbarPage;
     private readonly LayoutPreview _layout;
     private readonly VideoPreview _video;
+    private readonly ImageZoomPreview _imageZoom;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -69,6 +70,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_layout.View);
         _video = new VideoPreview(_localization);
         workspace.Children.Add(_video.View);
+        _imageZoom = new ImageZoomPreview(_localization);
+        workspace.Children.Add(_imageZoom.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
@@ -87,6 +90,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(videoItem, ContentControl.ContentProperty, "Gallery.Video");
         AutomationProperties.SetAutomationId(videoItem, "Gallery.Video");
         _shell.ExploreNavigationItem.MenuItems.Add(videoItem);
+        var imageZoomItem = new NavigationViewItem { Tag = "imageZoom", Icon = new SymbolIcon(Symbol.Pictures) };
+        _localization.Bind(imageZoomItem, ContentControl.ContentProperty, "Gallery.ImageZoom");
+        AutomationProperties.SetAutomationId(imageZoomItem, "Gallery.ImageZoom");
+        _shell.ExploreNavigationItem.MenuItems.Add(imageZoomItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.Navigation.SelectedItem = mediaItem;
         _transport.SetLocalization(_localization);
@@ -352,7 +359,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _layout.View.Visibility = layout ? Visibility.Visible : Visibility.Collapsed;
         var video = args.SelectedItem is NavigationViewItem { Tag: "video" };
         _video.View.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video ? Visibility.Collapsed : Visibility.Visible;
+        var imageZoom = args.SelectedItem is NavigationViewItem { Tag: "imageZoom" };
+        _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout || video || imageZoom ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>

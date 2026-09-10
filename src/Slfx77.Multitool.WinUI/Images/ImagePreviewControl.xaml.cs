@@ -1,4 +1,5 @@
 using Slfx77.Multitool.Core.Localization;
+using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -24,6 +25,51 @@ public sealed partial class ImagePreviewControl : UserControl
     private XamlRoot? _observedRoot;
     private string? _placeholderKey;
     private string? _placeholderRaw;
+    private readonly ImageZoomOption _customZoomOption = new();
+    private float _zoomFactor = 1;
+    private float _customZoomFactor = 1;
+    private float? _pendingZoomFactor;
+    private bool _selectingZoom;
+
+    /// <summary>Enables optional native optical zoom from 25% through 1600%; disabled by default.</summary>
+    public static readonly DependencyProperty ContinuousZoomEnabledProperty = DependencyProperty.Register(
+        nameof(ContinuousZoomEnabled), typeof(bool), typeof(ImagePreviewControl), new PropertyMetadata(false, OnContinuousZoomEnabledChanged));
+
+    /// <summary>Enables pinch and Ctrl+wheel zoom in pixel-size mode, initially selecting 100%.</summary>
+    public bool ContinuousZoomEnabled
+    {
+        get => (bool)GetValue(ContinuousZoomEnabledProperty);
+        set => SetValue(ContinuousZoomEnabledProperty, value);
+    }
+
+    /// <summary>The retained optical factor relative to one display pixel per source pixel.</summary>
+    public float ZoomFactor => _zoomFactor;
+
+    /// <summary>Selects an explicit optical scale without replacing the source or its transparency.</summary>
+    /// <param name="factor">A finite factor between 0.25 and 16, inclusive.</param>
+    /// <exception cref="InvalidOperationException">Continuous zoom is disabled.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The requested factor is outside the supported range.</exception>
+    public void SetZoomFactor(float factor)
+    {
+        if (!ContinuousZoomEnabled) throw new InvalidOperationException("Continuous image zoom is disabled.");
+        if (!float.IsFinite(factor) || factor < 0.25f || factor > 16)
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        _zoomFactor = factor;
+        UpdateZoomCaption();
+        ApplyZoomMode();
+    }
+
+    /// <summary>Changes only the optional native zoom capability and preserves default fit behavior.</summary>
+    private static void OnContinuousZoomEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var control = (ImagePreviewControl)sender;
+        if (control.ZoomModeCombo is null) return;
+        control._zoomFactor = 1;
+        control._pendingZoomFactor = null;
+        if ((bool)args.NewValue || control.IsActualSize) control.ZoomModeCombo.SelectedIndex = 1;
+        if (!(bool)args.NewValue) control.ZoomModeCombo.Items.Remove(control._customZoomOption);
+        control.ApplyZoomMode();
+    }
 
     /// <summary>Controls interpolated fitting; hosts select their established default explicitly.</summary>
     public static readonly DependencyProperty FilteringEnabledProperty = DependencyProperty.Register(
@@ -73,7 +119,7 @@ public sealed partial class ImagePreviewControl : UserControl
         Unloaded += OnUnloaded;
     }
 
-    private bool IsActualSize => ZoomModeCombo.SelectedIndex == 1;
+    private bool IsActualSize => ZoomModeCombo.SelectedIndex > 0;
 
     private bool IsFilteringEnabled => FilteringCheckbox?.IsChecked != false;
 
@@ -223,8 +269,43 @@ public sealed partial class ImagePreviewControl : UserControl
     private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => ApplyZoomMode();
 
     /// <summary>Applies the selected zoom mode to the retained bitmap.</summary>
-    private void ZoomModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+    private void ZoomModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_selectingZoom) return;
+        if (ZoomModeCombo.SelectedIndex <= 1) _zoomFactor = 1;
+        else _zoomFactor = _customZoomFactor;
+        _pendingZoomFactor = null;
         ApplyZoomMode();
+    }
+
+    /// <summary>Reflects native gesture zoom without selecting a second image or recursively resetting the viewport.</summary>
+    private void Scroller_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+    {
+        if (!ContinuousZoomEnabled || !IsActualSize || _bitmap is null) return;
+        var factor = Scroller.ZoomFactor;
+        if (_pendingZoomFactor is { } pending && Math.Abs(factor - pending) > 0.0001f) return;
+        _pendingZoomFactor = null;
+        _zoomFactor = factor;
+        UpdateZoomCaption();
+    }
+
+    /// <summary>Retains a live custom percentage alongside the unchanged fit and 100% commands.</summary>
+    private void UpdateZoomCaption()
+    {
+        _selectingZoom = true;
+        try
+        {
+            if (Math.Abs(_zoomFactor - 1) < 0.0001f) ZoomModeCombo.SelectedItem = ActualSizeItem;
+            else
+            {
+                _customZoomFactor = _zoomFactor;
+                _customZoomOption.Label = (_zoomFactor * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+                if (!ZoomModeCombo.Items.Contains(_customZoomOption)) ZoomModeCombo.Items.Add(_customZoomOption);
+                ZoomModeCombo.SelectedItem = _customZoomOption;
+            }
+        }
+        finally { _selectingZoom = false; }
+    }
 
     /// <summary>Retains the checkbox preference and redraws the existing image.</summary>
     private void FilteringCheckbox_Changed(object sender, RoutedEventArgs e)
@@ -356,6 +437,14 @@ public sealed partial class ImagePreviewControl : UserControl
                 ShowAtDevicePixels(GetScaledBitmap(scale), 1);
                 SetScrollEnabled(true);
             }
+        }
+
+        Scroller.ZoomMode = ContinuousZoomEnabled && IsActualSize ? ZoomMode.Enabled : ZoomMode.Disabled;
+        var targetZoom = ContinuousZoomEnabled && IsActualSize ? _zoomFactor : 1;
+        if (Math.Abs(Scroller.ZoomFactor - targetZoom) > 0.0001f)
+        {
+            _pendingZoomFactor = targetZoom;
+            Scroller.ChangeView(null, null, targetZoom, true);
         }
     }
 
@@ -501,6 +590,8 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <summary>Starts drag-to-pan only when the actual-size surface can scroll.</summary>
     private void PreviewImage_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        // Native touch and pen manipulations must remain available for optical zoom and panning.
+        if (ContinuousZoomEnabled && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse) return;
         if (_bitmap is null || (!IsActualSize && IsFilteringEnabled))
         {
             return;

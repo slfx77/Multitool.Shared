@@ -22,6 +22,7 @@
         <Grid Grid.Row="0">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <ComboBox x:Name="ZoomModeCombo"
+                          AutomationProperties.AutomationId="Image.ZoomMode"
                           MinWidth="120"
                           SelectedIndex="0"
                           SelectionChanged="ZoomModeCombo_SelectionChanged">
@@ -36,7 +37,7 @@
                         </Style>
                     </ComboBox.ItemContainerStyle>
                     <images:ImageZoomOption x:Name="FitModeItem" Label="Zoom to fit" />
-                    <images:ImageZoomOption Label="100%" />
+                    <images:ImageZoomOption x:Name="ActualSizeItem" Label="100%" />
                 </ComboBox>
                 <CheckBox x:Name="FilteringCheckbox"
                           MinWidth="0"
@@ -62,11 +63,15 @@
                        IsHitTestVisible="False" />
 
                 <ScrollViewer x:Name="Scroller"
+                              AutomationProperties.AutomationId="Image.Viewport"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Disabled"
                               HorizontalScrollMode="Disabled"
                               VerticalScrollMode="Disabled"
                               ZoomMode="Disabled"
+                              MinZoomFactor="0.25"
+                              MaxZoomFactor="16"
+                              ViewChanged="Scroller_ViewChanged"
                               SizeChanged="Scroller_SizeChanged">
                     <Image x:Name="PreviewImage"
                            Stretch="Uniform"

@@ -62,7 +62,13 @@ public sealed partial class ThemeLanguageSettings : UserControl, IAsyncDisposabl
         panel.Children.Add(help);
         panel.Children.Add(_additional);
         panel.Children.Add(_status);
-        Content = new ScrollViewer { Padding = new Thickness(24), Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        // Keep the native ComboBox focus outline inside the scrollable extent.
+        // ScrollViewer padding clips the template's four-pixel outward highlight.
+        Content = new ScrollViewer
+        {
+            Content = new Border { Padding = new Thickness(24), Child = panel },
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
     }
 
     /// <summary>Optional app-specific settings links displayed after the common preferences.</summary>

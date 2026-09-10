@@ -96,7 +96,12 @@ internal sealed class LayoutPreview
     /// <param name="args">The native button invocation.</param>
     private async void OnHelp(object sender, RoutedEventArgs args)
     {
-        var dialog = new GalleryHelpDialog { XamlRoot = View.XamlRoot, Style = Style("MultitoolContentDialogStyle") };
+        var dialog = new GalleryHelpDialog
+        {
+            XamlRoot = View.XamlRoot,
+            RequestedTheme = View.ActualTheme,
+            Style = Style("MultitoolContentDialogStyle")
+        };
         _localization.Bind(dialog, ContentDialog.TitleProperty, "Gallery.Layout.Help");
         _localization.Bind(dialog, ContentDialog.CloseButtonTextProperty, "Gallery.Layout.Close");
         dialog.Content = Label("Gallery.Layout.DialogText");

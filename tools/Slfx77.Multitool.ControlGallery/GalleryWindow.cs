@@ -27,6 +27,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly TextBlock _toolbarCount = new();
     private readonly StackPanel _toolbarPage;
     private readonly LayoutPreview _layout;
+    private readonly VideoPreview _video;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -66,6 +67,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_toolbarPage);
         _layout = new LayoutPreview(_localization);
         workspace.Children.Add(_layout.View);
+        _video = new VideoPreview(_localization);
+        workspace.Children.Add(_video.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
@@ -80,6 +83,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(layoutItem, ContentControl.ContentProperty, "Gallery.Layout");
         AutomationProperties.SetAutomationId(layoutItem, "Gallery.Layout");
         _shell.ExploreNavigationItem.MenuItems.Add(layoutItem);
+        var videoItem = new NavigationViewItem { Tag = "video", Icon = new SymbolIcon(Symbol.Video) };
+        _localization.Bind(videoItem, ContentControl.ContentProperty, "Gallery.Video");
+        AutomationProperties.SetAutomationId(videoItem, "Gallery.Video");
+        _shell.ExploreNavigationItem.MenuItems.Add(videoItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.Navigation.SelectedItem = mediaItem;
         _transport.SetLocalization(_localization);
@@ -343,7 +350,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _toolbarPage.Visibility = toolbar ? Visibility.Visible : Visibility.Collapsed;
         var layout = args.SelectedItem is NavigationViewItem { Tag: "layout" };
         _layout.View.Visibility = layout ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout ? Visibility.Collapsed : Visibility.Visible;
+        var video = args.SelectedItem is NavigationViewItem { Tag: "video" };
+        _video.View.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout || video ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>
@@ -380,6 +389,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativePreview.SetPlayer(null);
         _nativeSource.Dispose();
         _nativePreview.Dispose();
+        _video.Dispose();
         _chrome.Dispose();
         await _settings.DisposeAsync();
         _localization.Dispose();

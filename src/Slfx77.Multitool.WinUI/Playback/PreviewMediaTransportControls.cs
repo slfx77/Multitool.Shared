@@ -1,15 +1,17 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Uses the SDK transport template and omits casting from asset previews.</summary>
 /// <remarks>The template-part names are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.</remarks>
 [WinRT.GeneratedWinRTExposedType]
-public sealed partial class PreviewMediaTransportControls : MediaTransportControls
+public sealed partial class PreviewMediaTransportControls : MediaTransportControls, IDisposable
 {
     private FlyoutBase? _volumeFlyout;
+    private readonly NativeMediaTimeline _timeline = new();
 
     /// <summary>Keeps the SDK's default style, responsive layout, commands and accessibility peers.</summary>
     public PreviewMediaTransportControls() => DefaultStyleKey = typeof(MediaTransportControls);
@@ -18,6 +20,7 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     protected override void OnApplyTemplate()
     {
         DismissTransientUi();
+        _timeline.DetachTemplate();
         base.OnApplyTemplate();
         _volumeFlyout = (GetTemplateChild("VolumeMuteButton") as AppBarButton)?.Flyout;
         if (GetTemplateChild("CastButton") is AppBarButton castButton)
@@ -30,8 +33,28 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
                 commandBar.PrimaryCommands.Remove(castButton);
             }
         }
+        if (GetTemplateChild("ProgressSlider") is Slider slider
+            && GetTemplateChild("MediaControlsCommandBar") is CommandBar commands)
+        {
+            _timeline.Attach(slider, commands);
+        }
     }
 
-    /// <summary>Closes this transport's stock volume flyout without changing the player, position or volume.</summary>
-    internal void DismissTransientUi() => _volumeFlyout?.Hide();
+    /// <summary>Observes the current borrowed native session for duration presentation only.</summary>
+    /// <param name="session">The current native session, or null before its player is disposed.</param>
+    internal void SetTimelineSession(MediaPlaybackSession? session) => _timeline.SetSession(session);
+
+    /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
+    public void Dispose()
+    {
+        _timeline.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Closes this transport's transient flyout and marker tooltip without changing playback state.</summary>
+    internal void DismissTransientUi()
+    {
+        _volumeFlyout?.Hide();
+        _timeline.DismissTransientUi();
+    }
 }

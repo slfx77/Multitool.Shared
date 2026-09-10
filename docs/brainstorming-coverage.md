@@ -4,6 +4,8 @@ The [shared-foundation ledger](shared-foundation.md) distinguishes code actually
 shared from application implementations retained during earlier navigation work.
 Pinned submodule source builds replace the earlier mandatory package-adoption
 decision. All functionality rows remain subject to component-level parity checks.
+The [application workflows](application-migration-workflows.md) track each tool's
+adoption sequence, current checkpoint and remaining UI/processing work.
 
 This maps every distinct request in the supplied two-part brainstorming document
 to the approved program. The program supersedes the brainstorm where it made a

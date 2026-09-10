@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
@@ -61,6 +62,8 @@ public sealed partial class SourceToolbar : UserControl
         _localization = localization;
         Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(SourcePathText, pathAutomationId);
+        localization.Bind(SourceLabel, TextBlock.TextProperty, catalog =>
+            SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Explore.SourceLabel"));
         localization.Bind(SourcePathText, TextBox.PlaceholderTextProperty, emptySourceKey);
         localization.Bind(SourcePathText, AutomationProperties.NameProperty, sourceNameKey ?? emptySourceKey);
     }
@@ -82,7 +85,8 @@ public sealed partial class SourceToolbar : UserControl
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
         ArgumentNullException.ThrowIfNull(icon);
-        var command = new AppBarButton { Icon = icon };
+        var command = new AppBarButton { Icon = icon, Width = 40 };
+        command.Loaded += OnCommandLoaded;
         AutomationProperties.SetAutomationId(command, automationId);
         localization.Bind(command, AppBarButton.LabelProperty, key);
         localization.Bind(command, AutomationProperties.NameProperty, key);
@@ -90,5 +94,15 @@ public sealed partial class SourceToolbar : UserControl
         if (handler is not null) command.Click += handler;
         (secondary ? SourceCommands.SecondaryCommands : SourceCommands.PrimaryCommands).Add(command);
         return command;
+    }
+
+    /// <summary>Sizes the retained command when the native bar or overflow presenter mounts it.</summary>
+    /// <param name="sender">The source command mounted in its current native presenter.</param>
+    /// <param name="args">The native loaded notification following placement.</param>
+    private static void OnCommandLoaded(object sender, RoutedEventArgs args)
+    {
+        var command = (AppBarButton)sender;
+        // IsInOverflow is computed from native placement, not a notifying stored value.
+        command.Width = command.IsInOverflow ? double.NaN : 40;
     }
 }

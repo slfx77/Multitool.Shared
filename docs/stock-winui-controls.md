@@ -33,15 +33,23 @@ composing `CommandBar`/`AppBarButton` dynamic overflow and a read-only source
 TextBox. Each app registers its existing handlers, resource keys and automation
 IDs. BMT retains its Open flyout, record selector and source InfoBar; NMT retains
 dependency tools. The app still controls enabled/cancel states and publishes
-the exact source path; localization only updates captions. The path has a
-declarative 320-pixel maximum width because native dynamic overflow also measures
-content at infinity, and full paths remain selectable/copyable with a tooltip.
-There are no copied templates or per-app resize calculations. The separate
-synthetic gallery destination passed 21 native checks: narrow overflow and wide
-restoration, caller-owned enabled state, actual callbacks and keyboard Enter,
-raw-path retention, existing path/context control identities and live-language
-refresh of previously overflowed commands. Each consuming application's source
-operations still require its own native acceptance. Existing
+the exact source path; localization only updates captions. A labeled source field
+now fills the space beside the native command strip, using the shared default
+TextBox style. The Grid reserves up to 240 pixels for actions and lets native
+dynamic overflow handle narrower widths. Primary action icons occupy 40 pixels;
+overflowed commands return to automatic width for their complete labels. Full
+paths remain selectable/copyable with a tooltip. There are no copied templates or
+per-app resize calculations. The command's native Loaded event refreshes width
+when it moves between presenters: `IsInOverflow` is computed from native command
+membership, so a dependency-property callback does not observe that move.
+[Microsoft AppBarButton implementation](https://github.com/microsoft/microsoft-ui-xaml/blob/main/dxaml/xcp/dxaml/lib/AppBarButton_Partial.cpp).
+The prior synthetic gallery destination passed
+21 native checks. The revised source row passes 31 checks covering narrow overflow
+and repeated wide restoration, caller-owned enabled state, actual callbacks and
+keyboard Enter, raw-path retention, existing path/context control identities,
+live-language refresh, expanded path width and compact action spacing. Native
+screenshots verify complete overflow labels and the labeled source field. Each
+consuming application's source operations still require its own native acceptance. Existing
 category `DropDownButton` → `Flyout` → `CheckBox` composition already provides
 stock interaction. [CommandBar guidance](https://learn.microsoft.com/en-us/windows/apps/design/controls/command-bar).
 
@@ -60,6 +68,18 @@ TreeView's built-in multiselection does not encode archive provenance or retaine
 hidden selections. Use InfoBar for a typed operation failure when appropriate;
 ordinary terse status need not become a notification.
 [Virtualization guidance](https://learn.microsoft.com/en-us/windows/apps/develop/performance/optimize-gridview-and-listview).
+
+The shared settings page places its 24-pixel inset inside the scroll content.
+The pinned native ComboBox template draws its keyboard-focus highlight four
+pixels outside the field. Applying padding to ScrollViewer instead clips both
+horizontal edges of that highlight, even though the field's measured bounds do
+not change. A padded content Border leaves room for the complete native focus
+outline and retains the existing field alignment, selectors and event handlers.
+The captured Bethesda baseline reproduces this with actual Tab/Shift+Tab input.
+Native checks of the revised shared control retain the same field bounds in dark
+and light themes and a 760-pixel pseudo-localized window; exact-window screenshots
+verify that all four rounded focus corners remain visible. Consumer adoption and
+build checks remain separate from this shared-control gate.
 
 `NativeMediaPreview` composes `MediaPlayerElement` and the SDK transport template.
 The pinned WinUI transport has no public casting-visibility switch, so a small

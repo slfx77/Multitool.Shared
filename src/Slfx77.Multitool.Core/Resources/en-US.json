@@ -7,6 +7,7 @@
   "Explore.OpenFile": "Open file or archive",
   "Explore.Reload": "Reload",
   "Explore.NoSource": "Open a folder, archive, or data file.",
+  "Explore.SourceLabel": "Source:",
   "Explore.SelectRecordSource": "Select a record source",
   "Settings.Title": "Settings",
   "Settings.Theme": "Theme",

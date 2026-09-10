@@ -23,10 +23,12 @@ favor the built-in implementation for ordinary playback. Copying its template al
 creates an obligation to maintain that copy when WinUI changes.
 
 The initial custom `PlaybackTransport` extraction is preserved in Git history.
-`NativeMediaPreview` now composes the stock media controls for the NMT audio/video
-and OTV WAV adoption candidates. OTV's existing MCI sequencer uses the narrowly
-named `ExternalPlaybackTransport` compatibility path. Native application acceptance
-and migration of AWT/Bethesda's older audio controls remain outstanding.
+`NativeMediaPreview` now composes the stock media controls for NMT audio/video
+and OTV WAV. OTV's existing MCI sequencer uses the narrowly named
+`ExternalPlaybackTransport` compatibility path. OTV has an accepted application
+checkpoint; the latest shared timing/layout increment needs fresh consumer checks.
+NMT's combined video candidate and migration of AWT/Bethesda's older audio controls
+remain outstanding.
 
 The same review applies to shell/navigation, command bars, flyouts, trees, galleries,
 scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
@@ -66,12 +68,17 @@ tracked `.gitmodules` file and cannot establish public-clone availability.
 
 ## Component acceptance ledger
 
+The [application migration workflows](application-migration-workflows.md) assign
+consumer adoption and verification separately for all four applications. Their
+checklists distinguish shared implementation, application adoption and integration
+into the original working repository.
+
 | Component | Current boundary | Required completion evidence |
 | --- | --- | --- |
 | Submodule source builds | Four isolated applications use pinned source references; one clean recursive NMT checkout and locked restore pass | Final consumer snapshots, complete locks, fresh recursive checkout builds |
-| AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 21 toolbar checks pass | Final shell/settings/source-operation checks in all applications |
+| AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
-| Browser/gallery/images | Shared AWT image control, thumbnail scheduler/items, pixel conversion and layout helpers adopted in AWT/NMT source | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity |
+| Browser/gallery/images | Shared image control and selected pixel/layout helpers adopted in AWT/NMT; shared thumbnail scheduler/items adopted in AWT | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity; remaining browser/controller extraction |
 | Audio/video | Stock shared MediaPlayerElement/MediaTransportControls pass 44 gallery checks; NMT/OTV sources adopt them; all four sources use the shared presentation lifecycle | Final native app checks, AWT/Bethesda native-control adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
@@ -97,6 +104,25 @@ maximize and restore also pass. Core passes 98 tests with one Windows symlink
 privilege skip after cancellation-callback cleanup; the previously verified Media
 suite passes 44 tests. These receipts do not establish native application parity.
 Broader shared quality coverage must be refreshed after extraction.
+
+Three original application workspaces (AWT, Bethesda and OTV) have received the
+accepted shared-source/settings checkpoint at `91fb8574b0cd72d9fdcee073c7f8ebe653a75290`.
+Their preserved integration receipts bind each application to its accepted source
+snapshot and retain unrelated staged or working changes. NMT's original workspace
+has not received that integration; its video startup and subsequent UI feedback
+are being verified in the isolated implementation checkout.
+
+The four implementation checkouts now pin the AWT panel-style foundation at
+`551650b95be3bc05eb17931359a312499cf30681`. Its gallery passes 31 native style checks.
+The Bethesda style candidate additionally builds and publishes from a clean
+recursive checkout and passes 24 focused native checks for its seven domain
+cards, Assets panels, resizing, inputs and dark/light Help. These application
+changes have not yet been integrated into the original workspace. The revised
+source toolbar additionally passes 31 native checks, and shared settings keyboard
+focus retains field dimensions with complete outlines in both themes. Media
+timestamps and controls below video are checked in the shared gallery; consumer
+adoption and compact actor layout remain separate gates. The broader viewer and
+processing migrations remain outstanding.
 
 The gallery's SDK-owned transport caption remained `Pause` after requesting
 `qps-ploc` within the active media pane, while application-owned captions refreshed

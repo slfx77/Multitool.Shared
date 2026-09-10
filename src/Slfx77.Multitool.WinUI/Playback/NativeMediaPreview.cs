@@ -18,7 +18,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public static readonly DependencyProperty IsAudioOnlyProperty = DependencyProperty.Register(
         nameof(IsAudioOnly), typeof(bool), typeof(NativeMediaPreview), new PropertyMetadata(false, OnAudioOnlyChanged));
 
+    /// <summary>Identifies the video surface height, excluding the measured native transport row.</summary>
+    public static readonly DependencyProperty VideoContentHeightProperty = DependencyProperty.Register(
+        nameof(VideoContentHeight), typeof(double), typeof(NativeMediaPreview), new PropertyMetadata(double.NaN, OnVideoContentHeightChanged));
+
     private readonly MediaPlayerElement _element = new();
+    private readonly NativeVideoLayout _videoLayout;
     private readonly PresentationActivity _activity;
     private MediaPlayer? _player;
     private MediaPlaybackSession? _playbackSession;
@@ -42,13 +47,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             IsZoomEnabled = false,
             ShowAndHideAutomatically = false
         };
+        _videoLayout = new NativeVideoLayout(_element);
         Content = _element;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         _activity = new PresentationActivity(this, OnPresentationDeactivated);
     }
 
-    /// <summary>The actual stock media element, whose platform template and transport implementation remain intact.</summary>
+    /// <summary>The native media element, whose existing transport is arranged below its video surface.</summary>
     public MediaPlayerElement NativeElement => _element;
 
     /// <summary>The stock transport configuration for an application's supported native capabilities.</summary>
@@ -69,6 +75,15 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         get => (bool)GetValue(IsAudioOnlyProperty);
         set => SetValue(IsAudioOnlyProperty, value);
+    }
+
+    /// <summary>Reserves a positive video-surface height, or NaN to fit the available space above the stock transport.</summary>
+    /// <remarks>Actual-size hosts set this instead of outer Height so controls do not consume source-pixel space.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The height is neither NaN nor a finite positive number.</exception>
+    public double VideoContentHeight
+    {
+        get => (double)GetValue(VideoContentHeightProperty);
+        set => SetValue(VideoContentHeightProperty, value);
     }
 
     /// <summary>Exposes a stable accessible group around the stock controls without replacing their native peers.</summary>
@@ -119,6 +134,8 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _player = player;
         _playbackSession = player?.PlaybackSession;
         _element.SetMediaPlayer(player);
+        if (_element.TransportControls is PreviewMediaTransportControls controls)
+            controls.SetTimelineSession(_playbackSession);
         _element.TransportControls.IsEnabled = player is not null;
         if (player is not null)
         {
@@ -148,8 +165,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         if (_disposed) return;
         SetPlayer(null);
+        if (_element.TransportControls is PreviewMediaTransportControls controls) controls.Dispose();
         _disposed = true;
         _activity.Dispose();
+        _videoLayout.Dispose();
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         SetShell(null);
@@ -262,6 +281,15 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private static void OnAudioOnlyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         ((NativeMediaPreview)sender).RefreshAudioLayout();
 
+    /// <summary>Applies exact video sizing without guessing transport height or altering the borrowed player.</summary>
+    private static void OnVideoContentHeightChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var height = (double)args.NewValue;
+        if (!double.IsNaN(height) && (!double.IsFinite(height) || height <= 0))
+            throw new ArgumentOutOfRangeException(nameof(args), height, "The video content height must be positive, finite or NaN.");
+        ((NativeMediaPreview)sender)._videoLayout.VideoContentHeight = height;
+    }
+
     /// <summary>Reserves the pinned SDK's 48-pixel compact panel and two 12-pixel margins without clipping its native corners.</summary>
     private void RefreshAudioLayout()
     {
@@ -271,6 +299,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
 
         MinHeight = IsAudioOnly ? 72 : 0;
+        _videoLayout.IsAudioOnly = IsAudioOnly;
     }
 
     /// <summary>Updates language metadata without replacing the source or the platform transport template.</summary>

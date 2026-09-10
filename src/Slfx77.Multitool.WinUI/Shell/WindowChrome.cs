@@ -1,0 +1,68 @@
+using Microsoft.UI;
+using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
+
+namespace Slfx77.Multitool.WinUI.Shell;
+
+/// <summary>Applies common native window backdrop, drag-region and theme-aware caption behavior.</summary>
+/// <remarks>The host retains its sizing and placement policy and disposes this adapter when the window closes.</remarks>
+public sealed class WindowChrome : IDisposable
+{
+    private Window? _window;
+    private ApplicationShell? _shell;
+
+    /// <summary>Connects an existing window to its shared shell without replacing its content.</summary>
+    /// <param name="window">The application window that owns native lifetime.</param>
+    /// <param name="shell">The mounted shared shell supplying its title-bar region and actual theme.</param>
+    public WindowChrome(Window window, ApplicationShell shell)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(shell);
+        _window = window;
+        _shell = shell;
+        if (MicaController.IsSupported())
+            window.SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        else if (DesktopAcrylicController.IsSupported())
+            window.SystemBackdrop = new DesktopAcrylicBackdrop();
+        window.ExtendsContentIntoTitleBar = true;
+        window.SetTitleBar(shell.TitleBar);
+        window.AppWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
+        shell.ActualThemeChanged += OnThemeChanged;
+        UpdateCaptionColors();
+    }
+
+    /// <summary>Releases the theme subscription; native window destruction remains the host's responsibility.</summary>
+    public void Dispose()
+    {
+        if (_shell is not null) _shell.ActualThemeChanged -= OnThemeChanged;
+        _shell = null;
+        _window = null;
+    }
+
+    /// <summary>Refreshes existing caption buttons after the shared root's actual theme changes.</summary>
+    /// <param name="sender">The retained shell whose inherited theme changed.</param>
+    /// <param name="args">The framework theme-change notification.</param>
+    private void OnThemeChanged(FrameworkElement sender, object args) => UpdateCaptionColors();
+
+    /// <summary>Uses the current theme for caption foregrounds while allowing the shared backdrop through.</summary>
+    private void UpdateCaptionColors()
+    {
+        if (_window is null || _shell is null) return;
+        var dark = _shell.ActualTheme == ElementTheme.Dark
+            || (_shell.ActualTheme == ElementTheme.Default && Application.Current.RequestedTheme == ApplicationTheme.Dark);
+        var channel = dark ? byte.MaxValue : (byte)0;
+        var foreground = dark ? Colors.White : Colors.Black;
+        var titleBar = _window.AppWindow.TitleBar;
+        titleBar.ButtonForegroundColor = foreground;
+        titleBar.ButtonHoverForegroundColor = foreground;
+        titleBar.ButtonHoverBackgroundColor = Color.FromArgb(0x20, channel, channel, channel);
+        titleBar.ButtonPressedForegroundColor = Color.FromArgb(0xC0, channel, channel, channel);
+        titleBar.ButtonPressedBackgroundColor = Color.FromArgb(0x10, channel, channel, channel);
+        titleBar.ButtonInactiveForegroundColor = Color.FromArgb(0x80, channel, channel, channel);
+        titleBar.ButtonBackgroundColor = Colors.Transparent;
+        titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+    }
+}

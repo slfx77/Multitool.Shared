@@ -8,11 +8,17 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Platforms>AnyCPU;x64</Platforms>
     <Description>Shared WinUI Explore controls for Multitool applications.</Description>
+    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.WinUI/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

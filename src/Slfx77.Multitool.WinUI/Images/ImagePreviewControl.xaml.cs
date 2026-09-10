@@ -1,0 +1,544 @@
+using Slfx77.Multitool.Core.Localization;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Foundation;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.WinUI.Images;
+
+/// <summary>Displays images with AWT-derived transparency, zoom, panning and device-pixel sizing.</summary>
+/// <remarks>
+/// Fit mode can interpolate or enlarge by whole pixels. Actual-size mode uses one display pixel per
+/// source pixel at any display scale. Nearest-neighbor enlargement retains one scaled bitmap within
+/// a 64 MiB limit; oversized source images shrink to fit. Scoped MIT provenance is retained alongside this file.
+/// </remarks>
+[WinRT.GeneratedWinRTExposedType]
+public sealed partial class ImagePreviewControl : UserControl
+{
+    private LocalizationController? _localization;
+    private XamlRoot? _observedRoot;
+    private string? _placeholderKey;
+    private string? _placeholderRaw;
+
+    /// <summary>Controls interpolated fitting; hosts select their established default explicitly.</summary>
+    public static readonly DependencyProperty FilteringEnabledProperty = DependencyProperty.Register(
+        nameof(FilteringEnabled), typeof(bool), typeof(ImagePreviewControl), new PropertyMetadata(false, OnFilteringEnabledChanged));
+
+    /// <summary>Whether fit mode permits interpolated scaling; actual-size mode remains one device pixel per pixel.</summary>
+    public bool FilteringEnabled
+    {
+        get => (bool)GetValue(FilteringEnabledProperty);
+        set => SetValue(FilteringEnabledProperty, value);
+    }
+
+    /// <summary>Updates the existing checkbox when a host changes its filtering preference.</summary>
+    private static void OnFilteringEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var control = (ImagePreviewControl)sender;
+        if (control.FilteringCheckbox is not null) control.FilteringCheckbox.IsChecked = (bool)args.NewValue;
+        control.ApplyZoomMode();
+    }
+
+    private const int CheckerboardMaximumDimension = 1024;
+    private const double CheckerboardCellSize = 16;
+
+    /// <summary>Ceiling on an upscaled buffer. A 640x480 canvas at 4x is already 20 MB.</summary>
+    private const long MaximumScaledBytes = 64L * 1024 * 1024;
+
+    private WriteableBitmap? _bitmap;
+    private int _checkerboardCellSize;
+    private int _checkerboardHeight;
+    private bool _checkerboardPending;
+    private int _checkerboardWidth;
+    private bool _dragging;
+    private Point _dragStart;
+    private double _dragStartH;
+    private double _dragStartV;
+    private bool _rescalePending;
+    private WriteableBitmap? _scaledBitmap;
+    private int _scaledScale;
+    private WriteableBitmap? _scaledSourceOf;
+
+    /// <summary>Creates one persistent image surface and subscribes to mount/unmount events.</summary>
+    public ImagePreviewControl()
+    {
+        InitializeComponent();
+        FilteringCheckbox.IsChecked = FilteringEnabled;
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+    }
+
+    private bool IsActualSize => ZoomModeCombo.SelectedIndex == 1;
+
+    private bool IsFilteringEnabled => FilteringCheckbox?.IsChecked != false;
+
+    /// <summary>
+    ///     Device pixels per DIP, so integer scales land on real pixels. Taken from the
+    ///     <see cref="XamlRoot" /> rather than <see cref="UIElement.RasterizationScale" />, which reads zero
+    ///     until the element has been through a layout pass.
+    /// </summary>
+    private double DeviceScale =>
+        XamlRoot is { RasterizationScale: > 0 } root ? root.RasterizationScale : 1.0;
+
+    /// <summary>Shows an image, clearing the loading and placeholder states.</summary>
+    public void SetSource(WriteableBitmap bitmap)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+
+        if (!ReferenceEquals(_bitmap, bitmap))
+        {
+            _scaledBitmap = null;
+            _scaledSourceOf = null;
+            _scaledScale = 0;
+        }
+        _bitmap = bitmap;
+        TransparencyBackground.Visibility = Visibility.Visible;
+        QueueCheckerboardUpdate();
+        DimensionsText.Text = $"{bitmap.PixelWidth} × {bitmap.PixelHeight}";
+        PlaceholderText.Visibility = Visibility.Collapsed;
+        SetLoading(false);
+        ApplyZoomMode();
+    }
+
+    /// <summary>Clears the image and shows the placeholder.</summary>
+    public void Clear()
+    {
+        _bitmap = null;
+        _scaledBitmap = null;
+        _scaledSourceOf = null;
+        PreviewImage.Source = null;
+        PreviewImage.ClearValue(FrameworkElement.WidthProperty);
+        PreviewImage.ClearValue(FrameworkElement.HeightProperty);
+        TransparencyBackground.Visibility = Visibility.Collapsed;
+        DimensionsText.Text = "";
+        PlaceholderText.Visibility = Visibility.Visible;
+        SetLoading(false);
+    }
+
+    /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
+    public void SetLoading(bool loading)
+    {
+        LoadingRing.IsActive = loading;
+        LoadingRing.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+
+        if (loading)
+        {
+            PlaceholderText.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>Replaces the text shown when nothing is selected.</summary>
+    public void SetPlaceholderKey(string key)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        _placeholderKey = key;
+        _placeholderRaw = null;
+        BindPlaceholder();
+    }
+
+    /// <summary>Shows a caller-provided data message without interpreting it as a resource key.</summary>
+    public void SetPlaceholder(string text)
+    {
+        _placeholderKey = null;
+        _placeholderRaw = text;
+        if (_localization is { } owner) owner.SetRaw(PlaceholderText, TextBlock.TextProperty, text);
+        else PlaceholderText.Text = text;
+    }
+
+    /// <summary>Uses the window's shared localization owner without replacing image or zoom state.</summary>
+    public void SetLocalization(LocalizationController controller)
+    {
+        ArgumentNullException.ThrowIfNull(controller);
+        _localization = controller;
+        controller.Bind(FitModeItem, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ZoomToFit"));
+        controller.Bind(FilteringCheckbox, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Filtering"));
+        controller.Bind(FilteringCheckbox, ToolTipService.ToolTipProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FilteringHelp"));
+        BindPlaceholder();
+    }
+
+    /// <summary>Applies the retained caller resource, data text, or default shared prompt.</summary>
+    private void BindPlaceholder()
+    {
+        if (_localization is not { } owner) return;
+        if (_placeholderKey is { } key) owner.Bind(PlaceholderText, TextBlock.TextProperty, key);
+        else if (_placeholderRaw is { } text) owner.SetRaw(PlaceholderText, TextBlock.TextProperty, text);
+        else owner.Bind(PlaceholderText, TextBlock.TextProperty,
+            catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).GetString("Image.Empty"));
+    }
+
+    /// <summary>Builds a bounded opaque checkerboard without modifying source image pixels.</summary>
+    private static WriteableBitmap CreateCheckerboard(int width, int height, int cellSize)
+    {
+        var pixels = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var light = ((x / cellSize) + (y / cellSize)) % 2 == 0;
+                var value = light ? (byte)148 : (byte)96;
+                var offset = ((y * width) + x) * 4;
+                pixels[offset] = value;
+                pixels[offset + 1] = value;
+                pixels[offset + 2] = value;
+                pixels[offset + 3] = byte.MaxValue;
+            }
+        }
+
+        var bitmap = new WriteableBitmap(width, height);
+        using (var stream = bitmap.PixelBuffer.AsStream())
+        {
+            stream.Write(pixels, 0, pixels.Length);
+        }
+
+        bitmap.Invalidate();
+        return bitmap;
+    }
+
+    /// <summary>Attaches to the current display scale and inherited localization owner once.</summary>
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(_observedRoot, XamlRoot))
+        {
+            if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+            _observedRoot = XamlRoot;
+            if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
+        }
+        if (Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this) is { } owner) SetLocalization(owner);
+        ApplyZoomMode();
+    }
+
+    /// <summary>Detaches the display event while retaining image state for a later remount.</summary>
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+        _observedRoot = null;
+    }
+
+    /// <summary>Preserves device-pixel sizing when the window moves to a different display scale.</summary>
+    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => ApplyZoomMode();
+
+    /// <summary>Applies the selected zoom mode to the retained bitmap.</summary>
+    private void ZoomModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        ApplyZoomMode();
+
+    /// <summary>Retains the checkbox preference and redraws the existing image.</summary>
+    private void FilteringCheckbox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (FilteringCheckbox is null) return;
+        SetValue(FilteringEnabledProperty, FilteringCheckbox.IsChecked == true);
+        ApplyZoomMode();
+    }
+
+    /// <summary>Coalesces resize-driven integer-fit work on the presentation dispatcher.</summary>
+    private void Scroller_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // The integer fit scale depends on the viewport, so recompute after a resize — coalescing
+        // bursts of layout passes into one low-priority pass.
+        if (_bitmap is null || IsActualSize || IsFilteringEnabled || _rescalePending)
+        {
+            return;
+        }
+
+        _rescalePending = true;
+        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            _rescalePending = false;
+            ApplyZoomMode();
+        })) _rescalePending = false;
+    }
+
+    /// <summary>Queues a background update only while transparency is visible.</summary>
+    private void TransparencyBackground_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (TransparencyBackground.Visibility == Visibility.Visible)
+        {
+            QueueCheckerboardUpdate();
+        }
+    }
+
+    /// <summary>Queues at most one pending checkerboard update and tolerates dispatcher shutdown.</summary>
+    private void QueueCheckerboardUpdate()
+    {
+        if (_checkerboardPending)
+        {
+            return;
+        }
+
+        _checkerboardPending = true;
+        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            {
+                _checkerboardPending = false;
+                UpdateCheckerboard();
+            }))
+        {
+            _checkerboardPending = false;
+        }
+    }
+
+    /// <summary>Reuses matching checkerboard geometry and limits its longest dimension to 1024 pixels.</summary>
+    private void UpdateCheckerboard()
+    {
+        var displayWidth = TransparencyBackground.ActualWidth;
+        var displayHeight = TransparencyBackground.ActualHeight;
+        if (!double.IsFinite(displayWidth) || !double.IsFinite(displayHeight) ||
+            displayWidth < 1 || displayHeight < 1)
+        {
+            return;
+        }
+
+        // Match the pane's aspect ratio so Stretch=Fill scales both axes equally and the checks stay
+        // square. The bitmap is capped so a maximized pane does not allocate a display-sized buffer
+        // for what is only a repeating pattern.
+        var divisor = Math.Max(
+            1, Math.Max(displayWidth, displayHeight) / CheckerboardMaximumDimension);
+        var width = Math.Max(1, (int)Math.Round(displayWidth / divisor));
+        var height = Math.Max(1, (int)Math.Round(displayHeight / divisor));
+        var cellSize = Math.Max(1, (int)Math.Round(CheckerboardCellSize / divisor));
+
+        if (width == _checkerboardWidth &&
+            height == _checkerboardHeight &&
+            cellSize == _checkerboardCellSize)
+        {
+            return;
+        }
+
+        TransparencyBackground.Source = CreateCheckerboard(width, height, cellSize);
+        _checkerboardWidth = width;
+        _checkerboardHeight = height;
+        _checkerboardCellSize = cellSize;
+    }
+
+    /// <summary>Applies actual pixels, filtered fit, or bounded integer enlargement to the current image.</summary>
+    private void ApplyZoomMode()
+    {
+        // ZoomModeCombo's SelectedIndex="0" raises SelectionChanged during InitializeComponent,
+        // before these later-declared elements exist.
+        if (Scroller is null || PreviewImage is null)
+        {
+            return;
+        }
+
+        if (_bitmap is null)
+        {
+            PreviewImage.Source = null;
+            return;
+        }
+
+        if (IsActualSize)
+        {
+            ShowAtDevicePixels(_bitmap, 1);
+            SetScrollEnabled(true);
+        }
+        else if (IsFilteringEnabled)
+        {
+            FitToViewport();
+        }
+        else
+        {
+            // Pixel-perfect fit: the largest whole scale that fits, upscaled nearest-neighbor on the
+            // CPU because WinUI's Image offers no interpolation-mode control.
+            var scale = ComputeIntegerFitScale();
+            if (scale < 1)
+            {
+                // The image is bigger than the pane, so no whole scale fits. Shrink it smoothly:
+                // nearest-neighbor minification only throws away pixels and aliases, and a "fit"
+                // that leaves the image overflowing is not a fit.
+                FitToViewport();
+            }
+            else
+            {
+                ShowAtDevicePixels(GetScaledBitmap(scale), 1);
+                SetScrollEnabled(true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Scales the image to the pane along its tighter axis, shrinking or enlarging as needed. The
+    ///     <see cref="ScrollViewer" /> constrains it, so nothing overflows and no scrollbars appear.
+    /// </summary>
+    private void FitToViewport()
+    {
+        PreviewImage.Source = _bitmap;
+        PreviewImage.Stretch = Stretch.Uniform;
+        PreviewImage.ClearValue(FrameworkElement.WidthProperty);
+        PreviewImage.ClearValue(FrameworkElement.HeightProperty);
+        SetScrollEnabled(false);
+        Scroller.ChangeView(0, 0, null, true);
+    }
+
+    /// <summary>
+    ///     Sizes the element so each bitmap pixel covers exactly <paramref name="perPixel" /> device
+    ///     pixels, whatever the display scaling.
+    /// </summary>
+    private void ShowAtDevicePixels(WriteableBitmap bitmap, int perPixel)
+    {
+        var scale = DeviceScale;
+        PreviewImage.Source = bitmap;
+
+        // Stretch.None would ignore the explicit size below and draw at the bitmap's DIP size.
+        PreviewImage.Stretch = Stretch.Uniform;
+        PreviewImage.Width = bitmap.PixelWidth * perPixel / scale;
+        PreviewImage.Height = bitmap.PixelHeight * perPixel / scale;
+    }
+
+    /// <summary>Changes both scrollbar visibility and input scrolling for the selected zoom mode.</summary>
+    private void SetScrollEnabled(bool enabled)
+    {
+        Scroller.HorizontalScrollBarVisibility =
+            enabled ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        Scroller.VerticalScrollBarVisibility =
+            enabled ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        Scroller.HorizontalScrollMode = enabled ? ScrollMode.Enabled : ScrollMode.Disabled;
+        Scroller.VerticalScrollMode = enabled ? ScrollMode.Enabled : ScrollMode.Disabled;
+    }
+
+    /// <summary>Finds a whole-pixel fit in device coordinates, returning zero when downscaling is required.</summary>
+    private int ComputeIntegerFitScale()
+    {
+        if (_bitmap is null)
+        {
+            return 1;
+        }
+
+        // Device pixels, not DIPs: on a 150% display a viewport of 300 DIPs holds 450 real pixels,
+        // and scaling to the DIP count would leave the image soft at a third of the sizes.
+        var raster = DeviceScale;
+        var viewportWidth = Scroller.ActualWidth * raster;
+        var viewportHeight = Scroller.ActualHeight * raster;
+        if (viewportWidth < 1 || viewportHeight < 1)
+        {
+            return 1;
+        }
+
+        var scale = (int)Math.Min(
+            viewportWidth / _bitmap.PixelWidth, viewportHeight / _bitmap.PixelHeight);
+
+        // Zero means the image does not fit even at 1:1; the caller shrinks it instead of clamping
+        // up to 1 and letting it overflow the pane.
+        return scale < 1 ? 0 : ClampScaleToBudget(scale);
+    }
+
+    /// <summary>Reduces enlargement until the cached bitmap fits the 64 MiB allocation limit.</summary>
+    private int ClampScaleToBudget(int scale)
+    {
+        if (_bitmap is null)
+        {
+            return 1;
+        }
+
+        var pixels = (long)_bitmap.PixelWidth * _bitmap.PixelHeight * 4;
+        while (scale > 1 && pixels * scale * scale > MaximumScaledBytes)
+        {
+            scale--;
+        }
+
+        return scale;
+    }
+
+    /// <summary>Reuses or creates one nearest-neighbor enlargement of the unchanged source bitmap.</summary>
+    private WriteableBitmap GetScaledBitmap(int scale)
+    {
+        if (_bitmap is null)
+        {
+            throw new InvalidOperationException("There is no image to scale.");
+        }
+
+        if (scale <= 1)
+        {
+            return _bitmap;
+        }
+
+        if (_scaledBitmap is not null && ReferenceEquals(_scaledSourceOf, _bitmap) && _scaledScale == scale)
+        {
+            return _scaledBitmap;
+        }
+
+        var sourceWidth = _bitmap.PixelWidth;
+        var sourceHeight = _bitmap.PixelHeight;
+        var source = _bitmap.PixelBuffer.ToArray();
+        var targetWidth = sourceWidth * scale;
+        var targetHeight = sourceHeight * scale;
+        var target = new byte[targetWidth * targetHeight * 4];
+        var targetRowBytes = targetWidth * 4;
+
+        for (var y = 0; y < sourceHeight; y++)
+        {
+            // Build one horizontally replicated row, then stamp it `scale` times.
+            var rowStart = y * scale * targetRowBytes;
+            for (var x = 0; x < sourceWidth; x++)
+            {
+                var s = ((y * sourceWidth) + x) * 4;
+                for (var r = 0; r < scale; r++)
+                {
+                    var d = rowStart + (((x * scale) + r) * 4);
+                    target[d] = source[s];
+                    target[d + 1] = source[s + 1];
+                    target[d + 2] = source[s + 2];
+                    target[d + 3] = source[s + 3];
+                }
+            }
+
+            for (var r = 1; r < scale; r++)
+            {
+                Buffer.BlockCopy(target, rowStart, target, rowStart + (r * targetRowBytes), targetRowBytes);
+            }
+        }
+
+        var scaled = BitmapHelper.CreateFromBgra(targetWidth, targetHeight, target);
+        _scaledBitmap = scaled;
+        _scaledSourceOf = _bitmap;
+        _scaledScale = scale;
+        return scaled;
+    }
+
+    /// <summary>Starts drag-to-pan only when the actual-size surface can scroll.</summary>
+    private void PreviewImage_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (_bitmap is null || (!IsActualSize && IsFilteringEnabled))
+        {
+            return;
+        }
+
+        _dragging = true;
+        _dragStart = e.GetCurrentPoint(Scroller).Position;
+        _dragStartH = Scroller.HorizontalOffset;
+        _dragStartV = Scroller.VerticalOffset;
+        PreviewImage.CapturePointer(e.Pointer);
+        e.Handled = true;
+    }
+
+    /// <summary>Moves the scroll position by the pointer delta while this control owns the drag.</summary>
+    private void PreviewImage_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_dragging)
+        {
+            return;
+        }
+
+        var position = e.GetCurrentPoint(Scroller).Position;
+        Scroller.ChangeView(
+            _dragStartH - (position.X - _dragStart.X),
+            _dragStartV - (position.Y - _dragStart.Y),
+            null,
+            true);
+        e.Handled = true;
+    }
+
+    /// <summary>Ends a completed, canceled or lost-capture drag and releases pointer ownership.</summary>
+    private void PreviewImage_PointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_dragging)
+        {
+            return;
+        }
+
+        _dragging = false;
+        PreviewImage.ReleasePointerCaptures();
+    }
+}

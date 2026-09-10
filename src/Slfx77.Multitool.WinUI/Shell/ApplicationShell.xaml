@@ -1,0 +1,63 @@
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Shell.ApplicationShell"
+    x:Name="ShellRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="WindowTitleBar" Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Title, ElementName=ShellRoot}"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       VerticalAlignment="Center" Margin="16,0,0,0" />
+            <ContentPresenter Grid.Column="1" Margin="12,0,140,0" VerticalAlignment="Center"
+                              Content="{Binding TitleActions, ElementName=ShellRoot}" />
+        </Grid>
+        <NavigationView x:Name="MainNavigation" Grid.Row="1"
+                        PaneDisplayMode="Auto" IsPaneOpen="True"
+                        OpenPaneLength="224" CompactPaneLength="48"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+                        AlwaysShowHeader="False" IsTitleBarAutoPaddingEnabled="False"
+                        AutomationProperties.AutomationId="Application.Navigation">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="ExploreGroup" Icon="Find"
+                                    IsExpanded="True" SelectsOnInvoked="False"
+                                    AutomationProperties.AutomationId="Navigation.Explore" />
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="PreferencesItem" Tag="settings" Icon="Setting"
+                                    AutomationProperties.AutomationId="Navigation.Settings" />
+            </NavigationView.FooterMenuItems>
+            <ContentPresenter Content="{Binding Workspace, ElementName=ShellRoot}"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch" />
+        </NavigationView>
+        <Grid x:Name="StatusRow" Grid.Row="2" Margin="16,2" ColumnSpacing="16" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+        <TextBlock x:Name="StatusMessage"
+                   TextWrapping="Wrap" Visibility="Collapsed"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   AutomationProperties.AutomationId="Application.Status" />
+            <StackPanel x:Name="ProgressPanel" Grid.Column="1" Orientation="Horizontal"
+                        Spacing="8" VerticalAlignment="Center" Visibility="Collapsed">
+                <TextBlock x:Name="ProgressLabel" VerticalAlignment="Center"
+                           Style="{ThemeResource CaptionTextBlockStyle}"
+                           AutomationProperties.AutomationId="Application.ProgressLabel" />
+                <ProgressBar x:Name="OperationProgress" Width="160" Maximum="100"
+                             VerticalAlignment="Center"
+                             AutomationProperties.AutomationId="Application.Progress" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

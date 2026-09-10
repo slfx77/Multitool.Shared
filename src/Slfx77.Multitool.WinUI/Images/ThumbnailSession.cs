@@ -1,0 +1,41 @@
+using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Media;
+
+namespace Slfx77.Multitool.WinUI.Images;
+
+/// <summary>Retains one source decoder until its bounded worker finishes.</summary>
+internal sealed class ThumbnailSession<TReference> : IDisposable where TReference : notnull
+{
+    private readonly CancellationTokenRegistration _sourceCancellation;
+
+    /// <summary>Creates one cache and worker for a decoder captured from an exact source snapshot.</summary>
+    public ThumbnailSession(Func<TReference, int, CancellationToken, DecodedImage?> decode,
+        Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken)
+    {
+        Decode = decode;
+        Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
+            capacity: 512, discard: item => item.EndRequest(Identity));
+        _sourceCancellation = cancellationToken.Register(Worker.Cancel);
+    }
+
+    /// <summary>The adapter's decode-and-fit operation; null is an explicit unsupported or malformed image.</summary>
+    public Func<TReference, int, CancellationToken, DecodedImage?> Decode { get; }
+    /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
+    public object Identity { get; } = new();
+    /// <summary>The newest-first queue, shared across formats.</summary>
+    public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
+    /// <summary>The session's byte-bounded positive and negative image cache.</summary>
+    public BoundedLruCache<TReference, DecodedImage?> Cache { get; } = new(1024, 32L * 1024 * 1024,
+        static image => image?.Pixels.Length ?? 1);
+    /// <summary>The token retired with this source snapshot.</summary>
+    public CancellationToken Token => Worker.CancellationToken;
+
+    /// <summary>Drains work before releasing the captured decoder and cache.</summary>
+    public void Dispose()
+    {
+        _sourceCancellation.Dispose();
+        Worker.Dispose();
+        Cache.Clear();
+    }
+}

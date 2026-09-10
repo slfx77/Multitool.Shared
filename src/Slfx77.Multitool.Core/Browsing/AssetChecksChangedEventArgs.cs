@@ -4,6 +4,9 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <typeparam name="TNode">The application's node type.</typeparam>
 public sealed class AssetChecksChangedEventArgs<TNode> : EventArgs where TNode : class
 {
+    /// <summary>Stores the controller's immutable final change list and committed export count.</summary>
+    /// <param name="changes">Only nodes whose final state differs from their state before the operation.</param>
+    /// <param name="selectedCount">The committed count of checked export identities.</param>
     internal AssetChecksChangedEventArgs(IReadOnlyList<AssetCheckChange<TNode>> changes, int selectedCount)
     {
         Changes = changes;

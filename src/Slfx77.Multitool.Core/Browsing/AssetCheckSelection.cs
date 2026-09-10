@@ -11,9 +11,13 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <typeparam name="TNode">The existing application's node objects, compared by reference.</typeparam>
 public sealed class AssetCheckSelection<TNode> where TNode : class
 {
+    /// <summary>Preorder storage makes each fixed subtree a contiguous interval.</summary>
     private readonly List<Entry> _entries = [];
+    /// <summary>Reference identity rejects stale nodes even when their export path is reused.</summary>
     private readonly Dictionary<TNode, int> _indices = new(ReferenceEqualityComparer.Instance);
+    /// <summary>Attached root indices used by a whole-catalog clear.</summary>
     private readonly List<int> _roots = [];
+    /// <summary>Prevents callbacks from starting a nested mutation before the current notification ends.</summary>
     private bool _operating;
 
     /// <summary>Attaches an initially unchecked fixed tree, preserving supplied root and child order.</summary>
@@ -156,6 +160,12 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
             .Select(entry => entry.Identity!).ToArray());
     }
 
+    /// <summary>Visits one covered subtree once, inheriting the latest applicable ancestor command.</summary>
+    /// <param name="start">The first preorder entry in the covered interval.</param>
+    /// <param name="end">The exclusive subtree end.</param>
+    /// <param name="commands">The last command for each explicitly mentioned node, with precedence order.</param>
+    /// <param name="before">Receives the original state of each modified entry for final change reporting.</param>
+    /// <param name="ancestors">Receives each container requiring bottom-up aggregate recomputation.</param>
     private void ApplyRange(int start, int end, Dictionary<int, Command> commands,
         Dictionary<int, bool?> before, HashSet<int> ancestors)
     {
@@ -175,6 +185,10 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         }
     }
 
+    /// <summary>Changes one state and updates its parent's direct-child counters and the export count.</summary>
+    /// <param name="index">The attached preorder entry.</param>
+    /// <param name="state">The next internal state, before final notification.</param>
+    /// <param name="before">Records the first state only, so transient intermediate changes are not reported.</param>
     private void SetState(int index, bool? state, Dictionary<int, bool?> before)
     {
         var entry = _entries[index];
@@ -190,6 +204,9 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         entry.State = state;
     }
 
+    /// <summary>Resolves only exact attached objects, rejecting a foreign or late-discovered handle.</summary>
+    /// <param name="node">The application node supplied by a command or read.</param>
+    /// <returns>The captured preorder index.</returns>
     private int IndexOf(TNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
@@ -197,23 +214,41 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
             : throw new ArgumentException("The node is not attached to this selection.", nameof(node));
     }
 
+    /// <summary>Requires the exact nonretired opening supplied by the caller's existing window session.</summary>
+    /// <param name="currentSnapshot">The caller's current or retained-for-capture snapshot.</param>
     private void EnsureCurrent(BrowserSnapshot currentSnapshot)
     {
         if (!ReferenceEquals(currentSnapshot, Snapshot) || Snapshot.CancellationToken.IsCancellationRequested)
             throw new InvalidOperationException("Selection belongs to a different or retired source opening.");
     }
 
+    /// <summary>Private sweep metadata couples one requested state to its precedence within a single Apply call.</summary>
+    /// <param name="Order">The command's zero-based input order.</param>
+    /// <param name="State">The requested node/subtree state.</param>
     private readonly record struct Command(int Order, bool? State);
 
+    /// <summary>Private indexed topology and aggregate counters; these mutable details are not application node state.</summary>
+    /// <param name="node">The retained application object.</param>
+    /// <param name="parent">The parent preorder index, or -1 for a root.</param>
+    /// <param name="identity">The validated export identity, or null for an ineligible node.</param>
+    /// <param name="childCount">The fixed number of immediate children.</param>
     private sealed class Entry(TNode node, int parent, AssetReference? identity, int childCount)
     {
+        /// <summary>The original object used by view bindings and event payloads.</summary>
         public TNode Node { get; } = node;
+        /// <summary>The parent index, or -1 when this is an attached root.</summary>
         public int Parent { get; } = parent;
+        /// <summary>The immutable opaque identity used by export capture.</summary>
         public AssetReference? Identity { get; } = identity;
+        /// <summary>The fixed number of direct children, including nonexportable children.</summary>
         public int ChildCount { get; } = childCount;
+        /// <summary>The exclusive end of this node's preorder subtree.</summary>
         public int End { get; set; }
+        /// <summary>The current state; observers are called only after the entire operation commits.</summary>
         public bool? State { get; set; } = false;
+        /// <summary>The number of direct children whose current state is true.</summary>
         public int TrueChildren { get; set; }
+        /// <summary>The number of direct children whose current state is false.</summary>
         public int FalseChildren { get; set; } = childCount;
     }
 }

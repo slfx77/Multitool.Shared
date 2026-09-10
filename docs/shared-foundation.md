@@ -23,12 +23,12 @@ favor the built-in implementation for ordinary playback. Copying its template al
 creates an obligation to maintain that copy when WinUI changes.
 
 The initial custom `PlaybackTransport` extraction is preserved in Git history.
-`NativeMediaPreview` composes the stock controls for AWT Audio/Archive, NMT
-audio/video and OTV WAV. AWT also uses the shared `NativeMediaSession` for native
+`NativeMediaPreview` composes the stock controls for AWT Audio/Archive/Scripts,
+Bethesda asset audio, NMT audio/video and OTV WAV. AWT and Bethesda asset audio use the shared `NativeMediaSession` for native
 player, prepared-file and source-lease ownership. OTV's existing MCI sequencer uses
-the narrowly named `ExternalPlaybackTransport` compatibility path. AWT and OTV have
-accepted consumer increments. NMT's combined video candidate, Bethesda's asset-audio
-candidate and the remaining application audio callers still require their gates.
+the narrowly named `ExternalPlaybackTransport` compatibility path. AWT, Bethesda and OTV have
+accepted consumer increments. NMT's combined video candidate and the remaining
+application media callers still require their gates.
 
 The same review applies to shell/navigation, command bars, flyouts, trees, galleries,
 scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
@@ -79,7 +79,7 @@ into the original working repository.
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
 | Browser/gallery/images | Shared image control and selected pixel/layout helpers adopted in AWT/NMT; shared thumbnail scheduler/items adopted in AWT | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity; remaining browser/controller extraction |
-| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive accepted with 45 native checks; OTV native WAV/MCI accepted; NMT and Bethesda candidates pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
+| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive and dialogue accepted with 45 plus 27 native checks; Bethesda asset audio accepted with 82 native checks; OTV native WAV/MCI accepted; NMT candidate pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
@@ -123,9 +123,18 @@ their copies in the published single-file bundle.
 
 `TestOutput/pending-stock-controls/awt-media-owner556-acceptance.json` and
 `awt-owner556-integration.json` bind the accepted source and original integration;
-unrelated original staged entries and working source were preserved. Scripts
-dialogue still uses its existing player, and upstream whole-payload decoding
-remains unchanged. The new portable owner/file code passed the exact Shared412
+unrelated original staged entries and working source were preserved. The subsequent
+Scripts dialogue increment also uses the shared native preview/session and removes
+the last `AudioPlayer` caller and implementation. Its normal recursive build and
+publish have zero warnings/errors; 27 native checks cover verified voice identity,
+missing/ambiguous/unsupported bindings, prepared bytes, seeking, retained volume,
+navigation, live binding captions, same-path refresh and normal closure. Six
+portable resolver/CLI tests passed on Windows; the final GUI-only nullability
+correction leaves all 331 authored compiled portable source paths unchanged. The
+published Windows executable exports the exact voice and refuses overwrite with
+the existing JSON and exit conventions. `awt-dialogue-v3-acceptance.json` records
+this integrated checkpoint and the cases not forced by its fast fixtures.
+Upstream whole-payload decoding remains unchanged. The new portable owner/file code passed the exact Shared412
 Linux gate (Core 117, Media 44, DevTools 25), with unchanged portable paths verified
 through the later WinUI-only failure-message fix. These results do not claim a
 fresh complete AWT Linux/macOS or private-corpus run.
@@ -151,6 +160,17 @@ The Windows UI build explicitly used `SkipAnalyzers=true`, so this is not the fu
 quality gate. Source/PDB and integration evidence are
 `TestOutput/pending-stock-controls/bmt73-acceptance.json` and
 `bmt-media73-integration.json`; unrelated original staged changes remain intact.
+
+Bethesda's later asset-audio increment uses `5561f70` and the same shared native
+preview/session owner as AWT. The clean `bma6` build and default publish use normal
+analyzers: no errors and 14 unchanged prior warnings. Forty-two loose-source and
+40 BA2 checks pass, including exact WAV/OGG/VOC output, native failure recovery,
+seek/time/volume, source replacement and release of prepared files and archive
+handles. Two compact close regressions pass after moving owner teardown before
+native window closure; the exact prior SDK throw site remains undetermined.
+`bmt-audio-session-acceptance.json` and `bmt-media-owner556-final-integration.json`
+bind accepted source, PDBs, bundled MIT notices and original integration. Dialogue
+audio, frame video, bounded decoding and the broader quality gate remain open.
 
 The four implementation checkouts adopted the AWT panel-style foundation at
 `551650b95be3bc05eb17931359a312499cf30681`. Its gallery passes 31 native style checks.

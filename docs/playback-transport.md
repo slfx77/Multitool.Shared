@@ -54,19 +54,32 @@ The pinned `Microsoft.WindowsAppSDK.WinUI` 2.3.6 stock template defines `CastBut
 
 NMT's existing composition rectangle clip was extracted into `WinUI.Layout.RoundedClipHelper` and `RoundedClipAttachment` for its model and video views. Those owners now dispose the resize subscription and composition object explicitly. The source hash and retained donor MIT terms are recorded in `WinUI/Layout/NOTICE.md` and `LICENSE.NMT.txt`.
 
-AWT's `AudioPlayer` (also used by ScriptsTab), BMT's `AssetAudioPlayer` (also used by `DialogueAudioControl`) and BMT's frame-based `AssetVideoPreview` remain application implementations. Their migration is outstanding.
+AWT's accepted Audio and Archive panes instantiate `NativeMediaPreview` and the
+same shared `NativeMediaSession` at `5561f70`. `PreparedArchiveWave` has been
+removed: the shared owner now releases the native player and source, prepared
+file or cabinet materialization, and source lease. Audio retains its domain
+decoder and finite authored-loop preparation. Scripts dialogue also uses this
+shared preview/session, with 27 native checks and six portable resolver/CLI tests
+recorded in `awt-dialogue-v3-acceptance.json`. Its last `AudioPlayer` caller and
+class are removed; game-specific matching and verified source hashes remain in
+the adapter. BMT asset audio uses the same shared owner, with 82 native checks
+and two compact-close regressions passing after teardown moved before closure.
+`bmt-audio-session-acceptance.json` binds that integrated source. BMT's
+`AssetAudioPlayer` still serves dialogue. BMT's frame-based
+`AssetVideoPreview` remains an application implementation.
 
-AWT's Archive pane now instantiates `NativeMediaPreview`. Its application-owned
-`PreparedArchiveWave` retains the prepared cabinet file, source lease, native
-source and player. The view borrows that player and detaches before native teardown,
-then the owner releases the file and source lease. This removes Archive's custom
-transport/progress notifications and its second playback-file copy. The four-record
-preview/export regression, 17 longer playback/lifetime checks, and shared settings
-keyboard checks pass in the published AWT candidate at `73da470`. The longer gate
-uses an explicit 1300-by-850 window and completed native keyboard seeks; stationary
-hover/continuous pointer-scrub geometry remains shared-gallery evidence. In-flight
-preparation replacement and malformed native WAVE failures were not forced by this
-fixture. Its acceptance boundary is
-`TestOutput/pending-stock-controls/awt-archive-media-acceptance73.json`.
+AWT's published `awms5` checkpoint passed 45 native checks across Audio and
+Archive, including exact prepared bytes, native seeking, volume, navigation
+stop/reset, same-path source replacement, finite loop contents, malformed native
+WAVE failure and recovery, and temporary-file cleanup on closure. Four Archive
+exports remained byte-identical. Its normal Windows build and publish completed
+with no warnings or errors. App and shared PDBs match the accepted source, and
+the single-file bundle includes the shared playback donor's MIT license and
+notice. The acceptance and original-checkout integration boundary is
+`TestOutput/pending-stock-controls/awt-media-owner556-acceptance.json`.
+Stationary hover and continuous pointer scrubbing retain their separate shared
+gallery evidence; fast application fixtures do not establish native in-flight
+preparation cancellation. Shared deterministic ownership tests cover late
+preparation and disposal separately.
 
-The initial extraction does not make existing full-file image, embedded-audio or direct-video decoding bounded. Streaming decoder migration, loop controls, waveform rendering and synchronized dialogue/character clocks are separate work.
+The extraction does not make existing full-file image, embedded-audio or direct-video decoding bounded. AWT's finite loop rendering still buffers its output. Streaming decoder migration, waveform rendering and synchronized dialogue/character clocks remain separate work.

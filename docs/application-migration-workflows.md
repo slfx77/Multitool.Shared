@@ -20,15 +20,17 @@ desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `5561f70`; Audio and Archive instantiate the shared native preview and session owner; clean normal-analyzer build/publish, 45 native checks and four byte-identical Archive exports passed | Migrate Scripts dialogue and remove the remaining AudioPlayer caller; complete bounded decoding and broader gallery/controller extraction |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `5561f70`; Audio, Archive and Scripts dialogue instantiate the shared native preview and session owner; normal-analyzer builds/publishes, 45 Audio/Archive plus 27 dialogue native checks, six dialogue resolver/CLI tests and exact exports passed | Complete bounded decoding and broader gallery/controller extraction; preserve verified dialogue identities and prepared-file ownership |
 | Neversoft | `.worktrees/NeversoftMultitool` | Shared shell/image helpers and native audio/video exist in the candidate; VID startup fix has separate fixture evidence; original workspace adoption pending | Finish actual stock seek/Play input diagnosis, then build and exercise the combined shared toolbar, below-video transport, timestamps and settings candidate |
-| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace now uses `73da470` and shared cards/rounded inputs/Help plus compact actor and animation-toolbar fixes; clean build/publish and 82 native checks passed | Migrate existing audio/video and broader viewer presentation; retain explicit Model Tools minimum-width limitation and incomplete full analyzer gate |
+| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `5561f70`; shared asset-audio preview/session and pre-close teardown passed 82 native audio checks and two close regressions; normal build/publish has 14 unchanged prior warnings; earlier cards/Help/actor layout checks remain recorded | Migrate dialogue audio, remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation and incomplete full analyzer gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `73da470`; clean Windows build/publish, 41 native playback/timestamp checks and 15 style checks passed | Adopt shared image presentation with optional continuous 25–1600% zoom; correct same-path palette invalidation, then extract tree/table presentation and conversion orchestration |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
 `73da470` adds toolbar, settings-focus and native-media changes. AWT's accepted
 `5561f70` increment adds shared prepared-media ownership and nonblank native errors;
-Bethesda's adoption of that owner remains a candidate until its final checks pass.
+Bethesda's asset-audio adoption has also passed and is integrated. NMT's isolated
+candidate uses additive `fb482fb` for explicit native Stop observation, with real
+VID visual progress still requiring acceptance.
 The exact source and gitlink
 identities are stored in the receipts below. An original workspace receiving an
 earlier checkpoint does not imply that it contains the latest isolated candidate.
@@ -66,16 +68,16 @@ application views:
 
 | Application | Actual shared instances | Remaining application implementations |
 | --- | --- | --- |
-| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailLoader`/`ThumbnailItem`; `NativeMediaPreview` and `NativeMediaSession` in Audio and Archive; common shell/settings/source controls | `AudioPlayer` and transport in Scripts dialogue; `ModelViewerControl`; gallery/filter/selection markup and export orchestration |
+| AWT | `ImagePreviewControl` in Textures, Scenes, Gen4 and Archive; `ThumbnailLoader`/`ThumbnailItem`; `NativeMediaPreview` and `NativeMediaSession` in Audio, Archive and Scripts dialogue; common shell/settings/source controls | `ModelViewerControl`; gallery/filter/selection markup and export orchestration; domain decoders still buffer whole payloads |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; common shell/settings/source controls | Workflow tables/options/progress and `FileTableBehavior`; `ModelViewerControl` and animation controls; decoder/source owners remain adapters |
-| Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases | Asset gallery/tree/cache/loading, image/audio/video controls; native scene/maps and domain tables/toolbars |
+| Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset audio uses `NativeMediaPreview` and `NativeMediaSession` | Asset gallery/tree/cache/loading, image/dialogue-audio/frame-video controls; native scene/maps and domain tables/toolbars |
 | Oregon Trail | Common shell/settings/source controls; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Recursive tree/filter/table presentation, image/scroll viewer, text inspection and conversion actions; MCI source owner remains an adapter |
 
 | Area | AWT | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- | --- |
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
 | Browsing and images | Finish extracting gallery/controller behavior; retain folder and cabinet sources, alpha and texture controls | Adopt shared browser/image behavior while retaining archives, companions and format options | Preserve record-source selection and source leases across Data/Maps/Assets; migrate remaining gallery/image presentation | Preserve recursive checkbox exclusions, resource-language identity and embedded image behavior |
-| Audio and video | Audio/Archive shared ownership accepted; migrate Scripts, retain loop semantics and eliminate remaining whole-payload buffering | Validate WAV, STR, VID and conversion fallback with native transport below video; retain exact-size/pan behavior | Finish asset-audio candidate, then dialogue audio and frame-based video; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
+| Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | Validate WAV, STR, VID and conversion fallback with native transport below video; retain exact-size/pan behavior | Asset audio accepted; migrate dialogue audio and frame-based video; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Models, maps and inspection | Move shared WebView host/assets and camera behavior; retain AWE scene/animation interpretation | Adopt the same host/assets and source-bound inspection; retain Neversoft scene interpretation | Adapt native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
 | Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
@@ -103,14 +105,17 @@ they are local validation artifacts, not published fixtures or CI guarantees.
 | AWT accepted application source and integration | `awt-recursive-checkpoint-v6.json`, `awt-foundation-acceptance-v6.json`, `awt-settings-integration-applied.json` |
 | AWT accepted Archive WAVE/styles/settings increment and original integration | `awt-archive-media-checkpoint-v3.json`, `awt-archive-media-acceptance73.json`, `awt-media-original-integration73.json`; prepared in `.worktrees/AwtArchivePlayback` and validated in clean `recursive/awma` |
 | AWT shared Audio/Archive ownership and original integration | `awt-media-session-checkpoint-v5.json`, `awt-media-owner556-acceptance.json`, `awt-owner556-integration.json`; clean `recursive/awms5`, 45 native checks and four exact exports; bundled MIT notices verified in `awms5-playback-bundle-notices/receipt.json` |
+| AWT shared Scripts dialogue and original integration | `awt-dialogue-checkpoint-v3.json`, `awt-dialogue-v3-acceptance.json`, `awt-dialogue-v3-source-applied.json`; clean `recursive/awdg3`, 27 native checks, six portable resolver/CLI tests with source equivalence, two published Windows CLI checks, and MIT bundle notices |
 | Neversoft VID startup | `nmt-vid-startup-evidence-v5.json`; later immediate seek/Play diagnosis remains separate |
 | Bethesda accepted settings integration and later style candidate | `bmt-settings-integration-applied.json`, `bmt-styles-checkpoint.json`, `bmt-styles-acceptance.json`; compact layout source in `bmt-actor-responsive-source.json` |
 | Bethesda accepted shared styles/compact layout increment | `bmt73-checkpoint.json`, `bmt73-acceptance.json`, `bmt-media73-integration.json`; the Windows UI build uses `SkipAnalyzers=true` |
+| Bethesda shared asset audio, pre-close teardown and original integration | `bma6-checkpoint.json`, `bmt-audio-session-acceptance.json`, `bmt-media-owner556-final-integration.json`; clean `recursive/bma6`, normal analyzers with 14 prior warnings, 82 native checks and two compact close regressions |
 | Oregon Trail previous native playback and integration | `otv-final91-acceptance.json`, `otv-settings-integration-applied.json`; initial card proposal in `otv-card-styles-source.json` |
 | Oregon Trail accepted shared styles/timestamps increment | `otv73-acceptance.json`, `otv73-integration-manifest.json`, `otv-media73-integration.json` |
 | Shared revised toolbar and settings focus | `settings-toolbar-acceptance.json` |
 | Shared below-video transport, timestamps and lifecycle | `video-transport-final-acceptance.json` |
 | Shared prepared-media ownership and native error reporting | `native-owner-acceptance.json`, `native-owner-linux-acceptance.json`, `native-error-fallback-acceptance.json`; Windows and Linux owner/file tests plus actual AWT native failure recovery |
+| Shared explicit native Stop observation | `native-stop-gallery-acceptance.json`; 23 native checks, normal build/PDBs and normal exit; NMT source-specific seek/visual behavior remains a separate gate |
 | Oregon Trail next image adoption proposal | `otv-shared-image-proposal.md`, `otv-shared-image-inventory.json`; source/fixture inventory only, with continuous zoom and palette invalidation still requiring implementation |
 
 The source-preservation and integration mechanism is `tools/workspace.py`.

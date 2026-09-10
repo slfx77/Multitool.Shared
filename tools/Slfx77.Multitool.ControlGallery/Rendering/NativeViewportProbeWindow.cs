@@ -30,11 +30,17 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
     private readonly RetiredResourceDisposal _cleanup = new();
     private int _failures;
     private bool _leftDisposed;
+    private readonly bool _removalProbe;
+    private bool _removalRequested;
+    private int _leftExpectedFailures;
+    private int _rightExpectedFailures;
 
     /// <summary>Creates two actual NativeViewport controls sharing one explicitly supplied hardware device owner.</summary>
     /// <param name="tracePath">New local JSON-lines receipt written through native closure.</param>
-    internal NativeViewportProbeWindow(string tracePath)
+    /// <param name="removalProbe">Enables only the separate explicit owned-device removal case.</param>
+    internal NativeViewportProbeWindow(string tracePath, bool removalProbe = false)
     {
+        _removalProbe = removalProbe;
         _trace = new NativeViewportProbeTrace(tracePath);
         _graphics = new NativeViewportProbeGraphics(_trace);
         _leftRenderer = new NativeViewportProbeRenderer("left", new Color4(0.08f, 0.2f, 0.55f, 1f), _trace);
@@ -49,9 +55,16 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
         Grid.SetColumn(_right, 1);
         hosts.Children.Add(_right);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        AddCommand(buttons, "Remove left", "RemoveLeft", RemoveLeft);
-        AddCommand(buttons, "Restore left", "RestoreLeft", RestoreLeft);
-        AddCommand(buttons, "Dispose left", "DisposeLeft", DisposeLeft);
+        if (_removalProbe)
+        {
+            AddCommand(buttons, "Remove owned device", "RemoveDevice", RemoveOwnedDevice);
+        }
+        else
+        {
+            AddCommand(buttons, "Remove left", "RemoveLeft", RemoveLeft);
+            AddCommand(buttons, "Restore left", "RestoreLeft", RestoreLeft);
+            AddCommand(buttons, "Dispose left", "DisposeLeft", DisposeLeft);
+        }
         AddCommand(buttons, "Read state", "Read", ReadState);
         AddCommand(buttons, "Close probe", "Close", RequestClose);
         var layout = new Grid { Padding = new Thickness(16), RowSpacing = 12 };
@@ -132,6 +145,23 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
     /// <summary>Requests coordinated mounted cleanup before closing the actual native window.</summary>
     private void RequestClose() => _ = _lifetime.CloseAsync();
 
+    /// <summary>Admits one actual removal only after both current native hosts have successfully presented.</summary>
+    private void RemoveOwnedDevice()
+    {
+        if (!_removalProbe || _removalRequested || !_left.HasPresentedFrame || !_right.HasPresentedFrame ||
+            !_left.IsMounted || !_right.IsMounted || _leftRenderer.PresentedFrames < 3 || _rightRenderer.PresentedFrames < 3)
+            throw new InvalidOperationException("The separate removal probe requires two currently presented native hosts.");
+        _removalRequested = true;
+        _trace.Write("removal-hosts-admitted", new JsonObject
+        {
+            ["device"] = _graphics.DeviceIdentity, ["leftFrames"] = _leftRenderer.PresentedFrames,
+            ["rightFrames"] = _rightRenderer.PresentedFrames, ["leases"] = _graphics.LeaseCount
+        });
+        if (!_graphics.RemoveOwnedDevice())
+            _trace.Write("removal-unavailable", new JsonObject { ["device"] = _graphics.DeviceIdentity });
+        ReadState();
+    }
+
     /// <summary>Publishes current ownership and actual native presentation observations on demand.</summary>
     private void ReadState()
     {
@@ -143,6 +173,16 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
             ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount,
             ["mountedRoot"] = _root.XamlRoot is not null
         };
+        if (_removalProbe)
+        {
+            state["removal"] = new JsonObject
+            {
+                ["requested"] = _removalRequested, ["supported"] = _graphics.RemovalInterfaceSupported,
+                ["calls"] = _graphics.RemovalCallCount, ["reason"] = _graphics.NativeRemovedReason,
+                ["fence"] = _graphics.NativeRemovalFence, ["terminal"] = _graphics.IsRemovalProven,
+                ["leftFailures"] = _leftExpectedFailures, ["rightFailures"] = _rightExpectedFailures
+            };
+        }
         _state.Text = state.ToJsonString();
         _trace.Write("state", state);
     }
@@ -172,7 +212,27 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
     /// <summary>Records an actual failure reported by one of the shared native controls.</summary>
     /// <param name="sender">Failing host.</param>
     /// <param name="args">Native operation and retained exception.</param>
-    private void OnViewportFailed(object? sender, NativeViewportFailureEventArgs args) => ReportFailure(args.Exception);
+    private void OnViewportFailed(object? sender, NativeViewportFailureEventArgs args)
+    {
+        if (_removalProbe && _removalRequested && _graphics.IsRemovalProven && args.Operation == "render native frame" &&
+            (ReferenceEquals(sender, _left) || ReferenceEquals(sender, _right)))
+        {
+            var left = ReferenceEquals(sender, _left);
+            if (left) _leftExpectedFailures++;
+            else _rightExpectedFailures++;
+            _trace.Write("expected-render-failure", new JsonObject
+            {
+                ["host"] = left ? "left" : "right", ["operation"] = args.Operation,
+                ["count"] = left ? _leftExpectedFailures : _rightExpectedFailures,
+                ["exception"] = args.Exception.ToString(), ["device"] = _graphics.DeviceIdentity,
+                ["reason"] = _graphics.NativeRemovedReason, ["fence"] = _graphics.NativeRemovalFence,
+                ["frames"] = left ? _leftRenderer.PresentedFrames : _rightRenderer.PresentedFrames
+            });
+            ReadState();
+            return;
+        }
+        ReportFailure(args.Exception);
+    }
 
     /// <summary>Keeps a native or command failure visible without treating it as successful retirement.</summary>
     /// <param name="exception">The observed failure.</param>
@@ -201,7 +261,11 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
-        _trace.Write("closed", new JsonObject { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount });
+        _trace.Write("closed", new JsonObject
+        {
+            ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount,
+            ["expectedLeftFailures"] = _leftExpectedFailures, ["expectedRightFailures"] = _rightExpectedFailures
+        });
         _trace.Dispose();
     }
 

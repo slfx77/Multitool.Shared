@@ -25,6 +25,7 @@ internal sealed class NativeViewportProbeDevice : IDisposable
     private bool _stopping;
     private bool _initialized;
     private bool _retirementProven;
+    private bool _removalRequested;
 
     /// <summary>Publishes the device owner before its fallible native initialization.</summary>
     /// <param name="trace">Borrowed evidence writer retained through device cleanup.</param>
@@ -50,6 +51,61 @@ internal sealed class NativeViewportProbeDevice : IDisposable
     internal ulong LastSignaledFence { get; private set; }
     /// <summary>Gets the last actual fence completion value which proved the submitted work drained.</summary>
     internal ulong LastCompletedFence { get; private set; }
+    /// <summary>Gets actual Device5 query support, or null before the explicit removal command.</summary>
+    internal bool? RemovalInterfaceSupported { get; private set; }
+    /// <summary>Gets the number of explicit calls attempted on this device's removal interface.</summary>
+    internal int RemovalCallCount { get; private set; }
+    /// <summary>Gets the last actual native removed-reason HRESULT observed by the explicit probe.</summary>
+    internal int NativeRemovedReason { get; private set; }
+    /// <summary>Gets the actual fence value observed after the removal command, including the terminal sentinel.</summary>
+    internal ulong NativeRemovalFence { get; private set; }
+    /// <summary>Gets whether the real native removed-reason HRESULT proves this device terminal.</summary>
+    internal bool IsRemovalProven => _removalRequested && NativeRemovedReason < 0;
+
+    /// <summary>Removes only this owned native device after proving actual interface support and initial health.</summary>
+    /// <returns>False if the actual Device5 interface is unavailable; this is an unexecuted gate, not success.</returns>
+    internal bool RemoveOwnedDevice()
+    {
+        VerifyAccess();
+        if (!IsInitialized || _removalRequested)
+            throw new InvalidOperationException("The explicit device-removal command requires one live, not-yet-removed fixture device.");
+        using var device5 = Device.QueryInterfaceOrNull<ID3D12Device5>();
+        RemovalInterfaceSupported = device5 is not null;
+        var reasonBefore = Device.DeviceRemovedReason;
+        var fenceBefore = _fence!.CompletedValue;
+        _trace.Write("removal-interface", new JsonObject
+        {
+            ["device"] = Identity, ["supported"] = RemovalInterfaceSupported,
+            ["iid"] = typeof(ID3D12Device5).GUID.ToString(),
+            ["reasonBefore"] = reasonBefore.Code, ["fenceBefore"] = fenceBefore
+        });
+        if (device5 is null) return false;
+        if (reasonBefore.Failure || fenceBefore == ulong.MaxValue)
+            throw new InvalidOperationException("The removal probe requires an initially healthy actual native device.");
+        _removalRequested = true;
+        RemovalCallCount++;
+        _trace.Write("removal-requested", new JsonObject { ["device"] = Identity, ["calls"] = RemovalCallCount });
+        device5.RemoveDevice();
+        ObserveRemoval();
+        _trace.Write("removal-observed", RemovalState());
+        return true;
+    }
+
+    /// <summary>Reads native evidence from the still-owned device and fence without manufacturing terminal state.</summary>
+    private void ObserveRemoval()
+    {
+        NativeRemovedReason = Device.DeviceRemovedReason.Code;
+        NativeRemovalFence = _fence!.CompletedValue;
+    }
+
+    /// <summary>Captures the exact device and actual terminal evidence for the separate failure gate.</summary>
+    /// <returns>Owned diagnostic fields containing native values.</returns>
+    private JsonObject RemovalState() => new()
+    {
+        ["device"] = Identity, ["reason"] = NativeRemovedReason,
+        ["fence"] = NativeRemovalFence, ["calls"] = RemovalCallCount,
+        ["terminal"] = IsRemovalProven
+    };
 
     /// <summary>Creates one supported hardware device and registers each allocation before the next fallible operation.</summary>
     internal void Initialize()
@@ -121,6 +177,16 @@ internal sealed class NativeViewportProbeDevice : IDisposable
         VerifyAccess();
         try
         {
+            if (_removalRequested)
+            {
+                ObserveRemoval();
+                if (IsRemovalProven)
+                {
+                    failure = null;
+                    _trace.Write("device-terminal-retirement", RemovalState());
+                    return NativeViewportRetirement.DeviceTerminal;
+                }
+            }
             WaitForCompletion();
             failure = null;
             _trace.Write("retirement-proven", new JsonObject

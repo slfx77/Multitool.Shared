@@ -51,6 +51,10 @@ device removal and uncertain-fence failure injection were not exercised by this
 normal hardware run. No game animation, camera, picking, material or neutral-scene fidelity is
 claimed by these generated-color frames.
 
+A separate [owned-device removal probe](native-viewport-device-removal.md)
+exercises the explicit Device5 failure API. Its expected-failure contract and
+evidence are separate from this normal two-host result.
+
 The package references are confined to the gallery project. See its
 [MIT notices](../tools/Slfx77.Multitool.ControlGallery/Rendering/NOTICE.md) for the
 donor patterns and exact dependency provenance.

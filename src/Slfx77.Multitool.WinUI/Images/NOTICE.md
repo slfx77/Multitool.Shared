@@ -17,3 +17,5 @@ AWT terms are retained verbatim in `LICENSE.AWT.txt`.
 NMT terms are retained verbatim in `LICENSE.NMT.md`. The donor notice mentions Blender distribution; this extraction does not include a Blender binary.
 
 The shared adaptation separates application format decoding from image presentation, and preserves the applicable donor notices. No third-party decoder implementation is included in these files.
+
+`ThumbnailTile.cs` contains the presentation state separated from `ThumbnailItem.cs`; it retains the same AWT donor terms and provenance recorded above.

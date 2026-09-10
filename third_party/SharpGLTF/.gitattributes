@@ -1,0 +1,4 @@
+# Preserve the exact upstream bytes, including existing whitespace and CRLF, and
+# the literal context in the maintained patch. Authored wrapper files keep normal checks.
+upstream/** -text -whitespace
+patches/*.patch -text -whitespace

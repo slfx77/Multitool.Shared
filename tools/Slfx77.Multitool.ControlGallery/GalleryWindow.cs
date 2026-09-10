@@ -29,6 +29,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly LayoutPreview _layout;
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
+    private readonly ThumbnailGalleryPreview _thumbnails;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -72,6 +73,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_video.View);
         _imageZoom = new ImageZoomPreview(_localization);
         workspace.Children.Add(_imageZoom.View);
+        _thumbnails = new ThumbnailGalleryPreview(_localization);
+        workspace.Children.Add(_thumbnails.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
@@ -94,6 +97,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(imageZoomItem, ContentControl.ContentProperty, "Gallery.ImageZoom");
         AutomationProperties.SetAutomationId(imageZoomItem, "Gallery.ImageZoom");
         _shell.ExploreNavigationItem.MenuItems.Add(imageZoomItem);
+        var thumbnailsItem = new NavigationViewItem { Tag = "thumbnails", Icon = new SymbolIcon(Symbol.Pictures) };
+        _localization.Bind(thumbnailsItem, ContentControl.ContentProperty, "Gallery.Thumbnails");
+        AutomationProperties.SetAutomationId(thumbnailsItem, "Gallery.Thumbnails");
+        _shell.ExploreNavigationItem.MenuItems.Add(thumbnailsItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.Navigation.SelectedItem = mediaItem;
         _transport.SetLocalization(_localization);
@@ -361,7 +368,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _video.View.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
         var imageZoom = args.SelectedItem is NavigationViewItem { Tag: "imageZoom" };
         _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom ? Visibility.Collapsed : Visibility.Visible;
+        var thumbnails = args.SelectedItem is NavigationViewItem { Tag: "thumbnails" };
+        _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>
@@ -399,6 +408,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativeSource.Dispose();
         _nativePreview.Dispose();
         _video.Dispose();
+        _thumbnails.Dispose();
         _chrome.Dispose();
         await _settings.DisposeAsync();
         _localization.Dispose();

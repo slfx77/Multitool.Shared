@@ -1,0 +1,164 @@
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.WinUI.Browsing;
+using Slfx77.Multitool.WinUI.Images;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Exercises the shared gallery's real virtualization, recycling and source replacement with generated pixels.</summary>
+internal sealed class ThumbnailGalleryPreview : IDisposable
+{
+    private readonly ThumbnailGallery _gallery = new();
+    private readonly ObservableCollection<GalleryThumbnailItem> _items = [];
+    private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly LocalizationController _localization;
+    private ThumbnailLoader<int>? _loader;
+    private IReadOnlyList<GalleryThumbnailItem> _previous = [];
+    private CancellationTokenSource? _source;
+    private int _generation;
+    private bool _disposed;
+
+    /// <summary>Creates fixture actions around one retained shared control without copying its presentation.</summary>
+    /// <param name="localization">The gallery window's display binding owner.</param>
+    public ThumbnailGalleryPreview(LocalizationController localization)
+    {
+        _localization = localization;
+        View = new Grid { Padding = new Thickness(24), RowSpacing = 12, Visibility = Visibility.Collapsed };
+        View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        View.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        actions.Children.Add(Action("Gallery.Thumbnails.Replace", OnReplace));
+        actions.Children.Add(Action("Gallery.Thumbnails.Clear", OnClear));
+        actions.Children.Add(Action("Gallery.Thumbnails.Inspect", OnInspect));
+        View.Children.Add(actions);
+        Grid.SetRow(_gallery, 1);
+        View.Children.Add(_gallery);
+        Grid.SetRow(_state, 2);
+        AutomationProperties.SetAutomationId(_state, "Gallery.Thumbnails.State");
+        View.Children.Add(_state);
+        _gallery.ItemsView.ItemsSource = _items;
+        _gallery.ThumbnailRequested += OnThumbnailRequested;
+        View.Loaded += OnLoaded;
+    }
+
+    /// <summary>The retained pane mounted in the development shell.</summary>
+    public Grid View { get; }
+
+    /// <summary>Creates a localized fixture action with a stable automation identity.</summary>
+    /// <param name="key">The display key and automation identifier.</param>
+    /// <param name="handler">The fixture action's routed callback.</param>
+    /// <returns>A native button using the window's current theme.</returns>
+    private Button Action(string key, RoutedEventHandler handler)
+    {
+        var button = new Button();
+        _localization.Bind(button, ContentControl.ContentProperty, key);
+        AutomationProperties.SetAutomationId(button, key);
+        button.Click += handler;
+        return button;
+    }
+
+    /// <summary>Initializes device-correct thumbnail loading once the real window scale is available.</summary>
+    /// <param name="sender">The retained pane.</param>
+    /// <param name="args">The native loaded event.</param>
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        View.Loaded -= OnLoaded;
+        if (_disposed) return;
+        var scale = View.XamlRoot?.RasterizationScale ?? 1;
+        _loader = new ThumbnailLoader<int>(View.DispatcherQueue,
+            (int)Math.Round(ThumbnailGallery.ThumbnailCellDips * scale), scale);
+        ReplaceSource();
+    }
+
+    /// <summary>Adapts one realized tile to the existing shared typed loader.</summary>
+    /// <param name="sender">The shared gallery.</param>
+    /// <param name="tile">The source item whose bindings have completed.</param>
+    private void OnThumbnailRequested(object? sender, ThumbnailTile tile)
+    {
+        if (tile is GalleryThumbnailItem item) _loader?.Request(item);
+    }
+
+    /// <summary>Replaces generated colors and identities while retaining the same native gallery.</summary>
+    /// <param name="sender">The fixture action.</param>
+    /// <param name="args">The native activation.</param>
+    private void OnReplace(object sender, RoutedEventArgs args) => ReplaceSource();
+
+    /// <summary>Retires the old worker before resetting items and beginning a new exact source generation.</summary>
+    private void ReplaceSource()
+    {
+        if (_disposed || _loader is null) return;
+        _source?.Cancel();
+        _loader.ClearSession();
+        _source?.Dispose();
+        _source = new CancellationTokenSource();
+        _previous = [.. _items];
+        _items.Clear();
+        var generation = ++_generation;
+        _loader.BeginSession((reference, cellPixels, token) => Generate(reference, generation, cellPixels, token), _source.Token);
+        for (var index = 0; index < 512; index++)
+            _items.Add(new GalleryThumbnailItem { Reference = index, DisplayName = $"tile-{index / 2:D3}" });
+        Inspect();
+    }
+
+    /// <summary>Builds deterministic straight-alpha pixels, with explicit malformed-image markers every seventeenth item.</summary>
+    /// <param name="reference">The exact generated source identity.</param>
+    /// <param name="generation">The source revision that controls its color.</param>
+    /// <param name="cellPixels">The requested device-pixel square.</param>
+    /// <param name="cancellationToken">Cancellation from source replacement or disposal.</param>
+    /// <returns>A fitted image, or null for the fixture's malformed entries.</returns>
+    private static DecodedImage? Generate(int reference, int generation, int cellPixels, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (reference % 17 == 0) return null;
+        var height = Math.Max(1, cellPixels * 2 / 3);
+        var rgba = new byte[checked(cellPixels * height * 4)];
+        for (var offset = 0; offset < rgba.Length; offset += 4)
+        {
+            rgba[offset] = (byte)((reference * 31 + generation * 67) % 256);
+            rgba[offset + 1] = (byte)((reference * 13 + generation * 37) % 256);
+            rgba[offset + 2] = (byte)((reference * 7 + generation * 11) % 256);
+            rgba[offset + 3] = 255;
+        }
+        return new DecodedImage(cellPixels, height, rgba);
+    }
+
+    /// <summary>Exercises a collection reset while the native gallery and source loader remain mounted.</summary>
+    /// <param name="sender">The fixture action.</param>
+    /// <param name="args">The native activation.</param>
+    private void OnClear(object sender, RoutedEventArgs args)
+    {
+        _previous = [.. _items];
+        _items.Clear();
+        Inspect();
+    }
+
+    /// <summary>Captures current and retired item state without adding a separate rendering timer.</summary>
+    /// <param name="sender">The fixture action.</param>
+    /// <param name="args">The native activation.</param>
+    private void OnInspect(object sender, RoutedEventArgs args) => Inspect();
+
+    /// <summary>Publishes invariant fixture diagnostics for native acceptance checks.</summary>
+    private void Inspect()
+    {
+        var selected = (_gallery.ItemsView.SelectedItem as GalleryThumbnailItem)?.Reference ?? -1;
+        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected}");
+    }
+
+    /// <summary>Retires generated work before releasing the shared view and its realized bitmaps.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        View.Loaded -= OnLoaded;
+        _source?.Cancel();
+        _loader?.Dispose();
+        _source?.Dispose();
+        _gallery.ThumbnailRequested -= OnThumbnailRequested;
+        _gallery.Dispose();
+    }
+}

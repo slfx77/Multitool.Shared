@@ -1,0 +1,137 @@
+using System.Text.Json.Nodes;
+using Microsoft.UI.Xaml.Controls;
+using SharpGen.Runtime;
+using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.WinUI.Rendering;
+using Vortice.Direct3D12;
+using Vortice.DXGI;
+
+namespace Slfx77.Multitool.ControlGallery.Rendering;
+
+/// <summary>Two-buffer composition swap chain owned by one real NativeViewport panel.</summary>
+internal sealed class NativeViewportProbeSurface(NativeViewportProbeDevice device, SwapChainPanel panel,
+    string host, NativeViewportProbeTrace trace) : INativeViewportSurface
+{
+    private IDXGISwapChain3? _swapChain;
+    private ID3D12DescriptorHeap? _targets;
+    private ID3D12Resource[] _buffers = [];
+    private RetiredResourceDisposal _bufferCleanup = new();
+    private readonly RetiredResourceDisposal _nativeCleanup = new();
+    private RetiredResourceDisposal? _retirement;
+    private bool _bindAttempted;
+    private uint _descriptorSize;
+    private long _identity;
+
+    /// <summary>Gets the successfully allocated physical width.</summary>
+    public uint PixelWidth { get; private set; }
+    /// <summary>Gets the successfully allocated physical height.</summary>
+    public uint PixelHeight { get; private set; }
+    /// <summary>Gets the exact native swap-chain identity for lifecycle evidence.</summary>
+    internal long Identity => _identity;
+
+    /// <summary>Allocates and registers the real swap chain before binding it to the already-owned panel.</summary>
+    /// <param name="width">Positive physical width.</param>
+    /// <param name="height">Positive physical height.</param>
+    internal void Initialize(uint width, uint height)
+    {
+        var description = new SwapChainDescription1
+        {
+            Width = width, Height = height, Format = Format.B8G8R8A8_UNorm,
+            BufferCount = 2, BufferUsage = Usage.RenderTargetOutput,
+            SampleDescription = new SampleDescription(1, 0),
+            SwapEffect = SwapEffect.FlipSequential, Scaling = Scaling.Stretch, AlphaMode = AlphaMode.Ignore
+        };
+        using (var initial = device.Factory.CreateSwapChainForComposition(device.Queue, description))
+        {
+            _swapChain = initial.QueryInterface<IDXGISwapChain3>();
+            _nativeCleanup.Add(_swapChain, "composition swap chain", 1);
+            _identity = _swapChain.NativePointer.ToInt64();
+        }
+        _targets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
+        { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 2 });
+        _nativeCleanup.Add(_targets, "render target heap");
+        _descriptorSize = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
+        AcquireBuffers();
+        _bindAttempted = true;
+        Bind(_swapChain);
+        PixelWidth = width;
+        PixelHeight = height;
+        trace.Write("surface-created", State());
+    }
+
+    /// <summary>Reallocates buffers only after the shared session has proved the common queue drained.</summary>
+    /// <param name="width">New positive physical width.</param>
+    /// <param name="height">New positive physical height.</param>
+    public void Resize(uint width, uint height)
+    {
+        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        _bufferCleanup.Dispose();
+        _buffers = [];
+        _swapChain!.ResizeBuffers(2, width, height, Format.B8G8R8A8_UNorm, SwapChainFlags.None).CheckError();
+        _bufferCleanup = new RetiredResourceDisposal();
+        AcquireBuffers();
+        PixelWidth = width;
+        PixelHeight = height;
+        trace.Write("surface-resized", State());
+    }
+
+    /// <summary>Registers each native buffer before creating the corresponding render-target descriptor.</summary>
+    private void AcquireBuffers()
+    {
+        _buffers = new ID3D12Resource[2];
+        for (uint index = 0; index < 2; index++)
+        {
+            var buffer = _swapChain!.GetBuffer<ID3D12Resource>(index);
+            _buffers[index] = buffer;
+            _bufferCleanup.Add(buffer, "swap-chain back buffer");
+            device.Device.CreateRenderTargetView(buffer, null,
+                new CpuDescriptorHandle(_targets!.GetCPUDescriptorHandleForHeapStart(), (int)index, _descriptorSize));
+        }
+    }
+
+    /// <summary>Returns the current swap-chain buffer and its matching real descriptor.</summary>
+    /// <returns>The borrowed current buffer and descriptor handle.</returns>
+    internal (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
+    {
+        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        var index = _swapChain!.CurrentBackBufferIndex;
+        return (_buffers[index], new CpuDescriptorHandle(_targets!.GetCPUDescriptorHandleForHeapStart(), (int)index, _descriptorSize));
+    }
+
+    /// <summary>Returns only after the actual native Present call succeeds.</summary>
+    internal void Present() => _swapChain!.Present(1, PresentFlags.None).CheckError();
+
+    /// <summary>Binds or detaches on the exact panel's owning UI thread using the public native interface.</summary>
+    /// <param name="swapChain">Actual chain, or null for detachment.</param>
+    private void Bind(IDXGISwapChain3? swapChain)
+    {
+        if (!panel.DispatcherQueue.HasThreadAccess) throw new InvalidOperationException("Native panel binding requires its UI thread.");
+        using var peer = new ComObject(panel);
+        using var native = peer.QueryInterface<Vortice.WinUI.ISwapChainPanelNative>();
+        native.SetSwapChain(swapChain).CheckError();
+    }
+
+    /// <summary>Retains failed detachment ahead of buffers, descriptors and the native swap chain.</summary>
+    public void Dispose()
+    {
+        if (_retirement is null)
+        {
+            var cleanup = new RetiredResourceDisposal();
+            if (_bindAttempted) cleanup.Add(() => Bind(null), "native panel binding");
+            cleanup.Add(_bufferCleanup, "back buffers", 1);
+            cleanup.Add(_nativeCleanup, "swap-chain native objects", 2);
+            _retirement = cleanup;
+        }
+        var pending = _retirement.HasPending;
+        _retirement.Dispose();
+        if (pending) trace.Write("surface-disposed", State());
+    }
+
+    /// <summary>Captures source-independent native identities and actual allocated dimensions.</summary>
+    /// <returns>Owned diagnostic JSON fields.</returns>
+    private JsonObject State() => new()
+    {
+        ["host"] = host, ["device"] = device.Identity, ["surface"] = Identity,
+        ["width"] = PixelWidth, ["height"] = PixelHeight
+    };
+}

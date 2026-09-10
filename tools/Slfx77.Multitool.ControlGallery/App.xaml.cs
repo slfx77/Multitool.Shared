@@ -18,6 +18,8 @@ public sealed partial class App : Application, IAsyncDisposable
             var arguments = Environment.GetCommandLineArgs();
             _window = arguments.Length == 3 && arguments[1] == "--native-viewport-lifecycle-probe"
                 ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-atomic-probe"
+                ? new Rendering.SceneAtomicProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-pipeline-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-buffer-probe"

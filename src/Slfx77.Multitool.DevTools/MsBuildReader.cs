@@ -47,7 +47,8 @@ internal static class MsBuildReader
                 String(evaluated, "TargetFrameworkIdentifier"), String(evaluated, "TargetFrameworkVersion"),
                 String(evaluated, "TargetPlatformIdentifier"),
                 string.Equals(String(evaluated, "DisableTransitiveProjectReferences"), "true", StringComparison.OrdinalIgnoreCase),
-                Path.GetFullPath(Path.Combine(projectDirectory, assetsFile.Length == 0 ? "obj/project.assets.json" : assetsFile))));
+                Path.GetFullPath(Path.Combine(projectDirectory, assetsFile.Length == 0 ? "obj/project.assets.json" : assetsFile)))
+                { AssemblyIdentity = ReadAssemblyIdentity(evaluated, projectDirectory) });
         }
 
         return result;
@@ -68,7 +69,7 @@ internal static class MsBuildReader
         start.ArgumentList.Add("msbuild");
         start.ArgumentList.Add(path);
         start.ArgumentList.Add("-nologo");
-        start.ArgumentList.Add("-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile");
+        start.ArgumentList.Add("-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
         start.ArgumentList.Add("-getItem:Compile,ProjectReference,PackageReference,PackageVersion");
         if (framework is not null) start.ArgumentList.Add("-p:TargetFramework=" + framework);
 
@@ -112,6 +113,35 @@ internal static class MsBuildReader
     private static string String(JsonElement element, string name)
     {
         return element.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
+    }
+
+    /// <summary>Captures only explicit identity inputs and rejects unsupported flag/key ambiguity rather than guessing compiler settings.</summary>
+    /// <param name="properties">Framework-specific evaluated MSBuild properties.</param>
+    /// <param name="directory">Absolute project directory for declared key paths.</param>
+    /// <returns>The source assembly identity contract, including any unsupported configuration.</returns>
+    private static EvaluatedAssemblyIdentity ReadAssemblyIdentity(JsonElement properties, string directory)
+    {
+        var unsupported = new List<string>();
+        foreach (var name in new[] { "GenerateAssemblyInfo", "GenerateAssemblyVersionAttribute", "SignAssembly", "PublicSign", "DelaySign" })
+        {
+            var value = String(properties, name);
+            if (value.Length > 0 && !bool.TryParse(value, out _)) unsupported.Add(name + " is not a boolean");
+        }
+        var sign = String(properties, "SignAssembly").Equals("true", StringComparison.OrdinalIgnoreCase);
+        var originator = String(properties, "AssemblyOriginatorKeyFile");
+        var compilerKey = String(properties, "KeyOriginatorFile");
+        if (originator.Length > 0) originator = Path.GetFullPath(Path.Combine(directory, originator));
+        if (compilerKey.Length > 0) compilerKey = Path.GetFullPath(Path.Combine(directory, compilerKey));
+        if (sign && originator.Length > 0 && compilerKey.Length > 0 && !originator.Equals(compilerKey,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            unsupported.Add("AssemblyOriginatorKeyFile and KeyOriginatorFile differ");
+        return new EvaluatedAssemblyIdentity(String(properties, "AssemblyVersion"), String(properties, "Version"),
+            String(properties, "GenerateAssemblyInfo").Equals("true", StringComparison.OrdinalIgnoreCase)
+                && String(properties, "GenerateAssemblyVersionAttribute").Equals("true", StringComparison.OrdinalIgnoreCase),
+            sign, String(properties, "PublicSign").Equals("true", StringComparison.OrdinalIgnoreCase),
+            bool.TryParse(String(properties, "DelaySign"), out var delay) ? delay : null,
+            compilerKey.Length > 0 ? compilerKey : sign ? originator : "", String(properties, "KeyContainerName"),
+            unsupported.Count == 0 ? null : string.Join("; ", unsupported));
     }
 
     /// <summary>Resolves an evaluated item's full path against its containing project.</summary>

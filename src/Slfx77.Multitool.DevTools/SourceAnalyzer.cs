@@ -25,11 +25,13 @@ public static class SourceAnalyzer
         var sourceFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var evaluatedSources = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var projectPaths = SourceDiscovery.Projects(root, policy, inventory.Exclusions, sourceFiles);
+        var semanticPaths = SemanticReferenceProjects.Select(root, policy.SemanticReferenceProjects, projectPaths)
+            .ToHashSet(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         if (projectPaths.Count == 0)
             inventory.Diagnostics.Add("error: No managed projects found inside the selected source roots.");
 
         var evaluatedProjects = new List<EvaluatedProject>();
-        foreach (var path in projectPaths)
+        foreach (var path in projectPaths.Concat(semanticPaths).Order(StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
@@ -54,7 +56,7 @@ public static class SourceAnalyzer
         foreach (var project in evaluatedProjects)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            try { captured.Add(PrepareProject(root, policy, project, inventory, cancellationToken)); }
+            try { captured.Add(PrepareProject(root, policy, project, inventory, semanticPaths.Contains(project.Path), cancellationToken)); }
             catch (Exception exception) when (exception is InvalidDataException or IOException or JsonException)
             {
                 inventory.Diagnostics.Add($"error: {Relative(root, project.Path)}: {exception.Message}");
@@ -91,11 +93,15 @@ public static class SourceAnalyzer
 
     /// <summary>Analyzes one framework independently to keep conditional sources and identities explicit.</summary>
     private static ProjectCompilation PrepareProject(string root, SourcePolicy policy, EvaluatedProject project,
-        SourceInventory inventory, CancellationToken cancellationToken)
+        SourceInventory inventory, bool semanticOnly, CancellationToken cancellationToken)
     {
         var projectPath = Relative(root, project.Path);
         var projectId = $"project:{projectPath}@{project.Framework}";
-        inventory.Nodes.Add(new GraphNode(projectId, "project", $"{projectPath} ({project.Framework})"));
+        inventory.Nodes.Add(new GraphNode(projectId, semanticOnly ? "semantic-project" : "project", $"{projectPath} ({project.Framework})"));
+        if (semanticOnly)
+            inventory.Exclusions.Add(new ExcludedSource(projectPath, "semantic-reference-project",
+                $"{projectId}: Explicit source compilation for type binding only; no authored bodies are inventoried.")
+                { SourceHash = ReportJson.HashFile(project.Path) });
         AddProjectDependencies(root, project, projectId, inventory);
         var trees = new List<SyntaxTree>();
         var generatedTrees = new List<SyntaxTree>();
@@ -104,8 +110,9 @@ public static class SourceAnalyzer
         foreach (var source in project.Sources.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
         {
             var relative = Relative(root, source);
+            if (semanticOnly) SemanticReferenceProjects.RequireContainedFile(root, relative);
             var exclusion = SourceDiscovery.Exclusion(relative, policy);
-            if (exclusion is not null)
+            if (!semanticOnly && exclusion is not null)
             {
                 inventory.Exclusions.Add(new ExcludedSource(relative, exclusion.Kind, exclusion.Reason));
                 continue;
@@ -131,6 +138,17 @@ public static class SourceAnalyzer
             using var input = new MemoryStream(bytes, writable: false);
             using var reader = new StreamReader(input, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
             var text = reader.ReadToEnd();
+            if (semanticOnly)
+            {
+                var tree = CSharpSyntaxTree.ParseText(text, parseOptions, source, cancellationToken: cancellationToken);
+                inventory.Exclusions.Add(new ExcludedSource(relative, "semantic-reference-source",
+                    $"{projectId}: Evaluated Compile input retained only for semantic binding; no authored-body or audit coverage.")
+                    { SourceHash = Convert.ToHexString(SHA256.HashData(bytes)) });
+                foreach (var diagnostic in tree.GetDiagnostics(cancellationToken).Where(item => item.Severity == DiagnosticSeverity.Error))
+                    inventory.Diagnostics.Add($"error: Semantic input syntax: {relative}: {diagnostic}");
+                generatedTrees.Add(tree);
+                continue;
+            }
             if (IsGenerated(relative, text))
             {
                 inventory.Exclusions.Add(new ExcludedSource(relative, "generated",

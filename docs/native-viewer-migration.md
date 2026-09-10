@@ -10,8 +10,11 @@ pinned submodules and portable processing remain required.
 
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
-`MediaPlayerElement` and stock transport controls. The pending Archive selection
-extraction uses AWT's existing native `ListView` and portable Core state.
+`MediaPlayerElement` and stock transport controls. AWT's accepted Archive selection
+adoption uses its existing native `ListView` and the shared portable check controller.
+The [native viewport candidate](native-viewport.md) extracts real panel, scheduling
+and lifetime behavior with a verified Bethesda adapter. Its game renderer remains
+application-owned; native AWT/NMT scene rendering is still outstanding.
 
 AWT and NMT still render their 3D scenes with application-owned WebView/JavaScript
 viewers. Bethesda already has native Direct3D 12 `SwapChainPanel` viewports and a

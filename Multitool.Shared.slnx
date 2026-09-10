@@ -9,5 +9,6 @@
     <Project Path="tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj" />
     <Project Path="tests/Slfx77.Multitool.DevTools.Tests/Slfx77.Multitool.DevTools.Tests.csproj" />
     <Project Path="tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj" />
+    <Project Path="tests/Slfx77.Multitool.WinUI.Tests/Slfx77.Multitool.WinUI.Tests.csproj" />
   </Folder>
 </Solution>

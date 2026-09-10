@@ -163,6 +163,23 @@ Local records are under `TestOutput/pending-browser-selection/`:
 test-query, screenshot-path and fixture-root attempts. These artifacts are
 ignored local evidence, not published fixtures.
 
+## Native Bethesda viewport candidate
+
+The [native host extraction](native-viewport.md) has an isolated Bethesda consumer
+at `0b4c56fc`, pinned to Shared `a12cc51`. It replaces the application's duplicate
+panel scheduling, sizing and surface lifetime with actual `NativeViewport` use.
+Scene construction, camera policy, render passes, animation controls and capture
+remain explicit Bethesda adapter responsibilities.
+
+Normal Windows build/default publish and three actual native gates pass, including
+five frames with exact donor pixels, source replacement and camera input/reset.
+The captured portable source passes Linux builds, focused tests and published CLI
+checks, with its one final excluded GUI edit qualified separately. These results
+are recorded in `TestOutput/pending-native-viewport/bmt-native-v5-acceptance.json`
+and `linux-acceptance-v1/acceptance.json`. The two-host gallery and original-source
+handoff remain outstanding. The work-assignment table above continues to describe
+the original accepted application, rather than this isolated candidate.
+
 ## Checkpoints and local evidence
 
 The following paths are under the ignored `TestOutput/pending-stock-controls/` directory;

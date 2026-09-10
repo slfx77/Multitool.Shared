@@ -3,8 +3,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
+/// <summary>Exercises dependent retirement, retained failed owners and callback reentrancy with deterministic fake releases.</summary>
 public sealed class RetiredResourceDisposalTests
 {
+    /// <summary>Proves a failed child keeps its live prerequisite available while independent siblings still retire.</summary>
     [Fact]
     public void FailureKeepsPrerequisitesAliveWhileIndependentSiblingsRetire()
     {
@@ -30,6 +32,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Checks that invalid stages reject transfer without leaving a pending release.</summary>
     [Fact]
     public void InvalidDependencyStageNeverTakesOwnership()
     {
@@ -38,6 +41,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Checks that a callback-added child blocks an existing later prerequisite until the next drain.</summary>
     [Fact]
     public void NewlyTransferredDependentDefersItsExistingPrerequisiteToTheNextPass()
     {
@@ -57,6 +61,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Rejects transferring an earlier dependent after the prerequisite stage has already begun.</summary>
     [Fact]
     public void TransferCannotAddAnEarlierDependentAfterItsPrerequisiteStageHasBegun()
     {
@@ -69,6 +74,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Checks exact sibling order, failed-action retry and a no-op drain after all same-stage releases succeed.</summary>
     [Fact]
     public void FailureRetainsOnlyTheFailedReleaseAndAttemptsAllOtherResources()
     {
@@ -89,6 +95,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.Equal(4, calls.Count);
     }
 
+    /// <summary>Proves a release callback can request disposal recursively without repeating or dropping snapshot actions.</summary>
     [Fact]
     public void ReentrantDisposalDoesNotRepeatOrLoseCurrentActions()
     {
@@ -101,6 +108,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Checks that new same-stage actions stay reachable and execute only on the next outer disposal call.</summary>
     [Fact]
     public void NewActionsDuringDisposalStayOwnedUntilNextPass()
     {
@@ -114,6 +122,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.Equal(["first", "later"], calls);
     }
 
+    /// <summary>Checks that a throwing diagnostic sink preserves the actual failure and does not skip its independent sibling.</summary>
     [Fact]
     public void ThrowingReporterCannotDiscardFailuresOrSkipTheNextRelease()
     {
@@ -127,6 +136,7 @@ public sealed class RetiredResourceDisposalTests
         Assert.True(releases.HasPending);
     }
 
+    /// <summary>Proves the IDisposable overload retains the same partially released instance for a successful second attempt.</summary>
     [Fact]
     public void OwnedInstanceRemainsReachableAfterItsFirstFailedDispose()
     {
@@ -140,9 +150,13 @@ public sealed class RetiredResourceDisposalTests
         Assert.False(releases.HasPending);
     }
 
+    /// <summary>Fake owned resource which fails once and records each actual disposal attempt.</summary>
     private sealed class RetryResource : IDisposable
     {
+        /// <summary>Gets the exact number of disposal calls received by this instance.</summary>
         internal int Attempts { get; private set; }
+        /// <summary>Fails the first release attempt and succeeds on subsequent calls without changing identity.</summary>
+        /// <exception cref="InvalidOperationException">This is the first disposal attempt.</exception>
         public void Dispose()
         {
             if (++Attempts == 1) { throw new InvalidOperationException("retry"); }

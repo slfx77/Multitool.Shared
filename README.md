@@ -8,7 +8,7 @@ buildable and releasable.
 | --- | --- |
 | Slfx77.Multitool.Core | Asset sources, leased browsing sessions, selection, media contracts, preferences, and localization |
 | Slfx77.Multitool.Media | Portable processing and normalized exports |
-| Slfx77.Multitool.WinUI | Persistent Explore workspace controls |
+| Slfx77.Multitool.WinUI | Shared application presentation, Explore, previews, controls and Windows adapters |
 | Slfx77.Multitool.DevTools | Dependency and method inventories, graph generation, and review validation |
 
 ```powershell
@@ -18,15 +18,18 @@ dotnet tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Co
 
 The build wrapper uses the same machine-wide lock as the application repositories.
 Compiler memory settings apply only to its child processes. Use `-Project` for a
-specific project. Produce immutable development packages with:
+specific project. Applications consume the shared source through a pinned Git
+submodule at `shared/Multitool.Shared` and direct project references:
 
 ```powershell
-./tools/scripts/pack-local.ps1 -Version 0.1.0-preview.20260909.3 -OutputDirectory C:/path/to/local-feed
+git submodule update --init --recursive
 ```
 
-The package command refuses existing versions. Choose a new prerelease number for
-changed source. Consumers restore with `-p:RestoreAdditionalProjectSources=C:/path/to/local-feed`;
-they do not need a shared source checkout. Public NuGet publication remains separate.
+Common production dependency versions live in `build/Multitool.Dependencies.props`.
+Consumer builds require no sibling checkout or private shared-package feed. The
+[foundation ledger](docs/shared-foundation.md) records actual component adoption,
+remaining application implementations and local-only remote availability. Existing
+immutable packages remain historical artifacts; public publication is separate.
 
 Development application checkouts live under the ignored `.worktrees/` directory.
 Their adjacent baseline manifests capture original file hashes, including unfinished
@@ -39,7 +42,7 @@ Private game corpora are not copied into these checkouts or packages.
 
 Implementation coverage and remaining acceptance work are tracked in
 [docs/program.md](docs/program.md). This repository does not imply that every
-application has already adopted every package or that unreleased format support
+application has already adopted every shared component or that unreleased format support
 has passed GUI validation.
 
 Platform checks and their limits are recorded in [docs/verification.md](docs/verification.md).

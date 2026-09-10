@@ -102,6 +102,18 @@ internal sealed class Direct3D12Device : IDisposable
         WaitForCompletion(reportCompletion: false);
     }
 
+    /// <summary>Admits only this device's exact current shared recorder without callbacks or a new submission.</summary>
+    /// <param name="commands">Borrowed recorder returned by the current successful BeginFrame call.</param>
+    /// <exception cref="ArgumentNullException">The recorder is null.</exception>
+    /// <exception cref="InvalidOperationException">The device is unavailable, no frame is active, or the recorder is foreign.</exception>
+    internal void VerifyRecording(ID3D12GraphicsCommandList commands)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(commands);
+        if (!IsInitialized || _recordingSurface is null || !ReferenceEquals(commands, _commands))
+            throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
+    }
+
     /// <summary>Drains the previous submission and begins one direct command list for the exact surface.</summary>
     /// <param name="surface">Borrowed live surface created by this device.</param>
     /// <returns>Borrowed recorder valid only until Present or final retirement; callers must not submit it independently.</returns>

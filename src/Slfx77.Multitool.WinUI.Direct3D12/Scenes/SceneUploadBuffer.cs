@@ -16,6 +16,18 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
 
     /// <summary>Gets the initialized logical byte count, bounded by the managed span and native view domains.</summary>
     internal int ByteLength { get; private set; }
+    /// <summary>Gets the borrowed mapped resource for a copy recorded on the containing owner's shared device.</summary>
+    /// <remarks>The caller neither disposes this resource nor retains it beyond the upload owner. GPU retirement still precedes owner disposal.</remarks>
+    /// <exception cref="InvalidOperationException">The resource has not finished initialization.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal ID3D12Resource Resource
+    {
+        get
+        {
+            VerifyReady();
+            return _resource!;
+        }
+    }
     /// <summary>Gets the actual native address only while the buffer is initialized and writable.</summary>
     /// <exception cref="InvalidOperationException">The resource has not finished initialization.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>

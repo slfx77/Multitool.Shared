@@ -1,0 +1,64 @@
+using Vortice.Direct3D12;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>One default-heap texture whose wrapper is retained before fallible native creation.</summary>
+/// <param name="device">Borrowed device whose lifetime encloses this owner.</param>
+/// <param name="allocation">Already admitted exact source identity and native footprint.</param>
+/// <param name="upload">Separately retained staging owner that encloses every GPU copy using it.</param>
+internal sealed class SceneTextureResource(Direct3D12Device device, SceneTextureAllocation allocation,
+    SceneUploadBuffer upload) : IDisposable
+{
+    private ID3D12Resource? _resource;
+    private bool _initializationAttempted;
+    private bool _stopping;
+
+    /// <summary>Gets the exact original image identity, or the private white fallback sentinel.</summary>
+    internal int ImageIndex => allocation.ImageIndex;
+
+    /// <summary>Creates the default resource in CopyDest; the wrapper retains it before any later setup.</summary>
+    /// <exception cref="InvalidOperationException">Initialization was already attempted or device updates are unavailable.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal void Initialize()
+    {
+        device.VerifyAccess();
+        ObjectDisposedException.ThrowIf(_stopping, this);
+        if (_initializationAttempted) throw new InvalidOperationException("Scene texture initialization is one-shot.");
+        _initializationAttempted = true;
+        device.PrepareResourceUpdates();
+        _resource = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+            HeapFlags.None, allocation.Description, ResourceStates.CopyDest);
+    }
+
+    /// <summary>Gets the borrowed initialized resource for its single exact source SRV.</summary>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    /// <exception cref="InvalidOperationException">Native creation has not completed.</exception>
+    internal ID3D12Resource Resource
+    {
+        get
+        {
+            device.VerifyAccess();
+            ObjectDisposedException.ThrowIf(_stopping, this);
+            return _resource ?? throw new InvalidOperationException("The scene texture is not initialized.");
+        }
+    }
+
+    /// <summary>Records one upload and transition on the containing graph's already-admitted current recorder.</summary>
+    /// <param name="commands">The exact shared recorder verified by the containing texture graph.</param>
+    /// <remarks>The containing owner prevents retries after partial recording; no queue or submission is created here.</remarks>
+    internal void RecordUpload(ID3D12GraphicsCommandList commands)
+    {
+        commands.CopyTextureRegion(new TextureCopyLocation(Resource, 0), 0, 0, 0,
+            new TextureCopyLocation(upload.Resource, allocation.Footprint));
+        commands.ResourceBarrierTransition(Resource, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
+    }
+
+    /// <summary>Releases only after the containing session proves GPU retirement; failed release retains the native owner.</summary>
+    public void Dispose()
+    {
+        device.VerifyAccess();
+        _stopping = true;
+        _resource?.Dispose();
+        _resource = null;
+    }
+}

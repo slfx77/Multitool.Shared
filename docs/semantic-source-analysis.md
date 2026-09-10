@@ -214,3 +214,32 @@ SDK/source version origins and explicit unsupported identities. Exact tool/test
 PDB checks bind 32 and 12 source files respectively. Receipts and preserved
 intermediate failures are under `TestOutput/pending-semantic-identity/`; actual
 scene graph regeneration remains a separate acceptance step.
+
+## Compile-time language constructs
+
+The separate language-construct correction uses Roslyn's `INameOfOperation`
+to recognize the actual `nameof` operator. It removes that operation from the
+runtime call graph and excludes only its operator identifier from the type
+traversal. Argument descendants are still visited: a type mentioned only in
+`nameof(Library.ArgumentOnly)` remains a source-owned dependency. A real method
+named `@nameof`, including a legal unescaped or qualified call to that method,
+keeps its normal resolved call edge. An escaped call with missing metadata is
+still unresolved.
+
+An unescaped `notnull` identifier is omitted only when it is a type-constraint
+syntax node and the containing type-parameter symbol actually has
+`HasNotNullConstraint`. This covers class, method, local-function and nested
+delegate declarations. A user type named `@notnull` remains a type dependency,
+including in a real type constraint. The correction does not suppress unknown
+types by display name: Roslyn's `?` error type for an invalid `nameof` argument
+and unresolved neighboring constraints remain visible. Full generator and
+runtime reflection resolution are still outside the analyzer's scope.
+
+The isolated follow-up passed all 77 cases (64 prior and 13 new), with no skips,
+after a public locked restore and normal zero-warning/error build. Tests cover
+the semantic distinctions above, an argument-only external source type, and
+preserved runtime reflection. The first test run retained the expected genuine
+argument error edge but exposed an overly specific test label expectation;
+the final assertion preserves Roslyn's actual error symbol. Exact source,
+binary and PDB receipts are under `TestOutput/pending-semantic-language/`.
+The subsequent real scene graph comparison is a separate acceptance step.

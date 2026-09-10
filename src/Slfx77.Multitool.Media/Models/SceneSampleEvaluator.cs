@@ -1,0 +1,131 @@
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Publishes absolute scene positions and their corresponding normal results as one complete sample.</summary>
+/// <remarks>The owned evaluators are private so exposed result workspaces cannot be resampled independently.
+/// Use each workspace sequentially, including all reads. This owner adds no interpolation, looping,
+/// normal policy, callbacks or renderer behavior to the existing pose and normal evaluators.</remarks>
+public sealed class SceneSampleEvaluator
+{
+    private readonly ScenePoseEvaluator _poses;
+    private readonly SceneNormalEvaluator _normals;
+
+    /// <summary>The default combined payload limit for both complete pose/normal pairs: 512 MiB.</summary>
+    public const long DefaultMaxBufferBytes = 512L * 1024 * 1024;
+
+    /// <summary>Validates the retained document and prepares private evaluators with an explicit normal policy.</summary>
+    /// <param name="document">Owned immutable source with exact node, scene, primitive and clip indices.</param>
+    /// <param name="minimumReciprocalCondition">Normal evaluator admission threshold, finite in [0,1).</param>
+    /// <param name="cancellationToken">Cancellation observed during source validation and preparation.</param>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The normal condition threshold is invalid.</exception>
+    /// <exception cref="InvalidDataException">The source fails scene validation.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    public SceneSampleEvaluator(SceneDocument document,
+        double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        _normals = new SceneNormalEvaluator(document, minimumReciprocalCondition, cancellationToken);
+        _poses = new ScenePoseEvaluator(document, cancellationToken);
+    }
+
+    /// <summary>Gets the exact retained immutable source document.</summary>
+    public SceneDocument Document => _poses.Document;
+
+    /// <summary>Gets the explicit normal condition policy retained by every sample workspace.</summary>
+    public double MinimumReciprocalCondition => _normals.MinimumReciprocalCondition;
+
+    /// <summary>Creates two unpopulated complete sample pairs within the default combined payload budget.</summary>
+    /// <param name="sceneIndex">Exact source scene selecting the draw-instance domain.</param>
+    /// <param name="cancellationToken">Cancellation checked during each component's preflight and allocation.</param>
+    /// <returns>A workspace requiring a successful rest or clip evaluation before accessing its active pair.</returns>
+    public SceneSampleWorkspace CreateWorkspace(int sceneIndex, CancellationToken cancellationToken = default) =>
+        CreateWorkspace(sceneIndex, DefaultMaxBufferBytes, cancellationToken);
+
+    /// <summary>Reserves half the total budget for each identical pair and bounds every component before allocation.</summary>
+    /// <param name="sceneIndex">Exact source scene; the position evaluator still retains the complete source forest.</param>
+    /// <param name="maxBufferBytes">Nonnegative combined limit for both pose and normal pairs; existing component exclusions apply.</param>
+    /// <param name="cancellationToken">Cancellation checked before, between and after component allocations.</param>
+    /// <returns>A workspace reporting the sum of all four component payloads.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The scene index or total budget is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The complete paired payload exceeds the budget.</exception>
+    /// <exception cref="OverflowException">A component payload is not representable.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>Each component preflights its own domain before allocating. The first pair establishes exact
+    /// payload counts within half the budget; those exact counts bound the second pair. No sampled data is
+    /// published during allocation. Numeric pose payload excludes headers; normal payload includes its
+    /// masks, diagnostic arrays and reference slots, but excludes headers and borrowed source storage.</remarks>
+    public SceneSampleWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxBufferBytes);
+        cancellationToken.ThrowIfCancellationRequested();
+        var pairBudget = maxBufferBytes / 2;
+        var firstPose = _poses.CreateWorkspace(sceneIndex, pairBudget, cancellationToken);
+        var firstNormals = _normals.CreateWorkspace(firstPose, pairBudget - firstPose.BufferByteCount, cancellationToken);
+        var bytes = checked(2 * checked(firstPose.BufferByteCount + firstNormals.BufferByteCount));
+        cancellationToken.ThrowIfCancellationRequested();
+        var secondPose = _poses.CreateWorkspace(sceneIndex, firstPose.BufferByteCount, cancellationToken);
+        var secondNormals = _normals.CreateWorkspace(secondPose, firstNormals.BufferByteCount, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneSampleWorkspace(this, firstPose, firstNormals, secondPose, secondNormals, bytes);
+    }
+
+    /// <summary>Stages an authored rest pose and its complete normal result before publishing one revision.</summary>
+    /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout both evaluations and before joint publication.</param>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="InvalidOperationException">A concurrent or reentrant evaluation is active.</exception>
+    /// <exception cref="ArithmeticException">Position composition or deformation is non-finite.</exception>
+    /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
+    /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
+    public void EvaluateRest(SceneSampleWorkspace workspace, CancellationToken cancellationToken = default) =>
+        Evaluate(workspace, null, 0, cancellationToken);
+
+    /// <summary>Stages one exact clip at an absolute time without looping or authored-duration clamping.</summary>
+    /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
+    /// <param name="clipIndex">Original source animation index, independent of its display name.</param>
+    /// <param name="absoluteSeconds">Finite nonnegative absolute time interpreted by the existing source channel policies.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout both evaluations and before joint publication.</param>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The clip index or time is invalid.</exception>
+    /// <exception cref="InvalidOperationException">A concurrent or reentrant evaluation is active.</exception>
+    /// <exception cref="ArithmeticException">Position sampling or deformation produces an undefined numeric result.</exception>
+    /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
+    /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
+    public void EvaluateClip(SceneSampleWorkspace workspace, int clipIndex, float absoluteSeconds,
+        CancellationToken cancellationToken = default)
+    {
+        if ((uint)clipIndex >= (uint)Document.Animations.Count) throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0) throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
+        Evaluate(workspace, clipIndex, absoluteSeconds, cancellationToken);
+    }
+
+    /// <summary>Fills the inactive pair under one admission guard and publishes only after all fallible work succeeds.</summary>
+    /// <param name="workspace">Exact owner-bound destination.</param>
+    /// <param name="clipIndex">An already validated clip index or null for rest.</param>
+    /// <param name="seconds">An already validated absolute time or zero for rest.</param>
+    /// <param name="cancellationToken">Cancellation shared by both stages and the final publication check.</param>
+    private void Evaluate(SceneSampleWorkspace workspace, int? clipIndex, float seconds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        if (!ReferenceEquals(workspace.Owner, this))
+            throw new ArgumentException("Sampling requires the exact workspace evaluator.", nameof(workspace));
+        cancellationToken.ThrowIfCancellationRequested();
+        var working = workspace.BeginEvaluation();
+        try
+        {
+            if (clipIndex is { } index) _poses.EvaluateClip(working.Pose, index, seconds, cancellationToken);
+            else _poses.EvaluateRest(working.Pose, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            _normals.Evaluate(working.Pose, working.Normals, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            workspace.Publish();
+        }
+        finally
+        {
+            workspace.EndEvaluation();
+        }
+    }
+}

@@ -1,0 +1,475 @@
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation;
+using Slfx77.Multitool.WinUI.Layout;
+using Slfx77.Multitool.WinUI.Rendering;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Coordinates exact source requests, one retained outer view and independently owned native sessions.</summary>
+/// <remarks>All commands and UI events run on the owning WinUI thread/context. External notifications
+/// are queued after native callbacks and ownership mutations; observer exceptions do not retire resources.</remarks>
+internal sealed class NativeSceneController : IAsyncDisposable
+{
+    private readonly ContentControl _host;
+    private readonly PresentationActivity _activity;
+    private readonly HashSet<NativeSceneRequest> _requests = [];
+    private readonly Dictionary<NativeSceneRequest, CancellationTokenRegistration> _cancellations = [];
+    private readonly HashSet<Task> _operations = [];
+    private readonly HashSet<Exception> _cleanupFailures = new(ReferenceEqualityComparer.Instance);
+    private Direct3D12Graphics? _graphics;
+    private NativeSceneRequest? _current;
+    private Exception? _failure;
+    private long _nextIdentity;
+    private bool _active = true;
+    private bool _disposed;
+    private bool _notificationQueued;
+    private Task? _shutdown;
+
+    /// <summary>Observes the stable host without acquiring a source or graphics device.</summary>
+    /// <param name="host">The actual outer WinUI content control owned by its window.</param>
+    internal NativeSceneController(ContentControl host)
+    {
+        _host = host;
+        _activity = new PresentationActivity(host, StopOnDeparture, WakePresentation);
+    }
+
+    /// <summary>Reports current state only through a queued, exception-contained observer boundary.</summary>
+    internal event EventHandler? StateChanged;
+
+    /// <summary>Borrows the owning window's graphics provider exactly once.</summary>
+    /// <param name="graphics">Window-owned provider disposed after all scene views retire.</param>
+    internal void Configure(Direct3D12Graphics graphics)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(graphics);
+        if (_graphics is not null) throw new InvalidOperationException("The native scene view is already configured.");
+        _graphics = graphics;
+    }
+
+    /// <summary>Copies current complete source/sample identity and acknowledges only the matching actual native frame.</summary>
+    internal NativeSceneViewSnapshot Snapshot
+    {
+        get
+        {
+            VerifyAccess();
+            var request = _current;
+            var prepared = request?.Prepared;
+            var playback = request?.Playback;
+            var viewport = request?.Viewport;
+            var revision = request?.IsRetiring == false ? prepared?.Samples.Revision ?? 0 : 0;
+            var presented = !_disposed && request is not null && !request.IsRetiring && !request.Token.IsCancellationRequested &&
+                viewport?.HasPresentedFrame == true && playback is not null &&
+                playback.PresentedGeneration == viewport.Session?.Generation && playback.PresentedSampleRevision == revision;
+            var failure = _failure ?? playback?.SamplingFailure;
+            var state = _disposed ? NativeSceneViewState.Disposed : request is null ? NativeSceneViewState.Empty :
+                _failure is not null || playback?.State == NativeViewportRenderState.Faulted ? NativeSceneViewState.Faulted :
+                prepared is null ? NativeSceneViewState.Preparing : presented ? NativeSceneViewState.Presented : NativeSceneViewState.Prepared;
+            return new NativeSceneViewSnapshot(state, request?.Identity ?? 0, prepared?.Document,
+                prepared?.SceneIndex, revision, presented ? playback!.PresentedSampleRevision : 0,
+                presented ? playback!.PresentedGeneration : 0, presented ? playback!.PresentedCamera : null,
+                playback?.ClipIndex, playback?.Position ?? 0, playback?.IsPlaying == true, failure,
+                _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount));
+        }
+    }
+
+    /// <summary>Registers a new exact request before cancellation or input factories can call back into the view.</summary>
+    /// <param name="acquire">Creates a fresh owned normalized input inside its invocation.</param>
+    /// <param name="preparation">Independent CPU/image preparation limits.</param>
+    /// <param name="appearance">Initial explicit camera and lighting settings.</param>
+    /// <param name="limits">Independent native payload limits.</param>
+    /// <param name="sourceCancellation">Source lifetime, observed after preparation as well as during it.</param>
+    /// <returns>True after current source preparation and native-host attachment, not proof of an actual frame.</returns>
+    internal Task<bool> ReplaceAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
+        NativeScenePreparationOptions preparation, NativeSceneAppearance appearance, NativeSceneLimits limits,
+        CancellationToken sourceCancellation)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(acquire);
+        ArgumentNullException.ThrowIfNull(preparation);
+        ArgumentNullException.ThrowIfNull(appearance);
+        ArgumentNullException.ThrowIfNull(limits);
+        if (_graphics is null) throw new InvalidOperationException("Configure the owning window's graphics before opening a scene.");
+        var request = new NativeSceneRequest(checked(++_nextIdentity), sourceCancellation);
+        var previous = _current;
+        _requests.Add(request);
+        _current = request;
+        _failure = null;
+        _cancellations.Add(request, request.Token.Register(() => QueueSourceCancellation(request)));
+        QueueState();
+        return TrackAsync(() => ReplaceCoreAsync(request, previous, acquire, preparation, appearance, limits));
+    }
+
+    /// <summary>Removes the current selection and retires its independently tracked source/native graph.</summary>
+    /// <returns>Completion after that source and its native dependents retire.</returns>
+    internal Task ClearAsync()
+    {
+        VerifyAlive();
+        var previous = _current;
+        _current = null;
+        _failure = null;
+        QueueState();
+        return TrackAsync(async () => { if (previous is not null) await RetireRequestAsync(previous); return true; });
+    }
+
+    /// <summary>Updates camera/lighting on the current scene while invalidating its old presentation proof.</summary>
+    /// <param name="appearance">Complete immutable camera and lighting settings.</param>
+    internal void SetAppearance(NativeSceneAppearance appearance)
+    {
+        var request = RequirePrepared();
+        ArgumentNullException.ThrowIfNull(appearance);
+        request.Viewport!.ResetPresentation();
+        request.Playback!.SetAppearance(appearance);
+        QueueState();
+    }
+
+    /// <summary>Samples exact rest state using the current prepared source.</summary>
+    /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
+    /// <returns>Whether both pose and normals published successfully.</returns>
+    internal bool SampleRest(CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return FinishSample(request, request.Playback!.SampleRest(cancellationToken));
+    }
+
+    /// <summary>Samples an exact clip index at absolute time without implicit looping.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="seconds">Finite nonnegative absolute time.</param>
+    /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
+    /// <returns>Whether the complete sample published.</returns>
+    internal bool Seek(int clipIndex, float seconds, CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return FinishSample(request, request.Playback!.Seek(clipIndex, seconds, cancellationToken));
+    }
+
+    /// <summary>Starts an explicitly bounded clip only while this presentation is active and visible.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="durationSeconds">Explicit positive interval end.</param>
+    /// <param name="loop">Whether that interval repeats.</param>
+    /// <returns>False when hidden/inactive or starting sample preparation fails.</returns>
+    internal bool Play(int clipIndex, float durationSeconds, bool loop)
+    {
+        var request = RequirePrepared();
+        if (!_active || !_activity.IsActive) return false;
+        return FinishSample(request, request.Playback!.Play(clipIndex, durationSeconds, loop));
+    }
+
+    /// <summary>Pauses at the last successfully sampled frame.</summary>
+    internal void Pause() { RequirePrepared().Playback!.Pause(); QueueState(); }
+
+    /// <summary>Stops playback and samples the selected clip start, or rest when no clip is selected.</summary>
+    /// <returns>Whether the reset sample completed.</returns>
+    internal bool Stop()
+    {
+        var request = RequirePrepared();
+        return FinishSample(request, request.Playback!.Stop());
+    }
+
+    /// <summary>Publishes containing-pane activity and stops/resets animation on departure.</summary>
+    /// <param name="active">Whether the pane is selected; the containing application calls this for retained navigation panes.</param>
+    internal void SetPresentationActive(bool active)
+    {
+        VerifyAlive();
+        _active = active;
+        if (!active) StopOnDeparture();
+        _current?.Viewport?.SetPresentationActive(active);
+        QueueState();
+    }
+
+    /// <summary>Retires the prior graph before preparing and attaching the still-current replacement.</summary>
+    /// <param name="request">Already registered new source owner.</param>
+    /// <param name="previous">Previous source owner, if any.</param>
+    /// <param name="acquire">Invoked source acquisition factory.</param>
+    /// <param name="preparation">Explicit preparation budgets.</param>
+    /// <param name="appearance">Initial camera/lighting settings.</param>
+    /// <param name="limits">Explicit native allocation limits.</param>
+    /// <returns>Whether this exact request attached its prepared source.</returns>
+    private async Task<bool> ReplaceCoreAsync(NativeSceneRequest request, NativeSceneRequest? previous,
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeScenePreparationOptions preparation,
+        NativeSceneAppearance appearance, NativeSceneLimits limits)
+    {
+        try
+        {
+            if (previous is not null) await RetireRequestAsync(previous);
+            if (!IsCurrent(request)) { await RetireRequestAsync(request); return false; }
+            var adopted = await request.PrepareAsync(acquire, preparation);
+            VerifyAccess();
+            if (!adopted || !IsCurrent(request)) { await RetireRequestAsync(request); return false; }
+            var viewport = request.CreateViewport(appearance, limits);
+            AutomationProperties.SetAutomationId(viewport.Panel, "NativeSceneView.Viewport");
+            viewport.StateChanged += OnViewportStateChanged;
+            viewport.FrameCompleted += OnViewportStateChanged;
+            viewport.PresentationSuspended += OnViewportSuspended;
+            viewport.Failed += OnViewportFailed;
+            viewport.SetPresentationActive(_active);
+            request.ConfigureViewport(_graphics!);
+            if (!IsCurrent(request)) { await RetireRequestAsync(request); return false; }
+            _host.Content = viewport;
+            if (!IsCurrent(request)) { await RetireRequestAsync(request); return false; }
+            QueueState();
+            return true;
+        }
+        catch (OperationCanceledException) when (request.Token.IsCancellationRequested)
+        {
+            if (ReferenceEquals(_current, request)) { _current = null; _failure = null; }
+            await RetireRequestAsync(request);
+            QueueState();
+            return false;
+        }
+        catch (Exception failure)
+        {
+            if (ReferenceEquals(_current, request)) _failure = failure;
+            try { await RetireRequestAsync(request); }
+            catch (Exception cleanup) { failure = new AggregateException(failure, cleanup); }
+            QueueState();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            return false;
+        }
+    }
+
+    /// <summary>Stops native use before visual detachment, then drains source release without losing failed owners.</summary>
+    /// <param name="request">Exact registered owner to retire.</param>
+    private async Task RetireRequestAsync(NativeSceneRequest request)
+    {
+        VerifyAccess();
+        var failures = new List<Exception>();
+        try { if (_cancellations.Remove(request, out var registration)) registration.Dispose(); }
+        catch (Exception failure) { failures.Add(failure); }
+        var viewport = request.Viewport;
+        try
+        {
+            if (viewport is not null)
+            {
+                viewport.StateChanged -= OnViewportStateChanged;
+                viewport.FrameCompleted -= OnViewportStateChanged;
+                viewport.PresentationSuspended -= OnViewportSuspended;
+                viewport.Failed -= OnViewportFailed;
+            }
+        }
+        catch (Exception failure) { failures.Add(failure); }
+        ValueTask retirement = default;
+        try { retirement = request.DisposeAsync(); }
+        catch (Exception failure) { failures.Add(failure); }
+        try
+        {
+            if (viewport is not null && ReferenceEquals(_host.Content, viewport)) _host.Content = null;
+        }
+        catch (Exception failure) { failures.Add(failure); }
+        // A property callback failure must never bypass the already-started asynchronous source drain.
+        try { await retirement; }
+        catch (Exception failure) { failures.Add(failure); }
+        VerifyAccess();
+        if (request.IsRetired) _requests.Remove(request);
+        foreach (var failure in failures) _cleanupFailures.Add(failure);
+        QueueState();
+        if (failures.Count != 0) throw new AggregateException("Native scene retirement failed.", failures);
+    }
+
+    /// <summary>Rejects superseded/canceled requests without comparing document labels or paths.</summary>
+    /// <param name="request">Exact request whose continuation is being considered.</param>
+    /// <returns>Whether this request still owns the selected source.</returns>
+    private bool IsCurrent(NativeSceneRequest request) => !_disposed && !request.IsRetiring &&
+        !request.Token.IsCancellationRequested && ReferenceEquals(_current, request);
+
+    /// <summary>Requires a live prepared source for explicit camera and playback operations.</summary>
+    /// <returns>The exact current request and native adapter.</returns>
+    private NativeSceneRequest RequirePrepared()
+    {
+        VerifyAlive();
+        var request = _current;
+        if (_failure is not null || request is null || !IsCurrent(request) || request.Playback is null || request.Viewport is null ||
+            request.Playback.State == NativeViewportRenderState.Faulted)
+            throw new InvalidOperationException("The native scene view has no usable prepared source.");
+        return request;
+    }
+
+    /// <summary>Invalidates proof only after a successful complete CPU sample and queues current state reporting.</summary>
+    /// <param name="request">Exact owner that attempted the sample.</param>
+    /// <param name="succeeded">Whether the paired sample or explicit play transition succeeded.</param>
+    /// <returns>The supplied success result.</returns>
+    private bool FinishSample(NativeSceneRequest request, bool succeeded)
+    {
+        if (succeeded) { request.Viewport!.ResetPresentation(); request.Viewport.Invalidate(); }
+        QueueState();
+        return succeeded;
+    }
+
+    /// <summary>Stops and resets a departing pane once; repeated hidden/unload signals do not resample zero.</summary>
+    private void StopOnDeparture()
+    {
+        if (_disposed || _current is not { } request || !IsCurrent(request) || request.Playback is not { } playback)
+            return;
+        if (!playback.IsPlaying && playback.Position == 0) return;
+        try { FinishSample(request, playback.Stop()); }
+        catch (Exception failure) { _failure = failure; QueueState(); }
+    }
+
+    /// <summary>Redraws a restored visible pane without reviving its stopped animation intent.</summary>
+    private void WakePresentation()
+    {
+        if (_disposed || !_active || _current is not { } request || !IsCurrent(request)) return;
+        request.Viewport?.Invalidate();
+        QueueState();
+    }
+
+    /// <summary>Queues current state after the owned native callback has completed.</summary>
+    /// <param name="sender">The exact inner viewport.</param>
+    /// <param name="args">State or real-frame completion notification.</param>
+    private void OnViewportStateChanged(object? sender, EventArgs args)
+    {
+        if (ReferenceEquals(sender, _current?.Viewport)) QueueState();
+    }
+
+    /// <summary>Stops animation when the current inner viewport leaves presentation.</summary>
+    /// <param name="sender">The exact inner viewport.</param>
+    /// <param name="args">Presentation departure notification.</param>
+    private void OnViewportSuspended(object? sender, EventArgs args)
+    {
+        if (ReferenceEquals(sender, _current?.Viewport)) StopOnDeparture();
+    }
+
+    /// <summary>Retains a current native failure without treating it as successful cleanup.</summary>
+    /// <param name="sender">The exact failed viewport.</param>
+    /// <param name="args">Actual native/lifecycle error.</param>
+    private void OnViewportFailed(object? sender, NativeViewportFailureEventArgs args)
+    {
+        if (!ReferenceEquals(sender, _current?.Viewport)) return;
+        _failure = args.Exception;
+        QueueState();
+    }
+
+    /// <summary>Marshals source cancellation and rechecks the exact request after reaching the UI thread.</summary>
+    /// <param name="request">The request whose linked source lifetime ended.</param>
+    private void QueueSourceCancellation(NativeSceneRequest request)
+    {
+        if (!_host.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_disposed || !ReferenceEquals(_current, request)) return;
+                _ = ObserveBackgroundAsync(ClearAsync(), request.Identity);
+            }))
+            request.RetainCleanupFailure(new InvalidOperationException("The native scene source ended after its dispatcher stopped; the request remains retained for shutdown."));
+    }
+
+    /// <summary>Observes a tracked background cancellation operation so its cleanup failure is never unobserved.</summary>
+    /// <param name="operation">Already tracked source-retirement work.</param>
+    /// <param name="requestIdentity">The exact selection epoch that initiated this clear.</param>
+    private async Task ObserveBackgroundAsync(Task operation, long requestIdentity)
+    {
+        try { await operation; }
+        catch (Exception failure)
+        {
+            // The failed request remains in _requests for cleanup reporting; it cannot fault a newer source.
+            if (!_disposed && _current is null && _nextIdentity == requestIdentity) _failure = failure;
+            QueueState();
+        }
+    }
+
+    /// <summary>Registers a public operation before invoking code that may synchronously request shutdown.</summary>
+    /// <param name="action">The owned replacement or clear operation.</param>
+    /// <returns>The externally visible tracked completion.</returns>
+    private Task<bool> TrackAsync(Func<Task<bool>> action)
+    {
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _operations.Add(completion.Task);
+        _ = CompleteOperationAsync(action, completion);
+        return completion.Task;
+    }
+
+    /// <summary>Observes an operation before removing it from shutdown's tracked set.</summary>
+    /// <param name="action">Registered asynchronous operation.</param>
+    /// <param name="completion">Already published external completion.</param>
+    private async Task CompleteOperationAsync(Func<Task<bool>> action, TaskCompletionSource<bool> completion)
+    {
+        try { var result = await action(); _operations.Remove(completion.Task); completion.TrySetResult(result); }
+        catch (Exception failure) { _operations.Remove(completion.Task); completion.TrySetException(failure); }
+    }
+
+    /// <summary>Coalesces notifications outside native operations and contains individual subscriber failures.</summary>
+    private void QueueState()
+    {
+        if (_notificationQueued) return;
+        _notificationQueued = true;
+        if (!_host.DispatcherQueue.TryEnqueue(() =>
+            {
+                _notificationQueued = false;
+                if (StateChanged is not { } handlers) return;
+                foreach (EventHandler handler in handlers.GetInvocationList())
+                {
+                    try { handler(this, EventArgs.Empty); }
+                    catch (Exception) { /* Observers cannot change resource-release permission. */ }
+                }
+            })) _notificationQueued = false;
+    }
+
+    /// <summary>Publishes shutdown before callbacks, retires all requests and drains outstanding operations.</summary>
+    /// <returns>The same shutdown task, including any retained cleanup failure.</returns>
+    public ValueTask DisposeAsync()
+    {
+        VerifyAccess();
+        if (_shutdown is not null) return new ValueTask(_shutdown);
+        _disposed = true;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _shutdown = completion.Task;
+        _current = null;
+        _ = ShutdownAsync(completion, [.. _requests], [.. _operations]);
+        QueueState();
+        return new ValueTask(completion.Task);
+    }
+
+    /// <summary>Attempts every owned request and observes earlier operations before final window graphics release.</summary>
+    /// <param name="completion">Already published shutdown marker.</param>
+    /// <param name="requests">Exact owned requests captured after rejecting new work.</param>
+    /// <param name="operations">Earlier tracked source operations to drain.</param>
+    private async Task ShutdownAsync(TaskCompletionSource completion, NativeSceneRequest[] requests, Task[] operations)
+    {
+        Exception? activityFailure = null;
+        try { _activity.Dispose(); }
+        catch (Exception failure) { activityFailure = failure; }
+        try
+        {
+            var retirements = requests.Select(RetireRequestAsync).ToArray();
+            var all = Task.WhenAll(retirements.Concat(operations));
+            var failures = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+            try { await all; }
+            catch (Exception failure)
+            {
+                AddFailures(failures, all.Exception ?? failure);
+            }
+            if (activityFailure is not null) AddFailures(failures, activityFailure);
+            foreach (var failure in _cleanupFailures) AddFailures(failures, failure);
+            if (failures.Count != 0)
+                throw new AggregateException("Native scene shutdown includes incomplete cleanup.", failures);
+            completion.TrySetResult();
+        }
+        catch (Exception failure) { completion.TrySetException(failure); }
+    }
+
+    /// <summary>Collects aggregate leaves, including empty aggregates, without dropping a reported failure.</summary>
+    /// <param name="destination">The shutdown error set, deduplicated by reference.</param>
+    /// <param name="failure">One observed callback, operation or earlier cleanup failure.</param>
+    private static void AddFailures(HashSet<Exception> destination, Exception failure)
+    {
+        var pending = new Stack<Exception>();
+        var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+        pending.Push(failure);
+        while (pending.TryPop(out var current))
+        {
+            if (!visited.Add(current)) continue;
+            if (current is AggregateException aggregate && aggregate.InnerExceptions.Count != 0)
+            {
+                foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
+            }
+            else destination.Add(current);
+        }
+    }
+
+    /// <summary>Rejects new commands after shutdown begins.</summary>
+    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
+
+    /// <summary>Requires the actual host's owning WinUI thread.</summary>
+    private void VerifyAccess()
+    {
+        if (!_host.DispatcherQueue.HasThreadAccess)
+            throw new InvalidOperationException("Native scene view operations require the owning WinUI thread.");
+    }
+}

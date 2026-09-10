@@ -1,0 +1,25 @@
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Copies request, sampling and actual presentation state without exposing expiring CPU buffers.</summary>
+/// <param name="State">Current preparation/presentation state.</param>
+/// <param name="RequestIdentity">Exact request identity within the owning control, or zero when empty.</param>
+/// <param name="Document">Exact immutable document reference, or null before adoption.</param>
+/// <param name="SceneIndex">Exact original scene index when adopted.</param>
+/// <param name="SampleRevision">Complete CPU sample revision.</param>
+/// <param name="PresentedRevision">Current acknowledged sample revision, or zero when presentation proof is stale.</param>
+/// <param name="PresentationGeneration">Current acknowledged native viewport generation, or zero without proof.</param>
+/// <param name="PresentedCamera">Camera of the acknowledged real frame, or null without current proof.</param>
+/// <param name="ClipIndex">Original selected animation index, or null for rest.</param>
+/// <param name="Position">Last successful complete sample time.</param>
+/// <param name="IsPlaying">Whether explicit playback is advancing.</param>
+/// <param name="Failure">Current source, sampling or native failure, if any.</param>
+/// <param name="RetainedCleanupFailures">Reported cleanup failures retained by this view; native/source owners stay retained when their release is incomplete.</param>
+/// <remarks>This snapshot does not acquire source ownership. Document names and source labels are not
+/// request identity; an inspection provider must additionally retain its exact source/snapshot domain.</remarks>
+public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long RequestIdentity,
+    SceneDocument? Document, int? SceneIndex, long SampleRevision, long PresentedRevision,
+    long PresentationGeneration, CameraFrame? PresentedCamera, int? ClipIndex, float Position,
+    bool IsPlaying, Exception? Failure, int RetainedCleanupFailures);

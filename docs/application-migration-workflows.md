@@ -29,7 +29,7 @@ desktop owner at a time.
 | --- | --- | --- | --- |
 | AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original and primary workspaces use `3c6615d`; Archive uses the shared snapshot-bound check controller, with six selection cases and four exact exports; accepted thumbnail/media ownership is retained | Adopt remaining browser/filter and export-operation components; WebView adoption is paused and preserved; adapt Models/Levels to the shared native viewport after renderer parity |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
-| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Extract native viewport/surface lifetime with Bethesda as the first consumer; migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
+| Bethesda | `.worktrees/Xbox360MemoryCarver` | Original and primary workspaces use `1f420da`; native asset viewport uses shared scheduling, panel and surface lifetime; fresh recursive build/default publish and 277 native checks pass; accepted dialogue/media/cards/Help/actor behavior is retained | Complete the separate shared-selection adoption gate; extract normalized native rendering and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original and primary use `31b6bf8`; shared recursive selection and nullable native checkbox display pass 50 native checks and four exact exports, preserving accepted image/media paths; final GUI changes are qualified against the prior 179-pass Linux source | Extract remaining tree/table/filter presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |
 
 Shared revision `551650b` supplies the accepted card-style foundation. Revision
@@ -202,24 +202,37 @@ discovery and in-flight export/source replacement are not established by this
 native fixture; the complete eager tree, snapshot guards and lease tests remain
 the documented boundary.
 
-## Native Bethesda viewport candidate
+## Integrated native Bethesda viewport
 
-The [native host extraction](native-viewport.md) has an isolated Bethesda consumer
-at `0b4c56fc`, pinned to Shared `a12cc51`. It replaces the application's duplicate
-panel scheduling, sizing and surface lifetime with actual `NativeViewport` use.
+The [native host extraction](native-viewport.md) is integrated into the original
+and primary Bethesda workspaces at Shared `1f420da`. The application now uses
+`NativeViewport` for panel scheduling, physical sizing and surface lifetime.
 Scene construction, camera policy, render passes, animation controls and capture
 remain explicit Bethesda adapter responsibilities.
 
-Normal Windows build/default publish and three actual native gates pass, including
-five frames with exact donor pixels, source replacement and camera input/reset.
-The captured portable source passes Linux builds, focused tests and published CLI
-checks, with its one final excluded GUI edit qualified separately. These results
-are recorded in `TestOutput/pending-native-viewport/bmt-native-v5-acceptance.json`
-and `linux-acceptance-v1/acceptance.json`. The combined Shared two-host gallery passes 11 actual native checks after a
-normal locked build with no warnings or errors. Its exact source/PDB/runtime-copy
-evidence is `merged-gallery-v1/acceptance.json`. Bethesda still needs a fresh final
-recursive consumer build and original-source handoff. The work-assignment table above continues to describe
-the original accepted application, rather than this isolated candidate.
+The final recursive consumer at `05a36033`, prepared from `1e319988`, retains the
+real DDX `805ef26` gitlink. Public locked restore, normal Windows build and default
+publish pass. Three native gates pass 277 checks against that exact executable;
+five canonical rendered frames match the accepted donor pixels exactly. Source
+replacement and actual camera input/reset pass. The cold build reports 17 existing
+imported SharpGLTF warnings and nine existing Bethesda warnings, with no errors.
+
+Exact compiled bytes for 29 files and the Shared gitlink are transferred to both
+working checkouts. HEAD, README, other working/staged source and both existing DDX
+layouts are preserved. The primary historical flattened DDX directory is recorded
+separately from the original and fresh recursive checkout's real Git metadata.
+The maintained integration ledger reports no remaining native transfer delta.
+
+Local records under `TestOutput/pending-native-viewport/` include
+`bmt-final-native-acceptance-v1.json`, `bmt-final-v1/acceptance-final.json`,
+`integration-applied-v1/acceptance.json` and its independent/root verification.
+Earlier Linux execution remains bound to its exact captured native candidate and
+its GUI-only source qualification; it is not relabeled as final-pin execution.
+The separate selection migration changes portable source and requires its own gate.
+
+The shared two-host gallery and explicit owned-device-removal checks are recorded
+separately. These establish shared native host behavior and the preserved Bethesda
+adapter, not normalized scene rendering, AWT/NMT native parity or map inspection.
 
 ## Checkpoints and local evidence
 

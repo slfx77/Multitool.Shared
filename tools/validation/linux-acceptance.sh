@@ -2,7 +2,7 @@
 set -euo pipefail
 
 label=${1:?validation label required}
-phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive}
+phase=${2:?phase required: prepare, consumer, otv, awt, nmt, bmt, bmt-publish, shared, workflow, awt-dialogue, awt-archive, neutral-scenes}
 case "$label" in *[!A-Za-z0-9_-]*|'') echo 'Invalid validation label' >&2; exit 2;; esac
 host_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 cache_root=/home/slfx77/.cache/multitool-modernization-20260909
@@ -54,14 +54,87 @@ build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false "-p:Restor
 # xUnit's single-target props from disabling MTP's duplicate generated entrypoint.
 if [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then
     build+=(-p:BuildTestsOnly=true -p:EnableWindowsTargeting=true)
-elif [ "$phase" = awt-archive ]; then
+elif [ "$phase" = awt-archive ] || [ "$phase" = neutral-scenes ]; then
     build+=(-p:EnableWindowsTargeting=true)
-elif [ "$phase" != shared ]; then
+elif [ "$phase" != shared ] && [ "$phase" != otv ]; then
     build+=(-p:TargetFrameworks=net10.0)
 fi
 export NUGET_PACKAGES="$validation_root/nuget-apps"
 
 case "$phase" in
+neutral-scenes)
+    verify_neutral_locks() {
+        python3 - <<'PY'
+import hashlib,json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text());checked={}
+for name in ['shared','awt','nmt','consumer']:
+    source=manifest['sources'][name]
+    for entry in source['files']:
+        if Path(entry['path']).name!='packages.lock.json': continue
+        path=Path(name)/entry['path']; actual=hashlib.sha256(path.read_bytes()).hexdigest()
+        assert actual==entry['sha256'],f'Committed lock changed: {path}'
+        checked[str(path)]=actual
+assert len(checked)>=5,checked
+print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent=2))
+PY
+    }
+    verify_neutral_locks | tee evidence/neutral-locks-before.json
+    dotnet restore shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
+        --locked-mode --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
+        -m:2 -nodeReuse:false | tee evidence/neutral-shared-restore.log
+    dotnet test shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
+        "${build[@]}" --no-restore | tee evidence/neutral-shared-tests.log
+    for application in awt nmt; do
+        project=AweMultitool
+        if [ "$application" = nmt ]; then project=NeversoftMultitool; fi
+        dotnet restore "$application/tests/$project.Tests/$project.Tests.csproj" \
+            --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
+            -p:Configuration=Release -m:2 -nodeReuse:false | tee "evidence/neutral-$application-restore.log"
+        dotnet build "$application/tests/$project.Tests/$project.Tests.csproj" "${build[@]}" --no-restore \
+            | tee "evidence/neutral-$application-build.log"
+    done
+    verify_neutral_locks | tee evidence/neutral-locks-after-build.json
+    dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll \
+        --filter-class '*Ase*' '*SkinnedExportTests' '*GltfExportCorpusTests' \
+        '*Gr2ModelBuilderTests' '*GrnModelBuilderTests' '*Gr2AnimationReaderTests' '*GrnAnimationTests' \
+        --explicit on --show-live-output on --no-ansi | tee evidence/neutral-awt-tests.log
+    dotnet nmt/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll \
+        --filter-class '*DdmNeutralSceneAdapterTests' '*DdmGeometryWriterTextureVariantTests' '*DdmCommandTests' \
+        '*DdmFileTests' '*GltfModelExporterTests' '*GltfAuthoredNormalTests' '*GltfSingularBindTests' \
+        '*GltfSkinnedTopologyTests' '*ModelExportServiceSkinningTests' \
+        --explicit on --show-live-output on --no-ansi | tee evidence/neutral-nmt-tests.log
+    for application in awt nmt; do
+        project=AweMultitool
+        if [ "$application" = nmt ]; then project=NeversoftMultitool; fi
+        dotnet publish "$application/src/$project/$project.csproj" "${build[@]}" --no-restore \
+            -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/$application" \
+            | tee "evidence/neutral-$application-publish.log"
+    done
+    python3 "$validation_root/validation/neutral-published-smoke.py" \
+        --awt "$validation_root/publish/awt/AweMultitool" --nmt "$validation_root/publish/nmt/NeversoftMultitool" \
+        --output "$validation_root/neutral-published" | tee evidence/neutral-published-summary.json
+    export NUGET_PACKAGES="$validation_root/nuget-neutral-consumer"
+    test ! -e "$NUGET_PACKAGES"
+    dotnet restore consumer/NeutralSceneConsumer.csproj --locked-mode --configfile "$validation_root/NuGet.Config" \
+        --no-cache | tee evidence/neutral-consumer-restore.log
+    dotnet build consumer/NeutralSceneConsumer.csproj -c Release --no-restore \
+        -m:2 -nodeReuse:false -p:UseSharedCompilation=false | tee evidence/neutral-consumer-build.log
+    dotnet consumer/bin/Release/net10.0/NeutralSceneConsumer.dll | tee evidence/neutral-consumer-result.json
+    python3 - <<'PY' | tee evidence/neutral-consumer-package-check.json
+import hashlib,json,xml.etree.ElementTree as ET
+from pathlib import Path
+assets=json.loads(Path('consumer/obj/project.assets.json').read_text())
+assert all(item['type']=='package' for item in assets['libraries'].values()),'Consumer has source project references'
+references=ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//PackageReference')
+assert not ET.parse('consumer/NeutralSceneConsumer.csproj').findall('.//ProjectReference')
+for reference in references:
+    key=reference.attrib['Include']+'/'+reference.attrib['Version']
+    assert key in assets['libraries'],key
+print(json.dumps({'SourceProjectReferences':0,'ExactPackages':[item.attrib for item in references]},indent=2))
+PY
+    verify_neutral_locks | tee evidence/neutral-locks-final.json
+    ;;
 awt-archive)
     verify_awt_committed_locks() {
         python3 - <<'PY'
@@ -185,9 +258,37 @@ PY
     cp consumer/packages.lock.json evidence/consumer-packages.lock.json
     ;;
 otv)
-    dotnet build otv/tests/OregonTrailViewer.Tests "${build[@]}" | tee evidence/otv-build.log
+    verify_otv_committed_locks() {
+        python3 - <<'PYLOCKS'
+import hashlib,json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text());checked={}
+expected={'src/OregonTrailViewer/packages.lock.json','tests/OregonTrailViewer.Tests/packages.lock.json'}
+for entry in manifest['sources']['otv']['files']:
+    if entry['path'] not in expected: continue
+    path=Path('otv')/entry['path'];actual=hashlib.sha256(path.read_bytes()).hexdigest()
+    assert actual==entry['sha256'],f'Committed lock changed: {path}'
+    checked[str(path)]=actual
+assert set(checked)=={'otv/'+path for path in expected},checked
+print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent=2))
+PYLOCKS
+    }
+    verify_otv_committed_locks | tee evidence/otv-locks-before.json
+    # The app normally offers only its portable target on Linux. Restore its
+    # committed complete framework/RID graph separately from the test project,
+    # so a global TargetFrameworks override cannot alter the MTP test entrypoint.
+    dotnet restore otv/src/OregonTrailViewer/OregonTrailViewer.csproj --locked-mode \
+        --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
+        '-p:TargetFrameworks=net10.0%3Bnet10.0-windows10.0.19041.0' -p:Configuration=Release \
+        -m:2 -nodeReuse:false | tee evidence/otv-app-locked-restore.log
+    dotnet restore otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
+        --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
+        -m:2 -nodeReuse:false | tee evidence/otv-tests-locked-restore.log
+    verify_otv_committed_locks | tee evidence/otv-locks-after-restore.json
+    dotnet build otv/tests/OregonTrailViewer.Tests "${build[@]}" --no-restore | tee evidence/otv-build.log
     dotnet otv/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll | tee evidence/otv-tests.log
-    dotnet publish otv/src/OregonTrailViewer "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -p:PublishSingleFile=true -o "$validation_root/publish/otv" | tee evidence/otv-publish.log
+    dotnet publish otv/src/OregonTrailViewer "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true -p:PublishSingleFile=true -o "$validation_root/publish/otv" | tee evidence/otv-publish.log
+    verify_otv_committed_locks | tee evidence/otv-locks-after-publish.json
     binary="$validation_root/publish/otv/OregonTrailViewer"
     corpus='/mnt/c/Users/mmc99/source/repos/OTWINRe/Sample/Oregon Trail CD/OTWIN32'
     "$binary" help > evidence/otv-help.log

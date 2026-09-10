@@ -32,7 +32,7 @@ modernization work.
 | M0.1 | Preserve working state | Isolated current-source snapshots and conflict-checked integration | Hash manifests; original source remains unchanged until integration | Implemented |
 | M0.2 | Recover OTV Git metadata | Copied metadata with original object alternate | Original HEAD and connectivity verified | Verified in copy |
 | M0.3 | Record current build, CLI, export and fixture baseline | Existing checks per app plus generated inventories | Fresh versioned logs and explicit missing fixtures | In progress |
-| M1.1 | One Explore source for Data, Maps and Assets | BMT rich SingleFile plus AssetBrowser composition | Source propagation, record selection, native map and navigation preservation | Implemented; basic GUI source/navigation verified |
+| M1.1 | One Explore source for Data, Maps and Assets | BMT rich SingleFile plus AssetBrowser composition | Source propagation, record selection, native map and navigation preservation | Native sidebar, one source toolbar, retained selection and compact layout verified; full browsing/rendering matrix remains pending |
 | M1.2 | Independent recovery inputs | Dedicated File Carver plus existing recovery tools | Explore changes do not change recovery jobs | Implemented; GUI input independence verified |
 | M1.3 | Virtualized thumbnails and recursive selection | Shared bounded newest-first worker and LRU cache, existing tri-state nodes | Visibility recycling, exclusions, no duplicate exports, bounded memory | BMT/AWT adapters and nine shared tests pass; same-path and empty-source GUI refresh verified |
 | M1.4 | Source lifetime | Shared BrowserSession snapshots and asynchronous leases | Cancellation, concurrent release and late decoder lifetime tests | Verified portable tests |
@@ -49,20 +49,20 @@ modernization work.
 | M3.5 | GUI/CLI operation parity | Capability inventory and shared operations | Preserved commands, JSON schemas, defaults and exit codes | Pending full inventory |
 | M4.1 | Accessible global/contextual settings | Global theme/language; options beside workflows | Registry migration, portable persistence and visible UI controls | App integrations verified; NMT workflow migration passes 13 Windows tests and 12 Linux tests plus one explicit registry skip |
 | M4.2 | Internationalization | en-US catalog, fallback and pseudo-localization | GUI/CLI/viewer string coverage, invariant machine output | Shared infrastructure implemented; full extraction pending |
-| M4.3 | Actor Statistics and Inventory | Existing BMT inventory/level resolver | Authored/inherited/leveled distinctions and consistent preview | Statistics, provenance and level candidates integrated; bounded seeded generation, exact rendered equipment and GUI controls pass Windows gates; Linux acceptance running in a frozen snapshot |
+| M4.3 | Actor Statistics and Inventory | Existing BMT inventory/level resolver | Authored/inherited/leveled distinctions and consistent preview | Statistics, provenance and level candidates integrated; bounded seeded generation, exact rendered equipment and GUI controls pass Windows gates; 247 focused Linux tests and 46 published commands pass; published Windows CLI and two full actor GUI runs pass |
 | M4.4 | FO3/FNV dialogue audio | Plugin-local INFO/response/voice/source identity | Missing/ambiguous matches, playback and CLI export | Index/CLI tests, real FNV export and GUI play/pause/seek/repeated lookup/source replacement pass |
 | M4.5 | Other verified dialogue bindings | AWT dialogue/audio catalogs and game-specific adapters | Scene-relative bindings and explicit ambiguity | AWT LCP PC scene binding, GUI playback and Windows/Linux CLI verified; other layouts remain unsupported |
-| M5.1 | FO3/FNV immersive dialogue | LIP timeline, verified morphs, native actor renderer | Audio-driven seek/pause, deformation resets, corpus fixtures | Strict LIP decoder/CLI/GUI inspector pass 19,405-file comparison; strict TRI/parser/topology and explicit rest-pose binding pass 17 Windows tests including 49 private TRI files and real NIF bindings; actor morph/body/clock integration pending |
+| M5.1 | FO3/FNV immersive dialogue | LIP timeline, verified morphs, native actor renderer | Audio-driven seek/pause, deformation resets, corpus fixtures | Strict LIP decoder/CLI/GUI inspector pass 19,405-file comparison; strict TRI/parser/topology and explicit rest-pose binding pass 17 Windows tests including 49 private TRI files and real NIF bindings; the Eee/Ee compatibility repair and staged clock/pose evaluator pass 25 focused tests; actor morph/body/clock integration pending |
 | M5.2 | Skyrim FUZ and animation | Verified container/codec and animation adapters | Supported revisions, malformed data and end-to-end fixture validation | Pending |
 | M5.3 | Skyrim DialogueViews sidecars | Optional Data/DialogueViews/*.xml in folders/ZIPs | Preserve layout/text and stale links separately from plugin records | Parser/CLI and exact GUI node/route/scroll geometry verified; complete table-cell styling remains pending |
-| M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Baseline application graphs; the .7 checkpoint graph has 1,453 nodes/3,275 edges and four valid SVG projections |
-| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | The .7 checkpoint covers 122/272 callables, with all changed asset reviews refreshed; 150 shared and broader application reviews remain pending |
+| M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Baseline application graphs; current shared source has 1,444 nodes/4,691 edges and four valid SVG projections |
+| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Current shared source covers 213/373 callables with individual source-hashed reviews; 160 shared and broader application reviews remain pending |
 | M6.3 | Measured performance improvements | Scans, selection, archives, thumbnail queues, MIDI, conversion/rendering | Correctness and before/after benchmark evidence | Core path/selection fixes pass Windows/Linux; final overlap benchmark reduces allocation from 74.2 MB to 2.9 MB and median time from 138.1 to 104.2 ms; broader bottlenecks remain pending |
 | M6.4 | Type extraction and partial rule | One independent type per file; generator/GUI exceptions | Authored-code audit and builds | Pending full pass |
 | M6.5 | XML documentation and American English | Current behavior, parameters/results/errors; no revision storytelling | Authored method coverage and prose review | Applied to new shared code; existing code pending |
 | M6.6 | Analyzer and duplicate cleanup | Roslyn/Sonar/ReSharper/CPD with narrow documented exceptions | Fresh actionable-diagnostic triage and zero unresolved defects | Shared cleanup/builds/tests pass; InspectCode zero errors, 36 member-specific warning decisions and 62 retained notes; full application pass pending |
 | M6.7 | Ownership and distribution audit | 0BSD only for eligible code; preserve imported obligations | Source provenance and distributed package notices | New original shared code only; app audit pending |
-| R1 | Independent packages and rollout | Exact pins, central versions, lock files and local prereleases | Consumer restore without shared source; no replaced versions | All four immutable .2 through .7 packages built; clean-cache locked Linux Core/Media .7 consumer passes fourteen checks with unchanged lock |
+| R1 | Independent packages and rollout | Exact pins, central versions, lock files and local prereleases | Consumer restore without shared source; no replaced versions | All four immutable .10 packages built; BMT adoption passes Windows/Linux gates; .7 clean-cache Linux consumer passes fourteen checks; .10 neutral consumer and remaining app adoptions pending |
 | R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Windows GUI and all four Linux published binaries verified in focused checks; all four published Windows GUI applications verified; macOS matrix pending |
 | R3 | Publication | Separate prepared release action | Notices, package identity and consumer checks complete | Not published |
 
@@ -113,3 +113,14 @@ migration is integrated into `NeversoftMultitool`. Its report
 `TestOutput/nmt-integration-applied.json` records 29 changed files and backups under
 `.worktrees/.integration-backups/NeversoftMultitool/e41f634932724ff885e378203feffbce`.
 The follow-up preview was empty. The stable-release root README remains untouched.
+
+Bethesda's compact native Explore navigation, retained recovery inputs, wrapping
+export controls and explicit feedback are integrated into `Xbox360MemoryCarver`.
+The final Windows bundle passes eight native navigation/export checks, and the
+same final source passes 247 focused Linux tests and 46 published Linux checks
+with all four locks unchanged. The report is
+`TestOutput/pending-navigation/bmt-integration-applied.json` (15 changed files);
+backups are under
+`.worktrees/.integration-backups/Xbox360MemoryCarver/8c1bc10c558f48d2905d0e5278fa22d5`.
+See [the navigation report](compact-navigation.md) for binary boundaries and
+remaining coverage, including the existing analyzer backlog.

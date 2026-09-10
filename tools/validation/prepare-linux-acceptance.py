@@ -15,6 +15,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--label", default=datetime.now(timezone.utc).strftime("acceptance-%Y%m%dT%H%M%SZ"))
     parser.add_argument("--consumer-only", action="store_true")
+    parser.add_argument("--consumer", choices=["standard", "neutral"], default="standard")
     parser.add_argument("--apps", nargs="+", choices=["otv", "awt", "nmt", "bmt", "shared"], default=["otv", "awt"])
     args = parser.parse_args()
     if not args.label.replace("-", "").replace("_", "").isalnum():
@@ -61,7 +62,8 @@ def main() -> None:
             archive.add(package, arcname=f"packages/{package.name}", recursive=False)
             manifest["packages"].append({"path": package.name, "sha256": workspace.digest(package)})
         consumer_entries = []
-        for source in sorted((root / "tools/validation/package-consumer").glob("*")):
+        consumer_root = root / "tools/validation" / ("neutral-scene-consumer" if args.consumer == "neutral" else "package-consumer")
+        for source in sorted(consumer_root.glob("*")):
             if source.is_file():
                 data = source.read_bytes()
                 item = tarfile.TarInfo(f"consumer/{source.name}")
@@ -73,9 +75,9 @@ def main() -> None:
                     raise RuntimeError(f"Consumer source changed during snapshot: {source}")
                 consumer_entries.append({"path": source.name, "sha256": digest})
         manifest["sources"]["consumer"] = {
-            "repository": str(root / "tools/validation/package-consumer"), "files": consumer_entries}
+            "repository": str(consumer_root), "files": consumer_entries}
         validation_entries = []
-        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py"]:
+        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py", "neutral-published-smoke.py"]:
             source = root / "tools/validation" / name
             data = source.read_bytes()
             item = tarfile.TarInfo(f"validation/{name}")

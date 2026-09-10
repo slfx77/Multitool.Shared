@@ -50,8 +50,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-gui", action="store_true", help="Explicitly select CLI routing from a Windows GUI bundle")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
+    command = [str(binary), *(["--no-gui"] if args.no_gui else [])]
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     source = output / "FalloutNV.esm"
@@ -60,7 +62,7 @@ def main() -> None:
 
     def run(name: str, actor: int, *arguments: object, code: int = 0, machine: bool = True):
         """Require an exact exit code and reject contaminated JSON or unhandled exception diagnostics."""
-        result = subprocess.run([str(binary), "esm", "actor-details", str(source), str(actor),
+        result = subprocess.run([*command, "esm", "actor-details", str(source), str(actor),
                                  *map(str, arguments)], capture_output=True, text=True,
                                 encoding="utf-8", timeout=120, check=False)
         (output / f"{name}.stdout").write_text(result.stdout, encoding="utf-8")

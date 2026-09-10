@@ -5,14 +5,15 @@ using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.WinUI.Controls;
 
-/// <summary>A persistent three-view workspace that never unloads hidden native preview controls.</summary>
+/// <summary>A persistent workspace whose views appear in the application's Explore navigation group.</summary>
 /// <remarks>The partial declaration permits C#/WinRT to generate this control's WinRT interface metadata.</remarks>
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class ExploreShell : UserControl
 {
-    private readonly Dictionary<string, Button> _buttons = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, NavigationViewItem> _navigation = new(StringComparer.Ordinal);
+    private readonly IReadOnlyList<NavigationViewItem> _navigationItems;
     private readonly Dictionary<string, ContentPresenter> _presenters = new(StringComparer.Ordinal);
-    private readonly Grid _root = new() { RowSpacing = 8 };
+    private readonly Grid _root = new();
     private readonly ContentPresenter _source = new();
     private readonly Grid _views = new();
 
@@ -36,20 +37,17 @@ public sealed partial class ExploreShell : UserControl
     {
         ArgumentNullException.ThrowIfNull(strings);
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _root.Children.Add(_source);
-        var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        Grid.SetRow(navigation, 1);
-        _root.Children.Add(navigation);
-        foreach (var (id, key) in new[]
-                     { ("data", "Explore.Data"), ("maps", "Explore.Maps"), ("assets", "Explore.Assets") })
+        foreach (var (id, key, glyph) in new[]
+                     { ("data", "Explore.Data", "\uE8A5"), ("maps", "Explore.Maps", "\uE707"), ("assets", "Explore.Assets", "\uE8B7") })
         {
-            var button = new Button { Content = strings.GetString(key), Tag = id };
-            AutomationProperties.SetAutomationId(button, "Explore." + id);
-            button.Click += OnViewClick;
-            navigation.Children.Add(button);
-            _buttons.Add(id, button);
+            var item = new NavigationViewItem
+            {
+                Content = strings.GetString(key), Tag = id, Icon = new FontIcon { Glyph = glyph }
+            };
+            AutomationProperties.SetAutomationId(item, "Explore." + id);
+            _navigation.Add(id, item);
             var presenter = new ContentPresenter
             {
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -59,12 +57,32 @@ public sealed partial class ExploreShell : UserControl
             _views.Children.Add(presenter);
         }
 
-        Grid.SetRow(_views, 2);
+        _navigationItems = Array.AsReadOnly(_navigation.Values.ToArray());
+        Grid.SetRow(_views, 1);
         _root.Children.Add(_views);
-        Grid.SetRow(_workspace, 2);
+        Grid.SetRow(_workspace, 1);
         _root.Children.Add(_workspace);
         Content = _root;
         UpdateVisibility();
+    }
+
+    /// <summary>Persistent view items to mount once under Explore in the application's left navigation.</summary>
+    /// <remarks>The host owns global selection and routes these items through <see cref="TrySelectView"/>.</remarks>
+    public IReadOnlyList<NavigationViewItem> NavigationItems => _navigationItems;
+
+    /// <summary>The navigation item matching the current view, for synchronizing an active Explore host.</summary>
+    /// <remarks>Hosts must not change global navigation for background updates while another workspace is active.</remarks>
+    public NavigationViewItem SelectedNavigationItem => _navigation[_selectedView];
+
+    /// <summary>Selects an available item belonging to this workspace without handling another tool's navigation.</summary>
+    /// <param name="item">The application's newly selected navigation item.</param>
+    /// <returns>True when the item belongs to an available Explore view; otherwise false.</returns>
+    public bool TrySelectView(object? item)
+    {
+        if (item is not NavigationViewItem { Tag: string view, Visibility: Visibility.Visible } navigationItem ||
+            !_navigation.TryGetValue(view, out var registered) || !ReferenceEquals(navigationItem, registered)) return false;
+        SelectedView = view;
+        return true;
     }
 
     /// <summary>The source-selection controls owned by the application.</summary>
@@ -81,8 +99,7 @@ public sealed partial class ExploreShell : UserControl
         set
         {
             _workspace.Content = value;
-            _workspace.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
-            _views.Visibility = value is null ? Visibility.Visible : Visibility.Collapsed;
+            UpdateVisibility();
         }
     }
 
@@ -129,27 +146,24 @@ public sealed partial class ExploreShell : UserControl
     /// <param name="available">Whether the application implements the view.</param>
     public void SetViewAvailable(string view, bool available)
     {
-        _buttons[view].Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+        _navigation[view].Visibility = available ? Visibility.Visible : Visibility.Collapsed;
         if (!available && _selectedView == view)
         {
-            var fallback = _buttons.FirstOrDefault(pair => pair.Value.Visibility == Visibility.Visible);
+            var fallback = _navigation.FirstOrDefault(pair => pair.Value.Visibility == Visibility.Visible);
             if (fallback.Key is not null) SelectedView = fallback.Key;
         }
-    }
-
-    /// <summary>Selects the view identified by the activated navigation button.</summary>
-    private void OnViewClick(object sender, RoutedEventArgs args)
-    {
-        SelectedView = (string)((Button)sender).Tag;
+        UpdateVisibility();
     }
 
     /// <summary>Toggles visibility while retaining every content instance in the visual tree.</summary>
     private void UpdateVisibility()
     {
+        var available = _navigation[_selectedView].Visibility == Visibility.Visible;
+        _workspace.Visibility = _workspace.Content is not null && available ? Visibility.Visible : Visibility.Collapsed;
+        _views.Visibility = _workspace.Content is null ? Visibility.Visible : Visibility.Collapsed;
         foreach (var (id, presenter) in _presenters)
         {
-            presenter.Visibility = id == _selectedView ? Visibility.Visible : Visibility.Collapsed;
-            _buttons[id].IsEnabled = id != _selectedView;
+            presenter.Visibility = id == _selectedView && available ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }

@@ -8,11 +8,14 @@ are distinct claims. See [the coverage ledger](program.md) and
 
 ## Shared packages and tests
 
-All four package families exist as immutable local versions
-`0.1.0-preview.20260909.2` through `.7`. Packing `.7` used locked restore and
-completed without warnings or errors. WinUI targets Windows SDK 19041 with minimum 17763; executable targets
-remain separate. Exact adoption pins are BMT `.4`, AWT `.4`, NMT `.5`, OTV `.2`.
-Existing versions are never overwritten when source changes.
+All four package families now also exist as immutable local version
+`0.1.0-preview.20260909.10`. Its package/source hashes are recorded in
+`TestOutput/pending-neutral/package-source-v10.json`. The current application
+checkouts pin `.10`; their new navigation and conversion acceptance is in progress.
+Earlier accepted pins were BMT `.4`, AWT `.4`, NMT `.5`, OTV `.2`. The following
+suite table records the earlier `.7` shared checkpoint. Existing package versions
+are never overwritten. WinUI retains Windows SDK 19041 with minimum 17763;
+executable targets remain separate.
 
 | Suite | Windows | Linux | Scope |
 | --- | --- | --- | --- |
@@ -30,6 +33,11 @@ writer's behavior; neutral mesh models and all game-specific adapters remain ope
 A Linux consumer restored exact Core/Media `.7` packages in locked mode into an
 empty cache without project references or a sibling source checkout, then passed
 fourteen checks. Its committed package lock remained byte-identical.
+The consumer entry point was subsequently converted to an explicitly documented
+`Main` without changing behavior or `.7` pins. A fresh empty-cache Linux locked
+restore/build again passed all fourteen checks with zero warnings/errors and an
+unchanged lock. Evidence: `TestOutput/pending-navigation/consumer-main-linux.log`
+and immutable label `acceptance-20260909-consumer-main-v7`.
 No public NuGet publication is implied.
 
 ## Application checks
@@ -37,9 +45,11 @@ No public NuGet publication is implied.
 | Increment | Executed evidence | Remaining limits |
 | --- | --- | --- |
 | BMT Explore and actors | Combined Windows build; 107 focused tests; GUI statistics/inventory, level candidates, navigation, recovery-input independence, visible options and same-path/empty thumbnail refresh | Seeded inventory, rendered equipment parity and full map/recovery/corpus matrix |
+| BMT generated inventory and FaceGen | 77 Windows actor/path tests, real Boone generated/empty equipment GLBs, 17 TRI and 11 EGM tests, and GUI seed/level/source-reset checks pass; Linux gates pass | Windows bundle also passes 46 CLI checks and two full actor GUI runs; EGM CLI/render adoption and immersive playback remain open |
 | BMT dialogue/sidecars | Real FNV audio export, native play/pause/seek, repeated lookup and source replacement release; exact diagram node dimensions/offsets, routes, stale links and scrolling | Complete table-cell styling and other-game bindings |
 | BMT LIP | 12 focused tests including independent comparison of 19,405 files; real FO3/FNV CLI samples and malformed-input exits; GUI 124-frame/33-track inspection and frame-30 selection | Actor morph/body playback and audio-clock alignment |
-| BMT portable entrypoint | 154 focused Linux tests pass; 17 synthetic commands pass through both the Windows-hosted portable executable and published Linux binary: folder/ZIP, selections, partial export, overwrite/traversal refusal, voice identity/export, LIP and sidecar failures | Full corpus/rendering/platform coverage remains open |
+| BMT portable entrypoint | 247 focused Linux tests pass; 46 commands pass through the published Linux binary: existing asset/dialogue/LIP/sidecar checks, seeded inventory and strict TRI; locked restore/publish unchanged | Full corpus/rendering/platform coverage remains open |
+| BMT compact navigation `.10` | Final Windows bundle passes eight native navigation/export checks; final Linux source passes 247 focused tests and 46 published commands, with four unchanged locks | Windows application analyzers disabled; Linux retains 70 baseline warnings; complete GUI/game/platform matrix remains open |
 | AWT Explore/export | Windows navigation/source/settings and native thumbnail checks; Linux 330 default tests passed, 186 explicitly filtered; 43 focused corpus/workspace tests passed | Full localization, archive families beyond the verified cabinet adapter and all-explicit corpus coverage |
 | AWT cabinet Explore | Windows build: zero warnings/errors, 351 default tests passed; 19 focused Windows/Linux tests decode 18,653 records across nine cabinets; GUI selection/filter/image/WAVE/export/source replacement and 14 published Linux CLI checks pass; locked restore unchanged | InstallShield 5/7 only; archive companion-dependent models, maps, scripts and dialogue remain explicitly unsupported |
 | AWT dialogue | 16 focused audio tests; GUI clock advance, missing-row disabled playback and refresh cleanup; final Windows build has zero warnings/errors; final Linux eight dialogue tests and published JSON/export/refusal pass | Only verified LCPPC scene layout supported |
@@ -52,7 +62,7 @@ including startup, native-pane navigation, dialogue playback, and CLI JSON routi
 Both self-contained publishes completed without warnings or errors.
 [BMT and NMT published Windows checks](windows-publish-nmt-bmt.md) also passed,
 including source/navigation, recovery-input separation, native dialogue transport,
-LIP/sidecar inspection and unchanged NMT GLB export. All owned processes exited.
+LIP/sidecar inspection and unchanged NMT GLB export. All owned processes exited. The subsequent [actor/FaceGen Windows bundle](windows-publish-bmt-actors.md) also passes its focused published CLI/GUI gates, with the initial unsuccessful GUI attempt retained explicitly.
 
 BMT's combined Windows build disabled application analyzers and shader-pack
 regeneration. Its zero warnings are compilation/behavior evidence, not a globally
@@ -83,17 +93,22 @@ own checks. No macOS host has been validated in this pass.
 
 ## Quality and provenance
 
-The .7 package checkpoint inventory contains 272 authored callables across nine
-evaluated projects with zero XML-documentation or partial-declaration audit findings. Baseline application
-inventories and exclusions are in [the DevTools report](../src/Slfx77.Multitool.DevTools/BASELINE.md).
-All 16 baseline SVG projections parse. The .7 shared graph has 1,453 nodes and
-3,275 edges; its four SVG projections parse. Project/package and symbol/call
-artifacts retain explicit unresolved and runtime-dispatch edges.
+The current shared inventory contains 373 authored callables across ten evaluated
+project/framework combinations, with zero XML-documentation or partial-declaration
+audit findings. Every inventoried source file hash was verified against the current
+checkout before generating the graph: 1,444 nodes and 4,691 edges, with all four SVG
+projections parsed. Baseline application inventories and exclusions remain in
+[the DevTools report](../src/Slfx77.Multitool.DevTools/BASELINE.md). Project/package
+and symbol/call artifacts retain explicit unresolved and runtime-dispatch edges.
 
-Six source-derived complexity ledgers cover 122 checkpoint callables; all
-six scoped checks pass against exact source hashes. One removed authored getter's
-review remains marked removed. The full 272-callable check deliberately fails until
-the remaining 150 callables are reviewed. Changes invalidate affected hashes.
+Individual source-derived complexity reviews now cover 213 of 373 current callables.
+The additional scopes include 49 neutral-scene production callables and 19 Explore
+shell callables; both scoped checks pass. Four historical identities remain marked
+removed. The full check deliberately exits 1 because 160 current shared callables
+are unreviewed. Changes invalidate affected hashes. The exact current inventory
+hash is `2349acb861ab653e940b8aec6c503ef9176d4fa2238a2a85edee3314d85890f4`;
+merged reviews, graphs, checks and receipt are under
+`TestOutput/pending-navigation/shared-quality-v10/`. This does not complete M6.
 At the earlier .6 checkpoint, ReSharper 2026.2.1 CleanupCode completed and its diff
 was reviewed. That InspectCode run reports zero errors, 36 warnings with [member-specific decisions](inspection-exceptions.md),
 and 62 informational notes retained for follow-up. Independent shared types were manually extracted

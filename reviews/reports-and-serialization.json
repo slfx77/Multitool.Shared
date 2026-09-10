@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.Write(System.String,Slfx77.Multitool.DevTools.SourceInventory)",
+      "sourceHash": "01EF2F477A76E0D1A16E9BE72D7F5358F4427644729ACC712278B1B369F7B60E",
+      "status": "reviewed",
+      "inputVariables": "N/E = inventory node/edge counts; S = total serialized graph, diagnostic, label and projection characters; I = maximum identifier length; P = output-path length.",
+      "time": "Expected O(N + E + S + P). Worst O((N + E)^2 * (I + 1) + S + P) with adversarial ordinal hash collisions in projection dictionaries.",
+      "auxiliarySpace": "O(N + E + S + P), with each projection released before the next and serializer output retained only for its write.",
+      "assumptions": "Four fixed projections; valid unique node identities with every edge endpoint present; ordinary DTO serialization and fixed-width numeric formatting.",
+      "externalCosts": "Directory creation, JSON reflection metadata initialization, UTF-8 encoding, filesystem writes/rename/cleanup and storage latency. Runtime reflection/dynamic calls described in graph text are not executed.",
+      "evidence": "Direct source inspection on 2026-09-09. Writes one full graph DTO, then projects all inventory edges four times. Each projection scans nodes/edges and writes complete labels; no graph-depth recursion or transitive-closure search occurs.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.WriteProjection(System.String,System.String,Slfx77.Multitool.DevTools.SourceInventory,System.String[])",
+      "sourceHash": "2677911D380715F13EF8E977E64FF09413B8BDE128BDB87F60D62D62F09D6DDB",
+      "status": "reviewed",
+      "inputVariables": "N/E = all inventory node/edge counts; S = retained textual/DOT/SVG output size; I = maximum identifier length; P = path characters.",
+      "time": "Expected O(N + E + S + P); worst O((N + E)^2 * (I + 1) + S + P) for hashing/identifier comparisons under complete collisions.",
+      "auxiliarySpace": "O(N + E + S + P) for selected arrays, endpoint set, node index, builders and final strings.",
+      "assumptions": "Private callers supply one to three edge kinds; identities are unique and all edge endpoints have inventory nodes. String equality/hashing scans identifier characters.",
+      "externalCosts": "Three atomic text writes through ReportJson.WriteText, including UTF-8 encoding and filesystem costs; SVG generation cost is included.",
+      "evidence": "Direct source inspection on 2026-09-09. Filters edges once, hashes both endpoints, filters nodes once and creates one index dictionary. Separate node/edge loops append labels; fixed Replace/escaping passes are linear in emitted text.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.WriteSvg(System.String,System.String,Slfx77.Multitool.DevTools.GraphNode[],Slfx77.Multitool.DevTools.GraphEdge[],System.Collections.Generic.Dictionary{System.String,System.Int32})",
+      "sourceHash": "9B9CB6F2B42D7E80FBF15D3E1271F4ADB4E69CB1666375913702EDFA445E0381",
+      "status": "reviewed",
+      "inputVariables": "N/E = selected node/edge counts; S = SVG characters including full tooltip labels; I = maximum endpoint identifier length; P = output path length.",
+      "time": "Expected O(N + E + S + P); worst O(E * N * (I + 1) + N + S + P) from edge endpoint dictionary lookups.",
+      "auxiliarySpace": "O(S + P) additional to caller-owned graph arrays and index dictionary; includes the builder, final string and largest escaped label.",
+      "assumptions": "Every endpoint resolves; indexes describe the node array; node count fits signed coordinate arithmetic; fixed four-column layout and ordinary ordinal hashing.",
+      "externalCosts": "UTF-8 encoding and atomic file replacement through ReportJson.WriteText. Browser rendering and Graphviz layout are outside this method.",
+      "evidence": "Direct source inspection on 2026-09-09. Emits one line path per edge and one labeled group per node. Full identities remain in tooltips; only visible labels are clipped. It never traverses reachable graph paths.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.DotEscape(System.String)",
+      "sourceHash": "244F69721A8CB4CC51F49F70D90ECAD03980F6AC8F9FC8F6A6DBA850E4A10E7E",
+      "status": "reviewed",
+      "inputVariables": "L = input UTF-16 code units.",
+      "time": "O(L + 1) worst and expected across five fixed linear passes.",
+      "auxiliarySpace": "O(L + 1) for printable text and bounded-expansion replacements.",
+      "assumptions": "Valid non-null input; escape expansion is bounded per input code unit.",
+      "externalCosts": "String/runtime allocation; no I/O.",
+      "evidence": "Direct source inspection on 2026-09-09. Printable handles invalid controls/surrogates, then ordinal replacements escape slash/quote/newline and remove carriage return. Replacement count is independent of input.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.XmlEscape(System.String)",
+      "sourceHash": "B839C5B02F23289490CFBF30B6F248C1BE05DB7716277FF7361EF7537C3D93D9",
+      "status": "reviewed",
+      "inputVariables": "L = input UTF-16 code units.",
+      "time": "O(L + 1) worst and expected.",
+      "auxiliarySpace": "O(L + 1) for printable text and bounded XML entities.",
+      "assumptions": "Valid non-null input; SecurityElement.Escape uses standard fixed XML entity replacements.",
+      "externalCosts": "Framework XML escaping and managed allocation; no I/O.",
+      "evidence": "Direct source inspection on 2026-09-09. Calls Printable once and XML-escapes its bounded-size result once; does not parse XML or enumerate graph data.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.GraphReports.Printable(System.String)",
+      "sourceHash": "D6734165679EB42502186BD25F03B29933C0043CF818E8A65E4ECED9908905E9",
+      "status": "reviewed",
+      "inputVariables": "L = input UTF-16 code units.",
+      "time": "O(L + 1) worst and expected.",
+      "auxiliarySpace": "O(L + 1), with at most six output characters per invalid code unit and a final copy.",
+      "assumptions": "Valid non-null input; character classification and four-digit hexadecimal formatting have fixed cost.",
+      "externalCosts": "Managed builder allocation; no I/O.",
+      "evidence": "Direct source inspection on 2026-09-09. Each input code unit is visited once; a valid surrogate pair advances the index by two. Invalid single units become literal Unicode escapes.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ReportJson.Read``1(System.String)",
+      "sourceHash": "753AD8BFCA27E3DFAAFD0F545CA0A8B91CB6FD2D0310D5D5BD6B08CDEF19402D",
+      "status": "reviewed",
+      "inputVariables": "B = file bytes; R = returned object graph size; P = path characters; C(T,B) = type/converter deserialization work.",
+      "time": "O(B + P + C(T,B)); O(B + P) for ordinary maintained DTOs with linear field conversion, excluding one-time serializer metadata setup.",
+      "auxiliarySpace": "O(B + R + P) for decoded text and returned objects, plus converter-owned auxiliary space.",
+      "assumptions": "Default maintained DTO properties; arbitrary T constructors/getters/converters have separately accounted costs. Serializer depth/invalid JSON can terminate early with an exception.",
+      "externalCosts": "Full file read, decoding, reflection metadata initialization, user type/converter code, filesystem latency and exceptions.",
+      "evidence": "Direct source inspection on 2026-09-09. Reads the entire file into one string, then deserializes once and rejects a null result. It provides no streaming or fixed-memory claim.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ReportJson.Write``1(System.String,``0)",
+      "sourceHash": "89CFD438B91CCAFD492FE5ED3679C1666E5EF9B1B632F736D6C9C6DA23F61417",
+      "status": "reviewed",
+      "inputVariables": "S = serialized JSON characters; P = destination path length; C(T) = serialization traversal/getter/converter work.",
+      "time": "O(C(T) + S + P), normally O(S + P) for the maintained acyclic DTO graph.",
+      "auxiliarySpace": "O(S + P) plus serializer/converter auxiliary state; retains serialized text and the newline-appended copy.",
+      "assumptions": "Fixed configured indentation/naming; arbitrary custom T getters or converters are not assumed constant-time. Unsupported cycles/depth can fail before writing.",
+      "externalCosts": "Reflection metadata initialization, property/converter execution, encoding and filesystem replacement through WriteText.",
+      "evidence": "Direct source inspection on 2026-09-09. Serializes the value once, appends one newline, and performs one atomic-text write; no additional traversal of the object graph occurs in this wrapper.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ReportJson.WriteText(System.String,System.String)",
+      "sourceHash": "726F36EE93D3331641DB43594B1E2E4900FDD893403C305ABABCD333B6AF684A",
+      "status": "reviewed",
+      "inputVariables": "L = text characters; P = fully resolved path characters.",
+      "time": "O(L + P) managed work, plus filesystem operations.",
+      "auxiliarySpace": "O(P) managed auxiliary path data plus bounded framework encoder buffers; caller-owned text is excluded.",
+      "assumptions": "Sibling temporary file keeps rename on the destination filesystem; framework WriteAllText streams UTF-8 through bounded buffers; output encoding expansion is bounded.",
+      "externalCosts": "Path canonicalization, directory creation, OS random GUID generation, full byte write, overwrite rename and failed-write cleanup. Filesystem latency/metadata/security checks are external.",
+      "evidence": "Direct source inspection on 2026-09-09. Creates one unique sibling path, writes once, renames once and checks/deletes that owned temporary in finally. It does not copy the supplied text to another full managed string.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ReportJson.Hash(System.String)",
+      "sourceHash": "83245F38FF5FEB5025205B39BA56D51F3D17CF7841DD2A5E635EC92DCC02D59A",
+      "status": "reviewed",
+      "inputVariables": "L = text UTF-16 code units; B = resulting UTF-8 bytes, B <= 3L for replacement-fallback UTF-8.",
+      "time": "O(L + B + 1) worst and expected; SHA-256 processes each encoded byte once.",
+      "auxiliarySpace": "O(B + 1) for encoded input, fixed 32-byte digest and fixed 64-character hexadecimal result.",
+      "assumptions": "Non-null input; fixed SHA-256 algorithm and standard UTF-8 fallback.",
+      "externalCosts": "Framework UTF-8 encoder and platform SHA-256 implementation costs; no I/O.",
+      "evidence": "Direct source inspection on 2026-09-09. Encodes the entire string once, hashes the resulting array once and hex-encodes the fixed digest. This method is intentionally not a bounded-input-buffer stream.",
+      "reviewer": "Codex /root"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.DevTools/Slfx77.Multitool.DevTools.csproj@net10.0::M:Slfx77.Multitool.DevTools.ReportJson.HashFile(System.String)",
+      "sourceHash": "DC960FBFDE5586F447C66FDD43AB9DC5EE011C7E5C7884835C7C57C2B1E748CF",
+      "status": "reviewed",
+      "inputVariables": "B = file bytes; P = path characters.",
+      "time": "O(B + P) managed/framework hashing work plus file I/O.",
+      "auxiliarySpace": "O(P + 1) auxiliary memory for file/crypto buffers and a fixed digest/result; independent of B.",
+      "assumptions": "Framework SHA256.HashData(Stream) reads through bounded buffers; the file is finite and readable.",
+      "externalCosts": "Open/read/dispose filesystem operations and platform SHA-256 implementation; source mutation during hashing is outside this fingerprint helper contract.",
+      "evidence": "Direct source inspection on 2026-09-09. Opens one read stream under using, hashes it incrementally and hex-encodes only the 32-byte result; it never calls ReadAllBytes.",
+      "reviewer": "Codex /root"
+    }
+  ]
+}

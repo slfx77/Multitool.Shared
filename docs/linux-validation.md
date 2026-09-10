@@ -500,3 +500,50 @@ raw measurements, review coverage and limits are in
 [selection performance](selection-performance.md). At this package checkpoint, accepted app pins remain
 BMT/AWT `.4`, NMT `.5` and OTV `.2`; package availability does not claim application
 adoption or a public release.
+
+
+## Bethesda actor, TRI, EGM and portable-path acceptance
+
+`acceptance-20260909-bmt-actors-tri-egm-v2` captures 5,241 application files.
+Archive SHA-256:
+`6ef83613c6d395cdf9dfc7716d5a237fed8b11b509f33abda434ee2cfb02d4cc`.
+The complete committed framework/RID lock matrix restored unchanged before
+portable compilation. All **247 focused tests passed**, without skips. The
+analyzer-enabled build completed in 8m08.04 with zero errors and 70 diagnostics
+attributed to unchanged test files. New actor/path/TRI/EGM diagnostics had been
+resolved; the remaining backlog is not cleared by this gate.
+
+The initial publication failed because global `linux-x64` flowed into DDXConv,
+which the application uses as a managed library. Its project reference now
+removes `RuntimeIdentifier`, `SelfContained`, and `PublishSingleFile` from that
+reference invocation. The application's existing self-contained executable
+reference exception now applies to portable and Windows targets. DDXConv's
+standalone configuration remains independent.
+
+A fresh `acceptance-20260909-bmt-publish-v3` snapshot restored the complete matrix
+in locked mode and published the self-contained, trimmed Linux binary with zero
+warnings/errors. Archive SHA-256:
+`bb160ee978e579e6fe65cacdd68e49e0a24435094756a1952515b4baffebb9e8`.
+Its source comparison with the tested snapshot contains exactly the project
+configuration and two documentation files; every application/test C# file is
+identical. The `bmt-publish` phase intentionally runs restore, publish and actual
+CLI smoke tests; it does not rerun the preceding 247-test suite.
+
+All **46 published commands** pass: 17 existing asset/dialogue/LIP/sidecar checks,
+12 generated-inventory cases, and 17 TRI inspection/data/malformed-input cases.
+The actor cases include repeatable seed, level eligibility, explicit empty output,
+partial missing/cyclic results, invalid input and overwrite refusal. Fixtures are
+synthetic; the separate Windows private-corpus geometry checks remain separate.
+Final Linux executable SHA-256:
+`a1d178838c767a0cf89bc346cc0dd12eb6705babdbb73502c71ad42595252b2d`.
+All four committed package locks remain byte-identical after publication.
+
+The test run used immutable Bash SHA-256
+`32a7370fd2448bb632b8c046cb7cf7690a3fcbf0f72a296b720f165f6641fbd5`;
+the successful publish used
+`8dbeeeb5109122d65f86d95c691161df1d11bcb0232700892b53379a5740c575`.
+Receipts, commands, individual exits and the source comparison are in
+`TestOutput/linux-acceptance/<label>`, including `tested-source-delta.json` in the
+publish run. This validates the actor and strict format-reader increment;
+EGM reader adoption into CLI/rendering, synchronized facial/body playback, and
+broader recovery/game/platform coverage remain outstanding.

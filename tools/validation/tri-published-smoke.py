@@ -138,6 +138,7 @@ def main() -> int:
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout-seconds", type=float, default=60)
+    parser.add_argument("--no-gui", action="store_true", help="Explicitly select CLI routing from a Windows GUI bundle")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     if not binary.is_file() or args.timeout_seconds <= 0:
@@ -145,6 +146,8 @@ def main() -> int:
     args.output.mkdir(parents=True, exist_ok=True)
     run_directory = Path(tempfile.mkdtemp(prefix="tri-smoke-", dir=args.output.resolve()))
     command = ["dotnet", str(binary)] if binary.suffix.lower() == ".dll" else [str(binary)]
+    if args.no_gui:
+        command.append("--no-gui")
     hashes = {str(binary): file_hash(binary)}
     managed = binary.with_suffix(".dll")
     if managed.is_file():

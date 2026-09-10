@@ -34,13 +34,31 @@ malformed entries display the failed-image marker. Reset left zero current or
 retired realized bitmaps. The process closed normally with exit code zero, and
 exact-window Windows Graphics Capture images were inspected.
 
-These checks validate the shared component, not an application's adoption. They
-do not establish private-corpus decoder parity, complete export-selection
-semantics or acceptance of every supported DPI and input device.
+The combined shared revision `124f8f7` passed eight checks on its own normal
+build, including exclusive Image zoom/Thumbnails/Media visibility and retained
+selection when switching back. PDB checks record compiled source against that
+revision, including explicit CRLF/LF equivalence for retained files.
+
+AWT's Textures pane now instantiates this control and removes its local template
+and container handler. Its clean recursive `awtg2` build and publish passed with
+zero warnings/errors. Thirteen application checks cover actual alpha images,
+checkbox filters, source refresh, repeated scrolling, preview/language retention,
+malformed-image clearing and refusal to export stale pixels. Both application
+processes closed normally. Independent source review and published MIT notice
+checks passed; the two source files and exact shared pin are integrated into the
+original AWT workspace with unrelated work preserved.
+
+These checks do not establish private-corpus decoder parity, complete
+export-selection semantics or acceptance of every supported DPI and input device.
+Application memory samples are observations, not a proof of native memory bounds.
 
 Local evidence is under ignored `TestOutput/pending-stock-controls/`:
 `thumbnail-gallery-native-v1-1/receipt.json`,
 `thumbnail-gallery-shared-pdb-v1.json`, `thumbnail-gallery-native-pdb-v1.json`,
 `thumbnail-gallery-native-v1-build.log`, and `awt-gallery-donor.json`.
+Combined and consumer evidence is recorded in
+`thumbnail-gallery-component-acceptance.json`,
+`awt-thumbnail-gallery-v2-acceptance.json`, and
+`awt-thumbnail-gallery-v2-integration.json`.
 AWT's MIT terms and donor source hashes remain in `Browsing/NOTICE.md`,
 `Browsing/LICENSE.AWT.txt`, and `Images/NOTICE.md`.

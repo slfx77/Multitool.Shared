@@ -78,7 +78,7 @@ into the original working repository.
 | Submodule source builds | Four isolated applications use pinned source references; one clean recursive NMT checkout and locked restore pass | Final consumer snapshots, complete locks, fresh recursive checkout builds |
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
-| Browser/gallery/images | Shared image control and selected pixel/layout helpers adopted in AWT/NMT; shared thumbnail scheduler/items adopted in AWT | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity; remaining browser/controller extraction |
+| Browser/gallery/images | Shared image control and pixel/layout helpers adopted in AWT/NMT; AWT uses the actual shared thumbnail template/recycling plus scheduler/items, with 13 application checks and a clean build/publish | Remaining browser/filter/selection controller extraction; other consumer gallery/image adoption, recursion and cache/cancellation parity |
 | Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive and dialogue accepted with 45 plus 27 native checks; Bethesda asset audio accepted with 82 native checks; OTV native WAV/MCI accepted; NMT candidate pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
@@ -111,7 +111,7 @@ snapshot and retain unrelated staged or working changes. NMT's original workspac
 has not received that integration; its video startup and subsequent UI feedback
 are being verified in the isolated implementation checkout.
 
-AWT's original workspace uses shared revision `5561f70`. Audio and Archive both
+AWT's accepted audio increment uses shared revision `5561f70`. Audio and Archive both
 instantiate the actual shared native preview and session owner; the separate
 `PreparedArchiveWave` implementation is removed. A clean recursive Windows build
 and default publish passed with normal analyzers and zero warnings/errors.
@@ -138,6 +138,30 @@ Upstream whole-payload decoding remains unchanged. The new portable owner/file c
 Linux gate (Core 117, Media 44, DevTools 25), with unchanged portable paths verified
 through the later WinUI-only failure-message fix. These results do not claim a
 fresh complete AWT Linux/macOS or private-corpus run.
+
+AWT's original workspace now uses `124f8f7` for the shared thumbnail gallery.
+Its Textures pane removes the application tile template and phased recycling
+handler and instantiates `ThumbnailGallery`; format filtering, decoding and
+export remain adapters. The clean recursive `awtg2` Windows build and default
+publish passed with zero warnings/errors. Thirteen application checks cover
+alpha presentation, checkbox filter retention, repeated gallery scrolling,
+source refresh, language/navigation retention, and malformed-selection clearing
+with no stale export. Both owned processes exited normally. An independent
+two-file source review passed, and the new Browsing MIT notices match their
+published bundle and runtime copies. All 331 authored portable source paths from
+the six-test dialogue gate remain unchanged; this GUI extraction adds no fresh
+Linux/macOS claim. `awt-thumbnail-gallery-v2-acceptance.json` and
+`awt-thumbnail-gallery-v2-integration.json` record the exact source, payload,
+limits and preserved original HEAD/staged entries.
+
+Shared `WindowLifetime` coordinates asynchronous owner cleanup before native
+window destruction. Seven native modes exercise ordinary, delayed, reentrant,
+failing and direct closure; applications must still provide complete ordered
+owner cleanup. The shared gallery separately passed six isolated and eight
+combined checks for realization, bitmap release, source identity and retained
+navigation. Shared media remount refresh passed 27 combined checks, preserving
+the native player/source/volume while restoring correct stock captions after
+unload and reload. These component receipts do not replace consumer gates.
 
 OTV also received `73da470` with its shared workflow cards and column splitter.
 The clean Windows build/publish passed with zero warnings/errors; its published

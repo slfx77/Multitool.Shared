@@ -12,6 +12,10 @@ AWT means AweMultitool (repository directory `JimmyPCTool`); NMT means Neversoft
 
 AWT terms are retained verbatim in `LICENSE.AWT.txt`; NMT terms are retained verbatim in `LICENSE.NMT.txt`.
 
+`PanelWidthClamp` additionally supports a two-pane layout with parent-slot width
+constraints and a retained star-sized preview. This shared adaptation retains
+the donor notice and leaves the original three-pane calculation unchanged.
+
 The rounded clip extraction preserves NMT's composition rectangle and resize behavior. The shared attachment adds explicit ownership: its view owner disposes the resize subscription and clip when permanently retiring that view. NMT's model and video views use this shared implementation. Audio-only transport uses the SDK's own rounded control panel with sufficient layout height and does not need a composition clip.
 
 The shared adaptation separates application format decoding from image presentation, and preserves the applicable donor notices. No third-party decoder implementation is included in these files.

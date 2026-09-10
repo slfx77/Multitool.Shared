@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>
-///     Keeps a three-panel column layout inside the window. The side panels
+///     Keeps a two- or three-panel column layout inside the window. The side panels
 ///     are pixel-sized (so on large windows every extra pixel goes to the star
 ///     middle column), which means a too-narrow window would push content off
 ///     the right edge. When the panels plus the middle column's minimum cannot
@@ -17,8 +19,24 @@ public sealed class PanelWidthClamp
     private readonly Grid _grid;
     private readonly ColumnDefinition _left;
     private readonly ColumnDefinition _middle;
-    private readonly ColumnDefinition _right;
+    private readonly ColumnDefinition? _right;
     private bool _updating;
+
+    /// <summary>
+    /// Keeps a pixel-sized left panel and a star-sized preview inside their allocated layout slots.
+    /// The left column only shrinks, down to its declared minimum; widening remains a splitter action.
+    /// The caller must choose column minima whose sum fits the smallest supported content area.
+    /// </summary>
+    /// <param name="grid">The two-pane grid, including any splitter columns.</param>
+    /// <param name="left">The pixel-sized column that yields width when space is constrained.</param>
+    /// <param name="preview">The flexible preview column, whose minimum reserves accessible controls.</param>
+    public PanelWidthClamp(Grid grid, ColumnDefinition left, ColumnDefinition preview)
+    {
+        _grid = grid;
+        _left = left;
+        _middle = preview;
+        grid.LayoutUpdated += (_, _) => Apply();
+    }
 
     /// <summary>Connects the existing layout controls without replacing their content or selection.</summary>
     public PanelWidthClamp(
@@ -53,15 +71,23 @@ public sealed class PanelWidthClamp
         var origin = _grid.TransformToVisual(null)
             .TransformPoint(new Windows.Foundation.Point(0, 0));
         var rightInset = (_grid.Parent as Grid)?.Padding.Right ?? 0;
-        var available = root.Size.Width - origin.X - rightInset;
+        var available = _right is null
+            ? AvailableColumnWidth()
+            : root.Size.Width - origin.X - rightInset;
         if (available <= 0) return;
+
+        // A splitter can assign an absolute width to the preview. Keep all extra
+        // space with that column on the next resize, including after a drag.
+        if (_right is null && !_middle.Width.IsStar)
+            _middle.Width = new GridLength(1, GridUnitType.Star);
 
         var fixedGaps = _grid.ColumnDefinitions
             .Where(column => column != _left && column != _middle && column != _right)
             .Sum(column => column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth);
+        if (_right is null) fixedGaps += _grid.ColumnSpacing * Math.Max(0, _grid.ColumnDefinitions.Count - 1);
 
         var leftWidth = _left.Width.IsAbsolute ? _left.Width.Value : _left.ActualWidth;
-        var rightWidth = _right.Width.IsAbsolute ? _right.Width.Value : _right.ActualWidth;
+        var rightWidth = _right is null ? 0 : _right.Width.IsAbsolute ? _right.Width.Value : _right.ActualWidth;
         var overflow = leftWidth + rightWidth + fixedGaps + _middle.MinWidth - available;
         if (overflow <= 0) return;
 
@@ -72,7 +98,7 @@ public sealed class PanelWidthClamp
             if (leftGive > 0) _left.Width = new GridLength(leftWidth - leftGive);
 
             overflow -= leftGive;
-            if (overflow > 0)
+            if (overflow > 0 && _right is not null)
             {
                 var rightGive = Math.Min(overflow, Math.Max(0, rightWidth - _right.MinWidth));
                 if (rightGive > 0) _right.Width = new GridLength(rightWidth - rightGive);
@@ -83,4 +109,41 @@ public sealed class PanelWidthClamp
             _updating = false;
         }
     }
+
+    /// <summary>
+    /// Finds the visible column allocation without trusting an inflated DesiredSize or ActualWidth.
+    /// Each ancestor's parent-assigned slot constrains the right edge independently, so shell margins
+    /// and content padding remain respected even when a child minimum overflows its own slot.
+    /// </summary>
+    /// <returns>The finite width available for columns, excluding this grid's padding and border.</returns>
+    private double AvailableColumnWidth()
+    {
+        var right = _grid.XamlRoot.Size.Width;
+        for (DependencyObject? current = _grid; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is not FrameworkElement element || VisualTreeHelper.GetParent(current) is not UIElement parent)
+                continue;
+            var slot = LayoutInformation.GetLayoutSlot(element);
+            if (slot.Width <= 0 || !double.IsFinite(slot.Width)) continue;
+            var inset = RightContentInset(element);
+            var edge = parent.TransformToVisual(null).TransformPoint(
+                new Windows.Foundation.Point(slot.Right - element.Margin.Right - inset, slot.Top)).X;
+            right = Math.Min(right, edge);
+        }
+        var left = _grid.TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(
+            _grid.Padding.Left + _grid.BorderThickness.Left, 0)).X;
+        return right - left;
+    }
+
+    /// <summary>Reads public content insets without inspecting or replacing native control templates.</summary>
+    /// <param name="element">An ancestor that may reserve space inside its arranged bounds.</param>
+    /// <returns>The right padding and border that precede the ancestor's content edge.</returns>
+    private static double RightContentInset(FrameworkElement element) => element switch
+    {
+        Grid grid => grid.Padding.Right + grid.BorderThickness.Right,
+        Border border => border.Padding.Right + border.BorderThickness.Right,
+        Control control => control.Padding.Right + control.BorderThickness.Right,
+        ContentPresenter presenter => presenter.Padding.Right + presenter.BorderThickness.Right,
+        _ => 0
+    };
 }

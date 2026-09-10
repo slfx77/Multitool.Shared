@@ -57,6 +57,25 @@ common existing panel resize and collapse behavior. Both applications consume
 only supply application padding through `BasedOn` aliases. Other domain-specific
 styles remain application-owned.
 
+`PanelWidthClamp(grid, left, preview)` also supports a fixed left pane and a
+flexible preview. It restores the preview's star sizing after a splitter assigns
+an absolute width, and shrinks only the left column when necessary. Parent-assigned
+layout slots, margins, padding and borders constrain the available width; an
+inflated child `ActualWidth` cannot make off-window controls appear to fit.
+Callers must choose minima that fit their smallest supported content area. This
+path assumes an untransformed, horizontally stretched layout; the existing
+three-pane calculation is unchanged.
+
+The isolated responsive gallery verifies a 360-pixel initial left pane,
+pointer and keyboard resizing, shrink/grow after dragging, retained source,
+zoom and search state, and complete right-card allocation at 800 and 850 pixels.
+Its real pseudo-localized fit/filter/dimension header measures 415.14 pixels
+including card insets, within the proposed 420-pixel preview minimum. Ten native
+checks passed on the final fixture with normal process exit at 1.0 DPI; the
+normal build had no warnings or errors and both assembly/PDB source checks
+passed. Scaled or rotated ancestors and additional display DPIs were not tested.
+OTV adoption of this two-pane overload remains a separate consumer gate.
+
 AWT retires the previous preview job and decoded export cache before changing
 the focused texture or clearing selection. A decode failure therefore cannot
 export the previous bitmap under the newly selected source name. Its depth,

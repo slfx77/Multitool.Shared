@@ -31,6 +31,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
     private readonly MediaRemountPreview _remount;
+    private readonly PaneWidthPreview _panes;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
     private readonly Button _titleAction = new();
@@ -79,6 +80,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _remount = new MediaRemountPreview(_localization);
         _remount.View.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_remount.View);
+        _panes = new PaneWidthPreview(_localization);
+        workspace.Children.Add(_panes.View);
         _settings.Visibility = Visibility.Collapsed;
         _shell.Workspace = workspace;
         var mediaItem = new NavigationViewItem { Tag = "media", Icon = new SymbolIcon(Symbol.Play) };
@@ -108,6 +111,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(thumbnailsItem, ContentControl.ContentProperty, "Gallery.Thumbnails");
         AutomationProperties.SetAutomationId(thumbnailsItem, "Gallery.Thumbnails");
         _shell.ExploreNavigationItem.MenuItems.Add(thumbnailsItem);
+        var panesItem = new NavigationViewItem { Tag = "panes", Content = "Pane widths", Icon = new SymbolIcon(Symbol.AllApps) };
+        AutomationProperties.SetAutomationId(panesItem, "Gallery.Panes");
+        _shell.ExploreNavigationItem.MenuItems.Add(panesItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.Navigation.SelectedItem = mediaItem;
         _transport.SetLocalization(_localization);
@@ -379,7 +385,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
         var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
         _remount.View.Visibility = remount ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount ? Visibility.Collapsed : Visibility.Visible;
+        var panes = args.SelectedItem is NavigationViewItem { Tag: "panes" };
+        _panes.View.Visibility = panes ? Visibility.Visible : Visibility.Collapsed;
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount || panes
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Exercises capability-based command visibility against the current retained synthetic source.</summary>

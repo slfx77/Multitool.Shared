@@ -29,4 +29,8 @@ internal sealed record EvaluatedProject(
     string FrameworkVersion,
     string PlatformIdentifier,
     bool DisableTransitiveProjectReferences,
-    string AssetsFile);
+    string AssetsFile)
+{
+    /// <summary>Gets the evaluated SDK identity/signing contract used for current source references.</summary>
+    internal EvaluatedAssemblyIdentity? AssemblyIdentity { get; init; }
+}

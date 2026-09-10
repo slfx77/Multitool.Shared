@@ -151,3 +151,66 @@ files/no output directories. Filesystem-link rejection is source-reviewed but
 not a privilege-dependent native-link test in this Windows run. These tool
 results are separate from the subsequent scene inventory/review regeneration.
 Exact payload/source receipts are under `TestOutput/pending-semantic-imports/`.
+
+## Source assembly identity for packaged APIs
+
+Source references also need the identity expected by restored external APIs.
+For example, the packaged SharpGLTF Toolkit references signed
+`SharpGLTF.Core, Version=1.0.0.0`; a source compilation with Roslyn's unsigned
+`0.0.0.0` defaults cannot stand in for that assembly even when its types have
+the correct names. Imported ownership alone did not correct this boundary.
+
+The analyzer now captures evaluated `AssemblyVersion`, `Version`, the SDK
+assembly-info/version generation switches, and compiler signing inputs. When
+SDK version generation is enabled, it adds an explicit assembly-version
+attribute to compilation-only syntax using the captured compilation's language
+version. That synthetic support tree contributes no authored methods or source
+coverage. An explicit numeric assembly version takes precedence; otherwise a
+supported numeric package version supplies the SDK default. When generation is
+disabled, captured source assembly attributes determine the version instead.
+The bounded implementation follows the installed SDK's
+`Microsoft.NET.GenerateAssemblyInfo.targets` contract without executing its
+`GetAssemblyVersion` or generation targets.
+
+For an evaluated `.snk` or `.pub` key, the analyzer verifies a contained,
+non-link path before reading it, checks its SHA-256 before and after public
+Roslyn key-file interpretation, and freezes only the resulting public key in
+the semantic compilation. No project assembly is emitted or loaded, no machine
+key container is consulted, and private key bytes are never put in the report.
+The key is recorded as an `assembly-signing-key` or
+`semantic-reference-signing-key` exclusion with its hash. Each captured project
+also has a `source-assembly:` graph node containing the actual Roslyn display
+identity and an `assembly-identity` provenance edge. File/informational versions
+do not affect CLR API binding. Public-sign/delay-sign options are captured for
+identity construction; this operation does not sign or validate a binary.
+
+Unsupported flags, conflicting key paths, missing/outside/linked keys,
+certificate/password or machine-container resolution, source key-file/key-name
+or signature-key attributes, duplicate version attributes, and nonconstant,
+wildcard or invalid versions make the affected inventory incomplete. Supported
+numeric versions have two through four decimal components in `0..65534`;
+package prerelease/build suffixes use nonempty dot-separated ASCII identifiers.
+Custom targets that rewrite compiler identity after evaluation are outside this
+evaluation-only contract. Concurrent filesystem replacement remains outside the
+snapshot guarantee; the key checks bracket Roslyn's file read rather than
+claiming that its internal stream is the hash stream.
+
+Ordinary project-reference visibility, imported source/body ownership, and
+external package metadata rules remain unchanged. A mismatched declared public
+key leaves the external API call unresolved; the tool does not map identities
+by name or fabricate successful resolution. Stale restored assets that provide
+an obsolete package in addition to a source project still need a fresh locked
+restore. JSON source generation, reflection, and the separately identified
+`nameof`/`notnull` analyzer false positives are not changed by this correction.
+
+The separate September 10 identity checkpoint passed all 64 DevTools cases
+(43 prior and 21 new), with zero skips, after public locked restore and a normal
+zero-warning/error build. Its fixture emits only an external API metadata
+assembly against an in-memory signed dependency; no dependency output exists
+for the inventory to load. Both public-sign option values resolve the package
+return type and its source-owned method, source edits change imported hashes,
+and an independently different public key remains unresolved. Other cases cover
+SDK/source version origins and explicit unsupported identities. Exact tool/test
+PDB checks bind 32 and 12 source files respectively. Receipts and preserved
+intermediate failures are under `TestOutput/pending-semantic-identity/`; actual
+scene graph regeneration remains a separate acceptance step.

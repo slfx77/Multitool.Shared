@@ -190,6 +190,7 @@ public static class SourceAnalyzer
         };
         var compilation = CSharpCompilation.Create(project.AssemblyName, trees.Concat(generatedTrees), references,
             new CSharpCompilationOptions(outputKind, allowUnsafe: true));
+        compilation = SourceAssemblyIdentity.Apply(root, project, projectId, compilation, inventory, semanticOnly, cancellationToken);
         return new ProjectCompilation(project, projectPath, projectId, trees, fileHashes, compilation);
     }
 

@@ -1,0 +1,157 @@
+using System.Text.Json.Nodes;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Shell;
+using Windows.Graphics;
+
+namespace Slfx77.Multitool.ControlGallery.Rendering;
+
+/// <summary>Hosts an explicit native atomic sample probe with mounted cleanup and no automatic rendering loop.</summary>
+internal sealed class SceneAtomicProbeWindow : Window, IAsyncDisposable
+{
+    private readonly NativeViewportProbeTrace _trace;
+    private readonly SceneAtomicProbe _probe;
+    private readonly ContentControl _root = new();
+    private readonly Border _left = new() { Width = 512, Height = 128, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+    private readonly SwapChainPanel _right = new() { Width = 128, Height = 128, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+    private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap, MaxHeight = 210 };
+    private readonly WindowLifetime _lifetime;
+    private bool _finished;
+    private bool _closing;
+    private int _failures;
+
+    /// <summary>Creates only managed owners before the real native panels mount.</summary>
+    /// <param name="tracePath">Fresh trace path beside all immutable GPU evidence artifacts.</param>
+    internal SceneAtomicProbeWindow(string tracePath)
+    {
+        _trace = new NativeViewportProbeTrace(tracePath);
+        _probe = new SceneAtomicProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!);
+        var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        AddCommand(commands, "Run atomic checks", "Run", RunAsync);
+        AddCommand(commands, "Read state", "Read", ReadAsync);
+        AddCommand(commands, "Close probe", "Close", RequestCloseAsync);
+        var hosts = new Grid { ColumnSpacing = 12, MinHeight = 256 };
+        hosts.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        hosts.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(_right, 1);
+        hosts.Children.Add(_left);
+        hosts.Children.Add(_right);
+        AutomationProperties.SetAutomationId(_left, "SceneAtomicProbe.Left");
+        AutomationProperties.SetAutomationId(_right, "SceneAtomicProbe.Right");
+        AutomationProperties.SetAutomationId(_state, "SceneAtomicProbe.State");
+        var layout = new Grid { Padding = new Thickness(16), RowSpacing = 12 };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.Children.Add(commands);
+        Grid.SetRow(hosts, 1);
+        layout.Children.Add(hosts);
+        Grid.SetRow(_state, 2);
+        layout.Children.Add(_state);
+        _root.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        _root.VerticalContentAlignment = VerticalAlignment.Stretch;
+        _root.Content = layout;
+        Content = _root;
+        Title = "Atomic native scene sample probe";
+        AppWindow.Resize(new SizeInt32(1000, 750));
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _root.Loaded += OnLoaded;
+        Closed += OnClosed;
+    }
+
+    /// <summary>Creates a real InvokePattern button and observes its entire asynchronous operation.</summary>
+    /// <param name="panel">Owned command row.</param>
+    /// <param name="caption">Visible command caption.</param>
+    /// <param name="id">Stable exact automation suffix.</param>
+    /// <param name="action">Owned operation; native work is separately drained by the probe.</param>
+    private void AddCommand(Panel panel, string caption, string id, Func<Task> action)
+    {
+        var button = new Button { Content = caption };
+        AutomationProperties.SetAutomationId(button, "SceneAtomicProbe." + id);
+        button.Click += async (_, _) =>
+        {
+            try { await action(); }
+            catch (Exception error) { ReportFailure(error); }
+        };
+        panel.Children.Add(button);
+    }
+
+    /// <summary>Runs once with real mounted panels; late completion cannot publish UI after close begins.</summary>
+    /// <returns>The complete observed probe task.</returns>
+    private async Task RunAsync()
+    {
+        if (_closing || _root.XamlRoot is null) throw new InvalidOperationException("The probe must be mounted and open.");
+        await _probe.RunAsync(_left, _right);
+        if (_closing) return;
+        _finished = true;
+        ReadState();
+    }
+
+    /// <summary>Reads actual progress without issuing native rendering or resource operations.</summary>
+    /// <returns>A completed UI publication task.</returns>
+    private Task ReadAsync()
+    {
+        if (!_closing) ReadState();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Publishes actual progress with an explicit pending external pixel-validation boundary.</summary>
+    private void ReadState()
+    {
+        var state = _probe.State;
+        state["finished"] = _finished;
+        state["failures"] = _failures;
+        state["traceFailures"] = _trace.FailureCount;
+        state["mounted"] = _root.XamlRoot is not null;
+        state["pixelValidation"] = "external frozen oracle pending";
+        _state.Text = state.ToJsonString();
+        _trace.Write("state", state);
+    }
+
+    /// <summary>Uses the existing mounted pre-close owner rather than disposing after XAML teardown.</summary>
+    /// <returns>The retained shared close task.</returns>
+    private Task RequestCloseAsync() => _lifetime.CloseAsync();
+
+    /// <summary>Contains observed failures; a late close failure is traced without publishing to an unmounted tree.</summary>
+    /// <param name="error">Actual native, preparation, assertion or cleanup failure.</param>
+    private void ReportFailure(Exception error)
+    {
+        _failures++;
+        _trace.Write("failure", new JsonObject { ["exception"] = error.ToString() });
+        if (!_closing) ReadState();
+    }
+
+    /// <summary>Records actual mounted readiness before the test invokes any native allocation.</summary>
+    /// <param name="sender">Owned root.</param>
+    /// <param name="args">Actual native Loaded event.</param>
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _root.Loaded -= OnLoaded;
+        ReadState();
+    }
+
+    /// <summary>Cancels and drains pending image preparation, then releases proven-retired native users while panels remain mounted.</summary>
+    /// <returns>The complete owner cleanup task, including retained native failure.</returns>
+    private async Task ReleaseOwnersAsync()
+    {
+        _closing = true;
+        _trace.Write("shutdown-begin", new JsonObject { ["mounted"] = _root.XamlRoot is not null });
+        await _probe.DisposeAsync();
+        _trace.Write("shutdown-released", _probe.State);
+    }
+
+    /// <summary>Records actual window closure after mounted owner cleanup and closes the owned evidence sink.</summary>
+    /// <param name="sender">Owned closed window.</param>
+    /// <param name="args">Actual native close event.</param>
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        _trace.Write("closed", new JsonObject { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount });
+        _trace.Dispose();
+    }
+
+    /// <summary>Awaits the same window-owned cleanup if the application explicitly retires this dev mode.</summary>
+    /// <returns>The shared lifetime's retained cleanup task.</returns>
+    public ValueTask DisposeAsync() => _lifetime.DisposeAsync();
+}

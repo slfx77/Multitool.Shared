@@ -80,11 +80,21 @@ into the original working repository.
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
 | Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence | Remaining browser/filter/selection controller extraction; Bethesda gallery/image adoption, recursion and cache/cancellation parity |
 | Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
-| Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
+| Models/maps/inspection | Shared indexed scenes now retain skins, complete influence sets, TRS/cubic tracks and explicit full-matrix protocols; portable encoding and source ownership are verified | Application adapters and rendered skeletal parity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
 | Immersive dialogue/Skyrim | Verified individual formats and staged clock work | Actual actor/audio/morph integration and fixture-backed GUI/CLI acceptance |
 | Quality/licensing | Historical accepted checkpoints retained | Current graphs/reviews/diagnostics, duplication reduction and preserved notices |
+
+The [scene contract and exporter increment](neutral-scenes.md) is merged in Shared.
+Merged Windows execution passes 159 Core cases with one existing symbolic-link
+privilege skip and all 77 Media cases; Linux passes all 160 Core and 77 Media cases.
+Independent four-, eight- and ten-influence GLBs pass Khronos validation and raw
+geometry/weight checks. Application adapters and renderer adoption remain open.
+The gallery publish gate also exposed a missing `EnableMsixTooling` setting:
+the SDK must include the application's PRI with its compiled XAML resources.
+The corrected published gallery passes 11 native checks, including real audio,
+image retention, stopping on pane departure and normal window closure.
 
 The accepted compact-navigation checkpoint uses shared package version
 `0.1.0-preview.20260909.10`. Shared source revisions `3215a57` and `794b1b2`

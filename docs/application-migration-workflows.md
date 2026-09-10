@@ -11,16 +11,17 @@ a claim that four complete automated migration pipelines already exist.
 
 ## Work assignment
 
-The current work is divided into bounded component and consumer tasks. The primary
-agent owns Shared integration and AWT adoption. Separate workers own Bethesda's,
-Neversoft's and Oregon Trail's next consumer checks. Assignments can change after
-a checkpoint; the application workflow and its evidence remain with the repository.
+The work is divided into bounded component and consumer tasks. The primary agent
+owns Shared integration and accepted application handoffs. Workers are assigned
+to an extraction or application gate, with independent review and native validation
+when needed. They are not permanently assigned one per application. Each tool's
+workflow and evidence remain with its repository when a worker changes tasks.
 Builds share the machine-wide compiler lock, and native interaction runs have one
 desktop owner at a time.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |
-| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | Extract common browser/filter/selection and job controllers; complete bounded decoding while preserving verified dialogue identities and prepared-file ownership |
+| AWT / Jimmy Neutron | `.worktrees/JimmyPCTool` | Original workspace uses `124f8f7`; Textures instantiates the shared virtualized gallery, with 13 application checks and a clean normal build/publish; Audio, Archive and Scripts dialogue retain their accepted shared preview/session ownership | First shared WebView lifecycle/payload adoption is active in isolated `AwtWebViewHost`; browser/filter/selection and job controllers remain in the queue |
 | Neversoft | `.worktrees/NeversoftMultitool` | Original workspace uses `cd27421`; combined shell, images, native audio/video, toolbar, timestamps and settings passed normal build/default publish and actual native input checks; source-rig chooser cancellation and window closure pass six further checks; 164 existing warnings remain | Extract common browser/selection and conversion controllers and adopt shared scene presentation after fidelity checks |
 | Bethesda | `.worktrees/Xbox360MemoryCarver` | Original workspace uses `1c5c463`; dialogue adopts shared native preview/session, with 49 native checks and normal build/default publish; nine existing warnings remain; accepted asset audio and cards/Help/actor checks are retained | Migrate remaining frame video and broader viewer presentation; retain Model Tools minimum-width limitation, bounded voice extraction and incomplete full quality gate |
 | Oregon Trail | `.worktrees/OTWINRe` | Original workspace uses `d49dbdb`; shared image/window lifetime accepted with 31 native checks, 184 Windows tests and 177 Linux tests with seven Windows-bank skips; a further 15 native checks and clean normal build/publish verify responsive image panes | Extract recursive tree/table presentation and conversion orchestration; retain resource-language identity and applicable portable capabilities |

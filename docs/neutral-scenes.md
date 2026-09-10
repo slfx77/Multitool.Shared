@@ -53,6 +53,18 @@ Linux's isolated source snapshot passes all 160 Core and 77 Media cases with no 
 
 The current source review covers 36 Core, 34 Media and 41 test callables in `reviews/scene-fidelity-{core,media,tests}.json`. Each record binds its exact declaration hash and states input variables, time, auxiliary space, assumptions and external costs. The accompanying `docs/reviews-scene-*.md` files define scope and invalidation. The current v4 inventory evaluates four authored projects plus the explicitly selected SharpGLTF wrapper for source-based type binding. It has 420 authored callables, zero XML/partial audit findings, and graphs with 1,265 nodes and 4,689 static edges; 58 unresolved static edges remain explicit. Imported project/source hashes are recorded separately and contribute no authored bodies. `TestOutput/pending-scene-fidelity/reviews-v4/combined-scene-review-receipt.json` verifies complete review coverage for every callable in the 25 reviewed source files. Earlier v3 reports retain their missing-reference limitation and do not establish current type binding. Runtime metadata, reflection/dynamic targets and case-distinct Linux Compile paths retain the analyzer limitations documented for this boundary. The 111-callable increment review does not complete the remaining repository review queue. Imported SharpGLTF provenance and its narrowly changed validator are accounted for separately; the 17 preserved upstream warnings remain visible rather than being suppressed globally.
 
+The merged v6 graph reproduces these counts after refreshing both test projects'
+locked restore metadata. Its 111 reviewed callables still match their current
+declaration and file hashes. The graph's unresolved edges include six actual
+source/package assembly-identity defects: the analyzer has not yet represented
+the imported source project's signed identity for calls through packaged Toolkit
+APIs. Separate `nameof`/`notnull` false positives and JSON-generator/reflection
+limits are classified in
+`TestOutput/pending-scene-fidelity/reviews-v4/unresolved-edge-review.json`.
+This is an outstanding analyzer correction; source-coverage completion does not
+establish complete semantic resolution. Merged review evidence is
+`TestOutput/pending-scene-fidelity/reviews-v6-merged/combined-scene-review-receipt.json`.
+
 ## Application adapters
 
 AWT's ASE adapter runs after its existing coordinate conversion, welding, texture resolution, and morph construction. It copies complete position-delta targets and records every source pose time in mesh metadata. Coincident times retain the native writer's last-authored-pose rule; only one glTF key is emitted for that time, while every original target and source time remains present. Each mesh receives its own source times before document-wide timing is considered. File parsing carries an absolute file URI as provenance; text parsing retains a supplied basename separately and does not invent a unique identity from it. The GUI and CLI use the same existing exporter entry point.

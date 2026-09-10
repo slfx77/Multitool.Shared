@@ -1,0 +1,38 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>One private publication bank; every field becomes visible together after successful evaluation.</summary>
+internal sealed class SceneNormalState
+{
+    /// <summary>Allocates original-order normal arrays and one value diagnostic per selected draw.</summary>
+    /// <param name="pose">The exact pose whose selected instance topology is retained.</param>
+    /// <param name="cancellationToken">Cancellation observed between bounded allocations.</param>
+    internal SceneNormalState(ScenePoseWorkspace pose, CancellationToken cancellationToken)
+    {
+        Normals = new Vector3[pose.Instances.Count][];
+        Diagnostics = new SceneNormalDiagnostic[pose.Instances.Count];
+        for (var index = 0; index < Normals.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var instance = pose.Instances[index];
+            Normals[index] = new Vector3[pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Vertices.Count];
+        }
+    }
+
+    /// <summary>Original-order normal outputs for every selected instance.</summary>
+    internal Vector3[][] Normals { get; }
+    /// <summary>Value diagnostics whose indices match the normal outputs.</summary>
+    internal SceneNormalDiagnostic[] Diagnostics { get; }
+    /// <summary>The successful normal publication ordinal.</summary>
+    internal long Version { get; set; }
+    /// <summary>The exact successful pose version sampled into this bank.</summary>
+    internal long PoseVersion { get; set; }
+    /// <summary>The original sampled clip, or null for the authored rest pose.</summary>
+    internal int? ClipIndex { get; set; }
+    /// <summary>The unchanged absolute pose sample time.</summary>
+    internal float SampleTimeSeconds { get; set; }
+    /// <summary>The source clip's authored duration, without a new loop or clamp policy.</summary>
+    internal float? AuthoredDurationSeconds { get; set; }
+}

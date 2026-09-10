@@ -1,0 +1,264 @@
+using System.Runtime.CompilerServices;
+using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Models;
+using Vortice.Direct3D;
+using Vortice.Direct3D12;
+using Vortice.DXGI;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Owns one root signature and all twelve bounded alpha/culling/winding pipeline variants.</summary>
+/// <remarks>The containing renderer retains this owner before Initialize. The borrowed device outlives
+/// every native pipeline; GPU users must retire before Dispose. All release actions are registered
+/// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
+internal sealed class ScenePipelineResources : IDisposable
+{
+    /// <summary>Root parameter for the exact thirty-two DWORD values at register b0.</summary>
+    internal const uint ConstantsRootParameter = 0;
+    /// <summary>Root parameter for the single pixel-shader resource descriptor at t0.</summary>
+    internal const uint TextureRootParameter = 1;
+    /// <summary>Root parameter for the single pixel-shader sampler descriptor at s0.</summary>
+    internal const uint SamplerRootParameter = 2;
+    /// <summary>Three alpha modes times two sidedness modes times two winding modes.</summary>
+    internal const int PipelineCount = 12;
+
+    /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
+    private static readonly InputElementDescription[] VertexElements =
+    [
+        new("POSITION", 0, Format.R32G32B32_Float, 0, 0),
+        new("NORMAL", 0, Format.R32G32B32_Float, 12, 0),
+        new("COLOR", 0, Format.R32G32B32A32_Float, 24, 0),
+        new("TEXCOORD", 0, Format.R32G32_Float, 40, 0)
+    ];
+    /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
+    private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
+
+    private readonly Direct3D12Device _device;
+    private readonly RetiredResourceDisposal _resources = new();
+    private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
+    private ID3D12RootSignature? _rootSignature;
+    private bool _initializationAttempted;
+    private bool _initialized;
+    private bool _stopping;
+
+    /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
+    /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
+    /// <exception cref="ArgumentNullException">The device is null.</exception>
+    internal ScenePipelineResources(Direct3D12Device device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        _device = device;
+        for (var index = 0; index < PipelineCount; index++)
+        {
+            var slot = index;
+            _resources.Add(() => ReleasePipeline(slot), "native scene pipeline");
+        }
+        _resources.Add(ReleaseRootSignature, "native scene root signature", 1);
+    }
+
+    /// <summary>Gets the borrowed root signature only after all pipeline variants initialize.</summary>
+    /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on the wrong thread.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal ID3D12RootSignature RootSignature
+    {
+        get
+        {
+            VerifyReady();
+            return _rootSignature!;
+        }
+    }
+
+    /// <summary>Compiles the embedded shaders and creates the complete bounded native pipeline family.</summary>
+    /// <exception cref="InvalidOperationException">Initialization was already attempted, the ABI differs, or shader compilation fails.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal void Initialize()
+    {
+        _device.VerifyAccess();
+        ObjectDisposedException.ThrowIf(_stopping, this);
+        if (_initializationAttempted) throw new InvalidOperationException("Native scene pipeline initialization is one-shot.");
+        _initializationAttempted = true;
+        _device.PrepareResourceUpdates();
+        if (Unsafe.SizeOf<SceneShaderConstants>() != SceneShaderConstants.ByteLength ||
+            Unsafe.SizeOf<SceneGpuVertex>() != SceneGpuVertex.Stride)
+            throw new InvalidOperationException("The native scene input ABI does not match its HLSL layout.");
+        var source = SceneShaderCompiler.ReadSource();
+        var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
+        var pixelShader = SceneShaderCompiler.Compile(source, "PSMain", "ps_5_1");
+        InitializeRootSignature();
+        for (var alpha = 0; alpha < 3; alpha++)
+        {
+            for (var sided = 0; sided < 2; sided++)
+            {
+                for (var winding = 0; winding < 2; winding++)
+                {
+                    var index = GetPipelineIndex((SceneAlphaMode)alpha, sided != 0, winding != 0);
+                    _pipelines[index] = _device.Device.CreateGraphicsPipelineState(
+                        CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0, vertexShader, pixelShader));
+                }
+            }
+        }
+        _initialized = true;
+    }
+
+    /// <summary>Gets a borrowed precreated pipeline with explicit material alpha, sidedness and known outer winding.</summary>
+    /// <param name="alphaMode">Exactly Opaque, Mask or Blend.</param>
+    /// <param name="doubleSided">Whether source material permits back-face fragments.</param>
+    /// <param name="flipWinding">Known common rigid outer reflection; never inferred from an arbitrary skin joint.</param>
+    /// <returns>The native pipeline retained until successful owner retirement.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
+    /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on the wrong thread.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding)
+    {
+        VerifyReady();
+        return _pipelines[GetPipelineIndex(alphaMode, doubleSided, flipWinding)]!;
+    }
+
+    /// <summary>Maps only the twelve declared material/rasterizer combinations into fixed ownership slots.</summary>
+    /// <param name="alphaMode">Validated semantic alpha mode.</param>
+    /// <param name="doubleSided">Whether back faces are retained.</param>
+    /// <param name="flipWinding">Whether the baseline counterclockwise front convention is reversed.</param>
+    /// <returns>A slot in the inclusive range zero through eleven.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The alpha mode is outside the finite family.</exception>
+    private static int GetPipelineIndex(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding)
+    {
+        if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Blend)
+            throw new ArgumentOutOfRangeException(nameof(alphaMode));
+        return (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
+    }
+
+    /// <summary>Describes thirty-two root constants plus independent one-entry resource and sampler tables.</summary>
+    /// <returns>A root signature without application-owned static samplers or unbounded descriptor ranges.</returns>
+    private static RootSignatureDescription1 CreateRootDescription()
+    {
+        var constants = new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All);
+        var texture = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 0)), ShaderVisibility.Pixel);
+        var sampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 0)), ShaderVisibility.Pixel);
+        return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
+            [constants, texture, sampler]);
+    }
+
+    /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>
+    /// <remarks>The pinned description convenience overload has an error-result path that returns success
+    /// with a null root signature. This uses its public serializer and the raw checked creation overload.</remarks>
+    /// <exception cref="InvalidOperationException">Serialization fails or returns no signature; diagnostics are retained in the exception.</exception>
+    private void InitializeRootSignature()
+    {
+        Blob? signature = null;
+        Blob? errors = null;
+        try
+        {
+            var description = new VersionedRootSignatureDescription(CreateRootDescription());
+            var result = _device.Device.SerializeRootSignature(description, out signature, out errors);
+            if (result.Failure || signature is null)
+            {
+                var details = errors?.AsString() ?? "No root-signature diagnostic blob was returned.";
+                throw new InvalidOperationException($"Native scene root-signature serialization failed ({result}): {details}");
+            }
+            _rootSignature = _device.Device.CreateRootSignature(0, signature);
+        }
+        finally
+        {
+            try { errors?.Dispose(); }
+            finally { signature?.Dispose(); }
+        }
+    }
+
+    /// <summary>Creates one explicit PSO description with full-float inputs, sRGB output and single-sample depth.</summary>
+    /// <param name="alphaMode">Controls blending and depth writes; shader constants must select the same alpha mode.</param>
+    /// <param name="doubleSided">Disables back-face culling for a double-sided source material.</param>
+    /// <param name="flipWinding">Reverses the initial counterclockwise screen front convention.</param>
+    /// <param name="vertexShader">Owned managed vertex bytecode retained through this synchronous native creation.</param>
+    /// <param name="pixelShader">Owned managed pixel bytecode retained through this synchronous native creation.</param>
+    /// <returns>The complete fixed-function descriptor for one of twelve variants.</returns>
+    private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
+        bool flipWinding, byte[] vertexShader, byte[] pixelShader)
+    {
+        return new GraphicsPipelineStateDescription
+        {
+            RootSignature = _rootSignature,
+            VertexShader = vertexShader,
+            PixelShader = pixelShader,
+            BlendState = CreateBlendDescription(alphaMode),
+            RasterizerState = new RasterizerDescription
+            {
+                FillMode = FillMode.Solid,
+                CullMode = doubleSided ? CullMode.None : CullMode.Back,
+                FrontCounterClockwise = !flipWinding,
+                DepthClipEnable = true,
+                MultisampleEnable = false,
+                AntialiasedLineEnable = false
+            },
+            DepthStencilState = new DepthStencilDescription
+            {
+                DepthEnable = true,
+                DepthWriteMask = alphaMode == SceneAlphaMode.Blend ? DepthWriteMask.Zero : DepthWriteMask.All,
+                DepthFunc = ComparisonFunction.LessEqual,
+                StencilEnable = false
+            },
+            InputLayout = new InputLayoutDescription(VertexElements),
+            PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
+            RenderTargetFormats = TargetFormats,
+            DepthStencilFormat = Format.D32_Float,
+            SampleDescription = new SampleDescription(1, 0),
+            SampleMask = uint.MaxValue
+        };
+    }
+
+    /// <summary>Configures straight-alpha blending only for Blend; opaque and mask fragments replace destination values.</summary>
+    /// <param name="alphaMode">Validated source material alpha behavior.</param>
+    /// <returns>One target with RGB source-alpha blending and source-one alpha accumulation when blending is enabled.</returns>
+    private static BlendDescription CreateBlendDescription(SceneAlphaMode alphaMode)
+    {
+        var result = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
+        result.RenderTarget[0] = new RenderTargetBlendDescription
+        {
+            BlendEnable = alphaMode == SceneAlphaMode.Blend,
+            SourceBlend = Blend.SourceAlpha,
+            DestinationBlend = Blend.InverseSourceAlpha,
+            BlendOperation = BlendOperation.Add,
+            SourceBlendAlpha = Blend.One,
+            DestinationBlendAlpha = Blend.InverseSourceAlpha,
+            BlendOperationAlpha = BlendOperation.Add,
+            RenderTargetWriteMask = ColorWriteEnable.All
+        };
+        return result;
+    }
+
+    /// <summary>Rejects partial initialization, retirement and cross-thread use before exposing native handles.</summary>
+    /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on the wrong thread.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    private void VerifyReady()
+    {
+        _device.VerifyAccess();
+        ObjectDisposedException.ThrowIf(_stopping, this);
+        if (!_initialized) throw new InvalidOperationException("The native scene pipeline family is not initialized.");
+    }
+
+    /// <summary>Releases one retired PSO, retaining its exact slot if native release throws.</summary>
+    /// <param name="index">Fixed ownership slot registered before initialization.</param>
+    private void ReleasePipeline(int index)
+    {
+        _pipelines[index]?.Dispose();
+        _pipelines[index] = null;
+    }
+
+    /// <summary>Releases the root signature only after every dependent pipeline has retired successfully.</summary>
+    private void ReleaseRootSignature()
+    {
+        _rootSignature?.Dispose();
+        _rootSignature = null;
+    }
+
+    /// <summary>Retires independent PSOs before their root-signature prerequisite after caller-proven GPU completion.</summary>
+    /// <exception cref="AggregateException">A release failed; failed resources and dependent prerequisites remain owned for retry.</exception>
+    /// <exception cref="InvalidOperationException">Disposal is attempted outside the device's owning thread.</exception>
+    public void Dispose()
+    {
+        _device.VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+    }
+}

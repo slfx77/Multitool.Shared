@@ -15,12 +15,14 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Vortice.Direct3D12" />
+    <PackageReference Include="Vortice.D3DCompiler" />
     <PackageReference Include="Vortice.DXGI" />
     <PackageReference Include="Vortice.WinUI" />
     <!-- The development gallery observes borrowed native objects for real-device failure checks. -->
     <InternalsVisibleTo Include="Slfx77.Multitool.ControlGallery" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" />
     <None Update="LICENSE.*;NOTICE.md" Pack="true" PackagePath="notices/Direct3D12/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI.Direct3D12/%(Filename)%(Extension)" />

@@ -19,7 +19,7 @@ game scenes, shaders, textures or readers are included.
 | Dependency | Version | Upstream source commit | License copy |
 | --- | --- | --- | --- |
 | Vortice.Direct3D12 | 3.8.2 | `6f9ca59c0c37f5178f15e7fa4e2cd197e4733d08` in Vortice.Windows | LICENSE.Vortice.txt |
-| Vortice.DXGI, Vortice.DirectX, Vortice.WinUI | 3.8.3 | `9e609cb9439c9872aa1b339f177e40ec96f77239` in Vortice.Windows | LICENSE.Vortice.txt |
+| Vortice.DXGI, Vortice.DirectX, Vortice.WinUI, Vortice.D3DCompiler | 3.8.3 | `9e609cb9439c9872aa1b339f177e40ec96f77239` in Vortice.Windows | LICENSE.Vortice.txt |
 | SharpGen.Runtime, SharpGen.Runtime.COM | 2.4.2-beta | `6990bcafe124a4c22515ad19cee5a081da8db67b` in SharpGenTools | LICENSE.SharpGen.txt |
 | Vortice.Mathematics | 2.1.0 | `fa05ec6dcba48f3f7331791da6dc7f3d866b2ad6` in Vortice.Mathematics | LICENSE.Vortice.Mathematics.txt |
 

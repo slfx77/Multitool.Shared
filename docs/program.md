@@ -1,5 +1,11 @@
 # Modernization coverage
 
+The [shared GUI and processing foundation](shared-foundation.md) is the current
+architecture and component-adoption ledger. It replaces mandatory shared-package
+adoption with pinned submodule source builds and requires actual common control
+and controller implementations. Rows below retain prior feature evidence; an
+application-owned view preserved by Explore is not a completed shared component.
+
 This ledger tracks the approved program against implementation and verification.
 An implemented parser, a passing build, and verified GUI behavior are separate
 claims. Pending work remains part of the program until its acceptance evidence exists.
@@ -62,7 +68,7 @@ modernization work.
 | M6.5 | XML documentation and American English | Current behavior, parameters/results/errors; no revision storytelling | Authored method coverage and prose review | Applied to new shared code; existing code pending |
 | M6.6 | Analyzer and duplicate cleanup | Roslyn/Sonar/ReSharper/CPD with narrow documented exceptions | Fresh actionable-diagnostic triage and zero unresolved defects | Shared cleanup/builds/tests pass; InspectCode zero errors, 36 member-specific warning decisions and 62 retained notes; full application pass pending |
 | M6.7 | Ownership and distribution audit | 0BSD only for eligible code; preserve imported obligations | Source provenance and distributed package notices | New original shared code only; app audit pending |
-| R1 | Independent packages and rollout | Exact pins, central versions, lock files and local prereleases | Consumer restore without shared source; no replaced versions | All four immutable .10 packages built; BMT adoption passes Windows/Linux gates; .7 clean-cache Linux consumer passes fourteen checks; .10 neutral consumer and remaining app adoptions pending |
+| R1 | Pinned shared source and rollout | Git submodules, direct project references, common production dependency versions and tracked locks | Fresh recursive builds without sibling checkouts or private shared feeds | Migration in progress; immutable package acceptance remains historical evidence |
 | R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Windows GUI and all four Linux published binaries verified in focused checks; all four published Windows GUI applications verified; macOS matrix pending |
 | R3 | Publication | Separate prepared release action | Notices, package identity and consumer checks complete | Not published |
 

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Production dependencies shared by the application adapters and this foundation.
+       Consumer-specific compiler, analyzer, test and game-library versions remain
+       in each application's Directory.Packages.props. Import before restore. -->
+  <ItemGroup Label="Multitool shared production dependencies">
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.2.251219" />
+    <PackageVersion Include="SharpGLTF.Core" Version="1.0.6" />
+    <PackageVersion Include="SharpGLTF.Toolkit" Version="1.0.6" />
+    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
+  </ItemGroup>
+</Project>

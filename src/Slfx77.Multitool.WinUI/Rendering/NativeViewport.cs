@@ -312,7 +312,8 @@ public sealed class NativeViewport : ContentControl, IDisposable
     private static uint PixelSize(double layout, double scale)
     {
         var pixels = Math.Round(layout * scale);
-        return double.IsFinite(pixels) && pixels > 0 && pixels <= uint.MaxValue ? (uint)Math.Max(1, pixels) : 0;
+        return layout > 0 && scale > 0 && double.IsFinite(pixels) && pixels >= 0 && pixels <= uint.MaxValue
+            ? (uint)Math.Max(1, pixels) : 0;
     }
 
     /// <summary>Rejects native operations from a non-owning thread.</summary>

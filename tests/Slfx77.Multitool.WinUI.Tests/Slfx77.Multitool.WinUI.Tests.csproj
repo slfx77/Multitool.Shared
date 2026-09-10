@@ -8,6 +8,7 @@
     <!-- Exercise the exact native ownership implementation without constructing XAML or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/INativeViewport*.cs" Link="Rendering/%(Filename)%(Extension)" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportSession.cs" Link="Rendering/NativeViewportSession.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeResourceDisposal.cs" Link="Rendering/NativeResourceDisposal.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrame.cs" Link="Rendering/NativeViewportFrame.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRetirement.cs" Link="Rendering/NativeViewportRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRenderState.cs" Link="Rendering/NativeViewportRenderState.cs" />

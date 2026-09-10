@@ -11,7 +11,7 @@ public sealed class NativeViewportSession : IDisposable
     private readonly INativeViewportGraphicsProvider _provider;
     private readonly Action _verifyAccess;
     private readonly Action<string, Exception>? _report;
-    private readonly List<(IDisposable Resource, string Label)> _failedCleanup = [];
+    private readonly NativeResourceDisposal _cleanup;
     private INativeViewportRenderer? _renderer;
     private INativeViewportGraphicsLease? _graphics;
     private INativeViewportSurface? _surface;
@@ -37,6 +37,7 @@ public sealed class NativeViewportSession : IDisposable
         _renderer = renderer;
         _verifyAccess = verifyAccess;
         _report = report;
+        _cleanup = new NativeResourceDisposal(report);
     }
 
     /// <summary>Gets the current source/presentation generation.</summary>
@@ -52,7 +53,7 @@ public sealed class NativeViewportSession : IDisposable
     /// <summary>Gets whether cleanup is retaining resources because GPU safety is uncertain.</summary>
     public bool RetirementPending { get; private set; }
     /// <summary>Gets whether a failed Dispose is retained for retry, without further rendering use.</summary>
-    public bool CleanupPending => _failedCleanup.Count != 0;
+    public bool CleanupPending => _cleanup.HasPending;
     /// <summary>Gets the current surface as a borrowed reference.</summary>
     public INativeViewportSurface? Surface => _surface;
     /// <summary>Gets the current graphics lease as a borrowed reference.</summary>
@@ -192,45 +193,26 @@ public sealed class NativeViewportSession : IDisposable
     {
         if (!_releaseSurface && !_retired && !CleanupPending && !RetirementPending) { return; }
         _operationDepth++;
-        List<Exception>? failures = null;
         try
         {
             if (_graphics is not null && (_surface is not null || _retired || CleanupPending)) { RequireRetirement(); }
-            var retries = _failedCleanup.ToArray();
-            _failedCleanup.Clear();
-            foreach (var retry in retries) { DisposeOwned(retry.Resource, retry.Label, ref failures); }
             _releaseSurface = false;
             var surface = _surface;
             _surface = null;
-            DisposeOwned(surface, "surface", ref failures);
+            _cleanup.Add(surface, "surface");
             if (_retired)
             {
                 var renderer = _renderer;
                 _renderer = null;
-                DisposeOwned(renderer, "renderer", ref failures);
+                _cleanup.Add(renderer, "renderer");
                 var graphics = _graphics;
                 _graphics = null;
-                DisposeOwned(graphics, "graphics lease", ref failures);
+                _cleanup.Add(graphics, "graphics lease");
                 _initialized = false;
             }
+            _cleanup.Dispose();
         }
         finally { _operationDepth--; }
-        if (failures is not null) { throw new AggregateException("Native viewport cleanup failed.", failures); }
-    }
-
-    /// <summary>Attempts one already-retired resource without preventing later cleanup.</summary>
-    /// <param name="resource">Resource whose ownership has already been removed from the session.</param>
-    /// <param name="label">Diagnostic ownership label.</param>
-    /// <param name="failures">Collected cleanup errors.</param>
-    private void DisposeOwned(IDisposable? resource, string label, ref List<Exception>? failures)
-    {
-        try { resource?.Dispose(); }
-        catch (Exception exception)
-        {
-            if (resource is not null) { _failedCleanup.Add((resource, label)); }
-            (failures ??= []).Add(exception);
-            Report(label, exception);
-        }
     }
 
     /// <summary>Contains an application reporter failure so native cleanup can continue.</summary>

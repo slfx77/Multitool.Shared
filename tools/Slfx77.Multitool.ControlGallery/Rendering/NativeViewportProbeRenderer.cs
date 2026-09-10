@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Rendering;
 using Vortice.Mathematics;
 
@@ -10,8 +11,9 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <param name="trace">Borrowed native evidence writer.</param>
 internal sealed class NativeViewportProbeRenderer(string host, Color4 color, NativeViewportProbeTrace trace) : INativeViewportRenderer
 {
-    private NativeViewportProbeGraphics.Lease? _graphics;
+    private Direct3D12GraphicsLease? _graphics;
     private bool _disposed;
+    private readonly Vortice.RawRect[] _marker = new Vortice.RawRect[1];
 
     /// <summary>Gets readiness from the actual attached native lease.</summary>
     public NativeViewportRenderState State => _disposed ? NativeViewportRenderState.Empty
@@ -29,7 +31,7 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_graphics is not null) throw new InvalidOperationException("Native fixture renderer is already initialized.");
-        _graphics = graphics as NativeViewportProbeGraphics.Lease
+        _graphics = graphics as Direct3D12GraphicsLease
             ?? throw new ArgumentException("The renderer requires the actual native fixture provider.", nameof(graphics));
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -41,9 +43,18 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
     public bool Render(INativeViewportSurface surface, in NativeViewportFrame frame)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_graphics is null || surface is not NativeViewportProbeSurface native)
+        if (_graphics is null || surface is not Direct3D12Surface native)
             throw new InvalidOperationException("The native fixture has no matching surface and device.");
-        _graphics.Device.Present(native, color, PresentedFrames);
+        var commands = _graphics.Device.BeginFrame(native);
+        var (_, target) = native.CurrentTarget();
+        commands.ClearRenderTargetView(target, color);
+        var width = checked((int)native.PixelWidth);
+        var height = checked((int)native.PixelHeight);
+        var markerWidth = Math.Max(1, width / 5);
+        var left = (int)(PresentedFrames % Math.Max(1, width - markerWidth));
+        _marker[0] = new Vortice.RawRect(left, height / 4, left + markerWidth, Math.Max(height / 4 + 1, height / 2));
+        commands.ClearRenderTargetView(target, new Color4(1f, 0.85f, 0.2f, 1f), 1, _marker);
+        _graphics.Device.Present(native);
         PresentedFrames++;
         if (PresentedFrames <= 3 || PresentedFrames % 30 == 0)
             trace.Write("present", new JsonObject

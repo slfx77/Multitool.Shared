@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.WinUI.Rendering;
+using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Shell;
 using Vortice.Mathematics;
 using Windows.Graphics;
@@ -195,7 +196,7 @@ internal sealed class NativeViewportProbeWindow : Window, IAsyncDisposable
     {
         ["mounted"] = viewport.IsMounted, ["presented"] = viewport.HasPresentedFrame,
         ["frames"] = renderer.PresentedFrames, ["generation"] = viewport.Session?.Generation,
-        ["surface"] = (viewport.Session?.Surface as NativeViewportProbeSurface)?.Identity,
+        ["surface"] = (viewport.Session?.Surface as Direct3D12Surface)?.Identity,
         ["width"] = viewport.Session?.Surface?.PixelWidth, ["height"] = viewport.Session?.Surface?.PixelHeight,
         ["retired"] = viewport.Session?.IsRetired, ["cleanupPending"] = viewport.Session?.CleanupPending
     };

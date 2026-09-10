@@ -1,156 +1,97 @@
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml.Controls;
-using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Rendering;
+using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.ControlGallery.Rendering;
 
-/// <summary>Shares one explicitly owned hardware device between two panel-specific providers.</summary>
-internal sealed class NativeViewportProbeGraphics(NativeViewportProbeTrace trace) : IDisposable
+/// <summary>Adapts the shared graphics owner to the development-only native removal probe.</summary>
+internal sealed class NativeViewportProbeGraphics : IDisposable
 {
-    private readonly HashSet<Lease> _leases = [];
-    private NativeViewportProbeDevice? _device;
-    private bool _retired;
-    private bool _initializationAttempted;
+    private readonly NativeViewportProbeTrace _trace;
+    private readonly Direct3D12Graphics _graphics;
+    private bool _removalRequested;
 
-    /// <summary>Gets the exact number of live counted leases, independently of surface mounts.</summary>
-    internal int LeaseCount => _leases.Count;
-    /// <summary>Gets the actual common device identity, or zero after successful final retirement.</summary>
-    internal long DeviceIdentity => _device?.Identity ?? 0;
-    /// <summary>Gets the last real target signaled on the retained common queue.</summary>
-    internal ulong LastSignaledFence => _device?.LastSignaledFence ?? 0;
-    /// <summary>Gets the last real completion observed on the retained common queue.</summary>
-    internal ulong LastCompletedFence => _device?.LastCompletedFence ?? 0;
-    /// <summary>Gets actual removal-interface support from the retained device, or null before the explicit query.</summary>
-    internal bool? RemovalInterfaceSupported => _device?.RemovalInterfaceSupported;
-    /// <summary>Gets the actual explicit API call count while the device remains owned.</summary>
-    internal int RemovalCallCount => _device?.RemovalCallCount ?? 0;
-    /// <summary>Gets the actual observed removed-reason HRESULT while the device remains owned.</summary>
-    internal int NativeRemovedReason => _device?.NativeRemovedReason ?? 0;
-    /// <summary>Gets the actual observed post-removal fence value while the device remains owned.</summary>
-    internal ulong NativeRemovalFence => _device?.NativeRemovalFence ?? 0;
-    /// <summary>Gets whether an observed native failure HRESULT proves the retained device terminal.</summary>
-    internal bool IsRemovalProven => _device?.IsRemovalProven == true;
+    /// <summary>Creates the shared implementation with the existing native evidence sink.</summary>
+    /// <param name="trace">Borrowed development trace retained through graphics cleanup.</param>
+    internal NativeViewportProbeGraphics(NativeViewportProbeTrace trace)
+    {
+        _trace = trace;
+        _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
+    }
 
-    /// <summary>Runs the separately admitted explicit removal command against this pool's one owned device.</summary>
-    /// <returns>Actual interface availability; false leaves an explicit test gap.</returns>
+    /// <summary>Gets the actual shared owner's counted leases.</summary>
+    internal int LeaseCount => _graphics.LeaseCount;
+    /// <summary>Gets the exact shared hardware device identity.</summary>
+    internal long DeviceIdentity => _graphics.Device?.Identity ?? 0;
+    /// <summary>Gets the last actual queue fence target.</summary>
+    internal ulong LastSignaledFence => _graphics.Device?.LastSignaledFence ?? 0;
+    /// <summary>Gets the last actual proven queue completion.</summary>
+    internal ulong LastCompletedFence => _graphics.Device?.LastCompletedFence ?? 0;
+
+    /// <summary>Creates a borrowed panel provider using the shared native implementation.</summary>
+    /// <param name="panel">Exact native presentation panel.</param>
+    /// <param name="host">Stable diagnostic host identity.</param>
+    /// <returns>The shared implementation's panel provider.</returns>
+    internal INativeViewportGraphicsProvider ForPanel(SwapChainPanel panel, string host) => _graphics.ForPanel(panel, host);
+
+    /// <summary>Gets actual Device5 query support, or null before the explicit removal command.</summary>
+    internal bool? RemovalInterfaceSupported { get; private set; }
+    /// <summary>Gets the number of explicit calls attempted on this device's removal interface.</summary>
+    internal int RemovalCallCount { get; private set; }
+    /// <summary>Gets the last actual native removed-reason HRESULT observed by the explicit probe.</summary>
+    internal int NativeRemovedReason { get; private set; }
+    /// <summary>Gets the actual fence value observed after the removal command, including the terminal sentinel.</summary>
+    internal ulong NativeRemovalFence { get; private set; }
+    /// <summary>Gets whether the real native removed-reason HRESULT proves this device terminal.</summary>
+    internal bool IsRemovalProven => _removalRequested && NativeRemovedReason < 0;
+
+    /// <summary>Removes only this owned native device after proving actual interface support and initial health.</summary>
+    /// <returns>False if the actual Device5 interface is unavailable; this is an unexecuted gate, not success.</returns>
     internal bool RemoveOwnedDevice()
     {
-        ObjectDisposedException.ThrowIf(_retired, this);
-        if (_device is null || _leases.Count != 2)
-            throw new InvalidOperationException("The removal probe requires both counted native host leases.");
-        return _device.RemoveOwnedDevice();
-    }
-
-    /// <summary>Creates a borrowed provider bound to one native panel; it does not acquire graphics yet.</summary>
-    /// <param name="panel">Actual NativeViewport panel.</param>
-    /// <param name="host">Stable fixture host label.</param>
-    /// <returns>The panel-specific provider with no independent native ownership.</returns>
-    internal INativeViewportGraphicsProvider ForPanel(SwapChainPanel panel, string host) => new Provider(this, panel, host);
-
-    /// <summary>Initializes the shared device once and counts one successfully constructed lease.</summary>
-    /// <param name="panel">Panel captured by the provider.</param>
-    /// <param name="host">Stable host identity.</param>
-    /// <returns>A counted lease which retains failed constructed surfaces.</returns>
-    private Lease Acquire(SwapChainPanel panel, string host)
-    {
-        ObjectDisposedException.ThrowIf(_retired, this);
-        if (_device is null)
+        if (_graphics.Device is not { IsInitialized: true } || _graphics.LeaseCount != 2 || _removalRequested)
+            throw new InvalidOperationException("The explicit device-removal command requires one live, not-yet-removed fixture device.");
+        _graphics.Device.VerifyAccess();
+        using var device5 = _graphics.Device!.Device.QueryInterfaceOrNull<ID3D12Device5>();
+        RemovalInterfaceSupported = device5 is not null;
+        var reasonBefore = _graphics.Device!.Device.DeviceRemovedReason;
+        var fenceBefore = _graphics.Device!.CompletedFenceValue;
+        _trace.Write("removal-interface", new JsonObject
         {
-            if (_initializationAttempted) throw new InvalidOperationException("The fixture device is already retired.");
-            _initializationAttempted = true;
-            _device = new NativeViewportProbeDevice(trace);
-            _device.Initialize();
-        }
-        if (!_device.IsInitialized) throw new InvalidOperationException("The fixture retains an unusable native device.");
-        var lease = new Lease(this, _device, panel, host, trace);
-        _leases.Add(lease);
-        trace.Write("lease-acquired", new JsonObject { ["host"] = host, ["device"] = DeviceIdentity, ["leases"] = LeaseCount });
-        return lease;
+            ["device"] = DeviceIdentity, ["supported"] = RemovalInterfaceSupported,
+            ["iid"] = typeof(ID3D12Device5).GUID.ToString(),
+            ["reasonBefore"] = reasonBefore.Code, ["fenceBefore"] = fenceBefore
+        });
+        if (device5 is null) return false;
+        if (reasonBefore.Failure || fenceBefore == ulong.MaxValue)
+            throw new InvalidOperationException("The removal probe requires an initially healthy actual native device.");
+        _removalRequested = true;
+        RemovalCallCount++;
+        _trace.Write("removal-requested", new JsonObject { ["device"] = DeviceIdentity, ["calls"] = RemovalCallCount });
+        device5.RemoveDevice();
+        ObserveRemoval();
+        _trace.Write("removal-observed", RemovalState());
+        return true;
     }
 
-    /// <summary>Removes a lease only once and keeps the final device reachable through any disposal failure.</summary>
-    /// <param name="lease">Exact counted lease being retired.</param>
-    /// <param name="host">Diagnostic host identity.</param>
-    private void Release(Lease lease, string host)
+    /// <summary>Reads native evidence from the still-owned device and fence without manufacturing terminal state.</summary>
+    private void ObserveRemoval()
     {
-        var removed = _leases.Remove(lease);
-        if (_leases.Count == 0 && _device is { } device)
-        {
-            var identity = device.Identity;
-            device.Dispose();
-            _device = null;
-            trace.Write("device-disposed", new JsonObject { ["device"] = identity });
-        }
-        if (removed) trace.Write("lease-released", new JsonObject { ["host"] = host, ["device"] = DeviceIdentity, ["leases"] = LeaseCount });
+        NativeRemovedReason = _graphics.Device!.Device.DeviceRemovedReason.Code;
+        NativeRemovalFence = _graphics.Device!.CompletedFenceValue;
     }
 
-    /// <summary>Retires the provider only after both viewport-owned leases have completed cleanup.</summary>
-    public void Dispose()
+    /// <summary>Captures the exact device and actual terminal evidence for the separate failure gate.</summary>
+    /// <returns>Owned diagnostic fields containing native values.</returns>
+    private JsonObject RemovalState() => new()
     {
-        _retired = true;
-        if (_leases.Count != 0) throw new InvalidOperationException("Native viewport leases still own this device.");
-        if (_device is { } device) { device.Dispose(); _device = null; }
-    }
+        ["device"] = DeviceIdentity, ["reason"] = NativeRemovedReason,
+        ["fence"] = NativeRemovalFence, ["calls"] = RemovalCallCount,
+        ["terminal"] = IsRemovalProven
+    };
 
-    /// <summary>Borrowed panel-specific factory; all actual graphics lifetime belongs to the shared pool and its leases.</summary>
-    /// <param name="owner">Common device owner.</param>
-    /// <param name="panel">Exact native binding target.</param>
-    /// <param name="host">Stable host label.</param>
-    private sealed class Provider(NativeViewportProbeGraphics owner, SwapChainPanel panel, string host) : INativeViewportGraphicsProvider
-    {
-        /// <summary>Acquires one counted lease for this exact panel.</summary>
-        /// <returns>The exclusively owned lease.</returns>
-        public INativeViewportGraphicsLease Acquire() => owner.Acquire(panel, host);
-    }
-
-    /// <summary>Retains constructed-surface failures ahead of releasing its counted shared-device lease.</summary>
-    /// <param name="owner">Pool whose device outlives every host surface.</param>
-    /// <param name="device">Actual borrowed native device.</param>
-    /// <param name="panel">Panel whose swap chain this lease creates.</param>
-    /// <param name="host">Stable host label.</param>
-    /// <param name="trace">Borrowed native evidence writer.</param>
-    internal sealed class Lease(NativeViewportProbeGraphics owner, NativeViewportProbeDevice device,
-        SwapChainPanel panel, string host, NativeViewportProbeTrace trace) : INativeViewportGraphicsLease
-    {
-        private NativeViewportProbeSurface? _construction;
-        private RetiredResourceDisposal? _retirement;
-
-        /// <summary>Gets the exact borrowed device used by the renderer.</summary>
-        internal NativeViewportProbeDevice Device => device;
-
-        /// <summary>Registers construction before any fallible binding, then transfers the completed surface.</summary>
-        /// <param name="width">Positive native pixel width.</param>
-        /// <param name="height">Positive native pixel height.</param>
-        /// <returns>The actual panel-bound surface.</returns>
-        public INativeViewportSurface CreateSurface(uint width, uint height)
-        {
-            if (_retirement is not null || _construction is not null)
-                throw new InvalidOperationException("The fixture lease retains unfinished surface construction.");
-            _construction = new NativeViewportProbeSurface(device, panel, host, trace);
-            _construction.Initialize(width, height);
-            var result = _construction;
-            _construction = null;
-            return result;
-        }
-
-        /// <summary>Uses only actual fence completion or native device-removal evidence.</summary>
-        /// <param name="failure">Native failure retained when retirement cannot be proved.</param>
-        /// <returns>The current graphics retirement proof.</returns>
-        public NativeViewportRetirement EstablishRetirement(out Exception? failure) => device.EstablishRetirement(out failure);
-
-        /// <summary>Retries constructed-surface cleanup before once-only release of the shared-device count.</summary>
-        public void Dispose()
-        {
-            if (_retirement is null)
-            {
-                var cleanup = new RetiredResourceDisposal();
-                cleanup.Add(_construction, "incomplete surface");
-                cleanup.Add(() => owner.Release(this, host), "device lease", 1);
-                _retirement = cleanup;
-                _construction = null;
-            }
-            _retirement.Dispose();
-        }
-    }
+    /// <summary>Performs the shared owner's final cleanup after both native hosts retire.</summary>
+    public void Dispose() => _graphics.Dispose();
 }

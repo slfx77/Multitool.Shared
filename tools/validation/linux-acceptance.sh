@@ -396,12 +396,16 @@ print(json.dumps({'CommittedLocksUnchanged':len(checked),'Locks':checked},indent
 PYLOCKS
     }
     verify_otv_committed_locks | tee evidence/otv-locks-before.json
-    # The app normally offers only its portable target on Linux. Restore its
-    # committed complete framework/RID graph separately from the test project,
-    # so a global TargetFrameworks override cannot alter the MTP test entrypoint.
+    # The app normally offers only its portable target on Linux. Source consumers
+    # opt into the complete lock graph through EnableWindowsTargeting in the app;
+    # a global TargetFrameworks override would also alter the shared projects.
+    otv_frameworks=()
+    if [ "$dependency_mode" = historical-packages ]; then
+        otv_frameworks+=('-p:TargetFrameworks=net10.0%3Bnet10.0-windows10.0.19041.0')
+    fi
     dotnet restore "${source_restore[@]}" otv/src/OregonTrailViewer/OregonTrailViewer.csproj --locked-mode \
         --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
-        '-p:TargetFrameworks=net10.0%3Bnet10.0-windows10.0.19041.0' -p:Configuration=Release \
+        "${otv_frameworks[@]}" -p:Configuration=Release \
         -m:2 -nodeReuse:false | tee evidence/otv-app-locked-restore.log
     dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
         --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \

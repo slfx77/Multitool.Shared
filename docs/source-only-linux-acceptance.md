@@ -47,6 +47,11 @@ creates a NuGet.org-only configuration. Source restores also pass explicit
 publish uses `--no-restore` after its locked restore. Complete app framework/RID
 graphs are restored before selecting portable compilation. OTV retains its
 separate full-matrix app restore and single-target test restore.
+Its application project opts into the Windows target through
+`EnableWindowsTargeting=true`; the source-only restore does not override
+`TargetFrameworks` globally, which would incorrectly apply the application's
+framework list to the single-target shared dependencies. Without that opt-in,
+OTV still selects only its portable target on Linux.
 
 Source-only corpus gates refuse missing explicit inputs before restoring. Corpus
 directories are external links, never archived bytes; named fixture files also

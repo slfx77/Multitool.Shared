@@ -23,12 +23,12 @@ favor the built-in implementation for ordinary playback. Copying its template al
 creates an obligation to maintain that copy when WinUI changes.
 
 The initial custom `PlaybackTransport` extraction is preserved in Git history.
-`NativeMediaPreview` now composes the stock media controls for NMT audio/video
-and OTV WAV. OTV's existing MCI sequencer uses the narrowly named
-`ExternalPlaybackTransport` compatibility path. OTV has an accepted application
-checkpoint; the latest shared timing/layout increment needs fresh consumer checks.
-NMT's combined video candidate and migration of AWT/Bethesda's older audio controls
-remain outstanding.
+`NativeMediaPreview` composes the stock controls for AWT Audio/Archive, NMT
+audio/video and OTV WAV. AWT also uses the shared `NativeMediaSession` for native
+player, prepared-file and source-lease ownership. OTV's existing MCI sequencer uses
+the narrowly named `ExternalPlaybackTransport` compatibility path. AWT and OTV have
+accepted consumer increments. NMT's combined video candidate, Bethesda's asset-audio
+candidate and the remaining application audio callers still require their gates.
 
 The same review applies to shell/navigation, command bars, flyouts, trees, galleries,
 scrolling, settings, progress and diagnostics. Custom parsing, source ownership,
@@ -79,7 +79,7 @@ into the original working repository.
 | AWT-derived shell/styles | All four window sources instantiate ApplicationShell, stock TitleBar, SourceToolbar and common settings; gallery TitleBar and 31 revised-toolbar checks pass | Final shell/settings/source-operation checks in all applications |
 | Localization | One shared binding/settings implementation replaces the four pending kernels; gallery live refresh passes | Application-specific immediate text refresh, unopened menus and state retention |
 | Browser/gallery/images | Shared image control and selected pixel/layout helpers adopted in AWT/NMT; shared thumbnail scheduler/items adopted in AWT | Application gallery/viewer checks, recursion, alpha, cache and cancellation parity; remaining browser/controller extraction |
-| Audio/video | Stock shared MediaPlayerElement/MediaTransportControls pass 44 gallery checks; NMT/OTV sources adopt them; all four sources use the shared presentation lifecycle | Final native app checks, AWT/Bethesda native-control adoption, bounded sources and retained backend semantics; narrow MCI exception |
+| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive accepted with 45 native checks; OTV native WAV/MCI accepted; NMT and Bethesda candidates pending | Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Rigid/morph normalized scenes and selected exporters shared | Skeletal fidelity, shared render hosts, source-bound picking and 2D/3D continuity |
 | Records/scripts/characters | Domain views remain application-owned | Shared presentation with source-specific schemas and resolution adapters |
 | Jobs/conversion | Selected shared exporters; broader operation extraction outstanding | Executable operations used by both GUI and CLI; per-item failures/provenance |
@@ -105,25 +105,30 @@ privilege skip after cancellation-callback cleanup; the previously verified Medi
 suite passes 44 tests. These receipts do not establish native application parity.
 Broader shared quality coverage must be refreshed after extraction.
 
-Three original application workspaces (AWT, Bethesda and OTV) have received the
-accepted shared-source/settings checkpoint at `91fb8574b0cd72d9fdcee073c7f8ebe653a75290`.
-Their preserved integration receipts bind each application to its accepted source
+Three original application workspaces (AWT, Bethesda and OTV) contain the accepted
+shared-source increments listed below. Their preserved integration receipts bind each application to its accepted source
 snapshot and retain unrelated staged or working changes. NMT's original workspace
 has not received that integration; its video startup and subsequent UI feedback
 are being verified in the isolated implementation checkout.
 
-AWT subsequently received shared revision `73da470` and the Archive WAVE native
-transport increment. The clean recursive Windows build and default publish passed
-with normal analyzer settings and zero warnings/errors. Application checks cover
-the four-record archive preview/export/source workflow, keyboard-focused settings,
-and 17 longer native playback/lifetime checks. Five published archive CLI commands
-retain their exit codes and original exported bytes. This increment removes the
-Archive custom transport and second playback-file copy; Audio and Scripts still
-use their existing player, and upstream whole-entry decoding remains unchanged.
-The exact accepted source and original integration are recorded in
-`TestOutput/pending-stock-controls/awt-archive-media-acceptance73.json` and
-`awt-media-original-integration73.json`. Unrelated original staged entries and
-working source were preserved.
+AWT's original workspace uses shared revision `5561f70`. Audio and Archive both
+instantiate the actual shared native preview and session owner; the separate
+`PreparedArchiveWave` implementation is removed. A clean recursive Windows build
+and default publish passed with normal analyzers and zero warnings/errors.
+Forty-five native checks cover elapsed/total time, completed seeking, navigation,
+retained volume, exact authored loop bytes, same-path replacement, native error
+recovery and temporary-file cleanup. The Archive regression exports all four
+original fixture records byte-for-byte. Scoped MIT license/notice files match
+their copies in the published single-file bundle.
+
+`TestOutput/pending-stock-controls/awt-media-owner556-acceptance.json` and
+`awt-owner556-integration.json` bind the accepted source and original integration;
+unrelated original staged entries and working source were preserved. Scripts
+dialogue still uses its existing player, and upstream whole-payload decoding
+remains unchanged. The new portable owner/file code passed the exact Shared412
+Linux gate (Core 117, Media 44, DevTools 25), with unchanged portable paths verified
+through the later WinUI-only failure-message fix. These results do not claim a
+fresh complete AWT Linux/macOS or private-corpus run.
 
 OTV also received `73da470` with its shared workflow cards and column splitter.
 The clean Windows build/publish passed with zero warnings/errors; its published

@@ -20,6 +20,16 @@ must be published and the normal workspace must name the exact pose version.
 The caller serializes preparation, animation sampling and rendering; version
 checks do not make borrowed workspace arrays safe for concurrent mutation.
 
+The controller path supplies `SceneSampleWorkspace`, which publishes positions
+and normals together through two private complete CPU pairs. A failed or canceled
+sample leaves the active pair drawable. The renderer captures that pair and keys
+GPU uploads by its complete sample revision, since different pairs can have the
+same local pose version. Switching pairs validates the exact document, selected
+scene and placement indices, then reuses the existing draw-order arrays and GPU
+owners. Presented sample revision and pair-local pose version are reported
+separately. The separate-workspace constructor remains available for callers
+that already provide a coherent serialized sample.
+
 The containing native session retains the renderer before initialization. Each
 geometry, texture, pipeline and frame-target owner is retained before its first
 fallible operation. The renderer borrows the session's graphics lease. Partial
@@ -27,8 +37,9 @@ initialization, a failed draw recording or a failed Present permanently disables
 further native use of that renderer. The session proves GPU retirement before
 disposing its children and retains any failed native releases for retry.
 
-PNG admission checks the leading IHDR and dimensions before invoking Windows
-imaging. Only referenced images are decoded, by exact image index. Encoded and
+PNG admission checks dimensions, complete chunks/CRCs and filtered zlib image
+data before invoking Windows imaging; see [native PNG admission](native-png-admission.md).
+Only referenced images are decoded, by exact image index. Encoded and
 decoded payload limits are separate. Current decoding returns straight RGBA8 and
 explicitly rejects 16-bit PNGs. ICC metadata and orientation do not transform
 texture pixels. The first frame is used without mip generation or atlas changes.
@@ -66,6 +77,9 @@ original instance index breaking ties. Double intermediates preserve finite
 centers/distances across the float coordinate domain. This instance sorting does
 not solve intersecting transparent triangles. Camera eye/direction and clip
 matrix must describe the same view.
+The shared `CameraFrame` overload supplies that transform, eye and forward
+direction from one immutable frame also available to inspection. It retains the
+camera profile's explicit finite projection limits.
 
 The renderer requests frames on invalidation. Camera/lighting changes retain its
 resource owners. A future scene controller must provide absolute animation
@@ -78,7 +92,9 @@ not a substitute for browser source identity.
 `SceneRenderBudget` separately limits adapter-aligned geometry, textures with
 retained upload staging, and current depth allocation. CPU pose, normal and
 decoded-image payloads have their own preparation budgets. Draw ordering owns
-thirteen payload bytes per instance. Managed headers, descriptor/pipeline storage,
+thirteen payload bytes per instance, reused across complete CPU pairs. Pair
+switching validates D placement identities in O(D) time without another array.
+Managed headers, descriptor/pipeline storage,
 swap-chain storage and driver allocations are outside these payload limits.
 
 The accepted geometry component has actual GPU readback evidence for full-float
@@ -88,6 +104,8 @@ checks. The combined normal gallery build passes with zero warnings/errors and
 an exact native-backend source/PDB check. These do not yet establish this renderer's complete native frame,
 texture decoding/upload, material pixel output, resize behavior or application
 adoption. Those require the native render gates on the combined source.
+The complete-pair admission and shared camera overload are a further increment;
+their combined build and native presentation checks remain outstanding here.
 
 Game-specific terrain, water, lighting, authored mip behavior, additive and
 alpha-to-coverage effects, PBR, collision, animated picking and capture remain

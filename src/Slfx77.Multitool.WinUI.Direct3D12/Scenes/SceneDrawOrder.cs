@@ -9,7 +9,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// deterministic tie-breaker. Intersecting transparent triangles require a richer rendering extension.</remarks>
 internal sealed class SceneDrawOrder : IComparer<int>
 {
-    private readonly ScenePoseWorkspace _pose;
+    private ScenePoseWorkspace _pose;
     private readonly double[] _depths;
     private readonly bool[] _blended;
     private readonly int[] _indices;
@@ -33,6 +33,23 @@ internal sealed class SceneDrawOrder : IComparer<int>
 
     /// <summary>Gets borrowed stable draw indices valid until the next Update.</summary>
     internal ReadOnlySpan<int> Indices => _indices;
+
+    /// <summary>Reuses ordering storage for another complete pose in the exact same immutable placement domain.</summary>
+    /// <param name="pose">Published pose from another private sample pair of the same scene.</param>
+    /// <exception cref="ArgumentException">The document, selected scene or source placement indices differ.</exception>
+    /// <remarks>Validation is O(D) in draw instances with no additional array allocation.</remarks>
+    internal void SetPose(ScenePoseWorkspace pose)
+    {
+        ArgumentNullException.ThrowIfNull(pose);
+        if (ReferenceEquals(pose, _pose)) return;
+        if (!ReferenceEquals(pose.Document, _pose.Document) || pose.SceneIndex != _pose.SceneIndex ||
+            pose.Instances.Count != _pose.Instances.Count)
+            throw new ArgumentException("Draw ordering requires the same exact source scene and placement domain.", nameof(pose));
+        for (var index = 0; index < pose.Instances.Count; index++)
+            if (pose.Instances[index] != _pose.Instances[index])
+                throw new ArgumentException("Draw ordering cannot replace source placement identities.", nameof(pose));
+        _pose = pose;
+    }
 
     /// <summary>Recomputes referenced bounds and sorting for an already-published pose and finite camera.</summary>
     /// <param name="parameters">One coherent camera sample for the entire native frame.</param>

@@ -16,8 +16,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// implements base-color textures and Lambert/unlit materials; game rendering extensions remain explicit.</remarks>
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
-    private readonly ScenePoseWorkspace _pose;
-    private readonly SceneNormalWorkspace _normals;
+    private ScenePoseWorkspace _pose;
+    private SceneNormalWorkspace _normals;
+    private readonly SceneSampleWorkspace? _samples;
     private readonly SceneTexturePixels _pixels;
     private readonly SceneRenderBudget _budget;
     private readonly SceneDrawOrder _order;
@@ -35,6 +36,20 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private bool _stopping;
     private bool _faulted;
     private bool _orderDirty = true;
+    private long _sampleRevision;
+
+    /// <summary>Retains a source whose positions and normals are published together through two complete CPU pairs.</summary>
+    /// <param name="samples">Borrowed complete sample owner; evaluation and rendering are serialized on the owning thread.</param>
+    /// <param name="pixels">Images prepared using the owner's currently published pose before rendering begins.</param>
+    /// <param name="budget">Separate aligned native allocation limits.</param>
+    /// <param name="parameters">Initial coherent camera and lighting sample.</param>
+    /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
+    internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
+        SceneRenderBudget budget, SceneRenderParameters parameters)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters)
+    {
+        _samples = samples;
+    }
 
     /// <summary>Retains one privately prepared scene domain and its explicit native rendering limits.</summary>
     /// <param name="pose">Borrowed published pose; updates must finish before Render begins.</param>
@@ -71,6 +86,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     public event EventHandler? StateChanged;
     /// <summary>Gets the pose version from the last successful real native Present.</summary>
     internal long PresentedPoseVersion { get; private set; }
+    /// <summary>Gets the complete sample revision acknowledged by the last real Present, independent of pair-local pose versions.</summary>
+    internal long PresentedSampleRevision { get; private set; }
     /// <summary>Gets the current viewport session generation from the last successful real native Present.</summary>
     internal long PresentedGeneration { get; private set; }
     /// <summary>Gets the number of successful real native Present calls from this renderer.</summary>
@@ -104,6 +121,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
+            CaptureSample();
             VerifySamples();
             var device = _graphics.Device;
             _geometry = new SceneGeometryBuffers(device, _pose);
@@ -139,11 +157,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
+            CaptureSample();
             VerifySamples();
             var version = _pose.Version;
-            if (!_geometry!.HasPose || _geometry.PoseVersion != version)
+            var revision = _sampleRevision;
+            if (!_geometry!.HasPose || _geometry.PoseVersion != revision)
             {
-                _geometry.BeginPose(version, default);
+                _geometry.BeginPose(revision, default);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
                     _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span);
                 VerifySamples();
@@ -173,6 +193,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             device.Present(native);
             _textures.CompleteUploads();
             PresentedPoseVersion = version;
+            PresentedSampleRevision = revision;
             PresentedGeneration = frame.Generation;
             PresentedFrames++;
             return true;
@@ -212,8 +233,50 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <exception cref="InvalidOperationException">A prepared sample is missing or belongs to a different pose version.</exception>
     private void VerifySamples()
     {
-        if (!_pose.HasPose || !_normals.HasNormals || _normals.PoseVersion != _pose.Version)
+        if (!_pose.HasPose || !_normals.HasNormals || _normals.PoseVersion != _pose.Version ||
+            (_samples is not null && (_samples.Revision != _sampleRevision ||
+                !ReferenceEquals(_samples.Pose, _pose) || !ReferenceEquals(_samples.Normals, _normals))))
             throw new InvalidOperationException("Native scene rendering requires normals for the exact published pose version.");
+    }
+
+    /// <summary>Captures only a fully published CPU pair and changes the existing order workspace without replacing GPU owners.</summary>
+    /// <exception cref="InvalidOperationException">The sample owner has no complete or monotonically published sample.</exception>
+    private void CaptureSample()
+    {
+        if (_samples is null)
+        {
+            _sampleRevision = _pose.Version;
+            return;
+        }
+        var samples = RequireSample(_samples);
+        var pose = samples.Pose;
+        var normals = samples.Normals;
+        var revision = samples.Revision;
+        if (revision < _sampleRevision || !pose.HasPose || !normals.HasNormals || normals.PoseVersion != pose.Version ||
+            !ReferenceEquals(normals.Document, pose.Document) || !ReferenceEquals(normals.Instances, pose.Instances))
+            throw new InvalidOperationException("The native source has no coherent complete CPU sample.");
+        if (revision == _sampleRevision)
+        {
+            if (!ReferenceEquals(pose, _pose) || !ReferenceEquals(normals, _normals))
+                throw new InvalidOperationException("A complete sample changed identity without a new publication revision.");
+            return;
+        }
+        _order.SetPose(pose);
+        _pose = pose;
+        _normals = normals;
+        _sampleRevision = revision;
+        _orderDirty = true;
+    }
+
+    /// <summary>Rejects an unprepared sample owner before borrowing its active pair.</summary>
+    /// <param name="samples">Exact caller-owned complete sample workspace.</param>
+    /// <returns>The validated owner, retained by the containing scene controller.</returns>
+    private static SceneSampleWorkspace RequireSample(SceneSampleWorkspace samples)
+    {
+        ArgumentNullException.ThrowIfNull(samples);
+        if (!samples.HasSample || samples.Revision <= 0)
+            throw new InvalidOperationException("Native scene rendering requires a complete prepared CPU sample.");
+        return samples;
     }
 
     /// <summary>Enforces the renderer's owning thread and rejects reentrant or permanently faulted use.</summary>

@@ -1,0 +1,113 @@
+using System.Numerics;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>Caller-owned double buffers for one evaluator and one selected scene.</summary>
+/// <remarks>
+/// Output memory is read-only and borrowed until the next successful evaluation. Copy it to retain a
+/// historical pose. Failed or canceled evaluations leave the published data and version unchanged.
+/// Do not concurrently read and evaluate this workspace; concurrent or reentrant evaluation is rejected.
+/// A workspace cannot be used with another evaluator, even for the same source document.
+/// No normal or tangent transformation is implied by the position output.
+/// </remarks>
+public sealed class ScenePoseWorkspace
+{
+    private ScenePoseState? _published;
+    private ScenePoseState _working;
+    private ScenePoseState? _spare;
+    private int _evaluating;
+
+    /// <summary>Allocates two private banks after the evaluator has checked the numeric payload budget.</summary>
+    /// <param name="owner">The sole evaluator allowed to fill this workspace.</param>
+    /// <param name="sceneIndex">The exact selected source scene index.</param>
+    /// <param name="instances">Selected draw instances in source node/primitive order.</param>
+    /// <param name="bufferByteCount">Numeric array payload in both banks, excluding managed headers.</param>
+    /// <param name="cancellationToken">Cancellation checked during allocation.</param>
+    internal ScenePoseWorkspace(ScenePoseEvaluator owner, int sceneIndex, ScenePoseInstance[] instances,
+        long bufferByteCount, CancellationToken cancellationToken)
+    {
+        Owner = owner;
+        SceneIndex = sceneIndex;
+        Instances = Array.AsReadOnly(instances);
+        BufferByteCount = bufferByteCount;
+        _working = new ScenePoseState(owner.Document, instances, cancellationToken);
+        _spare = new ScenePoseState(owner.Document, instances, cancellationToken);
+    }
+
+    /// <summary>The immutable source document associated with every index in this workspace.</summary>
+    public SceneDocument Document => Owner.Document;
+    /// <summary>The selected source scene; only its reachable mesh primitives have position outputs.</summary>
+    public int SceneIndex { get; }
+    /// <summary>Exact draw identities, sorted by source node index and then primitive index.</summary>
+    public IReadOnlyList<ScenePoseInstance> Instances { get; }
+    /// <summary>Checked numeric payload bytes in both banks, excluding document storage and managed object headers.</summary>
+    public long BufferByteCount { get; }
+    /// <summary>Whether a complete pose has been published; allocation alone does not sample the source.</summary>
+    public bool HasPose => _published is not null;
+    /// <summary>The number of successful evaluations; zero before the first publication.</summary>
+    public long Version => _published?.Version ?? 0;
+    /// <summary>The exact clip index, or null before publication or for the rest pose.</summary>
+    public int? ClipIndex => _published?.ClipIndex;
+    /// <summary>The absolute sampled time, or zero before publication or for rest.</summary>
+    public float SampleTimeSeconds => _published?.SampleTimeSeconds ?? 0;
+    /// <summary>The unmodified authored duration, or null when absent, before publication, or for rest.</summary>
+    public float? AuthoredDurationSeconds => _published?.AuthoredDurationSeconds;
+    /// <summary>Borrowed exact-node local matrices for the entire document, or empty before publication.</summary>
+    public ReadOnlyMemory<Matrix4x4> LocalMatrices => _published is { } state ? state.LocalMatrices : ReadOnlyMemory<Matrix4x4>.Empty;
+    /// <summary>Borrowed exact-node world matrices for the entire document, including joints and non-drawn nodes.</summary>
+    public ReadOnlyMemory<Matrix4x4> WorldMatrices => _published is { } state ? state.WorldMatrices : ReadOnlyMemory<Matrix4x4>.Empty;
+
+    /// <summary>Returns a borrowed, complete morph vector for the exact document node.</summary>
+    /// <param name="nodeIndex">A source node index; nodes without morph targets return empty memory.</param>
+    /// <returns>Weights valid until the next successful evaluation.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The node index is outside the source document.</exception>
+    public ReadOnlyMemory<float> GetMorphWeights(int nodeIndex)
+    {
+        if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        return RequirePublished().MorphWeights[nodeIndex];
+    }
+
+    /// <summary>Returns world-space positions after morphing and complete linear skinning or rigid transformation.</summary>
+    /// <param name="instanceIndex">An index into <see cref="Instances"/>, not a source node or mesh index.</param>
+    /// <returns>Borrowed positions in the original primitive's vertex order.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The instance index is outside the selected draw domain.</exception>
+    public ReadOnlyMemory<Vector3> GetWorldPositions(int instanceIndex)
+    {
+        if ((uint)instanceIndex >= (uint)Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        return RequirePublished().Positions[instanceIndex];
+    }
+
+    /// <summary>The exact evaluator identity checked before any working data is modified.</summary>
+    internal ScenePoseEvaluator Owner { get; }
+
+    /// <summary>Admits one evaluation without exposing its private bank.</summary>
+    /// <returns>The unpublished working bank.</returns>
+    /// <exception cref="InvalidOperationException">Another evaluation is already using this workspace.</exception>
+    internal ScenePoseState BeginEvaluation()
+    {
+        if (Interlocked.CompareExchange(ref _evaluating, 1, 0) != 0)
+            throw new InvalidOperationException("A pose workspace cannot be evaluated concurrently or reentrantly.");
+        return _working;
+    }
+
+    /// <summary>Publishes one completed bank and recycles only a bank whose borrowed view has expired.</summary>
+    internal void Publish()
+    {
+        _working.Version = checked(Version + 1);
+        var previous = _published ?? _spare!;
+        _published = _working;
+        _working = previous;
+        _spare = null;
+    }
+
+    /// <summary>Releases admission after either publication or failure.</summary>
+    internal void EndEvaluation() => Volatile.Write(ref _evaluating, 0);
+
+    /// <summary>Requires a complete bank before returning any position or morph view.</summary>
+    /// <returns>The current fully published state.</returns>
+    /// <exception cref="InvalidOperationException">The caller has not successfully sampled this workspace.</exception>
+    private ScenePoseState RequirePublished() =>
+        _published ?? throw new InvalidOperationException("No complete pose has been published.");
+}

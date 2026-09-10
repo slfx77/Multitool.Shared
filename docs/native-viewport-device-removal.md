@@ -60,3 +60,24 @@ hashes are recorded in the acceptance manifest. This is one actual API-induced
 failure case. Physical GPU faults, TDR timing, recovery/recreation, other-process
 rendering, multiple adapters/DPI configurations and game fidelity remain outside
 this result.
+
+The combined Shared graph at `d3af9e3` passes a normal locked build with no
+warnings or errors and seven actual removal checks. Its gallery PDB binds
+31 physical plus 8 virtual generated documents; WinUI binds 61 plus 19. All
+538 captured tracked inputs remain unchanged through execution. The exact
+owned device again reports `0x887A0005` and the terminal fence sentinel, both
+hosts report their real render failures, and mounted cleanup closes normally.
+
+The first combined helper attempt stopped before API admission because the probe
+did not own the foreground window, then closed normally. Commands in this test
+use exact-process UI Automation `InvokePattern`, and captures use the owned HWND;
+no keyboard or mouse input is sent. The independently reviewed v2 helper removes
+that unrelated foreground prerequisite while preserving HWND/process, enabled
+control, stable bounds, real pixels, frame progression and native cleanup checks.
+Its show/position calls use nonactivating flags; the application may still request
+activation during launch. The original attempt is preserved separately.
+
+`TestOutput/pending-native-viewport/merged-device-removal-v1/acceptance.json`
+binds the actual combined run. `test-device-removal-v2.ps1` is the reusable
+UIA-only helper. This result does not claim physical input, arbitrary device
+failure timing, recovery, or additional DPI coverage.

@@ -95,7 +95,9 @@ The real two-host [gallery probe](native-viewport-probe.md) also passes in the
 combined Shared graph: 11 actual native checks, a normal build with no warnings
 or errors, exact source/PDB/runtime-copy checks and normal process closure. Its
 receipt is `merged-gallery-v1/acceptance.json` under the same output root.
-Additional physical DPI and device-failure scenarios remain separate work. These checks establish host extraction and the
+The separate [owned-device removal probe](native-viewport-device-removal.md)
+passes seven actual native checks in the combined graph. Additional physical DPI,
+arbitrary failure timing and recovery remain separate work. These checks establish host extraction and the
 preserved Bethesda adapter path. They do not establish a shared normalized scene
 renderer, AWT/NMT native parity, map/character adoption or inspection behavior.
 The [retirement collection review](reviews-retired-resource-disposal.md) covers

@@ -287,7 +287,9 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Attempts independent handler cleanup even when native capture release fails, retaining the exact owner.</summary>
     private void DrainCleanup()
     {
-        if (_cleaning || _installing != 0 || _acquiringCapture || _releasingCapture)
+        var action = NativeSceneCameraCleanup.Decide(_cleaning, _installing, _acquiringCapture, _releasingCapture,
+            _platformCallbackDepth, _releaseRequested, _capturePointer is not null);
+        if (action == NativeSceneCameraCleanupAction.Busy)
         {
             _controller.UpdateCameraInputRetention(this);
             if (HasPendingCleanup) throw new InvalidOperationException("Camera input cleanup is still executing a native callback.");
@@ -295,7 +297,7 @@ public sealed class NativeSceneCameraInput : IDisposable
         }
         // A platform layout or input callback is on the stack. Revoking admission here is safe, but mutating
         // native pointer capture inside that pass terminates the process, so defer only the native release.
-        if (_platformCallbackDepth != 0 && _releaseRequested && _capturePointer is not null)
+        if (action == NativeSceneCameraCleanupAction.Defer)
         {
             _controller.UpdateCameraInputRetention(this);
             QueueDeferredRelease();

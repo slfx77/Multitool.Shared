@@ -23,5 +23,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
     <!-- Exercise the exact determinant-sign arithmetic without a device or scene document. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
+    <!-- Pin when cleanup may touch native pointer capture, without a panel, pointer or dispatcher. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraCleanup.cs" Link="Scenes/NativeSceneCameraCleanup.cs" />
   </ItemGroup>
 </Project>

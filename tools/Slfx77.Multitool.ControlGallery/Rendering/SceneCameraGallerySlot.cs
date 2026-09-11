@@ -252,7 +252,8 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     internal void ReleaseCapture()
     {
         var panel = SceneViewProbeCapture.Viewport(View).Panel;
-        foreach (var pointer in panel.PointerCaptures.ToArray()) panel.ReleasePointerCapture(pointer);
+        if (panel.PointerCaptures is { } captures)
+            foreach (var pointer in captures.ToArray()) panel.ReleasePointerCapture(pointer);
     }
 
     /// <summary>Arms one real native capture-loss observer; callbacks only execute after a real native event.</summary>
@@ -323,7 +324,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
                 ["right"] = properties.IsRightButtonPressed, ["middle"] = properties.IsMiddleButtonPressed,
                 ["modifiers"] = args.KeyModifiers.ToString(), ["wheelDelta"] = properties.MouseWheelDelta,
                 ["horizontalWheel"] = properties.IsHorizontalMouseWheel, ["handled"] = args.Handled,
-                ["captures"] = viewport.Panel.PointerCaptures.Count, ["dipWidth"] = viewport.Panel.ActualWidth,
+                ["captures"] = viewport.Panel.PointerCaptures?.Count ?? 0, ["dipWidth"] = viewport.Panel.ActualWidth,
                 ["dipHeight"] = viewport.Panel.ActualHeight, ["pixelWidth"] = viewport.Session?.Surface?.PixelWidth,
                 ["pixelHeight"] = viewport.Session?.Surface?.PixelHeight, ["viewportTag"] = _observations.Tag(viewport),
                 ["surfaceTag"] = _observations.Tag(viewport.Session?.Surface), ["request"] = snapshot.RequestIdentity,

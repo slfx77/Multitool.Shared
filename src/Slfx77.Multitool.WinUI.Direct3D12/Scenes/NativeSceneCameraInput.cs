@@ -310,8 +310,8 @@ public sealed class NativeSceneCameraInput : IDisposable
         _releasingCapture = true;
         try
         {
-            if (panel.PointerCaptures.Any(item => item.PointerId == pointer.PointerId)) panel.ReleasePointerCapture(pointer);
-            if (panel.PointerCaptures.Any(item => item.PointerId == pointer.PointerId))
+            if (panel.PointerCaptures?.Any(item => item.PointerId == pointer.PointerId) == true) panel.ReleasePointerCapture(pointer);
+            if (panel.PointerCaptures?.Any(item => item.PointerId == pointer.PointerId) == true)
                 throw new InvalidOperationException("The native panel still retains this camera pointer capture.");
             _capturePointer = null;
             _capturePanel = null;
@@ -348,7 +348,7 @@ public sealed class NativeSceneCameraInput : IDisposable
                 if (ReferenceEquals(_gesture, gesture)) CancelGesture();
                 return;
             }
-            if (domain.Panel.PointerCaptures.Any(item => item.PointerId == args.Pointer.PointerId))
+            if (domain.Panel.PointerCaptures?.Any(item => item.PointerId == args.Pointer.PointerId) == true)
                 throw new InvalidOperationException("This pointer already has a panel capture owned by another interaction.");
             _capturePanel = domain.Panel;
             _capturePointer = args.Pointer;

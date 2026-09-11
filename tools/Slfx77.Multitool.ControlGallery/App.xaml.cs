@@ -7,8 +7,67 @@ public sealed partial class App : Application, IAsyncDisposable
 {
     private Window? _window;
 
-    /// <summary>Loads the shared theme resources before constructing gallery controls.</summary>
-    public App() => InitializeComponent();
+    /// <summary>Reports terminal exceptions, optionally disables fail-fast, then loads shared resources.</summary>
+    /// <remarks>Development diagnostics only. Both handlers observe without marking the exception handled
+    /// and without intercepting termination, so the runtime's own failure path is unchanged.</remarks>
+    public App()
+    {
+        UnhandledException += OnWinUiUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        // A WinUI fail-fast bypasses both handlers above, which is why their silence is itself evidence.
+        // Setting MULTITOOL_GALLERY_FAILFAST_OFF converts those into ordinary managed exceptions so the
+        // originating stack becomes observable. It changes platform error policy and is never used for
+        // acceptance runs; the switch is read once here so no ordinary route is affected.
+        if (IsEnabled("MULTITOOL_GALLERY_FAILFAST_OFF")) DebugSettings.FailFastOnErrors = false;
+        InitializeComponent();
+    }
+
+    /// <summary>Reports whether a development switch is explicitly enabled.</summary>
+    /// <param name="name">Environment variable naming one development-only behavior.</param>
+    /// <returns>True only for the exact value "1".</returns>
+    internal static bool IsEnabled(string name) =>
+        string.Equals(Environment.GetEnvironmentVariable(name), "1", StringComparison.Ordinal);
+
+    /// <summary>Writes the actual deferred WinUI exception without changing its handled state or termination.</summary>
+    /// <param name="sender">The actual application reporting the exception.</param>
+    /// <param name="args">Actual WinUI exception and platform diagnostic message.</param>
+    private static void OnWinUiUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs args)
+    {
+        try
+        {
+            var error = args.Exception;
+            Console.Error.WriteLine($"WINUI_UNHANDLED HResult=0x{error.HResult:X8}");
+            Console.Error.WriteLine(error.ToString());
+            Console.Error.WriteLine("WinUI message: " + args.Message);
+            Console.Error.Flush();
+        }
+        catch
+        {
+            // Only diagnostic failure is contained; the original exception remains unhandled.
+        }
+    }
+
+    /// <summary>Writes a terminal managed exception if the runtime reports it, without intercepting termination.</summary>
+    /// <param name="sender">Actual reporting application domain.</param>
+    /// <param name="args">Actual exception object and runtime termination indication.</param>
+    private static void OnDomainUnhandledException(object sender, System.UnhandledExceptionEventArgs args)
+    {
+        try
+        {
+            Console.Error.WriteLine($"APPDOMAIN_UNHANDLED IsTerminating={args.IsTerminating}");
+            if (args.ExceptionObject is Exception error)
+            {
+                Console.Error.WriteLine($"HResult=0x{error.HResult:X8}");
+                Console.Error.WriteLine(error.ToString());
+            }
+            else Console.Error.WriteLine("Non-Exception object: " + args.ExceptionObject);
+            Console.Error.Flush();
+        }
+        catch
+        {
+            // Logging cannot replace the runtime's original failure or termination policy.
+        }
+    }
 
     /// <summary>Opens one gallery window using generated fixtures and the platform's WAV playback support.</summary>
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -16,7 +75,11 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            _window = arguments.Length == 3 && arguments[1] == "--scene-animation-gallery"
+            _window = arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
+                ? new Rendering.SceneCameraGalleryWindow(arguments[2], inspection: true)
+                : arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"
+                ? new Rendering.SceneCameraGalleryWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--scene-animation-gallery"
                 ? new Rendering.SceneAnimationGalleryWindow(arguments[2])
                 : arguments.Length == 4 && arguments[1] == "--native-scene-view-probe"
                 ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3])

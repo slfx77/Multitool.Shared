@@ -2,6 +2,9 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
@@ -15,5 +18,12 @@
     <!-- Test the actual clock and time conversion without a substitute native view or graphics backend. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackClock.cs" Link="Scenes/ScenePlaybackClock.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationClip.cs" Link="Scenes/NativeSceneAnimationClip.cs" />
+    <!-- Admit PNG bytes through the exact hand-written validator without Windows imaging or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
+    <!-- Exercise the exact determinant-sign arithmetic without a device or scene document. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
+    <!-- Pin when cleanup may touch native pointer capture, without a panel, pointer or dispatcher. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraCleanup.cs" Link="Scenes/NativeSceneCameraCleanup.cs" />
   </ItemGroup>
 </Project>

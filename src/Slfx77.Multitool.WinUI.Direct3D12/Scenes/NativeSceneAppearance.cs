@@ -32,6 +32,23 @@ public sealed class NativeSceneAppearance
         Ambient = ambient;
     }
 
+    /// <summary>Copies validated lighting unchanged while validating a replacement camera and lens.</summary>
+    /// <param name="source">The appearance whose stored lighting and background remain exact.</param>
+    /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
+    /// <param name="lens">Replacement immutable lens and clipping distances.</param>
+    /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
+    /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
+    private NativeSceneAppearance(NativeSceneAppearance source, CameraPose camera, CameraLens lens)
+    {
+        _ = new CameraFrame(camera, lens, 1);
+        Camera = camera;
+        Lens = lens;
+        Background = source.Background;
+        LightDirection = source.LightDirection;
+        LightIntensity = source.LightIntensity;
+        Ambient = source.Ambient;
+    }
+
     /// <summary>Gets the exact immutable camera pose.</summary>
     public CameraPose Camera { get; }
     /// <summary>Gets the explicit lens and clipping distances.</summary>
@@ -44,6 +61,16 @@ public sealed class NativeSceneAppearance
     public float LightIntensity { get; }
     /// <summary>Gets linear RGB ambient lighting.</summary>
     public Vector3 Ambient { get; }
+
+    /// <summary>Changes the camera without renormalizing or otherwise changing stored lighting.</summary>
+    /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
+    /// <param name="lens">Replacement immutable lens and clipping distances.</param>
+    /// <returns>A new appearance retaining the exact stored background, light direction, intensity and ambient color.</returns>
+    /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
+    /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
+    /// <remarks>As with construction, validation uses aspect one. The presentation owner must also validate
+    /// the actual viewport aspect before publishing the camera. The source appearance remains unchanged.</remarks>
+    public NativeSceneAppearance WithCamera(CameraPose camera, CameraLens lens) => new(this, camera, lens);
 
     /// <summary>Calculates rendering and inspection matrices for the current physical surface.</summary>
     /// <param name="aspectRatio">Positive finite physical width divided by height.</param>

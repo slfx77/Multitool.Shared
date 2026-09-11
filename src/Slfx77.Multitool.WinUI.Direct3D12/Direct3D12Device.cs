@@ -198,6 +198,10 @@ internal sealed class Direct3D12Device : IDisposable
         LastSignaledFence = target;
         if (_fence!.CompletedValue < target)
         {
+            // The blocking wait below is the untraced interval in which a layout-driven resize can die.
+            _trace.WriteVerbose("fence-wait-begin", new JsonObject
+            { ["device"] = Identity, ["target"] = target, ["completed"] = _fence.CompletedValue });
+            var waitStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var handle = _fenceEvent.SafeWaitHandle;
             var retained = false;
             try
@@ -208,14 +212,23 @@ internal sealed class Direct3D12Device : IDisposable
                 var result = WaitForSingleObject(raw, 5000);
                 if (result != 0) throw new InvalidOperationException($"Native graphics fence wait failed: 0x{result:X8}.");
             }
-            finally { if (retained) handle.DangerousRelease(); }
+            finally
+            {
+                if (retained) handle.DangerousRelease();
+                _trace.WriteVerbose("fence-wait-end", new JsonObject
+                {
+                    ["device"] = Identity, ["target"] = target,
+                    ["elapsedMs"] = System.Diagnostics.Stopwatch.GetElapsedTime(waitStarted).TotalMilliseconds
+                });
+            }
         }
         var completed = _fence.CompletedValue;
         if (completed == ulong.MaxValue || completed < target)
             throw new InvalidOperationException("Native graphics fence completion is not proven.");
         LastCompletedFence = completed;
         _submitted = false;
-        if (reportCompletion && (target <= 3 || target % 30 == 0))
+        // Verbose recording reports every completion; the sampled default keeps ordinary traces small.
+        if (reportCompletion && (_trace.Verbose || target <= 3 || target % 30 == 0))
             _trace.Write("fence-completed", new JsonObject
             { ["device"] = Identity, ["target"] = target, ["completed"] = completed });
     }

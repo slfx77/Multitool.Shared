@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Rendering;
+using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -16,6 +17,9 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private readonly Dictionary<NativeSceneRequest, CancellationTokenRegistration> _cancellations = [];
     private readonly HashSet<Task> _operations = [];
     private readonly HashSet<Exception> _cleanupFailures = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<NativeSceneCameraInput> _retiredCameraInputs = [];
+    private NativeSceneCameraInput? _cameraInput;
+    private long _cameraCommand;
     private Direct3D12Graphics? _graphics;
     private NativeSceneRequest? _current;
     private Exception? _failure;
@@ -68,7 +72,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 prepared?.SceneIndex, revision, presented ? playback!.PresentedSampleRevision : 0,
                 presented ? playback!.PresentedGeneration : 0, presented ? playback!.PresentedCamera : null,
                 playback?.ClipIndex, playback?.Position ?? 0, playback?.IsPlaying == true, failure,
-                _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount))
+                _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount) + _retiredCameraInputs.Count)
             {
                 CanPlay = CanPlay(request),
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
@@ -99,6 +103,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         var previous = _current;
         _requests.Add(request);
         _current = request;
+        _cameraCommand++;
         _failure = null;
         _cancellations.Add(request, request.Token.Register(() => QueueSourceCancellation(request)));
         QueueState();
@@ -112,6 +117,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         VerifyAlive();
         var previous = _current;
         _current = null;
+        _cameraCommand++;
         _failure = null;
         QueueState();
         return TrackAsync(async () => { if (previous is not null) await RetireRequestAsync(previous); return true; });
@@ -123,6 +129,10 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         var request = RequirePrepared();
         ArgumentNullException.ThrowIfNull(appearance);
+        var command = ++_cameraCommand;
+        _cameraInput?.InvalidateForAppearance();
+        if (!IsCurrent(request) || command != _cameraCommand)
+            throw new OperationCanceledException("A newer source or camera command superseded this appearance.");
         request.Viewport!.ResetPresentation();
         request.Playback!.SetAppearance(appearance);
         QueueState();
@@ -255,6 +265,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         VerifyAccess();
         var failures = new List<Exception>();
+        // Input cleanup cannot bypass the already registered native/source retirement operation.
+        if (_cameraInput is { } input && input.IsBoundTo(request)) input.InvalidateForLifecycle(clearBinding: true);
         try { if (_cancellations.Remove(request, out var registration)) registration.Dispose(); }
         catch (Exception failure) { failures.Add(failure); }
         var viewport = request.Viewport;
@@ -329,6 +341,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <summary>Stops and resets a departing pane once; repeated hidden/unload signals do not resample zero.</summary>
     private void StopOnDeparture()
     {
+        _cameraInput?.InvalidateForLifecycle(clearBinding: false);
         if (_disposed || _current is not { } request || !IsCurrent(request) || request.Playback is not { } playback)
             return;
         if (!playback.IsPlaying && playback.Position == 0) return;
@@ -366,6 +379,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private void OnViewportFailed(object? sender, NativeViewportFailureEventArgs args)
     {
         if (!ReferenceEquals(sender, _current?.Viewport)) return;
+        _cameraInput?.InvalidateForLifecycle(clearBinding: true);
         _failure = args.Exception;
         QueueState();
     }
@@ -440,6 +454,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         VerifyAccess();
         if (_shutdown is not null) return new ValueTask(_shutdown);
         _disposed = true;
+        _cameraCommand++;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdown = completion.Task;
         _current = null;
@@ -454,6 +469,12 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <param name="operations">Earlier tracked source operations to drain.</param>
     private async Task ShutdownAsync(TaskCompletionSource completion, NativeSceneRequest[] requests, Task[] operations)
     {
+        if (_cameraInput is { } input)
+        {
+            _cameraInput = null;
+            _retiredCameraInputs.Add(input);
+        }
+        DrainCameraInputs();
         Exception? activityFailure = null;
         try { _activity.Dispose(); }
         catch (Exception failure) { activityFailure = failure; }
@@ -467,6 +488,10 @@ internal sealed class NativeSceneController : IAsyncDisposable
             {
                 AddFailures(failures, all.Exception ?? failure);
             }
+            // Native detachment may have released a previously failed pointer capture.
+            DrainCameraInputs();
+            foreach (var pending in _retiredCameraInputs)
+                AddFailures(failures, pending.Failure ?? new InvalidOperationException("Camera input cleanup remains pending."));
             if (activityFailure is not null) AddFailures(failures, activityFailure);
             foreach (var failure in _cleanupFailures) AddFailures(failures, failure);
             if (failures.Count != 0)
@@ -474,6 +499,123 @@ internal sealed class NativeSceneController : IAsyncDisposable
             completion.TrySetResult();
         }
         catch (Exception failure) { completion.TrySetException(failure); }
+    }
+
+    /// <summary>Registers one borrowed input owner without acquiring source or graphics resources.</summary>
+    /// <param name="input">The owner retained until explicit unregistration and successful cleanup.</param>
+    internal void RegisterCameraInput(NativeSceneCameraInput input)
+    {
+        VerifyAlive();
+        if (_cameraInput is not null || _retiredCameraInputs.Count != 0)
+            throw new InvalidOperationException("This scene view already owns active or unretired camera input.");
+        _cameraInput = input;
+        _cameraCommand++;
+    }
+
+    /// <summary>Revokes admission while retaining any exact input owner whose cleanup is unfinished.</summary>
+    /// <param name="input">The owner being disposed or retrying disposal.</param>
+    internal void UnregisterCameraInput(NativeSceneCameraInput input)
+    {
+        VerifyAccess();
+        if (ReferenceEquals(_cameraInput, input)) { _cameraInput = null; _cameraCommand++; }
+        UpdateCameraInputRetention(input);
+    }
+
+    /// <summary>Updates the strong retention root independently of active camera admission.</summary>
+    /// <param name="input">Exact owner of pending native input cleanup.</param>
+    internal void UpdateCameraInputRetention(NativeSceneCameraInput input)
+    {
+        VerifyAccess();
+        if (input.HasPendingCleanup) _retiredCameraInputs.Add(input);
+        else _retiredCameraInputs.Remove(input);
+        try { QueueState(); }
+        catch (Exception failure) { _cleanupFailures.Add(failure); }
+    }
+
+    /// <summary>Invalidates older in-flight camera commands before an explicit input rebind.</summary>
+    /// <param name="input">Currently registered input owner.</param>
+    internal void AdvanceCameraInputCommand(NativeSceneCameraInput input)
+    {
+        VerifyAlive();
+        if (!ReferenceEquals(_cameraInput, input)) throw new InvalidOperationException("The camera input owner is no longer registered.");
+        _cameraCommand++;
+    }
+
+    /// <summary>Gets current camera command authority, separate from acknowledged native generation.</summary>
+    internal long CameraCommand { get { VerifyAccess(); return _cameraCommand; } }
+
+    /// <summary>Captures the exact adopted native domain for one explicit input binding.</summary>
+    /// <param name="input">Currently registered borrowed input.</param>
+    /// <returns>Immutable borrowed identities, including the actual panel and session.</returns>
+    internal NativeSceneCameraInputDomain GetCameraInputDomain(NativeSceneCameraInput input)
+    {
+        var request = RequirePrepared();
+        if (!ReferenceEquals(_cameraInput, input) || request.Prepared is null || request.Viewport?.Session is null)
+            throw new InvalidOperationException("The scene has no adopted camera input domain.");
+        return new NativeSceneCameraInputDomain(request);
+    }
+
+    /// <summary>Checks source and native owner identity without requiring a freshly presented camera.</summary>
+    /// <param name="input">Registered input owner.</param>
+    /// <param name="domain">Exact binding identities.</param>
+    /// <returns>Whether those identities still own the source and backend.</returns>
+    internal bool IsCameraInputCurrent(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain)
+    {
+        VerifyAccess();
+        var request = domain.Request;
+        return ReferenceEquals(_cameraInput, input) && IsCurrent(request) &&
+            ReferenceEquals(request.Prepared?.Document, domain.Document) && request.Prepared?.SceneIndex == domain.SceneIndex &&
+            ReferenceEquals(request.Viewport, domain.Viewport) && ReferenceEquals(domain.Viewport.Session, domain.Session) &&
+            _failure is null && request.Playback?.State != NativeViewportRenderState.Faulted;
+    }
+
+    /// <summary>Applies the same live/ready/visible native admission used for playback, independent of clip selection.</summary>
+    /// <param name="input">Registered input owner.</param>
+    /// <param name="domain">Exact binding identities.</param>
+    /// <returns>Whether a real current surface can accept pointer camera changes.</returns>
+    internal bool CanNavigate(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain) =>
+        IsCameraInputCurrent(input, domain) && CanPlay(domain.Request) && domain.Session.Surface is not null;
+
+    /// <summary>Reads the actual renderer appearance instead of maintaining a second camera cache.</summary>
+    /// <param name="input">Registered input owner.</param>
+    /// <param name="domain">Exact current binding.</param>
+    /// <returns>The current immutable appearance.</returns>
+    internal NativeSceneAppearance GetCameraAppearance(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain)
+    {
+        if (!IsCameraInputCurrent(input, domain)) throw new OperationCanceledException("The camera source changed.");
+        return domain.Request.Playback!.Appearance;
+    }
+
+    /// <summary>Commits one fully preflighted camera without canceling its own continuing input gesture.</summary>
+    /// <param name="input">Exact registered command owner.</param>
+    /// <param name="domain">Expected source/native domain.</param>
+    /// <param name="binding">Expected input binding generation.</param>
+    /// <param name="state">Complete immutable navigation result.</param>
+    /// <returns>False when a newer command wins before desired-state publication.</returns>
+    internal bool TrySetCamera(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain, long binding,
+        CameraNavigationState state)
+    {
+        if (!input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
+        var surface = domain.Session.Surface!;
+        _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
+        var appearance = domain.Request.Playback!.Appearance.WithCamera(state.Pose, state.Lens);
+        var command = ++_cameraCommand;
+        domain.Viewport.ResetPresentation();
+        domain.Request.Playback.SetAppearance(appearance);
+        QueueState();
+        return command == _cameraCommand && input.IsBindingCurrent(domain, binding) &&
+            IsCameraInputCurrent(input, domain) && ReferenceEquals(domain.Request.Playback.Appearance, appearance);
+    }
+
+    /// <summary>Retries retained input owners while preserving every failure for a later attempt.</summary>
+    private void DrainCameraInputs()
+    {
+        foreach (var input in _retiredCameraInputs.ToArray())
+        {
+            try { input.Dispose(); }
+            catch (Exception failure) { _cleanupFailures.Add(failure); }
+            UpdateCameraInputRetention(input);
+        }
     }
 
     /// <summary>Collects aggregate leaves, including empty aggregates, without dropping a reported failure.</summary>

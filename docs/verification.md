@@ -73,14 +73,23 @@ modal picker, and its automation tree is read per destination. Drivers and recei
 | --- | --- | --- |
 | OTV | Folder, managed PE, disc folder | 3 runs exit 0, 88/88/2 catalog entries, Data and Assets populated with Maps suppressed |
 | NMT | Folder, PRE archive, WAD archive, plus two folder-depth bisect runs | 7 runs exit 0; `SKATE4.WAD` populates Data, Maps and Assets from one source |
-| BMT | Retail `FalloutNV.esm` with `--view data|maps|assets` | 3 runs exit 0, all three destinations exposed; catalog contents not measurable by generic sweep |
-| AWT | none | Unmeasured; needs a Jimmy Neutron source read through its six sub-destinations |
+| AWT | Installed Jimmy Neutron folder, retail `data1.cab`, read through all six panes | 2 runs exit 0; one folder feeds Data, Maps (Levels) and Assets (Models, Textures, Audio) |
+| BMT | Retail `FalloutNV.esm` via `--file`, read through every destination sub-tab | 1 run exit 0; one source feeds Data (Overview, Records, Dialogue, Actors), Maps and Assets |
 
-Two limits apply to every row and must not be read past. NMT and BMT browsers are virtualized,
-so a count is realized rows plus the scroll pattern's vertical view size, never a catalog total.
-And a generic `ListItem` sweep returns the application's own navigation menu in both NMT and
-BMT — it reported an identical 57 entries for a 258 MB WAD, a single archive and a folder — so
-the catalog must be read from the destination's own list control.
+**All four applications satisfy M1.1's core claim**: a single Explore source populates the
+destinations that application implements. OTV correctly suppresses Maps, and AWT correctly
+suppresses Maps and all six panes when an archive is open, routing content to its `ArchiveTab`.
+BMT's 2D `MapCanvas` and its WorldView3D pipeline both come up against the same source, which is
+the map-preservation requirement observed rather than assumed.
+
+Three limits apply and must not be read past. Browsers are virtualized, so a count is realized
+rows plus the scroll pattern's vertical view size, never a catalog total — the exception is
+BMT's Maps, which publishes exact totals in accessible names (Worldspaces 14, All Cells 30,497,
+Interiors 388). A generic `ListItem` sweep returns the application's own navigation menu in both
+NMT and BMT — it reported an identical 57 entries for a 258 MB WAD, a single archive and a
+folder — so the catalog must be read from the destination's own control, and each application
+puts it somewhere different. And each application was measured against one or two source kinds,
+not every archive family it supports; the four probes are reusable for the rest.
 
 NMT's runs found and fixed one defect: its Data destination enumerated the selected folder
 without recursing, while Maps and Assets both walked `SearchOption.AllDirectories`, so a build

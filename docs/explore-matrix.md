@@ -141,40 +141,129 @@ targets `net10.0`, and `App/**` is compiled only into the `net10.0-windows10.0.1
 so no destination behavior in any NMT tab is reachable from its 8,900-case suite. The native
 probe is the only gate that can see it.
 
+### AWT
+
+AWT's content lives in six panes mounted beneath the shared destinations, not in the three
+shell views, so reading the shell views alone measures nothing. `probe-awt-crossing.ps1`
+selects each pane by its `Explore.<view>.<pane>` identity and reads every list control the
+window exposes. Sources are the installed `Sample/Playable/Jimmy Neutron Boy Genius` tree
+(254 `.ase`, 128 `.png`, 100 `.omt`, 35 `.gam`) and the retail `data1.cab` cabinet from the
+2001 disc build.
+
+| Destination | Pane | Folder source | Cabinet source |
+| --- | --- | --- | --- |
+| Data | — | `FileList` 35 / 40.2% | `Archive.Entries` 80 / 3.0% |
+| Maps | Levels | `LevelList` 76 / 16.1% | pane hidden |
+| Maps | Scenes | empty | pane hidden |
+| Maps | Grids (`Gen4`) | empty | pane hidden |
+| Assets | Models | `ModelList` 80 / 9.3% | `Archive.Entries` 80 / 3.0% |
+| Assets | Textures | `SourceList` 59 / 25.7% plus `Gallery` 64 tiles | pane hidden |
+| Assets | Audio | `SoundList` 42 / 34.1% | pane hidden |
+
+Both sources exit 0. **One folder source feeds Data, Maps and Assets**, which is M1.1's
+requirement for AWT.
+
+**The two empty panes are content, not wiring.** All seven panes bind the source identically
+through `SharedFolderBinding`, and each empty list reports a vertical view size of 100%, so
+nothing is hidden behind virtualization. Source says why: `SceneCatalog.Extensions` is
+`.scn/.scn3/.stoo/.sb4/.sb5` and this install ships none, and `Gen4Catalog` requires a
+directory named `Levelfile`, which a 2001 Jimmy Neutron install does not have. Both are later
+engine generations.
+
+**The cabinet row is the deliberate archive design, confirmed live.** Opening an archive hides
+all six panes, suppresses Maps through `SetViewAvailable("maps", false)`, and routes content to
+`ArchiveTab`. Data and Assets then show the *same* unfiltered `Archive.Entries` list — about
+2,600 records at 3.0% view size — because `ArchiveTab.ShowView` toggles only the preview pane:
+Assets previews the focused entry, Data does not. The destination changes what an entry can do,
+not which entries exist. AWT also resolved `data1.cab` to `data1.hdr` in the source toolbar,
+which is correct for InstallShield, where the header carries the index.
+
+One incidental contrast worth carrying into M3: AWT's archive rows carry real accessible names
+(`alpha.omt`, `records/00000000`, a byte count), while NMT's catalog rows fall back to their
+type name (`NeversoftMultitool.PsxFileEntry`) because no item template supplies one. A screen
+reader reads the type name for every NMT row.
+
+### BMT
+
+BMT's destinations each carry their own sub-tabs, and Data opens on an Overview summary rather
+than a catalog, so a sweep that reads only the selected destination sees nothing. Two argument
+facts had to be established first: **a bare positional path is honored only for `.dmp` files**
+(`Program.GetAutoLoadFile`), so a plugin must arrive as `--file <path>`; and BMT has no
+`Explore.SourcePath` but does have `WorkspaceSourcePath`, a read-only Edit whose UIA name is the
+label "Explore source" and whose `ValuePattern` value carries the opened path. Reading that value
+confirms the retail `FalloutNV.esm` is open.
+
+| Destination | Sub-tab | Catalog |
+| --- | --- | --- |
+| Data | Overview | `SummaryRecordPanel` record-type counts, largest 18,215 |
+| Data | Records (`DataBrowserTab`) | `ListControl` tree, 11 record-type roots |
+| Data | Dialogue (`DialogueViewerTab`) | `ListControl` tree, 89 realized / 9.8% |
+| Data | Actors (`NpcBrowserTab`) | `NpcListView`, 68 realized / 0.4% |
+| Data | Reports | no catalog control |
+| Maps | World (`WorldMapTab`) | `MapCanvas` plus exact totals: Worldspaces 14, All Cells 30,497, Interiors 388 |
+| Assets | — | `AssetTreeView` with 21 roots, plus `AssetGalleryView` thumbnails |
+
+**One `--file` source feeds all three destinations**, which is M1.1's requirement for BMT. The
+Assets roots are the real retail set — `Fallout - Meshes.bsa`, `Fallout - Textures.bsa`,
+`Fallout - Voices1.bsa` and the rest, alongside `FalloutNV.esm` and the loose `textures`,
+`meshes`, `Music`, `Video` and `Sound` directories.
+
+**BMT's 2D and 3D map panes both stay mounted**, which the program calls out specifically and
+which no other application can exercise. The run's own log records the 3D side coming up against
+the same source: game detected as `FalloutNewVegas`, the reference pipeline built in 51.4 ms,
+a cell grid for 86 gridded cells, and 14 map-marker icons read from
+`Fallout - Textures2.bsa`. The 2D side is the `MapCanvas` with its layer, lighting and
+time-of-day controls live.
+
+Maps is also the one destination whose catalog is reported as an exact total rather than an
+estimate: its counts come from the accessible names of `WorldspacesButton`, `AllCellsButton` and
+`InteriorsButton`, so they need no inference from a virtualization window.
+
 ## What M1.1 still needs
 
-OTV is measured. The startup-source question is now answered for all four, which was the
-first blocker:
+The startup-source question is answered for all four, which was the first blocker:
 
 | Application | Startup source | Measurable without a picker |
 | --- | --- | :--: |
 | OTV | `--gui <path>` | yes, measured |
-| AWT | any existing path among the args (`GuiEntryPoint`) | yes |
-| BMT | positional file plus `--view`, `--asset-source`, `--worldspace`, `--actor`, `--layer` | yes |
+| AWT | any existing path among the args (`GuiEntryPoint`) | yes, measured |
+| BMT | `--file <path>` plus `--view`, `--asset-source`, `--worldspace`, `--actor`, `--layer`; a bare positional path works only for `.dmp` | yes, measured |
 | NMT | any existing path among the args (`GuiEntryPoint`) | yes, measured |
 
 NMT's startup source was added for this measurement; it previously discarded its arguments
 entirely. BMT's flag set is the richest of the four and was clearly built for this kind of
 automation.
 
-BMT was launched against retail `FalloutNV.esm` with each of `--view data|maps|assets`. All
-three exit 0 and expose `Explore.data`, `Explore.maps` and `Explore.assets` together, so the
-destination axis is confirmed live rather than only from source. Its **catalog contents are
-not** measurable this way: generic `ListItem` enumeration returns BMT's navigation menu
-(Archive Browser, File Carver, Batch Dump Analysis…) rather than browsed records, and the
-count does not change after a 90-second settle. BMT's browsers are virtualized, so counting
-entries needs a probe against its own controls — `DataBrowserTab`, `NpcBrowserTab` and the
-asset tree — rather than the generic sweep that works for OTV. BMT also exposes
-`Explore.SourceLabel` and `Explore.SourceCommands` but no `Explore.SourcePath`, so the
-opened-source assertion must differ for it too.
+One generic result is worth keeping as a warning rather than as a measurement. Launching BMT
+with `--view data|maps|assets` exits 0 and exposes all three destinations, but a generic
+`ListItem` enumeration returns BMT's navigation menu — Archive Browser, File Carver, Batch Dump
+Analysis — rather than browsed records, and the count does not move after a 90-second settle.
+The same sweep returned an identical 57 entries for every NMT source. **In both applications the
+generic sweep measures the navigation menu, never the catalog**, which is why each needed a
+probe against its own controls.
 
-AWT remains unmeasured; it needs a Jimmy Neutron source and must be read through its six
-sub-destinations. BMT's catalog contents remain unmeasured for the virtualization reason above;
-the NMT probe is the shape that measurement needs.
+**All four applications are now measured.** Every one satisfies the milestone's core claim:
+a single Explore source populates the destinations that application implements, with OTV
+correctly suppressing the one it does not and AWT correctly suppressing Maps for an archive.
 
-Two facts to carry into that work:
+What remains is breadth rather than the crossing itself: each application was measured against
+one or two source kinds, not every archive family it supports, and rendering parity per pane is
+M2/M3 work rather than M1.1's. The four probes under
+`TestOutput/pending-navigation/explore-crossing-v1/` are reusable for the remaining families.
 
-- BMT's 2D and 3D map panes must stay mounted through source replacement; the program calls
-  that out specifically, and BMT is the only application with both.
-- AWT's crossing must be measured through its six sub-destinations rather than the three
-  shell views, because that is where its content actually lives.
+Four facts from these runs are worth carrying into M2 and M3:
+
+- **BMT's 2D and 3D map panes both stay mounted**, now observed rather than assumed: the
+  `MapCanvas` with its layer and time-of-day controls, and a WorldView3D reference pipeline
+  built against the same source. BMT is the only application with both.
+- **Every application hides its catalog somewhere different.** NMT puts it in `FilesListView`
+  inside the destination; AWT in six panes mounted beneath the destinations; BMT behind
+  per-destination sub-tabs, opening on a summary rather than a catalog. A single generic driver
+  cannot measure all four, and the four probes here record each shape.
+- **Virtualization makes a row count a window size**, except where an application publishes a
+  real total. BMT's Maps counts come from accessible names — Worldspaces 14, All Cells 30,497,
+  Interiors 388 — and are the only exact figures in this document.
+- **Catalog rows are not equally accessible.** AWT and BMT rows carry real names; NMT's fall
+  back to their type name (`NeversoftMultitool.PsxFileEntry`) because no item template supplies
+  one, so a screen reader reads the type for every row. That is an M3 adoption item, not an
+  M1.1 blocker, but it was only visible because these runs read the names.

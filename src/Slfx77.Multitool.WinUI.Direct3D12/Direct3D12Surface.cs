@@ -78,11 +78,19 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
+        trace.WriteVerbose("resize-buffers-begin", new JsonObject
+        {
+            ["device"] = device.Identity, ["fromWidth"] = PixelWidth, ["fromHeight"] = PixelHeight,
+            ["toWidth"] = width, ["toHeight"] = height
+        });
         _bufferCleanup.Dispose();
         _buffers = [];
         _swapChain!.ResizeBuffers(2, width, height, Format.B8G8R8A8_UNorm, SwapChainFlags.None).CheckError();
+        trace.WriteVerbose("resize-buffers-end");
         _bufferCleanup = new RetiredResourceDisposal();
+        trace.WriteVerbose("acquire-buffers-begin");
         AcquireBuffers();
+        trace.WriteVerbose("acquire-buffers-end");
         PixelWidth = width;
         PixelHeight = height;
         trace.Write("surface-resized", State());

@@ -26,6 +26,16 @@ public sealed class Direct3D12Graphics : IDisposable
     /// <summary>Gets the count of live viewport leases; access belongs to the creating UI thread.</summary>
     public int LeaseCount => _leases.Count;
 
+    /// <summary>Gets or sets whether development boundary events are recorded around native reallocation.</summary>
+    /// <remarks>Off for every ordinary run and every acceptance profile. Enabling it records the fence-wait
+    /// and swap-chain reallocation boundaries that are otherwise untraced, so a native fail-fast during a
+    /// layout-driven resize can be localized. It adds UI-thread sink calls and changes no graphics behavior.</remarks>
+    internal bool VerboseTrace
+    {
+        get => _trace.Verbose;
+        set => _trace.Verbose = value;
+    }
+
     /// <summary>Gets the exact borrowed native device for backend rendering and development inspection.</summary>
     internal Direct3D12Device? Device => _device;
 

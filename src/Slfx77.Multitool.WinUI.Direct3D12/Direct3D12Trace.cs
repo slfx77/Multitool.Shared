@@ -6,6 +6,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12;
 /// <param name="sink">Borrowed development sink, or null when native event recording is disabled.</param>
 internal sealed class Direct3D12Trace(Action<string, JsonObject?>? sink)
 {
+    /// <summary>Gets or sets whether development-only boundary events are recorded.</summary>
+    /// <remarks>Ordinary runs stay quiet. Verbose recording exists to close the untraced window between a
+    /// layout callback and swap-chain reallocation, where a native fail-fast leaves no managed evidence.
+    /// It adds sink calls on the UI thread and is not part of any acceptance profile.</remarks>
+    internal bool Verbose { get; set; }
+
     /// <summary>Gets the number of sink failures, independently from graphics failures.</summary>
     internal int FailureCount { get; private set; }
 
@@ -23,5 +29,13 @@ internal sealed class Direct3D12Trace(Action<string, JsonObject?>? sink)
             FailureCount++;
             LastFailure = exception;
         }
+    }
+
+    /// <summary>Records a development boundary event only while verbose recording is enabled.</summary>
+    /// <param name="name">Invariant diagnostic event identifier.</param>
+    /// <param name="details">Owned event fields, available for the sink to retain.</param>
+    internal void WriteVerbose(string name, JsonObject? details = null)
+    {
+        if (Verbose) Write(name, details);
     }
 }

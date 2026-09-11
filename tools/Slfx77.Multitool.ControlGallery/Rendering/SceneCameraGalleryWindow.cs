@@ -40,7 +40,12 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
     internal SceneCameraGalleryWindow(string tracePath, bool inspection)
     {
         _trace = new NativeViewportProbeTrace(tracePath);
-        _graphics = new Direct3D12Graphics(new Direct3D12Trace(_trace.Write));
+        _graphics = new Direct3D12Graphics(new Direct3D12Trace(_trace.Write))
+        {
+            // Records the fence-wait and swap-chain reallocation boundaries that are otherwise untraced
+            // between a layout callback and surface-resized. Off for acceptance runs.
+            VerboseTrace = App.IsEnabled("MULTITOOL_GALLERY_VERBOSE_TRACE"),
+        };
         _shell.Title = inspection ? "Native scene inspection gallery" : "Native scene camera gallery";
         Content = _shell;
         _chrome = new WindowChrome(this, _shell);

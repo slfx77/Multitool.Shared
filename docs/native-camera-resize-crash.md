@@ -2,8 +2,8 @@
 
 The two-view camera gallery's `RevokeSize` scenario terminated the process with no
 managed exception, no capture-loss row, no resize completion and no GPU retirement.
-This records the diagnosis and the applied change. **No native gate has been run
-against the change; this is not acceptance evidence.**
+This records the diagnosis, the applied change, and a native A/B that reproduces the crash
+and shows the change resolving it.
 
 ## Correcting the original trace reading
 
@@ -139,10 +139,49 @@ behavior. Disabling the deferral condition fails 4 of those cases, so they are n
 This covers the decision only. Ordering, retention, failure containment, dispatcher
 refusal and the release itself are not covered.
 
+## Native reproduction and A/B
+
+Run on an NVIDIA GeForce RTX 4080 through `--scene-inspection-gallery`. The driver is
+`TestOutput/pending-native-viewer/camera-resize-crash-v1/probe-resize-crash.ps1`.
+
+Gestures are **real OS pointer input** through `SendInput`, not automation invokes: one
+completed click produces an inspection packet, then a second press is held so the camera
+input owns an actual native pointer capture, and `SceneCameraGallery.A.Size` is invoked
+through UI Automation while that capture is held. The control build differs from the fixed
+build by exactly one thing — `NativeSceneCameraCleanup.Decide` forced to `Release`.
+
+| Build | Runs | Clean exits | Crashes | Hung and killed |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed | 9 | **9** | 0 | 0 |
+| Control (deferral disabled) | 4 | **0** | 2 | 2 |
+
+The crash exit code is **-1073741189 = 0xC000027B, `STATUS_STOWED_EXCEPTION`** — the
+WinRT/XAML fail-fast. That is H1 confirmed directly, not inferred.
+
+The control's trace ends exactly as the original report described: the last two records are
+`{"command":"A.Size","event":"command-returned"}` and the following state read, with **no
+capture-loss row, no `resize-buffers-begin`, no retirement and no failure record**, and an
+empty `stderr.log` despite the terminal-exception handlers being installed. The fail-fast
+bypasses them, which is why their silence was evidence.
+
+The fixed build's trace shows the opposite: `pointer` and `pointer-processed` records prove
+the capture was genuinely taken, and a matched `resize-buffers-begin`/`-end` pair proves the
+swap chain actually reallocated. The control never reaches reallocation, confirming the
+crash is at capture release — step 5 — and not in the resize at step 7.
+
+The crash is **intermittent** in the control: 2 of 4 runs died, and the other 2 survived the
+resize but failed to shut down and had to be killed. That is consistent with a race between
+the layout pass, capture release and the dispatcher, and with the original run's flakiness.
+No control run exited cleanly; every fixed run did.
+
+`fence-wait-begin` never appeared, so the blocking ASTA wait was not exercised by this
+scenario and remains untested.
+
 ## Remaining work
 
-- The native camera gate and the never-executed inspection gallery gate. Both need a
-  desktop session with a GPU and physical mouse gestures; neither can be run headlessly,
-  and until they pass this change is unvalidated in the actual failing scenario.
+- The **full** 29-outcome inspection profile and the frozen camera gallery gate. The A/B
+  above covers the size-revoke crash shape only. The frozen camera harness additionally
+  pins commit `8a0f36d` and 693 source hashes, so it refuses this build by design and needs
+  its profile re-frozen for the new checkpoint before it can run.
 - The step 6 ASTA wait and the duplicate `panel.SizeChanged` subscription are both open
   independently of this change.

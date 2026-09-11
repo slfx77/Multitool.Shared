@@ -36,8 +36,12 @@ failure through healthy replacement. The animation transport foundation passes
 the composed build and separate stock media/presentation regressions pass.
 The portable [inspection selection controller](inspection-selection.md) passes
 39 new cases on Windows and Linux, retaining exact target identity and history
-while rejecting stale queries. Browser leases, camera interactions, geometry
-picking, highlighting and shared map/application adapters remain outstanding.
+while rejecting stale queries. The shared [posed-triangle provider](scene-triangle-inspection.md)
+adds 35 passing cases on both platforms, using complete deformed positions and
+preserving original placement identity. The isolated native camera candidate
+`8a0f36d` passes 25 pointer cases and six rebinding checks. Browser leases, remaining
+camera input/lifecycle checks, native inspection admission and visibility,
+highlighting and shared map/application adapters remain outstanding.
 These shared development checks do not complete an application's viewer migration.
 
 This maps every distinct request in the supplied two-part brainstorming document

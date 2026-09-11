@@ -87,13 +87,20 @@ outside-slider release, replacement during a held drag and departure during a
 held drag. These shared checks do not change application pins. Shared
 [posed bounds and framing](native-scene-framing.md) and
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
-The combined native control and camera build passes without warnings or errors;
-camera presentation still needs native pointer/keyboard interaction;
-the portable [inspection selection controller](inspection-selection.md) now passes
+The earlier combined native control and camera build passes without warnings or errors.
+The isolated native camera candidate `8a0f36d` now passes 25 pointer interaction
+cases and six same-source rebinding checks; its normal build retains 17 imported
+warnings with no authored warnings or errors. Playback, lifecycle/callback and
+held-close input checks, keyboard commands and application adoption remain open.
+The portable [inspection selection controller](inspection-selection.md) now passes
 39 new cases on both Windows and Linux for exact target identity, stale-query
-rejection, ordered cycling and bounded back history. The full Core gate passes
-305 cases with one existing Windows skip and all 306 on Linux. Native picking,
-highlighting, inspection providers and 2D/3D maps remain separate work.
+rejection, ordered cycling and bounded back history. The shared
+[posed-triangle provider](scene-triangle-inspection.md) adds 35 passing cases on
+both platforms for actual deformed positions, original placements, clipping,
+bounded queries and controller reuse. The full Core gate passes 340 cases with
+one existing Windows skip and all 341 on Linux. Its geometric results do not
+apply renderer alpha/occlusion rules. Native frame/source admission, highlighting,
+source navigation and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
 retain their own fixture/parity gate before replacing working renderers. Oregon
 Trail receives only applicable controls, without invented 3D/map capabilities.

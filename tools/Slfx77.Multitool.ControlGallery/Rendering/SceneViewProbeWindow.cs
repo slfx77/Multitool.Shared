@@ -25,7 +25,7 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Publishes all owners before running source factories or allocating native resources.</summary>
     /// <param name="tracePath">Fresh evidence path beside immutable capture outputs.</param>
-    /// <param name="mode">Explicit presentation, ownership or callbacks process mode.</param>
+    /// <param name="mode">Explicit presentation, ownership, callbacks or preparation process mode.</param>
     internal SceneViewProbeWindow(string tracePath, string mode)
     {
         _trace = new NativeViewportProbeTrace(tracePath);

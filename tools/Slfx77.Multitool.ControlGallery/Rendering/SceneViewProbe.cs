@@ -30,6 +30,7 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     private readonly JsonArray _checks = [];
     private readonly JsonArray _captures = [];
     private SceneViewProbeCapture? _capture;
+    private SceneViewProbePreparation? _preparation;
     private NativeSceneView? _main;
     private Task? _run;
     private Task? _disposal;
@@ -41,10 +42,10 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     /// <summary>Publishes the shared native owner before allocating any device or scene.</summary>
     /// <param name="trace">Window-owned trace retained through cleanup.</param>
     /// <param name="output">Fresh evidence directory.</param>
-    /// <param name="mode">Presentation, ownership, or callbacks; callback failures run in a distinct process.</param>
+    /// <param name="mode">Presentation, ownership, callbacks or preparation; each mode runs in a distinct process.</param>
     internal SceneViewProbe(NativeViewportProbeTrace trace, string output, string mode)
     {
-        if (mode is not ("presentation" or "ownership" or "callbacks")) throw new ArgumentException("Unknown scene-view probe mode.", nameof(mode));
+        if (mode is not ("presentation" or "ownership" or "callbacks" or "preparation")) throw new ArgumentException("Unknown scene-view probe mode.", nameof(mode));
         _trace = trace; _output = output; _mode = mode;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _native.Add(_graphics, "window native graphics", 3);
@@ -54,6 +55,12 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     internal NativeSceneView Main => _main ?? throw new InvalidOperationException("Main view is not initialized.");
     /// <summary>Gets the window-owned trace for synchronous fixture callbacks.</summary>
     internal NativeViewportProbeTrace Trace => _trace;
+    /// <summary>Gets the actual window device identity for failed-preparation allocation comparisons.</summary>
+    internal long NativeDeviceIdentity => _graphics.Device?.Identity ?? 0;
+    /// <summary>Gets actual retained shared-device lease count.</summary>
+    internal int NativeLeaseCount => _graphics.LeaseCount;
+    /// <summary>Gets all scene sessions observed at native mounting, including subsequently retired ones.</summary>
+    internal int NativeSessionCount => _sessions.Count;
     /// <summary>Retains an already started actual source/control operation for the final drain.</summary>
     /// <param name="operation">Complete production operation.</param>
     internal void Track(Task operation) => _operations.Add(operation);
@@ -74,7 +81,8 @@ internal sealed class SceneViewProbe : IAsyncDisposable
                 ["leases"] = _graphics.LeaseCount, ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
                 ["fenceCompleted"] = _graphics.Device?.LastCompletedFence ?? 0, ["checks"] = _checks.DeepClone(),
                 ["captures"] = _captures.Count, ["sources"] = sources, ["expectedErrorsObserved"] = _observedExpected,
-                ["stateNotifications"] = _stateNotifications, ["disposed"] = _disposed };
+                ["stateNotifications"] = _stateNotifications, ["disposed"] = _disposed,
+                ["preparationSources"] = _preparation?.Sources };
         }
     }
 
@@ -116,7 +124,12 @@ internal sealed class SceneViewProbe : IAsyncDisposable
             Capture(_main, "initial", "small-a");
             if (_mode == "presentation") await new SceneViewProbePresentation(this).RunAsync(main, source);
             else if (_mode == "ownership") await new SceneViewProbeOwnership(this).RunAsync(secondary);
-            else await new SceneViewProbeCallbacks(this).RunAsync(secondary);
+            else if (_mode == "callbacks") await new SceneViewProbeCallbacks(this).RunAsync(secondary);
+            else
+            {
+                _preparation = new SceneViewProbePreparation(this);
+                await _preparation.RunAsync(secondary);
+            }
             Require(_stateNotifications > 0, "actual queued public state notifications observed");
             WriteJson("captures.json", new JsonObject { ["mode"] = _mode,
                 ["casesSha256"] = SceneAtomicProbeInputs.CasesSha256,
@@ -272,6 +285,7 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     private bool IsExpected(Exception failure)
     {
         if (_expected.Contains(failure)) return true;
+        if (_preparation?.IsExpected(failure) == true) return true;
         if (failure is NativeSceneCleanupException cleanup)
             return cleanup.PreparationFailure is null && _sources.Any(source => ReferenceEquals(source, cleanup.SourceOwner) &&
                 source.ExpectedFailure is not null && ReferenceEquals(source.ExpectedFailure, cleanup.CleanupFailure));
@@ -313,6 +327,7 @@ internal sealed class SceneViewProbe : IAsyncDisposable
             try { _lifetime.Cancel(); }
             catch (Exception failure) { failures.Add(failure); }
             foreach (var source in _sources) { source.ReleaseAcquisition(); source.ReleaseDisposal(); }
+            _preparation?.ReleaseAll();
             var retiring = _views.Select(view => view.DisposeAsync().AsTask()).ToArray();
             if (_run is not null) { try { await _run; } catch (Exception failure) { _trace.Write("run-drained", new JsonObject { ["error"] = failure.ToString() }); } }
             foreach (var operation in retiring.Concat(_operations))
@@ -337,6 +352,7 @@ internal sealed class SceneViewProbe : IAsyncDisposable
             Require(_graphics.LeaseCount == 0 && _graphics.Device is null, "final native leases and window device released");
             Require(_sources.All(source => source.Acquisitions == 0 || source.Releases == 1 &&
                 (source.ExpectedFailure is null ? source.Released : !source.Released)), "successful sources released once and exact failed sources retained");
+            _preparation?.VerifyShutdown();
             _disposed = true;
             WriteJson("cleanup.json", State);
             if (failures.Count != 0) throw new AggregateException("Unexpected source/view cleanup failure.", failures);

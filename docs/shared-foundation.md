@@ -379,3 +379,52 @@ is silently dropped, but the adapter is scoped to the unskinned static subset by
 So extending NMT past that subset needs a pin bump first, and by the program's own rule that
 bump is its own recursive consumer checkpoint. Sequencing note: do BMT's adapters first — they
 need no bump and are the larger share of M2.1 — and take NMT's bump as a separate increment.
+
+## NIF-to-neutral parity ledger (M2.1)
+
+M2.1's rule is that reusing the shared host "does not authorize changing the algorithm, reducing
+influence sets, or dropping matrix and morph tracks". Before writing BMT's NIF adapter, its
+current exporter and the shared model were compared field by field, because an adapter that
+silently loses authored data would violate that rule while appearing to succeed.
+
+BMT's NIF export path is `NifExportExtractor.Extract` — already documented as producing "a
+basis-neutral scene for export" — feeding `GlbWriter`. Its `ExtractedScene` carries nodes, mesh
+parts, named world transforms and `ExtractedSkinBinding` with bone indices, names, inverse bind
+matrices and per-vertex influences.
+
+| Aspect | BMT `GlbWriter` today | Shared `SceneDocument` | Direction |
+| --- | --- | --- | --- |
+| Tangent basis | authored when present, else derived from UVs | **not representable** | **loss** |
+| Vertex colour sets | up to two (`VertexColor2Texture1`) | one `SceneVertex.Color` | **loss** |
+| Skin influences per vertex | capped at four (`VertexJoints4`) | unbounded, no pruning or renormalization | **gain** |
+| Joint palette and inverse binds | `GlbSkinBinding` | `SceneSkin` | parity |
+| Morph targets and tracks | — | `SceneMorphTarget` / `SceneMorphTrack` | parity or gain |
+| Matrix and cubic animation | — | `SceneMatrixTrack`, cubic `SceneInterpolation` | parity or gain |
+| UV sets | one | one | parity |
+
+**The tangent gap is the blocking one.** `SceneVertex` is
+`(Position, Normal, Color, TexCoord)`, and the only occurrences of "tangent" anywhere in `Core`
+or `Media` are *animation* cubic tangents — the shared model and the glTF builder have no vertex
+tangent concept at all. `NpcGlbTangentBuilder` prefers an authored `submesh.Tangents` array and
+only falls back to deriving one from UVs, so for every NIF that ships a tangent basis, routing
+through the neutral model would drop authored data and regress BMT's current export. Where a NIF
+ships none, nothing authored is lost — any consumer can derive the same basis.
+
+**The skinning gap runs the other way and is worth naming.** `VertexJoints4` keeps at most four
+influences per vertex whatever the NIF carries, while `SceneSkinInfluences` documents that "more
+than four influences remain representable" with no implicit pruning. So the neutral path is
+strictly better on exactly the axis M2.1 singles out.
+
+Consequences for sequencing:
+
+1. Extending `SceneVertex` with a tangent (xyz plus handedness, as glTF defines it) is a
+   prerequisite for the NIF, SpeedTree and Granny adapters, not an optional improvement. It
+   touches the shared vertex struct, the glTF builder and every consumer that constructs
+   vertices, so it is its own increment with its own tests.
+2. A second vertex colour set is needed only by BMT's viewer path, not by its file export. It can
+   be deferred and recorded, rather than blocking the adapter.
+3. Until the tangent lands, an honest NIF adapter must refuse shapes carrying an authored tangent
+   array with an explicit `unsupportedReason`, in the same style as
+   `DdmNeutralSceneAdapter`'s refusal of skin, animation and camera domains. That keeps the
+   pilot truthful instead of quietly lossy, but it does mean the adapter would refuse most
+   normal-mapped retail content, which is why the tangent work should come first.

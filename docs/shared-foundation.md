@@ -359,10 +359,15 @@ Measured from the checked-out submodules rather than assumed:
 | OTV `OTWINRe` | `31b6bf8` | 33 | yes | yes |
 | NMT `NeversoftMultitool` | `cd27421` | **22** | **no** | **no** |
 
-**Three of four pins already carry everything M2.1 needs.** BMT in particular — the application
-that owes four new adapters for NIF, SpeedTree, Travels and Granny — can have them written
-against its current pin. M2.1 is therefore *not* blocked behind the Phase 4 pin bump, which was
-not previously recorded.
+**Three of four pins already carry the scene model as it stood when this was measured**, so M2.1
+is not blocked behind the Phase 4 viewer pin bump, which had not previously been recorded.
+
+**That conclusion has since been narrowed by this program's own work.** Adding `SceneTangents`
+to close the NIF parity gap means BMT's `1f420da` no longer carries everything its adapters
+need — a NIF adapter that preserves an authored tangent basis requires a pin that has the type.
+So BMT needs a bump too, just a much smaller one than the viewer wave: `Core/Models` only, with
+no `Core/Presentation`, `Core/Inspection` or `WinUI.Direct3D12` behind it. The distinction that
+still holds is between *which* bump each milestone needs, not whether one is needed at all.
 
 **NMT is the exception and it is a real constraint.** Its pin is missing eleven files:
 `SceneSkin`, `SceneSkinInfluences`, `SceneSkinValidation`, `SceneMatrixCurve`,

@@ -36,5 +36,10 @@
   "Playback.Position": "Playback position",
   "Playback.Volume": "Volume",
   "Playback.Error": "Playback error: {0}",
-  "Playback.UnknownDuration": "Unknown duration"
+  "Playback.UnknownDuration": "Unknown duration",
+  "SceneAnimation.Select": "Select animation",
+  "SceneAnimation.Rest": "Rest pose",
+  "SceneAnimation.Loop": "Loop",
+  "SceneAnimation.LoopHelp": "Repeat the selected animation. Changing this setting pauses at the current position.",
+  "SceneAnimation.NoInterval": "This animation has no verified playback interval. Its initial pose is available."
 }

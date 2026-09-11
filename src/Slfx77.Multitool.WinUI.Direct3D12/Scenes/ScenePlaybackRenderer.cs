@@ -54,6 +54,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     internal float Position => _clock.Position;
     /// <summary>Gets explicit play intent.</summary>
     internal bool IsPlaying => _clock.IsPlaying;
+    /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused seek.</summary>
+    internal float? PlaybackIntervalEndSeconds => _clock.IntervalEndSeconds;
+    /// <summary>Gets the actual clock loop policy, or null when no interval is configured.</summary>
+    internal bool? PlaybackLoop => _clock.Loop;
     /// <summary>Gets the latest CPU sampling failure; a subsequent successful sample clears it.</summary>
     internal Exception? SamplingFailure { get; private set; }
     /// <summary>Gets the exact camera from the last successful native Present.</summary>
@@ -112,6 +116,33 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         _clock.Pause();
         var succeeded = TrySample(clipIndex, seconds, cancellationToken);
         if (succeeded) { ClipIndex = clipIndex; _clock.Seek(seconds); }
+        NotifyState();
+        return succeeded;
+    }
+
+    /// <summary>Samples a bounded time while retaining only the same clip's prior play intent.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="seconds">Finite time in the inclusive explicit interval.</param>
+    /// <param name="durationSeconds">Positive finite explicit interval end.</param>
+    /// <param name="loop">Explicit next-frame loop policy.</param>
+    /// <param name="cancellationToken">Additional synchronous sample cancellation.</param>
+    /// <returns>Whether the complete pair and clock position published; failure stops intent and retains the old pair.</returns>
+    internal bool SeekPlayback(int clipIndex, float seconds, float durationSeconds, bool loop,
+        CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        ValidateClip(clipIndex, seconds);
+        if (!float.IsFinite(durationSeconds) || durationSeconds <= 0 || seconds > durationSeconds)
+            throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        cancellationToken.ThrowIfCancellationRequested();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        var playing = ClipIndex == clipIndex && _clock.IsPlaying;
+        var succeeded = TrySample(clipIndex, seconds, cancellationToken);
+        if (succeeded)
+        {
+            ClipIndex = clipIndex;
+            _clock.SeekPlayback(seconds, durationSeconds, loop, playing, Stopwatch.GetTimestamp());
+        }
         NotifyState();
         return succeeded;
     }

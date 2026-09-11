@@ -56,13 +56,26 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <returns>True after both positions and normals publish successfully.</returns>
     public bool SampleRest(CancellationToken cancellationToken = default) => _controller.SampleRest(cancellationToken);
 
-    /// <summary>Seeks an exact original clip index using absolute sample time.</summary>
+    /// <summary>Seeks an exact original clip index using absolute sample time and pauses playback.</summary>
     /// <param name="clipIndex">Original document index, independent of duplicate clip names.</param>
     /// <param name="seconds">Finite nonnegative time with no implicit looping.</param>
     /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
     /// <returns>True after the complete sample publishes; failures retain the previous complete frame.</returns>
     public bool Seek(int clipIndex, float seconds, CancellationToken cancellationToken = default) =>
         _controller.Seek(clipIndex, seconds, cancellationToken);
+
+    /// <summary>Seeks a bounded interval while preserving prior play intent only for the same selected clip.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="seconds">Finite time from zero through the explicit endpoint, inclusive.</param>
+    /// <param name="durationSeconds">Positive finite explicit interval end.</param>
+    /// <param name="loop">Next-frame loop policy for this interval.</param>
+    /// <param name="cancellationToken">Additional synchronous sample cancellation.</param>
+    /// <returns>True after the complete sample publishes; failure retains the previous complete frame and pauses.</returns>
+    /// <remarks>An advancing endpoint is sampled exactly, then ends or wraps on the next native frame.
+    /// Unlike explicit Play, this operation never replays an endpoint from zero.</remarks>
+    public bool SeekPlayback(int clipIndex, float seconds, float durationSeconds, bool loop,
+        CancellationToken cancellationToken = default) =>
+        _controller.SeekPlayback(clipIndex, seconds, durationSeconds, loop, cancellationToken);
 
     /// <summary>Plays a verified explicit clip interval while the presentation is active.</summary>
     /// <param name="clipIndex">Original document clip index.</param>

@@ -114,6 +114,27 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+## Running BMT's suite without exhausting the machine
+
+**Do not run `BethesdaMultitool.Tests.exe` unfiltered on this machine.** Its runner parallelizes
+by collection at one thread per CPU thread by default, and the retail-asset tests each build a
+full `FalloutNV.esm` pipeline, so concurrent collections multiply a large working set. Repeated
+unfiltered runs during this checkpoint starved the machine of RAM badly enough to take the session
+down with it. A single unfiltered run also costs 25-60 minutes, so the cost is paid twice.
+
+Two habits replace it:
+
+- **Validate with `--filter-class`.** A targeted class runs in seconds to a couple of minutes and
+  is the right gate for a change whose blast radius is known. Nearly every finding recorded above
+  was reached this way; the unfiltered runs mostly confirmed what the filtered ones already said.
+- **When an unfiltered run is genuinely needed** — a change touching shared parsing, where the
+  blast radius is the point — cap concurrency with `--max-threads`. The runner accepts an integer,
+  a `Nx` CPU multiple, `default`, or `unlimited`. Something like `--max-threads 4` keeps the
+  retail pipelines from stacking.
+
+`RUN_BUCKET_B=1` is what enables the retail-asset bucket, and is also what makes a run expensive;
+the default bucket is far cheaper because those tests skip.
+
 ## Shared suites at this checkpoint
 
 Measured 2026-09-11 with `dotnet test Multitool.Shared.slnx -c Release`, all four green:

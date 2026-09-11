@@ -22,4 +22,14 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long RequestIdentity,
     SceneDocument? Document, int? SceneIndex, long SampleRevision, long PresentedRevision,
     long PresentationGeneration, CameraFrame? PresentedCamera, int? ClipIndex, float Position,
-    bool IsPlaying, Exception? Failure, int RetainedCleanupFailures);
+    bool IsPlaying, Exception? Failure, int RetainedCleanupFailures)
+{
+    /// <summary>Gets the current controller's exact live, ready, visible presentation admission for Play.</summary>
+    public bool CanPlay { get; init; }
+    /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused Seek or rest sample.</summary>
+    public float? PlaybackIntervalEndSeconds { get; init; }
+    /// <summary>Gets the actual configured loop policy, or null when no playback interval is configured.</summary>
+    public bool? PlaybackLoop { get; init; }
+    /// <summary>Gets whether this exact source request remains current and uncanceled before queued notifications run.</summary>
+    public bool IsSourceCurrent { get; init; }
+}

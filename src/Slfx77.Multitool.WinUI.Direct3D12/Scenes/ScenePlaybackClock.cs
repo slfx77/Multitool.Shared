@@ -24,6 +24,10 @@ internal sealed class ScenePlaybackClock
     internal bool IsPlaying { get; private set; }
     /// <summary>Gets the last successfully sampled position.</summary>
     internal float Position { get; private set; }
+    /// <summary>Gets the explicitly configured interval, or null after an unrestricted paused seek.</summary>
+    internal float? IntervalEndSeconds { get; private set; }
+    /// <summary>Gets the configured loop policy, or null when no interval is configured.</summary>
+    internal bool? Loop => IntervalEndSeconds.HasValue ? _loop : null;
 
     /// <summary>Sets an already sampled absolute position and stops prior play intent.</summary>
     /// <param name="seconds">Finite nonnegative successful sample time.</param>
@@ -33,6 +37,7 @@ internal sealed class ScenePlaybackClock
         if (!float.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
         Position = seconds;
         IsPlaying = false;
+        IntervalEndSeconds = null;
     }
 
     /// <summary>Starts an explicit playback interval from the last successful sample.</summary>
@@ -46,10 +51,34 @@ internal sealed class ScenePlaybackClock
         if (!float.IsFinite(duration) || duration <= 0 || Position >= duration)
             throw new ArgumentOutOfRangeException(nameof(duration));
         _duration = duration;
+        IntervalEndSeconds = duration;
         _loop = loop;
         _anchorPosition = Position;
         _anchorTimestamp = timestamp;
         IsPlaying = true;
+    }
+
+    /// <summary>Publishes a successful bounded seek without replaying an endpoint from zero.</summary>
+    /// <param name="seconds">Successfully sampled time in the inclusive interval.</param>
+    /// <param name="duration">Positive finite explicit interval end.</param>
+    /// <param name="loop">Explicit policy for the next advancing frame.</param>
+    /// <param name="playing">Prior play intent for this same clip; false for a changed clip.</param>
+    /// <param name="timestamp">Actual timestamp after the successful sample.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The interval or position is invalid.</exception>
+    /// <remarks>An advancing endpoint stays published until the next frame ends or wraps the interval.</remarks>
+    internal void SeekPlayback(float seconds, float duration, bool loop, bool playing, long timestamp)
+    {
+        if (!float.IsFinite(duration) || duration <= 0)
+            throw new ArgumentOutOfRangeException(nameof(duration));
+        if (!float.IsFinite(seconds) || seconds < 0 || seconds > duration)
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        Position = seconds;
+        _duration = duration;
+        IntervalEndSeconds = duration;
+        _loop = loop;
+        _anchorPosition = seconds;
+        _anchorTimestamp = timestamp;
+        IsPlaying = playing;
     }
 
     /// <summary>Calculates a proposed sample from one absolute timestamp, without modifying published time.</summary>

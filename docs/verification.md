@@ -62,6 +62,21 @@ supplies gestures; UI Automation invokes commands. Drivers and receipts are unde
 The pinned camera harness is not included: it verifies commit `8a0f36d` and a 693-file
 source manifest and refuses this checkpoint by design until re-frozen.
 
+## Portable suites on the current checkpoint
+
+| Suite | Cases | Result |
+| --- | ---: | --- |
+| `Slfx77.Multitool.Core.Tests` | 357 | 356 passed, 1 known skip |
+| `Slfx77.Multitool.Media.Tests` | 131 | all passed |
+| `Slfx77.Multitool.WinUI.Tests` | 85 | all passed |
+| `Slfx77.Multitool.DevTools.Tests` | 77 | all passed |
+
+650 cases, up from 620. All 30 added here are the authored tangent basis: 16 over its domain in
+`Core` and 14 over the written glTF accessors and interleaved stride in `Media`. The Windows
+Release solution build is clean, retaining the 17 known imported SharpGLTF warnings.
+
+The 619 figure recorded earlier predates the WinUI suite's growth to 85 and should read 620.
+
 ## Explore crossing runs (M1.1)
 
 Each application is launched against a real source with a startup-source argument, avoiding a

@@ -394,7 +394,7 @@ matrices and per-vertex influences.
 
 | Aspect | BMT `GlbWriter` today | Shared `SceneDocument` | Direction |
 | --- | --- | --- | --- |
-| Tangent basis | authored when present, else derived from UVs | **not representable** | **loss** |
+| Tangent basis | authored when present, else derived from UVs | `ScenePrimitive.Tangents` | parity |
 | Vertex colour sets | up to two (`VertexColor2Texture1`) | one `SceneVertex.Color` | **loss** |
 | Skin influences per vertex | capped at four (`VertexJoints4`) | unbounded, no pruning or renormalization | **gain** |
 | Joint palette and inverse binds | `GlbSkinBinding` | `SceneSkin` | parity |
@@ -402,13 +402,23 @@ matrices and per-vertex influences.
 | Matrix and cubic animation | — | `SceneMatrixTrack`, cubic `SceneInterpolation` | parity or gain |
 | UV sets | one | one | parity |
 
-**The tangent gap is the blocking one.** `SceneVertex` is
-`(Position, Normal, Color, TexCoord)`, and the only occurrences of "tangent" anywhere in `Core`
-or `Media` are *animation* cubic tangents — the shared model and the glTF builder have no vertex
-tangent concept at all. `NpcGlbTangentBuilder` prefers an authored `submesh.Tangents` array and
-only falls back to deriving one from UVs, so for every NIF that ships a tangent basis, routing
-through the neutral model would drop authored data and regress BMT's current export. Where a NIF
-ships none, nothing authored is lost — any consumer can derive the same basis.
+**The tangent gap was the blocking one, and it is now closed.** `SceneVertex` is
+`(Position, Normal, Color, TexCoord)`, and before this work the only occurrences of "tangent"
+anywhere in `Core` or `Media` were *animation* cubic tangents — the shared model and the glTF
+builder had no vertex tangent concept at all. `NpcGlbTangentBuilder` prefers an authored
+`submesh.Tangents` array and only falls back to deriving one from UVs, so for every NIF that
+ships a tangent basis, routing through the neutral model would have dropped authored data and
+regressed BMT's current export. Where a NIF ships none, nothing authored is lost — any consumer
+can derive the same basis.
+
+`SceneTangents` now carries it as a `ScenePrimitive` side channel, for the same reason
+`SceneSkinInfluences` is one: most sources author no basis, so no existing construction site
+changes and a tangent-free primitive keeps its exact former vertex stride. `SceneGltfBuilder`
+appends the attribute after the texture coordinate and writes `TANGENT` only when a basis exists.
+Validation mirrors the vertex-normal rule — one tangent per vertex, unit directions within the
+same 0.0001 squared-length tolerance, no rescaling of authored data — and requires handedness to
+be exactly +1 or -1 as glTF defines it, so an adapter must choose a sign rather than pass a zero
+through. Thirty cases cover it (`SceneTangentValidationTests`, `SceneGltfTangentTests`).
 
 **The skinning gap runs the other way and is worth naming.** `VertexJoints4` keeps at most four
 influences per vertex whatever the NIF carries, while `SceneSkinInfluences` documents that "more
@@ -417,14 +427,13 @@ strictly better on exactly the axis M2.1 singles out.
 
 Consequences for sequencing:
 
-1. Extending `SceneVertex` with a tangent (xyz plus handedness, as glTF defines it) is a
-   prerequisite for the NIF, SpeedTree and Granny adapters, not an optional improvement. It
-   touches the shared vertex struct, the glTF builder and every consumer that constructs
-   vertices, so it is its own increment with its own tests.
+1. ~~Extending the model with a tangent is a prerequisite for the NIF, SpeedTree and Granny
+   adapters.~~ **Done.** It landed as its own increment rather than inside an adapter, and as a
+   side channel rather than a wider vertex, so it changed no existing call site.
 2. A second vertex colour set is needed only by BMT's viewer path, not by its file export. It can
    be deferred and recorded, rather than blocking the adapter.
-3. Until the tangent lands, an honest NIF adapter must refuse shapes carrying an authored tangent
-   array with an explicit `unsupportedReason`, in the same style as
-   `DdmNeutralSceneAdapter`'s refusal of skin, animation and camera domains. That keeps the
-   pilot truthful instead of quietly lossy, but it does mean the adapter would refuse most
-   normal-mapped retail content, which is why the tangent work should come first.
+3. The NIF adapter can therefore accept normal-mapped content rather than refusing it. What it
+   must still refuse explicitly, in the style of `DdmNeutralSceneAdapter`, is anything in
+   `ShapeProperties` the neutral `SceneMaterial` cannot hold — blend modes, glossiness, specular
+   and diffuse colours, environment mapping and the Starfield material states — either as
+   `extrasJson` where that is honest or as an `unsupportedReason` where it is not.

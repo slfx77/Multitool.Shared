@@ -62,6 +62,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     internal Exception? SamplingFailure { get; private set; }
     /// <summary>Gets the exact camera from the last successful native Present.</summary>
     internal CameraFrame? PresentedCamera { get; private set; }
+    /// <summary>Gets the actual current immutable appearance for registered camera input.</summary>
+    internal NativeSceneAppearance Appearance => _appearance;
     /// <summary>Gets the complete sample revision acknowledged by the last real Present.</summary>
     internal long PresentedSampleRevision => _renderer.PresentedSampleRevision;
     /// <summary>Gets the viewport generation acknowledged by the last real Present.</summary>

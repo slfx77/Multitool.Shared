@@ -24,6 +24,8 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
 
     /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
     public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;
+    /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
+    internal NativeSceneController CameraController => _controller;
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
     public event EventHandler? StateChanged;
 

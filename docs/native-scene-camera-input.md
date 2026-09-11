@@ -1,0 +1,140 @@
+# Native scene mouse camera input
+
+`NativeSceneCameraInput` is an optional UI-thread owner for one actual `NativeSceneView`.
+The caller supplies an adopted source, its exact current camera, an explicit pivot and
+`CameraNavigationLimits`, then calls `Bind`. Binding does not sample, move the camera,
+create a surface, acquire a source lease or start a clock. Existing callers that do not
+register input retain their existing camera and source flow.
+
+The implementation is a source candidate. Its normal build, independent source review
+and actual native camera input gate are pending. Earlier Core camera arithmetic and
+native scene/playback evidence do not establish this new pointer behavior. The frozen
+artifact camera plan supplies a separate explicit test profile; its numbers are not
+product defaults or tolerances inferred from native output.
+
+## Explicit policy
+
+All seven `NativeSceneCameraInputOptions` arguments are required: world up, lower and
+upper polar angles, radians per viewport height, wheel multiplier per positive
+120-unit detent, drag threshold in DIPs, and whether Ctrl/Shift swaps pan and orbit.
+World up is normalized with scaled double arithmetic. Initial pose and lens components
+must exactly match the renderer's current appearance. The initial roll must match that
+fixed up and the initial radial angle must lie in the caller's interval.
+
+Left mouse orbits; middle and right mouse pan. Ctrl/Shift optionally swaps the action
+at press time. The action remains fixed until release. One mouse pointer with exactly
+one initiating button is admitted. Additional buttons, loss of that button, native
+capture loss/cancellation, or a lifecycle departure cancel the gesture. Touch, pen,
+keyboard navigation, inertia, fly/walk/jump, collision, cursor-centered zoom, named
+views and projection changes are not supplied.
+
+Left-button movement must cross the explicit DIP threshold before a camera update.
+Middle/right gestures apply movement immediately and can never emit a click. Crossing is
+sticky: returning to the press point or hitting a camera limit cannot turn a drag into
+a click. The first accepted move applies the measured displacement from the press;
+subsequent moves apply displacement from the last committed point.
+
+Yaw is `-gain * dx / panelHeight`; downward motion reduces the angle from world up.
+Pitch is applied around the yawed camera's right basis. The requested polar angle is
+clamped before Float32 quaternion rotation; this is not an exact-real-number angular
+representation guarantee. Both pure Core operations complete before one appearance
+publication. Pan converts measured DIP deltas to allocated surface pixels using the
+actual panel/surface ratio and passes those dimensions to `CameraNavigation.Pan`.
+No extra DPI multiplier is applied.
+
+Vertical wheel input, outside a held drag, uses
+`Pow(wheelFactorPerDetent, rawWheelDelta / 120d)`. Positive detents move inward.
+Perspective changes eye distance; orthographic changes full view height. Pivot,
+clipping distances and perspective field of view remain subject to the existing Core
+contract. Horizontal wheel input is ignored. No wheel event is synthesized and no
+browser wheel-delta equivalence is claimed.
+
+Camera arithmetic/allocation-aspect preflight completes before native appearance
+publication. A failed candidate leaves the prior desired state and appearance intact.
+`WithCamera` preserves the stored background and lighting components exactly. Each
+successful input appearance invalidates old presentation proof, but that intentional
+gap does not cancel the continuing source/gesture.
+
+## Source and camera authority
+
+The internal bridge captures the exact request, document, original scene index,
+`NativeViewport`, session and real panel. It does not identify sources by names or
+presentation generation numbers. The initial native generation can legitimately be
+zero. Every input admission checks the actual current request, cancellation, ready
+session, visible presentation, current surface and binding generation.
+
+`SetAppearance`, including independent framing or named-view commands, revokes the
+input binding before native capture release. The caller must explicitly rebind with
+the new camera and its chosen pivot. Source replacement and clear also revoke the
+binding. A newer source or camera command cannot resume an older operation after a
+native callback. Reentrant bind/clear/dispose commands encountered while a native add,
+capture or release is still executing report pending cleanup rather than claim a
+completed retirement. A caller may retry after that outer native operation returns.
+An external `SetAppearance` can proceed after revocation when an earlier add,
+capture, release or removal callback is currently executing. Its new camera wins;
+the outer operation still owns and reports its eventual cleanup. This narrow path
+does not discard an actual cleanup exception. If cleanup is only pending from an
+earlier failure, `SetAppearance` attempts it and propagates failure before changing
+the appearance. No public bypass flag is provided.
+
+Resize, composition-scale changes, visibility departure and surface retirement cancel
+the gesture but retain the desired camera/source binding. Press surface identity and dimensions are checked
+again on move and release. A later press may use the remounted surface; a previous
+press cannot migrate to it. Optional binding-token cancellation dispatches exact
+generation cleanup, while every synchronous admission checks that token independently
+of dispatcher delivery.
+
+## Click packets
+
+Only a stationary left-orbit release can produce `ClickRequested`. It must remain
+inside the finite actual panel rectangle; an outside release is rejected even when
+its displacement is below the drag threshold. Coordinates are normalized directly,
+with no clamping or half-pixel offset.
+
+Capture is released before packet publication. The owner then requires the same
+source/native/camera command, unchanged allocation, actual `Presented` state, current
+source, equal sample/presented revision, and matching presented camera and aspect.
+The packet carries that immutable public snapshot and normalized point. Each observer
+is checked again so an earlier observer that changes source, sample or camera prevents
+later observers from receiving the old packet.
+
+The bound raw `Tapped` route is handled to prevent normal bubbling around this
+classifier. Applications must use `ClickRequested` for inspection; independently
+subscribing to raw pointer/tap events, especially with `handledEventsToo`, is not an
+equivalent inspection contract. This component does not perform picking. An
+asynchronous inspector must retain its own exact source/BrowserLease and reject stale
+results using its source, sample and presented-camera packet.
+
+## Cleanup and observability
+
+The input is registered in the controller before any native subscription exists.
+Each removal action is retained before its fallible add. Removal waits for any
+in-flight add to finish, so a reentrant dispose cannot miss a late subscription.
+Every installed delegate captures its exact domain and binding generation; an old
+native invocation list cannot act on a newer same-panel binding.
+The real panel/pointer are likewise retained before `CapturePointer`. Release targets
+only that pointer and verifies its absence from the actual capture collection before
+dropping ownership. A pre-existing capture from another interaction is rejected.
+
+Binding and gesture admission are revoked before native release/detach callbacks.
+Independent handler removals still run when capture release fails. The controller
+strongly retains the exact failed input owner, not just its exception, after active
+registration is removed. A new input owner is refused while an older owner remains
+unretired. `Dispose` can retry unresolved capture/handler cleanup.
+
+Lifecycle callback failures are recorded in `Failure` and cannot escape through
+surface retirement or presentation suspension to convert an input cleanup failure
+into a renderer fault. Existing source retirement still starts and is awaited. View
+shutdown retries input cleanup before and after source/native retirement; automatic
+native detachment may have released an earlier failed capture. Any owner still
+pending contributes a shutdown failure and remains reachable. The containing window
+must retain its normal pre-close drain before disposing shared graphics.
+An actual disposal error observed during shutdown remains in the shutdown aggregate
+even if the later retry releases all owners successfully.
+
+`State` is the current desired immutable navigation state, including while temporarily
+hidden; it is not a claim that a frame presented. `IsBound` reports exact live source
+binding. `Failure` records the last input/observer/cleanup error and is cleared by a
+successful explicit bind. State notifications are queued after mutation and contain
+individual subscriber failures. Click subscriber failures are also recorded without
+retiring GPU resources. No extra renderer, source lease or animation clock is owned.

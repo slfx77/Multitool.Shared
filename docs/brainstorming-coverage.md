@@ -34,9 +34,11 @@ failure through healthy replacement. The animation transport foundation passes
 [native animation gallery](native-scene-animation-gallery.md#validation) passes
 14 actual control, seven physical gesture and five pending-source shutdown checks;
 the composed build and separate stock media/presentation regressions pass.
-Browser leases, camera interactions, inspection
-and shared map/application adapters remain outstanding. These shared development
-checks do not complete an application's viewer migration.
+The portable [inspection selection controller](inspection-selection.md) passes
+39 new cases on Windows and Linux, retaining exact target identity and history
+while rejecting stale queries. Browser leases, camera interactions, geometry
+picking, highlighting and shared map/application adapters remain outstanding.
+These shared development checks do not complete an application's viewer migration.
 
 This maps every distinct request in the supplied two-part brainstorming document
 to the approved program. The program supersedes the brainstorm where it made a

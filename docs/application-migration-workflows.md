@@ -89,7 +89,11 @@ held drag. These shared checks do not change application pins. Shared
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The combined native control and camera build passes without warnings or errors;
 camera presentation still needs native pointer/keyboard interaction;
-source-bound inspection, selection history and 2D/3D maps remain separate work.
+the portable [inspection selection controller](inspection-selection.md) now passes
+39 new cases on both Windows and Linux for exact target identity, stale-query
+rejection, ordered cycling and bounded back history. The full Core gate passes
+305 cases with one existing Windows skip and all 306 on Linux. Native picking,
+highlighting, inspection providers and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
 retain their own fixture/parity gate before replacing working renderers. Oregon
 Trail receives only applicable controls, without invented 3D/map capabilities.

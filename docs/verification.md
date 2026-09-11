@@ -114,6 +114,22 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+## Shared suites at this checkpoint
+
+Measured 2026-09-11 with `dotnet test Multitool.Shared.slnx -c Release`, all four green:
+
+| Suite | Passed | Skipped |
+| --- | ---: | ---: |
+| `Slfx77.Multitool.WinUI.Tests` | 85 | 0 |
+| `Slfx77.Multitool.Core.Tests` | 356 | 1 |
+| `Slfx77.Multitool.Media.Tests` | 131 | 0 |
+| `Slfx77.Multitool.DevTools.Tests` | 77 | 0 |
+| **Total** | **649** | **1** |
+
+The 17 imported SharpGLTF warnings remain and are unchanged. Note that Core and Media are ahead
+of the 340/117 figures recorded earlier in this document; nothing in `src/` changed between those
+records and this one, so the earlier numbers were stale rather than the code having moved.
+
 ## Application checks
 
 | Increment | Executed evidence | Remaining limits |

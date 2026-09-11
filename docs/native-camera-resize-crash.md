@@ -104,18 +104,45 @@ existing route is safe; a baseline entry is a reviewed suppression, not evidence
 
 `--require-sinks` rejects an unrestored inventory, where the check would pass vacuously.
 
+## Prepared for the next native session
+
+Each native run costs a desktop session, so the diagnostic ladder's first rungs are
+already in the source. One session can now do the work of three.
+
+| Switch | Effect |
+| --- | --- |
+| `MULTITOOL_GALLERY_VERBOSE_TRACE=1` | Records `fence-wait-begin`/`-end` with elapsed milliseconds and `resize-buffers`/`acquire-buffers` begin/end, and bypasses the `target <= 3 \|\| target % 30 == 0` completion sampling |
+| `MULTITOOL_GALLERY_FAILFAST_OFF=1` | Sets `DebugSettings.FailFastOnErrors = false` |
+
+Both are off by default, belong to no acceptance profile, and change no graphics
+behavior. The gallery also carries the terminal-exception handlers, whose *silence*
+discriminates a fail-fast from an ordinary unhandled managed exception.
+
+Read the result this way:
+
+- A `-begin` with no matching `-end` names the dying call directly.
+- The fence wait's elapsed time separates the two leading hypotheses: a fail-fast during
+  capture release is instantaneous, while the blocking non-pumping ASTA wait would show
+  roughly five seconds.
+- If `FAILFAST_OFF` converts the crash into a logged managed exception, the fail-fast
+  reading is proven with a stack. If nothing changes, it is strongly disfavored.
+
+## Headless coverage
+
+The deferral decision is extracted into `NativeSceneCameraCleanup.Decide`, which is pure
+and linkable, and `DrainCleanup` calls it — so the tested logic is the production logic.
+Thirteen cases in `Slfx77.Multitool.WinUI.Tests` include two exhaustive sweeps over the
+288-state space: no reachable state releases native capture inside a platform callback,
+and outside a platform callback every decision is unchanged from the original synchronous
+behavior. Disabling the deferral condition fails 4 of those cases, so they are not vacuous.
+
+This covers the decision only. Ordering, retention, failure containment, dispatcher
+refusal and the release itself are not covered.
+
 ## Remaining work
 
-- The instrumentation rung: paired begin/end traces around `SurfaceRetiring`,
-  `EnsureSurface`, the capture release, the fence wait (removing its
-  `target <= 3 || target % 30 == 0` sampling) and `ResizeBuffers`, so the window
-  between the command and `surface-resized` stops being dark.
-- `DebugSettings.FailFastOnErrors = false` as the cheapest decisive discriminator: if
-  the crash converts into a logged managed exception, the fail-fast reading is proven.
-- The native camera gate and the never-executed inspection gallery gate.
-- A headless behavioral regression test. `NativeSceneCameraInput` cannot be
-  source-linked into `Slfx77.Multitool.WinUI.Tests` because it depends on
-  `SwapChainPanel`, `Pointer` and `PointerRoutedEventArgs`; the deferral decision needs
-  extracting into a XAML-free type before it can be pinned headlessly.
-- The step 6 ASTA wait, and the duplicate `panel.SizeChanged` subscription, are both
-  open independently of this change.
+- The native camera gate and the never-executed inspection gallery gate. Both need a
+  desktop session with a GPU and physical mouse gestures; neither can be run headlessly,
+  and until they pass this change is unvalidated in the actual failing scenario.
+- The step 6 ASTA wait and the duplicate `panel.SizeChanged` subscription are both open
+  independently of this change.

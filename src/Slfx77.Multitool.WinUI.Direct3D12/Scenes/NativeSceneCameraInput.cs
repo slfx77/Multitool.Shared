@@ -22,6 +22,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     private readonly NativeSceneCameraInputOptions _options;
     private readonly RetiredResourceDisposal _subscriptions = new();
     private NativeSceneCameraInputDomain? _domain;
+    private object _clickContextAuthority = new();
     private CameraNavigationState? _state;
     private NativeSceneCameraGesture? _gesture;
     private SwapChainPanel? _capturePanel;
@@ -137,6 +138,14 @@ public sealed class NativeSceneCameraInput : IDisposable
         binding == _binding && ReferenceEquals(_domain, domain) && !_sourceCancellation.IsCancellationRequested &&
         _controller.IsCameraInputCurrent(this, domain);
 
+    /// <summary>Checks original click authority against the current registered input and live surface.</summary>
+    /// <param name="authority">Opaque original input context.</param>
+    /// <param name="binding">Original binding ordinal.</param>
+    /// <returns>Whether this exact input context still admits inspection.</returns>
+    internal bool IsClickContextCurrent(object authority, long binding) =>
+        ReferenceEquals(authority, _clickContextAuthority) && !HasPendingCleanup && _state is not null && _domain is { } domain &&
+        IsBindingCurrent(domain, binding) && _controller.CanNavigate(this, domain);
+
     /// <summary>Revokes binding for an already reserved external camera command without creating another command.</summary>
     internal void InvalidateBinding()
     {
@@ -164,7 +173,7 @@ public sealed class NativeSceneCameraInput : IDisposable
         try
         {
             if (clearBinding) RevokeBinding();
-            else CancelGesture();
+            else { _clickContextAuthority = new object(); CancelGesture(); }
             DrainCleanup();
             QueueState();
         }
@@ -175,6 +184,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <returns>The generation used to reject callbacks that try to resume older work.</returns>
     private long RevokeBinding()
     {
+        _clickContextAuthority = new object();
         ++_binding;
         _domain = null;
         _state = null;
@@ -530,6 +540,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
         if (_gesture is not { } gesture || args.Pointer.PointerId != gesture.PointerId) return;
+        var inputAuthority = _clickContextAuthority;
         args.Handled = true;
         try
         {
@@ -540,7 +551,7 @@ public sealed class NativeSceneCameraInput : IDisposable
                 Buttons(point.Properties) == 0 && Inside(point.Position, gesture.Width, gesture.Height);
             if (ReferenceEquals(_gesture, gesture)) CancelGesture();
             DrainCleanup();
-            if (click) PublishClick(gesture, point.Position);
+            if (click) PublishClick(gesture, point.Position, inputAuthority);
         }
         catch (Exception failure) { FailGesture(failure, gesture.Binding); }
     }
@@ -548,9 +559,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Emits an inspection candidate only from a matching actual native sample, camera and allocation.</summary>
     /// <param name="gesture">The released stationary gesture.</param>
     /// <param name="position">Finite in-panel coordinates; out-of-panel releases are never clamped.</param>
-    private void PublishClick(NativeSceneCameraGesture gesture, Point position)
+    /// <param name="inputAuthority">Opaque context captured before release cleanup could invoke native callbacks.</param>
+    private void PublishClick(NativeSceneCameraGesture gesture, Point position, object inputAuthority)
     {
-        if (!DomainGeometryCurrent(gesture) || gesture.CameraCommand != _controller.CameraCommand || _state is not { } state) return;
+        if (!IsClickContextCurrent(inputAuthority, gesture.Binding) || !DomainGeometryCurrent(gesture) ||
+            gesture.CameraCommand != _controller.CameraCommand || _state is not { } state) return;
         var snapshot = _view.Snapshot;
         if (snapshot.State != NativeSceneViewState.Presented || !snapshot.IsSourceCurrent ||
             snapshot.RequestIdentity != gesture.Domain.Request.Identity || !ReferenceEquals(snapshot.Document, gesture.Domain.Document) ||
@@ -558,11 +571,14 @@ public sealed class NativeSceneCameraInput : IDisposable
             snapshot.SampleRevision != snapshot.PresentedRevision || snapshot.PresentedCamera is not { } camera ||
             !SameCamera(state.Pose, state.Lens, camera.Pose, camera.Lens) ||
             camera.AspectRatio != state.CreateFrame(gesture.PixelWidth, gesture.PixelHeight).AspectRatio) return;
-        var packet = new NativeSceneCameraClickEventArgs(new Vector2((float)(position.X / gesture.Width),
-            (float)(position.Y / gesture.Height)), snapshot);
+        var packet = _controller.CreateCameraClick(this, inputAuthority, gesture.Binding,
+            gesture.CameraCommand, new Vector2((float)(position.X / gesture.Width),
+                (float)(position.Y / gesture.Height)), snapshot);
+        if (packet is null) return;
         foreach (var handler in ClickRequested?.GetInvocationList() ?? [])
         {
-            if (!DomainGeometryCurrent(gesture) || gesture.CameraCommand != _controller.CameraCommand) break;
+            if (!IsClickContextCurrent(inputAuthority, gesture.Binding) || !DomainGeometryCurrent(gesture) ||
+                gesture.CameraCommand != _controller.CameraCommand) break;
             var current = _view.Snapshot;
             if (current.State != NativeSceneViewState.Presented || !current.IsSourceCurrent ||
                 current.RequestIdentity != snapshot.RequestIdentity || current.SampleRevision != snapshot.SampleRevision ||

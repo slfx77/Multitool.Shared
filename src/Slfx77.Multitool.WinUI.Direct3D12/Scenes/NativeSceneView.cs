@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Inspection;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -24,6 +25,9 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
 
     /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
     public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;
+    /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
+    /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
+    public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController => _controller;
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
@@ -32,6 +36,40 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Borrows one owning-window graphics provider for every source opened in this view.</summary>
     /// <param name="graphics">Shared provider whose lifetime encloses this view and its retained failed owners.</param>
     public void Configure(Direct3D12Graphics graphics) => _controller.Configure(graphics);
+
+    /// <summary>Opts this view into bounded geometric inspection once, without sampling or acquiring a source.</summary>
+    /// <param name="limits">Exact preparation, scan and result limits; zero-result policy remains enforced.</param>
+    /// <param name="historyCapacity">Nonnegative maximum retained previous targets.</param>
+    /// <exception cref="InvalidOperationException">Inspection was already configured or the thread is wrong.</exception>
+    /// <exception cref="ArgumentNullException">The limits are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">History capacity is negative.</exception>
+    public void ConfigureInspection(SceneTriangleInspectionLimits limits, int historyCapacity) =>
+        _controller.ConfigureInspection(limits, historyCapacity);
+
+    /// <summary>Queries an actual current click against the acknowledged active pose and publishes selection.</summary>
+    /// <param name="click">Actual packet minted by this view's current registered camera input.</param>
+    /// <param name="faces">Explicit ordered world-triangle winding policy, independent of renderer culling.</param>
+    /// <param name="missBehavior">Selection policy for an accepted empty geometric result.</param>
+    /// <param name="cancellationToken">Additional synchronous query/publication cancellation.</param>
+    /// <returns>True for a complete accepted batch, including a miss; false for foreign, stale or consumed authority.</returns>
+    /// <remarks>No alpha, occlusion or rendered-pixel parity is claimed. Failure leaves target/history and click
+    /// consumption unchanged; cancellation after BeginQuery may clear CurrentResult under the existing Core contract.</remarks>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy, exceeds a budget or is off-thread.</exception>
+    /// <exception cref="ArgumentException">A required input or face/miss policy is invalid.</exception>
+    /// <exception cref="ArithmeticException">Geometric evidence is unrepresentable.</exception>
+    /// <exception cref="OperationCanceledException">The admitted query was canceled before publication.</exception>
+    public bool TryInspect(NativeSceneCameraClickEventArgs click, InspectionTriangleFaces faces,
+        InspectionMissBehavior missBehavior, CancellationToken cancellationToken = default) =>
+        _controller.TryInspect(click, faces, missBehavior, cancellationToken);
+
+    /// <summary>Restores the latest previous target in the same exact source domain without resampling.</summary>
+    /// <returns>Whether a previous target was restored.</returns>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy or off-thread.</exception>
+    public bool BackInspection() => _controller.BackInspection();
+
+    /// <summary>Clears inspection target, evidence and history without changing source, camera or playback.</summary>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy or off-thread.</exception>
+    public void ClearInspection() => _controller.ClearInspection();
 
     /// <summary>Opens one normalized source using the shared CPU preparation and native renderer implementation.</summary>
     /// <param name="acquire">Acquires and transfers a fresh NativeSceneInput inside its invocation; do not capture untracked leases.</param>

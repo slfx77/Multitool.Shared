@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "reason": "Reviewed dynamically-guarded routes for check-layout-callback-reentrancy.py. A baseline entry records why a statically reachable route is safe; it is not evidence of safety and does not replace the native gate.",
+  "guardedRoutes": [
+    {
+      "route": "M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.OnSizeChanged -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.InvalidateForLifecycle -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.DrainCleanup -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.ReleaseCapture -> M:Microsoft.UI.Xaml.UIElement.ReleasePointerCapture",
+      "guard": "NativeSceneCameraInput.DrainCleanup returns through QueueDeferredRelease when _platformCallbackDepth is non-zero and a native capture is held, so ReleaseCapture runs on a later dispatcher turn, never inside the platform pass. HasPendingCleanup stays true across the deferral, keeping admission revoked. Static reachability cannot observe that guard and the analyzer folds the dispatcher lambda into its enclosing callable, so the route necessarily remains visible here."
+    },
+    {
+      "route": "M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.OnScaleChanged -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.InvalidateForLifecycle -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.DrainCleanup -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.ReleaseCapture -> M:Microsoft.UI.Xaml.UIElement.ReleasePointerCapture",
+      "guard": "NativeSceneCameraInput.DrainCleanup returns through QueueDeferredRelease when _platformCallbackDepth is non-zero and a native capture is held, so ReleaseCapture runs on a later dispatcher turn, never inside the platform pass. HasPendingCleanup stays true across the deferral, keeping admission revoked. Static reachability cannot observe that guard and the analyzer folds the dispatcher lambda into its enclosing callable, so the route necessarily remains visible here."
+    },
+    {
+      "route": "M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.OnSuspended -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.InvalidateForLifecycle -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.DrainCleanup -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.ReleaseCapture -> M:Microsoft.UI.Xaml.UIElement.ReleasePointerCapture",
+      "guard": "NativeSceneCameraInput.DrainCleanup returns through QueueDeferredRelease when _platformCallbackDepth is non-zero and a native capture is held, so ReleaseCapture runs on a later dispatcher turn, never inside the platform pass. HasPendingCleanup stays true across the deferral, keeping admission revoked. Static reachability cannot observe that guard and the analyzer folds the dispatcher lambda into its enclosing callable, so the route necessarily remains visible here."
+    },
+    {
+      "route": "M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.OnViewStateChanged -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.InvalidateForLifecycle -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.DrainCleanup -> M:Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneCameraInput.ReleaseCapture -> M:Microsoft.UI.Xaml.UIElement.ReleasePointerCapture",
+      "guard": "NativeSceneCameraInput.DrainCleanup returns through QueueDeferredRelease when _platformCallbackDepth is non-zero and a native capture is held, so ReleaseCapture runs on a later dispatcher turn, never inside the platform pass. HasPendingCleanup stays true across the deferral, keeping admission revoked. Static reachability cannot observe that guard and the analyzer folds the dispatcher lambda into its enclosing callable, so the route necessarily remains visible here."
+    }
+  ]
+}

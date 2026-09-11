@@ -35,6 +35,8 @@ public sealed class NativeSceneCameraInput : IDisposable
     private bool _releasingCapture;
     private bool _releaseRequested;
     private bool _cleaning;
+    private int _platformCallbackDepth;
+    private bool _deferredReleaseQueued;
     private bool _disposed;
     private bool _notificationQueued;
     private Exception? _failure;
@@ -291,6 +293,15 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (HasPendingCleanup) throw new InvalidOperationException("Camera input cleanup is still executing a native callback.");
             return;
         }
+        // A platform layout or input callback is on the stack. Revoking admission here is safe, but mutating
+        // native pointer capture inside that pass terminates the process, so defer only the native release.
+        if (_platformCallbackDepth != 0 && _releaseRequested && _capturePointer is not null)
+        {
+            _controller.UpdateCameraInputRetention(this);
+            QueueDeferredRelease();
+            return;
+        }
+
         _cleaning = true;
         List<Exception>? failures = null;
         try
@@ -310,6 +321,43 @@ public sealed class NativeSceneCameraInput : IDisposable
             var failure = new AggregateException("Camera input cleanup remains pending.", failures);
             RecordFailure(failure);
             throw failure;
+        }
+    }
+
+    /// <summary>Runs one platform layout or input callback with native capture release deferred out of that pass.</summary>
+    /// <param name="callback">The lifecycle operation invoked by the platform.</param>
+    private void RunPlatformCallback(Action callback)
+    {
+        _platformCallbackDepth++;
+        try { callback(); }
+        finally { _platformCallbackDepth--; }
+    }
+
+    /// <summary>Releases native capture on a clean dispatcher turn, outside the platform callback that requested it.</summary>
+    /// <remarks>The release is never bound to a generation: this owner's native capture must be released even after
+    /// its binding changes. <see cref="HasPendingCleanup"/> stays true until the queued drain succeeds, so admission
+    /// remains revoked and the controller keeps retaining this owner.</remarks>
+    private void QueueDeferredRelease()
+    {
+        if (_deferredReleaseQueued) return;
+        _deferredReleaseQueued = true;
+        try
+        {
+            if (_view.DispatcherQueue.TryEnqueue(() =>
+                {
+                    _deferredReleaseQueued = false;
+                    try { DrainCleanup(); QueueState(); }
+                    catch (Exception failure) { RecordFailure(failure); }
+                })) return;
+
+            _deferredReleaseQueued = false;
+            Interlocked.CompareExchange(ref _cancellationDispatchFailure,
+                new InvalidOperationException("The UI dispatcher declined deferred camera capture release."), null);
+        }
+        catch (Exception failure)
+        {
+            _deferredReleaseQueued = false;
+            Interlocked.CompareExchange(ref _cancellationDispatchFailure, failure, null);
         }
     }
 
@@ -613,15 +661,18 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Cancels a gesture before native surface retirement or presentation suspension.</summary>
     /// <param name="sender">Bound native host.</param>
     /// <param name="args">Lifecycle notification.</param>
-    private void OnSuspended(object? sender, EventArgs args) => InvalidateForLifecycle(clearBinding: false);
+    private void OnSuspended(object? sender, EventArgs args) =>
+        RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false));
     /// <summary>Cancels coordinate-dependent gestures when native panel layout changes.</summary>
     /// <param name="sender">Bound panel.</param>
     /// <param name="args">Actual layout change.</param>
-    private void OnSizeChanged(object sender, SizeChangedEventArgs args) => InvalidateForLifecycle(clearBinding: false);
+    private void OnSizeChanged(object sender, SizeChangedEventArgs args) =>
+        RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false));
     /// <summary>Cancels a gesture when the panel's composition scale changes.</summary>
     /// <param name="sender">Bound panel.</param>
     /// <param name="args">Actual scale notification.</param>
-    private void OnScaleChanged(SwapChainPanel sender, object args) => InvalidateForLifecycle(clearBinding: false);
+    private void OnScaleChanged(SwapChainPanel sender, object args) =>
+        RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false));
 
     /// <summary>Reconciles source identity while allowing temporary missing presentation proof after this owner's camera updates.</summary>
     /// <param name="sender">Borrowed view.</param>
@@ -629,8 +680,9 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void OnViewStateChanged(object? sender, EventArgs args)
     {
         if (_domain is not { } domain) return;
-        if (!IsBindingCurrent(domain, _binding)) InvalidateForLifecycle(clearBinding: true);
-        else if (!_controller.CanNavigate(this, domain) && _gesture is not null) InvalidateForLifecycle(clearBinding: false);
+        if (!IsBindingCurrent(domain, _binding)) RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: true));
+        else if (!_controller.CanNavigate(this, domain) && _gesture is not null)
+            RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false));
     }
 
     /// <summary>Admits native input from the actual current panel and active surface without requiring fresh presentation.</summary>

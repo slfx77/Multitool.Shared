@@ -39,7 +39,8 @@ The portable [inspection selection controller](inspection-selection.md) passes
 while rejecting stale queries. The shared [posed-triangle provider](scene-triangle-inspection.md)
 adds 35 passing cases on both platforms, using complete deformed positions and
 preserving original placement identity. The isolated native camera candidate
-`8a0f36d` passes 25 pointer cases and six rebinding checks. Browser leases, remaining
+`8a0f36d` passes 25 pointer cases, six rebinding checks and one natural-playing
+orbit check, including normal source/native retirement. Browser leases, remaining
 camera input/lifecycle checks, native inspection admission and visibility,
 highlighting and shared map/application adapters remain outstanding.
 These shared development checks do not complete an application's viewer migration.

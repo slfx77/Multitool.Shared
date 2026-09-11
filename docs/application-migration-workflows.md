@@ -89,9 +89,14 @@ held drag. These shared checks do not change application pins. Shared
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The earlier combined native control and camera build passes without warnings or errors.
 The isolated native camera candidate `8a0f36d` now passes 25 pointer interaction
-cases and six same-source rebinding checks; its normal build retains 17 imported
-warnings with no authored warnings or errors. Playback, lifecycle/callback and
-held-close input checks, keyboard commands and application adoption remain open.
+cases, six same-source rebinding checks and one natural-playing orbit check. The
+playing check preserves the addressed source and untouched sibling, advances
+complete animation samples during camera input, pauses through the existing
+playback route and drains both mounted views on normal close. Its root evidence
+is `TestOutput/pending-native-viewer/native-camera-gallery-native-v1/playing-native-v1/root-acceptance-v1.json`.
+The normal build retains 17 imported warnings with no authored warnings or errors.
+Source/capture lifecycle, callback and held-close input checks, keyboard commands
+and application adoption remain open.
 The portable [inspection selection controller](inspection-selection.md) now passes
 39 new cases on both Windows and Linux for exact target identity, stale-query
 rejection, ordered cycling and bounded back history. The shared

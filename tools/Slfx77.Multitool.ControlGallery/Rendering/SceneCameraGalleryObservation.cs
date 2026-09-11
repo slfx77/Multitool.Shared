@@ -60,14 +60,14 @@ internal sealed class SceneCameraGalleryObservation
         result["dipWidth"] = panel.ActualWidth; result["dipHeight"] = panel.ActualHeight;
         result["scaleX"] = (double)panel.CompositionScaleX; result["scaleY"] = (double)panel.CompositionScaleY;
         result["pixelWidth"] = session?.Surface?.PixelWidth; result["pixelHeight"] = session?.Surface?.PixelHeight;
-        result["captures"] = panel.PointerCaptures.Count;
+        result["captures"] = panel.PointerCaptures?.Count ?? 0;
         result["clientDipBounds"] = Bounds(panel);
         if (session?.Graphics is Direct3D12GraphicsLease lease) result["deviceTag"] = Tag(lease.Device);
         if (!snapshot.IsSourceCurrent || snapshot.State is NativeSceneViewState.Preparing or NativeSceneViewState.Faulted) return result;
         var playback = SceneViewProbeCapture.Playback(view);
         result["appearance"] = Appearance(playback.Appearance);
         result["presentedFrames"] = playback.PresentedFrames;
-        if (!session!.IsInitialized || session.IsRetired || session.RetirementPending) return result;
+        if (session is null || !session.IsInitialized || session.IsRetired || session.RetirementPending) return result;
         var prepared = SceneBufferProbeReadback.Field<PreparedScene>(playback, "_prepared");
         var samples = prepared.Samples;
         result["sampleOwnerTag"] = Tag(samples); result["poseTag"] = Tag(samples.Pose); result["normalTag"] = Tag(samples.Normals);

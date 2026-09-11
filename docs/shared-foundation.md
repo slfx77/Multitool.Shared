@@ -342,3 +342,40 @@ The original brainstorming obligations remain open until their actual integratio
 and validation pass. Existing Git history and imported licenses remain intact.
 CorpusTool assists fixtures; its redesign, OTV native game reconstruction and future
 PS3 repacking remain outside this program.
+
+## Scene-model reach per consumer pin (M2.1 precondition)
+
+M2.1 requires neutral scene adapters that preserve full skin influences, hierarchy, instances,
+morphs, and cubic and matrix animation. That is a claim about `Core/Models`, not about the
+viewer surface, so it has its own pin dependency — separate from the `Core/Presentation`,
+`Core/Inspection` and `WinUI.Direct3D12` bump the M3 viewer wave needs.
+
+Measured from the checked-out submodules rather than assumed:
+
+| Consumer | Pin | `Core/Models` scene files | Skin | Matrix/TRS tracks |
+| --- | --- | ---: | :--: | :--: |
+| BMT `Xbox360MemoryCarver` | `1f420da` | 33 | yes | yes |
+| AWT `JimmyPCTool` | `3c6615d` | 33 | yes | yes |
+| OTV `OTWINRe` | `31b6bf8` | 33 | yes | yes |
+| NMT `NeversoftMultitool` | `cd27421` | **22** | **no** | **no** |
+
+**Three of four pins already carry everything M2.1 needs.** BMT in particular — the application
+that owes four new adapters for NIF, SpeedTree, Travels and Granny — can have them written
+against its current pin. M2.1 is therefore *not* blocked behind the Phase 4 pin bump, which was
+not previously recorded.
+
+**NMT is the exception and it is a real constraint.** Its pin is missing eleven files:
+`SceneSkin`, `SceneSkinInfluences`, `SceneSkinValidation`, `SceneMatrixCurve`,
+`SceneMatrixInterpolation`, `SceneMatrixTrack`, `SceneTransformProperty`, `SceneTransformTrack`,
+`SceneTrs`, `SceneAnimationValidation` and `SceneHierarchyIndex`. NMT does have skinned content —
+`BlendBoneManifest.InverseBindMatrix`, `ModelSkeletonBindMode.FlatJointLocalIdentityInverseBind`
+and `GltfModelExporter`'s joint palettes — so the gap is reachable, not theoretical.
+
+Its existing `DdmNeutralSceneAdapter` is honest about this rather than lossy: it refuses any
+document with skeletons, animations or cameras with *"Skin, animation and camera domains retain
+the native exporter."* and constructs `SceneDocument` with no `skins:` argument at all. Nothing
+is silently dropped, but the adapter is scoped to the unskinned static subset by construction.
+
+So extending NMT past that subset needs a pin bump first, and by the program's own rule that
+bump is its own recursive consumer checkpoint. Sequencing note: do BMT's adapters first — they
+need no bump and are the larger share of M2.1 — and take NMT's bump as a separate increment.

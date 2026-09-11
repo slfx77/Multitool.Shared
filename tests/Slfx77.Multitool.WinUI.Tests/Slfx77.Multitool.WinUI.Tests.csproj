@@ -18,5 +18,8 @@
     <!-- Test the actual clock and time conversion without a substitute native view or graphics backend. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackClock.cs" Link="Scenes/ScenePlaybackClock.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationClip.cs" Link="Scenes/NativeSceneAnimationClip.cs" />
+    <!-- Admit PNG bytes through the exact hand-written validator without Windows imaging or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
   </ItemGroup>
 </Project>

@@ -385,7 +385,8 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <summary>Finds the retained window display context after native mounting.</summary>
     /// <param name="sender">This retained control.</param>
     /// <param name="args">The native loaded event.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args) => SetLocalization(Localization.GetContext(this));
+    private void OnLoaded(object sender, RoutedEventArgs args) =>
+        SetLocalization(Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this));
 
     /// <summary>Requires native UI access and a live presentation owner.</summary>
     private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }

@@ -68,7 +68,13 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 prepared?.SceneIndex, revision, presented ? playback!.PresentedSampleRevision : 0,
                 presented ? playback!.PresentedGeneration : 0, presented ? playback!.PresentedCamera : null,
                 playback?.ClipIndex, playback?.Position ?? 0, playback?.IsPlaying == true, failure,
-                _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount));
+                _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount))
+            {
+                CanPlay = CanPlay(request),
+                PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
+                PlaybackLoop = playback?.PlaybackLoop,
+                IsSourceCurrent = request is not null && IsCurrent(request)
+            };
         }
     }
 
@@ -142,6 +148,21 @@ internal sealed class NativeSceneController : IAsyncDisposable
         return FinishSample(request, request.Playback!.Seek(clipIndex, seconds, cancellationToken));
     }
 
+    /// <summary>Samples a bounded time while preserving the same clip's prior play intent.</summary>
+    /// <param name="clipIndex">Original document clip index.</param>
+    /// <param name="seconds">Finite time within the inclusive interval.</param>
+    /// <param name="durationSeconds">Positive finite explicit interval end.</param>
+    /// <param name="loop">Explicit next-frame loop policy.</param>
+    /// <param name="cancellationToken">Additional synchronous sample cancellation.</param>
+    /// <returns>Whether the paired sample and clock update succeeded.</returns>
+    internal bool SeekPlayback(int clipIndex, float seconds, float durationSeconds, bool loop,
+        CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return FinishSample(request, request.Playback!.SeekPlayback(clipIndex, seconds, durationSeconds,
+            loop, cancellationToken));
+    }
+
     /// <summary>Starts an explicitly bounded clip only while this presentation is active and visible.</summary>
     /// <param name="clipIndex">Original document clip index.</param>
     /// <param name="durationSeconds">Explicit positive interval end.</param>
@@ -149,8 +170,9 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <returns>False when hidden/inactive or starting sample preparation fails.</returns>
     internal bool Play(int clipIndex, float durationSeconds, bool loop)
     {
-        var request = RequirePrepared();
-        if (!_active || !_activity.IsActive) return false;
+        VerifyAccess();
+        var request = _current;
+        if (!CanPlay(request)) return false;
         return FinishSample(request, request.Playback!.Play(clipIndex, durationSeconds, loop));
     }
 
@@ -270,6 +292,16 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <returns>Whether this request still owns the selected source.</returns>
     private bool IsCurrent(NativeSceneRequest request) => !_disposed && !request.IsRetiring &&
         !request.Token.IsCancellationRequested && ReferenceEquals(_current, request);
+
+    /// <summary>Uses one side-effect-free native admission rule for snapshots and actual Play commands.</summary>
+    /// <param name="request">The exact current candidate source owner.</param>
+    /// <returns>Whether a live ready native session can advance in the active visible presentation.</returns>
+    private bool CanPlay([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] NativeSceneRequest? request) =>
+        request is not null && IsCurrent(request) && _failure is null && request.Prepared is not null &&
+        request.Playback?.State == NativeViewportRenderState.Ready && _active && _activity.IsActive &&
+        request.Viewport is { IsMounted: true, IsPresentationActive: true, Session: { IsInitialized: true,
+            IsRetired: false, IsOperating: false, RetirementPending: false, CleanupPending: false,
+            State: NativeViewportRenderState.Ready } };
 
     /// <summary>Requires a live prepared source for explicit camera and playback operations.</summary>
     /// <returns>The exact current request and native adapter.</returns>

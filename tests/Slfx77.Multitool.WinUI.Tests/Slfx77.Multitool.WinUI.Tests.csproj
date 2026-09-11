@@ -12,5 +12,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrame.cs" Link="Rendering/NativeViewportFrame.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRetirement.cs" Link="Rendering/NativeViewportRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRenderState.cs" Link="Rendering/NativeViewportRenderState.cs" />
+    <!-- Test the actual clock and time conversion without a substitute native view or graphics backend. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackClock.cs" Link="Scenes/ScenePlaybackClock.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationClip.cs" Link="Scenes/NativeSceneAnimationClip.cs" />
   </ItemGroup>
 </Project>

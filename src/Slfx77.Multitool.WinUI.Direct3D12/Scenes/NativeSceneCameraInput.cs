@@ -428,13 +428,15 @@ public sealed class NativeSceneCameraInput : IDisposable
         return Math.Acos(Math.Clamp(dot / (state.Distance * upLength), -1, 1));
     }
 
-    /// <summary>Publishes desired state only if the same input/source still owns the completed appearance command.</summary>
+    /// <summary>Restores the configured fixed-up basis before publishing under the same input/source appearance authority.</summary>
     /// <param name="domain">Expected source/native domain.</param>
     /// <param name="binding">Expected binding generation.</param>
-    /// <param name="candidate">Fully calculated immutable camera.</param>
+    /// <param name="candidate">Calculated camera whose endpoints, lens and limits are preserved; an original reference no-op stays unchanged.</param>
     private void CommitCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
     {
         if (ReferenceEquals(candidate, _state)) return;
+        candidate = new CameraNavigationState(candidate.Pose.Position, candidate.Pivot, _options.WorldUp,
+            candidate.Lens, candidate.Limits);
         if (_controller.TrySetCamera(this, domain, binding, candidate)) { _state = candidate; QueueState(); }
     }
 

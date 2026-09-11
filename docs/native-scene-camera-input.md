@@ -51,6 +51,11 @@ browser wheel-delta equivalence is claimed.
 
 Camera arithmetic/allocation-aspect preflight completes before native appearance
 publication. A failed candidate leaves the prior desired state and appearance intact.
+For each non-reference-no-op Core result, input reconstructs the basis with configured
+world up while preserving the exact resulting eye, pivot, lens and limits. Core's
+generic pan/dolly roll behavior remains unchanged; this input-specific publication
+step keeps its own fixed-up basis compatible with the exact `Bind` predicate.
+An original reference no-op keeps the same desired state and appearance untouched.
 `WithCamera` preserves the stored background and lighting components exactly. Each
 successful input appearance invalidates old presentation proof, but that intentional
 gap does not cancel the continuing source/gesture.

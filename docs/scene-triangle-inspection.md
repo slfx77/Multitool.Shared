@@ -152,15 +152,46 @@ no private pose mutation, synthetic provider or duplicate expected intersection
 implementation. Pre-canceled requests are tested; a deterministic mid-query
 cancellation phase is not claimed.
 
-Source review and actual Windows/Linux execution are pending for this candidate.
-No renderer, game adapter, native pixel, GPU lifetime or application adoption
-acceptance is claimed. The source proposal and frozen evidence are tracked under
-`TestOutput/pending-native-viewer/scene-inspection-provider-v1/`.
+The reviewed executable candidate is commit
+`61664d9f7afb8b053fbc7ac5af1a331e5bbdddf2`. All 35 new provider cases passed in
+the normal Release full Core suite on both platforms. Windows passed 340 of 341
+cases, with the existing symbolic-link privilege skip; Linux passed all 341 with
+no skips. Both normal builds had zero errors and zero authored warnings, while
+retaining the same 17 known imported SharpGLTF warnings. This is a scoped build
+result, not a repository-wide quality claim. Media and SharpGLTF were built as
+Core-test dependencies; no separate Media test suite was run.
+
+All 705 frozen repository inputs, including the unchanged MIT license, were
+raw-identical across Windows and the Linux source-only checkpoint. The Linux
+checkpoint also contained six maintained validation helpers. Four PE/PDB pairs
+per platform were checked against actual source bytes, with imported, physical
+generated and virtual generated documents classified separately. The tested
+runtime copies and no-build published Core PE/PDB matched each platform's own
+build output. Cross-platform binary equality is not claimed.
+
+Local artifacts are retained under
+`TestOutput/pending-native-viewer/scene-inspection-provider-v1/`:
+`source-v1.json`, `windows-acceptance-v1.json`, `linux-acceptance-v1.json` and
+`acceptance-v1.json`. This evidence directory is ignored, not repository source.
+The original successful Linux execution evidence remains under the isolated
+tooling checkout; `linux-retained-copy-v1.json` binds the parent-tree copies made
+after completion without relabeling their execution locations. The initial
+Linux source preparation rejected a transient dirty main tooling checkout before
+any SDK/build/test execution; that failed attempt and partial archive remain
+preserved. Evidence-only writer failures are recorded separately and did not
+rerun or change the passing tests.
+
+These results cover geometric provider behavior and portable controller reuse.
+No native frame/visibility bridge, renderer, game adapter, GPU lifetime or
+application adoption acceptance is claimed. This execution wording is a later
+documentation-only update; the tested executable sources remain those of the
+candidate commit above.
 
 The intersection flow adapts the already mapped Bethesda MIT source; attribution
 and its exact donor hash are in
 `src/Slfx77.Multitool.Core/Inspection/NOTICE.md`. The adjacent MIT license is
 unchanged. Existing Core metadata already carries both files to build, publish
 and package output under `notices/Slfx77.Multitool.Core/Inspection`, with package
-expression `0BSD AND MIT`. No new package or native dependency is introduced;
-actual output-byte verification remains part of the pending execution gate.
+expression `0BSD AND MIT`. Both platforms verified eight exact notice-byte
+comparisons across build, test-runtime, no-build publish and local package output.
+No new package/native dependency was introduced and no package was published.

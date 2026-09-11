@@ -16,7 +16,9 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            _window = arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"
+            _window = arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
+                ? new Rendering.SceneCameraGalleryWindow(arguments[2], inspection: true)
+                : arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-animation-gallery"
                 ? new Rendering.SceneAnimationGalleryWindow(arguments[2])

@@ -20,6 +20,7 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
     private readonly WindowLifetime _lifetime;
     private readonly SceneCameraGallerySlot _a;
     private readonly SceneCameraGallerySlot _b;
+    private readonly SceneInspectionGalleryFixture? _inspection;
     private readonly List<Exception> _failures = [];
     private Dictionary<string, object>? _aBaseline;
     private Dictionary<string, object>? _bBaseline;
@@ -31,18 +32,24 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
 
     /// <summary>Registers pre-close retirement before either source factory or native renderer starts.</summary>
     /// <param name="tracePath">Fresh actual evidence file, never an existing result.</param>
-    internal SceneCameraGalleryWindow(string tracePath)
+    internal SceneCameraGalleryWindow(string tracePath) : this(tracePath, inspection: false) { }
+
+    /// <summary>Optionally composes the fixed inspection fixture around the same source, panel and window owners.</summary>
+    /// <param name="tracePath">Fresh actual evidence file.</param>
+    /// <param name="inspection">Whether to expose the separately opted-in inspection scenarios.</param>
+    internal SceneCameraGalleryWindow(string tracePath, bool inspection)
     {
         _trace = new NativeViewportProbeTrace(tracePath);
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(_trace.Write));
-        _shell.Title = "Native scene camera gallery";
+        _shell.Title = inspection ? "Native scene inspection gallery" : "Native scene camera gallery";
         Content = _shell;
         _chrome = new WindowChrome(this, _shell);
         _lifetime = new WindowLifetime(this, _shell, ReleaseOwnersAsync, ReportFailure);
         Title = _shell.Title;
         AppWindow.Resize(new SizeInt32(1220, 930));
-        _a = new SceneCameraGallerySlot("A", true, _graphics, _trace, _observations, ReportFailure, OnObserved);
+        _a = new SceneCameraGallerySlot("A", !inspection, _graphics, _trace, _observations, ReportFailure, OnObserved);
         _b = new SceneCameraGallerySlot("B", false, _graphics, _trace, _observations, ReportFailure, OnObserved);
+        if (inspection) _inspection = new SceneInspectionGalleryFixture(_a, _b, _trace, _observations, ReportFailure);
         BuildWorkspace();
         _shell.Loaded += OnLoaded;
         Closed += OnClosed;
@@ -60,6 +67,22 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.Children.Add(new ScrollViewer { Content = panels, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto });
         var footer = new StackPanel { Spacing = 8 };
+        if (_inspection is not null)
+        {
+            var scenarios = new StackPanel { Spacing = 4 };
+            StackPanel? row = null;
+            var index = 0;
+            foreach (var command in _inspection.Commands)
+            {
+                if (index++ % 7 == 0)
+                {
+                    row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+                    scenarios.Children.Add(row);
+                }
+                AddCommand(row!, command.Key, "Inspection." + command.Key, command.Value);
+            }
+            footer.Children.Add(new Expander { Header = "Inspection scenarios", Content = scenarios, IsExpanded = true });
+        }
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Read actual state", "Read", ReadState);
         AddCommand(commands, "End invariant case", "EndCase", EndCase);
@@ -112,7 +135,7 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
         AddSlotCommand(layout, slot, "Unmount/remount", "Mount", slot.ToggleMount);
         var capture = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         AddSlotCommand(capture, slot, "Cancel capture", "CaptureCancel", slot.ReleaseCapture);
-        AddSlotCommand(capture, slot, "Dispose input", "DisposeInput", slot.Input.Dispose);
+        AddSlotCommand(capture, slot, "Dispose input", "DisposeInput", () => slot.Input.Dispose());
         var callbacks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         AddSlotCommand(callbacks, slot, "On loss: appearance", "ReenterAppearance", () => slot.ArmCaptureAction("appearance"));
         AddSlotCommand(callbacks, slot, "On loss: replace", "ReenterReplace", () => slot.ArmCaptureAction("replace"));
@@ -207,10 +230,11 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
     private void ReadState()
     {
         CheckInvariants();
-        var state = new JsonObject { ["protocol"] = "native-camera-gallery-v1", ["A"] = _a.State(), ["B"] = _b.State(),
+        var state = new JsonObject { ["protocol"] = _inspection is null ? "native-camera-gallery-v1" : "native-inspection-gallery-v1", ["A"] = _a.State(), ["B"] = _b.State(),
             ["caseSlot"] = _caseSlot, ["allowSampling"] = _allowSampling, ["invariantChecks"] = _invariantChecks,
             ["failures"] = _failures.Count, ["traceFailures"] = _trace.FailureCount, ["leases"] = _graphics.LeaseCount,
             ["nativeReleased"] = _nativeReleased, ["closing"] = _closing };
+        if (_inspection is not null) state["inspection"] = _inspection.State();
         _state.Text = state.ToJsonString();
         _trace.Write("state", state);
     }
@@ -244,6 +268,7 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
             ["A"] = _a.State(), ["B"] = _b.State() }); }
         catch (Exception failure) { failures.Add(failure); }
         _shell.Loaded -= OnLoaded;
+        try { _inspection?.PrepareClose(); } catch (Exception failure) { failures.Add(failure); }
         Task first;
         try { first = _a.DisposeAsync().AsTask(); } catch (Exception failure) { first = Task.FromException(failure); }
         Task second;
@@ -252,6 +277,7 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
         try { await second; } catch (Exception failure) { failures.Add(failure); }
         if (_a.ViewRetired && _b.ViewRetired)
             try { _graphics.Dispose(); _nativeReleased = true; } catch (Exception failure) { failures.Add(failure); }
+        _inspection?.RecordClosed(_nativeReleased);
         try { _chrome.Dispose(); } catch (Exception failure) { failures.Add(failure); }
         try { ReadState(); } catch (Exception failure) { failures.Add(failure); }
         _trace.Write("shutdown-drained", new JsonObject { ["nativeReleased"] = _nativeReleased, ["leases"] = _graphics.LeaseCount,

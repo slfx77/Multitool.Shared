@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -36,6 +37,8 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     private bool _mounted = true;
     private bool _wide;
     private Task? _shutdown;
+    private SceneDocument? _inspectionDocument;
+    private NativeSceneAppearance? _inspectionAppearance;
 
     /// <summary>Registers actual public control/input ownership before any source factory or native surface starts.</summary>
     /// <param name="name">Fixed A/B view identifier.</param>
@@ -66,7 +69,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     /// <summary>Gets the actual public scene view.</summary>
     internal NativeSceneView View { get; }
     /// <summary>Gets the real input owner whose public state is observed.</summary>
-    internal NativeSceneCameraInput Input { get; }
+    internal NativeSceneCameraInput Input { get; private set; }
     /// <summary>Gets the actual ancestor used for layout, hide and unmount commands.</summary>
     internal Border Host { get; }
     /// <summary>Gets whether the actual public view's shutdown completed successfully.</summary>
@@ -75,6 +78,21 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     internal int PendingOperations => _operations.Count(operation => !operation.IsCompleted);
     /// <summary>Gets whether every locally acquired source retired.</summary>
     internal bool AllSourcesReleased => _sources.All(source => source.Released);
+    /// <summary>Gets the current borrowed development source, whose ownership remains in this slot's ledger.</summary>
+    internal SceneCameraGallerySource? CurrentSource => _source;
+    /// <summary>Observes an actual native capture-loss callback without manufacturing an input event.</summary>
+    internal event EventHandler? CaptureLostObserved;
+
+    /// <summary>Sets the explicit shared immutable source/appearance for the separate inspection route before opening.</summary>
+    /// <param name="document">One document deliberately reused by both first requests.</param>
+    /// <param name="appearance">One appearance deliberately reused by both first requests.</param>
+    internal void ConfigureInspectionSource(SceneDocument document, NativeSceneAppearance appearance)
+    {
+        if (Perspective || _sources.Count != 0 || _inspectionDocument is not null)
+            throw new InvalidOperationException("Inspection source policy must be configured once before opening orthographic slots.");
+        _inspectionDocument = document;
+        _inspectionAppearance = appearance;
+    }
 
     /// <summary>Creates the explicit base navigation profile without moving any camera.</summary>
     /// <returns>The same finite profile specified before native output.</returns>
@@ -83,16 +101,33 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
         new CameraNavigationLimits(1, 8, .5f, 4));
 
     /// <summary>Starts a real replacement after retaining its exact source, token and operation completion.</summary>
-    internal void Replace()
+    internal void Replace() => _ = StartReplacement(false);
+
+    /// <summary>Returns the existing tracked replacement completion for an explicitly configured inspection source.</summary>
+    /// <param name="holdRelease">Whether this new managed source has a held normal-release diagnostic.</param>
+    /// <returns>The exact registered slot operation, separate from actual native presentation acknowledgement.</returns>
+    internal Task ReplaceForInspection(bool holdRelease = false)
+    {
+        if (_inspectionDocument is null) throw new InvalidOperationException("The inspection source profile is not configured.");
+        return StartReplacement(holdRelease);
+    }
+
+    /// <summary>Registers one source/token/completion before starting either ordinary or inspection source work.</summary>
+    /// <param name="holdRelease">The optional held-release profile; false in the ordinary camera route.</param>
+    /// <returns>The exact registered source operation.</returns>
+    private Task StartReplacement(bool holdRelease)
     {
         ObjectDisposedException.ThrowIf(_closing, this);
         var generation = ++_generation;
-        var source = new SceneCameraGallerySource(Name + "-source-" + (_sources.Count + 1));
+        var name = Name + "-source-" + (_sources.Count + 1);
+        var source = _inspectionDocument is null ? new SceneCameraGallerySource(name) :
+            new SceneCameraGallerySource(name, _inspectionDocument, holdRelease);
         var token = new CancellationTokenSource();
         _sources.Add(source); _tokens.Add(token);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _operations.Add(completion.Task);
         _ = ReplaceCoreAsync(source, token, generation, completion);
+        return completion.Task;
     }
 
     /// <summary>Awaits actual source retirement/preparation and binds only the still-current adopted camera.</summary>
@@ -112,7 +147,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
             var state = BaseState();
             var adopted = await View.ReplaceAsync(source.AcquireAsync,
                 new NativeScenePreparationOptions(64 * 1024 * 1024, 1024 * 1024, 0),
-                new NativeSceneAppearance(state.Pose, state.Lens, Vector3.Zero, Vector3.UnitX, .5f, new Vector3(.25f)),
+                _inspectionAppearance ?? new NativeSceneAppearance(state.Pose, state.Lens, Vector3.Zero, Vector3.UnitX, .5f, new Vector3(.25f)),
                 new NativeSceneLimits(64 * 1024 * 1024, 1024 * 1024, 16 * 1024 * 1024), token.Token);
             if (!adopted || _closing || generation != _generation || token.IsCancellationRequested) return;
             AttachNativeObservers(SceneViewProbeCapture.Viewport(View), generation);
@@ -154,6 +189,35 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
             ["requestBefore"] = before.RequestIdentity, ["requestAfter"] = after.RequestIdentity,
             ["revisionBefore"] = before.SampleRevision, ["revisionAfter"] = after.SampleRevision,
             ["binding"] = SceneBufferProbeReadback.Field<long>(Input, "_binding"), ["noSampleChange"] = true });
+    }
+
+    /// <summary>Replaces the actual registered input while preserving the existing source/native owners.</summary>
+    /// <remarks>The fixture removes its own early/late observers before calling and reinstalls them afterward.</remarks>
+    internal void ReplaceInputForInspection()
+    {
+        if (_inspectionDocument is null) throw new InvalidOperationException("This command belongs to the inspection route.");
+        _bindState = Input.State ?? _bindState ?? throw new InvalidOperationException("No recorded camera exists.");
+        Input.StateChanged -= OnInputChanged;
+        Input.ClickRequested -= OnClick;
+        Input.Dispose();
+        Input = new NativeSceneCameraInput(View, new NativeSceneCameraInputOptions(Vector3.UnitY,
+            Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, .5, 4, true));
+        Input.StateChanged += OnInputChanged;
+        Input.ClickRequested += OnClick;
+        Bind();
+    }
+
+    /// <summary>Cancels the real current source synchronously so inspection can test before queued retirement dispatch.</summary>
+    internal void CancelSourceForInspection()
+    {
+        if (_inspectionDocument is null) throw new InvalidOperationException("This command belongs to the inspection route.");
+        (_sourceToken ?? throw new InvalidOperationException("No source token exists.")).Cancel();
+    }
+
+    /// <summary>Releases optional fixture latches before the slot's unchanged source/native shutdown drain.</summary>
+    internal void AllowHeldReleases()
+    {
+        foreach (var source in _sources) source.AllowRelease();
     }
 
     /// <summary>Resets only the explicit camera, preserving the source's actual sample and playback state.</summary>
@@ -362,6 +426,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     private void OnCaptureLost(NativeViewport viewport, long generation, PointerRoutedEventArgs args)
     {
         ObservePointer("capture-lost", viewport, generation, args);
+        if (Current(viewport, generation)) CaptureLostObserved?.Invoke(this, EventArgs.Empty);
         if (!Current(viewport, generation) || _captureAction is not { } action) return;
         _captureAction = null;
         Write("capture-observer-entered", new JsonObject { ["action"] = action,

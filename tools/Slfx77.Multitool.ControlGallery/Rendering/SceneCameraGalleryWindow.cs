@@ -240,8 +240,36 @@ internal sealed class SceneCameraGalleryWindow : Window, IAsyncDisposable
             ["failures"] = _failures.Count, ["traceFailures"] = _trace.FailureCount, ["leases"] = _graphics.LeaseCount,
             ["nativeReleased"] = _nativeReleased, ["closing"] = _closing };
         if (_inspection is not null) state["inspection"] = _inspection.State();
+        state["geometry"] = new JsonObject { ["A"] = PanelGeometry(_a), ["B"] = PanelGeometry(_b) };
         _state.Text = state.ToJsonString();
         _trace.Write("state", state);
+    }
+
+    /// <summary>Reports one slot's actual swap-chain panel rectangle in physical screen pixels.</summary>
+    /// <param name="slot">Slot whose mounted native panel is measured.</param>
+    /// <returns>Screen rectangle and scale, or explicit nulls when no panel is currently mounted.</returns>
+    /// <remarks>A SwapChainPanel exposes no automation element, so a driver cannot locate it through UI
+    /// Automation. Reporting it here lets an external runner convert the frozen profile's world-space click
+    /// points into exact pixels instead of guessing from neighbouring controls. Development diagnostics only.</remarks>
+    private JsonObject PanelGeometry(SceneCameraGallerySlot slot)
+    {
+        var empty = new JsonObject { ["mounted"] = false };
+        if (slot.Host.Child is not Slfx77.Multitool.WinUI.Direct3D12.Scenes.NativeSceneView view
+            || view.Content is not Slfx77.Multitool.WinUI.Rendering.NativeViewport viewport) return empty;
+        var panel = viewport.Panel;
+        if (panel.XamlRoot is null || panel.ActualWidth <= 0 || panel.ActualHeight <= 0) return empty;
+        var scale = panel.XamlRoot.RasterizationScale;
+        var origin = panel.TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(0, 0));
+        var client = new NativeGalleryPoint { X = 0, Y = 0 };
+        if (!NativeGalleryWindow.ClientToScreen(
+                WinRT.Interop.WindowNative.GetWindowHandle(this), ref client)) return empty;
+        return new JsonObject
+        {
+            ["mounted"] = true, ["scale"] = scale,
+            ["widthDip"] = panel.ActualWidth, ["heightDip"] = panel.ActualHeight,
+            ["x"] = client.X + (origin.X * scale), ["y"] = client.Y + (origin.Y * scale),
+            ["width"] = panel.ActualWidth * scale, ["height"] = panel.ActualHeight * scale,
+        };
     }
 
     /// <summary>Retains actual evidence failures without making an assertion inside a swallowed subscriber decisive.</summary>

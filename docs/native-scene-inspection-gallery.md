@@ -3,9 +3,35 @@
 The opt-in `--scene-inspection-gallery <fresh-trace.jsonl>` route uses the existing
 two-view camera gallery window, source ledgers, shared graphics owner and mounted
 `WindowLifetime` drain. The ordinary `--scene-camera-gallery` route keeps its
-original source and camera profile. This candidate has not been compiled or run
-as an inspection gallery; source review and a separately authorized native gate
-remain pending.
+original source and camera profile.
+
+**This gate has now been executed.** Four consecutive runs on an NVIDIA GeForce RTX 4080
+each complete all 29 required outcomes with zero failure records, exactly 20 slot-A and
+1 slot-B classified packets as the frozen profile requires, and a normal mounted close with
+exit code 0. All ten geometric hits match `expectedSelectedNodes` in the frozen profile.
+Evidence is under `TestOutput/pending-native-viewer/native-inspection-gallery-v1/native-run-v1/`.
+
+## Running it
+
+`native-run-v1/run-inspection-profile.ps1` drives the gate. Real OS pointer input through
+`SendInput` supplies every packet and UI Automation invokes each scenario command; a
+`SwapChainPanel` exposes no automation element, so the panel's screen rectangle and
+composition scale are read from the gallery's own `geometry` state and the frozen
+`interiorClickWorld` point (-0.25, -0.25) is converted to exact pixels through them.
+
+Three details are load-bearing and were each established by a failing run first:
+
+- **The window-activation click must not land on the panel.** The first click after
+  foreground activation is spent activating the window, so it mints no packet. Spending it
+  on the always-visible Read button keeps `packetsA` at exactly 20; clicking the panel
+  instead produced 21 and failed the frozen packet assertion.
+- **`Commands` is a menu, not a script.** `FinishRevocation` must be interleaved after each
+  of the three layout revocations, because each sets `_pendingRevocation` and re-entry
+  asserts it is null.
+- **Two outcomes need gestures rather than clicks.** `release-context-revoke` needs a held
+  press with activity reversed underneath it, so cleanup revokes the release context and
+  the eventual button-up mints nothing. `subscriber-context-revoke` needs an ordinary click
+  between arming and finishing so the earlier subscriber revokes it.
 
 `SceneInspectionGalleryFixture` borrows the two slots and their actual controls.
 It neither creates click packets nor invokes an intersection implementation of

@@ -72,13 +72,12 @@ failure, PNG CRC rejection and retained cleanup failure through healthy replacem
 Browser-lease adapters remain additional integration work. The borrowed animation
 session's clock/interval and ownership suite passes 42 cases on Windows and Linux;
 the [native animation gallery](native-scene-animation-gallery.md#validation) now
-passes 14 control and five pending-source shutdown checks. Its normal composed
-build passes without warnings or errors; stock native media passes 51 regression
+passes 14 control, seven physical gesture and five pending-source shutdown checks.
+Its normal composed build passes without warnings or errors; stock native media passes 51 regression
 checks and the existing scene presentation gate passes 37 scenario/eight harness
-checks on the same payload. Complete physical gesture acceptance remains open:
+checks on the same payload. The physical gate verifies continuous scrubbing,
 outside-slider release, replacement during a held drag and departure during a
-held drag have not completed. The candidate remains isolated from application
-pins while desktop checks are deferred. Shared
+held drag. These shared checks do not change application pins. Shared
 [posed bounds and framing](native-scene-framing.md) and
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The combined native control and camera build passes without warnings or errors;

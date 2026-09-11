@@ -8,8 +8,8 @@ It uses the existing AWT-derived `ApplicationShell`, `WindowChrome` and
 gallery and accepted probe modes remain separate and unchanged.
 
 The source has passed independent review and a normal composed build. Native
-controls and pending-source shutdown pass 19 checks; physical gesture acceptance
-remains incomplete. This does not establish application adoption or new rendering
+controls, physical gestures and pending-source shutdown pass 26 checks.
+This does not establish application adoption or new rendering
 fidelity. The fixture contains no browser, fake scene backend or additional clock.
 
 The generated document reuses the small atomic fixture's geometry, placements,
@@ -78,22 +78,21 @@ The tested candidate is `73c0c3def10021efe97865b98721381504368926`.
 Locked public restore and the normal Release build succeed with zero warnings
 and errors. Readiness binds 682 repository inputs, two public SDK compiler inputs,
 25 runtime files including five assembly/PDB pairs, and 37 source/runtime notice
-pairs. The source and payload remain frozen in the integration checkout while
-remaining desktop checks are deferred. This documentation update does not change
-the tested executable.
+pairs. The source and payload remained unchanged through all three interaction
+modes. This documentation update does not change the tested executable.
 
 | Gate | Actual result | Boundary |
 | --- | --- | --- |
 | Native controls | 14 passed checks | Clip identity/intervals, natural progress, seek/replay/loop/Stop/Rest, recoverable sampling failure, language reference continuity, source reentry and normal mounted shutdown |
 | Pending-source close | Five passed checks | A real acquired but untransferred cancellable factory drains during normal close, with all source/native/graphics owners released |
-| Physical gestures | Incomplete | Focused Right/Home/End and fractional hover observed; one held drag retained marker 372 while sample revisions advanced, then reached marker 576; no completed outside-release, held-replacement or held-departure gate |
+| Physical gestures | Seven passed checks | Focused Right/Home/End and fractional hover; one continuous held drag retains marker 372 while samples advance, reaches marker 576, and releases outside the slider; source replacement and pane departure cancel held drags and reject late seeks |
 | Stock native media regression | 51 passed checks | 24 video/timestamp and 27 remount/lifecycle checks on the same compiled payload |
 | Existing scene presentation regression | 37 scenario and eight harness checks passed | Twelve target and 24 complete vertex readbacks, with 75,328 existing frozen pixel comparisons |
 
 All completed and interrupted processes closed normally with exit zero and their
-owned windows gone. Failed attempts remain preserved. The latest gesture attempt
-stopped when the owned window lost foreground; it is not a complete gesture pass.
-Further physical interaction waits for desktop availability.
+owned windows gone. The four failed control attempts and four failed gesture
+attempts remain preserved. The final gesture run passed after desktop availability
+returned, using the unchanged reviewed helper and compiled payload.
 
 The normal/compact layout, paused endpoints, retained failure display, stopped
 return, pending preparation and held markers were visually inspected. Shared
@@ -110,12 +109,15 @@ Receipts below are relative to `TestOutput/pending-native-viewer/`:
 | --- | --- |
 | Normal build | `scene-animation-combined-v1/build-readiness-v4.json` |
 | Frozen runtime | `scene-animation-combined-v1/native-readiness-v4.json` |
-| Controls, pending close and retained failed gestures | `scene-animation-gallery-native-v1/controls-pending-acceptance-v2.json` |
+| Controls, physical gestures and pending close | `scene-animation-gallery-native-v1/acceptance-final-v1.json` |
+| Actual completed gesture run | `scene-animation-gallery-native-v1/gestures-native-v5/receipt.json` |
+| Gesture visual review | `scene-animation-gallery-native-v1/root-gestures-native-v5-review.json` |
 | Native stock regression | `scene-animation-combined-v1/stock-native-acceptance-v4.json` |
 | Scene presentation regression | `scene-animation-combined-v1/scene-presentation-acceptance-v4.json` |
 
-The partial controls receipt has SHA-256
-`e6a3929ffc5bbf7162e091572fc324e8101ef1b7f924dfe413e211bc435413e3`.
-Its companion `handoff-partial-v2.md` records individual failed attempts and
-their limits. No application route, submodule pin, publication or release is
+The actual gesture receipt has SHA-256
+`d486d1382f58a08fdae93849050116f0026a4962dc5808bd30b18d2091cc3579`.
+The earlier `controls-pending-acceptance-v2.json` and `handoff-partial-v2.md`
+remain historical records of the partial result and failed attempts.
+No application route, submodule pin, publication or release is
 changed by this gallery gate.

@@ -58,11 +58,11 @@ The composed normal build passes without warnings or errors. The existing native
 media gallery passes 24 video/timestamp checks and 27 remount/lifecycle checks
 against that same payload, including the actual native hover/drag presentation.
 The [scene animation gallery](native-scene-animation-gallery.md#validation) passes
-14 control checks and five pending-source shutdown checks. Actual held-drag
-observations retain fractional requests while scene samples advance, but complete
-external gesture acceptance remains open: outside-slider release, source
-replacement during a held drag and pane departure during a held drag have not
-completed. Separate popup text is verified through owned UI Automation;
+14 control checks, seven physical gesture checks and five pending-source shutdown
+checks. A continuous held drag retains fractional requests while scene samples
+advance; outside-slider release dismisses the drag tooltip. Source replacement and pane
+departure cancel held drags without a late seek to the replacement source.
+Separate popup text is verified through owned UI Automation;
 top-level window captures do not show that popup.
 
 Stock regression receipts are under

@@ -5,8 +5,7 @@ loop toggle and the existing `ExternalPlaybackTransport`. The transport borrows
 `NativeScenePlaybackSession`, which observes the native scene's actual completed
 samples. It does not create a media source, browser, timer or second animation
 clock. The composed normal build passes without warnings or errors. Actual native
-controls and pending-source shutdown pass 19 checks; physical gesture acceptance
-remains incomplete.
+controls, physical gestures and pending-source shutdown pass 26 checks.
 
 The window creates and owns `NativeSceneView`. After successful source adoption,
 call `Bind(view, clips, sourceCancellation)` with original clip indices and
@@ -41,10 +40,10 @@ The [gallery gate](native-scene-animation-gallery.md#validation) verifies clip
 selection, duplicate labels, unknown and zero intervals, endpoint seeking,
 play/pause/Stop/Rest/Loop, failed-sample recovery, source replacement,
 departure/reset/return and retained references during language changes.
-Separate physical attempts observed Right/Home/End, fractional hover and two
-positions in one held drag while backend samples advanced. Those attempts stopped
-before all gesture assertions completed. Outside-slider release, replacement
-during a held drag and departure during a held drag remain unaccepted.
+The physical gesture gate verifies Right/Home/End, fractional hover and two
+positions in one continuous held drag while backend samples advance. Release
+outside the slider dismisses the drag tooltip. Source replacement and pane
+departure cancel held drags; a late release cannot seek the replacement source.
 
 This establishes the stated shared control scope in a native development window.
 Application adapters and their rendering/interaction parity remain separate gates.

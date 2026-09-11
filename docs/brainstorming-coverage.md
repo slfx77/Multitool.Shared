@@ -25,9 +25,9 @@ preparation gate passes factory failure, corrupt-PNG admission and retained clea
 failure through healthy replacement. The animation transport foundation passes
 42 clock/interval and ownership cases on Windows and Linux. The
 [native animation gallery](native-scene-animation-gallery.md#validation) passes
-14 actual control checks and five pending-source shutdown checks; the composed
-build and separate stock media/presentation regressions pass. Complete physical
-drag acceptance is still open. Browser leases, camera interactions, inspection
+14 actual control, seven physical gesture and five pending-source shutdown checks;
+the composed build and separate stock media/presentation regressions pass.
+Browser leases, camera interactions, inspection
 and shared map/application adapters remain outstanding. These shared development
 checks do not complete an application's viewer migration.
 

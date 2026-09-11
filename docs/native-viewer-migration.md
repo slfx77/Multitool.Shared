@@ -21,6 +21,14 @@ viewers. Bethesda already has native Direct3D 12 `SwapChainPanel` viewports and 
 Win2D map canvas. Neither the shared neutral scene contracts nor a native window
 around a WebView establishes shared native 3D rendering.
 
+The camera input and inspection bridge are no longer isolated candidates: they are merged
+at `cf2156f` with the native evidence recorded in
+[the resize-crash report](native-camera-resize-crash.md) and
+[the inspection gallery](native-scene-inspection-gallery.md). That report also documents
+the fail-fast class this work uncovered — mutating native pointer capture while a platform
+layout pass is on the stack terminates the process with `0xC000027B` and no managed record,
+which is a constraint every later native control must respect.
+
 The unaccepted `SharedWebViewHost` and `AwtWebViewHost` worktrees retain their source
 and evidence. Their adoption is paused; no candidate WebView pin has been applied
 to the accepted applications. Existing working browser viewers remain available
@@ -49,6 +57,7 @@ native drawing profile. They do not complete the application viewer migration.
 | [Public preparation failures](native-scene-view-preparation-probe.md) | Factory failure, PNG CRC rejection and held/failed source retirement pass 35 scenario and nine harness checks; five targets and ten complete vertex copies pass 28,785 pixel comparisons; normal mounted shutdown | The corrupt PNG fails shared admission, not native WIC execution; browser-source adapters and game fixtures remain open |
 | [Animation transport foundation](native-scene-animation-transport.md) | Windows and Linux each pass 42 clock/interval and ownership cases, including 21 new cases; Windows backend compiles with no authored warnings or errors | Portable scope; actual UI coverage is recorded separately below |
 | [Native animation controls](native-scene-animation-gallery.md#validation) | Normal composed build has zero warnings/errors; actual native controls pass 14 checks, physical gestures seven and pending-source close five; separate stock media and scene presentation regressions pass on the same payload | Held scrubbing, outside-slider release and held source/pane cancellation pass; no application adoption |
+| Native camera input and source-bound inspection | Merged at `cf2156f`. The [inspection gallery](native-scene-inspection-gallery.md) profile passes four runs of all 29 required outcomes with zero failures, exactly 20 slot-A and 1 slot-B packets, normal mounted close, and all ten geometric hits matching `expectedSelectedNodes`. Camera navigation passes three invariant-case runs with 1,138/1,125/1,128 checks and zero failures | Analytic sources on one adapter; no application adoption. The pinned camera harness still describes commit `8a0f36d` and needs re-freezing |
 
 The buffer and pipeline probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
 normally with zero retained device owners. The pixel oracle was frozen before

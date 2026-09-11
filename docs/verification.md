@@ -47,6 +47,21 @@ unchanged lock. Evidence: `TestOutput/pending-navigation/consumer-main-linux.log
 and immutable label `acceptance-20260909-consumer-main-v7`.
 No public NuGet publication is implied.
 
+## Native gates on the current checkpoint
+
+Run on an NVIDIA GeForce RTX 4080 at `cf2156f`. Real OS pointer input through `SendInput`
+supplies gestures; UI Automation invokes commands. Drivers and receipts are under
+`TestOutput/pending-native-viewer/`.
+
+| Gate | Result |
+| --- | --- |
+| Inspection gallery profile, first execution | 4 runs, 29/29 required outcomes each, 0 failure records, 20 slot-A and 1 slot-B packets exactly, normal mounted close, all 10 geometric hits match `expectedSelectedNodes` |
+| Resize crash A/B | Fixed build 9 runs, 9 clean exits. Control forcing the cleanup decision to Release: 4 runs, 0 clean, 2 dying with `0xC000027B STATUS_STOWED_EXCEPTION` and 2 hanging |
+| Camera navigation invariant cases | 3 runs over both slots in camera and playing cases, 1,138/1,125/1,128 invariant checks, 0 failures, 2 retained leases, exit 0 |
+
+The pinned camera harness is not included: it verifies commit `8a0f36d` and a 693-file
+source manifest and refuses this checkpoint by design until re-frozen.
+
 ## Application checks
 
 | Increment | Executed evidence | Remaining limits |

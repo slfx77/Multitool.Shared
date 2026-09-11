@@ -2,8 +2,9 @@
 
 `InspectionSelection` applies provider-ranked targets, cycles through a fresh hit
 list and retains bounded back history. It creates no viewer, geometry provider,
-clock, event bus or source operation. This initial source checkpoint is awaiting
-review and compilation; no test or native execution is claimed.
+clock, event bus or source operation. The portable controller has passed source
+review and the Windows/Linux Core test suites described below; provider and native
+integration remain separate work.
 
 An `InspectionDomain` is one exact source identity/generation, document or catalog,
 provider, target-granularity policy and immutable occurrence mapping. Domain
@@ -104,6 +105,38 @@ that must never be accessed, changed list storage, null results and caught or
 uncaught reentry. Changing/shrinking list cases establish bounded reads and atomic
 failure, not coherence of arbitrary mutable provider data. These are controller
 behaviors, not synthetic renderer parity.
-After source review, normal Core tests and source/PDB evidence remain required;
-the notice gate must verify both unchanged MIT/notice bytes in ordinary build,
-publish and package outputs. No package publication is authorized or implied.
+
+The reviewed execution source is commit `32688e3b21c7c3e7fe395822a34c2c3f38f1e598`.
+Public locked restores and normal Release builds completed on both platforms.
+The full Core suite passed 305 of 306 cases on Windows, with the existing
+symbolic-link privilege skip; Linux passed all 306. All 39 new inspection cases
+passed on both platforms. Four assembly/PDB pairs per platform bind actual
+compiled sources and test-runtime copies, with imported, physical generated and
+virtual generated documents classified separately. Media and SharpGLTF were
+built dependencies; their separate test suites were not executed in this gate.
+
+The first Windows run passed its tests but reported 32 new test warnings and 17
+known imported SharpGLTF warnings. A one-file test correction added explicit
+ordinary test cancellation tokens and an equivalent exact two-item assertion.
+The corrected incremental Windows build emitted zero warnings/errors. The fresh
+Linux build emitted the same 17 imported warnings, zero authored warnings and
+zero errors. Those imported diagnostics remain known and unfixed; this is not an
+overall dependency or quality-completion claim.
+
+Of 694 repository inputs, 693 were raw-identical across platforms, including every
+C# file, project and lock. The only difference was `Inspection/LICENSE.BMT.txt`:
+Windows retained the 1,084-byte donor CRLF file, while maintained clean Git export
+used its 1,063-byte LF blob on Linux. Removing exactly 21 CRLF pairs' carriage
+returns gives identical license text. Windows build, test-runtime, publish and
+local package outputs retained its exact input notice/license bytes; Linux
+test-runtime outputs matched its actual LF input. Each platform's byte checks
+are distinct from cross-platform license text equality. No package was published.
+
+The source manifests, original warning-bearing run, failed artifact-finalizer
+assumptions and corrected evidence remain under
+`TestOutput/pending-native-viewer/inspection-selection-v1/`:
+`acceptance-v1.json` combines `windows-acceptance-v2.json` and
+`linux-acceptance-v1.json`, with explicit source and warning qualifications.
+This execution wording is a later documentation-only update, outside the frozen
+compiler inputs. No provider, native inspection, application route or application
+pin acceptance is claimed.

@@ -7,8 +7,54 @@ public sealed partial class App : Application, IAsyncDisposable
 {
     private Window? _window;
 
-    /// <summary>Loads the shared theme resources before constructing gallery controls.</summary>
-    public App() => InitializeComponent();
+    /// <summary>Registers development-only terminal diagnostics, then loads shared resources before gallery controls.</summary>
+    public App()
+    {
+        UnhandledException += OnWinUiUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        InitializeComponent();
+    }
+
+    /// <summary>Writes the actual deferred WinUI exception without changing its handled state or termination path.</summary>
+    /// <param name="sender">The actual application reporting the exception.</param>
+    /// <param name="args">Actual WinUI exception and platform diagnostic message.</param>
+    private static void OnWinUiUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs args)
+    {
+        try
+        {
+            var error = args.Exception;
+            Console.Error.WriteLine($"WINUI_UNHANDLED HResult=0x{error.HResult:X8}");
+            Console.Error.WriteLine(error.ToString());
+            Console.Error.WriteLine("WinUI message: " + args.Message);
+            Console.Error.Flush();
+        }
+        catch
+        {
+            // Only diagnostic failure is contained; the original exception remains unhandled.
+        }
+    }
+
+    /// <summary>Writes a terminal managed exception if the runtime reports it, without intercepting termination.</summary>
+    /// <param name="sender">The actual reporting application domain.</param>
+    /// <param name="args">Actual exception object and runtime termination indication.</param>
+    private static void OnDomainUnhandledException(object sender, System.UnhandledExceptionEventArgs args)
+    {
+        try
+        {
+            Console.Error.WriteLine($"APPDOMAIN_UNHANDLED IsTerminating={args.IsTerminating}");
+            if (args.ExceptionObject is Exception error)
+            {
+                Console.Error.WriteLine($"HResult=0x{error.HResult:X8}");
+                Console.Error.WriteLine(error.ToString());
+            }
+            else Console.Error.WriteLine("Non-Exception object: " + args.ExceptionObject);
+            Console.Error.Flush();
+        }
+        catch
+        {
+            // Logging cannot replace the runtime's original failure or termination policy.
+        }
+    }
 
     /// <summary>Opens one gallery window using generated fixtures and the platform's WAV playback support.</summary>
     protected override void OnLaunched(LaunchActivatedEventArgs args)

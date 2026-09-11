@@ -53,13 +53,41 @@ one `IAssetSource` of its own.
 each archive family remains an application adapter, which is what the program intends, but
 it also means no two applications can currently open each other's sources.
 
+## Measured crossing
+
+### OTV
+
+Measured by launching the application against a real source and reading its automation tree,
+not by reading code. `OregonTrailViewer.exe --gui <path>` sets a startup source, which avoids
+driving a modal picker. Sources are the retail assets under `Sample/Oregon Trail CD/`.
+
+| Source kind | Source | Catalog entries | Data | Maps | Assets |
+| --- | --- | ---: | :--: | :--: | :--: |
+| Folder | `OTWIN/` | 88 | ● | suppressed | ● |
+| Managed PE | `OTWIN/OREGON.EXE` | 88 | ● | suppressed | ● |
+| Folder | `Oregon Trail CD/` | 2 | ● | suppressed | ● |
+
+All three open cleanly with exit code 0, populate the catalog, show the opened path in the
+source toolbar, and present exactly Data and Assets with Maps suppressed. The folder and the
+managed PE produce identical catalogs, which is consistent with OTV resolving a folder to the
+same managed-PE resources rather than treating them as separate source kinds.
+
+The driver and its receipts are under
+`TestOutput/pending-navigation/explore-crossing-v1/`. Two measurement traps are worth
+carrying into the remaining applications:
+
+- A path containing spaces must reach the process as one quoted argument, or the startup
+  check rejects it and the application exits 2 before showing a window.
+- `Explore.SourcePath` is a read-only `TextBox`, so its UIA `Name` is the label and its value
+  is the `ValuePattern` value. Reading the name makes every source look unopened.
+
 ## What M1.1 still needs
 
-The matrix above is the *declared* surface. What is not yet established is the **crossing**:
-which source kinds have actually been exercised against which destinations, per application.
-That is the remaining M1.1 work, and it needs the applications driven rather than read —
-the same UI Automation plus `SendInput` approach that now drives the shared gallery gates
-applies, since each application exposes automation identifiers on its Explore controls.
+OTV is measured. BMT, NMT and AWT are not. Each needs the same treatment, and each is harder
+than OTV for a specific reason: BMT and NMT have three populated destinations plus BMT's two
+map panes that must survive source replacement, and AWT's crossing must be read through its
+six sub-destinations rather than the three shell views. None of them was checked for a
+startup-source argument, which is the first thing to establish for each.
 
 Two facts to carry into that work:
 

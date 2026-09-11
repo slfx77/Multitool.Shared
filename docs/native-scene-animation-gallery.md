@@ -7,8 +7,9 @@ It uses the existing AWT-derived `ApplicationShell`, `WindowChrome` and
 `MultitoolCardBorderStyle`; their retained donor notices still apply. Existing
 gallery and accepted probe modes remain separate and unchanged.
 
-This source is pending independent review, a normal composed build and actual
-native interaction. It does not establish application adoption or new rendering
+The source has passed independent review and a normal composed build. Native
+controls and pending-source shutdown pass 19 checks; physical gesture acceptance
+remains incomplete. This does not establish application adoption or new rendering
 fidelity. The fixture contains no browser, fake scene backend or additional clock.
 
 The generated document reuses the small atomic fixture's geometry, placements,
@@ -59,7 +60,9 @@ Commands use the `SceneAnimationGallery.` automation prefix: `Replace`, `Hide`,
 `ReentrySession`, `HoldReplace`, and `ReleaseSource`. The shared native controls
 keep their own `SceneAnimation.*` and `SceneAnimation.Playback.*` identifiers.
 Readiness requires actual Presented state with matching nonzero completed and
-presented revisions, not merely factory completion.
+presented revisions and an actual acknowledged camera. Presentation generation
+zero is valid for an initial surface; a positive generation alone is not proof of
+presentation.
 
 The window registers existing `WindowLifetime` before source/native work. Normal
 close rejects further commands, cancels and drains registered source operations,
@@ -69,10 +72,50 @@ Failed cleanup remains reported and retains its native prerequisites. `Closed`
 only records closure and retires evidence output. There is no cleanup first
 started after destruction of the final native handle.
 
-The separate acceptance helper must cover actual pointer/keyboard operation,
-hover/live drag and cancellation, source replacement, duplicate and absent/zero
-intervals, endpoints, sampling failure/recovery, navigation/visibility/language
-identity and both mounted-source and pending-source normal shutdown. Pixel claims
-for new clip poses require new independent expectations; the earlier atomic
-oracle applies only to exact unchanged poses and render settings. The modified
-stock native media presenter still requires its existing-gallery regression gate.
+## Validation
+
+The tested candidate is `73c0c3def10021efe97865b98721381504368926`.
+Locked public restore and the normal Release build succeed with zero warnings
+and errors. Readiness binds 682 repository inputs, two public SDK compiler inputs,
+25 runtime files including five assembly/PDB pairs, and 37 source/runtime notice
+pairs. The source and payload remain frozen in the integration checkout while
+remaining desktop checks are deferred. This documentation update does not change
+the tested executable.
+
+| Gate | Actual result | Boundary |
+| --- | --- | --- |
+| Native controls | 14 passed checks | Clip identity/intervals, natural progress, seek/replay/loop/Stop/Rest, recoverable sampling failure, language reference continuity, source reentry and normal mounted shutdown |
+| Pending-source close | Five passed checks | A real acquired but untransferred cancellable factory drains during normal close, with all source/native/graphics owners released |
+| Physical gestures | Incomplete | Focused Right/Home/End and fractional hover observed; one held drag retained marker 372 while sample revisions advanced, then reached marker 576; no completed outside-release, held-replacement or held-departure gate |
+| Stock native media regression | 51 passed checks | 24 video/timestamp and 27 remount/lifecycle checks on the same compiled payload |
+| Existing scene presentation regression | 37 scenario and eight harness checks passed | Twelve target and 24 complete vertex readbacks, with 75,328 existing frozen pixel comparisons |
+
+All completed and interrupted processes closed normally with exit zero and their
+owned windows gone. Failed attempts remain preserved. The latest gesture attempt
+stopped when the owned window lost foreground; it is not a complete gesture pass.
+Further physical interaction waits for desktop availability.
+
+The normal/compact layout, paused endpoints, retained failure display, stopped
+return, pending preparation and held markers were visually inspected. Shared
+language callbacks compare retained references in process. The playing-language
+capture is English after the second toggle. Separate tooltip text comes from
+actual owned UI Automation; top-level WGC frames do not display that popup.
+New clip poses have no independent pixel oracle, and none is inferred from the
+older analytic renderer checks. Ownership/callback/preparation modes were not
+rerun by the presentation regression.
+
+Receipts below are relative to `TestOutput/pending-native-viewer/`:
+
+| Evidence | Receipt |
+| --- | --- |
+| Normal build | `scene-animation-combined-v1/build-readiness-v4.json` |
+| Frozen runtime | `scene-animation-combined-v1/native-readiness-v4.json` |
+| Controls, pending close and retained failed gestures | `scene-animation-gallery-native-v1/controls-pending-acceptance-v2.json` |
+| Native stock regression | `scene-animation-combined-v1/stock-native-acceptance-v4.json` |
+| Scene presentation regression | `scene-animation-combined-v1/scene-presentation-acceptance-v4.json` |
+
+The partial controls receipt has SHA-256
+`e6a3929ffc5bbf7162e091572fc324e8101ef1b7f924dfe413e211bc435413e3`.
+Its companion `handoff-partial-v2.md` records individual failed attempts and
+their limits. No application route, submodule pin, publication or release is
+changed by this gallery gate.

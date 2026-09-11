@@ -47,7 +47,8 @@ native drawing profile. They do not complete the application viewer migration.
 | [Atomic native renderer](native-scene-atomic-probe.md) | Eleven real target readbacks, nineteen complete GPU vertex readbacks and 71,834 frozen pixel checks; cancellation after inactive pose publication and before normal publication, followed by a successful sample; camera/aspect changes, surface remounting, mounted cleanup and normal exit | Restricted two-placement and large analytic sources; full control lifecycle, arbitrary materials, skin/morph/game rendering and application adoption remain open |
 | [Native scene control](native-scene-view.md) | Three actual processes cover playback, source ownership and native callbacks; eighteen target and 36 complete vertex copies pass 109,458 frozen pixel comparisons; each process closes normally after mounted native retirement | Analytic sources; browser leases, camera/transport controls and application rendering parity remain open |
 | [Public preparation failures](native-scene-view-preparation-probe.md) | Factory failure, PNG CRC rejection and held/failed source retirement pass 35 scenario and nine harness checks; five targets and ten complete vertex copies pass 28,785 pixel comparisons; normal mounted shutdown | The corrupt PNG fails shared admission, not native WIC execution; browser-source adapters and game fixtures remain open |
-| [Animation transport foundation](native-scene-animation-transport.md) | Windows and Linux each pass 42 clock/interval and ownership cases, including 21 new cases; Windows backend compiles with no authored warnings or errors | Borrowed native session commands and visual transport still require actual UI integration checks |
+| [Animation transport foundation](native-scene-animation-transport.md) | Windows and Linux each pass 42 clock/interval and ownership cases, including 21 new cases; Windows backend compiles with no authored warnings or errors | Portable scope; actual UI coverage is recorded separately below |
+| [Native animation controls](native-scene-animation-gallery.md#validation) | Normal composed build has zero warnings/errors; actual native controls pass 14 checks and pending-source close passes five; separate stock media and scene presentation regressions pass on the same payload | Complete physical gestures remain open, including outside-slider release, held source replacement and held pane departure; no application adoption |
 
 The buffer and pipeline probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
 normally with zero retained device owners. The pixel oracle was frozen before
@@ -104,6 +105,8 @@ fixtures:
 | Native scene control | `scene-view-native-v1/acceptance-v1.json` and `post-native-v3.json`; actual runs in `native-presentation-v1/`, `native-ownership-v1/` and `native-callbacks-v1/` |
 | Public preparation failures | `scene-view-preparation-v1/acceptance-v1.json`; actual run in `native-v1/receipt.json` |
 | Animation transport foundation | `scene-animation-transport-v1/acceptance-v1.json`; Linux receipt preserves evidence-helper failures separately from its passing build/tests |
+| Native animation controls, partial | `scene-animation-gallery-native-v1/controls-pending-acceptance-v2.json`; full physical gesture acceptance remains open |
+| Animation composed build and regressions | `scene-animation-combined-v1/build-readiness-v4.json`, `stock-native-acceptance-v4.json` and `scene-presentation-acceptance-v4.json` in that directory |
 | Initial combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
 | Atomic/framing combined build and main adoption | `scene-sampling-integration-v1/root-build-acceptance-v1.json` and `root-main-rollout-v1.json` in that directory |
 | Control/navigation combined build | `scene-control-integration-v1/root-integration-v1.json` |
@@ -125,9 +128,11 @@ Injected mount/detach exceptions survive the real WinRT callback boundary.
 The additional public preparation gate covers factory failure and corrupt-PNG
 admission, including held cleanup, retained failure causes and healthy replacement.
 Browser leases and native WIC-operation failure remain additional integration
-work. Camera gestures and native animation controls, inspection,
-maps and application adapters remain separate work; the analytic control gate
-does not close those application requirements.
+work. Native animation controls now pass their stated control/session and
+pending-source shutdown scope. Complete physical gesture acceptance is deferred
+until desktop availability. Camera interaction, inspection, maps and application
+adapters remain separate work; the analytic control gate does not close those
+application requirements.
 
 ## Implementation boundary
 

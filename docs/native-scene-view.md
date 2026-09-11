@@ -119,10 +119,16 @@ remains retained and reported. Evidence is in `scene-view-preparation-v1/`.
 The [borrowed animation session](native-scene-animation-transport.md) adds explicit
 clip intervals, source-bound transport commands and same-clip seek behavior.
 Its clock/interval and existing ownership suite passes 42 cases on Windows and
-Linux. Native session and visual transport integration remain a separate gate.
+Linux. The [native animation gallery](native-scene-animation-gallery.md#validation)
+adds actual visual controls and session integration: 14 control and five
+pending-source shutdown checks pass. Its normal composed build has zero warnings
+or errors, and the existing presentation regression passes 37 scenario/eight
+harness checks with 75,328 frozen pixel comparisons. This rerun does not replace
+the separate ownership/callback/preparation evidence above. Complete physical
+drag acceptance remains open.
 
 These analytic scenes do not establish browser-lease adoption, arbitrary
-skin/morph or material parity, camera gestures, native animation controls or an
+skin/morph or material parity, camera gestures or an
 application's viewer migration. Applications retain their working viewers until
 those gates pass. Control evidence is under
 `TestOutput/pending-native-viewer/scene-view-native-v1/`.

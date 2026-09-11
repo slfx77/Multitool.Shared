@@ -71,11 +71,18 @@ retirement checks in three separate processes. The additional
 failure, PNG CRC rejection and retained cleanup failure through healthy replacement.
 Browser-lease adapters remain additional integration work. The borrowed animation
 session's clock/interval and ownership suite passes 42 cases on Windows and Linux;
-native session and visual transport integration remain pending. Shared
+the [native animation gallery](native-scene-animation-gallery.md#validation) now
+passes 14 control and five pending-source shutdown checks. Its normal composed
+build passes without warnings or errors; stock native media passes 51 regression
+checks and the existing scene presentation gate passes 37 scenario/eight harness
+checks on the same payload. Complete physical gesture acceptance remains open:
+outside-slider release, replacement during a held drag and departure during a
+held drag have not completed. The candidate remains isolated from application
+pins while desktop checks are deferred. Shared
 [posed bounds and framing](native-scene-framing.md) and
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The combined native control and camera build passes without warnings or errors;
-camera presentation still needs native pointer/keyboard interaction and animation controls;
+camera presentation still needs native pointer/keyboard interaction;
 source-bound inspection, selection history and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
 retain their own fixture/parity gate before replacing working renderers. Oregon

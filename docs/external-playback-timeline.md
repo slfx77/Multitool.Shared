@@ -54,10 +54,17 @@ and duration observation. Native media does not opt into the external owner's
 `CancelDrag` policy. The old media-specific converter is removed after its only
 caller migrates to the shared presenter; the SDK template is not reconstructed.
 
-Source review is complete. Normal build and actual pointer validation
-must separately cover fractional and default captions, stationary hover, live
-drag with backend notifications, native cancellation, source replacement,
-departure/return and localization. Because stock media now shares the extracted
-presenter, its existing timestamp hover/drag and remount behavior also require
-an actual regression gate. No application adoption or new native acceptance is
-claimed by this document.
+The composed normal build passes without warnings or errors. The existing native
+media gallery passes 24 video/timestamp checks and 27 remount/lifecycle checks
+against that same payload, including the actual native hover/drag presentation.
+The [scene animation gallery](native-scene-animation-gallery.md#validation) passes
+14 control checks and five pending-source shutdown checks. Actual held-drag
+observations retain fractional requests while scene samples advance, but complete
+external gesture acceptance remains open: outside-slider release, source
+replacement during a held drag and pane departure during a held drag have not
+completed. Separate popup text is verified through owned UI Automation;
+top-level window captures do not show that popup.
+
+Stock regression receipts are under
+`TestOutput/pending-native-viewer/scene-animation-combined-v1/stock-native-acceptance-v4.json`.
+Shared implementation checks do not advance an application's submodule pin.

@@ -4,8 +4,9 @@
 loop toggle and the existing `ExternalPlaybackTransport`. The transport borrows
 `NativeScenePlaybackSession`, which observes the native scene's actual completed
 samples. It does not create a media source, browser, timer or second animation
-clock. Source review is complete; a normal build and actual native interaction
-checks remain pending.
+clock. The composed normal build passes without warnings or errors. Actual native
+controls and pending-source shutdown pass 19 checks; physical gesture acceptance
+remains incomplete.
 
 The window creates and owns `NativeSceneView`. After successful source adoption,
 call `Bind(view, clips, sourceCancellation)` with original clip indices and
@@ -36,8 +37,14 @@ change updates generic captions and tooltips while retaining row objects, clip
 identity, camera and playback state. Window shutdown disposes these controls
 before awaiting the view's source/native retirement and releasing graphics.
 
-Acceptance still requires actual clip selection, duplicate labels, unknown and
-zero intervals, endpoint seeking, live drag timestamps, source replacement,
-departure/reset/return, keyboard operation and in-place pseudo-localization.
-The existing native scene probe is backend evidence; it does not establish this
-visual composition or an application's adoption.
+The [gallery gate](native-scene-animation-gallery.md#validation) verifies clip
+selection, duplicate labels, unknown and zero intervals, endpoint seeking,
+play/pause/Stop/Rest/Loop, failed-sample recovery, source replacement,
+departure/reset/return and retained references during language changes.
+Separate physical attempts observed Right/Home/End, fractional hover and two
+positions in one held drag while backend samples advanced. Those attempts stopped
+before all gesture assertions completed. Outside-slider release, replacement
+during a held drag and departure during a held drag remain unaccepted.
+
+This establishes the stated shared control scope in a native development window.
+Application adapters and their rendering/interaction parity remain separate gates.

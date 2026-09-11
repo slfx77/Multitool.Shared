@@ -62,6 +62,34 @@ supplies gestures; UI Automation invokes commands. Drivers and receipts are unde
 The pinned camera harness is not included: it verifies commit `8a0f36d` and a 693-file
 source manifest and refuses this checkpoint by design until re-frozen.
 
+## Explore crossing runs (M1.1)
+
+Each application is launched against a real source with a startup-source argument, avoiding a
+modal picker, and its automation tree is read per destination. Drivers and receipts are under
+`TestOutput/pending-navigation/explore-crossing-v1/`; the full matrix is in
+[explore-matrix.md](explore-matrix.md).
+
+| Application | Sources measured | Result |
+| --- | --- | --- |
+| OTV | Folder, managed PE, disc folder | 3 runs exit 0, 88/88/2 catalog entries, Data and Assets populated with Maps suppressed |
+| NMT | Folder, PRE archive, WAD archive, plus two folder-depth bisect runs | 7 runs exit 0; `SKATE4.WAD` populates Data, Maps and Assets from one source |
+| BMT | Retail `FalloutNV.esm` with `--view data|maps|assets` | 3 runs exit 0, all three destinations exposed; catalog contents not measurable by generic sweep |
+| AWT | none | Unmeasured; needs a Jimmy Neutron source read through its six sub-destinations |
+
+Two limits apply to every row and must not be read past. NMT and BMT browsers are virtualized,
+so a count is realized rows plus the scroll pattern's vertical view size, never a catalog total.
+And a generic `ListItem` sweep returns the application's own navigation menu in both NMT and
+BMT — it reported an identical 57 entries for a 258 MB WAD, a single archive and a folder — so
+the catalog must be read from the destination's own list control.
+
+NMT's runs found and fixed one defect: its Data destination enumerated the selected folder
+without recursing, while Maps and Assets both walked `SearchOption.AllDirectories`, so a build
+folder showed meshes and images but no scripts. Confirmed by a folder-depth bisect and in
+source, fixed, and re-measured with Maps and Assets returning byte-identical counts. NMT's
+suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` failure. The defect
+was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
+compiles only into the Windows target.
+
 ## Application checks
 
 | Increment | Executed evidence | Remaining limits |

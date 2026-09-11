@@ -72,5 +72,16 @@ The new tests use analytic rotations, explicit Y-up/Z-up and rolled bases,
 independent point projections, both lens families and several actual aspects.
 They cover radius/pivot/roll preservation, inverse commands, consistent viewport
 unit scaling, clipping and inclusive bounds, no-op identity, invalid inputs and
-unrepresentable-result ownership. Build/test execution is pending; these source
-cases alone do not establish native interaction or application adoption.
+unrepresentable-result ownership. The numerical tie regression checks exact
+selected coordinates, preserved zero Z and successful frame construction.
+
+All 30 navigation cases passed on Windows and Linux against the same 644 source
+inputs. The full Core suite passed 266 tests on Windows with one existing
+symbolic-link privilege skip, and all 267 on Linux. The corrected Windows normal
+build passed with zero warnings/errors; the cold Linux normal build had zero
+errors and only 17 unchanged imported SharpGLTF warnings. Public locked restores
+and four PE/PDB proofs per platform retain source, imported and generated-code
+boundaries. Media and SharpGLTF were built dependencies; their separate test
+suites were not rerun. Receipts are under
+`TestOutput/pending-native-viewer/camera-navigation-v1`. This establishes portable
+math behavior, not native interaction or application adoption.

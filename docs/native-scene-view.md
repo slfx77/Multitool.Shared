@@ -81,12 +81,26 @@ paired sampling have their existing scoped acceptance. The absolute clock passes
 build passed without warnings or errors. Those checks do not validate the new
 public control's full integration.
 
-The controller's combined normal Windows build also passed without warnings or
-errors, with 631 unchanged captured inputs and five verified assembly/PDB pairs.
-It still requires actual native checks:
-source replacement during preparation, delayed failing old-source cleanup,
-property callback reentry during mount/detachment, failed-detachment drain,
-initially hidden preparation followed by visibility, hide/reset/show without
-autoplay, exact seek/clock samples, resizing/remount and final mounted disposal.
-The independent atomic-renderer GPU gate also remains separate. Applications
-retain their working viewers until their own renderer/adapter fidelity passes.
+The [public-control native gate](native-scene-view-probe.md) passes three separate
+owned processes using the same compiled candidate: presentation, ownership and
+native property callbacks. Its normal Windows build has zero warnings/errors,
+642 unchanged captured inputs, five verified assembly/PDB pairs and 37 matching
+runtime notices. Eighteen target and 36 complete vertex readbacks pass 109,458
+frozen pixel comparisons. Natural frame observations separately verify advancing
+playback; controlled endpoint captures do not establish real-time performance.
+
+The gate covers a delayed source factory, queued stale cancellation, an old
+source cleanup failure after a newer source presents, actual mount reentry,
+initially hidden adoption, hide/reset/show without autoplay, resizing and remount.
+It awaits the exact old background error observer before checking the new source.
+Real native property callbacks preserve the injected exceptions, including an
+empty aggregate, while Clear and shutdown await held source retirement. Each
+process closes normally with zero remaining native device/lease owners. The
+deliberately failed managed source remains explicitly retained and reported.
+
+Public ReplaceAsync factory exceptions and PNG-preparation faults are additional
+integration cases; the input/PNG components have separate failure checks. These
+analytic scenes do not establish browser-lease adoption, arbitrary skin/morph or
+material parity, camera gestures, native animation controls or an application's
+viewer migration. Applications retain their working viewers until those gates
+pass. Evidence is under `TestOutput/pending-native-viewer/scene-view-native-v1/`.

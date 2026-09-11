@@ -17,8 +17,11 @@ preparation, portable camera math, posed bounds/framing and atomic CPU pose/norm
 renderer also passes eleven analytic native frames with complete GPU attribute
 checks, including cancellation, failed sampling, camera changes and remounting. Its combined
 main build is separately qualified; it is not another native run or an application
-pin update. `NativeSceneView`/controller integration, camera
-interactions, inspection and shared map/application adapters remain outstanding.
+pin update. The shared [native scene control](native-scene-view.md) also passes
+three actual presentation/source-ownership/callback processes, including stale
+cancellation, late cleanup failures and mounted retirement. Public factory/PNG
+fault integration, browser leases, camera interactions, native animation controls,
+inspection and shared map/application adapters remain outstanding.
 
 This maps every distinct request in the supplied two-part brainstorming document
 to the approved program. The program supersedes the brainstorm where it made a

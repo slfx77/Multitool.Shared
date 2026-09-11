@@ -64,8 +64,10 @@ and drawing. Its [atomic native gate](native-scene-atomic-probe.md) checks eleve
 actual frames, complete GPU attributes, canceled and failed samples, camera
 changes, physical resizing and surface remounting. These are restricted analytic
 scenes; application skin, morph, texture and interaction parity remains open.
-`NativeSceneView`/controller still needs source replacement, preparation failure,
-retained owner cleanup and mounted GPU retirement acceptance. Shared
+The [native scene control](native-scene-view.md) now passes actual playback,
+source replacement, retained cleanup-failure, native callback and mounted GPU
+retirement checks in three separate processes. Public factory/PNG-preparation
+fault cases and browser-lease adapters remain additional integration work. Shared
 [posed bounds and framing](native-scene-framing.md) pass Windows/Linux checks;
 camera presentation still needs native pointer/keyboard interaction and animation controls;
 source-bound inspection, selection history and 2D/3D maps remain separate work.

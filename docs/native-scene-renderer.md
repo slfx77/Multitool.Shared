@@ -82,10 +82,11 @@ direction from one immutable frame also available to inspection. It retains the
 camera profile's explicit finite projection limits.
 
 The renderer requests frames on invalidation. Camera/lighting changes retain its
-resource owners. A future scene controller must provide absolute animation
-sampling, transport, camera interaction, inspection, browser-source leases and
-source-generation handling. The recorded viewport presentation generation is
-not a substitute for browser source identity.
+resource owners. The shared [scene controller](native-scene-view.md) supplies
+absolute animation sampling, request identity and source/native ownership.
+Native transport, camera interaction, inspection and browser-source lease
+adapters remain separate integrations. The recorded viewport presentation
+generation is not a substitute for browser source identity.
 
 ## Budgets and validation
 
@@ -108,8 +109,9 @@ geometry and pixels after failed/canceled CPU sampling, a later successful CPU s
 changes and native surface remounting. Its normal gallery build passes with zero
 warnings/errors and five assembly/PDB/runtime pairs verified. The paired fixture
 uses constant-axis lighting and no source images; it does not extend texture or
-material format coverage. Public scene-control ownership/playback integration and
-application rendering parity remain separate acceptance gates.
+material format coverage. Public scene-control ownership/playback has its
+[separate native gate](native-scene-view-probe.md); application rendering parity
+remains outstanding.
 
 Game-specific terrain, water, lighting, authored mip behavior, additive and
 alpha-to-coverage effects, PBR, collision, animated picking and capture remain

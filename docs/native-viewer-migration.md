@@ -44,6 +44,7 @@ native drawing profile. They do not complete the application viewer migration.
 | [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; current Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
 | [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | CPU pair publication; the separate atomic native gate below establishes its restricted GPU integration |
 | [Atomic native renderer](native-scene-atomic-probe.md) | Eleven real target readbacks, nineteen complete GPU vertex readbacks and 71,834 frozen pixel checks; cancellation after inactive pose publication and before normal publication, followed by a successful sample; camera/aspect changes, surface remounting, mounted cleanup and normal exit | Restricted two-placement and large analytic sources; full control lifecycle, arbitrary materials, skin/morph/game rendering and application adoption remain open |
+| [Native scene control](native-scene-view.md) | Three actual processes cover playback, source ownership and native callbacks; eighteen target and 36 complete vertex copies pass 109,458 frozen pixel comparisons; each process closes normally after mounted native retirement | Analytic sources; public factory/PNG fault integration, browser leases, camera/transport controls and application rendering parity remain open |
 
 The buffer and pipeline probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
 normally with zero retained device owners. The pixel oracle was frozen before
@@ -85,6 +86,7 @@ fixtures:
 | Posed bounds and framing | `scene-framing-v1/root-windows-acceptance-v2.json` and `scene-framing-v1/acceptance-v1.json` |
 | Paired sampling | `scene-samples-v1/acceptance-final.json` |
 | Atomic renderer | `scene-atomic-native-v1/acceptance-v1.json`; actual successful run in `native-v2/receipt.json` |
+| Native scene control | `scene-view-native-v1/acceptance-v1.json` and `post-native-v3.json`; actual runs in `native-presentation-v1/`, `native-ownership-v1/` and `native-callbacks-v1/` |
 | Initial combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
 | Atomic/framing combined build and main adoption | `scene-sampling-integration-v1/root-build-acceptance-v1.json` and `root-main-rollout-v1.json` in that directory |
 
@@ -97,11 +99,15 @@ the unchanged pixel and attribute oracles. Both runs closed their exact owned
 windows normally. This does not extend the earlier pipeline's format coverage.
 
 Valid zero-scale animation must remain a per-draw normal diagnostic with later
-recovery. `NativeSceneView` and its controller still need
-actual preparation/source replacement, retained cleanup-failure ownership,
-mount/unmount and GPU-retirement checks. Camera gestures and native animation
-controls, inspection, map presentation and application adapters remain separate
-work. Accepted portable sampling or one static draw does not close those gates.
+recovery. `NativeSceneView` and its controller now pass the scoped actual
+presentation, source-ownership and native-callback gate. It includes delayed
+factory retirement, stale cancellation, the actual completion of a late source
+error handler, retained failed owners, hide/remount and mounted GPU retirement.
+Injected mount/detach exceptions survive the real WinRT callback boundary.
+Public factory/PNG-preparation fault cases and browser leases remain additional
+integration work. Camera gestures and native animation controls, inspection,
+maps and application adapters remain separate work; the analytic control gate
+does not close those application requirements.
 
 ## Implementation boundary
 

@@ -179,9 +179,26 @@ scenario and remains untested.
 
 ## Remaining work
 
-- The **full** 29-outcome inspection profile and the frozen camera gallery gate. The A/B
-  above covers the size-revoke crash shape only. The frozen camera harness additionally
-  pins commit `8a0f36d` and 693 source hashes, so it refuses this build by design and needs
-  its profile re-frozen for the new checkpoint before it can run.
+- The **full** 29-outcome inspection profile. The A/B above covers the size-revoke crash
+  shape only. What a correct profile run additionally requires, established while building
+  the probe above and recorded so the next increment does not rediscover it:
+  - **Click geometry matters.** `fixture-profile-v1.json` fixes `interiorClickWorld` at
+    world (-0.25, -0.25) on a `initialPanelDip` 384x256 panel with an axis orthographic
+    camera of vertical extent 2. The triangle's hypotenuse is `x + y = -0.25`, so the
+    panel centre maps to world (0, 0), which is **outside** the triangle. The probe above
+    clicks the centre; it still produces a packet, but its geometric result is a miss.
+    A profile run must convert each phase's world point to panel-relative pixels through
+    the actual composition scale, not click the centre.
+  - **`Commands` is a menu, not a script.** `Revoke("size-revoke")`, `"mount-revoke"` and
+    `"visibility-revoke"` each set `_pendingRevocation` and re-entry asserts it is null, so
+    `FinishRevocation` must be interleaved after each rather than run once at the end.
+  - Slot B supplies exactly one of the 21 packets, and the held-source and release-context
+    cases depend on press/release timing rather than command order alone.
+  - `expectedPhysicalMouseReleases` is 22 against 21 classified packets: the release-cleanup
+    case deliberately emits none.
+- The frozen camera gallery gate. It pins commit `8a0f36d` and 693 source hashes, so it
+  refuses this build by design and needs its profile re-frozen for the new checkpoint.
+- `--require-sinks` on the reentrancy check should run against a restored inventory in CI;
+  today it is a manual step.
 - The step 6 ASTA wait and the duplicate `panel.SizeChanged` subscription are both open
   independently of this change.

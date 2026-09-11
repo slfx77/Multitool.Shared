@@ -428,16 +428,80 @@ public sealed class NativeSceneCameraInput : IDisposable
         return Math.Acos(Math.Clamp(dot / (state.Distance * upLength), -1, 1));
     }
 
-    /// <summary>Restores the configured fixed-up basis before publishing under the same input/source appearance authority.</summary>
+    /// <summary>Restores fixed up and exact polar admission before publishing under the same input/source appearance authority.</summary>
     /// <param name="domain">Expected source/native domain.</param>
     /// <param name="binding">Expected binding generation.</param>
-    /// <param name="candidate">Calculated camera whose endpoints, lens and limits are preserved; an original reference no-op stays unchanged.</param>
+    /// <param name="candidate">Calculated immutable camera; an original reference no-op stays unchanged.</param>
     private void CommitCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
     {
         if (ReferenceEquals(candidate, _state)) return;
         candidate = new CameraNavigationState(candidate.Pose.Position, candidate.Pivot, _options.WorldUp,
             candidate.Lens, candidate.Limits);
+        candidate = AdmitPolar(candidate);
         if (_controller.TrySetCamera(this, domain, binding, candidate)) { _state = candidate; QueueState(); }
+    }
+
+    /// <summary>Retains an admitted camera or selects only an immediate Float32 eye neighbor satisfying all exact bounds.</summary>
+    /// <param name="candidate">A fully constructed fixed-up camera whose original eye defines displacement ranking.</param>
+    /// <returns>The same admitted candidate, or the closest admissible neighbor with unchanged pivot, lens and limits.</returns>
+    /// <exception cref="ArithmeticException">None of the 27 immediate eye candidates satisfies constructor and polar admission.</exception>
+    /// <remarks>Squared displacement is ranked first, then sorted absolute component errors as in Core eye admission.
+    /// Exact ties keep the first candidate in fixed lower/original/upper X/Y/Z enumeration order. No interval is widened.</remarks>
+    private CameraNavigationState AdmitPolar(CameraNavigationState candidate)
+    {
+        var polar = Polar(candidate);
+        if (polar >= _options.MinimumPolarAngle && polar <= _options.MaximumPolarAngle) return candidate;
+        var original = candidate.Pose.Position;
+        CameraNavigationState? best = null;
+        var bestError = double.PositiveInfinity;
+        var bestComponents = (double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+        for (var ix = -1; ix <= 1; ix++)
+        for (var iy = -1; iy <= 1; iy++)
+        for (var iz = -1; iz <= 1; iz++)
+        {
+            var eye = new Vector3(PolarNeighbor(original.X, ix), PolarNeighbor(original.Y, iy), PolarNeighbor(original.Z, iz));
+            if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z)) continue;
+            CameraNavigationState neighbor;
+            try { neighbor = new CameraNavigationState(eye, candidate.Pivot, _options.WorldUp, candidate.Lens, candidate.Limits); }
+            catch (ArgumentOutOfRangeException) { continue; }
+            var angle = Polar(neighbor);
+            if (angle < _options.MinimumPolarAngle || angle > _options.MaximumPolarAngle) continue;
+            var dx = (double)eye.X - original.X;
+            var dy = (double)eye.Y - original.Y;
+            var dz = (double)eye.Z - original.Z;
+            var error = dx * dx + dy * dy + dz * dz;
+            var components = PolarOrderedErrors(dx, dy, dz);
+            if (error > bestError || (error == bestError && components.CompareTo(bestComponents) >= 0)) continue;
+            best = neighbor;
+            bestError = error;
+            bestComponents = components;
+        }
+        return best ?? throw new ArithmeticException("No immediate Float32 eye neighbor satisfies the exact camera polar and navigation bounds.");
+    }
+
+    /// <summary>Returns one adjacent Float32 coordinate without iterative nudging or an angular tolerance.</summary>
+    /// <param name="value">Original finite eye component.</param>
+    /// <param name="direction">Minus one, zero or one for the lower, original or upper coordinate.</param>
+    /// <returns>The selected coordinate, possibly infinite at a finite exponent boundary.</returns>
+    private static float PolarNeighbor(float value, int direction) => direction switch
+    {
+        -1 => float.BitDecrement(value),
+        1 => float.BitIncrement(value),
+        _ => value
+    };
+
+    /// <summary>Preserves component error ordering when a squared sum loses a smaller term.</summary>
+    /// <param name="x">First signed endpoint displacement.</param>
+    /// <param name="y">Second signed endpoint displacement.</param>
+    /// <param name="z">Third signed endpoint displacement.</param>
+    /// <returns>Absolute errors sorted largest, middle and smallest for deterministic lexicographic ranking.</returns>
+    private static (double Largest, double Middle, double Smallest) PolarOrderedErrors(double x, double y, double z)
+    {
+        x = Math.Abs(x); y = Math.Abs(y); z = Math.Abs(z);
+        if (x < y) (x, y) = (y, x);
+        if (y < z) (y, z) = (z, y);
+        if (x < y) (x, y) = (y, x);
+        return (x, y, z);
     }
 
     /// <summary>Uses the raw vertical wheel delta with an explicit per-detent gain, without a second animation clock.</summary>

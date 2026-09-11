@@ -36,8 +36,8 @@ subsequent moves apply displacement from the last committed point.
 
 Yaw is `-gain * dx / panelHeight`; downward motion reduces the angle from world up.
 Pitch is applied around the yawed camera's right basis. The requested polar angle is
-clamped before Float32 quaternion rotation; this is not an exact-real-number angular
-representation guarantee. Both pure Core operations complete before one appearance
+clamped before Float32 quaternion rotation; final rounded endpoint admission follows
+the exact interval policy below. Both pure Core operations complete before one appearance
 publication. Pan converts measured DIP deltas to allocated surface pixels using the
 actual panel/surface ratio and passes those dimensions to `CameraNavigation.Pan`.
 No extra DPI multiplier is applied.
@@ -56,6 +56,19 @@ world up while preserving the exact resulting eye, pivot, lens and limits. Core'
 generic pan/dolly roll behavior remains unchanged; this input-specific publication
 step keeps its own fixed-up basis compatible with the exact `Bind` predicate.
 An original reference no-op keeps the same desired state and appearance untouched.
+If the resulting radial angle is already inside the exact inclusive polar interval,
+the candidate is retained. Otherwise input inspects only the 27 immediate Float32
+eye-coordinate neighbors, keeping pivot, configured world up, lens and limits.
+Candidates must satisfy the unchanged navigation constructor's exact distance/height
+bounds and the same exact polar predicate used by Bind. Selection ranks squared eye
+displacement from the original candidate, then descending-sorted absolute component
+errors; exact ties keep the first lower/original/upper X/Y/Z enumeration candidate,
+matching Core's finite-neighborhood ranking convention. No bound or tolerance is
+widened and no iterative nudging occurs. If no neighbor is admissible, an explicit
+arithmetic failure occurs before publication and the prior complete camera remains.
+This final admission covers orbit, pan and dolly, including rounding introduced by
+separately translated endpoints or distance-limit selection. It promises exact
+admission of a published result, not exact-real-number angular representation.
 `WithCamera` preserves the stored background and lighting components exactly. Each
 successful input appearance invalidates old presentation proof, but that intentional
 gap does not cancel the continuing source/gesture.

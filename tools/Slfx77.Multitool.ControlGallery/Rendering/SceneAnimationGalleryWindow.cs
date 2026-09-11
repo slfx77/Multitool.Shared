@@ -497,7 +497,7 @@ internal sealed class SceneAnimationGalleryWindow : Window, IAsyncDisposable
         state["device"] = _graphics.Device?.Identity;
         state["signaledFence"] = _graphics.Device?.LastSignaledFence;
         state["completedFence"] = _graphics.Device?.LastCompletedFence;
-        state["viewBounds"] = Bounds(_view); state["controlsBounds"] = Bounds(_controls);
+        state["viewBounds"] = GetElementBounds(_view); state["controlsBounds"] = GetElementBounds(_controls);
         var rows = new JsonArray();
         if (Find<ComboBox>(_controls) is { } selector)
             foreach (var row in selector.Items.Cast<ComboBoxItem>())
@@ -517,7 +517,7 @@ internal sealed class SceneAnimationGalleryWindow : Window, IAsyncDisposable
     /// <summary>Reads actual shell-relative native bounds when the visual remains mounted.</summary>
     /// <param name="element">Retained scene view or control strip.</param>
     /// <returns>Actual logical bounds or null before mounting.</returns>
-    private JsonObject? Bounds(FrameworkElement element)
+    private JsonObject? GetElementBounds(FrameworkElement element)
     {
         if (element.XamlRoot is null) return null;
         var bounds = element.TransformToVisual(_shell).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));

@@ -16,7 +16,9 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            _window = arguments.Length == 4 && arguments[1] == "--native-scene-view-probe"
+            _window = arguments.Length == 3 && arguments[1] == "--scene-animation-gallery"
+                ? new Rendering.SceneAnimationGalleryWindow(arguments[2])
+                : arguments.Length == 4 && arguments[1] == "--native-scene-view-probe"
                 ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-lifecycle-probe"
                 ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2])

@@ -156,3 +156,14 @@ binding. `Failure` records the last input/observer/cleanup error and is cleared 
 successful explicit bind. State notifications are queued after mutation and contain
 individual subscriber failures. Click subscriber failures are also recorded without
 retiring GPU resources. No extra renderer, source lease or animation clock is owned.
+
+## Numerical validation scope
+
+The frozen final-admission methods passed 24 pure numerical cases against the existing
+Core DLL: 11 exact neighbor selections, seven unchanged references and six explicit
+infeasible-neighborhood rejections. Four rejected post-Dolly fixtures originated from
+old outside-angle clamp endpoints. A separate six-case sequence first admitted each
+clamp, called actual Core Dolly, and admitted the result; all six succeeded with exact
+independently predicted eye bits. These results preserve the strict bounds and qualify
+only those numerical cases. Native pointer, publication, wheel and rebind acceptance
+remain pending.

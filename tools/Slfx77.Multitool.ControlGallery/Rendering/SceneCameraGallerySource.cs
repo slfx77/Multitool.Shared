@@ -46,7 +46,7 @@ internal sealed class SceneCameraGallerySource : IAsyncDisposable
             Volatile.Write(ref _transferred, 1);
             return Task.FromResult(input);
         }
-        catch { DisposeAsync().GetAwaiter().GetResult(); throw; }
+        catch { DisposeAsync().AsTask().GetAwaiter().GetResult(); throw; }
     }
 
     /// <summary>Retires only this managed source; GPU ownership remains with the actual scene view.</summary>

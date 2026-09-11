@@ -20,12 +20,22 @@ correct for them: all three destinations carry content.
 **OTV is correct.** It populates Data and Assets and explicitly disables Maps, which is what
 the program means by not creating empty destinations for absent capabilities.
 
-**AWT is the open question.** It sets only `WorkspaceContent`, so `ExploreShell.UpdateVisibility`
-collapses the whole `_views` grid and shows the workspace instead; the Data and Assets
-navigation items remain visible but select nothing distinguishable. It nevertheless gates
-Maps on whether an archive is open, which implies the items are meant to mean something.
-Either AWT should populate the three destinations or it should suppress the two it does not
-use — this is an application-intent decision, not a defect to patch blind.
+**AWT is also correct, by a different and deliberate route.** Reading `BuildShell` settles
+what the table alone suggested was a gap. AWT mounts the shared shell's `NavigationItems`
+into its own native left navigation and then adds six sub-destinations beneath them —
+Levels, Scenes and Grids under Maps; Models, Textures and Audio under Assets. Selecting a
+shell view calls AWT's `SelectView`, which toggles the visibility of its own tab contents.
+
+It routes content through `WorkspaceContent` rather than the three presenters for a stated
+reason: "Switches only visibility so WebView2, audio state, and gallery controls remain
+alive." Assigning `DataContent`/`MapsContent`/`AssetsContent` would hand content ownership to
+the shell's presenters, and AWT needs its six sub-panes and their live WebView2 and audio
+state preserved across every switch. Its Maps gate is consistent with this: when an archive
+is open, the map sub-panes hide and the shell's Maps destination is suppressed with them.
+
+So all four applications expose exactly the destinations they implement. AWT adopts the
+shared navigation while keeping content ownership, which the shell supports directly through
+`WorkspaceContent`.
 
 ## Source kinds
 
@@ -55,5 +65,5 @@ Two facts to carry into that work:
 
 - BMT's 2D and 3D map panes must stay mounted through source replacement; the program calls
   that out specifically, and BMT is the only application with both.
-- AWT's destination question above should be settled first, because a crossing matrix for an
-  application whose destinations select nothing would measure nothing.
+- AWT's crossing must be measured through its six sub-destinations rather than the three
+  shell views, because that is where its content actually lives.

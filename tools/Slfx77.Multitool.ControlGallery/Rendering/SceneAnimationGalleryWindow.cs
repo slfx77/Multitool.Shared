@@ -83,8 +83,6 @@ internal sealed class SceneAnimationGalleryWindow : Window, IAsyncDisposable
         AddCommand(commands, "Replace source", "Replace", ReplaceSource);
         AddCommand(commands, "Hide/show view", "Hide", ToggleVisibility);
         AddCommand(commands, "Toggle language", "Language", ToggleLanguage);
-        AddCommand(commands, "Read state", "Read", ReadState);
-        AddCommand(commands, "Close", "Close", RequestClose);
         var diagnostics = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(diagnostics, "Rebind during enumeration", "ReentryEnumeration", RebindDuringEnumeration);
         AddCommand(diagnostics, "Rebind from disposed session", "ReentrySession", RebindFromSessionDisposal);
@@ -110,7 +108,17 @@ internal sealed class SceneAnimationGalleryWindow : Window, IAsyncDisposable
         var workspace = new Grid { Padding = new Thickness(16), RowSpacing = 8 };
         workspace.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         workspace.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        workspace.Children.Add(pages); Grid.SetRow(_state, 1); workspace.Children.Add(_state);
+        workspace.Children.Add(pages);
+        var footer = new Grid { ColumnSpacing = 8 };
+        footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        footer.Children.Add(_state);
+        var footerCommands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center };
+        AddCommand(footerCommands, "Read state", "Read", ReadState);
+        AddCommand(footerCommands, "Close", "Close", RequestClose);
+        Grid.SetColumn(footerCommands, 1); footer.Children.Add(footerCommands);
+        Grid.SetRow(footer, 1); workspace.Children.Add(footer);
         _shell.Workspace = workspace;
         var animation = new NavigationViewItem { Content = "Animation", Tag = "animation", Icon = new SymbolIcon(Symbol.Play) };
         var away = new NavigationViewItem { Content = "Other pane", Tag = "away" };

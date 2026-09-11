@@ -11,6 +11,13 @@ to use native shared presentation and rendering in place of the planned common
 embedded-browser backend. Existing browser previews remain temporary compatibility
 paths; their presence is not native viewer migration evidence.
 
+The later [thumbnail and waveform addition](browser-thumbnail-waveform-scope.md)
+extends the unfinished Foundation program. Scope IDs TB1–TB6 map List/Thumbnail
+modes, search and tooltips, audio/video tiles, persistent caching, resolved idle
+actor portraits, interactive waveforms and acceptance to existing milestones 3–6.
+These requirements are pending additions, not a new program or completed features.
+All existing rows and accepted application checkpoints below retain their status.
+
 The [accepted scene foundation](native-viewer-migration.md#accepted-scene-foundation)
 now includes GPU buffer readback, the 12-PSO/52-readback pixel gate, strict PNG
 preparation, portable camera math including [orbit/pan/dolly](camera-navigation.md),

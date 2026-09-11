@@ -15,6 +15,13 @@ supersedes the earlier shared WebView rollout. Existing AWT/NMT browser renderer
 remain in their accepted applications until native replacements pass parity;
 consolidating their browser hosts no longer completes the viewer milestone.
 
+The accepted [thumbnail and waveform scope](browser-thumbnail-waveform-scope.md)
+extends the existing program's milestones 3–6. List/Thumbnail modes, shared search,
+metadata tooltips, persistent cached actor portraits and interactive audio
+waveforms are additions to these workflows. The current checkpoints and unfinished
+camera, inspection, maps, domain, recovery and quality work remain active. The scope
+document records requirements and defaults; it does not mark them implemented.
+
 ## Work assignment
 
 The work is divided into bounded component and consumer tasks. The primary agent
@@ -139,7 +146,9 @@ application views:
 | --- | --- | --- | --- | --- |
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
 | Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
+| Added thumbnail modes and search | Extend the accepted image gallery with shared List/Thumbnail modes, full metadata tooltips and persistent caching; adopt artwork/posters and actor adapters where supported | Adopt the same modes, search and cache for supported image/audio/video and actor browsers | Adopt shared modes and resolved idle portraits, retaining actor equipment, label and dump-offset identity | Adopt supported image/audio modes and visibility-only search; preserve category export-check semantics |
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
+| Added audio waveform | Adopt shared progressive envelopes and seek/scrub presentation through existing native playback ownership | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Adopt shared native viewport, camera and animation controls; preserve AWE scene/animation interpretation before retiring the browser renderer | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
 | Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |

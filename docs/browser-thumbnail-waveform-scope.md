@@ -1,0 +1,153 @@
+# Browser thumbnails and audio waveforms
+
+This is an accepted addition to the unfinished Shared Multitool GUI and Processing
+Foundation program. It extends that program's milestones 3–6 and the existing
+[application workflows](application-migration-workflows.md). Existing milestones,
+accepted checkpoints, native viewer work, application migrations, recovery tools,
+dialogue work and quality obligations remain active. This document records scope
+and acceptance criteria; it does not claim the additions are implemented.
+
+## Placement in the existing program
+
+| Scope ID | Addition | Existing Foundation milestone | Current boundary |
+| --- | --- | --- | --- |
+| TB1 | Shared List/Thumbnail modes, search and full metadata tooltips | 3: browsing, images, playback and operations | Shared image gallery and selection infrastructure exist; a common dual-mode browser and consumer adoption remain open |
+| TB2 | Image, audio and video tiles | 3 | AWT image tiles exist; shared artwork/poster presentation and applicable consumer adapters remain open |
+| TB3 | Persistent bounded thumbnail cache | 3 | The existing source-session memory cache remains useful; cross-restart cache identity, storage and invalidation are additional work |
+| TB4 | Native offscreen idle-actor framing and cached portraits | 4: scenes, maps and inspection; 5: domain presentation | Native scene/animation foundations and Bethesda rendering paths exist; reusable offscreen portraits and resolved-actor adapters remain open |
+| TB5 | Interactive waveform in the audio player | 3 | Native playback and normalized PCM contracts exist; bounded envelopes, native presentation and seek integration remain open |
+| TB6 | Component and consumer acceptance | 6: quality and rollout | Each addition needs its own current source, tests and applicable native/consumer evidence |
+
+These are scope identifiers, not replacement milestones. Historical `M*` identifiers
+in the brainstorming ledger retain their existing meanings.
+
+## Browser modes and metadata
+
+Image, audio, actor and video browsers provide two compact, mutually exclusive
+List and Thumbnail view buttons in their existing toolbar, with search available
+in both modes. Keep AWT's cards, spacing and resize handles; avoid another stacked
+toolbar. Implement the presentation in shared native controls and use application
+adapters for source-specific metadata and decoding.
+
+Both modes use the same item identities, filters, sort order, preview focus and
+checked export selection. Switching mode retains the selected item and its active
+preview without reopening the source. Retain scroll position separately for each
+mode. Persist the last mode per application/browser; preserve current initial
+defaults until the user changes them.
+
+Search covers names, relative paths, available identifiers and the browser's
+existing domain search fields. Search changes visibility only: hidden checked
+items remain checked. Existing folder inclusion, exclusions and deduplication
+continue to apply. In particular, Oregon Trail's current Categories control
+changes export checks; it must not be reused as a visibility-only search filter.
+
+Each thumbnail has a native tooltip containing all metadata available in the
+corresponding list row, including full names and paths. Make this information
+accessible by keyboard and assistive technology as well as pointer hover. Labels
+and tooltips update with language changes without discarding artwork or selection.
+
+| Content | Thumbnail and caption |
+| --- | --- |
+| Images | Decoded image with applicable pixel-art/transparency behavior, filename and concise metadata |
+| Audio | Available embedded artwork, otherwise a shared music-note icon; filename and duration |
+| Video | Cached poster image; filename and duration; no tile autoplay |
+| Actors | Cached idle portrait or sprite with the resolved display label underneath |
+
+Unknown duration is explicitly unknown. Audio bank containers retain their grouping
+and do not invent an aggregate duration. For seekable videos, request a poster at
+10% of the duration, capped at one second. For nonseekable or unknown-duration
+sources, use the first decodable frame without decoding the whole file.
+
+## Actor portraits
+
+The accepted crop is **head and shoulders**, centered on the actor's face. For a
+3D actor, compose the full resolved actor in its idle pose before cropping. Use a
+fixed orthographic isometric view, nominally 45 degrees in azimuth and approximately
+35.3 degrees in elevation relative to the adapter's facing and up axes. Resolve
+head anchors and bounds through the game adapter. Bethesda's existing `HeadOnly`
+rendering skips skeleton composition and is not sufficient evidence of an idle
+portrait.
+
+The portrait uses the same resolved equipment as the inspector, including authored
+or runtime state and any explicitly selected seeded preview. Carry the exact
+level, seed, resolution inputs and provenance into portrait identity. Scrolling
+or cache eviction never generates a new inventory or changes the actor's equipment.
+
+For a 2D game, use the authored idle sprite and nearest available facing. Crop
+around a trustworthy head anchor when available; otherwise show the fitted full
+sprite. A 3D actor without a usable head anchor also falls back to a fitted idle
+actor, with the limitation in its tooltip. Missing renderable content uses the
+shared actor icon and an explanation.
+
+Choose the first nonblank label in this order: display name, editor ID, valid
+FormID or equivalent native identifier, crash-dump offset, then localized
+"Unnamed actor." Keep source and occurrence identity separately from this label.
+Dump adapters must preserve available offsets before any record coalescing.
+
+Tiles display cached images, not individual live viewports. Serialize heavy
+offscreen jobs per renderer and retain source leases until their work drains.
+
+## Cache and source lifetime
+
+Persist thumbnail artwork across application restarts in shared cache storage
+code, using a per-user, per-application directory and an initial 512 MiB disk
+budget per application. Retain bounded memory caching and visible-item scheduling.
+Use atomic writes, bounded eviction and recovery from corrupt entries. Provide
+Clear thumbnail cache beside its workflow; global settings remain theme and
+language.
+
+A persistent key includes source and companion content fingerprints, stable
+source/occurrence identity, decoding/rendering recipe version and requested pixel
+size. Actor keys additionally include the exact resolved appearance, equipment,
+pose and generation inputs. Keep captions/localized strings separate from artwork.
+
+Runtime source generations remain separate from persistent cache keys. A cache
+hit still requires the current session/realization check before publication.
+Source replacement cancels obsolete work, rejects stale results and retains
+resources until dependent requests finish. A mode switch retains the session and
+does not cancel a still-current preview solely because its tile is recycled.
+
+## Audio waveform
+
+Add a shared native waveform above the existing audio transport. Keep the existing
+`MediaPlayerElement`, media session and audio clock as playback owners. Generate
+progressive min/max PCM envelopes using bounded buffers; preserve peaks from each
+channel so opposite-phase stereo does not disappear. Reuse samples from conversion
+where possible, without whole-file buffering or delaying playback for the waveform.
+
+The waveform shows the playback position and a live hover/scrubbing time. Clicking
+or dragging seeks through the same session and preserves its play/pause intent.
+Seeking is disabled when the source does not support it. Source replacement cancels
+pending waveform work and gestures. Leaving the media pane stops playback and
+dismisses transient controls, matching the existing accepted lifecycle behavior.
+
+Cache envelopes using the actual decoding inputs, including the selected MIDI
+sound bank. Missing waveform support leaves otherwise supported playback usable
+and reports an unavailable waveform explicitly.
+
+## Adoption and acceptance
+
+Adopt shared components in AWT, then NMT, Bethesda and Oregon Trail where applicable.
+An application supplies adapters rather than another implementation of the same
+browser, cache, portrait presentation or waveform. Oregon Trail receives supported
+image/audio views without empty actor/video destinations. Existing CLI interfaces
+and independent recovery workflows remain unchanged by these presentation additions.
+
+Acceptance includes:
+
+- Mode/search/filter/sort continuity, duplicate names, hidden checked items,
+  independent preview focus, export deduplication and mode-specific scrolling.
+- Complete tooltip metadata, keyboard and automation access, themes, DPI, resizing,
+  long strings and immediate localization without preview/selection loss.
+- Persistent cache hits after restart, companion/recipe/actor invalidation, corrupt
+  entries, eviction, bounded memory and disk use, cancellation and stale publication.
+- Idle pose and face framing, matched inspector equipment, repeatable seeded
+  variants, all label fallbacks, 2D sprites and explicit unavailable-content states.
+- Waveform silence, channel cancellation, long/unknown-duration sources, progressive
+  readiness, click/drag seeking, unsupported seeking and pane/source retirement.
+- Appropriate synthetic/private fixtures, source-bound rendering evidence, normal
+  consumer builds from recorded submodule commits and unchanged portable CLI checks.
+
+Unavailable fixtures remain named validation gaps. Existing image-gallery and
+native playback checks establish their recorded baseline only; they do not complete
+these new acceptance cases.

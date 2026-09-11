@@ -154,6 +154,27 @@ public static class SceneValidation
             if (MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
         }
+        if (primitive.Tangents is { } tangents)
+        {
+            if (tangents.Values.Count != primitive.Vertices.Count)
+                Fail("Authored tangents must match the exact primitive vertex domain.");
+            for (var index = 0; index < tangents.Values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var tangent = tangents.Values[index];
+                var direction = new Vector3(tangent.X, tangent.Y, tangent.Z);
+                if (!IsFinite(direction) || !float.IsFinite(tangent.W))
+                    Fail("Tangents must be finite.");
+                // Same tolerance and reasoning as vertex normals: adapters normalize before this
+                // boundary, so accept single-precision roundoff but never rescale authored data.
+                if (MathF.Abs(direction.LengthSquared() - 1) > 0.0001f)
+                    Fail("Tangent directions must be unit length within 0.0001 squared-length tolerance.");
+                // glTF defines TANGENT.w as the bitangent sign. A source that authored no handedness
+                // must have one chosen by its adapter rather than smuggled through as zero.
+                if (tangent.W != 1f && tangent.W != -1f)
+                    Fail("Tangent handedness must be exactly +1 or -1.");
+            }
+        }
         foreach (var target in primitive.MorphTargets)
         {
             if (target.PositionDeltas.Count != primitive.Vertices.Count)

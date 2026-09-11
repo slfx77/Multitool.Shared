@@ -12,6 +12,7 @@ public sealed class ScenePrimitive
     /// <param name="morphTargets">Ordered complete morph targets; null supplies no targets.</param>
     /// <param name="extrasJson">Optional object-shaped source metadata copied independently.</param>
     /// <param name="skinInfluences">An already owned vertex-major influence buffer, or null for rigid geometry.</param>
+    /// <param name="tangents">An already owned authored tangent basis, or null when the source authors none.</param>
     /// <remarks>Index, material, morph and weight domains are checked by <see cref="SceneValidation.Validate"/>.</remarks>
     /// <exception cref="ArgumentNullException">The name, vertex sequence or index sequence is null.</exception>
     /// <exception cref="ArgumentException">A morph target is null or metadata is not a JSON object.</exception>
@@ -19,7 +20,7 @@ public sealed class ScenePrimitive
     public ScenePrimitive(string name, IEnumerable<SceneVertex> vertices, IEnumerable<int> indices,
         int? materialIndex = null, SceneColorEncoding colorEncoding = SceneColorEncoding.FloatingPoint,
         IEnumerable<SceneMorphTarget>? morphTargets = null, string? extrasJson = null,
-        SceneSkinInfluences? skinInfluences = null)
+        SceneSkinInfluences? skinInfluences = null, SceneTangents? tangents = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -30,6 +31,7 @@ public sealed class ScenePrimitive
         MorphTargets = SceneCollections.Copy(morphTargets ?? []);
         ExtrasJson = SceneCollections.Extras(extrasJson);
         SkinInfluences = skinInfluences;
+        Tangents = tangents;
     }
 
     /// <summary>The source primitive label.</summary>
@@ -46,6 +48,8 @@ public sealed class ScenePrimitive
     public IReadOnlyList<SceneMorphTarget> MorphTargets { get; }
     /// <summary>Owned vertex-major skin influences, or no skin attributes for rigid geometry.</summary>
     public SceneSkinInfluences? SkinInfluences { get; }
+    /// <summary>The authored tangent basis, or no tangents when the source carries none.</summary>
+    public SceneTangents? Tangents { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

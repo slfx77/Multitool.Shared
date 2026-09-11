@@ -225,7 +225,11 @@ public static class SceneGltfBuilder
             SceneColorEncoding.FloatingPoint => 16,
             _ => throw new InvalidDataException("Unsupported vertex color encoding.")
         };
-        var stride = 32 + colorSize;
+        // An authored tangent basis is appended after the texture coordinate rather than replacing any
+        // attribute, so a primitive without one encodes byte-identically to before.
+        var tangentOffset = 32 + colorSize;
+        var tangents = primitive.Tangents;
+        var stride = tangents is null ? tangentOffset : tangentOffset + 16;
         var bytes = new byte[checked(primitive.Vertices.Count * stride)];
         for (var index = 0; index < primitive.Vertices.Count; index++)
         {
@@ -237,6 +241,13 @@ public static class SceneGltfBuilder
             WriteColor(destination[24..], vertex.Color, primitive.ColorEncoding);
             BinaryPrimitives.WriteSingleLittleEndian(destination[(24 + colorSize)..], vertex.TexCoord.X);
             BinaryPrimitives.WriteSingleLittleEndian(destination[(28 + colorSize)..], vertex.TexCoord.Y);
+            if (tangents is null) continue;
+            var tangent = tangents.Values[index];
+            var slot = destination[tangentOffset..];
+            BinaryPrimitives.WriteSingleLittleEndian(slot, tangent.X);
+            BinaryPrimitives.WriteSingleLittleEndian(slot[4..], tangent.Y);
+            BinaryPrimitives.WriteSingleLittleEndian(slot[8..], tangent.Z);
+            BinaryPrimitives.WriteSingleLittleEndian(slot[12..], tangent.W);
         }
         var view = model.UseBufferView(bytes, byteStride: stride, target: BufferMode.ARRAY_BUFFER);
         output.SetVertexAccessor("POSITION", VertexAccessor(model, view, 0, primitive.Vertices.Count, DimensionType.VEC3));
@@ -251,6 +262,9 @@ public static class SceneGltfBuilder
             DimensionType.VEC4, encoding, encoding != EncodingType.FLOAT));
         output.SetVertexAccessor("TEXCOORD_0", VertexAccessor(model, view, 24 + colorSize,
             primitive.Vertices.Count, DimensionType.VEC2));
+        if (tangents is not null)
+            output.SetVertexAccessor("TANGENT", VertexAccessor(model, view, tangentOffset,
+                primitive.Vertices.Count, DimensionType.VEC4));
     }
 
     /// <summary>Creates a typed view into already owned vertex bytes.</summary>

@@ -1,0 +1,24 @@
+using System.Numerics;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>Owned per-vertex tangent bases carrying authored handedness, parallel to a primitive's vertices.</summary>
+/// <remarks>A side channel rather than a <see cref="SceneVertex"/> field, for the same reason
+/// <see cref="SceneSkinInfluences"/> is: most sources author no tangent basis, and a primitive that has one
+/// must keep it exactly rather than have a consumer rebuild a different basis from its UVs. Sources that
+/// author none supply null here and leave derivation to whoever needs it.</remarks>
+public sealed class SceneTangents
+{
+    /// <summary>Copies one tangent per vertex without reorthogonalizing or reordering them.</summary>
+    /// <param name="values">Vertex-major tangents: a unit direction in xyz and authored handedness in w.</param>
+    /// <exception cref="ArgumentNullException">The value sequence is null.</exception>
+    public SceneTangents(IEnumerable<Vector4> values)
+    {
+        Values = SceneCollections.Copy(values);
+    }
+
+    /// <summary>Vertex-major tangents, parallel to the primitive's vertices and never pruned or welded.</summary>
+    /// <remarks>The xyz direction is unit length and w is the authored bitangent sign, which
+    /// <see cref="SceneValidation.Validate"/> requires to be exactly +1 or -1 as glTF defines it.</remarks>
+    public IReadOnlyList<Vector4> Values { get; }
+}

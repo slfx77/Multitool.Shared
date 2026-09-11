@@ -83,11 +83,33 @@ carrying into the remaining applications:
 
 ## What M1.1 still needs
 
-OTV is measured. BMT, NMT and AWT are not. Each needs the same treatment, and each is harder
-than OTV for a specific reason: BMT and NMT have three populated destinations plus BMT's two
-map panes that must survive source replacement, and AWT's crossing must be read through its
-six sub-destinations rather than the three shell views. None of them was checked for a
-startup-source argument, which is the first thing to establish for each.
+OTV is measured. The startup-source question is now answered for all four, which was the
+first blocker:
+
+| Application | Startup source | Measurable without a picker |
+| --- | --- | :--: |
+| OTV | `--gui <path>` | yes, measured |
+| AWT | any existing path among the args (`GuiEntryPoint`) | yes |
+| BMT | positional file plus `--view`, `--asset-source`, `--worldspace`, `--actor`, `--layer` | yes |
+| NMT | **none** — `GuiEntryPoint.Run` begins `_ = args;` | no |
+
+**NMT discards its arguments entirely.** Its crossing cannot be driven without either
+automating the modal picker or adding a startup-source path. BMT's flag set is the richest of
+the four and was clearly built for this kind of automation.
+
+BMT was launched against retail `FalloutNV.esm` with each of `--view data|maps|assets`. All
+three exit 0 and expose `Explore.data`, `Explore.maps` and `Explore.assets` together, so the
+destination axis is confirmed live rather than only from source. Its **catalog contents are
+not** measurable this way: generic `ListItem` enumeration returns BMT's navigation menu
+(Archive Browser, File Carver, Batch Dump Analysis…) rather than browsed records, and the
+count does not change after a 90-second settle. BMT's browsers are virtualized, so counting
+entries needs a probe against its own controls — `DataBrowserTab`, `NpcBrowserTab` and the
+asset tree — rather than the generic sweep that works for OTV. BMT also exposes
+`Explore.SourceLabel` and `Explore.SourceCommands` but no `Explore.SourcePath`, so the
+opened-source assertion must differ for it too.
+
+AWT remains unmeasured; it needs a Jimmy Neutron source and must be read through its six
+sub-destinations.
 
 Two facts to carry into that work:
 

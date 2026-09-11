@@ -13,7 +13,8 @@ paths; their presence is not native viewer migration evidence.
 
 The [accepted scene foundation](native-viewer-migration.md#accepted-scene-foundation)
 now includes GPU buffer readback, the 12-PSO/52-readback pixel gate, strict PNG
-preparation, portable camera math, posed bounds/framing and atomic CPU pose/normal sampling. The paired
+preparation, portable camera math including [orbit/pan/dolly](camera-navigation.md),
+posed bounds/framing and atomic CPU pose/normal sampling. The paired
 renderer also passes eleven analytic native frames with complete GPU attribute
 checks, including cancellation, failed sampling, camera changes and remounting. Its combined
 main build is separately qualified; it is not another native run or an application

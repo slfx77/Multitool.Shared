@@ -89,6 +89,15 @@ runtime notices. Eighteen target and 36 complete vertex readbacks pass 109,458
 frozen pixel comparisons. Natural frame observations separately verify advancing
 playback; controlled endpoint captures do not establish real-time performance.
 
+The combined control and portable navigation build at `dbe10dce` also passes with
+zero warnings/errors, 668 captured inputs and five verified assembly/PDB/runtime
+pairs. All 263 existing production inputs from the actual native gate remain
+byte-identical; the six added Core framing/navigation files have separate
+Windows/Linux acceptance. Development routes, resources, documentation and
+line-ending differences are explicitly recorded in
+`scene-control-integration-v1/root-integration-v1.json`. This build does not
+substitute for another native run or application adoption.
+
 The gate covers a delayed source factory, queued stale cancellation, an old
 source cleanup failure after a newer source presents, actual mount reentry,
 initially hidden adoption, hide/reset/show without autoplay, resizing and remount.

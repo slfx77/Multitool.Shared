@@ -72,5 +72,17 @@ The new tests use analytic rotations, explicit Y-up/Z-up and rolled bases,
 independent point projections, both lens families and several actual aspects.
 They cover radius/pivot/roll preservation, inverse commands, consistent viewport
 unit scaling, clipping and inclusive bounds, no-op identity, invalid inputs and
-unrepresentable-result ownership. Build/test execution is pending; these source
-cases alone do not establish native interaction or application adoption.
+unrepresentable-result ownership. All 30 new cases pass on Windows and Linux.
+The full Core suite passes 266 cases on Windows with one existing symlink-privilege
+skip, and 267 on Linux with no skips. Both platforms use the same 644 captured
+source inputs and verify four assembly/PDB pairs. The Windows build has no
+warnings or errors; Linux has no errors or authored warnings and retains 17
+existing imported SharpGLTF warnings.
+
+The diagonal minimum-distance regression checks the exact zero axis and creates
+the resulting camera frame. Independent review exposed a rounded-error tie that
+the first Windows run missed; its source and results remain preserved separately
+from the corrected cross-platform acceptance. Records are under
+`TestOutput/pending-native-viewer/camera-navigation-v1/acceptance-v1.json`, with
+the independent review in `camera-navigation-review-v1/addendum-v2.json`.
+These checks establish portable math, not native gestures or application adoption.

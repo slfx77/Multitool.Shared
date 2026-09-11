@@ -41,7 +41,8 @@ native drawing profile. They do not complete the application viewer migration.
 | [Scene pipeline and textures](native-scene-pipeline-probe.md) | All 12 alpha/sidedness/winding PSOs, 52 fenced pixel readbacks and 101,879 compared pixels; 79 direct indexed draws and 53 Presents | Restricted profile plus one static gray-textured `SceneRenderer` entry path; broader animated rendering and sampler/material parity remain open |
 | [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Not full PNG semantic validation; 16-bit input is unsupported, and ancillary semantics, palette-index validity and nondefault APNG frames are outside admission |
 | [Portable camera frames](camera-frame.md) | 12 camera cases in the Core suite: Windows 224 passed with one existing symlink-privilege skip; Linux 225 passed with no skips | Camera/projection/ray math only; no interaction, collision or source-bound picking implementation |
-| [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; current Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
+| [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; its captured Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
+| [Orbit, pan and dolly](camera-navigation.md) | Thirty new cases pass on both platforms; Core 266/267 on Windows with the existing skip, 267/267 on Linux; 644 identical source inputs and four assembly/PDB pairs per platform | Portable immutable camera math with explicit limits; native gestures, fly/walk/jump, collision and inspection remain open |
 | [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | CPU pair publication; the separate atomic native gate below establishes its restricted GPU integration |
 | [Atomic native renderer](native-scene-atomic-probe.md) | Eleven real target readbacks, nineteen complete GPU vertex readbacks and 71,834 frozen pixel checks; cancellation after inactive pose publication and before normal publication, followed by a successful sample; camera/aspect changes, surface remounting, mounted cleanup and normal exit | Restricted two-placement and large analytic sources; full control lifecycle, arbitrary materials, skin/morph/game rendering and application adoption remain open |
 | [Native scene control](native-scene-view.md) | Three actual processes cover playback, source ownership and native callbacks; eighteen target and 36 complete vertex copies pass 109,458 frozen pixel comparisons; each process closes normally after mounted native retirement | Analytic sources; public factory/PNG fault integration, browser leases, camera/transport controls and application rendering parity remain open |
@@ -73,6 +74,17 @@ framing files have separate Windows/Linux acceptance. Its same-commit main
 checkout has 609 raw-equal inputs and 30 explicit CRLF/LF-only differences. Neither
 comparison is a fresh native execution or an application pin advance.
 
+The combined native control and camera build at `dbe10dce` passes with zero
+warnings/errors, 668 unchanged captured inputs, five assembly/PDB/runtime pairs,
+the PRI and 37 matching notices. All 263 production inputs from the actual
+three-mode public-control gate are byte-identical. Six additive Core files supply
+the separately tested framing and navigation math. The receipt classifies the
+remaining development routes/resources, documentation and CRLF/LF differences.
+Actual Linux camera validation rechecks all 644 source inputs, six validation
+helpers and eight compiled outputs on the Linux filesystem. This is combined
+build/source verification, not a rerun of native interaction or an application
+pin change.
+
 Local acceptance records below are relative to
 `TestOutput/pending-native-viewer/`. They are ignored evidence, not distributed
 fixtures:
@@ -84,11 +96,13 @@ fixtures:
 | Strict PNG | `png-admission-v1/acceptance-v1.json`; original codec observations remain in `png-preparation-v1/acceptance-v1.json` |
 | Camera math | `camera-frame-v1/root-acceptance-v1.json` |
 | Posed bounds and framing | `scene-framing-v1/root-windows-acceptance-v2.json` and `scene-framing-v1/acceptance-v1.json` |
+| Orbit, pan and dolly | `camera-navigation-v1/acceptance-v1.json`; independent numeric correction review in `camera-navigation-review-v1/addendum-v2.json` |
 | Paired sampling | `scene-samples-v1/acceptance-final.json` |
 | Atomic renderer | `scene-atomic-native-v1/acceptance-v1.json`; actual successful run in `native-v2/receipt.json` |
 | Native scene control | `scene-view-native-v1/acceptance-v1.json` and `post-native-v3.json`; actual runs in `native-presentation-v1/`, `native-ownership-v1/` and `native-callbacks-v1/` |
 | Initial combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
 | Atomic/framing combined build and main adoption | `scene-sampling-integration-v1/root-build-acceptance-v1.json` and `root-main-rollout-v1.json` in that directory |
+| Control/navigation combined build | `scene-control-integration-v1/root-integration-v1.json` |
 
 The paired renderer's complete revision is now checked through actual GPU staging
 and publication. The prior complete GPU geometry and frame survive failed or

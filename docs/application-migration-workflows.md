@@ -68,7 +68,9 @@ The [native scene control](native-scene-view.md) now passes actual playback,
 source replacement, retained cleanup-failure, native callback and mounted GPU
 retirement checks in three separate processes. Public factory/PNG-preparation
 fault cases and browser-lease adapters remain additional integration work. Shared
-[posed bounds and framing](native-scene-framing.md) pass Windows/Linux checks;
+[posed bounds and framing](native-scene-framing.md) and
+[orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
+The combined native control and camera build passes without warnings or errors;
 camera presentation still needs native pointer/keyboard interaction and animation controls;
 source-bound inspection, selection history and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each

@@ -66,8 +66,12 @@ changes, physical resizing and surface remounting. These are restricted analytic
 scenes; application skin, morph, texture and interaction parity remains open.
 The [native scene control](native-scene-view.md) now passes actual playback,
 source replacement, retained cleanup-failure, native callback and mounted GPU
-retirement checks in three separate processes. Public factory/PNG-preparation
-fault cases and browser-lease adapters remain additional integration work. Shared
+retirement checks in three separate processes. The additional
+[preparation gate](native-scene-view-preparation-probe.md) passes public factory
+failure, PNG CRC rejection and retained cleanup failure through healthy replacement.
+Browser-lease adapters remain additional integration work. The borrowed animation
+session's clock/interval and ownership suite passes 42 cases on Windows and Linux;
+native session and visual transport integration remain pending. Shared
 [posed bounds and framing](native-scene-framing.md) and
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The combined native control and camera build passes without warnings or errors;

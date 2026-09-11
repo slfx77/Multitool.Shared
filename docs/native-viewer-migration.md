@@ -45,7 +45,9 @@ native drawing profile. They do not complete the application viewer migration.
 | [Orbit, pan and dolly](camera-navigation.md) | Thirty new cases pass on both platforms; Core 266/267 on Windows with the existing skip, 267/267 on Linux; 644 identical source inputs and four assembly/PDB pairs per platform | Portable immutable camera math with explicit limits; native gestures, fly/walk/jump, collision and inspection remain open |
 | [Atomic pose/normal samples](scene-samples.md) | Media 117/117 on both Windows and Linux, including 11 new cases and observed cancellation between inactive pose and normal publication | CPU pair publication; the separate atomic native gate below establishes its restricted GPU integration |
 | [Atomic native renderer](native-scene-atomic-probe.md) | Eleven real target readbacks, nineteen complete GPU vertex readbacks and 71,834 frozen pixel checks; cancellation after inactive pose publication and before normal publication, followed by a successful sample; camera/aspect changes, surface remounting, mounted cleanup and normal exit | Restricted two-placement and large analytic sources; full control lifecycle, arbitrary materials, skin/morph/game rendering and application adoption remain open |
-| [Native scene control](native-scene-view.md) | Three actual processes cover playback, source ownership and native callbacks; eighteen target and 36 complete vertex copies pass 109,458 frozen pixel comparisons; each process closes normally after mounted native retirement | Analytic sources; public factory/PNG fault integration, browser leases, camera/transport controls and application rendering parity remain open |
+| [Native scene control](native-scene-view.md) | Three actual processes cover playback, source ownership and native callbacks; eighteen target and 36 complete vertex copies pass 109,458 frozen pixel comparisons; each process closes normally after mounted native retirement | Analytic sources; browser leases, camera/transport controls and application rendering parity remain open |
+| [Public preparation failures](native-scene-view-preparation-probe.md) | Factory failure, PNG CRC rejection and held/failed source retirement pass 35 scenario and nine harness checks; five targets and ten complete vertex copies pass 28,785 pixel comparisons; normal mounted shutdown | The corrupt PNG fails shared admission, not native WIC execution; browser-source adapters and game fixtures remain open |
+| [Animation transport foundation](native-scene-animation-transport.md) | Windows and Linux each pass 42 clock/interval and ownership cases, including 21 new cases; Windows backend compiles with no authored warnings or errors | Borrowed native session commands and visual transport still require actual UI integration checks |
 
 The buffer and pipeline probes used an NVIDIA GeForce RTX 4080 and closed their owned windows
 normally with zero retained device owners. The pixel oracle was frozen before
@@ -100,6 +102,8 @@ fixtures:
 | Paired sampling | `scene-samples-v1/acceptance-final.json` |
 | Atomic renderer | `scene-atomic-native-v1/acceptance-v1.json`; actual successful run in `native-v2/receipt.json` |
 | Native scene control | `scene-view-native-v1/acceptance-v1.json` and `post-native-v3.json`; actual runs in `native-presentation-v1/`, `native-ownership-v1/` and `native-callbacks-v1/` |
+| Public preparation failures | `scene-view-preparation-v1/acceptance-v1.json`; actual run in `native-v1/receipt.json` |
+| Animation transport foundation | `scene-animation-transport-v1/acceptance-v1.json`; Linux receipt preserves evidence-helper failures separately from its passing build/tests |
 | Initial combined main build | `scene-foundation-integration-v1/root-build-acceptance-v1.json` |
 | Atomic/framing combined build and main adoption | `scene-sampling-integration-v1/root-build-acceptance-v1.json` and `root-main-rollout-v1.json` in that directory |
 | Control/navigation combined build | `scene-control-integration-v1/root-integration-v1.json` |
@@ -118,8 +122,10 @@ presentation, source-ownership and native-callback gate. It includes delayed
 factory retirement, stale cancellation, the actual completion of a late source
 error handler, retained failed owners, hide/remount and mounted GPU retirement.
 Injected mount/detach exceptions survive the real WinRT callback boundary.
-Public factory/PNG-preparation fault cases and browser leases remain additional
-integration work. Camera gestures and native animation controls, inspection,
+The additional public preparation gate covers factory failure and corrupt-PNG
+admission, including held cleanup, retained failure causes and healthy replacement.
+Browser leases and native WIC-operation failure remain additional integration
+work. Camera gestures and native animation controls, inspection,
 maps and application adapters remain separate work; the analytic control gate
 does not close those application requirements.
 

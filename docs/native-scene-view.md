@@ -107,9 +107,22 @@ empty aggregate, while Clear and shutdown await held source retirement. Each
 process closes normally with zero remaining native device/lease owners. The
 deliberately failed managed source remains explicitly retained and reported.
 
-Public ReplaceAsync factory exceptions and PNG-preparation faults are additional
-integration cases; the input/PNG components have separate failure checks. These
-analytic scenes do not establish browser-lease adoption, arbitrary skin/morph or
-material parity, camera gestures, native animation controls or an application's
-viewer migration. Applications retain their working viewers until those gates
-pass. Evidence is under `TestOutput/pending-native-viewer/scene-view-native-v1/`.
+The separate [preparation gate](native-scene-view-preparation-probe.md) now checks
+public factory failure, a corrupt PNG, held source retirement and a cleanup
+failure retained through successful replacement. Its actual native run passes
+35 scenario and nine harness checks, with five target and ten complete vertex
+copies passing 28,785 pixel comparisons. The PNG fails shared CRC admission;
+this does not establish a native WIC-operation failure. The process closes
+normally after native retirement, while the deliberately failed managed source
+remains retained and reported. Evidence is in `scene-view-preparation-v1/`.
+
+The [borrowed animation session](native-scene-animation-transport.md) adds explicit
+clip intervals, source-bound transport commands and same-clip seek behavior.
+Its clock/interval and existing ownership suite passes 42 cases on Windows and
+Linux. Native session and visual transport integration remain a separate gate.
+
+These analytic scenes do not establish browser-lease adoption, arbitrary
+skin/morph or material parity, camera gestures, native animation controls or an
+application's viewer migration. Applications retain their working viewers until
+those gates pass. Control evidence is under
+`TestOutput/pending-native-viewer/scene-view-native-v1/`.

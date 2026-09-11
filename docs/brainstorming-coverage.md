@@ -20,8 +20,11 @@ checks, including cancellation, failed sampling, camera changes and remounting. 
 main build is separately qualified; it is not another native run or an application
 pin update. The shared [native scene control](native-scene-view.md) also passes
 three actual presentation/source-ownership/callback processes, including stale
-cancellation, late cleanup failures and mounted retirement. Public factory/PNG
-fault integration, browser leases, camera interactions, native animation controls,
+cancellation, late cleanup failures and mounted retirement. The additional public
+preparation gate passes factory failure, corrupt-PNG admission and retained cleanup
+failure through healthy replacement. The animation transport foundation passes
+42 clock/interval and ownership cases on Windows and Linux. Browser leases,
+native session integration, camera interactions, native animation controls,
 inspection and shared map/application adapters remain outstanding.
 
 This maps every distinct request in the supplied two-part brainstorming document

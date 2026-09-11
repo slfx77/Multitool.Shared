@@ -177,6 +177,30 @@ No control run exited cleanly; every fixed run did.
 `fence-wait-begin` never appeared, so the blocking ASTA wait was not exercised by this
 scenario and remains untested.
 
+## Camera navigation regression check
+
+The frozen camera harness pins commit `8a0f36d` with 693 source hashes and refuses this
+build by design. Rather than re-freeze it to accept this change, the same gallery invariant
+cases were driven against the current checkpoint.
+
+Both slots, camera and playing cases. Each case establishes its declared play state with a
+paused sibling, then performs left, right and middle drags plus wheel dolly as real OS
+pointer input over the panel rectangle the gallery reports, and ends the case so its
+invariants run.
+
+| Run | Cases | Gestures | Invariant checks | Failures | Leases | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 4 | 16 | 1,138 | 0 | 2 | 0 |
+| 2 | 4 | 16 | 1,125 | 0 | 2 | 0 |
+| 3 | 4 | 16 | 1,128 | 0 | 2 | 0 |
+
+Counts differ slightly because playing cases advance frames between reads. One earlier
+failure was the driver's own: a playing case declares its play state and requires a paused
+sibling, so beginning one without pressing Play first raises that exact diagnostic. That is
+the gallery correctly rejecting an invalid case, not a regression.
+
+Evidence: `TestOutput/pending-native-viewer/native-camera-gallery-native-v1/current-build-v1/`.
+
 ## Remaining work
 
 - The **full** 29-outcome inspection profile. The A/B above covers the size-revoke crash
@@ -196,8 +220,9 @@ scenario and remains untested.
     cases depend on press/release timing rather than command order alone.
   - `expectedPhysicalMouseReleases` is 22 against 21 classified packets: the release-cleanup
     case deliberately emits none.
-- The frozen camera gallery gate. It pins commit `8a0f36d` and 693 source hashes, so it
-  refuses this build by design and needs its profile re-frozen for the new checkpoint.
+- Re-freezing the pinned camera harness for this checkpoint, so its full readiness receipt
+  and 693-file source manifest describe the current commit. The regression check above
+  exercises the same invariant cases but is not that harness.
 - `--require-sinks` on the reentrancy check should run against a restored inventory in CI;
   today it is a manual step.
 - The step 6 ASTA wait and the duplicate `panel.SizeChanged` subscription are both open

@@ -97,6 +97,17 @@ is `TestOutput/pending-native-viewer/native-camera-gallery-native-v1/playing-nat
 The normal build retains 17 imported warnings with no authored warnings or errors.
 Source/capture lifecycle, callback and held-close input checks, keyboard commands
 and application adoption remain open.
+The isolated inspection bridge `e4f8b52` composes that camera input with the
+portable picker. It checks exact click ownership, current source and acknowledged
+pose/camera before querying, preserves same-source selection history, and revokes
+old click authority before capture-release and source-retirement callbacks.
+Its normal Release gallery build passes with no authored warnings or errors;
+17 imported warnings remain. Five assembly/PDB pairs, 721 source inputs and 39
+distributed notices are verified in
+`TestOutput/pending-native-viewer/native-inspection-bridge-v1/build-readiness-v1.json`.
+Actual native inspection and consumer adoption remain pending. The separate
+source/capture camera attempt stopped before input because initial window focus
+was unavailable; it completed no cases and is not acceptance evidence.
 The portable [inspection selection controller](inspection-selection.md) now passes
 39 new cases on both Windows and Linux for exact target identity, stale-query
 rejection, ordered cycling and bounded back history. The shared

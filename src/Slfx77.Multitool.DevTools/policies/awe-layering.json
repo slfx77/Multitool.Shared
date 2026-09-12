@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "src/AweMultitool/Core/Formats/**",
+    "src/AweMultitool/Core/Browsing/**",
+    "src/AweMultitool/Core/BinaryIO/**"
+  ],
+  "requireEveryScopedFileClassified": true,
+  "layers": [
+    {
+      "name": "primitive",
+      "paths": [
+        "src/AweMultitool/Core/BinaryIO/",
+        "src/AweMultitool/Core/Formats/Archives/ArchiveEntry.cs",
+        "src/AweMultitool/Core/Formats/Archives/ArchiveExtractionPath.cs",
+        "src/AweMultitool/Core/Formats/Archives/CarvedAsset.cs",
+        "src/AweMultitool/Core/Formats/Archives/CarvedKind.cs",
+        "src/AweMultitool/Core/Formats/Archives/CarvedOrigin.cs"
+      ]
+    },
+    {
+      "name": "container",
+      "paths": [
+        "src/AweMultitool/Core/Formats/Omt/",
+        "src/AweMultitool/Core/Formats/DiscImage/"
+      ]
+    },
+    {
+      "name": "media-category",
+      "paths": [
+        "src/AweMultitool/Core/Formats/Audio/",
+        "src/AweMultitool/Core/Formats/Images/",
+        "src/AweMultitool/Core/Formats/Mesh/",
+        "src/AweMultitool/Core/Formats/Canvas/"
+      ]
+    },
+    {
+      "name": "format",
+      "paths": [
+        "src/AweMultitool/Core/Formats/Bink/",
+        "src/AweMultitool/Core/Formats/Gen4/",
+        "src/AweMultitool/Core/Formats/Granny/",
+        "src/AweMultitool/Core/Formats/Script/"
+      ]
+    },
+    {
+      "name": "game-content",
+      "paths": [
+        "src/AweMultitool/Core/Formats/Level/",
+        "src/AweMultitool/Core/Formats/Scene/"
+      ]
+    },
+    {
+      "name": "dispatch",
+      "paths": [
+        "src/AweMultitool/Core/Browsing/",
+        "src/AweMultitool/Core/Formats/Archives/",
+        "src/AweMultitool/Core/Formats/Omt/OmtAssetWriter.cs"
+      ]
+    }
+  ],
+  "allowances": [
+    {
+      "from": "src/AweMultitool/Core/Formats/Audio/AudioCatalog.cs",
+      "to": "src/AweMultitool/Core/Formats/Archives/OmtCarver.cs",
+      "reason": "M2.3 residue, pending-inversion: the audio media category reaches the carver that recovers assets from a container, so a category knows how extraction is performed rather than being handed what was extracted."
+    },
+    {
+      "from": "src/AweMultitool/Core/Formats/Canvas/CanvasCatalog.cs",
+      "to": "src/AweMultitool/Core/Formats/Archives/OmtCarver.cs",
+      "reason": "M2.3 residue, pending-inversion: the same crossing from the canvas category."
+    }
+  ]
+}

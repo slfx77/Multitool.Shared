@@ -171,6 +171,48 @@ The eleven recorded before the fix:
 Ratchet verified twice, once per measurement: deleting an allowance turns the run red with exactly
 that crossing's entries and exit 1.
 
+## Measured: AweMultitool
+
+Inventory: 3,661 authored callables across 5 project/framework evaluations, `complete: true`, zero
+coverage errors. Policy: [`awe-layering.json`](../src/Slfx77.Multitool.DevTools/policies/awe-layering.json).
+
+| | |
+| --- | --- |
+| Scoped files, all classified | **215** (0 unclassified) |
+| First-party dependencies judged | **2,768** |
+| Recorded crossings | **2 file pairs**, 8 entries across two target frameworks |
+
+**The same lesson as BethesdaMultitool, for the third time: the taxonomy, not the tree.** A first
+pass with media-category → format → game-content gave **98** entries over 26 file pairs. Two
+misclassifications explained almost all of them, and both were settled by reading what the code says
+about itself rather than by where it sits:
+
+- **`Formats/Omt/` is a container, not a peer format.** `OmtFile` describes itself as reading "the
+  `.omt` object databases that hold this game's bitmaps, sounds, meshes and materials" — so every
+  media category legitimately reads *through* it, and it belongs below them rather than beside them.
+- **`Formats/Archives/` mixes vocabulary with dispatch**, exactly as BMT's does. `ArchiveEntry`,
+  `ArchiveExtractionPath`, `CarvedAsset`, `CarvedKind` and `CarvedOrigin` are the shared nouns every
+  other tier needs; only `OmtCarver` and `InstallShield/` actually dispatch.
+
+Naming a **container** tier and moving that vocabulary into the primitive tier took 98 entries to
+14, over 4 file pairs, without moving a file.
+
+**One of those four is itself an M2.3 finding.** `Formats/Omt/OmtAssetWriter.cs` is filed in a reader
+directory but documents itself as "writes one extracted asset to disk, in the layout every other
+path in the tool uses… both the CLI verbs and the GUI export through here." That is conversion
+living inside a reader directory — precisely what
+[brainstorming-coverage.md](brainstorming-coverage.md)'s "keep conversion outside reader
+directories" row targets. It is classified as dispatch by role, and the file move is pending.
+
+| From | To | Disposition |
+| --- | --- | --- |
+| `Formats/Audio/AudioCatalog.cs` | `Formats/Archives/OmtCarver.cs` | pending-inversion — a media category reaches the carver that recovers assets from a container, so it knows *how* extraction happens instead of being handed what was extracted |
+| `Formats/Canvas/CanvasCatalog.cs` | `Formats/Archives/OmtCarver.cs` | pending-inversion — the same crossing from the canvas category |
+
+Layer sizes: primitive 9, container 5, media-category 79, format 70, game-content 41, dispatch 11.
+Ratchet verified: deleting the `AudioCatalog` allowance turns the run red with exactly its entries
+and exit 1.
+
 ## Measured: Multitool.Shared
 
 Policy: [`shared-layering.json`](../src/Slfx77.Multitool.DevTools/policies/shared-layering.json). Core

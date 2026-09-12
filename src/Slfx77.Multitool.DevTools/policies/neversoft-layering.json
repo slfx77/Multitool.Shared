@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "src/NeversoftMultitool/Core/Formats/**",
+    "src/NeversoftMultitool/Core/BinaryIO/**",
+    "src/NeversoftMultitool/Core/QbKey/**"
+  ],
+  "requireEveryScopedFileClassified": true,
+  "layers": [
+    {
+      "name": "primitive",
+      "paths": [
+        "src/NeversoftMultitool/Core/BinaryIO/",
+        "src/NeversoftMultitool/Core/QbKey/",
+        "src/NeversoftMultitool/Core/Formats/AssetSource.cs",
+        "src/NeversoftMultitool/Core/Formats/ArchiveAssetType.cs",
+        "src/NeversoftMultitool/Core/Formats/ScriptOutputKind.cs",
+        "src/NeversoftMultitool/Core/Formats/ScriptOutputPathInput.cs",
+        "src/NeversoftMultitool/Core/Formats/ScriptOutputPathPlanner.cs"
+      ]
+    },
+    {
+      "name": "container",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/ArchiveFs/",
+        "src/NeversoftMultitool/Core/Formats/Archives/",
+        "src/NeversoftMultitool/Core/Formats/DiscImage/",
+        "src/NeversoftMultitool/Core/Formats/Gob/"
+      ]
+    },
+    {
+      "name": "media-category",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Animation/",
+        "src/NeversoftMultitool/Core/Formats/Audio/",
+        "src/NeversoftMultitool/Core/Formats/Collision/",
+        "src/NeversoftMultitool/Core/Formats/Font/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/",
+        "src/NeversoftMultitool/Core/Formats/Texture/",
+        "src/NeversoftMultitool/Core/Formats/Video/"
+      ]
+    },
+    {
+      "name": "format",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Cas/",
+        "src/NeversoftMultitool/Core/Formats/Qb/",
+        "src/NeversoftMultitool/Core/Formats/Rle/",
+        "src/NeversoftMultitool/Core/Formats/Script/",
+        "src/NeversoftMultitool/Core/Formats/Trg/",
+        "src/NeversoftMultitool/Core/Formats/Vid1/",
+        "src/NeversoftMultitool/Core/Formats/Wgt/"
+      ]
+    },
+    {
+      "name": "platform-adapter",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Gba/",
+        "src/NeversoftMultitool/Core/Formats/Gbc/",
+        "src/NeversoftMultitool/Core/Formats/GsDump/",
+        "src/NeversoftMultitool/Core/Formats/Mobile/",
+        "src/NeversoftMultitool/Core/Formats/N64/",
+        "src/NeversoftMultitool/Core/Formats/Nds/"
+      ]
+    },
+    {
+      "name": "dispatch",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
+        "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
+        "src/NeversoftMultitool/Core/Formats/ExploreArchiveSource.cs",
+        "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs"
+      ]
+    }
+  ],
+  "allowances": []
+}

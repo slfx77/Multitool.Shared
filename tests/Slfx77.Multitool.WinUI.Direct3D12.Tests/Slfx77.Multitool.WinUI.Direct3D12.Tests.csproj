@@ -30,5 +30,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraInputOptions.cs" Link="Scenes/NativeSceneCameraInputOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs" Link="Scenes/NativeScenePreparationOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs" Link="Scenes/NativeSceneCleanupException.cs" />
   </ItemGroup>
 </Project>

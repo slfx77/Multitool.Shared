@@ -1,0 +1,228 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Xunit;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
+
+/// <summary>Pins who releases the source, exactly once, and what happens when that release fails.</summary>
+/// <remarks>
+///     <para>
+///         This handle owns a source lease until a preparation claims it, after which the claim owns
+///         it instead. Both halves of that are failure modes rather than tidiness: releasing a
+///         claimed input would free a source the prepared scene is still rendering from, and never
+///         releasing an unclaimed one leaks the lease for the lifetime of the process. Neither shows
+///         up as an exception at the point of the mistake.
+///     </para>
+///     <para>
+///         The failure path is equally specific. A source owner that throws is <b>retained</b>, not
+///         cleared, so it is never called a second time, and the exception carries the input and the
+///         original error for a view to register. All of it is ordinary managed ownership, so none
+///         of it needs a device.
+///     </para>
+/// </remarks>
+public sealed class NativeSceneInputTests
+{
+    /// <summary>A source owner that counts its releases and can be made to fail.</summary>
+    private sealed class RecordingOwner(Exception? failure = null) : IAsyncDisposable
+    {
+        public int Releases { get; private set; }
+
+        public ValueTask DisposeAsync()
+        {
+            Releases++;
+            return failure is null ? ValueTask.CompletedTask : ValueTask.FromException(failure);
+        }
+    }
+
+    /// <summary>A one-scene document, the smallest thing the constructor will accept.</summary>
+    private static SceneDocument Document(int scenes = 1)
+    {
+        var definitions = Enumerable.Range(0, scenes)
+            .Select(index => new SceneDefinition($"scene{index}", [0])).ToList();
+        return new SceneDocument("test", "input", definitions,
+            [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("p", [
+                new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitZ, Vector3.UnitY, Vector4.One, Vector2.Zero)
+            ], [0, 1, 2], 0)])],
+            [new SceneMaterial("m", Vector4.One, null)], [], []);
+    }
+
+    [Fact]
+    public async Task AnUnclaimedInputReleasesItsSourceExactlyOnce()
+    {
+        var owner = new RecordingOwner();
+        var input = new NativeSceneInput(Document(), 0, owner);
+
+        await input.DisposeAsync();
+        await input.DisposeAsync();
+        await input.DisposeAsync();
+
+        Assert.Equal(1, owner.Releases);
+        Assert.Null(input.RetainedSourceOwner);
+    }
+
+    [Fact]
+    public async Task DisposingAClaimedInputDoesNotReleaseTheSource()
+    {
+        // The claim transferred release responsibility to the preparation. Honouring the original
+        // handle's Dispose here would free a lease the prepared scene is still rendering from.
+        var owner = new RecordingOwner();
+        var input = new NativeSceneInput(Document(), 0, owner);
+        input.Claim();
+
+        await input.DisposeAsync();
+
+        Assert.Equal(0, owner.Releases);
+        Assert.Same(owner, input.RetainedSourceOwner);
+    }
+
+    [Fact]
+    public async Task TheClaimantReleasesThroughItsOwnRoute()
+    {
+        var owner = new RecordingOwner();
+        var input = new NativeSceneInput(Document(), 0, owner);
+        input.Claim();
+
+        await input.ReleaseAsync();
+        await input.ReleaseAsync();
+
+        Assert.Equal(1, owner.Releases);
+    }
+
+    [Fact]
+    public void AnInputCanBeClaimedOnlyOnce()
+    {
+        var input = new NativeSceneInput(Document(), 0, new RecordingOwner());
+        input.Claim();
+
+        Assert.Contains("only once",
+            Assert.Throws<InvalidOperationException>(input.Claim).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnInputCannotBeClaimedAfterItsOwnDisposalStarted()
+    {
+        var input = new NativeSceneInput(Document(), 0, new RecordingOwner());
+        await input.DisposeAsync();
+
+        Assert.Throws<ObjectDisposedException>(input.Claim);
+    }
+
+    [Fact]
+    public async Task AFailedOwnerIsReportedAndRetainedRatherThanRetried()
+    {
+        // Retention is the point: the owner already ran and failed, so calling it again could
+        // double-release whatever it did manage to free. The handle keeps it for reporting only.
+        var failure = new InvalidOperationException("lease release failed");
+        var owner = new RecordingOwner(failure);
+        var input = new NativeSceneInput(Document(), 0, owner);
+
+        var thrown = await Assert.ThrowsAsync<NativeSceneCleanupException>(
+            async () => await input.DisposeAsync());
+
+        Assert.Same(failure, thrown.CleanupFailure);
+        Assert.Same(input, thrown.FailedInput);
+        Assert.Same(owner, thrown.SourceOwner);
+        Assert.Same(owner, input.RetainedSourceOwner);
+        Assert.Equal(1, owner.Releases);
+    }
+
+    [Fact]
+    public async Task ARepeatedDisposeAfterAFailureReturnsTheSameFailureWithoutCallingTheOwnerAgain()
+    {
+        var owner = new RecordingOwner(new InvalidOperationException("no"));
+        var input = new NativeSceneInput(Document(), 0, owner);
+
+        var first = await Assert.ThrowsAsync<NativeSceneCleanupException>(
+            async () => await input.DisposeAsync());
+        var second = await Assert.ThrowsAsync<NativeSceneCleanupException>(
+            async () => await input.DisposeAsync());
+
+        Assert.Same(first, second);
+        Assert.Equal(1, owner.Releases);
+    }
+
+    [Fact]
+    public async Task AnInputWithNoSourceOwnerDisposesCleanly()
+    {
+        var input = new NativeSceneInput(Document(), 0);
+
+        await input.DisposeAsync();
+
+        Assert.Null(input.RetainedSourceOwner);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public async Task AnOutOfRangeSceneIndexIsRefusedAndLeavesTheSourceWithTheCaller(int sceneIndex)
+    {
+        // The constructor's documentation promises ownership stays with the caller on rejection.
+        // Taking it and then throwing would leak the lease with no handle left to release it.
+        var owner = new RecordingOwner();
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new NativeSceneInput(Document(), sceneIndex, owner));
+
+        await owner.DisposeAsync();
+        Assert.Equal(1, owner.Releases);
+    }
+
+    [Fact]
+    public void ANullDocumentIsRefused()
+    {
+        Assert.Throws<ArgumentNullException>(() => new NativeSceneInput(null!, 0));
+    }
+
+    [Fact]
+    public void TheSecondSceneOfATwoSceneDocumentIsAValidIndex()
+    {
+        // Without this, the range check could be "index must be zero" and every case above would
+        // still pass.
+        Assert.Equal(1, new NativeSceneInput(Document(scenes: 2), 1).SceneIndex);
+    }
+
+    [Fact]
+    public void TheDocumentIsRetainedExactlyAsGiven()
+    {
+        var document = Document();
+
+        Assert.Same(document, new NativeSceneInput(document, 0).Document);
+    }
+
+    [Fact]
+    public async Task ANestedCleanupFailureIsUnwrappedToItsOriginalCause()
+    {
+        // A release route that already produced a typed failure must not be wrapped twice, or the
+        // reported cause becomes the wrapper rather than what actually went wrong.
+        var original = new InvalidOperationException("the real cause");
+        var input = new NativeSceneInput(Document(), 0);
+        var inner = new NativeSceneCleanupException(input, original);
+
+        var outer = new NativeSceneCleanupException(input, inner);
+
+        Assert.Same(original, outer.CleanupFailure);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public void APreparationFailureIsCarriedAlongsideTheCleanupFailure()
+    {
+        var preparation = new TimeoutException("preparation gave up");
+        var cleanup = new InvalidOperationException("and release failed too");
+        var input = new NativeSceneInput(Document(), 0);
+
+        var thrown = new NativeSceneCleanupException(input, cleanup, preparation);
+
+        Assert.Same(preparation, thrown.PreparationFailure);
+        Assert.Same(cleanup, thrown.CleanupFailure);
+        var aggregate = Assert.IsType<AggregateException>(thrown.InnerException);
+        Assert.Collection(aggregate.InnerExceptions,
+            first => Assert.Same(preparation, first),
+            second => Assert.Same(cleanup, second));
+    }
+}

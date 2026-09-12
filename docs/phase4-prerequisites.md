@@ -166,13 +166,21 @@ twice in this project that a first-draft test proved nothing until a mutation sa
   open at one; admitting one fails 1 case. Its default is asserted to be the shared
   `SceneNormalEvaluator` constant rather than a local copy, so the native and portable paths cannot
   drift apart on which normals they admit.
+- **`NativeSceneInput` and `NativeSceneCleanupException`, 16 cases** — who releases the source
+  lease, exactly once, and what happens when that release throws. Both halves are silent failures:
+  releasing a *claimed* input frees a source the prepared scene is still rendering from, and never
+  releasing an unclaimed one leaks the lease for the process lifetime. A failed owner is retained
+  rather than cleared, so it is never called twice. **Five mutations, all caught**: letting a
+  claimed input release anyway, never clearing the owner on success, clearing a *failed* owner so
+  it would be retried, allowing a second claim, and dropping the unwrapping of a nested cleanup
+  failure — which would report the wrapper instead of the actual cause.
 
-Portable floor with this project: **789 passed, 1 skipped, 0 failed** (85 / 100 / 356+1 / 131 / 117).
+Portable floor with this project: **805 passed, 1 skipped, 0 failed** (85 / 116 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining **14** portable D3D12 files (22 portable, 8 directly tested here); a decision on
-  how the 26 device-bound ones are gated.
+- The remaining **12** portable D3D12 files (22 portable, 10 directly tested here); a decision
+  on how the 26 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
 
 ## The GPU readback decision: neither promote it nor declare a regression

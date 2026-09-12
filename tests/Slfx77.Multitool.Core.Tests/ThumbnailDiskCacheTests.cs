@@ -1,0 +1,284 @@
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+using System.Text;
+using Slfx77.Multitool.Core.Caching;
+using Xunit;
+
+namespace Slfx77.Multitool.Core.Tests;
+
+/// <summary>Verifies persistent pixel ownership, identity invalidation, corruption and bounded shared storage.</summary>
+public sealed class ThumbnailDiskCacheTests
+{
+    /// <summary>A fresh instance reconstructs exact dimensions and pixels without a decoder or session.</summary>
+    [Fact]
+    public void ReopenedCacheReturnsExactOwnedPixels()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("source-v1/occurrence-002/recipe-v1/96");
+        var image = ThumbnailCacheTestDirectory.Image(67, 3, 2);
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, image));
+        var reopened = new ThumbnailDiskCache(folder.Root);
+        var hit = Assert.IsType<Slfx77.Multitool.Core.Media.DecodedImage>(reopened.TryRead(key));
+        Assert.Equal(3, hit.Width);
+        Assert.Equal(2, hit.Height);
+        Assert.Equal(image.Pixels.ToArray(), hit.Pixels.ToArray());
+        Assert.True(MemoryMarshal.TryGetArray(hit.Pixels, out var storage));
+        storage.Array![storage.Offset] ^= 255;
+        Assert.Equal(image.Pixels.ToArray(), reopened.TryRead(key)!.Pixels.ToArray());
+    }
+
+    /// <summary>Changing each pixel-producing input yields a miss while captions and session identity remain external.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void FullInputIdentityPreventsStaleHits(int changedInput)
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var fields = new[] { "source-content", "occurrence-offset", "companion-content", "recipe-v1", "96x96", "appearance-pose" };
+        var original = CompleteKey(fields);
+        var cache = new ThumbnailDiskCache(folder.Root);
+        Assert.True(cache.TryStore(original, ThumbnailCacheTestDirectory.Image(11)));
+        fields[changedInput] += "-changed";
+        Assert.Null(cache.TryRead(CompleteKey(fields)));
+        Assert.NotNull(cache.TryRead(original));
+    }
+
+    /// <summary>Malformed lengths, dimension overflow and modified pixels are misses and can be regenerated.</summary>
+    [Theory]
+    [InlineData("truncated")]
+    [InlineData("trailing")]
+    [InlineData("dimensions")]
+    [InlineData("same-product-dimensions")]
+    [InlineData("checksum")]
+    [InlineData("identity")]
+    public void CorruptEntryIsRemovedAndRegenerated(string damage)
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("corruption");
+        var cache = new ThumbnailDiskCache(folder.Root);
+        var image = ThumbnailCacheTestDirectory.Image(42, 3, 2);
+        Assert.True(cache.TryStore(key, image));
+        var path = folder.Entry(key);
+        var bytes = File.ReadAllBytes(path);
+        switch (damage)
+        {
+            case "truncated": bytes = bytes[..20]; break;
+            case "trailing": bytes = [.. bytes, 7]; break;
+            case "dimensions":
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(40, 4), int.MaxValue);
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(44, 4), int.MaxValue);
+                break;
+            case "same-product-dimensions":
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(40, 4), 2);
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(44, 4), 3);
+                break;
+            case "checksum": bytes[^1] ^= 255; break;
+            case "identity": bytes[8] ^= 255; break;
+        }
+        File.WriteAllBytes(path, bytes);
+        Assert.Null(cache.TryRead(key));
+        Assert.False(File.Exists(path));
+        Assert.True(cache.TryStore(key, image));
+        Assert.Equal(image.Pixels.ToArray(), cache.TryRead(key)!.Pixels.ToArray());
+    }
+
+    /// <summary>Shard recovery removes an interrupted temporary write while retaining committed images.</summary>
+    [Fact]
+    public void InterruptedMutationRecoversCommittedEntry()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("survivor");
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, ThumbnailCacheTestDirectory.Image(12)));
+        var shard = Path.GetDirectoryName(folder.Entry(key))!;
+        var marker = File.ReadAllBytes(Path.Combine(shard, ".state"));
+        marker[24] = 1;
+        File.WriteAllBytes(Path.Combine(shard, ".state"), marker);
+        var partial = Path.Combine(shard, ".pending-" + Guid.NewGuid().ToString("N") + ".tmp");
+        File.WriteAllBytes(partial, "incomplete pixels"u8.ToArray());
+        var reopened = new ThumbnailDiskCache(folder.Root);
+        Assert.NotNull(reopened.TryRead(key));
+        Assert.False(File.Exists(partial));
+        Assert.Equal(1, reopened.RecoveryScans);
+        Assert.Equal(0, File.ReadAllBytes(Path.Combine(shard, ".state"))[24]);
+    }
+
+    /// <summary>Persisted recency preserves a viewed entry when a same-shard write exceeds the byte quota.</summary>
+    [Fact]
+    public void ByteQuotaEvictsLeastRecentlyUsedEntry()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        const long budget = 1024 + 16 * 180;
+        var cache = new ThumbnailDiskCache(folder.Root, budget);
+        var keys = ThumbnailCacheTestDirectory.SameShardKeys(3);
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
+        Assert.NotNull(cache.TryRead(keys[0]));
+        Assert.True(cache.TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3)));
+        var reopened = new ThumbnailDiskCache(folder.Root, budget);
+        Assert.NotNull(reopened.TryRead(keys[0]));
+        Assert.Null(reopened.TryRead(keys[1]));
+        Assert.NotNull(reopened.TryRead(keys[2]));
+        Assert.InRange(folder.TotalBytes(), 1, budget);
+    }
+
+    /// <summary>Tiny images cannot grow metadata beyond the recorded entry-count quota.</summary>
+    [Fact]
+    public void EntryQuotaAppliesWhenByteSpaceRemains()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var cache = new ThumbnailDiskCache(folder.Root, maximumEntries: 16);
+        var keys = ThumbnailCacheTestDirectory.SameShardKeys(2);
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
+        Assert.Null(cache.TryRead(keys[0]));
+        Assert.NotNull(cache.TryRead(keys[1]));
+        Assert.Single(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
+    }
+
+    /// <summary>Local hits and writes reuse metadata; another instance's mutation invalidates only its shard.</summary>
+    [Fact]
+    public void OrdinaryOperationsDoNotRepeatedlyScanDirectories()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var keys = ThumbnailCacheTestDirectory.SameShardKeys(3);
+        var cache = new ThumbnailDiskCache(folder.Root);
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
+        Assert.Equal(1, cache.RecoveryScans);
+        for (var index = 0; index < 5; index++) Assert.NotNull(cache.TryRead(keys[0]));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
+        Assert.Equal(1, cache.RecoveryScans);
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3)));
+        Assert.NotNull(cache.TryRead(keys[2]));
+        Assert.Equal(2, cache.RecoveryScans);
+    }
+
+    /// <summary>Two independent catalogs serialize atomic writes and retain a combined bounded quota.</summary>
+    [Fact]
+    public async Task ConcurrentInstancesDoNotPublishPartialEntriesOrExceedQuota()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        const long budget = 1024 + 16 * 260;
+        var first = new ThumbnailDiskCache(folder.Root, budget);
+        var second = new ThumbnailDiskCache(folder.Root, budget);
+        var keys = ThumbnailCacheTestDirectory.SameShardKeys(30);
+        await Task.WhenAll(Enumerable.Range(0, 2).Select(writer => Task.Run(() =>
+        {
+            var cache = writer == 0 ? first : second;
+            for (var index = writer; index < keys.Length; index += 2)
+                Assert.True(cache.TryStore(keys[index], ThumbnailCacheTestDirectory.Image((byte)index)));
+        })));
+        foreach (var key in keys)
+        {
+            var hit = first.TryRead(key);
+            if (hit is not null) Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal((byte)Array.IndexOf(keys, key), pixel));
+        }
+        Assert.InRange(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count(), 1, 3);
+        Assert.InRange(folder.TotalBytes(), 1, budget);
+        Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    /// <summary>Canceling lease admission leaves a successful existing entry byte-for-byte intact.</summary>
+    [Fact]
+    public void CancellationWhileWaitingPreservesPriorEntry()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("cancel-existing");
+        var cache = new ThumbnailDiskCache(folder.Root);
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(31)));
+        var path = folder.Entry(key);
+        var original = File.ReadAllBytes(path);
+        using var cancellation = new CancellationTokenSource();
+        using (var held = new FileStream(Path.Combine(Path.GetDirectoryName(path)!, ".lease"),
+                   FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            cancellation.CancelAfter(TimeSpan.FromMilliseconds(50));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                cache.TryStore(key, ThumbnailCacheTestDirectory.Image(99), cancellation.Token));
+        }
+        Assert.Equal(original, File.ReadAllBytes(path));
+        Assert.Equal((byte)31, cache.TryRead(key)!.Pixels.Span[0]);
+        Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    /// <summary>A full key is immutable pixel identity; repeating it cannot replace a valid earlier result.</summary>
+    [Fact]
+    public void SameKeyStoreIsIdempotentAndDoesNotRetainInputMemory()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("stable-pixels");
+        var image = ThumbnailCacheTestDirectory.Image(9);
+        var cache = new ThumbnailDiskCache(folder.Root);
+        Assert.True(cache.TryStore(key, image));
+        Assert.True(MemoryMarshal.TryGetArray(image.Pixels, out var callerStorage));
+        callerStorage.Array![callerStorage.Offset] = 77;
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(88)));
+        Assert.All(cache.TryRead(key)!.Pixels.ToArray(), value => Assert.Equal((byte)9, value));
+    }
+
+    /// <summary>Racing producers publish one complete full-key result without replacing the first successful writer.</summary>
+    [Fact]
+    public async Task ConcurrentSameKeyStoresPreserveOneCompleteResult()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("same-key-writers");
+        var first = new ThumbnailDiskCache(folder.Root);
+        var second = new ThumbnailDiskCache(folder.Root);
+        await Task.WhenAll(
+            Task.Run(() => Assert.True(first.TryStore(key, ThumbnailCacheTestDirectory.Image(17, 96, 96)))),
+            Task.Run(() => Assert.True(second.TryStore(key, ThumbnailCacheTestDirectory.Image(93, 96, 96)))));
+        var hit = new ThumbnailDiskCache(folder.Root).TryRead(key)!;
+        var value = hit.Pixels.Span[0];
+        Assert.True(value is 17 or 93);
+        Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal(value, pixel));
+        Assert.Single(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
+        Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    /// <summary>Oversized entries are declined before allocation or eviction, and instances must agree on quotas.</summary>
+    [Fact]
+    public void OversizedEntryAndConflictingConfigurationAreRejected()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        const long budget = 1024 + 16 * 100;
+        var cache = new ThumbnailDiskCache(folder.Root, budget);
+        var key = ThumbnailCacheTestDirectory.Key("too-large");
+        Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(1, 3, 2)));
+        Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
+        Assert.Throws<InvalidDataException>(() => new ThumbnailDiskCache(folder.Root, budget + 1));
+    }
+
+    /// <summary>Clearing removes only owned entry names and leaves sources or unrelated files untouched.</summary>
+    [Fact]
+    public void ClearDoesNotDeleteUnrecognizedFilesOrRetireCallerData()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var key = ThumbnailCacheTestDirectory.Key("clear");
+        var cache = new ThumbnailDiskCache(folder.Root);
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(18)));
+        var retained = cache.TryRead(key)!;
+        var unrelated = Path.Combine(Path.GetDirectoryName(folder.Entry(key))!, "unrelated.txt");
+        File.WriteAllText(unrelated, "retained");
+        cache.Clear();
+        Assert.Null(cache.TryRead(key));
+        Assert.Equal("retained", File.ReadAllText(unrelated));
+        Assert.Equal((byte)18, retained.Pixels.Span[0]);
+    }
+
+    /// <summary>Encodes explicit field lengths so differently partitioned adapter inputs cannot collide.</summary>
+    private static ThumbnailCacheKey CompleteKey(IEnumerable<string> fields)
+    {
+        using var bytes = new MemoryStream();
+        using (var writer = new BinaryWriter(bytes, Encoding.UTF8, leaveOpen: true))
+            foreach (var field in fields)
+            {
+                var encoded = Encoding.UTF8.GetBytes(field);
+                writer.Write(encoded.Length);
+                writer.Write(encoded);
+            }
+        return new ThumbnailCacheKey(bytes.ToArray());
+    }
+}

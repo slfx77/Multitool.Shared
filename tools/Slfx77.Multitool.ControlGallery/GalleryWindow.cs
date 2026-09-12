@@ -419,7 +419,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private async void OnClosed(object sender, WindowEventArgs args)
         => await DisposeAsync();
 
-    /// <summary>Drains the gallery's settings before releasing its window-owned display controller.</summary>
+    /// <summary>Drains browser preferences and settings before releasing the window-owned display controller.</summary>
     public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
 
     /// <summary>Releases synthetic playback and shared native observers exactly once.</summary>
@@ -435,7 +435,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativeSource.Dispose();
         _nativePreview.Dispose();
         _video.Dispose();
-        _thumbnails.Dispose();
+        await _thumbnails.DisposeAsync();
         _remount.Dispose();
         await _waveform.DisposeAsync();
         _chrome.Dispose();

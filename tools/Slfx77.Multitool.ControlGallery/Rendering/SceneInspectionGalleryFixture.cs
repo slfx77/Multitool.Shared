@@ -700,13 +700,15 @@ internal sealed class SceneInspectionGalleryFixture : IDisposable
     /// <summary>Requires actual held release entry and incomplete replacement before allowing normal source retirement.</summary>
     private void ReleaseHeld()
     {
-        Require(_heldSource is { ReleaseHeld: true, Released: false } && _heldSource.ReleaseEntered.IsCompleted &&
+        var heldSource = _heldSource ?? throw new InvalidOperationException(
+            "Held source release/selection/drain boundaries were not actually observed.");
+        Require(heldSource is { ReleaseHeld: true, Released: false } && heldSource.ReleaseEntered.IsCompleted &&
             _sourceOperation is { IsCompleted: false } && _a.View.Inspection.Domain is null && _a.View.Inspection.SelectedTarget is null,
             "Held source release/selection/drain boundaries were not actually observed.");
-        _trace.Write("inspection-held-source", new JsonObject { ["owner"] = _observations.Tag(_heldSource),
+        _trace.Write("inspection-held-source", new JsonObject { ["owner"] = _observations.Tag(heldSource),
             ["releaseEntered"] = true, ["released"] = false, ["operationCompleted"] = false, ["oldDomainCleared"] = true });
         Complete("held-source-drain");
-        _heldSource.AllowRelease();
+        heldSource.AllowRelease();
     }
 
     /// <summary>Queries the actual later source after the exact held owner and replacement operation finish.</summary>

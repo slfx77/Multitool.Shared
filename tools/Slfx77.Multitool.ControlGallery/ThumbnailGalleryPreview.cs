@@ -10,7 +10,7 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.ControlGallery;
 
 /// <summary>Exercises the shared gallery's real virtualization, recycling and source replacement with generated pixels.</summary>
-internal sealed class ThumbnailGalleryPreview : IDisposable
+internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
 {
     private readonly ThumbnailGallery _gallery = new();
     private readonly BrowserViewSelector _modeSelector = new();
@@ -22,6 +22,7 @@ internal sealed class ThumbnailGalleryPreview : IDisposable
     private CancellationTokenSource? _source;
     private int _generation;
     private bool _disposed;
+    private Task? _disposeTask;
 
     /// <summary>Creates fixture actions around one retained shared control without copying its presentation.</summary>
     /// <param name="localization">The gallery window's display binding owner.</param>
@@ -152,18 +153,26 @@ internal sealed class ThumbnailGalleryPreview : IDisposable
         _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode}");
     }
 
-    /// <summary>Retires generated work before releasing the shared view and its realized bitmaps.</summary>
-    public void Dispose()
+    /// <summary>Retires generated work and awaits preference writes before releasing the shared view.</summary>
+    /// <returns>The retained shutdown task, including any failure reported by an earlier call.</returns>
+    public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
+
+    /// <summary>Detaches loading callbacks and drains the selector before releasing realized bitmaps.</summary>
+    private async Task DisposeCoreAsync()
     {
-        if (_disposed) return;
         _disposed = true;
         View.Loaded -= OnLoaded;
+        _gallery.ThumbnailRequested -= OnThumbnailRequested;
         _source?.Cancel();
         _loader?.Dispose();
         _source?.Dispose();
-        _gallery.ThumbnailRequested -= OnThumbnailRequested;
-        // This fixture selector has no settings store, so disposal has no pending I/O.
-        _modeSelector.DisposeAsync().GetAwaiter().GetResult();
-        _gallery.Dispose();
+        try
+        {
+            await _modeSelector.DisposeAsync();
+        }
+        finally
+        {
+            _gallery.Dispose();
+        }
     }
 }

@@ -282,3 +282,13 @@ seven independent bundle restores with strict object checks, 879 evidence files,
 complete AWT `10a1e88` source and Shared `9691e38`; the subsequent geometry fix and
 newly completed Linux/full-cache and failed waveform evidence require the next
 refresh. Historical backup directories and receipts remain unchanged.
+
+
+AWT's current isolated combined checkpoint is now
+`c08963cf985219653bd3ef3f82bbd8160db5b4d3`, pinned to Shared `3566d88`.
+Its complete source still derives from `10a1e88`; the updated exact pin, native
+trace identity and 38-file manifest include the reviewed waveform ownership and
+lifecycle corrections. No application build or native acceptance is implied.
+The coordinated Shared rebuild at `3566d88` was refused before SDK execution
+because the 4 GiB admission requirement remained unmet. Receipt:
+`.worktrees/foundation-integration-v1/TestOutput/foundation-integration-v1/gallery-build-v2.json`.

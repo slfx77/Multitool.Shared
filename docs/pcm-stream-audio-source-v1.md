@@ -1,0 +1,39 @@
+# Bounded PCM source candidate
+
+`PcmStreamAudioSource` implements the existing portable `IAudioSource` contract for
+an independently owned stream already positioned at PCM data. It accepts an exact
+byte range and explicit sample encoding. Container parsing, source retention,
+channel meaning, compressed decoding and loop interpretation remain adapters.
+
+It supports unsigned 8-bit PCM, signed little-endian 16/24/32-bit PCM, and
+little-endian IEEE binary32/64. Binary64 is converted to the contract's float
+precision. Exceptional or out-of-range float values remain visible to the existing
+waveform and export sanitation policies. Integer normalization uses the negative
+full-scale magnitude, retaining channel order and signed extrema.
+
+The integer conventions follow Microsoft's [sample representation documentation](https://learn.microsoft.com/en-us/windows/win32/multimedia/devices-and-data-types).
+The adapter must interpret the [sample container and valid-bit metadata](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
+before selecting an encoding. This utility does not claim general WAVE parsing,
+WAVE extensible metadata support, ADPCM decoding or speaker-mask conversion.
+
+Each read consumes at most 64 KiB of encoded bytes and returns complete frames.
+It does not seek, query stream length, read trailing container chunks or allocate
+in proportion to duration. Time is O(samples) plus stream I/O; auxiliary storage
+is at most 64 KiB plus fixed object state and caller-owned output. Sample width and
+channel count are bounded at eight bytes and 32 channels. Reads and disposal are
+serialized. Cancellation before admission leaves the source usable; a failure
+after an underlying read begins is terminal because a forward-only stream may
+have consumed part of a frame. The caller must dispose and reopen that source.
+
+The intended first consumer is AWT audio: its existing WAVE parser identifies
+data and format, and the exact prepared loop or original bytes supply an
+independent source for the shared native waveform session. This reader does not
+remove AWT's existing whole-WAVE payload preparation. Replacing that extraction
+and adopting additional decoders remain separate work.
+
+Six encoding oracles and ten ownership, cancellation, range, bounded-storage and
+waveform integration cases are authored. They include forward-only one-byte
+reads, data longer than Int32, partial-frame cancellation, truncated input,
+exceptional floats and opposite-phase stereo. **Compilation, test execution and
+application waveform adoption remain pending.** Source parsing and independent
+verification of the fixture bytes are not substitutes for these checks.

@@ -154,12 +154,24 @@ twice in this project that a first-draft test proved nothing until a mutation sa
   four exclusive bounds to inclusive fails 1-2 cases apiece, and replacing this type's private copy
   of the scaled normalisation with `Vector3.Normalize` fails 6. That private copy is worth testing
   precisely because it is a copy — the kind of thing simplified away by someone tidying up.
+- **`SceneShaderConstants`, 5 cases** — the 32-DWORD, 128-byte root-constant payload and its five
+  field offsets, each stated three independent times (a DWORD count the root signature is built
+  from, a byte length the upload uses, and the struct the copy reads). Changing the DWORD count to
+  24 fails 1 case; swapping two `Vector4` fields fails 1. The matrix check uses an asymmetric
+  matrix deliberately, because transposition is invisible on the identity.
+- **`NativeScenePreparationOptions`, 12 cases** — three byte budgets of which **two admit zero and
+  one does not**, which is easy to read past: a zero sample or pixel allowance means "retain
+  nothing", while a zero per-image allowance would reject every referenced PNG. Relaxing the
+  per-image budget to admit zero fails 1 case. The normal-admission threshold is closed at zero and
+  open at one; admitting one fails 1 case. Its default is asserted to be the shared
+  `SceneNormalEvaluator` constant rather than a local copy, so the native and portable paths cannot
+  drift apart on which normals they admit.
 
-Portable floor with this project: **771 passed, 1 skipped, 0 failed** (85 / 82 / 356+1 / 131 / 117).
+Portable floor with this project: **789 passed, 1 skipped, 0 failed** (85 / 100 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining **16** portable D3D12 files (22 portable, 6 directly tested here); a decision on
+- The remaining **14** portable D3D12 files (22 portable, 8 directly tested here); a decision on
   how the 26 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
 

@@ -1,0 +1,96 @@
+using Slfx77.Multitool.Media.Models;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Xunit;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
+
+/// <summary>Pins the preparation budgets, including the one that behaves differently from its neighbours.</summary>
+/// <remarks>
+///     Two of the three byte budgets admit zero and the third does not, which is easy to read past:
+///     a zero sample or pixel allowance is a meaningful "prepare nothing", while a zero
+///     per-image allowance would reject every referenced PNG including absent ones and is therefore
+///     a configuration error rather than a policy. The normal-admission threshold is a reciprocal
+///     condition number in <c>[0,1)</c> — closed at zero, open at one — because one would refuse
+///     every normal a real matrix can produce.
+/// </remarks>
+public sealed class NativeScenePreparationOptionsTests
+{
+    private static NativeScenePreparationOptions Options(
+        long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048) =>
+        new(sampleBytes, encodedImageBytes, pixelBytes);
+
+    [Fact]
+    public void EachBudgetReachesItsOwnProperty()
+    {
+        // Three numbers of two different types, so a transposition of the two longs would compile.
+        var options = new NativeScenePreparationOptions(11, 22, 33, 0.25);
+
+        Assert.Equal(11L, options.MaximumSampleBytes);
+        Assert.Equal(22, options.MaximumEncodedImageBytes);
+        Assert.Equal(33L, options.MaximumPixelBytes);
+        Assert.Equal(0.25, options.MinimumReciprocalCondition);
+    }
+
+    [Fact]
+    public void TheSampleAndPixelBudgetsAdmitZeroButThePerImageBudgetDoesNot()
+    {
+        // The asymmetry is the point of this case. Zero sample or pixel bytes says "retain nothing",
+        // which is a policy; zero per-image bytes says "no PNG is ever small enough", which is not.
+        Assert.Equal(0L, Options(sampleBytes: 0).MaximumSampleBytes);
+        Assert.Equal(0L, Options(pixelBytes: 0).MaximumPixelBytes);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: 0));
+    }
+
+    [Theory]
+    [InlineData(-1L)]
+    [InlineData(long.MinValue)]
+    public void ANegativeSampleOrPixelBudgetIsRefused(long bytes)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(sampleBytes: bytes));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(pixelBytes: bytes));
+    }
+
+    [Fact]
+    public void ANegativePerImageBudgetIsRefused()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: -1));
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.5)]
+    [InlineData(-0.1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void ANormalThresholdOutsideZeroToOneIsRefused(double condition)
+    {
+        // Closed at zero, open at one: a reciprocal condition of one would demand a perfectly
+        // conditioned matrix and reject every normal a real transform produces.
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeScenePreparationOptions(1, 1, 1, condition));
+    }
+
+    [Fact]
+    public void ZeroIsAdmittedAsAThresholdThatRefusesNothing()
+    {
+        Assert.Equal(0.0, new NativeScenePreparationOptions(1, 1, 1, 0.0).MinimumReciprocalCondition);
+    }
+
+    [Fact]
+    public void TheDefaultThresholdIsTheExistingSharedPolicyRatherThanALocalConstant()
+    {
+        // The default is deliberately the evaluator's own published constant, so the native path
+        // and the portable one admit the same normals. A local copy would let them drift apart.
+        Assert.Equal(SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
+            Options().MinimumReciprocalCondition);
+    }
+
+    [Fact]
+    public void TheFullLongRangeSurvivesWithoutNarrowing()
+    {
+        var options = new NativeScenePreparationOptions(long.MaxValue, int.MaxValue, long.MaxValue - 1);
+
+        Assert.Equal(long.MaxValue, options.MaximumSampleBytes);
+        Assert.Equal(int.MaxValue, options.MaximumEncodedImageBytes);
+        Assert.Equal(long.MaxValue - 1, options.MaximumPixelBytes);
+    }
+}

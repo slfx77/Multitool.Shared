@@ -123,8 +123,18 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
+      "sharpgltf.core": {
+        "type": "Project"
+      },
       "slfx77.multitool.core": {
         "type": "Project"
+      },
+      "slfx77.multitool.media": {
+        "type": "Project",
+        "dependencies": {
+          "SharpGLTF.Core": "[1.0.6, )",
+          "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )"
+        }
       }
     }
   }

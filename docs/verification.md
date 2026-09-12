@@ -244,8 +244,11 @@ every call survived it, because renormalising a unit vector is a fixed point in 
 unobservable; the case was rewritten to assert only what can fail. A sixth suite covers
 `NativeSceneCameraInputOptions` in 32 cases, every one on a boundary: relaxing any of its four
 exclusive bounds to inclusive fails cases, and replacing its private copy of the scaled
-normalisation with `Vector3.Normalize` fails 6. Portable floor is now **771 passed, 1 skipped, 0
-failed** (85 / 82 / 356+1 / 131 / 117).
+normalisation with `Vector3.Normalize` fails 6. Two more suites cover `SceneShaderConstants` (the
+32-DWORD, 128-byte root-constant payload, stated three independent times) and
+`NativeScenePreparationOptions` (three budgets of which two admit zero and one does not); four
+further mutations, all caught. Portable floor is now **789 passed, 1 skipped, 0 failed**
+(85 / 100 / 356+1 / 131 / 117).
 
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's

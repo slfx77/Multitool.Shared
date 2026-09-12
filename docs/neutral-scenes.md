@@ -232,3 +232,28 @@ would keep passing while the route quietly stopped carrying anything for a new c
 
 Combined M2.1 suite — NIF adapter, NIF corpus, SpeedTree route, and the three SpeedTree format
 classes: **107 total, 102 passed, 5 skipped, 0 failed.**
+
+### Shadowkey adapter, 2026-09-12 (M2.1, the second and last real adapter)
+
+`ShadowkeyNeutralSceneAdapter`, 11 passing cases. **226 retail records: 193 carried, 33 declined.**
+All 33 declines are keyframe animation — and 33 is exactly the number of animated records the
+format documentation counts for this pack, which independently confirms the decline is landing on
+the right set.
+
+Three things differ from the NIF path, each measured rather than assumed:
+
+| | Shadowkey |
+| --- | --- |
+| **Basis** | The second vertex component is **already** the up axis, matching glTF. Nothing crosses a basis. Reusing the NIF path's Z-up rotation would rotate *correct* data into incorrect data and lay every model on its side |
+| **UVs** | **8.8 fixed point in texels**, not normalised, legitimately exceeding the skin size — the pack reaches 7.875× the width and the game wraps. Dividing by the skin dimensions is a change of unit, not a requantisation: the authored eighths survive exactly and out-of-range values are **preserved**, so the wrap still reads correctly. The sampler is set to repeat to match |
+| **Materials** | A face carries separate vertex and UV index triples and **no texture index**. Extra textures are alternative whole-mesh skins chosen by the entity table, so the caller selects one |
+
+Animation declines deliberately: the pack stores whole-frame copies and its sequence rates are in
+unrecorded units, so a clip cannot be timed without inventing a frame duration.
+
+Mutation-tested on the two riskiest assumptions — applying the NIF basis rotation fails 1 of 11,
+clamping the wrapped UVs fails 1 of 11, restored 11 of 11 pass.
+
+**Shadowkey carries 193 of 226 real records; SpeedTree carries 0 of 10.** Both were written the
+same way. Only measurement distinguishes them, which is the whole argument for measuring before
+claiming a milestone.

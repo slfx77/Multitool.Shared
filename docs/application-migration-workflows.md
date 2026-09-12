@@ -154,8 +154,10 @@ applications each close it again when they commit their own gitlink.
 `Core.Models` and `Media.Models` until the reference-expansion gate. That is now mechanically checkable
 per repository: `multitool-dev layering` judges resolved first-party call and type-signature
 dependencies against an ordered policy, and each application can carry its own
-([reader-layering.md](reader-layering.md)). BMT's is tracked at
-`src/Slfx77.Multitool.DevTools/policies/bethesda-layering.json`; NMT, AWT and OTV have none yet.
+([reader-layering.md](reader-layering.md)). BMT, AWT and NMT are tracked under
+`src/Slfx77.Multitool.DevTools/policies/`; OTV has none yet. NMT constrains adoption differently from the
+other two: its 474 crossings are structural rather than taxonomic, and the two ROM carvers have
+no valid rank in any linear layering, so closing them means moving code during a cutover.
 
 **BethesdaMultitool's suite must never be run unfiltered.** `tools/validation/bmt-test.ps1` refuses an
 unfiltered run, caps threads at four and takes a minimum expected count, and every guard is proven.

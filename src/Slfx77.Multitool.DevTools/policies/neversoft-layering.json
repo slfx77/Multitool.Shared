@@ -11,12 +11,144 @@
       "name": "primitive",
       "paths": [
         "src/NeversoftMultitool/Core/BinaryIO/",
-        "src/NeversoftMultitool/Core/QbKey/",
-        "src/NeversoftMultitool/Core/Formats/AssetSource.cs",
+        "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
+        "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
         "src/NeversoftMultitool/Core/Formats/ArchiveAssetType.cs",
+        "src/NeversoftMultitool/Core/Formats/AssetSource.cs",
+        "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Gba/GbaBiosLz77.cs",
+        "src/NeversoftMultitool/Core/Formats/Gba/GbaBiosRle.cs",
+        "src/NeversoftMultitool/Core/Formats/Gbc/GbcThps2Compression.cs",
+        "src/NeversoftMultitool/Core/Formats/Gbc/GbcThps3Compression.cs",
+        "src/NeversoftMultitool/Core/Formats/Mobile/ZodiacHalfwordRle.cs",
+        "src/NeversoftMultitool/Core/Formats/N64/ErzDecoder.cs",
+        "src/NeversoftMultitool/Core/Formats/Nds/NitroAdpcm.cs",
         "src/NeversoftMultitool/Core/Formats/ScriptOutputKind.cs",
         "src/NeversoftMultitool/Core/Formats/ScriptOutputPathInput.cs",
-        "src/NeversoftMultitool/Core/Formats/ScriptOutputPathPlanner.cs"
+        "src/NeversoftMultitool/Core/Formats/ScriptOutputPathPlanner.cs",
+        "src/NeversoftMultitool/Core/QbKey/"
+      ]
+    },
+    {
+      "name": "model",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendAnimationChannelManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendAnimationManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendBoneManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendColourPulseChannelManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendMaterialManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendMeshManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendMorphChannelManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendMorphTargetManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendNodeManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendPerspectiveCameraManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendPrimitiveManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendSkeletonManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendSkinManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendTextureManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendTextureMipManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlenderLocator.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CollisionOverlayRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CollisionRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CoplanarOverlayGeometry.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmBlendRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmPlacedLevelNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaLevelNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaModelNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaMorphTargets.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaS3DNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps3RiderNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps4RiderNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GltfSkinnedMeshBuilder.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/HighPrecisionVertexColor1Texture1.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/IMeshDrawOrderExtras.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshDrawOrderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshExportResult.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiCoordinateScalePolicy.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiFileFilterPolicy.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiRenderPolicy.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshOutputFormat.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshOutputPathPlanner.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlice.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAlphaMode.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAnimationChannel.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAnimationInterpolation.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAnimationProperty.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelBone.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelBoneInfluences.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelColourPulseChannel.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMorphChannel.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMorphTarget.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelNode.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPerspectiveCamera.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitiveTopology.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelScene.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelSkeleton.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelSkeletonBindMode.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelSkinBinding.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelSourceKind.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelTextureWrap.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelTransformDecomposition.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVisibilityGroup.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVisibilityGroupSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NativeRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsCollisionOverlayRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgageStartupSelection.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionPositionBinding.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionPositionPoolKind.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2GsRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneBillboardMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneLeafRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PspLevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxAxialBillboardMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCollisionFlagsRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxColourPulseLane.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxColourPulseMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxColourPulseTableMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarFacePlaneKeys.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarOverlayAssignment.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarPairDeclineReason.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarPairDiagnostic.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarPairNotComparedReason.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarPlaneKey.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCrossFileCoplanarDetection.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCrossFileCoplanarPair.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxEngineLight.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxFaceInstanceKey.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGhostEmissionOptions.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxLevelObjectPlacement.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxLevelObjectPlacementSet.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedCoplanarOverlayResult.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedFaceInstanceKey.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSemiTransparentLiftMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkyBackdropMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkyRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSplineControllerChain.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSplineSample.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSplineTipPlacement.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxVisibilityGroupDefinition.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxVisibilitySelection.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RenderMaterial.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwBspCollisionFlagsRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwGsAlphaRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/SkaCompositionMode.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ThawXenV3PassRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps3Ps2LevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps4PcLevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps4Ps2CollisionOverlayMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps4Ps2LevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thug2Ps2LevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thug2XbxLevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ThugPs2LevelCompositionMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxMaterialRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxMeshSkeletonDomain.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxSceneFormatPolicy.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxSkeletonControlState.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxSkeletonEligibility.cs"
       ]
     },
     {
@@ -25,7 +157,12 @@
         "src/NeversoftMultitool/Core/Formats/ArchiveFs/",
         "src/NeversoftMultitool/Core/Formats/Archives/",
         "src/NeversoftMultitool/Core/Formats/DiscImage/",
-        "src/NeversoftMultitool/Core/Formats/Gob/"
+        "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+        "src/NeversoftMultitool/Core/Formats/Gob/",
+        "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+        "src/NeversoftMultitool/Core/Formats/N64/N64RomArchive.cs",
+        "src/NeversoftMultitool/Core/Formats/Nds/NdsRomArchive.cs",
+        "src/NeversoftMultitool/Core/Formats/Nds/SdatArchive.cs"
       ]
     },
     {
@@ -36,6 +173,9 @@
         "src/NeversoftMultitool/Core/Formats/Collision/",
         "src/NeversoftMultitool/Core/Formats/Font/",
         "src/NeversoftMultitool/Core/Formats/Mesh/",
+        "src/NeversoftMultitool/Core/Formats/Nds/HwasStream.cs",
+        "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs",
+        "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs",
         "src/NeversoftMultitool/Core/Formats/Texture/",
         "src/NeversoftMultitool/Core/Formats/Video/"
       ]
@@ -55,23 +195,768 @@
     {
       "name": "platform-adapter",
       "paths": [
+        "src/NeversoftMultitool/Core/Formats/Audio/Gba/",
         "src/NeversoftMultitool/Core/Formats/Gba/",
         "src/NeversoftMultitool/Core/Formats/Gbc/",
         "src/NeversoftMultitool/Core/Formats/GsDump/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/N64/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Nds/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Psp/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Psx/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/",
+        "src/NeversoftMultitool/Core/Formats/Mesh/XbxScene/",
         "src/NeversoftMultitool/Core/Formats/Mobile/",
         "src/NeversoftMultitool/Core/Formats/N64/",
-        "src/NeversoftMultitool/Core/Formats/Nds/"
+        "src/NeversoftMultitool/Core/Formats/Nds/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Gba/",
+        "src/NeversoftMultitool/Core/Formats/Texture/N64/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Nds/",
+        "src/NeversoftMultitool/Core/Formats/Texture/NextGen/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Ngc/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Ps1/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Ps2/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Ps2Scene/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Psp/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Psx/",
+        "src/NeversoftMultitool/Core/Formats/Texture/Pvr/",
+        "src/NeversoftMultitool/Core/Formats/Texture/RenderWare/",
+        "src/NeversoftMultitool/Core/Formats/Texture/XbxScene/"
+      ]
+    },
+    {
+      "name": "conversion",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendJointLocalBinding.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendModelExporter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendMorphPackageWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendPackageManifest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendPackageWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BuildTreeCompanionLocator.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CollisionGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CollisionNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/CollisionOverlayResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmSkyClassifier.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DhjSceneGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaAnimatedModelWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaDhjAnimatedModelWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaDhjCourseGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaDhjModelGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaLaterRailGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaLevelEntityMarkers.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaLevelGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaModelGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaRailGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaS3DAnimatedWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaS3DGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps3RiderAnimatedWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps3RiderGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps4RiderAnimatedWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaThps4RiderGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GltfModelExporter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/IModelExporter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/IModelParser.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MascotCapsuleGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshBatchOutputNaming.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshExportRequest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshImportRequest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshLevelFacts.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshLevelPolicy.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshModelParser.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAnimation.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocumentGeometryAdapter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelExportService.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMesh.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPerspectiveCameraValidation.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitive.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelTexture.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelTextureWibble.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsAnimatedModelWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsCollisionWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsGeometryNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsLevelOverlayResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsSkinAssignment.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsTextureSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgageSceneProfile.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgageStartupScene.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionBindingResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NgcCollisionNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2GeomNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2MaterialWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2SceneGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2SceneNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneDebugDump.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneLevelLightsMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneMaterialWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2WorldzoneMdlPreamble.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PspGeMaterialRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PspGeMipChainExport.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxAnimatedVertexColor1Texture1.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxAnimationChannelWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxColourPulseChannels.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxCoplanarOverlayDetector.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryHelpers.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGhostFaces.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGltfVertexCarriers.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGroundSnap.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxInlineCollisionGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxItemsBankSubstitution.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxLevelObjectPlacementResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxNormalWelder.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxOverbrightVertexColor1Texture1.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedCoplanarOverlayResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedTrafficPlacement.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedTrafficResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPlacedTrafficSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxPowerupPlacementResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkyDomeClassifier.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSplineAppendageGeometry.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSplineClawLocator.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSpriteVertexResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxTerrainHeightField.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxTranslationChannelWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxTrgBootScript.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxTriggerVisibilityResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxVisibilityResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxWhatIfContentGate.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RenderWareBspNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RenderWareDffNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwBspCollisionGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwBspGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/SkaAnimationWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ThawXenV3MaterialRenderMetadata.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps2xPsxCollisionGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps4Ps2CollisionComponent.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Thps4Ps2CollisionOverlayResolver.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxGeometryWriter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxPassCompositor.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxPreparedSkeletonRequest.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxSceneNativeSource.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxSkeletonSelection.cs"
       ]
     },
     {
       "name": "dispatch",
       "paths": [
-        "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
-        "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
         "src/NeversoftMultitool/Core/Formats/ExploreArchiveSource.cs",
-        "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs"
+        "src/NeversoftMultitool/Core/Formats/Mesh/Detection/"
       ]
     }
   ],
-  "allowances": []
+  "allowances": [
+    {
+      "from": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/ColorFormat.cs",
+      "reason": "measured residue: primitive reaches media-category, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrMipChain.cs",
+      "reason": "measured residue: primitive reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/AnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshTypeDetector.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/AnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psp/PspCutAnimationCatalog.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/AnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/AnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshObject.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/AnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxTextureProviderFactory.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/GbaEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaRiderClips.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/GbaEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaAnimatedModelWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64CompressedAnimationBank.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64CompressedAnimationBank.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxN64ShellFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64AnimatedModelGate.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64AnimatedModelPlan.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelCompanions.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64RenderBankFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshObject.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64EmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxN64ShellFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/N64TrickTableLocator.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelCompanions.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/NdsEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsAnimatedModelWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/NdsEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsGeometryFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/NdsEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsGxInterpreter.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/NdsEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsModelCompanions.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/NdsEmbeddedAnimationDiscovery.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsPoseScatter.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/PsxAnimFile.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/PsxAnimationBank.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/PsxAnimationBank.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxMeshObject.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/PsxAnimationBoneMap.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PshBone.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/PsxAnimationBoneMap.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PshFile.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimation.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psp/PspNativePoseAnimation.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimationBindingPlan.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Bone.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimationBindingPlan.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Skeleton.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimationSourceRig.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Bone.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimationSourceRig.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Skeleton.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaAnimationSourceRig.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/SkeletonAssetLoader.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaModelDocumentBuilder.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaModelDocumentBuilder.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/Ps2SceneGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaModelDocumentBuilder.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/SkaAnimationWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaModelDocumentBuilder.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Skeleton.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaPoseEvaluator.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Bone.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaPoseEvaluator.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Skeleton.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaQbKeyBoneMap.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Bone.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Animation/SkaQbKeyBoneMap.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Skeleton/Ps2Skeleton.cs",
+      "reason": "animation data is embedded inside the platform mesh files, so the Animation media category reads a platform mesh reader directly rather than being handed a decoded timeline."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/ArchiveFs/IArchiveFileSystem.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/ArchiveAssetBackend.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveEntry.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveEntry.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Archives/BonArchive.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrFileDecoder.cs",
+      "reason": "measured residue: container reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs",
+      "reason": "measured residue: container reaches format, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Qb/QbStructBuffer.cs",
+      "reason": "measured residue: container reaches format, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Archives/J2MeResourceArchive.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Audio/NokiaOtaAudio.cs",
+      "reason": "measured residue: container reaches media-category, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "reason": "measured residue: media-category reaches format, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveType.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Audio/ZodiacSoundBank.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mobile/ZodiacLvc.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaLaterLevelArt.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelImages.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaS3DModel.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaSkaterModel.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaThps3LevelArt.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaThps3RiderModel.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Gba/GbaLevelCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Gba/GbaThps4RiderModel.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshBatchOutputNaming.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshTypeDetector.cs",
+      "reason": "measured residue: conversion reaches dispatch, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshLevelPolicy.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshTypeDetector.cs",
+      "reason": "measured residue: conversion reaches dispatch, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshModelParser.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshTypeDetector.cs",
+      "reason": "measured residue: conversion reaches dispatch, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Ddm/DdmHashLookup.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxLayoutFile.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64CollisionTriggerGeometryWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64CollisionTriggerGeometryWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocumentGeometryAdapter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64CollisionTriggerGeometryWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMesh.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64CollisionTriggerGeometryWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitive.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64CollisionTriggerGeometryWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64MaterialCache.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64MaterialCache.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocumentGeometryAdapter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelAnimation.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocumentGeometryAdapter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMesh.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitive.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxAnimationChannelWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryHelpers.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64ModelWriter.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsCompositeResult.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsEntityPlacer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsEntityPlacer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMesh.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsEntityPlacer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitive.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsEntityPlacer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsEntityPlacer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsLevelComposer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocument.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsLevelComposer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelMesh.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsLevelComposer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelPrimitive.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsLevelComposer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsLevelComposer.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsLevelOverlayResolver.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsModelCompanions.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsTextureSource.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Nds/NdsTextureLookup.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NdsTextureSource.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Ps2Scene/Geom/Thps4Ps2CollisionAlignment.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelDocumentGeometryAdapter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Psp/PspCutAnimationImport.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshImportRequest.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Psp/PspCutSkinRigResolver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Mesh/Psp/PspPakSkinRigResolver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/XbxGeometryWriter.cs",
+      "reason": "model-document entanglement: Mesh/Conversion holds types that platform readers produce and that also consume those same readers, so the vocabulary does not separate from its consumers. Fixed-point closure demoted 19 files and could not remove this remainder."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Audio/N64SfxCueBank.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Audio/N64SoundToolsBank.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Audio/N64SoundToolsFxBank.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Audio/N64SoundToolsPointerBank.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/N64/N64BundleNameResolver.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/N64/N64BootImage.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/N64/N64AssetCarver.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/N64/N64OverlayManifest.cs",
+      "reason": "carver ceiling below its floor: ArchiveFileSystem and ArchiveTypeDetector consume this carver, so it cannot rank above container, while carving yields typed assets, so it must rank above the platform readers that define them. No rank satisfies both."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveType.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveType.cs",
+      "reason": "measured residue: media-category reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/Formats/Rle/BitmapFile.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/N64/N64TexFile.cs",
+      "reason": "measured residue: format reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveEntry.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/BonArchive.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/PkrArchive.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/PreArchive.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/WadArchive.LanguageIndexes.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Archives/WadArchive.cs",
+      "reason": "measured residue: primitive reaches container, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ddm/DdmFile.cs",
+      "reason": "measured residue: primitive reaches media-category, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ddm/DdmMaterial.cs",
+      "reason": "measured residue: primitive reaches media-category, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Mesh/Ddm/DdmObject.cs",
+      "reason": "measured residue: primitive reaches media-category, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/Psx/PsxHashEnumeration.cs",
+      "reason": "measured residue: primitive reaches platform-adapter, which this taxonomy ranks above it."
+    },
+    {
+      "from": "src/NeversoftMultitool/Core/QbKey/QbKeyCrossRef.cs",
+      "to": "src/NeversoftMultitool/Core/Formats/Texture/Psx/PsxHashEnumerator.cs",
+      "reason": "measured residue: primitive reaches platform-adapter, which this taxonomy ranks above it."
+    }
+  ]
 }

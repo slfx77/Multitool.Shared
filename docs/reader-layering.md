@@ -213,6 +213,104 @@ Layer sizes: primitive 9, container 5, media-category 79, format 70, game-conten
 Ratchet verified: deleting the `AudioCatalog` allowance turns the run red with exactly its entries
 and exit 1.
 
+## Measured: NeversoftMultitool — the tree that does not admit a linear layering
+
+Inventory: **32,575 callables, 318,284 edges**, `complete: true`, zero coverage errors. Policy:
+[`neversoft-layering.json`](../src/Slfx77.Multitool.DevTools/policies/neversoft-layering.json).
+
+| | |
+| --- | --- |
+| Scoped files, all classified | **1,477** (0 unclassified) |
+| First-party dependencies judged | **22,069** |
+| Layers | **8** |
+| Recorded crossings | **474 entries over 120 file pairs**, every one dispositioned |
+
+**This is the first tree where naming the right tiers did not resolve it, and that is the result.**
+BethesdaMultitool went 296 → 15 and AweMultitool 98 → 8 once the taxonomy had the tiers the trees
+actually had; Multitool.Shared was clean at zero. NeversoftMultitool went 1,236 → 860 → 692 → 528 →
+474 and **stopped there because what remains is structural, not taxonomic**. Two hundred times BMT's
+residue against half its dependency count is a difference in kind.
+
+### One attempt made it worse, and that is recorded rather than discarded
+
+The third policy split `Mesh/Conversion` — 237 files holding both the neutral `ModelDocument`
+vocabulary and the exporters that consume it — into writers and vocabulary **by filename**
+(`*Writer`, `*Exporter`, `*Export`). That took 860 crossings to **1,950**. The heuristic was wrong in
+both directions: 194 files classified as vocabulary in fact read platform data, and `BlendModelExporter`
+— a writer by name — depends on nothing above the primitive tier. The count is kept here because
+"tune until the number falls" is the failure mode this page exists to resist.
+
+### What the code said about itself, versus what I assumed
+
+Every correction after that was justified from the files' own summaries before it was measured, so
+the drop from 860 to 474 is not the product of fitting:
+
+- **`ArchiveAssetSource` and `FileSystemAssetSource` are subclasses of `AssetSource`**, which was
+  already primitive, and `ArchiveAssetBackend` is the shared entry table they hold. Classifying a
+  base class as primitive and its implementations as dispatch was my error, not the tree's.
+- **Seven compression and sample codecs** — ERZ, GBA BIOS LZ77 and RLE, two GBC codecs, Zodiac
+  halfword RLE, Nitro IMA-ADPCM — are primitives wherever they are filed. Applied to all seven, not
+  only the one whose misplacement had surfaced as a crossing.
+- **Three Nds files are audio formats** ("Nitro SDK STRM streamed audio", "SWAV wave") that happen to
+  sit under a platform directory, exactly as the codecs did.
+- **`Mesh/Detection` is dispatch.** `MeshTypeDetector` decides what kind a file is and `MeshFileRoute`
+  "maps onto routes for the conversion" — deciding and routing is what this policy's top tier means.
+
+### The `Mesh/Conversion` split, computed instead of guessed
+
+Replacing the filename heuristic with a structural criterion — *a file is vocabulary only if every
+file it depends on is also vocabulary* — and computing it as a fixed point by pinning the directory
+at one rank, reading back which files reach upward, demoting them and re-measuring:
+
+| Round | Vocabulary | Consumers | Crossings |
+| ---: | ---: | ---: | ---: |
+| 1 | 136 | 101 | 480 |
+| 2 | 123 | 114 | 468 |
+| 3 | 118 | 119 | **466** |
+| 4 | 117 | 120 | 472 — fixed point |
+
+**The fixed point is not the minimum.** Round 3 is two crossings lower, but it is not closed:
+demoting a file turns every edge *into* it from below into a new crossing, so the count can rise as
+the classification becomes correct. Stopping at 466 would have been choosing the smaller number over
+the closed one.
+
+### Four entanglements, and one of them is provably unrankable
+
+| Entanglement | File pairs | What it is |
+| --- | ---: | --- |
+| Model-document | 38 | `Mesh/Conversion` holds types platform readers *produce* which also consume those same readers. The closure demoted 19 files and could not separate the rest. |
+| Animation-in-mesh | 35 | Animation data lives inside the platform mesh files, so the `Animation` category reads `Mesh/Psx`, `Mesh/Ps2Scene`, `Mesh/N64` and `Mesh/Nds` directly instead of being handed a decoded timeline. |
+| Residue | 33 | Individually dispositioned: `QbKeyCrossRef` scanning archives, `CutArchive` reading `Qb`, `BonArchive` reaching a PVR decoder, and similar. |
+| Carver | 14 | **No rank exists.** See below. |
+
+`GbaLevelCarver` and `N64AssetCarver` are consumed by `ArchiveFileSystem` and `ArchiveTypeDetector`,
+which are container-tier, so neither can rank above container. Both also "carve a ROM into
+individual **typed** assets", so both depend on the platform readers that define those types and must
+rank above them. **Their ceiling is below their floor.** Every position was measured: at container
+they produce 114 upward crossings, at dispatch they produce the downward ones from their own
+consumers. This is not a classification that has not been found yet; it is a file that a total order
+cannot place, which is the sharpest statement of why this tree differs from the other three.
+
+### A tool defect this measurement found
+
+Writing 119 allowances from a 472-crossing report left **two crossings still red**. The cause was in
+`LayeringChecks.Judge`: the violation key was built from the *node* pair, so a crossing into a type
+declared across several files — 51 of NMT's 7,279 types are partial — collapsed into one record
+naming only the ordinal-first file. `QbKeyCrossRef → WadArchive` is judged against both
+`WadArchive.cs` and `WadArchive.LanguageIndexes.cs`, but only the second was ever named, so a ledger
+written from the report was **silently incomplete while the gate reported the count as covered**.
+
+Fixed by putting the file pair in the key. Two regression cases pin it — one that the crossing names
+every declaring file, one that an allowance for one half leaves the other half red — and both fail
+if the key is reverted. BethesdaMultitool (0 violations, 30 permitted), AweMultitool (0, 8) and
+Multitool.Shared (0 of 497) were re-run against the corrected reporting and are unchanged; NMT's
+true count is **474**, not 472, and its ledger now closes in one pass.
+
+### Ratchet
+
+0 violations, 474 permitted by 120 allowances, exit 0. Removing one allowance gives 2 violations and
+**exit 1**, verified.
+
 ## Measured: Multitool.Shared
 
 Policy: [`shared-layering.json`](../src/Slfx77.Multitool.DevTools/policies/shared-layering.json). Core
@@ -234,18 +332,26 @@ multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\shared-la
 
 multitool-dev inventory --root ..\BethesdaMultitool --policy src\Slfx77.Multitool.DevTools\policies\bethesda-source.json --out TestOutput\pending-layering\bmt-inventory-v1
 multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\bethesda-layering.json --inventory TestOutput\pending-layering\bmt-inventory-v1\inventory.json --out TestOutput\pending-layering\bmt-layering-v1.json
+
+multitool-dev inventory --root ..\NeversoftMultitool --policy TestOutput\pending-layering\nmt-source-policy.json --out TestOutput\pending-layering\nmt-inventory-v1
+multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\neversoft-layering.json --inventory TestOutput\pending-layering\nmt-inventory-v1\inventory.json --out TestOutput\pending-layering\nmt-final.json
 ```
 
 Receipts are under `TestOutput/pending-layering/`, including every intermediate draft policy, so the
-296 → 16 → 33 → 7 path above is reproducible rather than asserted.
+296 → 16 → 33 → 7 path above is reproducible rather than asserted, and likewise
+NeversoftMultitool's 1,236 → 860 → 1,950 → 692 → 528 → 474 — including the attempt that made it
+worse.
 
 ## Not done here
 
 - The seven crossings are recorded, not repaired. Each is an inversion or an owner question, and
   M2.3's own acceptance is unchanged parser/export behavior, which needs a BMT suite run that the
   standing rule forbids taking unfiltered.
-- NeversoftMultitool, AweMultitool and OregonTrailViewer have no layering policy yet. The tool is
-  repository-agnostic and each needs its own census; BMT was taken first because it is by far the
-  largest reader tree.
+- **OregonTrailViewer has no layering policy.** BethesdaMultitool, AweMultitool,
+  NeversoftMultitool and Multitool.Shared now have one each; OTV is the remaining consumer and is
+  deliberately left to its Phase 4.4 cutover, where it is the program's canary.
+- **NeversoftMultitool's 120 dispositioned file pairs are recorded, not repaired.** Fourteen of them
+  cannot be repaired by classification at all - the carvers have no valid rank - so closing them
+  means moving code, which is a cutover decision rather than an M2.3 one.
 - The shared policy covers `Core` and `Media` only. `WinUI` and `WinUI.Direct3D12` are Windows-only
   evaluations and are left for the Phase 4 prerequisite that gives `WinUI.Direct3D12` a test project.

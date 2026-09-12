@@ -13,9 +13,9 @@ and acceptance criteria; it does not claim the additions are implemented.
 | --- | --- | --- | --- |
 | TB1 | Shared List/Thumbnail modes, search and full metadata tooltips | 3: browsing, images, playback and operations | Shared native List/Thumbnail presentation is compiled; AWT Textures has a combined source candidate. Shared search/filter orchestration and consumer interaction acceptance remain open |
 | TB2 | Image, audio and video tiles | 3 | AWT image tiles exist; shared artwork/poster presentation and applicable consumer adapters remain open |
-| TB3 | Persistent bounded thumbnail cache | 3 | Persistent 512 MiB implementation and AWT candidate exist; portable tests pass, but actual concurrent-process access denied remains unresolved |
+| TB3 | Persistent bounded thumbnail cache | 3 | Persistent 512 MiB implementation and AWT candidate exist; portable tests pass, but the full Linux process profile passes and Windows concurrent-process access denied remains unresolved |
 | TB4 | Native offscreen idle-actor framing and cached portraits | 4: scenes, maps and inspection; 5: domain presentation | Native scene/animation foundations and Bethesda rendering paths exist; reusable offscreen portraits and resolved-actor adapters remain open |
-| TB5 | Interactive waveform in the audio player | 3 | Bounded envelopes/PCM and native same-session presentation are implemented and compiled; AWT Audio adapter is authored. Native interaction, envelope persistence and consumer acceptance remain open |
+| TB5 | Interactive waveform in the audio player | 3 | Bounded envelopes/PCM pass; AWT Audio adapter is authored. The first native pane run failed; independent geometry ownership is corrected in source and awaits rebuild/rerun. Envelope persistence and consumer acceptance remain open |
 | TB6 | Component and consumer acceptance | 6: quality and rollout | Each addition needs its own current source, tests and applicable native/consumer evidence |
 
 The [completion record](completion-program-2026-09-12.md#combined-implementation-checkpoint) identifies exact implementation, consumer and test boundaries. These are scope identifiers, not replacement milestones. Historical `M*` identifiers

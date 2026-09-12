@@ -245,3 +245,40 @@ worktree's TestOutput, and main TestOutput directories
 and retains earlier required refs and commits even when candidate branches advance.
 The original six milestones, M* identifiers and TB1–TB6 remain open wherever their
 component, consumer or release acceptance is incomplete.
+
+
+## Native waveform and full Linux cache findings
+
+The `29fe397` waveform pane failed before interaction checks, with WinUI
+`0x80070057` in `Path.Data` assignment. The drawing reused one native geometry
+between two paths. Shared `3566d8857a0809bc6e34c937dd502a365b4fa8da` now gives each
+path independent geometry/figure/point ownership while reusing bounded coordinate
+values. Source review passes; the rebuild and unchanged native interaction rerun
+are pending memory admission. The ten successful window-lifetime modes remain
+bound to the earlier payload and are unaffected by this separate failed pane.
+Failure evidence: `TestOutput/native-waveform-lifetime-20260912-v1/waveform-29fe-run1`.
+
+The full real-cache process profile passed on Ubuntu/.NET 10.0.12 using the
+unchanged Windows-built `2715d86` portable worker: all seven scenarios, including
+actual concurrent quotas, foreign mutation recovery, abandoned ownership,
+held-lease cancellation, malformed entries and the default 512 MiB case. The
+large case retained exactly 112 1024-square RGBA images, 469,771,436 logical cache
+bytes. All 21 owned workers exited: 19 normally and two deliberately terminated
+lease holders. The original Windows access-denied failure remains unresolved;
+this Linux result does not relabel it. Receipt:
+`TestOutput/cache-linux-process-2715-v1/execution.json`.
+
+All owned native/test processes have exited. Post-test file-specific page-cache
+advice preserved the 317 synthetic cache files and their hashes and released
+about 456 MiB of Linux cached pages. Host free memory remained below the 4 GiB
+build threshold; no global cache policy, WSL configuration, foreign process or
+admission minimum was changed. The separate cleanup receipt records its timing
+without changing the full acceptance measurement.
+
+Verified backup v5 is at
+`D:\MultitoolBackup\20260912\completion-candidates-v5-233245-784131`:
+seven independent bundle restores with strict object checks, 879 evidence files,
+17 required submodule pins and all earlier required commits. It captures the
+complete AWT `10a1e88` source and Shared `9691e38`; the subsequent geometry fix and
+newly completed Linux/full-cache and failed waveform evidence require the next
+refresh. Historical backup directories and receipts remain unchanged.

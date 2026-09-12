@@ -104,7 +104,21 @@ fourth against a requirement no ledger states, would both be worse than naming t
 > BethesdaMultitool it must be placed at `Gr2ModelGlbExporter`'s boundary, not `GlbWriter`'s. If
 > no, M2.1 closes at four adapters and Granny moves to M2.2's scope or out of the program.
 
-Until that is answered, M2.1's acceptance is the four adapters named in the row above.
+Until that is answered, M2.1's acceptance is the adapters named in the row above — **but that set
+was measured on 2026-09-12 and is smaller than four.**
+
+| Adapter | Measured state |
+| --- | --- |
+| **NIF** | **Done.** 22 mutation-tested unit cases; corpus gate over 120 real files, 99 adapted and compared against the native writer, 0 failed |
+| **SpeedTree** | **Needs no adapter** — the geometry builder and NIF export path already compose. Routed, but **carries none of the 10 retail trees**: all decline on *"Maps beyond diffuse"*. Blocked on multi-map material support in shared `Core/Models`, not on anything here |
+| **Shadowkey** | **Feasible and unwritten** — the remaining real adapter work. Geometry exists (`ShadowkeyVertex`, `ShadowkeyFace`, `ShadowkeySequence`, `ShadowkeyZoneSceneBuilder`), with no existing route to `GlbScene`, so it is genuine conversion. Vertices are quantized shorts and UVs fixed-point `/256`; the authored domain must be carried exactly or declined, never silently requantized |
+| **Oblivion PSP** | **Impossible today, not merely hard.** The entire format layer is 557 lines across three files — an archive reader, an archive entry and a chunked resource reader — with **no mesh, vertex, triangle or geometry type anywhere**. A neutral adapter cannot be written for geometry that is not decoded. This is a format-layer gap upstream of M2.1, not an adapter gap inside it |
+| Granny | Open question, unchanged |
+
+**So M2.1's real adapter count is two: NIF, done, and Shadowkey, feasible.** This was measured
+before writing adapters 3 and 4 precisely because SpeedTree had just demonstrated that an adapter
+can be written, compile, pass its tests and carry nothing. Scheduling an Oblivion PSP adapter and
+producing a file that declines everything would have claimed a milestone while delivering nothing.
 
 ## Fixed decisions
 

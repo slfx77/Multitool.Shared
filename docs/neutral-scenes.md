@@ -78,7 +78,7 @@ Adapters state a concrete unsupported reason when a source requires a capability
 
 ## Remaining conversion work
 
-The new shared contracts do not complete normalized model migration. NMT per-primitive skeleton domains and AWT per-node skins still require actual adapter adoption, resolution of the export limits above, and native pose equivalence. Shared standard TRS/cubic data and the explicit matrix protocols need renderer adoption; repeated native knots and singular binds need declared adapter/encoding policies. NMT PSP/PSX rendering metadata and capability dispatch remain outstanding, as do cameras, visibility, additive/native effects, and additional image formats. Bethesda adaptation is now measured rather than listed. **NIF** and **Shadowkey** have neutral adapters; **SpeedTree** routes through the NIF adapter as composition rather than gaining one of its own, and carries **0 of 10** retail trees today because every one of them declines on maps beyond diffuse - the binding constraint is multi-map material support in shared `Core/Models`, not the vegetation semantics that route was written for. **Oblivion PSP cannot have an adapter**: its entire format layer is 557 lines with no mesh, vertex, triangle or geometry type, so M2.1's real adapter count is **two, not four**. Granny appears in neither authoritative ledger and remains an open owner question. Wiring `NifNeutralSceneAdapter` into `GlbWriter.BuildGltfScene` still needs a stronger per-vertex corpus gate and a Khronos receipt.
+The new shared contracts do not complete normalized model migration. NMT per-primitive skeleton domains and AWT per-node skins still require actual adapter adoption, resolution of the export limits above, and native pose equivalence. Shared standard TRS/cubic data and the explicit matrix protocols need renderer adoption; repeated native knots and singular binds need declared adapter/encoding policies. NMT PSP/PSX rendering metadata and capability dispatch remain outstanding, as do cameras, visibility, additive/native effects, and additional image formats. Bethesda adaptation is now measured rather than listed. **NIF** and **Shadowkey** have neutral adapters; **SpeedTree** routes through the NIF adapter as composition rather than gaining one of its own, and carries **0 of 10** retail trees today because every one of them declines on maps beyond diffuse - the binding constraint **was** multi-map material support in shared `Core/Models`, not the vegetation semantics that route was written for. **That shared constraint is now removed** (see below); the trees still decline until BethesdaMultitool's material census populates the new bindings. **Oblivion PSP cannot have an adapter**: its entire format layer is 557 lines with no mesh, vertex, triangle or geometry type, so M2.1's real adapter count is **two, not four**. Granny appears in neither authoritative ledger and remains an open owner question. Wiring `NifNeutralSceneAdapter` into `GlbWriter.BuildGltfScene` still needs a stronger per-vertex corpus gate and a Khronos receipt.
 
 The native fallback is a compatibility boundary during migration. It is not evidence that the remaining shared conversion requirements are complete.
 
@@ -225,6 +225,17 @@ that makes the numbers look complete is a placeholder.
 > So M2.1's SpeedTree adapter cannot claim real coverage, and the binding constraint is **multi-map
 > material support in the shared scene model** — a `Core/Models` question, not a BethesdaMultitool
 > one. That is a materially different conclusion from "SpeedTree needs an adapter".
+>
+> **Resolved on the shared side, 2026-09-12.** `SceneMaterial` now carries normal, metallic-roughness,
+> specular and occlusion bindings with their scalars, and `SceneGltfBuilder` emits each to its own
+> glTF channel. The design needed no invention: BethesdaMultitool's **native** writer already
+> settled every one of these questions, including using `KHR_materials_specular` rather than
+> approximating specular as metallic-roughness, so the neutral model only had to be able to express
+> what the native path emits. Packing stays where it is — the shared model holds slots, not policy.
+>
+> **The trees still carry 0 of 10.** Removing the shared constraint is necessary and not sufficient:
+> BethesdaMultitool's material census must populate the new bindings, and the gate that asserts
+> `carried == 0 && declined == 10` has to change with it. That is the next step, not this one.
 
 The gate asserts `carried == 0` and `declined == 10` explicitly, and asserts every decline reason is
 one this route knows about. A gate that merely accepted "carried, or declined with some reason"

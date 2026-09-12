@@ -141,20 +141,37 @@ public static class SceneGltfBuilder
             if (source.Unlit) material.InitializeUnlit();
             else
             {
-                material.InitializePBRMetallicRoughness();
+                // The specular extension is declared only when a specular map is actually carried, so a
+                // document that uses none of these maps still emits exactly the material it always did.
+                if (source.SpecularTexture is null) material.InitializePBRMetallicRoughness();
+                else material.InitializePBRMetallicRoughness("Specular");
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
-                lighting.SetFactor("MetallicFactor", 0);
-                lighting.SetFactor("RoughnessFactor", 1);
+                lighting.SetFactor("MetallicFactor", source.MetallicFactor);
+                lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
+                if (source.MetallicRoughnessTexture is { } lightingBinding)
+                    Bind(model, document, lighting, lightingBinding);
+                if (source.NormalTexture is { } normalBinding)
+                {
+                    var normal = material.FindChannel("Normal")!.Value;
+                    normal.SetFactor("NormalScale", source.NormalScale);
+                    Bind(model, document, normal, normalBinding);
+                }
+                if (source.OcclusionTexture is { } occlusionBinding)
+                {
+                    var occlusion = material.FindChannel("Occlusion")!.Value;
+                    occlusion.SetFactor("OcclusionStrength", source.OcclusionStrength);
+                    Bind(model, document, occlusion, occlusionBinding);
+                }
+                if (source.SpecularTexture is { } specularBinding)
+                {
+                    var specular = material.FindChannel("SpecularFactor")!.Value;
+                    specular.SetFactor("SpecularFactor", source.SpecularFactor);
+                    Bind(model, document, specular, specularBinding);
+                }
             }
             var color = material.FindChannel("BaseColor")!.Value;
             color.Color = source.BaseColor;
-            if (source.Texture is { } binding)
-            {
-                var sampler = document.Samplers[binding.SamplerIndex];
-                var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
-                    MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
-                color.SetTexture(0, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
-            }
+            if (source.Texture is { } binding) Bind(model, document, color, binding);
             material.Alpha = source.AlphaMode switch
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
@@ -166,6 +183,20 @@ public static class SceneGltfBuilder
             material.DoubleSided = source.DoubleSided;
             if (source.ExtrasJson is not null) material.Extras = CloneExtras(source.ExtrasJson);
         }
+    }
+
+    /// <summary>Points one material channel at the image and sampler its binding names.</summary>
+    /// <param name="model">The graph whose logical images the binding indexes.</param>
+    /// <param name="document">The validated source carrying the sampler the binding names.</param>
+    /// <param name="channel">The channel receiving the texture.</param>
+    /// <param name="binding">The exact image and sampler indices, already validated to be in range.</param>
+    private static void Bind(ModelRoot model, SceneDocument document, MaterialChannel channel,
+        SceneTextureBinding binding)
+    {
+        var sampler = document.Samplers[binding.SamplerIndex];
+        var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
+            MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
+        channel.SetTexture(0, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
     }
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>

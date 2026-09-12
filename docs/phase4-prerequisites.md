@@ -211,7 +211,7 @@ Of the 4 portable files that were uncovered, 3 are now covered and 1 is delibera
   so a test over it would assert C# rather than this code. That original reasoning was right; it was
   only wrong about applying to `NativeSceneViewSnapshot` as well.
 
-Portable floor with this project: **827 passed, 1 skipped, 0 failed** (85 / 130 / 356+1 / 131 / 125). It was 813 when this project first landed; Direct3D12 rose 124 → 130 on the surface above and DevTools 117 → 125 on the layering work that followed.
+Portable floor with this project: **848 passed, 1 skipped, 0 failed** (85 / 130 / 356+1 / 152 / 125). It was 813 when this project first landed; Direct3D12 rose 124 → 130 on the surface above and DevTools 117 → 125 on the layering work that followed.
 
 ## Still open in 4.0
 

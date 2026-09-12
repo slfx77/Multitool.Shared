@@ -121,10 +121,35 @@ public static class SceneValidation
             if (!IsUnitColor(material.BaseColor) || !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
-            if (material.Texture is not { } texture) continue;
-            RequireIndex(texture.ImageIndex, document.Images.Count, "material image");
-            RequireIndex(texture.SamplerIndex, document.Samplers.Count, "material sampler");
+            // An unlit surface has no lighting channels, so a normal, metallic-roughness, specular or
+            // occlusion map on one would be discarded during export without any diagnostic at all.
+            if (material.Unlit && material.HasLightingMaps)
+                Fail("An unlit material cannot carry normal, metallic-roughness, specular or occlusion maps.");
+            if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
+                                                       || !IsUnitFactor(material.SpecularFactor)
+                                                       || !IsUnitFactor(material.OcclusionStrength)
+                                                       || !float.IsFinite(material.NormalScale))
+                Fail("Material factors require finite values, and unit range where the format defines one.");
+            RequireBinding(document, material.Texture, "material");
+            RequireBinding(document, material.NormalTexture, "material normal");
+            RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");
+            RequireBinding(document, material.SpecularTexture, "material specular");
+            RequireBinding(document, material.OcclusionTexture, "material occlusion");
         }
+    }
+
+    /// <summary>Checks one optional texture binding against the document's image and sampler arrays.</summary>
+    private static void RequireBinding(SceneDocument document, SceneTextureBinding? binding, string role)
+    {
+        if (binding is not { } texture) return;
+        RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
+        RequireIndex(texture.SamplerIndex, document.Samplers.Count, role + " sampler");
+    }
+
+    /// <summary>Whether a scalar material factor is finite and within the unit range the formats define.</summary>
+    private static bool IsUnitFactor(float value)
+    {
+        return float.IsFinite(value) && value is >= 0 and <= 1;
     }
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>

@@ -1,5 +1,14 @@
 # Phase 4 gate 1 — gitlink advance (M3.x)
 
+This page retains the earlier pin-only measurement. The
+[completion record](completion-program-2026-09-12.md) now tracks full-source
+application checkpoints. A subsequent NMT compatibility repair passes an ordinary
+Release solution build and 53 focused tests with two existing skips; the worldzone
+regression test is unchanged. Its retained Windows and portable outputs each use
+one project-built patched Release SharpGLTF assembly with matching PDB and six
+notices. This does not replace the historical full-suite result or provide a new
+publish/full-suite pass.
+
 Each application cutover takes **two separate gates**: *gitlink advance*, followed by *reference
 expansion*. Advancing a pin leaves application project-reference declarations unchanged, but can
 change the shared implementation and its transitive dependencies. This page records gate 1 only.
@@ -62,7 +71,7 @@ skin-validator patch. The retained after-build log also compiles that project in
 while Media, NMT and its tests use Release. Configuration consistency and the deployed dependency
 identity must be verified alongside the missing publish checks.
 
-The current NMT branch remains at `83b7ec3d`: its index records the old `cd274212` gitlink and its
+At that handoff, the NMT branch remained at `83b7ec3d`: its index recorded the old `cd274212` gitlink and its
 clean submodule worktree is at `276b1643`. The parent commit has neither `.gitmodules` nor the
 gitlink; the tested application integration is still working-tree state. Existing staged changes
 also include four unrelated SampleGenerator deletions. A future pin-only checkpoint must preserve

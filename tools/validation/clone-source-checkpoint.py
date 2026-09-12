@@ -166,7 +166,7 @@ def clone_checkpoint(source: Path, destination: Path, shared_origin: Path, exclu
         commit = git(source, "commit-tree", tree, "-p", head, env=environment,
                      data=b"Capture shared foundation validation source\n").decode().strip()
     verify_original(source, head, index_path, index_hash, files)
-    git(destination.parent, "clone", "--quiet", "--no-checkout", "--no-local", str(source), str(destination))
+    git(destination.parent, "clone", "--quiet", "--no-checkout", "--no-local", source.as_posix(), destination.as_posix())
     git(destination, "fetch", "--quiet", "origin", commit)
     git(destination, "checkout", "--quiet", "--detach", commit)
     git(destination, "-c", "protocol.file.allow=always", "-c",

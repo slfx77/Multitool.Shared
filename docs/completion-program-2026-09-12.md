@@ -60,6 +60,13 @@ the old Debug fallback and verify corrected Release/Debug and direct-project map
 They do not replace compiled or published payload validation.
 Receipt: `TestOutput/dependency-configuration-20260912/acceptance.json`.
 
+A read-only audit of the retained NMT build verifies a single project runtime for
+SharpGLTF in both Windows and portable dependency manifests. Both assembly/PDB
+pairs match the Release project output; all six distributed vendor notices match
+their source files. This audit does not run a new build or publish and remains
+bound to the source freeze in the original worldzone build receipt.
+Receipt: `TestOutput/build-coordination-adoption-20260912/nmt-built-dependency-v1.json`.
+
 The source-checkpoint tool's exact-pin override and durable validation-ref support
 pass 16 real-Git tests, including initial submodule adoption and unchanged original
 indexes. Receipt: `TestOutput/source-checkpoint-tests/implementation-20260912.json`.
@@ -71,3 +78,55 @@ Receipt: `TestOutput/build-coordination-adoption-20260912/coordinator-tests.json
 
 Native material admission is prepared and awaiting bounded build validation.
 No component or milestone is completed solely by the existence of these changes.
+
+## Complete application source checkpoints
+
+These commits capture the migrated implementation, dependency mappings and tracked
+build wrappers. Each original repository retains its HEAD, branch, index bytes,
+working source and README. Checkpoints retain the parent commit's released README
+wording and are named by `refs/validation/foundation-20260912-build-v1`.
+
+| Consumer | Full-source checkpoint | Captured source paths | Shared pin |
+| --- | --- | ---: | --- |
+| AWT | `2cf7118eb64c173697bf0d9f890ef83b2b1a50e0` | 545 | `2d498be3aac356795a983f34088bfddfd93686f8` |
+| NMT | `b342410992723f10ca98211ba2d4188ae729adfb` | 3,636 | same |
+| Bethesda | `e7389e5bfe1383db75b26bba89e2f12e83a75ee0` | 5,233 | same |
+| Oregon Trail | `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` | 1,164 | same |
+| CorpusTool build support | `00cf58c6d3a44a53c7ec7fdbfb8e117fec7d069d` | 66 | same |
+
+All five recursive clones are clean at their recorded pins under
+`C:\dev\Multitool-validation\20260912-build-v1`. Each imports the pinned coordinator
+and has the intended wrapper profile. Source counts include configuration and
+documentation, excluding README and gitlinks; private corpora remain external.
+Git blob equality and CRLF-normalized wrapper equality are distinguished from raw
+working-byte equality. These complete checkpoints still need their own locked
+restore, build, publish and application acceptance. Transfer used the explicit
+local Shared origin because the new pin is unpublished; build references resolve
+inside each recursive checkout. Remote availability is a separate publication gate.
+
+The OTV clone initially failed because Git's upload-pack ownership check treated a
+backslash source spelling differently from its existing exact trusted path. The
+checkpoint helper now uses forward-slash local transfer paths. The successful
+retry changed no global/local trust, ACL or repository configuration. All 16 Git
+checkpoint tests pass after that transport correction.
+
+Receipts are under `TestOutput/build-coordination-adoption-20260912`, including
+each `*-checkpoint.json`, `application-checkpoints-verification-v1.json` and the
+wrapper adoption/dry-run records. `durability-v2.json` records seven independent
+Git bundle restores and full strict object checks at
+`D:\MultitoolBackup\20260912\completion-212716`: Shared, five consumers and Bethesda's
+existing DDXConv dependency. Every named application checkpoint and its exact pins
+survives its standalone restore. No application branch or original index moved.
+
+## Pending implementation candidates
+
+The TB3 persistent cache is being prepared in Shared's isolated
+`.worktrees/thumbnail-cache-v1`; its first OMT texture-gallery adoption is separate
+at `C:\dev\Multitool-validation\20260912-thumbnail\AweMultitool`. Native material
+admission is prepared in Shared's main working tree. None is accepted or adopted
+by the complete build checkpoints above.
+
+Native and cache SDK attempts were refused before execution by the agreed 4 GiB
+free-memory guard. The refusals are evidence of admission behavior, not build or
+test passes. Continue with their actual portable tests and native/consumer builds
+when capacity is available; the threshold and foreign processes remain unchanged.

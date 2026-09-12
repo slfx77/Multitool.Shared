@@ -29,8 +29,20 @@ owns Shared integration and accepted application handoffs. Workers are assigned
 to an extraction or application gate, with independent review and native validation
 when needed. They are not permanently assigned one per application. Each tool's
 workflow and evidence remain with its repository when a worker changes tasks.
-Builds share the machine-wide compiler lock, and native interaction runs have one
-desktop owner at a time.
+Builds use the [shared checkout exclusion and two-slot pool](build-coordination.md),
+and native interaction runs have one desktop owner at a time.
+
+## Current implementation checkouts
+
+The active repositories are under `C:\dev\Multitool`; the original directory names
+below identify historical acceptance checkouts. The
+[completion checkpoint record](completion-program-2026-09-12.md) identifies the
+full-source validation commits and their current exact Shared pin. Original
+application HEADs and staging are retained. Validation clones live outside the
+original repositories under `C:\dev\Multitool-validation\20260912-build-v1`.
+
+The table below retains earlier accepted feature boundaries. Its prior pins and
+build/native results do not establish acceptance for the new complete checkpoints.
 
 | Application | Implementation checkout | Current accepted boundary | Next assigned gate |
 | --- | --- | --- | --- |

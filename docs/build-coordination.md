@@ -8,8 +8,8 @@ No sibling repository or private package feed is required.
 
 ## Admission and compiler ownership
 
-All current wrappers and the Windows launchers for Linux acceptance and Bethesda
-tests use the same two-slot mutex pool. Each invocation first acquires exclusive
+The installed build wrappers and the Windows launchers for Linux acceptance and
+Bethesda tests use the same two-slot mutex pool. Each invocation first acquires exclusive
 access to its normalized checkout path, then a machine slot and at least 4 GB of
 available physical memory. One deadline covers admission. Interrupted mutex owners
 are recoverable; no persistent semaphore permits can be lost.
@@ -66,6 +66,11 @@ The old exclusive mutex and BMT's old three-slot pool are different protocols;
 historical scripts retained with receipts are not supported build entry points.
 Their bytes remain historical evidence and are not rewritten. Consumer wrapper
 adoption is incomplete until its exact shared pin supplies this module.
+
+The opt-in Bethesda `tools/scripts/coverage.ps1` still invokes its build and static
+instrumentation directly. That maintained caller needs adoption before the entire
+legacy-caller inventory can close. Its historical coverage measurements are not
+new coordinator evidence.
 
 `python -m unittest tools.tests.test_build_coordination -v` exercises real Windows
 mutexes with synthetic PowerShell workers and a fake SDK command. It checks policy,

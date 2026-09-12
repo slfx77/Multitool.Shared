@@ -9,4 +9,6 @@ internal sealed class GalleryThumbnailItem : ThumbnailItem<int>
     public override string Caption => "96×64";
     /// <summary>Leaves provenance badges empty for this generated source.</summary>
     public override string Badge => string.Empty;
+    /// <summary>Exposes duplicate-name disambiguation without decoding or relying on a display label as identity.</summary>
+    public override string Metadata => $"{DisplayName}\nfixture/duplicate-names/item-{Reference:D4}.rgba\n{Caption}\nreference={Reference}";
 }

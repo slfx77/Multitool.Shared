@@ -19,6 +19,9 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public required string DisplayName { get; init; }
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
+    /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
+    public virtual string Metadata => string.Join(Environment.NewLine,
+        new[] { DisplayName, Caption, Badge }.Where(value => value.Length > 0));
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
     /// <summary>Whether the provenance marker occupies space.</summary>
@@ -57,6 +60,17 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public double ThumbnailHeight { get; private set; }
     /// <summary>Notifies the existing template that visual state changed.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Refreshes display-only metadata after a language change without discarding decoded artwork.</summary>
+    /// <remarks>Call on the owning UI thread after replacing the adapter's display catalog.</remarks>
+    public void RefreshMetadata()
+    {
+        OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(Caption));
+        OnPropertyChanged(nameof(Badge));
+        OnPropertyChanged(nameof(BadgeVisibility));
+        OnPropertyChanged(nameof(Metadata));
+    }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
     internal void SetThumbnail(WriteableBitmap? source, double deviceScale)

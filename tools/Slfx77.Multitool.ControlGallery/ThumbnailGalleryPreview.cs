@@ -13,6 +13,7 @@ namespace Slfx77.Multitool.ControlGallery;
 internal sealed class ThumbnailGalleryPreview : IDisposable
 {
     private readonly ThumbnailGallery _gallery = new();
+    private readonly BrowserViewSelector _modeSelector = new();
     private readonly ObservableCollection<GalleryThumbnailItem> _items = [];
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap };
     private readonly LocalizationController _localization;
@@ -35,6 +36,8 @@ internal sealed class ThumbnailGalleryPreview : IDisposable
         actions.Children.Add(Action("Gallery.Thumbnails.Replace", OnReplace));
         actions.Children.Add(Action("Gallery.Thumbnails.Clear", OnClear));
         actions.Children.Add(Action("Gallery.Thumbnails.Inspect", OnInspect));
+        actions.Children.Add(_modeSelector);
+        _ = _modeSelector.InitializeAsync(_gallery, localization);
         View.Children.Add(actions);
         Grid.SetRow(_gallery, 1);
         View.Children.Add(_gallery);
@@ -146,7 +149,7 @@ internal sealed class ThumbnailGalleryPreview : IDisposable
     private void Inspect()
     {
         var selected = (_gallery.ItemsView.SelectedItem as GalleryThumbnailItem)?.Reference ?? -1;
-        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected}");
+        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode}");
     }
 
     /// <summary>Retires generated work before releasing the shared view and its realized bitmaps.</summary>
@@ -159,6 +162,8 @@ internal sealed class ThumbnailGalleryPreview : IDisposable
         _loader?.Dispose();
         _source?.Dispose();
         _gallery.ThumbnailRequested -= OnThumbnailRequested;
+        // This fixture selector has no settings store, so disposal has no pending I/O.
+        _modeSelector.DisposeAsync().GetAwaiter().GetResult();
         _gallery.Dispose();
     }
 }

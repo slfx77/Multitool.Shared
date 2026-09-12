@@ -89,7 +89,7 @@ internal sealed class PcmTestStream : Stream
         DisposalStarted.TrySetResult();
         if (BlockDisposal) await AllowDisposal.Task;
         if (DisposalFailure is { } failure) throw failure;
-        Dispose();
+        await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 

@@ -36,9 +36,14 @@ waveform integration cases are authored. They include forward-only one-byte
 reads, data longer than Int32, partial-frame cancellation, truncated input,
 exceptional floats and opposite-phase stereo. The initial sixteen cases pass in
 Shared integration `dd4a0de8`, within its 457-pass portable run (five unrelated
-Windows symlink cases skipped), with no warnings emitted. A subsequent independent
+Windows symlink cases skipped), with no authored warnings and the 17 documented
+SharpGLTF warnings in the full build log. A subsequent independent
 review found that repeated disposal could hide a prior stream-retirement failure.
 The source now retains that failure for every caller; the seventeenth case holds
-and fails disposal across concurrent and repeated callers. **That correction's
-rerun and application waveform adoption remain pending.** Source parsing and
-independent fixture-byte checks are not substitutes for execution.
+and fails disposal across concurrent and repeated callers. All seventeen cases
+pass in Shared `a2b5c8d9`, within its 483-pass portable run (five unrelated skips).
+That run's fixture-only CA2215 warning is addressed by calling the base stream's
+asynchronous retirement on successful fixture cleanup. The deliberate failing
+retirement still throws before release. **That fixture correction's rerun and
+application waveform adoption remain pending.** Source parsing and independent
+fixture-byte checks are not substitutes for execution.

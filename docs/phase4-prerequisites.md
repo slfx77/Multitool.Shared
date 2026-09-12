@@ -114,8 +114,45 @@ Portable floor with this project: **701 passed, 1 skipped, 0 failed** (85 / 12 /
 
 - The remaining 20 portable D3D12 files, and a decision on how the 21 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
-- **The GPU readback decision**, which the plan calls the most under-planned item here: readback
-  exists only in the test harness while AweMultitool's `HeadlessCapture` and `CaptureCommand` are a
-  shipping feature preserving absolute animation time, explicit poses and reframing. Either promote
-  readback to supported tested API or declare the regression before the cutover; its CLI contract
-  tests will not catch it.
+
+## The GPU readback decision: neither promote it nor declare a regression
+
+The plan framed this as a choice between promoting GPU readback to supported, tested API and
+declaring a capture regression before the cutover. Measuring the two sides first dissolves the
+choice, because they are not the same mechanism.
+
+**Readback really is harness-only.** `Readback` appears in twelve files, every one of them under
+`tools/Slfx77.Multitool.ControlGallery/Rendering/`. There are **zero** occurrences anywhere in
+`src/`. That half of the plan's claim holds exactly.
+
+**But AweMultitool's capture does not use it, or any Direct3D12 path.** `App/HeadlessCapture.cs`
+(287 lines) opens `Microsoft.Web.WebView2.Core`, creates an off-screen `STATIC` popup window on a
+dedicated STA thread with a manual message pump and a 90-second watchdog, maps a virtual host to
+`AppContext.BaseDirectory/Assets`, and navigates to `mesh-viewer.html`. It renders a GLB in
+**WebView2**, not on the native renderer. Promoting D3D12 readback would therefore not preserve this
+feature — it would be a different implementation of a similar capability.
+
+**And the feature is separable from the cutover.** `mesh-viewer.html` has two independent consumers:
+`App/Controls/ModelViewerControl.xaml.cs`, the interactive viewer the shared native renderer
+replaces, and `HeadlessCapture`, which reaches the asset directly and contains **zero** references to
+the control. The asset and `Assets/three/**` are ordinary `Content` items with
+`CopyToOutputDirectory`, independent of the control's existence.
+
+**Decision: retain the capture path across the 4.1 cutover, unchanged, and guard it.** Replacing the
+interactive viewer does not require touching `HeadlessCapture`, so there is no regression to declare
+and no readback promotion needed to avoid one. Native capture parity remains desirable, but it is
+future work rather than a cutover blocker.
+
+The real hazard is not technical, it is that after the control is retired every remaining
+WebView-shaped file *looks* like dead code. Deleting `mesh-viewer.html` as "the viewer's asset"
+would leave `CaptureCommand` compiling, shipping, and failing at runtime on a navigation to a file
+that is no longer copied — and its CLI contract tests would not catch it, exactly as the plan warned.
+
+`tests/AweMultitool.Tests/App/HeadlessCaptureDependencyTests.cs` records the coupling as four cases
+that fail at build time instead: the asset and `Assets/three/` exist, the project still copies both
+to output, capture still reaches the asset directly and still does not mention the control, and it
+still accepts an explicit `CapturePose` and an absolute `animationTime`. Verified by deleting
+`mesh-viewer.html`: 1 failed, 3 passed; restored: 4 passed.
+
+If native capture is built later and this path is retired deliberately, those cases are deleted in
+that change, with the replacement in the same commit.

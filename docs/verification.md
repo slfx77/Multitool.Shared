@@ -229,7 +229,20 @@ give the same order, so it was proving nothing. The replacement puts two blended
 index tie-break; the nearer draw is first in source order on purpose, because otherwise the
 tie-break would coincide with the right answer and hide the defect.
 
-Portable floor is now **701 passed, 1 skipped, 0 failed** (85 / 12 / 356+1 / 131 / 117). Detail in
+Portable floor is now **701 passed, 1 skipped, 0 failed** (85 / 12 / 356+1 / 131 / 117).
+
+**The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
+twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's
+capture does not use it or any Direct3D12 path - `HeadlessCapture` opens `Microsoft.Web.WebView2.Core`,
+creates an off-screen popup on a dedicated STA thread, and renders the GLB in **WebView2**. So
+promoting D3D12 readback would not preserve that feature; it would reimplement it. And the feature
+is separable: `mesh-viewer.html` has two independent consumers, and `HeadlessCapture` reaches it
+directly with **zero** references to `ModelViewerControl`. **Decision: retain the capture path
+unchanged across the cutover** - there is no regression to declare and no readback promotion needed
+to avoid one. The hazard is that after the control is retired the asset looks like dead WebView
+code; deleting it would leave `CaptureCommand` compiling, shipping and failing at runtime, which its
+CLI contract tests would not catch. Four guard cases in `AweMultitool.Tests` now fail at build time
+instead - verified by deleting the asset (1 failed, 3 passed) and restoring it (4 passed). Detail in
 [phase4-prerequisites.md](phase4-prerequisites.md).
 
 ### Explore breadth closed, 2026-09-12 - and three instruments corrected on the way

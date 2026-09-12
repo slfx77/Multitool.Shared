@@ -18,7 +18,7 @@ every emitted file, per phase, plus the counts each run reported.
 | --- | --- | --- | --- |
 | `menus-nodonor` | 42 | 2,665,049 | Console interface only |
 | `menus-donor` | 126 | 2,702,680 | Plus PC donor backfill — the baseline/donor ordering the row names |
-| `esp` | 1 | 20,001 | **Emits no plugin at all.** The one file is the INI phase's output |
+| `esp` | 1 &rarr; **2** | 20,001 &rarr; **30,904** | **Emitted no plugin at all** when frozen; repaired below, and the superseded capture is kept in the artifact |
 | `esm` | 2 | 252,297,303 | 246 MB console master converted to PC byte order |
 | `video` | 2 | 353,321,853 | BIK passthrough |
 | `bsa-misc` | 2 | 1,667,409 | Extract, convert and repack, bounded to the smallest archive |
@@ -65,10 +65,29 @@ Three things compound:
    the phases without consulting any of them, so a processor's own `Success = failed == 0` never
    reaches the result.
 
-Disposition: **fix-required**, not fixed here. The fix is well defined — apply the same `IsBigEndian`
-check the other caller already has, carry an already-PC-format plugin through unchanged, and propagate
-per-phase failure into `RepackResult` — but M2.6's acceptance is unchanged conversion behavior against
-these fixtures, and the baseline that makes "unchanged" checkable is what this increment delivers.
+### Repaired, and the baseline is what proved the repair was surgical
+
+All three are fixed. `EsmProcessor` now applies the same `IsBigEndian` check `EsmConvertCommand`
+always had; a plugin already in PC byte order is **copied through unchanged** rather than swapped;
+and a phase that reports failure now reaches `RepackResult.Success` and `Error`, through a small
+observer over the progress stream that every processor already publishes to, so
+`IRepackProcessor`'s signature is untouched.
+
+The retail `update.esp` now reaches the converted build **byte-identical to the source**, verified
+with `cmp`.
+
+**The 246 MB ESM conversion is byte-identical to its frozen hashes.** That is the whole point of
+having frozen the baseline first: the guard sits on the path both ESM and ESP share, so "it only
+changed ESP" is a claim that needed evidence rather than reasoning. Re-running the `esm` phase and
+comparing against the recorded oracle shows no change at all.
+
+The `esp` phase's oracle entry is updated, because that change is the intended one — and the
+superseded capture is retained inside the same artifact under `supersededPhases`, with the reason,
+since the repair is only legible against what it replaced.
+
+The two cases that pinned the defect are **inverted, not deleted**, which is what their own text
+said had to happen: they now assert the copy-through and the truthful result, and keep the old
+behaviour described. `RUN_BUCKET_B=1`: **8 passed, 0 failed, 0 skipped**.
 
 ## First tests for `Core/Repack/**`
 
@@ -77,16 +96,17 @@ everywhere; five carry the real-asset guard because a repacker parity oracle can
 
 | Case | Gate | What it holds |
 | --- | --- | --- |
-| `AnAlreadyPcFormatPluginIsSwappedIntoConsoleFormat_FrozenDefectNotATarget` | always | The root cause, synthetically: `TES4` in, `4SET` out, reported as converted |
+| `AnAlreadyPcFormatPluginIsCopiedThroughByteForByte` | always | Inverted: `TES4` in, identical bytes out. Before the guard it came back `4SET` and counted as converted |
 | `AConsoleFormatPluginConvertsToPcFormat_WhichIsTheControl` | always | The control — without it "wrong output" could just mean the path never works |
 | `ValidationRejectsAFolderMissingEitherRequiredFile` | always | Both source preconditions, separately |
 | `TheRetailConsoleMasterIsBigEndianAndItsPluginIsNot` | Bucket B | The premise the defect cases stand on |
-| `TheRetailPluginIsDroppedAndTheRunStillReportsSuccess_FrozenDefectNotATarget` | Bucket B | The retail symptom and the false green |
+| `TheRetailPluginIsCarriedThroughUnchanged` | Bucket B | Inverted: the retail plugin reaches the converted build byte-identical, and the run reports the truth |
 | `APhaseMatchesItsFrozenBaselineByteForByte` ×3 | Bucket B | `menus-nodonor`, `esp`, `bsa-misc` re-derived and compared against the artifact |
 
-The two `_FrozenDefectNotATarget` cases assert the defect **as found**, and say in their own text that
-they must be inverted when it is fixed rather than deleted. That is how the fix becomes visible instead
-of merely turning a red test green.
+Those two cases originally asserted the defect **as found**, and said in their own text that they
+must be inverted when it was fixed rather than deleted. They have been, in the same change that
+fixed it, which is how the repair is visible in the suite rather than merely turning a red test
+green.
 
 Two synthetic stand-ins for the retail throw were tried and **rejected by measurement**: a small
 PC-format plugin is silently swapped rather than rejected, and a record length declared far past the
@@ -96,8 +116,6 @@ end of the file is tolerated. Only the real `update.esp` reproduces it, so that 
 1.4 s. Without the guard: 3 passed, 5 skipped.
 
 ## Not done here
-
-- The ESP defect is recorded, not repaired.
 - The four large BSAs, and any donor variant other than the one PC installation present, are uncaptured.
 - Nothing pins emission *order* independently of content; that would need a second reader of
   `final_master_xml.dat` written as a frozen independent oracle.

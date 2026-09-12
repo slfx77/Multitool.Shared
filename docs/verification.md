@@ -674,6 +674,28 @@ this program authored (four CA1859, one S1244) plus two nullable warnings in its
 against the pin-bump's recorded "0 warnings from BMT's own code". All seven are cleared; the 47 cases in
 the four affected classes pass.
 
+### M2.6 ESP defect repaired, 2026-09-12 - and the frozen baseline proved the fix surgical
+
+All three compounding causes are fixed. `EsmProcessor` now applies the same `IsBigEndian` check
+`EsmConvertCommand` always had, so a plugin already in PC byte order is **copied through unchanged**
+rather than byte-swapped into console format. A phase that reports failure now reaches
+`RepackResult.Success` and `Error`, through a small synchronous observer over the progress stream
+every processor already publishes to - `IRepackProcessor`'s signature is untouched.
+
+The retail `update.esp` reaches the converted build **byte-identical to the source**, verified with
+`cmp`. Its phase went from emitting no plugin at all to emitting it.
+
+**The 246 MB ESM conversion is byte-identical to its frozen hashes.** The guard sits on the path ESM
+and ESP share, so "it only changed ESP" needed evidence rather than reasoning; re-running that phase
+against the recorded oracle shows no change. This is exactly what freezing the baseline before
+touching the repacker was for.
+
+The `esp` oracle entry is updated because that change is the intended one, and the superseded
+capture is retained inside the same artifact under `supersededPhases` with its reason. The two cases
+that pinned the defect are **inverted, not deleted**, as their own text required: they now assert the
+copy-through and the truthful result while keeping the old behaviour described. `RUN_BUCKET_B=1`:
+**8 passed, 0 failed, 0 skipped**. No new warnings in `Core/Repack` or its tests.
+
 ### M0.3 export baseline, captured 2026-09-12
 
 The export half of M0.3, for the routes runnable with the corpora and binaries present.

@@ -229,7 +229,12 @@ give the same order, so it was proving nothing. The replacement puts two blended
 index tie-break; the nearer draw is first in source order on purpose, because otherwise the
 tie-break would coincide with the right answer and hide the defect.
 
-Portable floor is now **701 passed, 1 skipped, 0 failed** (85 / 12 / 356+1 / 131 / 117).
+Three further suites took the Direct3D12 project to **41 cases** over four portable files, each
+mutation-checked: replacing `SceneRenderParameters.Unit`'s scaled-double normalisation with
+`Vector3.Normalize` fails 5 cases including every extreme magnitude, changing `SceneGpuVertex`'s
+declared 48-byte stride fails 2, and transposing two of `NativeSceneLimits`' three positional
+`ulong` allowances fails 2. Portable floor is now **730 passed, 1 skipped, 0 failed**
+(85 / 41 / 356+1 / 131 / 117).
 
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's

@@ -108,11 +108,27 @@ float to infinity and compare equal, collapsing to the index tie-break and silen
 nearer translucent surface first. The nearer draw is placed first in source order deliberately — if
 it were second, the tie-break would coincide with the correct answer and hide the defect.
 
-Portable floor with this project: **701 passed, 1 skipped, 0 failed** (85 / 12 / 356+1 / 131 / 117).
+Three more suites followed, taking the project to **41 cases** over four of the 21 portable files:
+
+- **`SceneRenderParameters`, 16 cases** — the admission domain every camera and lighting sample
+  passes through, and the normalisation behind it. `Unit` divides by the largest component before
+  taking a length, in double, and that is load-bearing rather than stylistic: replacing it with
+  `Vector3.Normalize` fails **5** cases, including every one of the extreme magnitudes (`1e38`,
+  `3e38`, `1e-38`, `1e-30`). Squaring `3e38` overflows float to infinity and squaring `1e-38`
+  underflows to zero, so the naive form returns NaN or divides by zero — and a NaN light direction
+  reaches the shader as a silently unlit surface, not as an error.
+- **`SceneGpuVertex`, 5 cases** — the 48-byte stride and the documented byte offsets 0/12/24/40.
+  The pipeline's input-element descriptions repeat those numbers independently, with nothing
+  connecting the two, so reordering a field makes the GPU read normals out of positions. Changing
+  the declared stride to 44 fails 2 cases.
+- **`NativeSceneLimits`, 3 cases** — three positional `ulong` allowances that compile fine when
+  transposed and then enforce the wrong ceiling on each. Swapping texture and depth fails 2 cases.
+
+Portable floor with this project: **730 passed, 1 skipped, 0 failed** (85 / 41 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining 20 portable D3D12 files, and a decision on how the 21 device-bound ones are gated.
+- The remaining **17** portable D3D12 files, and a decision on how the 21 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
 
 ## The GPU readback decision: neither promote it nor declare a regression

@@ -194,6 +194,53 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+### Explore breadth closed, 2026-09-12 - and three instruments corrected on the way
+
+M1.1 carried its own limit: each application was measured against one or two source kinds, not
+every archive family it supports. Closing it needed a denominator first, taken from source rather
+than memory: NMT reaches **19** archive families, BMT **13** classic games besides the plugin, AWT
+**two** cabinet generations behind one source, OTV **one** source class with two input shapes.
+
+| Application | Kinds | Measured before | Measured now |
+| --- | ---: | ---: | ---: |
+| NMT | 19 families | 2 | **16** |
+| BMT | 13 games + plugin | 1 | **14** |
+| AWT | folder + IS5 + IS7 | 2 | **3** |
+| OTV | folder + managed PE | 2 | **2** |
+
+Two corrections the census produced before any run. **AWT was not complete**: the matrix reads
+"InstallShield 5/7 cabinets" as one kind, but 15 corpus cabinets carry the IS5 header `0x00015201`
+and 10 carry IS7 `0x00017000`, and only IS5 had been measured. **OTV genuinely was** complete, and
+that is now verified in source - `ExploreWorkspace` constructs exactly one `OregonAssetSource` for
+any input.
+
+**Three instruments had to be corrected, each caught by measurement rather than by reasoning.** The
+generic `measure-explore-crossing.ps1` sweep counts each application's own navigation menu: fourteen
+NMT families run through it returned `data/maps/assets = true` with 10 or 57 "entries" for every
+source, **including a 1-byte file**. Those runs are retained as corroboration of that defect, not as
+data; the per-application probes are the instrument, and under them the same 1-byte file correctly
+reports nothing. Then the first per-destination pass picked the *smallest* non-empty file per family
+for speed, which systematically selects the least likely member - a 1-byte `url.dat` for Zodiac, a
+Java test library for `.jar`. Re-running every empty family with real game content flipped four of
+them. Finally the consolidation itself took the largest List under each destination, which counted a
+command bar (`PART_ItemsView`, items "Details" and "Export") as a catalog; a container now has to
+expose a scroll pattern to count at all.
+
+**Results.** NMT: 9 of the 14 swept families populate at least one destination; five produced
+nothing under two representatives each, recorded as an open question about those files rather than a
+finding about the families. BMT: **all 13 classic games populate**, all exit 0, every one through
+Assets and four also through Data - and **Maps is empty for all thirteen**, which is the result, not
+a gap in it: the worldspace map is plugin-specific and publishes 14 worldspaces and 30,497 cells for
+the retail plugin. M1.1's "one source feeds Data, Maps and Assets" therefore holds for the plugin
+kind and does not generalise to the classic ones, which measuring one source kind could not reveal.
+AWT: IS7 opens and populates 80 rows with Maps correctly suppressed; an MSCF cabinet is declined,
+leaving an empty shell with Maps *not* suppressed because no archive workspace was created.
+
+Named gaps: `Gob`, `Pak` and `Sdat` have no corpus file of any size. Exit clause respected - crossing
+and catalog population only, no pixel, rendering or parity claim. Full detail in
+[explore-breadth.md](explore-breadth.md); receipts under
+`TestOutput/pending-navigation/explore-breadth-v1/`.
+
 ### Suite determinism, measured 2026-09-12
 
 M0.3 recorded that both applications' counts were unstable between runs — NeversoftMultitool

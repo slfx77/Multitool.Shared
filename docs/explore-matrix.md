@@ -53,6 +53,8 @@ one `IAssetSource` of its own.
 each archive family remains an application adapter, which is what the program intends, but
 it also means no two applications can currently open each other's sources.
 
+> **Breadth beyond this page.** The runs below cover one or two source kinds per application. Every remaining kind was swept in Phase 2 and is recorded in [explore-breadth.md](explore-breadth.md): NMT 16 of 19 archive families, BMT all 13 classic games, AWT both InstallShield generations. Nothing on this page is superseded; it is extended.
+
 ## Measured crossing
 
 ### OTV

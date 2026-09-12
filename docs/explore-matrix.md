@@ -267,3 +267,31 @@ Four facts from these runs are worth carrying into M2 and M3:
   back to their type name (`NeversoftMultitool.PsxFileEntry`) because no item template supplies
   one, so a screen reader reads the type for every row. That is an M3 adoption item, not an
   M1.1 blocker, but it was only visible because these runs read the names.
+
+## Breadth pass, 2026-09-12 (Phase 2 / M1.1)
+
+The original matrix measured each application against one or two source kinds. This closes that
+limit for the two applications whose GUI targets build quickly. Twelve additional crossings were
+driven through the real GUI with `measure-explore-crossing.ps1`; receipt
+`TestOutput/pending-navigation/explore-crossing-v2/explore-crossing-v2.json`.
+
+| Application | Source kinds measured | Data | Maps | Assets |
+| --- | --- | :--: | :--: | :--: |
+| OTV `OTWINRe` | CD root, OTWIN32 folder, Win16 folder, single managed PE file (4) | ● | — | ● |
+| AWT `AweMultitool` | 8 InstallShield generations, 2001–2006 | ● | ● | ● |
+
+**OregonTrailViewer reports Maps unavailable on every one of its four source kinds**, which is the
+requirement holding: an application must not create an empty destination for a capability it does
+not implement. **AweMultitool populates all three on every generation**, and Maps being available
+is consistent with its `SetViewAvailable("maps", Workspace.Archive is null)` for a folder source.
+
+> **The counts these probes report are not catalog totals and must not be read as such.** Identical
+> values recur across clearly different sources — AweMultitool reports 85 entries for four separate
+> builds and 4 for two others; OregonTrailViewer reports 37 for three — which is the same artifact
+> already recorded against this method, where a generic sweep returns the application's own
+> navigation menu rather than the destination catalog. The load-bearing result is the per-destination
+> boolean: whether a source populates a destination at all.
+
+**Still open.** BethesdaMultitool and NeversoftMultitool were not measured in this pass; neither has
+a Windows GUI build and BethesdaMultitool's is the largest of the four. Rendering parity per pane
+remains Phases 3 and 4 in every case — this pass claims crossing and catalog population only.

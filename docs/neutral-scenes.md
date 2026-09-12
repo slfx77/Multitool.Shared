@@ -203,3 +203,32 @@ are neither carried nor declined because `GlbScene` does not surface them here.
 **This is why the adapter is still not wired into `GlbWriter.BuildGltfScene`.** A gate that agrees
 on triangle and node counts is not yet strong enough to authorise changing what every export
 produces.
+
+### SpeedTree route, 2026-09-12 (M2.1, 2 of 4)
+
+SpeedTree needs **no adapter of its own**. `SptGeometryBuilder.Build` already yields a
+`NifRenderableModel` and `NifExportSceneBuilder.BuildRenderableModel` already yields the same
+`GlbScene` the NIF adapter consumes, so `SptNeutralSceneExport` is composition. A second adapter
+would duplicate the geometry contract and let the two drift.
+
+The genuinely new work is a **vegetation decline policy**: billboard orientation, wind-rig speeds,
+LOD selection and far-LOD fallback are decided per frame or per draw and a neutral scene has
+nowhere to put them. Each declines rather than being approximated, because a still approximation
+that makes the numbers look complete is a placeholder.
+
+> **Finding: the SpeedTree neutral route carries zero real trees today, and vegetation is not why.**
+> All ten extracted retail trees decline, and all ten decline for the same reason — *"Maps beyond
+> diffuse retain the native material writer."* Retail trees carry normal and specular maps, so the
+> material census refuses them before any vegetation rule is reached. **The vegetation policy is
+> never exercised by real data.**
+>
+> So M2.1's SpeedTree adapter cannot claim real coverage, and the binding constraint is **multi-map
+> material support in the shared scene model** — a `Core/Models` question, not a BethesdaMultitool
+> one. That is a materially different conclusion from "SpeedTree needs an adapter".
+
+The gate asserts `carried == 0` and `declined == 10` explicitly, and asserts every decline reason is
+one this route knows about. A gate that merely accepted "carried, or declined with some reason"
+would keep passing while the route quietly stopped carrying anything for a new cause.
+
+Combined M2.1 suite — NIF adapter, NIF corpus, SpeedTree route, and the three SpeedTree format
+classes: **107 total, 102 passed, 5 skipped, 0 failed.**

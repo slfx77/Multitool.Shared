@@ -232,6 +232,72 @@ against the Release binaries.
 rather than trust `dotnet test`. Both AweMultitool and OregonTrailViewer were built for this
 capture against their portable `net10.0` target only; their Windows GUI targets are not covered.
 
+### SpeedTree fixtures recovered, 2026-09-12
+
+The plan records SpeedTree as having no runnable fixture on this machine and treats it as a
+standing M2.1 blocker. That is **partially false**, and the residual is narrower and different from
+what was recorded.
+
+All nine tree names the tests reference are present in
+`Sample/Builds/Fallout - New Vegas (2010-8-22, X360 - Final)/Data/Fallout - Meshes.bsa`
+(725,815,116 bytes, ten `.spt` entries). BethesdaMultitool's own BSA extractor recovered all ten
+into `TestOutput/fnv_spt/trees/`, hashes recorded in
+`TestOutput/pending-m2-1/speedtree-fixture-recovery-v1.json`. The destination was asserted to be
+under `TestOutput` before running; `Sample/` is baseline and was not written to.
+
+| Gate | Total | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: | ---: |
+| before, default bucket | 77 | 71 | 6 | 0 |
+| after, `RUN_BUCKET_B=1` | 77 | **72** | **5** | 0 |
+
+**One case moved from skipped to passing** — `SpeedTreeRuntimeLodTests.Builder_InstalledFnvFixtures_EmitEveryAuthoredBranchLevel`,
+which reads `TestOutput/fnv_spt/trees/`.
+
+The remaining five do not read `TestOutput`. They resolve fixtures at
+`Sample/Meshes/meshes_360_final/trees/<name>.spt` and skip with `Missing sample: …`. So the
+honest residual is **five cases blocked by a path convention, not by absent data** — the bytes are
+recoverable from an archive already present, but `Sample/` is declared baseline and populating it
+is a corpus decision for its owner. Repointing those cases at a derived-extract path under
+`TestOutput`, the way `SpeedTreeRuntimeLodTests` already does, is the smaller change and keeps the
+baseline immutable.
+
+This narrows the plan's claim: for SpeedTree the gap is not the 14,854-NIF-pair `Sample/Meshes`
+corpus, it is ten already-recoverable files and a path convention.
+
+### Bucket B re-frozen, 2026-09-12
+
+Two earlier figures were on record and neither reconciled with the other:
+`baseline-2026-09-11.md:375` recorded 15,586 total / 15,444 passed / 116 skipped / 26 failed, and a
+later measurement recorded 15,586 / 15,450 / 121 skipped / 15 failed. Twenty-six minus the two fixed
+and the four that became skips is twenty, not fifteen, so something else had moved and neither
+number could honestly be carried forward. **This run supersedes both** and neither earlier row is
+edited away.
+
+| | Total | Passed | Skipped | Failed | Duration |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `RUN_BUCKET_B=1 … --max-threads 4` | **15,605** | **15,472** | **120** | **13** | 15m 59s |
+
+The total is 15,605 rather than 15,586 because the SpeedTree fixtures recovered this session enable
+data-driven rows that previously did not enumerate.
+
+All thirteen are named and dispositioned in `BethesdaMultitool/docs/bucket-b-dispositions.json`
+(copy at `TestOutput/pending-m2-1/bucket-b-dispositions-v1.json`):
+
+| Group | Count | Disposition |
+| --- | ---: | --- |
+| Redguard scenes | 3 | 2 owner-question (authored-empty `BWAGA001` ROB segment), 1 fix-required (rotation sign) |
+| Van Buren maps | 3 | fix-required |
+| FNV water types | 2 | fix prepared, deliberately unapplied pending the 499-cell census |
+| Shadowkey | 2 | fix-required |
+| NIF collision, B-spline animation, Starfield geometry | 1 each | fix-required |
+
+**The skip count is frozen as a first-class number**, because a failure that becomes a skip is not a
+fix — that is exactly how the earlier 26-to-15 "improvement" misled.
+
+**Gating rule recorded with the ledger:** M2.1 cannot claim rendered parity for a format family
+while a fix-required failure stands in that family. The two owner-question rows and the two prepared
+FNV rows do not block on their own, but each carries its written rationale.
+
 ### M0.3 export baseline, captured 2026-09-12
 
 The export half of M0.3, for the routes runnable with the corpora and binaries present.

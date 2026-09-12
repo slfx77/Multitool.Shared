@@ -55,7 +55,7 @@ modernization work.
 | M1.2 | Independent recovery inputs | Dedicated File Carver plus existing recovery tools | Explore changes do not change recovery jobs | Implemented; GUI input independence verified |
 | M1.3 | Virtualized thumbnails and recursive selection | Shared bounded newest-first worker and LRU cache, existing tri-state nodes | Visibility recycling, exclusions, no duplicate exports, bounded memory | BMT/AWT adapters and nine shared tests pass; same-path and empty-source GUI refresh verified |
 | M1.4 | Source lifetime | Shared BrowserSession snapshots and asynchronous leases | Cancellation, concurrent release and late decoder lifetime tests | Verified portable tests |
-| M2.1 | Normalized mesh export | Preserve NMT/AWT scene and material/animation extensions | NIF/SPT/Travels adapters and existing visual/export gates | Shared GLB writer and fidelity tests implemented; neutral adapters pending |
+| M2.1 | Normalized mesh export | Preserve NMT/AWT scene and material/animation extensions | Neutral adapters for **NIF, SpeedTree, Shadowkey and Oblivion PSP** (the latter two are what "Travels" denotes, per [neutral-scenes.md](neutral-scenes.md)), plus existing visual/export gates. Granny is **not** in this set - see the scope note below | Shared GLB writer and fidelity tests implemented; neutral adapters pending |
 | M2.2 | Normalized image/audio/video | RGBA8, streamed PCM and video contracts; shared WAVE exporter | Bounded buffers, clipping, cancellation, adapter parity | Contracts and WAVE tests implemented |
 | M2.3 | Organize readers and conversion | Media category then format; game-specific adapters | Dependency checks and unchanged parser/export behavior | Pending |
 | M2.4 | Remove Core-to-CLI orchestration | Move sprite/media operations to portable service layer | No Core references to CLI; thumbnail parity | Sprite pipeline moved to Core; focused parity tests pass |
@@ -84,6 +84,27 @@ modernization work.
 | R1 | Pinned shared source and rollout | Git submodules, direct project references, common production dependency versions and tracked locks | Fresh recursive builds without sibling checkouts or private shared feeds | Migration in progress; immutable package acceptance remains historical evidence |
 | R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Earlier application checkpoints passed focused Windows/Linux publish checks; final shared-source consumer matrix and macOS validation remain pending |
 | R3 | Publication | Separate prepared release action | Notices, package identity and consumer checks complete | Not published |
+
+
+### M2.1's adapter set, reconciled 2026-09-12
+
+Two ledgers disagreed. This row previously read "NIF/SPT/Travels adapters", while
+[neutral-scenes.md](neutral-scenes.md) states that "Bethesda NIF, SpeedTree, Shadowkey, and
+Oblivion PSP adaptation is still required". Those are the same set once "Travels" is expanded, so
+the row now names all four explicitly and the ambiguity is gone.
+
+**Granny is deliberately excluded, and that is a recorded decision rather than an omission.** It
+appears in neither ledger's remaining-work list. Both BethesdaMultitool and AweMultitool own Granny
+code, and BethesdaMultitool's `Gr2ModelGlbExporter` is a *second, independent* GLB writer separate
+from `GlbWriter` — so "add a Granny adapter" would not even mean the same integration point in the
+two applications. Shipping three adapters against an unexamined four-adapter claim, or building a
+fourth against a requirement no ledger states, would both be worse than naming the question:
+
+> **Open for the owner.** Does M2.1 require a Granny neutral adapter? If yes, whose — and for
+> BethesdaMultitool it must be placed at `Gr2ModelGlbExporter`'s boundary, not `GlbWriter`'s. If
+> no, M2.1 closes at four adapters and Granny moves to M2.2's scope or out of the program.
+
+Until that is answered, M2.1's acceptance is the four adapters named in the row above.
 
 ## Fixed decisions
 

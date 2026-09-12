@@ -39,7 +39,11 @@ param(
     [switch]   $BucketB,
     [switch]   $FailSkips,
     [string]   $Configuration = 'Release',
-    [string]   $Repo
+    [string]   $Repo,
+    # A full-suite reconciliation run is occasionally legitimate - the recorded Bucket B totals are
+    # whole-suite figures. Requiring an explicit switch AND a thread cap keeps that case expressible
+    # without normalising the accidental unfiltered run this wrapper exists to prevent.
+    [switch]   $AllowUnfiltered
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,7 +59,35 @@ if (-not (Test-Path $repo)) {
 }
 $exe  = Join-Path $repo "tests/BethesdaMultitool.Tests/bin/$Configuration/net10.0/BethesdaMultitool.Tests.exe"
 
-if (-not ($FilterClass -or $FilterMethod -or $FilterNamespace -or $FilterTrait)) {
+# pwsh -File collapses an array argument into a single comma-joined string, so a caller using
+# -File would otherwise hand us "'a','b'" as one filter and trip the wildcard guard below.
+# Normalise both invocation styles before validating.
+function Split-Filters([string[]] $values) {
+    if (-not $values) { return @() }
+    $out = @()
+    foreach ($v in $values) {
+        foreach ($part in ($v -split ',')) {
+            $t = $part.Trim().Trim("'").Trim('"')
+            if ($t) { $out += $t }
+        }
+    }
+    return $out
+}
+$FilterClass     = Split-Filters $FilterClass
+$FilterMethod    = Split-Filters $FilterMethod
+$FilterNamespace = Split-Filters $FilterNamespace
+$FilterTrait     = Split-Filters $FilterTrait
+
+if ($AllowUnfiltered) {
+    $cap = 0
+    if (-not [int]::TryParse($MaxThreads, [ref] $cap) -or $cap -lt 1 -or $cap -gt 4) {
+        [Console]::Error.WriteLine("-AllowUnfiltered requires an explicit -MaxThreads between 1 and 4; got '$MaxThreads'.")
+        [Console]::Error.WriteLine("An unfiltered run at one thread per CPU thread has previously exhausted this machine's memory.")
+        exit 2
+    }
+    Write-Host "bmt-test: UNFILTERED run explicitly authorised at --max-threads $MaxThreads. Expect 25-60 minutes."
+}
+elseif (-not ($FilterClass -or $FilterMethod -or $FilterNamespace -or $FilterTrait)) {
     [Console]::Error.WriteLine(@'
 Refusing to run BethesdaMultitool.Tests unfiltered.
 

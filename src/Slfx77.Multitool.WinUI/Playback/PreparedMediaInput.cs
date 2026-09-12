@@ -1,5 +1,6 @@
 using Windows.Media.Core;
 using Slfx77.Multitool.Core.Playback;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -25,6 +26,24 @@ public sealed class PreparedMediaInput : IAsyncDisposable
 
     /// <summary>The prepared source borrowed by the session's native player.</summary>
     public MediaSource Source { get; }
+
+    /// <summary>Optionally opens an independent normalized decoder for the exact same retained source bytes.</summary>
+    /// <remarks>The factory must never return a player-owned stream. It transfers a separate decoder and lease;
+    /// failed factories release partial resources. NativeMediaSession drains its scan before disposing this input.
+    /// Sound-bank, companion and synthesis choices must match the native preparation's actual inputs.</remarks>
+    public Func<CancellationToken, ValueTask<IAudioSource>>? OpenWaveformSource { get; private set; }
+
+    /// <summary>Attaches optional waveform decoding before transferring this input to a native session.</summary>
+    /// <param name="openSource">An independent decoder factory bound to the same already retained input bytes.</param>
+    /// <returns>This same owned input; no source, file, bytes or retention owners are copied or transferred.</returns>
+    /// <remarks>Configure only during preparation, before adoption. Existing FromWaveAsync behavior is unchanged.</remarks>
+    public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource)
+    {
+        ArgumentNullException.ThrowIfNull(openSource);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        OpenWaveformSource = openSource;
+        return this;
+    }
 
     /// <summary>Creates a file source, taking retention ownership only when construction succeeds.</summary>
     /// <param name="path">The absolute prepared-file path, owned independently of mutable source paths.</param>

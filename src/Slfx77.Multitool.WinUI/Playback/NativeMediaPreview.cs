@@ -18,12 +18,17 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public static readonly DependencyProperty IsAudioOnlyProperty = DependencyProperty.Register(
         nameof(IsAudioOnly), typeof(bool), typeof(NativeMediaPreview), new PropertyMetadata(false, OnAudioOnlyChanged));
 
+    /// <summary>Identifies hosts that reserve space for the optional shared waveform above audio transport.</summary>
+    public static readonly DependencyProperty ShowAudioWaveformProperty = DependencyProperty.Register(
+        nameof(ShowAudioWaveform), typeof(bool), typeof(NativeMediaPreview), new PropertyMetadata(false, OnAudioOnlyChanged));
+
     /// <summary>Identifies the video surface height, excluding the measured native transport row.</summary>
     public static readonly DependencyProperty VideoContentHeightProperty = DependencyProperty.Register(
         nameof(VideoContentHeight), typeof(double), typeof(NativeMediaPreview), new PropertyMetadata(double.NaN, OnVideoContentHeightChanged));
 
     private readonly MediaPlayerElement _element = new();
     private readonly NativeVideoLayout _videoLayout;
+    private readonly NativeAudioWaveform _waveform;
     private readonly PresentationActivity _activity;
     private MediaPlayer? _player;
     private MediaPlaybackSession? _playbackSession;
@@ -49,7 +54,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         };
         ((PreviewMediaTransportControls)_element.TransportControls).NativeStopRequested += OnNativeStopRequested;
         _videoLayout = new NativeVideoLayout(_element);
-        Content = _element;
+        _waveform = new NativeAudioWaveform(() => IsPresentationActive) { Visibility = Visibility.Collapsed };
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.Children.Add(_waveform);
+        Grid.SetRow(_element, 1);
+        layout.Children.Add(_element);
+        Content = layout;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         _activity = new PresentationActivity(this, OnPresentationDeactivated);
@@ -60,6 +72,9 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
     /// <summary>The stock transport configuration for an application's supported native capabilities.</summary>
     public MediaTransportControls TransportControls => _element.TransportControls;
+
+    /// <summary>The retained native waveform, using this preview's borrowed session rather than another player.</summary>
+    public NativeAudioWaveform AudioWaveform => _waveform;
 
     /// <summary>Whether the native view is currently presented in its owning pane.</summary>
     public bool IsPresentationActive => _activity.IsActive;
@@ -80,6 +95,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         get => (bool)GetValue(IsAudioOnlyProperty);
         set => SetValue(IsAudioOnlyProperty, value);
+    }
+
+    /// <summary>Enables waveform presentation in an audio host that allows its additional measured height.</summary>
+    /// <remarks>The default preserves existing compact hosts. Unsupported decoding is displayed explicitly when enabled.</remarks>
+    public bool ShowAudioWaveform
+    {
+        get => (bool)GetValue(ShowAudioWaveformProperty);
+        set => SetValue(ShowAudioWaveformProperty, value);
     }
 
     /// <summary>Reserves a positive video-surface height, or NaN to fit the available space above the stock transport.</summary>
@@ -138,10 +161,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         if (_playbackSession is not null) _playbackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
         _player = player;
         _playbackSession = player?.PlaybackSession;
+        _waveform.SetSession(_playbackSession);
         _element.SetMediaPlayer(player);
         if (_element.TransportControls is PreviewMediaTransportControls controls)
             controls.SetTimelineSession(_playbackSession);
         _element.TransportControls.IsEnabled = player is not null;
+        RefreshAudioLayout();
         if (player is not null)
         {
             _volume = player.Volume;
@@ -161,6 +186,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         if (ReferenceEquals(_localization, localization)) return;
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = localization;
+        _waveform.SetLocalization(localization);
         if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
         OnLanguageChanged(this, EventArgs.Empty);
     }
@@ -177,6 +203,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
         _disposed = true;
         _activity.Dispose();
+        _waveform.Dispose();
         _videoLayout.Dispose();
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
@@ -192,7 +219,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private void OnNativeStopRequested(object? sender, EventArgs args)
     {
         if (!_disposed && _player is not null && ReferenceEquals(sender, _element.TransportControls))
+        {
+            _waveform.CancelGesture();
             NativeStopRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Finds the retained window-owned display service after the view is mounted.</summary>
@@ -232,6 +262,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Stops the media clock and resets a seekable source without changing its volume or ownership.</summary>
     private void StopForDeparture()
     {
+        _waveform.CancelGesture();
         DismissTransientUi();
         if (_player is null)
         {
@@ -295,6 +326,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Closes only this native transport's stock flyout while leaving playback state and ownership intact.</summary>
     private void DismissTransientUi()
     {
+        _waveform.CancelGesture();
         if (_element.TransportControls is PreviewMediaTransportControls controls)
         {
             controls.DismissTransientUi();
@@ -323,6 +355,8 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
 
         MinHeight = IsAudioOnly ? 72 : 0;
+        _element.MinHeight = IsAudioOnly ? 72 : 0;
+        _waveform.Visibility = IsAudioOnly && ShowAudioWaveform && _player is not null ? Visibility.Visible : Visibility.Collapsed;
         _videoLayout.IsAudioOnly = IsAudioOnly;
     }
 

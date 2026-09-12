@@ -49,6 +49,12 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Whether native cancellation callbacks must be excluded from the owner's command route.</summary>
     internal bool IsCancelingDrag => _cancelingDrag;
 
+    /// <summary>The measured native thumb width, used to align optional waveform drawing with the actual seek track.</summary>
+    internal double ThumbWidth => _thumb?.ActualWidth ?? 0;
+
+    /// <summary>Reports native thumb attachment or size changes without replacing the SDK template.</summary>
+    internal event EventHandler? TrackLayoutChanged;
+
     /// <summary>Raised after the actual native thumb starts dragging.</summary>
     internal event EventHandler? DragStarted;
 
@@ -114,6 +120,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _slider.IsThumbToolTipEnabled = false;
         DragStarted = null;
         DragCompleted = null;
+        TrackLayoutChanged = null;
     }
 
     /// <summary>Formats the current native slider value for its existing timestamp tooltip.</summary>
@@ -210,12 +217,14 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _thumb.PointerExited += OnPointerExited;
         _thumb.DragStarted += OnDragStarted;
         _thumb.DragCompleted += OnDragCompleted;
+        _thumb.SizeChanged += OnThumbSizeChanged;
         if (_toolTip is not null)
         {
             _toolTip.Placement = PlacementMode.Bottom;
             AutomationProperties.SetAutomationId(_toolTip, _automationId);
         }
         RefreshFormat();
+        TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Removes only owned observers and leaves the SDK's attached tooltip in place.</summary>
@@ -228,11 +237,15 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             _thumb.PointerExited -= OnPointerExited;
             _thumb.DragStarted -= OnDragStarted;
             _thumb.DragCompleted -= OnDragCompleted;
+            _thumb.SizeChanged -= OnThumbSizeChanged;
         }
         _dragging = false;
         _thumb = null;
         _toolTip = null;
     }
+
+    /// <summary>Reports the actual SDK thumb extent after native measure or a theme change.</summary>
+    private void OnThumbSizeChanged(object sender, SizeChangedEventArgs args) => TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Finds the existing SDK horizontal thumb without changing its template or native gestures.</summary>
     /// <param name="parent">The current native slider subtree.</param>

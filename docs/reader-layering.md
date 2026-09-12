@@ -39,7 +39,7 @@ counted by reason in the report's `edgeCensus`, so coverage is a number rather t
 **A clean result means no resolved first-party dependency crosses the layering. It is not a claim
 that the layering holds at runtime.**
 
-### A coverage limit found later, while trying to use this tool for something else
+### A coverage limit found later — which also undercounted this page's own result
 
 `SourceAnalyzer` deliberately refuses to bind a `ProjectReference` that carries
 `AdditionalProperties`, recording it as an unresolved edge. That is exactly the cross-target-framework
@@ -51,10 +51,24 @@ unresolved, 55%**.
 So this rule is blind across those references, and a *cross-repository* layering question — "does
 this application reach into shared WinUI's internals?" — cannot be asked of it today.
 
-**Neither measurement on this page is affected**, which was checked rather than assumed. BMT's census
-is scoped to one project, and its own census line already reported 6,264 unresolved of 240,256 call
-edges (2.6%). The shared policy's `Media` references `Core` with a plain `ProjectReference` and no
-`AdditionalProperties`, so those edges bind normally.
+The shared `Core`/`Media` measurement is unaffected: `Media` references `Core` with a plain
+`ProjectReference`, and re-running after the fix gives the identical 497 judged, 0 violations.
+
+**The BMT measurement was affected, and by more than half.** I first reasoned it was safe because its
+scope is one project — but BethesdaMultitool's own references to its sibling projects use the same
+pinned form, and an unbound reference degrades type inference across the whole compilation, not just
+at the boundary. Re-measuring after the resolver fix:
+
+| | Before the fix | After |
+| --- | ---: | ---: |
+| Scoped files classified | 1,952 | **2,209** |
+| First-party dependencies judged | 21,203 | **46,009** |
+| Distinct crossings | **7** | **15** |
+
+So **the 7 recorded below was an undercount**, caused by the very blind spot found afterwards. Four
+crossings and four files were invisible, not absent. The count is corrected here rather than the
+earlier figure being edited away; the fix is commit `710ad0d`'s successor, and the earlier run is
+retained as `bmt-layering-v1.json`.
 
 ### Evidence that the rule is not vacuous
 
@@ -77,10 +91,10 @@ coverage errors. Policy: [`bethesda-layering.json`](../src/Slfx77.Multitool.DevT
 
 | | |
 | --- | --- |
-| Scoped files, all classified | **1,952** (0 unclassified, with `requireEveryScopedFileClassified`) |
-| First-party dependencies judged | **21,203** |
-| Distinct source-level crossings | **7** |
-| Violation entries | 14 — each crossing appears once per target framework, and BMT has two |
+| Scoped files, all classified | **2,209** (0 unclassified, with `requireEveryScopedFileClassified`) |
+| First-party dependencies judged | **46,009** |
+| Distinct source-level crossings | **15** |
+| Recorded entries | 30 — each crossing appears once per target framework, and BMT has two |
 
 ### The taxonomy as recorded is wrong, and the tree is not disordered
 
@@ -100,8 +114,11 @@ Adding `Core/Imaging/` to scope and classifying `DaggerfallTextureFile.cs` as th
 Redguard ships the same XnGine archives) took it to **7**.
 
 So M2.3's premise does not survive measurement. The reader tree is not a flat mixture needing 2,258
-files moved; it is already ordered to within 7 dependencies out of 21,203, and what it actually
-needed was a taxonomy with the right number of tiers.
+files moved; it is already ordered to within **15 dependencies out of 46,009**, and what it actually
+needed was a taxonomy with the right number of tiers. (That 296 → 16 → 7 path was walked against the
+pre-fix inventory. Re-running every step against the corrected one is not necessary to reach the
+same conclusion — the two omitted tiers account for the same misclassifications either way — but the
+residue is 15, not 7.)
 
 | Layer | Files | What it is |
 | --- | --- | --- |
@@ -127,6 +144,22 @@ eighth fails immediately. An allowance reports how many dependencies it covered:
 dead and can be deleted, a rising number means it is widening. **Recorded is not fixed** — this is
 M2.3's residue, and the row in `program.md` says so.
 
+**Four of the fifteen became visible only after the resolver fix**, and they are the most
+structurally interesting of the set:
+
+| From | To | Disposition |
+| --- | --- | --- |
+| `Formats/Archives/IArchiveBackend.cs` | `Formats/Bsa/Index/ArchiveReader.cs` | pending-move — the archive contract aliases `ArchiveReader.ArchiveEntry` **on its first line**, so the bottom tier cannot compile without a type nested inside the format tier. That entry record is every backend's shared vocabulary and belongs beside the contract |
+| `Formats/Bsa/Index/ArchiveReader.cs` | `Formats/Archives/Ba2Backend.cs` | pending-inversion — the facade type-tests its own backend (`Backend is Ba2Backend`) to expose a format-specific extractor |
+| `Formats/Bsa/Index/ArchiveReader.cs` | `Formats/Archives/BsaBackend.cs` | pending-inversion — same pattern, through `Backend as BsaBackend` and a `BsaFileRecord` test |
+| `Media/Audio/Dialogue/DialoguePluginIdentity.cs` | `Formats/Esm/Parsing/EsmFileHeader.cs` | pending-inversion — the crossing already recorded against `EsmParser`, reaching its returned header type too. The name appears **nowhere in the source**; it arrives by inference on the parser's return value, which is exactly why it stayed hidden while type resolution was degraded |
+
+Four small top-level files — `BatchConversionResult.cs`, `FileCategory.cs`, `FormatSignature.cs`,
+`ParseResult.cs` — became visible at the same time and are now classified into the contract tier
+beside `ConversionResult.cs`.
+
+The eleven recorded before the fix:
+
 | From | To | Count | Disposition |
 | --- | --- | --- | --- |
 | `Formats/Bsa/Extraction/BsaExtractor.cs` | `Formats/FormatRegistry.cs` | 4 | pending-inversion — conversion reaching out of a reader directory mid-extraction; inject the converter the caller already chose |
@@ -135,8 +168,8 @@ M2.3's residue, and the row in `program.md` says so.
 | `Core/Imaging/IndexedBitmap.cs` | `Formats/Dds/DecodedTexture.cs` | 2 | pending-move — owner question: does `DecodedTexture` belong in the media category, or the conversion beside DDS? |
 | `Core/Media/Audio/Dialogue/DialoguePluginIdentity.cs` | `Formats/Esm/Parsing/EsmParser.cs` | 2 | pending-inversion — a dialogue service parsing an ESM header it should be handed |
 
-Ratchet verified: deleting the `ArchiveReader` allowance turns the run red with exactly its two
-entries and exit 1.
+Ratchet verified twice, once per measurement: deleting an allowance turns the run red with exactly
+that crossing's entries and exit 1.
 
 ## Measured: Multitool.Shared
 

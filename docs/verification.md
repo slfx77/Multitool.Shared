@@ -270,6 +270,28 @@ Neither M2.3 measurement is affected - BMT's scope is one project and already re
 unresolved share, and shared's `Media` references `Core` plainly - but that was checked, not
 assumed.
 
+**The fix, and what it corrected.** Accepting only the properties that provably cannot change the
+compiled source set - a cleared `TargetFrameworks`, cleared runtime identifiers, the two publish
+switches, and a `GlobalPropertiesToRemove` naming only those - binds the pinned references while
+still refusing anything that could alter compilation. `DefineConstants` is the case that matters and
+is pinned by a negative test: it changes conditional compilation, so binding a reference that set it
+would analyse source the real build never sees. Six new DevTools cases; reverting the acceptance
+turns the positive one red.
+
+Measured effect: the gallery's unresolved call edges fall **2,003 to 1,262**, calls resolving into
+Direct3D12 go **0 to 151**, and the original question is answerable - the native gate reaches **24 of
+26** device-bound files, missing only `Direct3D12GraphicsLease.cs` and `NativeSceneCameraGesture.cs`.
+
+**And it corrected M2.3's own published result.** I had reasoned BMT's layering was safe because its
+scope is one project; that was wrong, because BethesdaMultitool's references to its sibling projects
+use the same pinned form, and an unbound reference degrades type inference across the whole
+compilation rather than only at the boundary. Re-measured: **2,209 files (was 1,952), 46,009
+dependencies judged (was 21,203), 15 distinct crossings (was 7)**. Four crossings and four files were
+invisible, not absent - including `IArchiveBackend.cs` aliasing `ArchiveReader.ArchiveEntry` on its
+first line, which makes the contract tier uncompilable without a type nested in the format tier. The
+shared `Core`/`Media` measurement is genuinely unaffected and re-runs identical at 497 judged, 0
+violations.
+
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's
 capture does not use it or any Direct3D12 path - `HeadlessCapture` opens `Microsoft.Web.WebView2.Core`,
@@ -556,6 +578,10 @@ One fixture dependency has no call site at all — a property type — and is st
 | Authored callables inventoried | 707 (Core, Media, Core.Tests, SharpGLTF) | 56,342 across 18 evaluations, `complete`, 0 errors |
 | Scoped files classified | 124, 0 unclassified | 1,952, 0 unclassified |
 | First-party dependencies judged | 497 | 21,203 |
+
+> Both BMT figures above are the pre-fix measurement, retained as the record of what was run
+> that day. The corrected ones are 2,209 files and 46,009 dependencies with 15 crossings; see
+> the Phase 4.0 entry above.
 | Distinct crossings | **0** | **7** |
 
 **The BMT tree is not disordered.** The first run against the three tiers M2.3 names produced 296

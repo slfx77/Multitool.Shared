@@ -287,6 +287,92 @@ public sealed class SemanticProjectTests
         Assert.Equal(before, Files(fixture.Root));
     }
 
+    /// <summary>
+    ///     Binds a reference that only pins one target framework of a multi-targeted project.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         This exact metadata shape is how every WinUI reference in this program is written, and
+    ///         refusing it cost more than it protected: the ControlGallery's references to WinUI and
+    ///         Direct3D12 both came back unresolved, which left <b>2,003 of its 3,639 call edges</b>
+    ///         unresolvable and made the native gate impossible to audit from the graph.
+    ///     </para>
+    ///     <para>
+    ///         Each accepted property decides how the referenced project is built or published, never
+    ///         which source it compiles. Clearing <c>TargetFrameworks</c> only suppresses the
+    ///         multi-targeting fan-out that the accompanying <c>TargetFramework</c> already resolves;
+    ///         the runtime identifiers select publish assets; the last two are publish switches. The
+    ///         companion <c>GlobalPropertiesToRemove</c> names the same properties so the pinned values
+    ///         survive inheritance.
+    ///     </para>
+    /// </remarks>
+    [Fact]
+    public async Task AReferenceThatOnlyPinsOneFrameworkBindsToSource()
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Target/Target.csproj", Project("net10.0"));
+        fixture.Write("src/Target/Target.cs",
+            "namespace Fixture; public static class Target { public static int Read() => 1; }");
+        fixture.Write("src/Caller/Caller.csproj", Project("net10.0", "../Target/Target.csproj")
+            .Replace("Include=\"../Target/Target.csproj\"",
+                "Include=\"../Target/Target.csproj\" "
+                + "AdditionalProperties=\"TargetFramework=net10.0;TargetFrameworks=;RuntimeIdentifier=;"
+                + "RuntimeIdentifiers=;SelfContained=false;PublishSingleFile=false\" "
+                + "GlobalPropertiesToRemove=\"TargetFramework;TargetFrameworks;RuntimeIdentifier;"
+                + "RuntimeIdentifiers;SelfContained;PublishSingleFile\"", StringComparison.Ordinal));
+        fixture.Write("src/Caller/Caller.cs",
+            "public static class Caller { public static int Read() => Fixture.Target.Read(); }");
+
+        var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains(inventory.Edges, edge => edge.Kind == "project-reference"
+                                                 && edge.Resolution == "resolved-from-source");
+        Assert.DoesNotContain(inventory.Edges, edge => edge.Detail is not null
+            && edge.Detail.Contains("Unsupported reference metadata", StringComparison.Ordinal));
+
+        // The point of binding it: the call now has a real target instead of an unresolved node.
+        Assert.Contains(inventory.Edges, edge => edge.Kind == "call" && edge.Resolution == "resolved"
+            && edge.To.EndsWith("::M:Fixture.Target.Read", StringComparison.Ordinal));
+    }
+
+    /// <summary>Keeps refusing overrides that could change which source the reference compiles.</summary>
+    /// <param name="metadata">One evaluated override outside the framework-pinning set.</param>
+    /// <remarks>
+    ///     <c>DefineConstants</c> is the case that matters most: it changes conditional compilation,
+    ///     so binding a reference that sets it would analyse source the real build never sees. A
+    ///     non-empty <c>TargetFrameworks</c> or runtime identifier selects a different framework or
+    ///     asset set than the pinned one implies, and a <c>GlobalPropertiesToRemove</c> naming
+    ///     anything outside the set removes a property this evaluator has not accounted for.
+    /// </remarks>
+    [Theory]
+    [InlineData("AdditionalProperties=\"DefineConstants=EXTRA\"")]
+    [InlineData("AdditionalProperties=\"TargetFramework=net10.0;TargetFrameworks=net9.0\"")]
+    [InlineData("AdditionalProperties=\"TargetFramework=net10.0;RuntimeIdentifier=win-x64\"")]
+    [InlineData("GlobalPropertiesToRemove=\"Configuration\"")]
+    [InlineData("GlobalPropertiesToRemove=\"TargetFramework;DefineConstants\"")]
+    public async Task AnOverrideBeyondFrameworkPinningStaysUnresolved(string metadata)
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Target/Target.csproj", Project("net10.0"));
+        fixture.Write("src/Target/Target.cs",
+            "namespace Fixture; public static class Target { public static int Read() => 1; }");
+        fixture.Write("src/Caller/Caller.csproj", Project("net10.0", "../Target/Target.csproj")
+            .Replace("Include=\"../Target/Target.csproj\"",
+                "Include=\"../Target/Target.csproj\" " + metadata, StringComparison.Ordinal));
+        fixture.Write("src/Caller/Caller.cs",
+            "public static class Caller { public static int Read() => Fixture.Target.Read(); }");
+
+        var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains(inventory.Edges, edge => edge.Kind == "project-reference"
+            && edge.Resolution == "unresolved" && edge.Detail is not null
+            && edge.Detail.Contains("Unsupported reference metadata", StringComparison.Ordinal));
+        Assert.DoesNotContain(inventory.Edges, edge => edge.From == "project:src/Caller/Caller.csproj@net10.0"
+                                                       && edge.Resolution == "resolved-from-source");
+    }
+
     /// <summary>Creates an SDK project whose build/restore targets must never be invoked by inventory.</summary>
     /// <param name="framework">The explicitly declared fixture target framework.</param>
     /// <param name="reference">Optional source project reference relative to this project.</param>

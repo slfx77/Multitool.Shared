@@ -151,6 +151,42 @@ internal static class MsBuildReader
         return Path.GetFullPath(path.Length > 0 ? path : Path.Combine(directory, String(item, "Identity")));
     }
 
+    /// <summary>
+    ///     Properties a reference may set or clear purely to pin one target framework of a
+    ///     multi-targeted project.
+    /// </summary>
+    /// <remarks>
+    ///     Every one of these decides how the referenced project is <em>built or published</em>, not
+    ///     which source files it compiles: clearing <c>TargetFrameworks</c> only stops the
+    ///     multi-targeting fan-out that the accompanying <c>TargetFramework</c> already resolves, the
+    ///     runtime identifiers select publish assets, and the last two are publish switches. Source
+    ///     evaluation reads none of them, so a reference that touches only these can still be bound
+    ///     to a source compilation.
+    /// </remarks>
+    private static readonly HashSet<string> FrameworkPinningProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TargetFramework", "TargetFrameworks", "RuntimeIdentifier", "RuntimeIdentifiers",
+        "SelfContained", "PublishSingleFile"
+    };
+
+    /// <summary>Recognizes an assignment that only pins a framework and cannot change compiled source.</summary>
+    /// <param name="name">Property being assigned.</param>
+    /// <param name="value">Assigned value, commonly empty to clear an inherited one.</param>
+    /// <returns>Whether source evaluation can proceed despite this assignment.</returns>
+    /// <remarks>
+    ///     <c>TargetFrameworks</c> and the two runtime identifiers are accepted only when cleared.
+    ///     Assigning them a value would select a different framework or asset set than the pinned
+    ///     <c>TargetFramework</c> implies, which this evaluator does not reproduce.
+    /// </remarks>
+    private static bool PinsOneFrameworkOnly(string name, string value)
+    {
+        if (!FrameworkPinningProperties.Contains(name)) return false;
+
+        return name.Equals("SelfContained", StringComparison.OrdinalIgnoreCase)
+               || name.Equals("PublishSingleFile", StringComparison.OrdinalIgnoreCase)
+               || value.Length == 0;
+    }
+
     /// <summary>Captures compile participation, explicit framework and aliases without running reference-resolution targets.</summary>
     /// <param name="item">Evaluated ProjectReference metadata.</param>
     /// <param name="directory">Absolute containing project directory.</param>
@@ -170,11 +206,18 @@ internal static class MsBuildReader
                     if (framework is not null && framework != value) unsupported.Add("conflicting framework overrides");
                     framework = value;
                 }
-                else unsupported.Add(name + "=" + assignment);
+                else if (parts.Length != 2 || !PinsOneFrameworkOnly(parts[0].Trim(), parts[1].Trim()))
+                {
+                    unsupported.Add(name + "=" + assignment);
+                }
             }
         }
-        foreach (var name in new[] { "SetConfiguration", "SetPlatform", "GlobalPropertiesToRemove", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets" })
+        foreach (var name in new[] { "SetConfiguration", "SetPlatform", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets" })
             if (String(item, name).Length > 0) unsupported.Add(name + "=" + String(item, name));
+        var removals = String(item, "GlobalPropertiesToRemove")
+            .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (removals.Any(name => !FrameworkPinningProperties.Contains(name)))
+            unsupported.Add("GlobalPropertiesToRemove=" + String(item, "GlobalPropertiesToRemove"));
         if (string.Equals(String(item, "EmbedInteropTypes"), "true", StringComparison.OrdinalIgnoreCase))
             unsupported.Add("EmbedInteropTypes=true");
         var aliases = String(item, "Aliases").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

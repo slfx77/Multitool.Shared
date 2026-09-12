@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Audio;
@@ -23,6 +24,7 @@ public sealed class PcmStreamAudioSource : IAudioSource
     private long _remainingFrames;
     private bool _disposed;
     private Exception? _readFailure;
+    private ExceptionDispatchInfo? _disposeFailure;
 
     /// <summary>Accepts a readable stream positioned at a validated, tightly packed PCM range.</summary>
     /// <param name="stream">The independently owned stream, already positioned by its container adapter.</param>
@@ -136,15 +138,27 @@ public sealed class PcmStreamAudioSource : IAudioSource
     private static int ReadSigned24(ReadOnlySpan<byte> bytes) =>
         (bytes[0] | bytes[1] << 8 | bytes[2] << 16) << 8 >> 8;
 
-    /// <summary>Waits for an active read and releases the owned stream once; repeated callers also await completion.</summary>
+    /// <summary>Waits for an active read and releases the owned stream once; repeated callers also observe any retained failure.</summary>
     public async ValueTask DisposeAsync()
     {
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                _disposeFailure?.Throw();
+                return;
+            }
             _disposed = true;
-            if (!_leaveOpen) await _stream.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+                if (!_leaveOpen) await _stream.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception failure)
+            {
+                _disposeFailure = ExceptionDispatchInfo.Capture(failure);
+                throw;
+            }
         }
         finally { _gate.Release(); }
     }

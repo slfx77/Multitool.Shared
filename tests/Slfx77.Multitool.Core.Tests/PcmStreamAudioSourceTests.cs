@@ -126,6 +126,27 @@ public sealed class PcmStreamAudioSourceTests
         Assert.Equal(1, stream.DisposeCalls);
     }
 
+    /// <summary>Concurrent and later disposal callers all observe one failed stream retirement instead of false success.</summary>
+    [Fact]
+    public async Task FailedDisposalRemainsVisibleToEveryCaller()
+    {
+        var failure = new IOException("Expected retained PCM stream failure.");
+        using var stream = new PcmTestStream(new byte[] { 128 }) { BlockDisposal = true, DisposalFailure = failure };
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 1);
+        var first = source.DisposeAsync().AsTask();
+        await stream.DisposalStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        var second = source.DisposeAsync().AsTask();
+        Assert.False(first.IsCompleted);
+        Assert.False(second.IsCompleted);
+        stream.AllowDisposal.TrySetResult();
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => first));
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => second));
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => source.DisposeAsync().AsTask()));
+        Assert.Equal(1, stream.DisposeAttempts);
+        Assert.Equal(0, stream.DisposeCalls);
+        Assert.True(stream.CanRead);
+    }
+
     /// <summary>Cancellation before admission neither reads bytes nor poisons an otherwise usable source.</summary>
     [Fact]
     public async Task PrecancellationLeavesSourceUsable()

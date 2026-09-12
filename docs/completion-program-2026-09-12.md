@@ -146,7 +146,50 @@ admission is isolated at `.worktrees/native-material-admission-v1`, commit
 `8215fc9b5102417b956f321f34967c82940618f9`. Shared main is clean of those pending
 implementations. None is accepted or adopted by the complete build checkpoints above.
 
-Native and cache SDK attempts were refused before execution by the agreed 4 GiB
-free-memory guard. The refusals are evidence of admission behavior, not build or
-test passes. Continue with their actual portable tests and native/consumer builds
-when capacity is available; the threshold and foreign processes remain unchanged.
+The initial native and cache SDK attempts were refused before execution by the
+agreed 4 GiB free-memory guard. Those refusals remain historical admission
+evidence. The later portable run below was admitted; native/consumer builds and
+the other candidates remain separately unverified.
+
+## Continued implementation and acceptance
+
+The original milestones and TB1–TB6 remain active. The following are additional
+isolated, reviewable checkpoints; none advances an original application HEAD,
+index or release pin.
+
+| Component | Implementation checkpoint | Consumer integration | Current acceptance |
+| --- | --- | --- | --- |
+| TB1 native rows/thumbnails, metadata and per-browser layout preference | Shared `8a1b6087bcbc2cc7dc493c8737acffb0936e573e`, based on cache `eb9d800` | AWT Textures `504e29e657f552e44b20d23d471aecdac70a4a84`, exact Shared `8a1b608` | Portable preference/cache tests passed at earlier `3785479`; subsequent test-token edits require rerun. WinUI, AWT and other consumers remain unvalidated. Shared search/filter/tree orchestration and export-check adoption remain open. |
+| TB5 progressive per-channel waveform envelope | Shared `391d35dff2134d69220f0ab258a4c28f6f473358` | Independent owned PCM source seam; native session clock and waveform presentation not integrated yet | Thirty authored cases, unrun. Guarded test attempt timed out before SDK execution. |
+| Milestone 4 native ASE Models route | Existing native material admission `8215fc9` | AWT `15bc3145d87a8ac4a3a5d8be46551dc507847a4c`, opt-in `--viewer-parity`, direct shared document, source leases, shared camera and geometric picking | Twenty-five authored cases, unrun. Dependency locks, build, native lifecycle and actual rendered/readback comparison remain open. Existing viewing/capture paths remain available. |
+| Milestone 3 Bethesda material preparation | BMT `59c63252d1d983f919d1d01bfc30b205965fc0a9`, based on full checkpoint `fb75e345` and Shared `2d498be` | Legacy writer and normalized adapter consume one prepared material policy; unrepresented channels explicitly decline | Independent source/default/API review and syntax checks; sixteen fixture cases unrun. Existing SpeedTree census remains 0/10. No corpus or rendered-parity claim. |
+
+The AWT browser candidate lives at
+`C:\dev\Multitool-validation\20260912-browser\AweMultitool`; the native candidate
+at the corresponding `20260912-native` directory. BMT material work is at
+`C:\dev\Multitool-worktrees\bmt-material-preparation-20260912`. Shared browser and
+waveform candidates are `.worktrees/browser-modes-v1` and `.worktrees/waveform-v1`.
+Their component documents record source/adoption boundaries and outstanding gates.
+
+The real portable run used committed Shared `378547936b18107e16499717fda2481c4f97da15`
+with one node, isolated compilation and the existing 4 GiB guard, which admitted
+at 4.06 GiB free. Core/Media built and Core.Tests passed **411**, failed **0**, and
+skipped **5**, total **416**. The five skips were four cache-link cases and one
+folder-source link case because Windows denied symbolic-link creation. The runner
+used .NET 10.0.12; the installed SDK reports 10.0.400. This is one portable test
+project, not a new combined-suite total or GUI acceptance.
+
+PE/PDB checks matched 48 test, 118 Core and 22 Media source files before later
+test edits. Core also records 17 virtual generated documents separately. The
+documented upstream SharpGLTF warnings remain scoped to their exception. Actionable
+cache-test cancellation warnings were repaired afterward in `8a1b608`; their
+compiler/test rerun remains open. The original successful binary is still tied to
+`3785479`, not silently relabeled as the later source.
+
+Evidence is copied under
+`TestOutput/build-coordination-adoption-20260912/evidence-candidates-continued`:
+portable runner and PDB receipts, the waveform admission refusal, exact consumer
+source manifests and BMT review/commit verification. C# syntax-parser limitations
+for empty collection expressions are recorded; parsing is not compiler evidence.
+Native readiness, complete consumer builds/publishes, portable platform gates,
+all remaining feature integration and quality coverage remain outstanding.

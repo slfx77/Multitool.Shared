@@ -41,6 +41,13 @@ full-source validation commits and their current exact Shared pin. Original
 application HEADs and staging are retained. Validation clones live outside the
 original repositories under `C:\dev\Multitool-validation\20260912-build-v1`.
 
+The completion record also tracks separate current AWT browser/native and BMT
+material candidates, plus shared waveform processing. These are implementation
+branches with explicit acceptance gaps, not replacements for the historical
+accepted boundaries below. AWT Textures now has a candidate using Shared's actual
+List/Thumbnail controls; its remaining browser/export workflow and the other
+consumers still require their own migration and parity gates.
+
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.
 

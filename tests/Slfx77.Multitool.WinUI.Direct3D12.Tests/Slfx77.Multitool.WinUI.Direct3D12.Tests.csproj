@@ -13,15 +13,10 @@
   </ItemGroup>
   <ItemGroup>
     <!--
-      Direct3D12 targets net10.0-windows and links a GPU, so its own assembly cannot be referenced
-      from a portable test project. Of its 48 source files, 22 are portable and 26 are device-bound.
-      That split is measured by compiling, not by scanning usings: portability is a property of a
-      set rather than of a lone file, so it is the largest set that builds against Core and Media
-      alone, grown one file at a time. An earlier using-scan said 27/21 and was wrong. Six portable
-      files are covered by Slfx77.Multitool.WinUI.Tests, fifteen here, and NativeSceneInspectionSnapshot
-      is a positional record whose every member is compiler-generated, so a test over it would assert
-      the compiler. Files are listed one at a time rather than globbed, so adding a GPU dependency to
-      one of them breaks this build instead of silently pulling a device into a portable suite.
+      The renderer assembly targets Windows. This explicit source allowlist exercises its portable
+      policies against Core and Media without loading a GPU or Windows GUI runtime. An accidental
+      platform dependency in an included file must fail this build. Other portable policies are
+      covered by Slfx77.Multitool.WinUI.Tests; native behavior requires its separate rendering gates.
     -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderParameters.cs" Link="Scenes/SceneRenderParameters.cs" />
@@ -32,6 +27,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraInputOptions.cs" Link="Scenes/NativeSceneCameraInputOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs" Link="Scenes/NativeScenePreparationOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs" Link="Scenes/NativeSceneCleanupException.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Trace.cs" Link="Direct3D12Trace.cs" />

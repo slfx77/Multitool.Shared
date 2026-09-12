@@ -30,7 +30,7 @@ internal sealed class SceneTexturePixels
     /// <summary>Gets retained decoded pixel payload, excluding headers, borrowed document images and decoder intermediates.</summary>
     internal long PixelBytes { get; }
 
-    /// <summary>Admits each referenced PNG's chunks and complete filtered image data before Windows reconstructs its pixels.</summary>
+    /// <summary>Admits selected native materials and referenced PNG data before Windows reconstructs image pixels.</summary>
     /// <param name="pose">An already validated scene/instance domain; sampling an animation is not required.</param>
     /// <param name="maximumEncodedImageBytes">Positive limit on the single encoded PNG copied for each native decoder.</param>
     /// <param name="maximumPixelBytes">Nonnegative total retained RGBA8 payload limit across referenced images.</param>
@@ -39,7 +39,7 @@ internal sealed class SceneTexturePixels
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A budget is invalid.</exception>
     /// <exception cref="InvalidDataException">An image exceeds a limit, fails bounded PNG admission, or native dimensions disagree.</exception>
-    /// <exception cref="NotSupportedException">A 16-bit PNG or unknown critical chunk needs another native capability.</exception>
+    /// <exception cref="NotSupportedException">A selected material, 16-bit PNG or unknown critical chunk needs another native capability.</exception>
     /// <exception cref="OverflowException">A source dimension exceeds a checked managed buffer domain.</exception>
     /// <exception cref="OperationCanceledException">Preparation is canceled.</exception>
     /// <remarks>Encoded copies and retained pixels are bounded separately. Windows codec working memory
@@ -54,6 +54,7 @@ internal sealed class SceneTexturePixels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEncodedImageBytes);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumPixelBytes);
         cancellationToken.ThrowIfCancellationRequested();
+        NativeSceneMaterialAdmission.Validate(pose, cancellationToken);
         var selected = new SortedSet<int>();
         foreach (var instance in pose.Instances)
         {

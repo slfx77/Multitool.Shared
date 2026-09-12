@@ -174,17 +174,49 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+### Suite determinism, measured 2026-09-12
+
+M0.3 recorded that both applications' counts were unstable between runs — NeversoftMultitool
+13 then 16 failures, BethesdaMultitool 8 then 7 — and concluded that a flaky gate is not a gate.
+Three consecutive full NeversoftMultitool runs now report identical counts:
+
+| Run | Total | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 8,923 | 7,246 | 1,676 | 1 |
+| 2 | 8,923 | 7,246 | 1,676 | 1 |
+| 3 | 8,923 | 7,246 | 1,676 | 1 |
+
+The single failure is the same one every time. **The gate is therefore usable now**, and the
+Phase 1 exit condition is met for this application without changing production code.
+
+That is not the same as the flakiness being fixed. The wall-clock dependency is real and located:
+`AudioProcessRunnerTests.RunAsync_QuietLiveTreeHasNoEncodeDeadlineAndCancellationKillsBothProcesses`
+sleeps `Task.Delay(1250)` against a one-second completion grace and then asserts the operation has
+not completed, so the whole assertion rests on 250 ms of real time. `AudioProcessRunner` has no
+clock abstraction; the correct fix is to thread `TimeProvider` through `RunAsync` and its
+`WaitAsync` calls and advance a fake clock in the tests. Two sibling files carry the same idiom
+(`SfdConverterProbeTests`, `SfdConverterRunnerTests`). Recorded as a **latent risk with a known
+remedy** rather than a live blocker: a quiet machine passes, and a loaded one may not.
+
+BethesdaMultitool's full-suite determinism is not measured, because the standing rule forbids the
+unfiltered runs that would measure it. Its contract subset is stable across the runs taken here.
+
 ### M0.3 CLI baseline, captured 2026-09-12
 
 M0.3's acceptance names CLI and export baselines that `baseline-2026-09-11.md` does not contain —
 it records builds and tests only. This closes the CLI half for the two applications whose binaries
 are built.
 
-| Application | Top-level commands | Subcommands | Options | Non-zero `--help` exits |
-| --- | ---: | ---: | ---: | ---: |
-| BethesdaMultitool | 32 | 128 | 96 | 0 |
-| NeversoftMultitool | 97 | 2 | 536 | 0 |
-| **Total** | **129** | **130** | **632** | **0** |
+| Application | Commands | Options | Non-zero `--help` exits |
+| --- | ---: | ---: | ---: |
+| BethesdaMultitool | 32 | 96 | 0 |
+| NeversoftMultitool | 97 | 536 | 0 |
+| AweMultitool | 17 | 96 | 0 |
+| OregonTrailViewer | 7 | 70 | 0 |
+| **Total** | **153** | **798** | **0** |
+
+OregonTrailViewer lists its commands directly beneath the usage line rather than under a
+`Commands:` heading, so the capture handles both shapes.
 
 Each command's `--help` output is recorded by SHA-256 alongside its exit code and parsed option
 list, so a later capture diffs byte-for-byte rather than by eye. This is the before-side of M3.5's
@@ -195,11 +227,10 @@ Receipt: `TestOutput/pending-m0-3-baseline/cli-baseline-v1.json` (41,049 bytes,
 sha256 `35e3f90cc373f809…`). Captured with `<app>.exe --help` and `<app>.exe <command> --help`
 against the Release binaries.
 
-**Limitations, stated rather than implied.** AweMultitool and OregonTrailViewer have no Release
-binaries built in this pass, so their CLI surface is not captured here; AweMultitool additionally
-sets `GenerateTestingPlatformEntryPoint=false`, so any capture of it must execute the binary
-directly rather than trust `dotnet test`. The export baseline — output hashes per conversion
-route — is not captured here either and remains M0.3's open half.
+**Limitations, stated rather than implied.** AweMultitool sets
+`GenerateTestingPlatformEntryPoint=false`, so any capture of it must execute the binary directly
+rather than trust `dotnet test`. Both AweMultitool and OregonTrailViewer were built for this
+capture against their portable `net10.0` target only; their Windows GUI targets are not covered.
 
 ### M0.3 export baseline, captured 2026-09-12
 

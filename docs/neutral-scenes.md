@@ -233,9 +233,28 @@ that makes the numbers look complete is a placeholder.
 > approximating specular as metallic-roughness, so the neutral model only had to be able to express
 > what the native path emits. Packing stays where it is — the shared model holds slots, not policy.
 >
-> **The trees still carry 0 of 10.** Removing the shared constraint is necessary and not sufficient:
-> BethesdaMultitool's material census must populate the new bindings, and the gate that asserts
-> `carried == 0 && declined == 10` has to change with it. That is the next step, not this one.
+> **The trees still carry 0 of 10, and the remaining step is larger than it looks.** Removing the
+> shared constraint is necessary and not sufficient. The obvious reading — "populate the new
+> bindings in BethesdaMultitool's census" — was measured and is wrong.
+>
+> `NifNeutralSceneAdapter` declines a submesh when any of eight map paths is set, and its material
+> emitter is 45 lines that resolve one diffuse texture. The native path it must match is
+> `GlbWriter.GetOrCreateMaterial`, **534 lines** of interdependent policy: Starfield water
+> (`isStarfieldWater` alone is referenced 38 times through it), ORM state, BGSM emission versus
+> inline emissive selection, glow and height maps, environment masks, sky preview, and a material
+> profile that decides the metallic, roughness and specular factors.
+>
+> The two packers are cleanly callable — `BuildMetallicRoughnessTexture` and `BuildSpecularFactorTexture`
+> take ordinary arguments. **Their inputs are not.** `packedNormal.HasGlossAlpha`, `environmentMaskTexture`,
+> `hasEnvironmentMapping` and `materialProfile` each come out of that branching resolution, so an
+> adapter that recomputed them would be a second independent implementation of the subtlest policy
+> in the export path — precisely the hazard this program already named for Granny's `Gr2ModelGlbExporter`.
+>
+> **So the real next step is an extraction, not a census edit**: lift material preparation out of
+> `GlbWriter` into one resolution both writers call, then have the adapter consume its result and
+> narrow its decline list to the maps that genuinely have no neutral expression. The gate asserting
+> `carried == 0 && declined == 10` changes only after that, and it is a BethesdaMultitool increment
+> needing its own corpus parity evidence.
 
 The gate asserts `carried == 0` and `declined == 10` explicitly, and asserts every decline reason is
 one this route knows about. A gate that merely accepted "carried, or declined with some reason"

@@ -15,13 +15,13 @@ public sealed class ThumbnailDiskCacheLinkTests
         using var folder = new ThumbnailCacheTestDirectory();
         var cache = new ThumbnailDiskCache(Path.Combine(folder.Root, "cache"));
         var key = ThumbnailCacheTestDirectory.Key("metadata-link");
-        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(5)));
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(5), TestContext.Current.CancellationToken));
         var external = Path.Combine(folder.Root, "external.txt");
         File.WriteAllText(external, "Unrelated file remains unchanged.");
         var metadata = Path.Combine(Path.GetDirectoryName(folder.Entry(key))!, metadataName);
         File.Delete(metadata);
         CreateLink(metadata, external);
-        Assert.NotNull(cache.TryRead(key));
+        Assert.NotNull(cache.TryRead(key, TestContext.Current.CancellationToken));
         Assert.Equal("Unrelated file remains unchanged.", File.ReadAllText(external));
         Assert.Null(new FileInfo(Path.Combine(Path.GetDirectoryName(metadata)!, ".state")).LinkTarget);
     }
@@ -72,13 +72,13 @@ public sealed class ThumbnailDiskCacheLinkTests
         using var folder = new ThumbnailCacheTestDirectory();
         var cache = new ThumbnailDiskCache(folder.Root);
         var key = ThumbnailCacheTestDirectory.Key("invalid-shard-lease");
-        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(23)));
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(23), TestContext.Current.CancellationToken));
         var entry = folder.Entry(key);
         var original = File.ReadAllBytes(entry);
         var lease = Path.Combine(Path.GetDirectoryName(entry)!, ".lease");
         File.WriteAllText(lease, "Invalid owned metadata.");
-        Assert.Null(cache.TryRead(key));
-        Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(24)));
+        Assert.Null(cache.TryRead(key, TestContext.Current.CancellationToken));
+        Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(24), TestContext.Current.CancellationToken));
         Assert.NotNull(cache.LastError);
         Assert.Equal("Invalid owned metadata.", File.ReadAllText(lease));
         Assert.Equal(original, File.ReadAllBytes(entry));

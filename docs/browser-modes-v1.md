@@ -1,9 +1,10 @@
 # Native browser layout candidate
 
-Status: **UNVALIDATED implementation candidate** for TB1/TB3, extending the
+Status: **UI and consumer acceptance outstanding** for TB1/TB3, extending the
 existing six-milestone program. This branch starts at persistent-cache candidate
-`eb9d8000fe93ba901c948268d4da5ee6e54733ed`; neither candidate has compiler, native
-interaction or consumer acceptance yet. No application release pin is advanced.
+`eb9d8000fe93ba901c948268d4da5ee6e54733ed`. Its portable Core/Media build and Core
+tests now have the source-bound evidence below. Native interaction and consumer
+acceptance remain open. No application release pin is advanced.
 
 ## Shared implementation
 
@@ -69,9 +70,26 @@ The original TB1–TB6 acceptance rows remain open.
 
 Nine authored portable preference cases cover untouched defaults, independent
 browser keys and concurrent workflow updates, future-value retention, malformed
-file preservation and invalid identifiers/modes. They have not run. Tree-sitter
-C# syntax checks and XML/JSON parsing are lightweight source checks only; they do
-not validate WinUI APIs, XAML compilation, C# binding or runtime behavior.
+file preservation and invalid identifiers/modes. These passed in the first
+portable run at `378547936b18107e16499717fda2481c4f97da15`: 411 passed, zero failed,
+five skipped, 416 total. The Windows process lacked symbolic-link privileges:
+four cache-link cases and one folder-source link case remain unavailable here.
+This was a guarded Release test build with one node and isolated compilation;
+admission observed 4.06 GiB free. Core, Media and test PE/PDB pairs were checked
+against their exact compiled source before subsequent edits; Core separately
+reports 17 virtual generated documents. The retained xUnit runtime was .NET
+10.0.12; the SDK installation reports 10.0.400.
+
+The run emitted the documented upstream SharpGLTF warnings and actionable
+`xUnit1051` cancellation warnings in two cache test files. Those calls now carry
+the test cancellation token, with the explicit timeout case retaining its linked
+cancellation source. Those test-only edits still need a compiler/test rerun;
+the 411-pass receipt describes the earlier exact source. See
+`TestOutput/browser-modes-v1/portable-acceptance-v1.json` and its hashed runner/PDB
+reports. The new WinUI controls have only tree-sitter syntax and XML/JSON parsing
+so far; those checks do not validate WinUI APIs, XAML compilation or runtime
+behavior. A separate waveform test attempt was refused before SDK execution when
+memory again fell below 4 GiB.
 
 The development gallery contains the same selector and duplicate-name metadata.
 The next actual checks must identify built source and payload, then exercise:

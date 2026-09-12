@@ -16,15 +16,15 @@ public sealed class ThumbnailDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var key = ThumbnailCacheTestDirectory.Key("source-v1/occurrence-002/recipe-v1/96");
         var image = ThumbnailCacheTestDirectory.Image(67, 3, 2);
-        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, image));
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, image, TestContext.Current.CancellationToken));
         var reopened = new ThumbnailDiskCache(folder.Root);
-        var hit = Assert.IsType<Slfx77.Multitool.Core.Media.DecodedImage>(reopened.TryRead(key));
+        var hit = Assert.IsType<Slfx77.Multitool.Core.Media.DecodedImage>(reopened.TryRead(key, TestContext.Current.CancellationToken));
         Assert.Equal(3, hit.Width);
         Assert.Equal(2, hit.Height);
         Assert.Equal(image.Pixels.ToArray(), hit.Pixels.ToArray());
         Assert.True(MemoryMarshal.TryGetArray(hit.Pixels, out var storage));
         storage.Array![storage.Offset] ^= 255;
-        Assert.Equal(image.Pixels.ToArray(), reopened.TryRead(key)!.Pixels.ToArray());
+        Assert.Equal(image.Pixels.ToArray(), reopened.TryRead(key, TestContext.Current.CancellationToken)!.Pixels.ToArray());
     }
 
     /// <summary>Changing each pixel-producing input yields a miss while captions and session identity remain external.</summary>
@@ -41,10 +41,10 @@ public sealed class ThumbnailDiskCacheTests
         var fields = new[] { "source-content", "occurrence-offset", "companion-content", "recipe-v1", "96x96", "appearance-pose" };
         var original = CompleteKey(fields);
         var cache = new ThumbnailDiskCache(folder.Root);
-        Assert.True(cache.TryStore(original, ThumbnailCacheTestDirectory.Image(11)));
+        Assert.True(cache.TryStore(original, ThumbnailCacheTestDirectory.Image(11), TestContext.Current.CancellationToken));
         fields[changedInput] += "-changed";
-        Assert.Null(cache.TryRead(CompleteKey(fields)));
-        Assert.NotNull(cache.TryRead(original));
+        Assert.Null(cache.TryRead(CompleteKey(fields), TestContext.Current.CancellationToken));
+        Assert.NotNull(cache.TryRead(original, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Malformed lengths, dimension overflow and modified pixels are misses and can be regenerated.</summary>
@@ -61,7 +61,7 @@ public sealed class ThumbnailDiskCacheTests
         var key = ThumbnailCacheTestDirectory.Key("corruption");
         var cache = new ThumbnailDiskCache(folder.Root);
         var image = ThumbnailCacheTestDirectory.Image(42, 3, 2);
-        Assert.True(cache.TryStore(key, image));
+        Assert.True(cache.TryStore(key, image, TestContext.Current.CancellationToken));
         var path = folder.Entry(key);
         var bytes = File.ReadAllBytes(path);
         switch (damage)
@@ -80,10 +80,10 @@ public sealed class ThumbnailDiskCacheTests
             case "identity": bytes[8] ^= 255; break;
         }
         File.WriteAllBytes(path, bytes);
-        Assert.Null(cache.TryRead(key));
+        Assert.Null(cache.TryRead(key, TestContext.Current.CancellationToken));
         Assert.False(File.Exists(path));
-        Assert.True(cache.TryStore(key, image));
-        Assert.Equal(image.Pixels.ToArray(), cache.TryRead(key)!.Pixels.ToArray());
+        Assert.True(cache.TryStore(key, image, TestContext.Current.CancellationToken));
+        Assert.Equal(image.Pixels.ToArray(), cache.TryRead(key, TestContext.Current.CancellationToken)!.Pixels.ToArray());
     }
 
     /// <summary>Shard recovery removes an interrupted temporary write while retaining committed images.</summary>
@@ -92,7 +92,7 @@ public sealed class ThumbnailDiskCacheTests
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var key = ThumbnailCacheTestDirectory.Key("survivor");
-        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, ThumbnailCacheTestDirectory.Image(12)));
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(key, ThumbnailCacheTestDirectory.Image(12), TestContext.Current.CancellationToken));
         var shard = Path.GetDirectoryName(folder.Entry(key))!;
         var marker = File.ReadAllBytes(Path.Combine(shard, ".state"));
         marker[24] = 1;
@@ -100,7 +100,7 @@ public sealed class ThumbnailDiskCacheTests
         var partial = Path.Combine(shard, ".pending-" + Guid.NewGuid().ToString("N") + ".tmp");
         File.WriteAllBytes(partial, "incomplete pixels"u8.ToArray());
         var reopened = new ThumbnailDiskCache(folder.Root);
-        Assert.NotNull(reopened.TryRead(key));
+        Assert.NotNull(reopened.TryRead(key, TestContext.Current.CancellationToken));
         Assert.False(File.Exists(partial));
         Assert.Equal(1, reopened.RecoveryScans);
         Assert.Equal(0, File.ReadAllBytes(Path.Combine(shard, ".state"))[24]);
@@ -114,14 +114,14 @@ public sealed class ThumbnailDiskCacheTests
         const long budget = 1024 + 16 * 180;
         var cache = new ThumbnailDiskCache(folder.Root, budget);
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(3);
-        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
-        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
-        Assert.NotNull(cache.TryRead(keys[0]));
-        Assert.True(cache.TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3)));
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
+        Assert.NotNull(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
+        Assert.True(cache.TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3), TestContext.Current.CancellationToken));
         var reopened = new ThumbnailDiskCache(folder.Root, budget);
-        Assert.NotNull(reopened.TryRead(keys[0]));
-        Assert.Null(reopened.TryRead(keys[1]));
-        Assert.NotNull(reopened.TryRead(keys[2]));
+        Assert.NotNull(reopened.TryRead(keys[0], TestContext.Current.CancellationToken));
+        Assert.Null(reopened.TryRead(keys[1], TestContext.Current.CancellationToken));
+        Assert.NotNull(reopened.TryRead(keys[2], TestContext.Current.CancellationToken));
         Assert.InRange(folder.TotalBytes(), 1, budget);
     }
 
@@ -132,10 +132,10 @@ public sealed class ThumbnailDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var cache = new ThumbnailDiskCache(folder.Root, maximumEntries: 16);
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(2);
-        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
-        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
-        Assert.Null(cache.TryRead(keys[0]));
-        Assert.NotNull(cache.TryRead(keys[1]));
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
+        Assert.Null(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
+        Assert.NotNull(cache.TryRead(keys[1], TestContext.Current.CancellationToken));
         Assert.Single(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
     }
 
@@ -146,13 +146,13 @@ public sealed class ThumbnailDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(3);
         var cache = new ThumbnailDiskCache(folder.Root);
-        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1)));
+        Assert.True(cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
         Assert.Equal(1, cache.RecoveryScans);
-        for (var index = 0; index < 5; index++) Assert.NotNull(cache.TryRead(keys[0]));
-        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2)));
+        for (var index = 0; index < 5; index++) Assert.NotNull(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
+        Assert.True(cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
         Assert.Equal(1, cache.RecoveryScans);
-        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3)));
-        Assert.NotNull(cache.TryRead(keys[2]));
+        Assert.True(new ThumbnailDiskCache(folder.Root).TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3), TestContext.Current.CancellationToken));
+        Assert.NotNull(cache.TryRead(keys[2], TestContext.Current.CancellationToken));
         Assert.Equal(2, cache.RecoveryScans);
     }
 
@@ -169,11 +169,11 @@ public sealed class ThumbnailDiskCacheTests
         {
             var cache = writer == 0 ? first : second;
             for (var index = writer; index < keys.Length; index += 2)
-                Assert.True(cache.TryStore(keys[index], ThumbnailCacheTestDirectory.Image((byte)index)));
-        })));
+                Assert.True(cache.TryStore(keys[index], ThumbnailCacheTestDirectory.Image((byte)index), TestContext.Current.CancellationToken));
+        }, TestContext.Current.CancellationToken)));
         foreach (var key in keys)
         {
-            var hit = first.TryRead(key);
+            var hit = first.TryRead(key, TestContext.Current.CancellationToken);
             if (hit is not null) Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal((byte)Array.IndexOf(keys, key), pixel));
         }
         Assert.InRange(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count(), 1, 3);
@@ -188,10 +188,10 @@ public sealed class ThumbnailDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var key = ThumbnailCacheTestDirectory.Key("cancel-existing");
         var cache = new ThumbnailDiskCache(folder.Root);
-        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(31)));
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(31), TestContext.Current.CancellationToken));
         var path = folder.Entry(key);
         var original = File.ReadAllBytes(path);
-        using var cancellation = new CancellationTokenSource();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using (var held = new FileStream(Path.Combine(Path.GetDirectoryName(path)!, ".lease"),
                    FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
@@ -200,7 +200,7 @@ public sealed class ThumbnailDiskCacheTests
                 cache.TryStore(key, ThumbnailCacheTestDirectory.Image(99), cancellation.Token));
         }
         Assert.Equal(original, File.ReadAllBytes(path));
-        Assert.Equal((byte)31, cache.TryRead(key)!.Pixels.Span[0]);
+        Assert.Equal((byte)31, cache.TryRead(key, TestContext.Current.CancellationToken)!.Pixels.Span[0]);
         Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.tmp", SearchOption.AllDirectories));
     }
 
@@ -212,11 +212,11 @@ public sealed class ThumbnailDiskCacheTests
         var key = ThumbnailCacheTestDirectory.Key("stable-pixels");
         var image = ThumbnailCacheTestDirectory.Image(9);
         var cache = new ThumbnailDiskCache(folder.Root);
-        Assert.True(cache.TryStore(key, image));
+        Assert.True(cache.TryStore(key, image, TestContext.Current.CancellationToken));
         Assert.True(MemoryMarshal.TryGetArray(image.Pixels, out var callerStorage));
         callerStorage.Array![callerStorage.Offset] = 77;
-        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(88)));
-        Assert.All(cache.TryRead(key)!.Pixels.ToArray(), value => Assert.Equal((byte)9, value));
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(88), TestContext.Current.CancellationToken));
+        Assert.All(cache.TryRead(key, TestContext.Current.CancellationToken)!.Pixels.ToArray(), value => Assert.Equal((byte)9, value));
     }
 
     /// <summary>Racing producers publish one complete full-key result without replacing the first successful writer.</summary>
@@ -228,9 +228,9 @@ public sealed class ThumbnailDiskCacheTests
         var first = new ThumbnailDiskCache(folder.Root);
         var second = new ThumbnailDiskCache(folder.Root);
         await Task.WhenAll(
-            Task.Run(() => Assert.True(first.TryStore(key, ThumbnailCacheTestDirectory.Image(17, 96, 96)))),
-            Task.Run(() => Assert.True(second.TryStore(key, ThumbnailCacheTestDirectory.Image(93, 96, 96)))));
-        var hit = new ThumbnailDiskCache(folder.Root).TryRead(key)!;
+            Task.Run(() => Assert.True(first.TryStore(key, ThumbnailCacheTestDirectory.Image(17, 96, 96), TestContext.Current.CancellationToken)), TestContext.Current.CancellationToken),
+            Task.Run(() => Assert.True(second.TryStore(key, ThumbnailCacheTestDirectory.Image(93, 96, 96), TestContext.Current.CancellationToken)), TestContext.Current.CancellationToken));
+        var hit = new ThumbnailDiskCache(folder.Root).TryRead(key, TestContext.Current.CancellationToken)!;
         var value = hit.Pixels.Span[0];
         Assert.True(value is 17 or 93);
         Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal(value, pixel));
@@ -246,7 +246,7 @@ public sealed class ThumbnailDiskCacheTests
         const long budget = 1024 + 16 * 100;
         var cache = new ThumbnailDiskCache(folder.Root, budget);
         var key = ThumbnailCacheTestDirectory.Key("too-large");
-        Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(1, 3, 2)));
+        Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(1, 3, 2), TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
         Assert.Throws<InvalidDataException>(() => new ThumbnailDiskCache(folder.Root, budget + 1));
     }
@@ -258,12 +258,12 @@ public sealed class ThumbnailDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var key = ThumbnailCacheTestDirectory.Key("clear");
         var cache = new ThumbnailDiskCache(folder.Root);
-        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(18)));
-        var retained = cache.TryRead(key)!;
+        Assert.True(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(18), TestContext.Current.CancellationToken));
+        var retained = cache.TryRead(key, TestContext.Current.CancellationToken)!;
         var unrelated = Path.Combine(Path.GetDirectoryName(folder.Entry(key))!, "unrelated.txt");
         File.WriteAllText(unrelated, "retained");
-        cache.Clear();
-        Assert.Null(cache.TryRead(key));
+        cache.Clear(TestContext.Current.CancellationToken);
+        Assert.Null(cache.TryRead(key, TestContext.Current.CancellationToken));
         Assert.Equal("retained", File.ReadAllText(unrelated));
         Assert.Equal((byte)18, retained.Pixels.Span[0]);
     }

@@ -174,3 +174,32 @@ neutral and native GLB for every NIF fixture and compares them with `ModelRoot.P
 oracle. A Khronos receipt is also owed. And morph targets and animation are neither carried nor
 declined, because `GlbScene` does not surface them at this boundary; that has to be settled before
 any parity claim.
+
+#### Corpus parity gate, 2026-09-12
+
+`NifNeutralSceneCorpusTests`, Bucket B gated. The corpus holds **56,295 loose NIF files** under
+`Sample/Builds` — so a NIF corpus gate is runnable here, which narrows the recorded `Sample/Meshes`
+gap further: that absence blocks the specific `meshes_360_final` extract, not NIF fixtures in
+general. The gate takes a deterministic ordered sample of 120 so two runs inspect the same set.
+
+| Inspected | Adapted | Compared against the native writer | Declined | Failed |
+| ---: | ---: | ---: | ---: | ---: |
+| 120 | 99 | 99 | 20 | **0** |
+
+All twenty declines share one reason — *"A mesh part with no resolved owning node retains the
+native writer"* — so nothing is being dropped through a scatter of unrelated paths.
+
+It compares triangle totals against the native writer's own GLB parsed back with
+`ModelRoot.ParseGLB`, node counts against the source hierarchy including the synthetic root, and
+that every adapted normal is unit length. Both halves are asserted non-trivial: the gate fails if
+no file reaches the adapter, and fails again if no file is compared.
+
+**What it deliberately does not compare, so the claim is not read wider than it is:** per-vertex
+positions against the native GLB — the native writer may weld or split vertices, so an index-wise
+comparison would be wrong rather than strict, and establishing a correct correspondence is its own
+increment. Materials, images and samplers are not compared either, and morph targets and animation
+are neither carried nor declined because `GlbScene` does not surface them here.
+
+**This is why the adapter is still not wired into `GlbWriter.BuildGltfScene`.** A gate that agrees
+on triangle and node counts is not yet strong enough to authorise changing what every export
+produces.

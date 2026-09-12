@@ -622,6 +622,29 @@ unledgered callables, all of them pre-existing**, and this increment's own contr
 that the shared ledger is already broken. The nine new files add unreviewed callables by design —
 M6.2 is deferred and is handed a skeleton, not a claim.
 
+**Re-measured at HEAD, 2026-09-12, and the summary above undercounts by one.** Against a current
+`src/Slfx77.Multitool.DevTools` inventory (`complete: true`, 105 callables, 20 of them
+`SourceAnalyzer`): **2 removed identities, 2 stale hashes, 4 unledgered callables** against 18 ledger
+rows. Named, because the counts alone hide that two of them are one event:
+
+| Drift | Callable | What happened |
+| --- | --- | --- |
+| removed | `AddTypes` | the superseded overload, kept and marked as this program recorded |
+| removed + unledgered | `PrepareProject` | **one signature change, counted twice** — the old identity is gone and the new one has no row |
+| stale | `AddCalls`, `AnalyzeAsync` | bodies changed since their review |
+| unledgered | `AssemblyOwner`, `IsLanguageOnlySyntax`, `ScopeDescendants` | never reviewed |
+
+**Deliberately not repaired here, and the plan's own sequencing is the reason.** Writing six reviews
+now would be writing them against bodies that Phase 4's four cutovers are about to change; that is
+exactly why M6.3 and M6.7 were moved *inside* the churn window rather than before it. A review
+authored ahead of the churn is a review that goes stale as soon as the churn lands, so this stays
+Phase 7's, with the numbers above as its starting position rather than the older estimate.
+
+One measurement note for whoever picks it up: `review-check` takes a single ledger and a whole-repo
+inventory, so running it against one of the 28 scoped ledgers reports every out-of-scope callable as
+missing. Scoping has to be done by hand until Phase 7 builds `review-scope`; the figures here were
+taken against a DevTools-only inventory for that reason.
+
 ### M2.6 repacker baseline, frozen 2026-09-12 — and the freeze found a silent drop
 
 `Core/Repack/**` is 2,033 lines across 14 files, reached from a GUI tab and a CLI command, and had

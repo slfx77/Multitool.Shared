@@ -118,13 +118,33 @@ Git bundle restores and full strict object checks at
 existing DDXConv dependency. Every named application checkpoint and its exact pins
 survives its standalone restore. No application branch or original index moved.
 
+Bethesda's follow-up complete checkpoint `fb75e345c16d10aeac751966ead9ac4c35cf5aa1`,
+named `refs/validation/foundation-20260912-build-v2`, adds only the coordinated
+coverage wrapper and its tracking allowlist relative to v1. It captures 5,234 paths
+at the same Shared pin and has a clean recursive clone under the corresponding
+`20260912-build-v2` directory. Five synthetic SDK/coverlet/mutex cases pass. The
+tested, adopted and checkpoint wrapper Git blobs match; original HEAD, branch,
+index and README remain unchanged. No real coverage or SDK run is claimed.
+Receipts: `TestOutput/bmt-coverage-coordination-20260912/acceptance.json` and
+`checkpoint-v2-verification.json` in that directory.
+
 ## Pending implementation candidates
 
-The TB3 persistent cache is being prepared in Shared's isolated
-`.worktrees/thumbnail-cache-v1`; its first OMT texture-gallery adoption is separate
-at `C:\dev\Multitool-validation\20260912-thumbnail\AweMultitool`. Native material
-admission is prepared in Shared's main working tree. None is accepted or adopted
-by the complete build checkpoints above.
+The TB3 persistent cache is committed as an unvalidated isolated implementation,
+`eb9d8000fe93ba901c948268d4da5ee6e54733ed`, in `.worktrees/thumbnail-cache-v1`.
+Its first OMT texture-gallery adoption is an unvalidated application candidate,
+`803942d14d505f12b664bec5d027758bacae425e`, at
+`C:\dev\Multitool-validation\20260912-thumbnail\AweMultitool`, pinned to that exact
+cache commit. Shared owns storage location, lazy initialization, clearing and
+failure handling; AWT supplies only game decoding/identity rules and presentation
+wiring. Eligible OMT leaf bytes are copied once, then hashed and decoded from the
+same snapshot. Existing loose and ineligible inputs keep their uncached behavior.
+The candidate adds contextual cache clearing without resetting previews.
+
+Native material
+admission is isolated at `.worktrees/native-material-admission-v1`, commit
+`8215fc9b5102417b956f321f34967c82940618f9`. Shared main is clean of those pending
+implementations. None is accepted or adopted by the complete build checkpoints above.
 
 Native and cache SDK attempts were refused before execution by the agreed 4 GiB
 free-memory guard. The refusals are evidence of admission behavior, not build or

@@ -67,10 +67,14 @@ historical scripts retained with receipts are not supported build entry points.
 Their bytes remain historical evidence and are not rewritten. Consumer wrapper
 adoption is incomplete until its exact shared pin supplies this module.
 
-The opt-in Bethesda `tools/scripts/coverage.ps1` still invokes its build and static
-instrumentation directly. That maintained caller needs adoption before the entire
-legacy-caller inventory can close. Its historical coverage measurements are not
-new coordinator evidence.
+Bethesda's opt-in `tools/scripts/coverage.ps1` now routes its build through the
+same coordinator and holds checkout/slot exclusion throughout static instrumentation
+and coverlet execution, including `SkipBuild`. Build and instrumentation acquire
+separate leases, so this protects output mutation without claiming a source freeze
+between the phases. Five synthetic invocation/mutex checks pass; actual coverage
+execution remains separate. Its wrapper is tracked in Bethesda's complete
+`refs/validation/foundation-20260912-build-v2` checkpoint rather than being lost to
+the previous script ignore rule. Historical coverage numbers remain historical.
 
 `python -m unittest tools.tests.test_build_coordination -v` exercises real Windows
 mutexes with synthetic PowerShell workers and a fake SDK command. It checks policy,

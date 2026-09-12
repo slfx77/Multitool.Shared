@@ -131,6 +131,37 @@ before replacing that user-visible route. The read-only producer/fixture map is
 `TestOutput/pending-native-viewer/awt-native-adapter-map-v1/source-map.json`; it
 records preserved source and existing fixtures, not a new application run.
 
+## What Phase 3 settled for consumer adoption (2026-09-12)
+
+Adoption has not started, but four things that constrain it are now fixed rather than assumed.
+
+**BethesdaMultitool is the first consumer with a committed gitlink.** `git ls-tree
+migration/foundation-pin shared/` reads `160000 commit 276b1643 shared/Multitool.Shared`; `main` has
+none, and stays at its recorded baseline `c94ac2f1`. Before this every application carried its gitlink
+in the index only and never committed it, which is why a fresh recursive clone produced no
+`.gitmodules` and no `shared/` directory at all. The pin carries `Core/Models`, `Core/Presentation`,
+`Core/Inspection` and `WinUI.Direct3D12` together, so the consumer bumps once rather than twice, and
+the bump was clean across 121 commits with zero errors and zero warnings from BMT's own code. One
+`SharpGLTF.Core` identity resolved, so the dual-identity risk did not materialise.
+
+**R1-a is demonstrated, earlier than planned.** That committed gitlink made a fresh recursive clone
+resolve the shared library from the private remote at the exact pin with no sibling checkout and no
+`insteadOf`, and a credential-removed negative control failed on authentication. R1-a's acceptance
+therefore belongs to this adoption sequence rather than to the release phase; the remaining three
+applications each close it again when they commit their own gitlink.
+
+**A Core/Models-only pin is not expressible, so it is a consumption rule instead.** BMT references only
+`Core.Models` and `Media.Models` until the reference-expansion gate. That is now mechanically checkable
+per repository: `multitool-dev layering` judges resolved first-party call and type-signature
+dependencies against an ordered policy, and each application can carry its own
+([reader-layering.md](reader-layering.md)). BMT's is tracked at
+`src/Slfx77.Multitool.DevTools/policies/bethesda-layering.json`; NMT, AWT and OTV have none yet.
+
+**BethesdaMultitool's suite must never be run unfiltered.** `tools/validation/bmt-test.ps1` refuses an
+unfiltered run, caps threads at four and takes a minimum expected count, and every guard is proven.
+An unfiltered run has already taken a session down, so any adoption step touching BMT budgets for
+filtered runs plus one `RUN_BUCKET_B=1` pass over the affected classes.
+
 ## Per-component sequence in every application
 
 1. Inventory the existing behavior, source lifetime, dependencies and fixtures.

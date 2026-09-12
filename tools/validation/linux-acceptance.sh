@@ -13,6 +13,21 @@ export PATH="$DOTNET_ROOT:$PATH"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 export DOTNET_gcServer=0 DOTNET_GCConserveMemory=5 MSBUILDDISABLENODEREUSE=1
 
+# Corpus roots. Override with MULTITOOL_CORPUS_ROOT when the repositories live elsewhere.
+# Repositories were relocated to C:/dev/Multitool on 2026-09-11; BethesdaMultitool and
+# AweMultitool were formerly named Xbox360MemoryCarver and JimmyPCTool.
+corpus_repo_root=${MULTITOOL_CORPUS_ROOT:-/mnt/c/dev/Multitool}
+corpus_repo_dir() {
+    case "$1" in
+    otv) printf '%s\n' OTWINRe;;
+    awt) printf '%s\n' AweMultitool;;
+    nmt) printf '%s\n' NeversoftMultitool;;
+    bmt) printf '%s\n' BethesdaMultitool;;
+    *) return 2;;
+    esac
+}
+corpus_sample_path() { printf '%s/%s/Sample\n' "$corpus_repo_root" "$(corpus_repo_dir "$1")"; }
+
 if [ "$phase" = prepare ]; then
     if [ -e "$validation_root" ]; then echo 'Validation destination already exists' >&2; exit 2; fi
     mkdir -p "$validation_root/evidence"
@@ -49,10 +64,17 @@ PY
         python3 "$validation_root/validation/verify-source-snapshot.py" --root "$validation_root" --prepare \
             | tee "$validation_root/evidence/source-only-prepare.json"
     elif [ "$dependency_mode" = historical-packages ]; then
-    if [ -d "$validation_root/otv" ]; then ln -s /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample "$validation_root/otv/Sample"; fi
-    if [ -d "$validation_root/awt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample "$validation_root/awt/Sample"; fi
-    if [ -d "$validation_root/nmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample "$validation_root/nmt/Sample"; fi
-    if [ -d "$validation_root/bmt" ]; then ln -s /mnt/c/Users/mmc99/source/repos/Xbox360MemoryCarver/Sample "$validation_root/bmt/Sample"; fi
+    for _app in otv awt nmt bmt; do
+        if [ -d "$validation_root/$_app" ]; then
+            _src=$(corpus_sample_path "$_app")
+            if [ ! -d "$_src" ]; then
+                echo "Missing corpus for $_app: $_src" >&2
+                echo "Set MULTITOOL_CORPUS_ROOT if the repositories live elsewhere." >&2
+                exit 2
+            fi
+            ln -s "$_src" "$validation_root/$_app/Sample"
+        fi
+    done
     cat > "$validation_root/NuGet.Config" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
@@ -149,10 +171,7 @@ corpus_root() {
         python3 validation/verify-source-snapshot.py --root "$validation_root" --external "$1"
     else
         case "$1" in
-        otv) printf '%s\n' /mnt/c/Users/mmc99/source/repos/OTWINRe/Sample;;
-        awt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/JimmyPCTool/Sample;;
-        nmt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/NeversoftMultitool/Sample;;
-        bmt) printf '%s\n' /mnt/c/Users/mmc99/source/repos/Xbox360MemoryCarver/Sample;;
+        otv|awt|nmt|bmt) corpus_sample_path "$1";;
         *) return 2;;
         esac
     fi

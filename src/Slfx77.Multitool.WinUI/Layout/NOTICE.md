@@ -2,7 +2,7 @@
 
 The implementations listed below retain their donor MIT terms. The repository root 0BSD license does not replace those terms. Include the applicable adjacent license files when distributing copies or substantial portions of this code.
 
-AWT means AweMultitool (repository directory `JimmyPCTool`); NMT means NeversoftMultitool. Source hashes identify the preserved working snapshots used for extraction, including local changes; they are not claims that the source matched an upstream commit.
+AWT means AweMultitool (repository directory `AweMultitool`, named `JimmyPCTool` when these snapshots were taken); NMT means NeversoftMultitool. Source hashes identify the preserved working snapshots used for extraction, including local changes; they are not claims that the source matched an upstream commit.
 
 | Shared file | Donor | Donor path | Source SHA-256 |
 | --- | --- | --- | --- |

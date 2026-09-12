@@ -8,9 +8,9 @@ both axes — source kinds and destinations — measured from source rather than
 
 | Application | Data | Maps | Assets | Workspace | Availability calls |
 | --- | :--: | :--: | :--: | :--: | --- |
-| BMT `Xbox360MemoryCarver` | ● | ● | ● | ● | none |
+| BMT `BethesdaMultitool` | ● | ● | ● | ● | none |
 | NMT `NeversoftMultitool` | ● | ● | ● | — | none |
-| AWT `JimmyPCTool` | — | — | — | ● | `SetViewAvailable("maps", Workspace.Archive is null)` |
+| AWT `AweMultitool` | — | — | — | ● | `SetViewAvailable("maps", Workspace.Archive is null)` |
 | OTV `OTWINRe` | ● | — | ● | — | `SetViewAvailable("maps", false)` |
 
 Navigation items default to visible, so an application must call `SetViewAvailable(view, false)`

@@ -12,6 +12,39 @@ and current source changes require their own acceptance; the results below do no
 validate them. In particular, historical all-method reviews and analyzer reports
 must be regenerated after extraction.
 
+## Repository relocation and substrate repair (2026-09-12)
+
+The five repositories were relocated from `C:\Users\mmc99\source\repos` to
+`C:\dev\Multitool` in two stages, and two were renamed: `Xbox360MemoryCarver` to
+`BethesdaMultitool` and `JimmyPCTool` to `AweMultitool`. A `git worktree repair` was run at
+the intermediate stage and not at the final one, so every linked worktree registration, the
+four submodule URL overrides and two `objects/info/alternates` files pointed at paths that no
+longer existed. No commit, no working-tree change and no acceptance receipt was lost.
+
+Receipts: `TestOutput/pending-relocation-repair/band1-durability-v1.json` and
+`TestOutput/pending-relocation-repair/relocation-repair-v1.json` (21 of 21 checks passed).
+
+| Item | Before | After |
+| --- | --- | --- |
+| Shared `main` published | 56 commits unpushed; `origin/main` at `6ecd5c8` | Pushed to the existing private remote; 37 refs, 36 branches |
+| Worktree registrations | 11 prunable across four repositories | 9 repaired, 2 pruned as provably dead, 0 prunable |
+| `SharedWebViewHost` / `SharedSceneFidelity` | Unreachable; 24 untracked files at risk | Readable; 3 modified + 24 untracked and 3 lockfiles recovered |
+| OTV validation commits | 479 objects readable nowhere; ten cited by acceptance receipts and absent from the owning repository | Anchored as `refs/checkpoints/otv-validation/*` and repatriated into `OTWINRe` |
+| Submodule URLs | All four named the deleted old path; `eb7f496` unreachable in every module store | All four name the private remote; `eb7f496` resolves in all four |
+| Application pins | `1f420da` / `cd27421` / `3c6615d` / `31b6bf8` | Unchanged, by design |
+| Uncommitted work | ~1,150 paths with no commit boundary | Snapshotted to `refs/wip/relocation-20260911` in each application; `HEAD`, index and porcelain counts unchanged |
+| Off-volume copy | None; old copies deleted outright | 40.94 GB on a second volume plus four verified bundles |
+
+Three worktrees cannot be recovered and are recorded as a named gap: `AwtBrowserSelection`,
+`AwtWebViewHost` and `BmtNativeViewport`. Their parent clones lived under
+`TestOutput/pending-stock-controls/recursive/{awtg2,bmd7}`, which was deleted with the old
+tree; `pending-stock-controls/` survives but `recursive/` does not, so no object store exists
+anywhere. Their working files are retained verbatim as provenance and no repository was
+initialised inside them.
+
+The corpora under each application's `Sample/` directory total roughly 433 GB and were
+excluded from the off-volume copy by decision; they are unversioned and machine-local.
+
 ## Shared packages and tests
 
 All four package families now also exist as immutable local version

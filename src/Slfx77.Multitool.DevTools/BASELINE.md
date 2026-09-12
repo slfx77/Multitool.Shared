@@ -3,6 +3,14 @@
 Generated on September 9, 2026 from the isolated application worktrees. These are
 source and review-work-queue measurements, not completed method complexity reviews.
 
+> **Repository rename, recorded 2026-09-12.** The repositories were relocated to
+> `C:\dev\Multitool` and two were renamed: `Xbox360MemoryCarver` is now
+> `BethesdaMultitool`, and `JimmyPCTool` is now `AweMultitool`. The old names are
+> retained verbatim throughout this document because it is a dated measurement
+> record; the program keeps earlier evidence rather than editing it away. Paths
+> under `.worktrees/` and `.worktrees/.integration-backups/` still use the old
+> names on disk and are correct as written.
+
 | Repository | Project/framework evaluations | Authored callable configurations | Graph nodes | Static edges | Documentation/partial findings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Xbox360MemoryCarver | 18 | 55,758 | 161,426 | 513,801 | 27,469 |

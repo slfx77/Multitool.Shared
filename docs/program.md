@@ -24,6 +24,14 @@ repository. Its HEAD remains unchanged, existing metadata file hashes match, and
 connectivity checks pass. The repair receipt is
 `TestOutput/pending-submodule-foundation/otv-original-metadata-repair.json`.
 
+
+The repositories were relocated to `C:\dev\Multitool` on 2026-09-11 and two were renamed:
+`Xbox360MemoryCarver` is now `BethesdaMultitool` and `JimmyPCTool` is now `AweMultitool`.
+Original HEADs and every recorded identifier are unchanged. Directories under
+`.worktrees/` and `.worktrees/.integration-backups/` retain their original names on disk
+and are cited by those names throughout this ledger. The repair and its evidence are
+recorded in [verification](verification.md#repository-relocation-and-substrate-repair-2026-09-12).
+
 | Application | Original HEAD | Snapshot source files |
 | --- | --- | ---: |
 | BethesdaMultitool | c94ac2f1c18922919a231f689238bb768e427191 | 5,151 |
@@ -107,14 +115,14 @@ A follow-up integration preview at that checkpoint reported no remaining changes
 The later original metadata repair is recorded in the baseline section above.
 
 AWT's verified Explore, portable preferences, thumbnails, shared GLB writer and
-scene dialogue/audio increment is integrated into `JimmyPCTool`. Its report is
+scene dialogue/audio increment is integrated into `AweMultitool`. Its report is
 `TestOutput/awt-integration-applied.json` (54 changed files); preservation backups
 are under `.worktrees/.integration-backups/JimmyPCTool/b79022f4d1334e8694806fe1216f7d86`.
 A subsequent integration preview reports no remaining changes.
 
 BMT's accepted Explore, recovery-input separation, selected asset export, actor
 inspection, dialogue audio, LIP and sidecar increment is integrated into
-`Xbox360MemoryCarver`. The report `TestOutput/bmt-integration-applied.json` records
+`BethesdaMultitool`. The report `TestOutput/bmt-integration-applied.json` records
 106 changed files and preservation backups under
 `.worktrees/.integration-backups/Xbox360MemoryCarver/8b3e1c34147f4b20afc3270913ef04d2`.
 Its follow-up preview was empty before the next TRI increment began.
@@ -126,7 +134,7 @@ migration is integrated into `NeversoftMultitool`. Its report
 The follow-up preview was empty. The stable-release root README remains untouched.
 
 Bethesda's compact native Explore navigation, retained recovery inputs, wrapping
-export controls and explicit feedback are integrated into `Xbox360MemoryCarver`.
+export controls and explicit feedback are integrated into `BethesdaMultitool`.
 The final Windows bundle passes eight native navigation/export checks, and the
 same final source passes 247 focused Linux tests and 46 published Linux checks
 with all four locks unchanged. The report is

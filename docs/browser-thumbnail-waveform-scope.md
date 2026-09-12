@@ -11,14 +11,14 @@ and acceptance criteria; it does not claim the additions are implemented.
 
 | Scope ID | Addition | Existing Foundation milestone | Current boundary |
 | --- | --- | --- | --- |
-| TB1 | Shared List/Thumbnail modes, search and full metadata tooltips | 3: browsing, images, playback and operations | Shared image gallery and selection infrastructure exist; a common dual-mode browser and consumer adoption remain open |
+| TB1 | Shared List/Thumbnail modes, search and full metadata tooltips | 3: browsing, images, playback and operations | Shared native List/Thumbnail presentation is compiled; AWT Textures has a combined source candidate. Shared search/filter orchestration and consumer interaction acceptance remain open |
 | TB2 | Image, audio and video tiles | 3 | AWT image tiles exist; shared artwork/poster presentation and applicable consumer adapters remain open |
-| TB3 | Persistent bounded thumbnail cache | 3 | The existing source-session memory cache remains useful; cross-restart cache identity, storage and invalidation are additional work |
+| TB3 | Persistent bounded thumbnail cache | 3 | Persistent 512 MiB implementation and AWT candidate exist; portable tests pass, but actual concurrent-process access denied remains unresolved |
 | TB4 | Native offscreen idle-actor framing and cached portraits | 4: scenes, maps and inspection; 5: domain presentation | Native scene/animation foundations and Bethesda rendering paths exist; reusable offscreen portraits and resolved-actor adapters remain open |
-| TB5 | Interactive waveform in the audio player | 3 | Native playback and normalized PCM contracts exist; bounded envelopes, native presentation and seek integration remain open |
+| TB5 | Interactive waveform in the audio player | 3 | Bounded envelopes/PCM and native same-session presentation are implemented and compiled; AWT Audio adapter is authored. Native interaction, envelope persistence and consumer acceptance remain open |
 | TB6 | Component and consumer acceptance | 6: quality and rollout | Each addition needs its own current source, tests and applicable native/consumer evidence |
 
-These are scope identifiers, not replacement milestones. Historical `M*` identifiers
+The [completion record](completion-program-2026-09-12.md#combined-implementation-checkpoint) identifies exact implementation, consumer and test boundaries. These are scope identifiers, not replacement milestones. Historical `M*` identifiers
 in the brainstorming ledger retain their existing meanings.
 
 ## Browser modes and metadata

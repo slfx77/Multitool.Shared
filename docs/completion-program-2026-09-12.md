@@ -193,3 +193,55 @@ source manifests and BMT review/commit verification. C# syntax-parser limitation
 for empty collection expressions are recorded; parsing is not compiler evidence.
 Native readiness, complete consumer builds/publishes, portable platform gates,
 all remaining feature integration and quality coverage remain outstanding.
+
+
+## Combined implementation checkpoint
+
+Shared `9691e38f5753357451b894ef66c429400c5d6edd` on
+`codex/foundation-integration-v1` combines the browser/cache, renderer admission,
+PCM decoder, native waveform and window-retirement changes. It also carries the
+actual cache process harness and fixes for warnings exposed by the normal WinUI
+build. Shared main retains the implementation candidates separately; no original
+consumer HEAD or index is advanced by this checkpoint.
+
+AWT `10a1e8832e4dddaa3263c421a8a78c5fff2420e2`, under
+`C:\dev\Multitool-validation\20260912-integration\AweMultitool`, captures the
+complete combined application source at Shared `a2b5c8d9552985397eced1790f589ea55c0db43e`.
+Its 38-file source manifest preserves six earlier candidate receipts unchanged.
+Textures uses the shared mode selector and persistent cache; Models supplies
+normalized eligible ASE scenes and source leases to the opt-in native route;
+Audio uses the existing native session with an independent PCM reader over its
+exact final playback bytes. The PCM adapter has 21 authored application cases.
+Application restore/lock updates, tests, GUI build/publish and actual interaction
+remain unexecuted for this combined checkpoint. Its existing whole-WAVE extraction
+and loop preparation still require separate bounded processing work.
+
+| Recorded source/payload | Executed check | Result and limit |
+| --- | --- | --- |
+| Shared `dd4a0de` | Windows Core.Tests, coordinated Release build | 457 passed, 0 failed, 5 symlink-privilege skips. Full build log contains 17 imported SharpGLTF warnings and no authored warnings. |
+| Shared `1d94def` | Windows native-policy portable project | 151 passed, 0 failed, 0 skipped. One authored test cancellation warning was subsequently fixed in `796a80d`; its rebuild remains pending. |
+| Shared `a2b5c8d` | Windows Core.Tests, coordinated Release build | 483 passed, 0 failed, 5 symlink-privilege skips. Includes PCM, progressive envelopes and waveform lifetime helpers. One authored disposal-fixture warning was subsequently fixed in `022ab3e`; its rebuild remains pending. |
+| Same frozen `a2b5c8d` portable test payload | Ubuntu 24.04.1 / .NET 10.0.12 execution on a Linux filesystem | 488 passed, 0 failed, 0 skipped, including actual symlink cases. All 79 payload hashes match before/after. This is Linux execution of the Windows-built portable assembly, not a Linux build. |
+| Shared `29fe397` | Normal locked Release WinUI ControlGallery build | Build succeeded; five assembly/PDB pairs bind the compiled source. Full log reports 17 imported warnings plus five authored emissions at four unique warning sites. Those four sites were fixed in `d4b0f76` and merged in `9691e38`; rebuilding remains pending. |
+| Same `29fe397` gallery payload | Native WindowLifetime probes | All three new ownership-admission modes and seven existing modes passed. Windows stay mounted and disabled through deferred cleanup, then close after admission. Every owned process exited 0 and all 598 payload files remained unchanged. These are synthetic ownership fixtures in real WinUI windows, not AWT or real driver-failure acceptance. |
+
+These totals concern named projects and payloads. They must not be added to an
+older combined-suite total or applied to later source edits. Native waveform
+interaction, shared browser interaction, native consumer readiness and final
+platform publishes remain separate gates.
+
+The real cache process profile at `2715d86` failed during concurrent writes with
+an access-denied storage error. Three traced diagnostic repeats and four independent
+recovery/cancellation scenarios subsequently passed on preserved binaries, but the
+original failure remains unresolved. Worker `1318110` adds opt-in bounded exception
+stacks without changing production behavior or acceptance requirements. Its first
+coordinated build attempt was refused by the unchanged 4 GiB admission guard.
+No production retry or lease change is justified by the currently available trace.
+
+Source-bound receipts include `foundation-integration-v1` in the integration
+worktree's TestOutput, and main TestOutput directories
+`core-linux-runtime-a2b-v1`, `native-waveform-lifetime-20260912-v1` and
+`cache-process-acceptance-v2`. The durability refresh copies completed evidence
+and retains earlier required refs and commits even when candidate branches advance.
+The original six milestones, M* identifiers and TB1–TB6 remain open wherever their
+component, consumer or release acceptance is incomplete.

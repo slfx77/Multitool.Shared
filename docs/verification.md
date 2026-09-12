@@ -249,8 +249,10 @@ normalisation with `Vector3.Normalize` fails 6. Two more suites cover `SceneShad
 `NativeScenePreparationOptions` (three budgets of which two admit zero and one does not); four
 further mutations, all caught. A seventh suite covers `NativeSceneInput` ownership in 16 cases -
 who releases the source lease, exactly once, and what happens when it throws - with five more
-mutations caught, including clearing a *failed* owner so it would be retried. Portable floor is now
-**805 passed, 1 skipped, 0 failed** (85 / 116 / 356+1 / 131 / 117).
+mutations caught, including clearing a *failed* owner so it would be retried. An eighth covers
+`Direct3D12Trace`, whose whole purpose is that a diagnostic sink exception cannot unwind through a
+native ownership transfer: removing its containment fails 3 cases. Portable floor is now **813
+passed, 1 skipped, 0 failed** (85 / 124 / 356+1 / 131 / 117).
 
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's

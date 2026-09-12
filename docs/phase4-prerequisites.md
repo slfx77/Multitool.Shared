@@ -174,13 +174,25 @@ twice in this project that a first-draft test proved nothing until a mutation sa
   claimed input release anyway, never clearing the owner on success, clearing a *failed* owner so
   it would be retried, allowing a second claim, and dropping the unwrapping of a nested cleanup
   failure — which would report the wrapper instead of the actual cause.
+- **`Direct3D12Trace`, 8 cases** — the containment that stops a diagnostic sink from disturbing what
+  it observes. Its events sit on the boundary between a layout callback and swap-chain
+  reallocation, and the documented reason that window is traced at all is that a native fail-fast
+  there leaves no managed evidence; an escaping sink exception would unwind exactly where the GPU
+  objects are being handed over, turning the diagnostic aid into the crash it was added to
+  diagnose. Removing the try/catch fails 3 cases; removing the verbose gate, which keeps ordinary
+  runs off the UI thread's hot path, fails 1.
 
-Portable floor with this project: **805 passed, 1 skipped, 0 failed** (85 / 116 / 356+1 / 131 / 117).
+Two remaining portable files, `NativeSceneViewSnapshot` and `NativeSceneInspectionSnapshot`, are
+positional records whose only members are compiler-generated. They are deliberately left uncovered:
+a test over them would assert the C# compiler rather than this code.
+
+Portable floor with this project: **813 passed, 1 skipped, 0 failed** (85 / 124 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining **12** portable D3D12 files (22 portable, 10 directly tested here); a decision
-  on how the 26 device-bound ones are gated.
+- **9** portable D3D12 files remain uncovered by any suite: 22 are portable, 11 are directly
+  tested here, 6 in `WinUI.Tests`, and 2 are pure records deliberately skipped. A decision on
+  how the 26 device-bound files are gated is still open.
 - The `--viewer-parity` gallery route.
 
 ## The GPU readback decision: neither promote it nor declare a regression

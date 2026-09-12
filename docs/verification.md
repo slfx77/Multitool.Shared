@@ -45,6 +45,33 @@ initialised inside them.
 The corpora under each application's `Sample/` directory total roughly 433 GB and were
 excluded from the off-volume copy by decision; they are unversioned and machine-local.
 
+### R1-a is not yet demonstrable, and the reason is structural
+
+A fresh recursive clone was attempted for OregonTrailViewer from a scratch directory holding no
+sibling shared checkout and with no `insteadOf` rule configured anywhere (global and system
+`--get-regexp insteadof` are both empty). The clone succeeds and checks out `94cd669`, but it
+contains **no `.gitmodules` and no `shared/` directory at all**, so there is no submodule for a
+recursive update to initialise.
+
+The cause is the deliberate integration posture rather than any defect: every application carries
+its shared gitlink **in the index only**, never committed.
+
+| Application | `shared/` in HEAD tree | `shared/Multitool.Shared` in index | `.gitmodules` in HEAD |
+| --- | ---: | ---: | --- |
+| BethesdaMultitool | 0 | 1 | yes |
+| NeversoftMultitool | 0 | 1 | no |
+| AweMultitool | 0 | 1 | no |
+| OregonTrailViewer | 0 | 1 | no |
+
+R1-a therefore cannot close in Phase 0 under any amount of repair, and no earlier receipt claimed
+otherwise. It becomes demonstrable only once a consumer commits its gitlink, which the M2.1 pin work
+does first for BethesdaMultitool and the M3 adoption wave does for the rest. Recorded here so the
+attempt is not repeated against the same structural blocker.
+
+A second prerequisite was found and fixed while running this: the repositories' `.git` directories
+were not covered by `safe.directory`, so git refused to read them as clone sources. Entries for all
+six repositories and their `.git` directories are now configured.
+
 ## Shared packages and tests
 
 All four package families now also exist as immutable local version

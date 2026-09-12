@@ -254,6 +254,22 @@ mutations caught, including clearing a *failed* owner so it would be retried. An
 native ownership transfer: removing its containment fails 3 cases. Portable floor is now **813
 passed, 1 skipped, 0 failed** (85 / 124 / 356+1 / 131 / 117).
 
+**Gating the 26 device-bound files: the question could not be answered, and that is the finding.**
+Asking which of them the existing gallery gate reaches - reachability over the same call graph the
+M2.3 layering rule uses, from all 589 gallery callables - returned **0 of 26**, and zero even
+through unresolved edges. A flat zero is an artifact, and the cause is more useful than the original
+question: the gallery's references to WinUI and Direct3D12 are both `unresolved`, reported as
+`Unsupported reference metadata: AdditionalProperties=TargetFrameworks=`. `SourceAnalyzer`
+deliberately refuses to bind a `ProjectReference` carrying `AdditionalProperties`, which is the
+cross-target-framework pinning pattern used for **every** WinUI reference here, so **2,003 of the
+gallery's 3,639 call edges are unresolved - 55%**. The 26 files stay gated by the native gallery
+profiles and their receipts, unchanged; what is recorded is that the gate cannot currently be
+audited from the graph, and what would have to change first. This is equally **a coverage limit of
+the layering rule built in M2.3**, now recorded there: it is blind across those pinned references.
+Neither M2.3 measurement is affected - BMT's scope is one project and already reported its 2.6%
+unresolved share, and shared's `Media` references `Core` plainly - but that was checked, not
+assumed.
+
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's
 capture does not use it or any Direct3D12 path - `HeadlessCapture` opens `Microsoft.Web.WebView2.Core`,

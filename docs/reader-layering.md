@@ -39,6 +39,23 @@ counted by reason in the report's `edgeCensus`, so coverage is a number rather t
 **A clean result means no resolved first-party dependency crosses the layering. It is not a claim
 that the layering holds at runtime.**
 
+### A coverage limit found later, while trying to use this tool for something else
+
+`SourceAnalyzer` deliberately refuses to bind a `ProjectReference` that carries
+`AdditionalProperties`, recording it as an unresolved edge. That is exactly the cross-target-framework
+pinning pattern this codebase uses for **every** WinUI reference — all four applications pin shared
+WinUI that way, and the ControlGallery pins both WinUI and Direct3D12. Where it applies, no call into
+the referenced project resolves at all: the gallery's own figures are **2,003 of 3,639 call edges
+unresolved, 55%**.
+
+So this rule is blind across those references, and a *cross-repository* layering question — "does
+this application reach into shared WinUI's internals?" — cannot be asked of it today.
+
+**Neither measurement on this page is affected**, which was checked rather than assumed. BMT's census
+is scoped to one project, and its own census line already reported 6,264 unresolved of 240,256 call
+edges (2.6%). The shared policy's `Media` references `Core` with a plain `ProjectReference` and no
+`AdditionalProperties`, so those edges bind normally.
+
 ### Evidence that the rule is not vacuous
 
 Forty cases cover it (19 layering, 21 pattern), all against one really analyzed fixture repository

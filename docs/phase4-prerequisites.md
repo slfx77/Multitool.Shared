@@ -191,8 +191,44 @@ Portable floor with this project: **813 passed, 1 skipped, 0 failed** (85 / 124 
 ## Still open in 4.0
 
 - **9** portable D3D12 files remain uncovered by any suite: 22 are portable, 11 are directly
-  tested here, 6 in `WinUI.Tests`, and 2 are pure records deliberately skipped. A decision on
-  how the 26 device-bound files are gated is still open.
+  tested here, 6 in `WinUI.Tests`, and 2 are pure records deliberately skipped.
+- The `--viewer-parity` gallery route. It needs a device and a definition of parity, so it belongs
+  with the 4.1 cutover it serves rather than ahead of it.
+
+## Gating the 26 device-bound files: the question could not be answered, and that is the finding
+
+The natural way to settle this without guessing is to ask which device-bound files the existing
+gallery gate can reach, using the same call graph M2.3's layering rule runs on. An inventory
+covering Core, Media, WinUI, Direct3D12 and the gallery, and reachability from all **589** gallery
+callables, returned **0 of 26 reached** — and zero even through unresolved or runtime-dispatch
+edges.
+
+**A flat zero like that is an artifact, not a measurement**, and checking why produced something
+more useful than the original question. The gallery's project references read:
+
+```
+ControlGallery -> WinUI.Direct3D12 : unresolved,
+  "Unsupported reference metadata: AdditionalProperties=TargetFrameworks="
+ControlGallery -> WinUI            : unresolved, same metadata
+```
+
+`SourceAnalyzer` deliberately refuses to bind a `ProjectReference` carrying `AdditionalProperties`,
+and that is the cross-target-framework pinning pattern this codebase uses for **every** WinUI
+reference. Without a bound source compilation, no callee resolves: **2,003 of the gallery's 3,639
+call edges are unresolved, 55%.**
+
+**Decision: the 26 device-bound files stay gated by the native gallery profiles and their JSON
+receipts, unchanged.** Nothing here argues for a different gate; what is recorded is that the gate
+**cannot currently be audited from the graph**, and what would have to change first — either
+teaching the resolver to bind a reference whose `AdditionalProperties` only pin a target framework,
+which is the single pattern in use, or adding the native projects to `semanticReferenceProjects`,
+the mechanism the source policy already has for SharpGLTF.
+
+This is also a **coverage limit of the layering rule built in M2.3**, now recorded on
+[reader-layering.md](reader-layering.md): it is blind across exactly those pinned references, so a
+cross-repository layering question cannot be asked of it today. Neither M2.3 measurement is
+affected — BMT's scope is one project and already reported its 2.6% unresolved share, and shared's
+`Media` references `Core` plainly — but that was checked rather than assumed.
 - The `--viewer-parity` gallery route.
 
 ## The GPU readback decision: neither promote it nor declare a regression

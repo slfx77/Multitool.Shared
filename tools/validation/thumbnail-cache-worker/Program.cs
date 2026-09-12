@@ -17,6 +17,7 @@ internal static class Program
     /// <returns>Zero after an explicit exit request; two for a protocol or cache failure.</returns>
     private static async Task<int> Main(string[] args)
     {
+        using var exceptionTrace = new ThumbnailCacheProbeExceptionTrace();
         using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         try
         {

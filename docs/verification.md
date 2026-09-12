@@ -284,6 +284,56 @@ baseline immutable.
 This narrows the plan's claim: for SpeedTree the gap is not the 14,854-NIF-pair `Sample/Meshes`
 corpus, it is ten already-recoverable files and a path convention.
 
+### FNV game-detection census, 2026-09-12 — it overturns the recorded root cause
+
+The prepared Fallout New Vegas detection fix was held back pending a census proving that
+un-inerting `Game` would change only the intended outputs. The census now exists, and its result is
+the opposite of the premise.
+
+**Method.** Parse retail `FalloutNV.esm` twice through the same pipeline — once as the scan resolves
+it, once with `EsmRecordScanResult.Game` forced to `FalloutNewVegas` — and compare the whole record
+collection rather than the fields the fix targets. **No production seam was added:** that property
+is already settable and already takes priority over detection, so forcing it reproduces exactly the
+state the fix would produce. (The plan suggested a test-only override on `RecordParserContext.Game`;
+that property is get-only and no such seam was needed.)
+
+| | Natural | Forced |
+| --- | ---: | ---: |
+| Resolved game | `Unknown` | `FalloutNewVegas` |
+| Cells | 30,497 | 30,497 |
+| Water records | 78 | 78 |
+| Cells citing water | 451 | 451 |
+| Water selections changed | — | **0** |
+| Collections compared / moved | — | **22 / 0** |
+
+**Forcing the game changes nothing in the parsed collection.** That is good news for the fix's
+safety — its blast radius is zero, so the reason it was being withheld is gone — but it also means
+**the fix cannot repair the two failing water cases**, because nothing downstream of the parse
+changes. The 499-cell terrain census the plan names as the blocker is not the blocker, and the cell
+count is 30,497 rather than 499.
+
+**The actual gate, found while measuring.**
+`WaterAppearanceSelectionResolver.Resolve` takes `BethesdaGame game = BethesdaGame.Unknown`, and its
+engine-default branch is gated on `game is FalloutNewVegas or Fallout3`. **Both failing tests call
+`Resolve` without a game argument**, so the branch is skipped and the method returns `Water = null`
+with `Source = Unavailable`; `WaterAppearance.FromWaterRecord` then returns null for its only null
+reason, which is precisely the observed assertion failure.
+
+That fully explains `FfEncounterWorld_DefaultWaterDebugFillPhaseRemainsTimeDependent`.
+It does **not** yet explain `WastelandNvCameraCell_ResolvesAuthoredXcwtInsteadOfWorldspaceDefault`,
+which resolves through the cell's own XCWT: its water id `001009CA` is confirmed present in the
+parsed table and `TryResolve` is a plain dictionary lookup, so it should succeed. **Recorded as
+unexplained rather than guessed at.**
+
+Every water id cited by a cell is parsed — 0 missing — including `NVCleanWater`, `Potomac`,
+`DefaultWater` and `Dlc03TbCleanWater`.
+
+**Recommended next step:** pass the resolved game into `Resolve` at its call sites and in the two
+tests, rather than changing detection. The detection fix is still worth applying on its own merits,
+since the census shows it is safe — but it is not what these two cases are waiting on.
+
+Receipt: `TestOutput/pending-m2-1/fnv-game-detection-census-v1.json`.
+
 ### Bucket B re-frozen, 2026-09-12
 
 Two earlier figures were on record and neither reconciled with the other:

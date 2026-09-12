@@ -70,14 +70,24 @@ gate has to be defined against a freshly measured baseline.
 
 ## Direct3D12 test project
 
-`Slfx77.Multitool.WinUI.Direct3D12` is 48 files and 7,107 lines with no test project of its own. Its
-surface splits cleanly once measured:
+`Slfx77.Multitool.WinUI.Direct3D12` is 48 files and 7,107 lines with no test project of its own.
+
+**The first split of that surface was wrong, and the correction matters.** Classifying files by
+whether they name a Vortice, Windows or Microsoft.UI namespace gave 21 device-bound and 27 portable.
+That is only a heuristic: a file naming none of those can still reference a type that does. Compiling
+each candidate into a real `net10.0` project instead — adding mutually dependent files together,
+since several fail alone and build in pairs — gives the actual answer:
 
 | | Files | Note |
 | --- | ---: | --- |
-| Device-bound | **21** | Names a Vortice, Windows or Microsoft.UI type; needs the native gate |
-| Portable, already covered | **6** | Source-included into `Slfx77.Multitool.WinUI.Tests` |
-| Portable, uncovered | **21** | 1,816 lines reachable by an ordinary test today |
+| Portable, compiles in `net10.0` | **22** | Verified by compilation, not by reading `using` lines |
+| Device-bound | **26** | Needs the native gate |
+
+Five files the heuristic called portable are not: `NativeSceneRequest` (needs `Direct3D12Graphics`
+and `NativeViewport`), `PreparedScene` (`SceneTexturePixels`), `ScenePlaybackRenderer` (four
+`INativeViewport*` interfaces), `NativeScenePlaybackSession` (`NativeSceneView`) and
+`NativeSceneInspectionState` (reaches `NativeSceneRequest`). Referencing `Slfx77.Multitool.Media`
+alongside Core unblocks `NativeScenePreparationOptions`, which the first pass had also mis-filed.
 
 So "zero tests against the entire D3D12 surface" was not quite right — six files were already
 covered by source inclusion from the WinUI test project — but 42 of 48 had nothing.
@@ -123,12 +133,24 @@ Three more suites followed, taking the project to **41 cases** over four of the 
   the declared stride to 44 fails 2 cases.
 - **`NativeSceneLimits`, 3 cases** — three positional `ulong` allowances that compile fine when
   transposed and then enforce the wrong ceiling on each. Swapping texture and depth fails 2 cases.
+- **`NativeSceneAppearance`, 9 cases** — which lighting is normalised on the way in and which is
+  kept raw, and that a camera change carries all of it across untouched. Clamping ambient the way a
+  colour would be clamped fails 1 case; dropping ambient in `WithCamera` fails 2.
 
-Portable floor with this project: **730 passed, 1 skipped, 0 failed** (85 / 41 / 356+1 / 131 / 117).
+**A second test of mine turned out not to test what it claimed.** `WithCamera` documents that it
+avoids renormalising the light direction, so a case asserted no drift over fifty camera changes. A
+mutation that renormalised on every call **survived it** — because renormalising a unit vector is a
+fixed point in Float32, making the claim unobservable from outside. The case was rewritten to assert
+only what can fail, that repeated camera changes accumulate no lighting change at all, and the
+unobservable claim is recorded in the test's own documentation rather than asserted. That is now
+twice in this project that a first-draft test proved nothing until a mutation said so.
+
+Portable floor with this project: **739 passed, 1 skipped, 0 failed** (85 / 50 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining **17** portable D3D12 files, and a decision on how the 21 device-bound ones are gated.
+- The remaining **17** portable D3D12 files (22 portable, 5 directly tested here); a decision on
+  how the 26 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
 
 ## The GPU readback decision: neither promote it nor declare a regression

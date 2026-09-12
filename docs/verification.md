@@ -213,9 +213,13 @@ clean solution build is **685 warnings**, where the ledgers record 328 as baseli
 unchanged; neither reproduces, so 4.2's comparison has to be re-derived from a clean build rather
 than quoted.
 
-**Direct3D12 gained a test project.** Its 48 files split into 21 device-bound, 6 already covered by
-source inclusion into the WinUI test project, and 21 portable but uncovered - so "zero tests against
-the entire D3D12 surface" was not quite right, though 42 of 48 had nothing.
+**Direct3D12 gained a test project.** Classifying its 48 files by whether they name a Vortice,
+Windows or Microsoft.UI namespace gave 21 device-bound and 27 portable - but that is a heuristic, and
+compiling each candidate into a real `net10.0` project instead gives **22 portable and 26
+device-bound**. Five the heuristic called portable are not, reaching `Direct3D12Graphics`,
+`NativeViewport`, `SceneTexturePixels`, `NativeSceneView` or the `INativeViewport*` interfaces
+transitively. Six files were already covered by source inclusion into the WinUI test project, so
+"zero tests against the entire D3D12 surface" was not quite right, though 42 of 48 had nothing.
 `tests/Slfx77.Multitool.WinUI.Direct3D12.Tests` targets plain `net10.0` and source-includes only
 device-free files, listed individually so adding a GPU dependency breaks the build rather than
 quietly pulling a device into a portable suite. First suite is `SceneDrawOrder`, 12 cases over the
@@ -233,8 +237,12 @@ Three further suites took the Direct3D12 project to **41 cases** over four porta
 mutation-checked: replacing `SceneRenderParameters.Unit`'s scaled-double normalisation with
 `Vector3.Normalize` fails 5 cases including every extreme magnitude, changing `SceneGpuVertex`'s
 declared 48-byte stride fails 2, and transposing two of `NativeSceneLimits`' three positional
-`ulong` allowances fails 2. Portable floor is now **730 passed, 1 skipped, 0 failed**
-(85 / 41 / 356+1 / 131 / 117).
+`ulong` allowances fails 2. A fifth suite covers `NativeSceneAppearance` in 9 cases - and **a second
+test of mine proved nothing until a mutation said so**: `WithCamera` documents that it avoids
+renormalising, a case asserted no drift over fifty camera changes, and a mutation that renormalised
+every call survived it, because renormalising a unit vector is a fixed point in Float32. The claim is
+unobservable; the case was rewritten to assert only what can fail. Portable floor is now **739
+passed, 1 skipped, 0 failed** (85 / 50 / 356+1 / 131 / 117).
 
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's

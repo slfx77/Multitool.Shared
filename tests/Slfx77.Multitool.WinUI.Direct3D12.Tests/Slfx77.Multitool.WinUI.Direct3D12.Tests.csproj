@@ -26,5 +26,6 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs" Link="Scenes/NativeSceneLimits.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuVertex.cs" Link="Scenes/SceneGpuVertex.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs" Link="Scenes/SceneShaderConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
   </ItemGroup>
 </Project>

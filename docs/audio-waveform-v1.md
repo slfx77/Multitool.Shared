@@ -143,7 +143,15 @@ Lifecycle checks cover first-block readiness, backpressure, early exit, precance
 suspended reads, noncooperative reads returning after cancellation, malformed sample
 counts, invalid format metadata, and bounded envelope reconstruction inputs.
 
-All these C# checks remain unexecuted in this isolated candidate. Synthetic source
-coverage does not establish actual decoder, native interaction or consumer parity.
-The next gates are portable compilation/tests and measured allocation/progress,
-then the shared native control and one source-bound application adapter.
+The 30 waveform cases pass in Shared integration commit `7ddcb50d`, within its
+441-pass portable run (five unrelated Windows symlink tests skipped). Assembly/PDB
+checks bind that run to its 52 test, 120 Core and 25 Media source files; 17 virtual
+generated Core documents are recorded separately. The receipt is
+`TestOutput/foundation-integration-v1/core-tests-v2.json`. This run exposed
+test-cancellation analyzer warnings; the following test-only change supplies
+explicit runner tokens and links deliberate cancellation without changing assertions.
+That follow-up requires its own rerun.
+
+Synthetic source coverage does not establish actual decoder, native interaction
+or consumer parity. Measured allocation/progress, the shared native control and
+one source-bound application adapter remain separate gates.

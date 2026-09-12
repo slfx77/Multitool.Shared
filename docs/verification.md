@@ -174,6 +174,33 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+### M0.3 CLI baseline, captured 2026-09-12
+
+M0.3's acceptance names CLI and export baselines that `baseline-2026-09-11.md` does not contain —
+it records builds and tests only. This closes the CLI half for the two applications whose binaries
+are built.
+
+| Application | Top-level commands | Subcommands | Options | Non-zero `--help` exits |
+| --- | ---: | ---: | ---: | ---: |
+| BethesdaMultitool | 32 | 128 | 96 | 0 |
+| NeversoftMultitool | 97 | 2 | 536 | 0 |
+| **Total** | **129** | **130** | **632** | **0** |
+
+Each command's `--help` output is recorded by SHA-256 alongside its exit code and parsed option
+list, so a later capture diffs byte-for-byte rather than by eye. This is the before-side of M3.5's
+capability parity claim: every command here must still resolve with an identical exit code and
+option set after the GUI/CLI unification, or the difference must be a written decision.
+
+Receipt: `TestOutput/pending-m0-3-baseline/cli-baseline-v1.json` (41,049 bytes,
+sha256 `35e3f90cc373f809…`). Captured with `<app>.exe --help` and `<app>.exe <command> --help`
+against the Release binaries.
+
+**Limitations, stated rather than implied.** AweMultitool and OregonTrailViewer have no Release
+binaries built in this pass, so their CLI surface is not captured here; AweMultitool additionally
+sets `GenerateTestingPlatformEntryPoint=false`, so any capture of it must execute the binary
+directly rather than trust `dotnet test`. The export baseline — output hashes per conversion
+route — is not captured here either and remains M0.3's open half.
+
 ### Source-text contract gate, measured 2026-09-12
 
 The M0.3 baseline recorded 19 red source-text contract cases across the two applications that have

@@ -284,6 +284,35 @@ baseline immutable.
 This narrows the plan's claim: for SpeedTree the gap is not the 14,854-NIF-pair `Sample/Meshes`
 corpus, it is ten already-recoverable files and a path convention.
 
+### M2.2 — AweMultitool scan-time buffering, 2026-09-12
+
+The census is **24** `File.ReadAllBytes` sites under `src/AweMultitool/Core/`, not the 8 the plan
+names. Not all 24 are defects: several read a file the caller has already chosen, where reading it
+whole is correct. This increment converts the two where **peak memory scaled with corpus size
+rather than with the file actually wanted**.
+
+| Site | Was | Now |
+| --- | --- | --- |
+| `CanvasCatalog.cs:37` | Read every `*.omt` in the whole install in full, merely to test an eight-byte signature | Calls `OmtFile.IsOmt(string path)` — which **already existed** and reads only the header — and reads the payload only on a match |
+| `AudioCatalog.cs:24` | Read every audio candidate in full to test two signatures | Reads a twelve-byte header once (twelve covers RIFF/WAVE, eight covers the OMT tag) and reads the payload only when one matches |
+
+**No new primitive was added**, as M2.2 requires. `OmtFile.IsOmt(string)` already existed, and the
+`stream.ReadAtLeast(header, n, false)` idiom is already established in three other places in this
+application's own `Core`.
+
+**Behaviour preservation.** The full suite is 573 total / 384 passed / 189 skipped / 0 failed,
+matching the M0.3 baseline exactly. With corpus gates enabled (`--explicit on`) it is 573 / 568
+passed / 4 skipped / **1 failed** — and that one is
+`BinkTextureCorpusTests.EveryUniqueGrannyBinkTextureMatchesTheShippedDecoder`, which fails in 2 ms
+on a precondition, *"Build tools/oracle/BinkOracle before running the explicit Bink corpus gate"*.
+That is a missing external oracle, environmental rather than a regression, and it decodes Bink
+textures — nothing to do with audio or canvas cataloguing. Run in isolation, the four gates this
+change actually touches are **15 of 15 passing with zero skips**.
+
+**Mutation-tested**, because corpus gates that pass prove nothing unless they fail on a broken
+sniff: identifying WAVE from 8 bytes instead of 12 — too few for the RIFF/WAVE check, silently
+missing every wave file — fails **2 of 14**; restored, 14 of 14 pass.
+
 ### FNV game-detection census, 2026-09-12 — it overturns the recorded root cause
 
 The prepared Fallout New Vegas detection fix was held back pending a census proving that

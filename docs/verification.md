@@ -45,7 +45,27 @@ initialised inside them.
 The corpora under each application's `Sample/` directory total roughly 433 GB and were
 excluded from the off-volume copy by decision; they are unversioned and machine-local.
 
-### R1-a is not yet demonstrable, and the reason is structural
+### R1-a is now demonstrated for one consumer (updated 2026-09-12)
+
+> **Superseded in part.** The structural blocker described below was real and is now cleared for
+> BethesdaMultitool. Its gitlink is committed at the foundation pin (`05ff290f` on branch
+> `migration/foundation-pin`, pin `276b1643`), and a fresh recursive clone with no sibling checkout,
+> no local URL override and no `insteadOf` rule anywhere resolves `Multitool.Shared` **from the
+> private remote** at exactly that pin, with `src/DDXConv` resolving too.
+>
+> **The negative control is what makes this evidence rather than an assertion.** The same clone with
+> credentials removed fails, and fails specifically on authentication —
+> *"Invalid username or token … Authentication failed for
+> https://github.com/slfx77/Multitool.Shared.git"*. The build therefore depends on the private
+> remote and is not being quietly satisfied by a local path, a cache or a sibling checkout. That is
+> exactly the R1-a / R1-b boundary, and it quantifies what R3 must change: make that same clone
+> succeed anonymously.
+>
+> Receipt: `TestOutput/pending-r1/r1a-owner-reproducible-v1.json`. The other three consumers still
+> carry their gitlinks in the index only, so R1-a is not yet demonstrable for them. A locked restore
+> from an empty NuGet cache and a payload-matches-source publish check remain R1's other evidence.
+
+### The original finding, retained: why R1-a was structurally impossible
 
 A fresh recursive clone was attempted for OregonTrailViewer from a scratch directory holding no
 sibling shared checkout and with no `insteadOf` rule configured anywhere (global and system

@@ -118,8 +118,9 @@ Tests cover independent-instance restart hits, caller/result memory isolation,
 source/occurrence/companion/recipe/size/appearance key differences, truncated and
 corrupt entries (including same-product dimension changes), interrupted writes,
 LRU and both quotas, cross-instance writers, cancellation, metadata links and clear
-containment. The standalone `ThumbnailCacheWorker` supports independent-process
-write/read and abandoned-lease checks plus observable scan/elapsed-time counters.
+containment. The standalone `ThumbnailCacheWorker` supports a bounded JSON-line
+session protocol for independent-process write/read, catalog recovery and OS-lease
+checks. See [thumbnail-cache-process-acceptance.md](thumbnail-cache-process-acceptance.md).
 
 An independent source review identified three defects before this checkpoint:
 the image checksum did not bind same-product dimension changes, metadata writes
@@ -136,11 +137,11 @@ committed lock file, two-process quota/corruption checks, abandoned-lease recove
 and measurements against an actual adopted AWT thumbnail path. After building the
 worker under the common coordinator, `tools/validation/run-thumbnail-cache-process-probes.py`
 accepts `--worker <built worker DLL or executable>` and `--output <new artifact directory>`.
-It runs independent writers/readers, verifies every surviving image using a separate
-SHA-256/header implementation, checks logical byte and entry quotas, and terminates
-only its own lease-holding worker to exercise abandoned-owner recovery. It preserves
-binary hashes, output and elapsed-time/scan counters. Neither the helper project nor
-the runner constitutes execution evidence until that receipt passes.
+The full profile also exercises the actual 512 MiB defaults. The runner requires
+exact audited survivors in fresh readers, observable concurrent workloads, dirty
+state recovery, bounded cancellation and correct removal of requested corrupt
+entries. It retains failures as well as successes. Neither the helper project nor
+the runner constitutes execution evidence until its actual receipt passes.
 
 The first SDK attempt on September 12 was rejected by the common coordinator's
 4 GiB free-memory admission guard after its one-minute bound; no compiler ran.

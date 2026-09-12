@@ -280,9 +280,11 @@ driven through the real GUI with `measure-explore-crossing.ps1`; receipt
 | OTV `OTWINRe` | CD root, OTWIN32 folder, Win16 folder, single managed PE file (4) | ● | — | ● |
 | AWT `AweMultitool` | 8 InstallShield generations, 2001–2006 | ● | ● | ● |
 | NMT `NeversoftMultitool` | 13 platforms — DC, DS, GBA, GC, N64, PC, PS2, PS3, PSP, PSX, Wii, X360, Xbox | ● | ● | ● |
+| BMT `BethesdaMultitool` | Arena, Daggerfall, Battlespire, Redguard, Van Buren, Shadowkey N-Gage, retail FNV `Data`, `.dmp` memory dump (8) | ● | ● | ● |
 
-**25 crossings in total, every probe launched successfully.** NeversoftMultitool populates all
-three destinations on every one of the thirteen platforms in its corpus.
+**33 crossings in total across all four applications, and the source is verifiably loaded on every
+one** — each probe reads the application's own source-path control back and it is non-empty in all
+33 cases.
 
 **OregonTrailViewer reports Maps unavailable on every one of its four source kinds**, which is the
 requirement holding: an application must not create an empty destination for a capability it does
@@ -302,7 +304,25 @@ is consistent with its `SetViewAvailable("maps", Workspace.Archive is null)` for
 > Closing this properly means reading each destination's own control rather than sweeping generic
 > list items, which is work for the phase that owns rendering parity.
 
-**Still open.** BethesdaMultitool was not measured in this pass; its Windows GUI target is the
-largest of the four and was not built here. Its Phase 2 source kinds remain BSA/BA2 archives, saves,
-`.dmp` memory dumps and the Redguard, Van Buren and Shadowkey roots. Rendering parity per pane
+### Two probe defects found and fixed while doing this
+
+Both produced **false green** results that would have been recorded as coverage.
+
+1. **The probe assumed one startup-source convention.** It passes `--gui <path>`, which suits
+   AweMultitool, NeversoftMultitool and OregonTrailViewer. BethesdaMultitool instead reads
+   `--asset-source <value>` for an asset source and `--file <value>` for a dump; under `--gui` it
+   opens with **no source at all**. The destination booleans still reported populated, because the
+   shell's own navigation is present either way — so the run looked like a pass.
+2. **The probe read back the wrong control.** It looks for AutomationId `Explore.SourcePath`;
+   BethesdaMultitool names the same control `WorkspaceSourcePath`. Even once the source *was*
+   loading, the path read back empty.
+
+`measure-explore-crossing-v2.ps1` accepts either AutomationId and adds `-RawSource`. A control run
+confirms the distinction is real: the same source under `--gui` reads back empty, and under
+`--asset-source` reads back the full path. **A non-empty source-path read-back is now the
+acceptance signal**, because the destination booleans alone cannot tell a loaded source from an
+unloaded one.
+
+**Still open.** Rendering parity per pane remains Phases 3 and 4. The entry counts remain an
+artifact as described above; closing that means reading each destination's own control. Rendering parity per pane
 remains Phases 3 and 4 in every case — this pass claims crossing and catalog population only.

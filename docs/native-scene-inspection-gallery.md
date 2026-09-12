@@ -5,11 +5,31 @@ two-view camera gallery window, source ledgers, shared graphics owner and mounte
 `WindowLifetime` drain. The ordinary `--scene-camera-gallery` route keeps its
 original source and camera profile.
 
-**This gate has now been executed.** Four consecutive runs on an NVIDIA GeForce RTX 4080
+**The native profile has been executed; payload correspondence remains open.** Four
+consecutive runs on an NVIDIA GeForce RTX 4080
 each complete all 29 required outcomes with zero failure records, exactly 20 slot-A and
 1 slot-B classified packets as the frozen profile requires, and a normal mounted close with
-exit code 0. All ten geometric hits match `expectedSelectedNodes` in the frozen profile.
+exit code 0. All ten geometric observations match `expectedSelectedNodes` in the frozen profile.
 Evidence is under `TestOutput/pending-native-viewer/native-inspection-gallery-v1/native-run-v1/`.
+
+The original receipt compared selected node IDs without running the independent scalar
+oracle. On 2026-09-12, the unchanged frozen oracle passed **40 of 40 retained observations**
+across `prof4`–`prof7`, including all ten geometric phases exactly once per trace. Actual
+click, camera, allocation, pose, face and result fields were present; no schema changes or
+invented fields were needed. All ten frozen references matched their recorded hashes after
+explicit path relocation. The [offline review](../TestOutput/handoff-reconciliation-20260912/native/scalar-review-v1.md)
+and [receipt](../TestOutput/handoff-reconciliation-20260912/native/scalar-review-v1.json)
+bind the inputs, command and per-observation results. This is a check of retained native
+output, not a new native run or an independent re-audit of the 29 lifecycle outcomes.
+
+Exact historical source/payload correspondence remains unresolved. The original acceptance
+receipt names `271ec6a`, but the successful runner uses geometry reporting committed at
+`76388e7`; it records neither the intervening source diff nor executable/PDB hashes. At the
+handoff checkpoint `4aa6685`, Direct3D12 and gallery `Rendering` source is unchanged from
+`76388e7`, which preserves the implementation but does not reconstruct the historical
+payload identity. The camera harness still needs current-source readiness evidence; its
+693-file freeze describes `8a0f36d`. These limits remain separate from application parity
+and adoption.
 
 ## Running it
 
@@ -135,4 +155,5 @@ cleanup cannot block waiting for a diagnostic intended for adopted sources.
 Failed source release and diagnostic close, projected current-request teardown
 faults, deterministic cancellation inside a query, post-pose/pre-normal
 cancellation, and a separate alpha-mask fixture remain outside this first gate.
-No native execution or application-adoption claim follows from this source.
+The recorded native and retained-trace checks cover only this analytic profile;
+they do not establish application adoption or full viewer readiness.

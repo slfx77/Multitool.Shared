@@ -88,7 +88,7 @@ held drag. These shared checks do not change application pins. Shared
 [posed bounds and framing](native-scene-framing.md) and
 [orbit, pan and dolly math](camera-navigation.md) pass Windows/Linux checks.
 The earlier combined native control and camera build passes without warnings or errors.
-The isolated native camera candidate `8a0f36d` now passes 25 pointer interaction
+The historical native camera checkpoint `8a0f36d` passes 25 pointer interaction
 cases, six same-source rebinding checks and one natural-playing orbit check. The
 playing check preserves the addressed source and untouched sibling, advances
 complete animation samples during camera input, pauses through the existing
@@ -97,7 +97,7 @@ is `TestOutput/pending-native-viewer/native-camera-gallery-native-v1/playing-nat
 The normal build retains 17 imported warnings with no authored warnings or errors.
 Source/capture lifecycle, callback and held-close input checks, keyboard commands
 and application adoption remain open.
-The isolated inspection bridge `e4f8b52` composes that camera input with the
+The inspection bridge introduced at `e4f8b52` composes that camera input with the
 portable picker. It checks exact click ownership, current source and acknowledged
 pose/camera before querying, preserves same-source selection history, and revokes
 old click authority before capture-release and source-retirement callbacks.
@@ -105,9 +105,15 @@ Its normal Release gallery build passes with no authored warnings or errors;
 17 imported warnings remain. Five assembly/PDB pairs, 721 source inputs and 39
 distributed notices are verified in
 `TestOutput/pending-native-viewer/native-inspection-bridge-v1/build-readiness-v1.json`.
-Actual native inspection and consumer adoption remain pending. The separate
-source/capture camera attempt stopped before input because initial window focus
-was unavailable; it completed no cases and is not acceptance evidence.
+Camera input and the inspection bridge are now merged at `cf2156f`, including the
+deferred capture-release fix with 9/9 fixed versus 0/4 control results. Four retained
+native inspection runs report 29/29 outcomes each. The unchanged independent
+geometry oracle now passes all 40/40 retained hit observations. The historical
+run's source/payload correspondence and refreshed camera readiness remain open;
+see the [handoff reconciliation](handoff-reconciliation-2026-09-12.md). The earlier
+source/capture attempt that completed no cases because focus was unavailable is
+historical evidence, superseded by these later runs. Consumer adoption is still
+pending and must validate the actual application payload.
 The portable [inspection selection controller](inspection-selection.md) now passes
 39 new cases on both Windows and Linux for exact target identity, stale-query
 rejection, ordered cycling and bounded back history. The shared
@@ -115,7 +121,8 @@ rejection, ordered cycling and bounded back history. The shared
 both platforms for actual deformed positions, original placements, clipping,
 bounded queries and controller reuse. The full Core gate passes 340 cases with
 one existing Windows skip and all 341 on Linux. Its geometric results do not
-apply renderer alpha/occlusion rules. Native frame/source admission, highlighting,
+apply renderer alpha/occlusion rules. Native frame/source admission is implemented
+in the merged bridge, with the payload validation gap noted above. Highlighting,
 source navigation and 2D/3D maps remain separate work.
 AWT Models/Levels, Neversoft viewers and Bethesda's normalized-scene adapters each
 retain their own fixture/parity gate before replacing working renderers. Oregon

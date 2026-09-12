@@ -45,6 +45,17 @@ initialised inside them.
 The corpora under each application's `Sample/` directory total roughly 433 GB and were
 excluded from the off-volume copy by decision; they are unversioned and machine-local.
 
+### Handoff durability refresh (2026-09-12)
+
+The later AWT `24f5348` and OTV `c0a10ee` pin commits are now included in fresh
+`--all` bundles at `D:\MultitoolBackup\20260912\codex-handoff-145102`. Independent
+bare restores passed `git fsck --full` and reproduced both exact commits and
+their shared pins. Original HEADs, branches, index bytes, porcelain status and
+refs were unchanged. All five build wrappers were separately copied and hashed.
+This refresh does not replace the earlier dirty-source snapshots or copy corpora.
+See [the reconciliation](handoff-reconciliation-2026-09-12.md) and receipt
+`TestOutput/handoff-reconciliation-20260912/durability-v1.json`.
+
 ### R1-a is now demonstrated for one consumer (updated 2026-09-12)
 
 > **Superseded in part.** The structural blocker described below was real and is now cleared for
@@ -61,9 +72,11 @@ excluded from the off-volume copy by decision; they are unversioned and machine-
 > exactly the R1-a / R1-b boundary, and it quantifies what R3 must change: make that same clone
 > succeed anonymously.
 >
-> Receipt: `TestOutput/pending-r1/r1a-owner-reproducible-v1.json`. The other three consumers still
-> carry their gitlinks in the index only, so R1-a is not yet demonstrable for them. A locked restore
-> from an empty NuGet cache and a payload-matches-source publish check remain R1's other evidence.
+> Receipt: `TestOutput/pending-r1/r1a-owner-reproducible-v1.json`. AWT and OTV subsequently
+> committed pin checkpoints (`24f5348`, `c0a10ee`); NMT's gitlink remains in the index only.
+> AWT/OTV now have the submodule in committed source, but their tested dirty working trees
+> are not fully represented by those pin commits. Current clean-checkout builds, a locked
+> restore from an empty NuGet cache and source-bound publish checks remain required.
 
 ### The original finding, retained: why R1-a was structurally impossible
 

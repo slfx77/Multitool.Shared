@@ -143,3 +143,34 @@ instead of agreeing by inspection.
 through `VertexJoints4`. `SceneSkinInfluences` carries the full set, so the neutral path is
 strictly better here and must not be written to match the cap.
 
+### NIF neutral adapter written and unit-tested, 2026-09-12
+
+`NifNeutralSceneAdapter` exists with 22 passing cases. Receipt:
+`TestOutput/pending-m2-1/nif-neutral-adapter-v1.json`.
+
+It sits at the `GlbWriter` boundary and observes the writer's **prepared output**, and it reuses
+`NormalizeWinding`, `ReadNormal` and `ShouldSkipStarfieldNoDrawSubmesh` rather than restating them,
+so the neutral and native paths agree by construction. Those two helpers were promoted from
+`private` to `internal` for that reuse. Textures become real `SceneImage` PNG bytes through
+`NifTextureResolver.GetTexture` and `NpcGlbTextureEncoder.EncodePng` — the same encoder the native
+writer uses — with samplers derived from the clamp flags. Per-vertex skin influences are carried in
+full against the native writer's four-influence cap.
+
+**The suite was mutation-tested, because a passing suite proves nothing on its own.** The earlier
+attempt had fifteen passing cases and two disqualifying defects precisely because none of its cases
+asserted the properties that were wrong.
+
+| Mutation | Failures of 22 |
+| --- | ---: |
+| Remove the basis crossing from positions — the earlier attempt's silent 90° rotation | **1** |
+| Emit `Vector3.Zero` normals, as the earlier attempt did | **10** |
+| Restored | **0** |
+
+Wider `Core.Formats.Nif` namespace: 103 of 103 pass, no regression.
+
+**What this is not yet.** The adapter is written and unit-tested but **not wired into
+`GlbWriter.BuildGltfScene`** — wiring it must wait for the corpus parity gate, which builds both the
+neutral and native GLB for every NIF fixture and compares them with `ModelRoot.ParseGLB` as the
+oracle. A Khronos receipt is also owed. And morph targets and animation are neither carried nor
+declined, because `GlbScene` does not surface them at this boundary; that has to be settled before
+any parity claim.

@@ -14,12 +14,14 @@
   <ItemGroup>
     <!--
       Direct3D12 targets net10.0-windows and links a GPU, so its own assembly cannot be referenced
-      from a portable test project. Of its 48 source files, 21 name no Vortice, Windows or Microsoft.UI
-      type at all and are ordinary logic; those compile here directly, which is the same technique
-      Slfx77.Multitool.WinUI.Tests already uses for six of them. The other 21 are device-bound and
-      belong to the native gate, not to this project. Files are listed one at a time rather than
-      globbed, so adding a GPU dependency to one of them breaks this build instead of silently
-      pulling a device into a portable suite.
+      from a portable test project. Of its 48 source files, 22 are portable and 26 are device-bound.
+      That split is measured by compiling, not by scanning usings: portability is a property of a
+      set rather than of a lone file, so it is the largest set that builds against Core and Media
+      alone, grown one file at a time. An earlier using-scan said 27/21 and was wrong. Six portable
+      files are covered by Slfx77.Multitool.WinUI.Tests, fifteen here, and NativeSceneInspectionSnapshot
+      is a positional record whose every member is compiler-generated, so a test over it would assert
+      the compiler. Files are listed one at a time rather than globbed, so adding a GPU dependency to
+      one of them breaks this build instead of silently pulling a device into a portable suite.
     -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderParameters.cs" Link="Scenes/SceneRenderParameters.cs" />
@@ -33,5 +35,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs" Link="Scenes/NativeSceneCleanupException.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Trace.cs" Link="Direct3D12Trace.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewState.cs" Link="Scenes/NativeSceneViewState.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewSnapshot.cs" Link="Scenes/NativeSceneViewSnapshot.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraClickEventArgs.cs" Link="Scenes/NativeSceneCameraClickEventArgs.cs" />
   </ItemGroup>
 </Project>

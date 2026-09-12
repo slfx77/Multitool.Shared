@@ -251,8 +251,10 @@ further mutations, all caught. A seventh suite covers `NativeSceneInput` ownersh
 who releases the source lease, exactly once, and what happens when it throws - with five more
 mutations caught, including clearing a *failed* owner so it would be retried. An eighth covers
 `Direct3D12Trace`, whose whole purpose is that a diagnostic sink exception cannot unwind through a
-native ownership transfer: removing its containment fails 3 cases. Portable floor is now **813
-passed, 1 skipped, 0 failed** (85 / 124 / 356+1 / 131 / 117).
+native ownership transfer: removing its containment fails 3 cases. Portable floor is now **827
+passed, 1 skipped, 0 failed** (85 / 130 / 356+1 / 131 / 125) - 813 when this project first
+landed, then Direct3D12 124 -> 130 on the last four portable files and DevTools 117 -> 125 on
+the layering work that followed.
 
 **Gating the 26 device-bound files: the question could not be answered, and that is the finding.**
 Asking which of them the existing gallery gate reaches - reachability over the same call graph the

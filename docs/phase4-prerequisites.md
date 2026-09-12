@@ -182,16 +182,43 @@ twice in this project that a first-draft test proved nothing until a mutation sa
   diagnose. Removing the try/catch fails 3 cases; removing the verbose gate, which keeps ordinary
   runs off the UI thread's hot path, fails 1.
 
-Two remaining portable files, `NativeSceneViewSnapshot` and `NativeSceneInspectionSnapshot`, are
-positional records whose only members are compiler-generated. They are deliberately left uncovered:
-a test over them would assert the C# compiler rather than this code.
+### The uncovered count was wrong, and so was one of the reasons
 
-Portable floor with this project: **813 passed, 1 skipped, 0 failed** (85 / 124 / 356+1 / 131 / 117).
+This page recorded **9** portable files as uncovered. Re-measuring says **1**, and the 9 was an
+arithmetic leftover of the `using`-scan heuristic this very page records as refuted: that scan put
+21 portable files in reach of this project, 12 were compiled in, and 21 − 12 = 9 was carried
+forward after the corrected figure (22 portable, not 27) had already superseded its input.
+
+**Portability is a property of a set, not of a file.** A first re-measurement compiled each
+candidate on its own and called `NativeSceneViewSnapshot` device-bound, which is false — it
+fails alone only because its sibling `NativeSceneViewState` is not there. Computing the closure
+instead — start from the 18 files already in portable suites and add any file that compiles
+beside the current set, until a pass adds nothing — reproduces **22 portable / 26 device-bound**
+exactly, which is independent confirmation of the earlier correction and of the method.
+
+Of the 4 portable files that were uncovered, 3 are now covered and 1 is deliberately not:
+
+- **`NativeSceneViewState`** is an enum, and its default is a real claim rather than a formality: a
+  view that has prepared nothing reports whatever the zero value names. Setting `Empty = 1` makes a
+  fresh view claim it is showing something, and fails the suite.
+- **`NativeSceneCameraClickEventArgs`** has seven hand-written positional assignments, three of them
+  `long` and two `object`, so nothing in the type system separates them. Transposing `CameraCommand`
+  and `Ordinal` compiles, runs, and fails the suite.
+- **`NativeSceneViewSnapshot`** is compiled in as their dependency. Its positional members are the
+  compiler's, but its four `init` properties have fail-safe defaults worth pinning — an
+  unfilled snapshot must not report itself playable.
+- **`NativeSceneInspectionSnapshot`** stays uncovered on purpose: every member is compiler-generated,
+  so a test over it would assert C# rather than this code. That original reasoning was right; it was
+  only wrong about applying to `NativeSceneViewSnapshot` as well.
+
+Portable floor with this project: **827 passed, 1 skipped, 0 failed** (85 / 130 / 356+1 / 131 / 125). It was 813 when this project first landed; Direct3D12 rose 124 → 130 on the surface above and DevTools 117 → 125 on the layering work that followed.
 
 ## Still open in 4.0
 
-- **9** portable D3D12 files remain uncovered by any suite: 22 are portable, 11 are directly
-  tested here, 6 in `WinUI.Tests`, and 2 are pure records deliberately skipped.
+- **1** portable D3D12 file remains uncovered, by decision: `NativeSceneInspectionSnapshot`, a
+  record with no hand-written member. Of the 48 files, 22 are portable — 15 tested here, 6 in
+  `WinUI.Tests`, 1 skipped — and 26 are device-bound. The figure of 9 this page used to carry
+  is corrected above.
 - The `--viewer-parity` gallery route. It needs a device and a definition of parity, so it belongs
   with the 4.1 cutover it serves rather than ahead of it.
 

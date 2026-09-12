@@ -171,7 +171,8 @@ public sealed class NativeSceneMaterialAdmissionTests
     [Fact]
     public void MissingPoseIsRejected()
     {
-        Assert.Throws<ArgumentNullException>(() => NativeSceneMaterialAdmission.Validate(null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            NativeSceneMaterialAdmission.Validate(null!, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates an independently mapped material with a real valid document-relative binding.</summary>

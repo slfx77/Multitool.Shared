@@ -213,6 +213,60 @@ Layer sizes: primitive 9, container 5, media-category 79, format 70, game-conten
 Ratchet verified: deleting the `AudioCatalog` allowance turns the run red with exactly its entries
 and exit 1.
 
+## Measured: OregonTrailViewer
+
+Inventory: **1,057 callables, 10,090 edges**, `complete: true`. Policy:
+[`oregon-layering.json`](../src/Slfx77.Multitool.DevTools/policies/oregon-layering.json).
+
+| | |
+| --- | --- |
+| Scoped files, all classified | **54** (0 unclassified) |
+| First-party dependencies judged | **998** |
+| Recorded crossings | **1 file pair**, 6 entries |
+
+**This is the fourth data point, and it is the one that settles what NeversoftMultitool means.**
+Three of the four trees layer cleanly once the taxonomy has the tiers they actually have; NMT is the
+outlier, not the rule. Had OTV also failed to layer, the honest conclusion would have been that the
+rule fits BMT and AWT by luck.
+
+**My prediction was wrong and is recorded as such.** OTV is the cleanest repository of the four, so
+I predicted fewer than 30 crossings on the first pass. It gave **70**. The prediction was stated
+before the run precisely so it could be wrong in the open.
+
+All 70 came from three of my own misclassifications, each settled by what the file says about
+itself, and fixing them gave **6**:
+
+- **`IResourceContainer` is a contract, not a container.** It is "a format-agnostic view over an
+  executable's resource section… implemented by both `PeResources` and `NeResources`" — an interface
+  that the concrete readers implement, so it belongs at the bottom with the vocabulary. This is
+  BethesdaMultitool's omitted **contract** tier appearing again in a completely different tree.
+- **`ResourceContainer` is a factory, not dispatch.** Its summary says it "detects a binary's
+  resource-container format and **dispatches** to the appropriate managed loader", and I read the
+  word as the tier. What it dispatches is format detection: it *returns* an `IResourceContainer`, so
+  it sits at container level, below the twelve converters that consume it. **The word "dispatch" in
+  a summary is not evidence of the dispatch tier** — that mistake alone was 40 of the 70.
+- **`SoundFontCache` is conversion.** It caches a converted SF2 produced from the DLS source and has
+  exactly one consumer, `MidiToWavConverter`.
+
+### The one crossing
+
+| From | To | Disposition |
+| --- | --- | --- |
+| `Converters/RawBitmapManifestWriter.cs` | `GameFolderScanner.cs` | pending-move — the writer calls `GameFolderScanner.IsRiffWaveResource` and `IsLikelyTextResource`, which are content-classification predicates rather than scanning. They belong beside the resource vocabulary; the crossing is the misplacement, not the call |
+
+That is the same finding shape as AweMultitool's `OmtAssetWriter` — code filed by directory rather
+than by role — and like it, the repair is a move that belongs to the cutover.
+
+**Stated limit.** OTV's two `ProjectReference`s into `shared/Multitool.Shared` resolve outside the
+scanned source roots, exactly as BethesdaMultitool's do, so dependencies into the shared library
+leave authored source and are counted rather than judged. Each repository's layering is judged over
+its own source; the shared library is covered by its own policy.
+
+### Ratchet
+
+0 violations, 6 permitted, exit 0. Removing the allowance gives **exit 1**. Reversing the declared
+layer order gives **786** violations, so the clean result is not vacuous.
+
 ## Measured: NeversoftMultitool — the tree that does not admit a linear layering
 
 Inventory: **32,575 callables, 318,284 edges**, `complete: true`, zero coverage errors. Policy:
@@ -335,6 +389,9 @@ multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\bethesda-
 
 multitool-dev inventory --root ..\NeversoftMultitool --policy TestOutput\pending-layering\nmt-source-policy.json --out TestOutput\pending-layering\nmt-inventory-v1
 multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\neversoft-layering.json --inventory TestOutput\pending-layering\nmt-inventory-v1\inventory.json --out TestOutput\pending-layering\nmt-final.json
+
+multitool-dev inventory --root ..\OTWINRe --policy TestOutput\pending-layering\otv-source-policy.json --out TestOutput\pending-layering\otv-inventory-v1
+multitool-dev layering --layers src\Slfx77.Multitool.DevTools\policies\oregon-layering.json --inventory TestOutput\pending-layering\otv-inventory-v1\inventory.json --out TestOutput\pending-layering\otv-final.json
 ```
 
 Receipts are under `TestOutput/pending-layering/`, including every intermediate draft policy, so the
@@ -347,9 +404,10 @@ worse.
 - The seven crossings are recorded, not repaired. Each is an inversion or an owner question, and
   M2.3's own acceptance is unchanged parser/export behavior, which needs a BMT suite run that the
   standing rule forbids taking unfiltered.
-- **OregonTrailViewer has no layering policy.** BethesdaMultitool, AweMultitool,
-  NeversoftMultitool and Multitool.Shared now have one each; OTV is the remaining consumer and is
-  deliberately left to its Phase 4.4 cutover, where it is the program's canary.
+- **Every consumer now has a policy** — BethesdaMultitool, AweMultitool, NeversoftMultitool,
+  OregonTrailViewer and Multitool.Shared. OTV was taken here rather than deferred to its Phase 4.4
+  cutover because NMT's result needed a fourth measurement to be interpretable: one tree that does
+  not layer is an outlier only if the others do.
 - **NeversoftMultitool's 120 dispositioned file pairs are recorded, not repaired.** Fourteen of them
   cannot be repaired by classification at all - the carvers have no valid rank - so closing them
   means moving code, which is a cutover decision rather than an M2.3 one.

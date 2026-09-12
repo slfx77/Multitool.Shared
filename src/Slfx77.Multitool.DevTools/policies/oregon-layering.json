@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "src/OregonTrailViewer/Core/**"
+  ],
+  "requireEveryScopedFileClassified": true,
+  "layers": [
+    {
+      "name": "primitive",
+      "paths": [
+        "src/OregonTrailViewer/Core/AssetCatalogEntry.cs",
+        "src/OregonTrailViewer/Core/BitmapHeader.cs",
+        "src/OregonTrailViewer/Core/Converters/ConversionOptions.cs",
+        "src/OregonTrailViewer/Core/Converters/ConversionResult.cs",
+        "src/OregonTrailViewer/Core/Converters/MidiRenderOptions.cs",
+        "src/OregonTrailViewer/Core/Converters/OutputPathNames.cs",
+        "src/OregonTrailViewer/Core/Dls/RiffChunk.cs",
+        "src/OregonTrailViewer/Core/IResourceContainer.cs",
+        "src/OregonTrailViewer/Core/Localization/",
+        "src/OregonTrailViewer/Core/MidiHeader.cs",
+        "src/OregonTrailViewer/Core/NodeKind.cs",
+        "src/OregonTrailViewer/Core/RawBitmapDefinition.cs",
+        "src/OregonTrailViewer/Core/ScanNode.cs",
+        "src/OregonTrailViewer/Core/StringTableLayout.cs",
+        "src/OregonTrailViewer/Core/ViewerPreferences.cs",
+        "src/OregonTrailViewer/Core/WaveHeader.cs"
+      ]
+    },
+    {
+      "name": "container",
+      "paths": [
+        "src/OregonTrailViewer/Core/LanguageResourceContainer.cs",
+        "src/OregonTrailViewer/Core/NeRawBitmapRegistry.cs",
+        "src/OregonTrailViewer/Core/NeResources.cs",
+        "src/OregonTrailViewer/Core/PeRawBitmapRegistry.cs",
+        "src/OregonTrailViewer/Core/PeResources.cs",
+        "src/OregonTrailViewer/Core/ResourceContainer.cs"
+      ]
+    },
+    {
+      "name": "format",
+      "paths": [
+        "src/OregonTrailViewer/Core/Dls/",
+        "src/OregonTrailViewer/Core/Sf2/"
+      ]
+    },
+    {
+      "name": "conversion",
+      "paths": [
+        "src/OregonTrailViewer/Core/Converters/",
+        "src/OregonTrailViewer/Core/Dls/DlsToSf2Converter.cs",
+        "src/OregonTrailViewer/Core/SoundFontCache.cs"
+      ]
+    },
+    {
+      "name": "dispatch",
+      "paths": [
+        "src/OregonTrailViewer/Core/AssetCatalog.cs",
+        "src/OregonTrailViewer/Core/AssetExtractor.cs",
+        "src/OregonTrailViewer/Core/Browsing/",
+        "src/OregonTrailViewer/Core/GameFolderScanner.cs",
+        "src/OregonTrailViewer/Core/McidiPlayer.cs"
+      ]
+    }
+  ],
+  "allowances": [
+    {
+      "from": "src/OregonTrailViewer/Core/Converters/RawBitmapManifestWriter.cs",
+      "to": "src/OregonTrailViewer/Core/GameFolderScanner.cs",
+      "reason": "M2.3 residue, pending-move: the manifest writer calls GameFolderScanner.IsRiffWaveResource and IsLikelyTextResource, which are content-classification predicates rather than scanning. They belong beside the resource vocabulary, not on a dispatch-tier scanner; the crossing is the misplacement, not the call."
+    }
+  ]
+}

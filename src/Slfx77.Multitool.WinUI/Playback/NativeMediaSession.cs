@@ -2,6 +2,7 @@ using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Core.Localization;
 using System.Globalization;
 using Windows.Media.Playback;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -11,9 +12,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
 {
     private readonly NativeMediaPreview _preview;
     private readonly OwnedPreparation<PreparedMediaInput> _preparation = new();
-    private readonly List<Task> _retired = [];
+    private readonly NativeMediaRetirements _retired = new();
     private PreparedMediaInput? _input;
     private MediaPlayer? _player;
+    private NativeWaveformPreparation? _waveform;
     private CancellationTokenRegistration _sourceRetirement;
     private long _version;
     private bool _disposed;
@@ -58,15 +60,21 @@ public sealed class NativeMediaSession : IAsyncDisposable
         finally { retirement = RetireCurrentAsync(); }
         try { await retirement; }
         catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
-        finally { _retired.Remove(retirement); }
+        finally { _retired.RemoveSuccessful(retirement); }
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return;
-        await _preparation.RunAsync(prepare, input =>
+        Exception? activationFailure = null;
+        var adopted = await _preparation.RunAsync(prepare, input =>
         {
-            // The preparation helper retains input ownership if activation throws.
-            Activate(input, autoPlay && wasActive && _preview.IsPresentationActive &&
+            // Ordinary failure throws and leaves input with preparation. Failed native retirement instead
+            // transfers input to our retained failure entry, then reports after this callback returns normally.
+            activationFailure = Activate(input, autoPlay && wasActive && _preview.IsPresentationActive &&
                 presentationVersion == _preview.PresentationVersion);
         }, cancellationToken);
+        if (activationFailure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(activationFailure).Throw();
+        if (adopted && !_disposed && version == _version && !cancellationToken.IsCancellationRequested)
+            StartWaveform(version, cancellationToken);
     }
 
     /// <summary>Cancels pending preparation and detaches playback before releasing its input and source owners.</summary>
@@ -96,25 +104,53 @@ public sealed class NativeMediaSession : IAsyncDisposable
     }
 
     /// <summary>Creates the native player with failure observation in place before assigning its source.</summary>
-    private void Activate(PreparedMediaInput input, bool autoPlay)
+    private Exception? Activate(PreparedMediaInput input, bool autoPlay)
     {
-        var player = new MediaPlayer { AutoPlay = false, Volume = _preview.Volume };
-        player.MediaFailed += OnMediaFailed;
+        var player = new MediaPlayer();
         try
         {
+            player.AutoPlay = false;
+            player.Volume = _preview.Volume;
+            player.MediaFailed += OnMediaFailed;
             _player = player;
             player.Source = input.Source;
             _preview.SetPlayer(player);
             if (autoPlay) player.Play();
             _input = input;
+            return null;
         }
-        catch
+        catch (Exception activationFailure)
         {
             _player = null;
+            _input = null;
+            Exception? retirementFailure = null;
             try { _preview.SetPlayer(null); }
-            finally { ReleasePlayer(player); }
-            throw;
+            catch (Exception error) { retirementFailure = error; }
+            try { ReleasePlayer(player); }
+            catch (Exception error)
+            {
+                retirementFailure = retirementFailure is null ? error : new AggregateException(retirementFailure, error);
+            }
+            if (retirementFailure is null) throw;
+            var failure = new AggregateException(activationFailure, retirementFailure);
+            _retired.AddFailed(failure, (player, input));
+            return failure;
         }
+    }
+
+    /// <summary>Starts optional scanning only after input ownership transfers and native playback can proceed independently.</summary>
+    private void StartWaveform(long version, CancellationToken sourceLifetime)
+    {
+        if (_player is not { } player || _input?.OpenWaveformSource is not { } openWaveform) return;
+        _preview.AudioWaveform.SetAvailable(true);
+        try
+        {
+            var waveform = new NativeWaveformPreparation(openWaveform,
+                (envelope, token) => PublishWaveformAsync(player, version, envelope, token), sourceLifetime);
+            _waveform = waveform;
+            _ = ObserveWaveformAsync(waveform, player, version);
+        }
+        catch (Exception error) { _preview.AudioWaveform.SetFailure(error.Message); }
     }
 
     /// <summary>Rejects native errors from any retired player before publishing them on the UI thread.</summary>
@@ -166,8 +202,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         var player = _player;
         var input = _input;
+        var waveform = _waveform;
         _player = null;
         _input = null;
+        _waveform = null;
         Exception? failure = null;
         try { _preview.SetPlayer(null); }
         catch (Exception ex) { failure = ex; }
@@ -176,8 +214,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
             try { ReleasePlayer(player); }
             catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
         }
-        var cleanup = ReleaseInputAsync(input, failure);
-        _retired.Add(cleanup);
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure);
+        _retired.Add(cleanup, (player, input, waveform));
         return cleanup;
     }
 
@@ -187,33 +225,47 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Releases the player before any prepared file can be deleted.</summary>
     private void ReleasePlayer(MediaPlayer player)
     {
-        player.MediaFailed -= OnMediaFailed;
+        Exception? failure = null;
+        try { player.MediaFailed -= OnMediaFailed; }
+        catch (Exception error) { failure = error; }
         try { player.Pause(); }
-        finally
-        {
-            try { player.Source = null; }
-            finally { player.Dispose(); }
-        }
-    }
-
-    /// <summary>Disposes the retained input even when prior native teardown failed.</summary>
-    private static async Task ReleaseInputAsync(PreparedMediaInput? input, Exception? failure)
-    {
-        if (input is not null)
-        {
-            try { await input.DisposeAsync(); }
-            catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
-        }
+        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+        try { player.Source = null; }
+        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+        try { player.Dispose(); }
+        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
-    /// <summary>Waits for the currently retained cleanup tasks before removing successfully observed entries.</summary>
-    private async Task DrainRetirementsAsync()
+    /// <summary>Applies backpressure to one dispatcher publication and rejects every canceled or replaced source.</summary>
+    private async ValueTask PublishWaveformAsync(MediaPlayer player, long version,
+        AudioWaveformEnvelope envelope, CancellationToken cancellationToken)
     {
-        var tasks = _retired.ToArray();
-        try { await Task.WhenAll(tasks); }
-        finally { foreach (var task in tasks) _retired.Remove(task); }
+        cancellationToken.ThrowIfCancellationRequested();
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+        if (!_preview.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!cancellationToken.IsCancellationRequested && !_disposed && version == _version && ReferenceEquals(player, _player))
+            {
+                try { _preview.AudioWaveform.SetEnvelope(envelope); }
+                catch (Exception error) { completion.TrySetException(error); return; }
+            }
+            completion.TrySetResult();
+        })) completion.TrySetCanceled();
+        await completion.Task.ConfigureAwait(false);
     }
+
+    /// <summary>Reports optional decoder failure only on the matching player, leaving native playback usable.</summary>
+    private async Task ObserveWaveformAsync(NativeWaveformPreparation waveform, MediaPlayer player, long version)
+    {
+        await waveform.Completion;
+        if (!_disposed && version == _version && ReferenceEquals(player, _player) && waveform.Failure is { } failure)
+            _preview.AudioWaveform.SetFailure(failure.Message);
+    }
+
+    /// <summary>Waits for the currently retained cleanup tasks before removing successfully observed entries.</summary>
+    private Task DrainRetirementsAsync() => _retired.DrainAsync();
 
     /// <summary>Drains pending preparation and existing player/input releases without skipping either on failure.</summary>
     private async Task ShutdownAsync()

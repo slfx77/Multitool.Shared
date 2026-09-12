@@ -31,6 +31,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
     private readonly MediaRemountPreview _remount;
+    private readonly WaveformPreview _waveform;
     private readonly PaneWidthPreview _panes;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
@@ -80,6 +81,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _remount = new MediaRemountPreview(_localization);
         _remount.View.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_remount.View);
+        _waveform = new WaveformPreview(_localization);
+        workspace.Children.Add(_waveform.View);
         _panes = new PaneWidthPreview(_localization);
         workspace.Children.Add(_panes.View);
         _settings.Visibility = Visibility.Collapsed;
@@ -91,6 +94,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         var remountItem = new NavigationViewItem { Tag = "remount", Content = "Media remount" };
         AutomationProperties.SetAutomationId(remountItem, "Gallery.Remount");
         _shell.ExploreNavigationItem.MenuItems.Add(remountItem);
+        var waveformItem = new NavigationViewItem { Tag = "waveform", Icon = new SymbolIcon(Symbol.Audio) };
+        _localization.Bind(waveformItem, ContentControl.ContentProperty, "Gallery.Waveform");
+        AutomationProperties.SetAutomationId(waveformItem, "Gallery.Waveform");
+        _shell.ExploreNavigationItem.MenuItems.Add(waveformItem);
         var toolbarItem = new NavigationViewItem { Tag = "toolbar", Icon = new SymbolIcon(Symbol.OpenFile) };
         _localization.Bind(toolbarItem, ContentControl.ContentProperty, "Gallery.Toolbar");
         AutomationProperties.SetAutomationId(toolbarItem, "Gallery.SourceToolbar");
@@ -385,9 +392,11 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
         var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
         _remount.View.Visibility = remount ? Visibility.Visible : Visibility.Collapsed;
+        var waveform = args.SelectedItem is NavigationViewItem { Tag: "waveform" };
+        _waveform.View.Visibility = waveform ? Visibility.Visible : Visibility.Collapsed;
         var panes = args.SelectedItem is NavigationViewItem { Tag: "panes" };
         _panes.View.Visibility = panes ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount || panes
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount || waveform || panes
             ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -428,6 +437,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _video.Dispose();
         _thumbnails.Dispose();
         _remount.Dispose();
+        await _waveform.DisposeAsync();
         _chrome.Dispose();
         await _settings.DisposeAsync();
         _localization.Dispose();

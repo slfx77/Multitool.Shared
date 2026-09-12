@@ -201,6 +201,35 @@ sets `GenerateTestingPlatformEntryPoint=false`, so any capture of it must execut
 directly rather than trust `dotnet test`. The export baseline — output hashes per conversion
 route — is not captured here either and remains M0.3's open half.
 
+### M0.3 export baseline, captured 2026-09-12
+
+The export half of M0.3, for the routes runnable with the corpora and binaries present.
+
+| Route | Outputs | Determinism |
+| --- | ---: | --- |
+| `NeversoftMultitool rle` over the Spider-Man DC prototype build | 123 PNG | **Verified byte-for-byte** — two full runs produced 123 of 123 identical SHA-256 values |
+| `BethesdaMultitool stats` over retail `FalloutNV.esm` (121,666 records) | 1 report | Text-deterministic, **byte-unstable** — see below |
+
+Receipt: `TestOutput/pending-m0-3-baseline/export-baseline-v1.json`, carrying every per-file hash.
+
+**Finding: this application's CLI output encoding is not stable, and it matters for M3.5.**
+Four consecutive identical invocations of `BethesdaMultitool.exe stats` produced **5,519 bytes in
+CP437 on the first run and 6,641 bytes in UTF-8 on the next three**. The decoded text is identical
+in every case; only the encoding of the box-drawing characters differs, and the byte delta is
+exactly the one-byte to three-byte expansion. No `Console.OutputEncoding` assignment exists in the
+source, so the encoding is inherited and the first invocation after a cold start resolves it
+differently from later ones.
+
+M3.5's acceptance is that every command still resolves with an identical exit code and JSON shape,
+checked by diffing captured output **byte-for-byte rather than by eye**. That check will report a
+spurious difference whenever one side happens to be a cold first run. Three ways out: capture only
+from a warmed process, decode to text before hashing, or have the CLI set `Console.OutputEncoding`
+explicitly. Only the third makes the property true by construction rather than worked around.
+
+**Limitations.** AweMultitool and OregonTrailViewer have no Release binaries in this pass, so no
+export route is captured for them. One route per application is captured, which establishes the
+method and the determinism property rather than full export coverage.
+
 ### Source-text contract gate, measured 2026-09-12
 
 The M0.3 baseline recorded 19 red source-text contract cases across the two applications that have

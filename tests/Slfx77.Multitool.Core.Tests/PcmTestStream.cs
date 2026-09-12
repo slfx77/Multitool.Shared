@@ -28,6 +28,16 @@ internal sealed class PcmTestStream : Stream
     public int MaximumRequestedBytes { get; private set; }
     /// <summary>The number of distinct disposal operations.</summary>
     public int DisposeCalls { get; private set; }
+    /// <summary>The number of asynchronous retirement attempts, including failures before actual release.</summary>
+    public int DisposeAttempts { get; private set; }
+    /// <summary>An optional retained-resource failure thrown before the fixture releases its bytes.</summary>
+    public Exception? DisposalFailure { get; init; }
+    /// <summary>Whether asynchronous retirement awaits explicit test release.</summary>
+    public bool BlockDisposal { get; init; }
+    /// <summary>Signals that asynchronous retirement started.</summary>
+    public TaskCompletionSource DisposalStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>Lets the test complete a deliberately suspended retirement.</summary>
+    public TaskCompletionSource AllowDisposal { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     /// <summary>Reads are available until disposal.</summary>
     public override bool CanRead => !_disposed;
     /// <summary>This fixture never supports seeking.</summary>
@@ -72,6 +82,17 @@ internal sealed class PcmTestStream : Stream
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     /// <summary>Rejects unrelated output flushing.</summary>
     public override void Flush() => throw new NotSupportedException();
+    /// <summary>Observes asynchronous retirement separately from successful release and can retain a deliberate failure.</summary>
+    public override async ValueTask DisposeAsync()
+    {
+        DisposeAttempts++;
+        DisposalStarted.TrySetResult();
+        if (BlockDisposal) await AllowDisposal.Task;
+        if (DisposalFailure is { } failure) throw failure;
+        Dispose();
+        GC.SuppressFinalize(this);
+    }
+
     /// <summary>Observes one disposal even if an owner invokes cleanup repeatedly.</summary>
     protected override void Dispose(bool disposing)
     {

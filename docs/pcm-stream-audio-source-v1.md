@@ -31,9 +31,14 @@ independent source for the shared native waveform session. This reader does not
 remove AWT's existing whole-WAVE payload preparation. Replacing that extraction
 and adopting additional decoders remain separate work.
 
-Six encoding oracles and ten ownership, cancellation, range, bounded-storage and
+Six encoding oracles and eleven ownership, cancellation, range, bounded-storage and
 waveform integration cases are authored. They include forward-only one-byte
 reads, data longer than Int32, partial-frame cancellation, truncated input,
-exceptional floats and opposite-phase stereo. **Compilation, test execution and
-application waveform adoption remain pending.** Source parsing and independent
-verification of the fixture bytes are not substitutes for these checks.
+exceptional floats and opposite-phase stereo. The initial sixteen cases pass in
+Shared integration `dd4a0de8`, within its 457-pass portable run (five unrelated
+Windows symlink cases skipped), with no warnings emitted. A subsequent independent
+review found that repeated disposal could hide a prior stream-retirement failure.
+The source now retains that failure for every caller; the seventeenth case holds
+and fails disposal across concurrent and repeated callers. **That correction's
+rerun and application waveform adoption remain pending.** Source parsing and
+independent fixture-byte checks are not substitutes for execution.

@@ -123,11 +123,19 @@ if ($MinimumExpectedTests -gt 0) { $runArgs += @('--minimum-expected-tests', $Mi
 if ($FailSkips)                  { $runArgs += @('--fail-skips', 'on') }
 $runArgs += @('--results-directory', $out, '--report-junit', '--report-junit-filename', "$Label.junit.xml")
 
-if ($BucketB) { $env:RUN_BUCKET_B = '1' } 
-
-Write-Host "bmt-test: $exe $($runArgs -join ' ')"
-& $exe @runArgs
-$code = $LASTEXITCODE
-if ($BucketB) { Remove-Item Env:\RUN_BUCKET_B -ErrorAction SilentlyContinue }
+Import-Module (Join-Path $PSScriptRoot '../scripts/Multitool.Build.psm1') -Force
+$testLease = $null
+$previousBucket = [Environment]::GetEnvironmentVariable('RUN_BUCKET_B', 'Process')
+try {
+    $testLease = Enter-MultitoolBuildSlot -RepoRoot $repo
+    if ($BucketB) { $env:RUN_BUCKET_B = '1' }
+    Write-Host "bmt-test: $exe $($runArgs -join ' ')"
+    & $exe @runArgs
+    $code = $LASTEXITCODE
+}
+finally {
+    try { [Environment]::SetEnvironmentVariable('RUN_BUCKET_B', $previousBucket, 'Process') }
+    finally { if ($null -ne $testLease) { Exit-MultitoolBuildSlot $testLease } }
+}
 Write-Host "bmt-test: exit $code"
 exit $code

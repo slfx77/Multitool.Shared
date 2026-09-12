@@ -13,4 +13,7 @@
     <Project Path="tests/Slfx77.Multitool.WinUI.Tests/Slfx77.Multitool.WinUI.Tests.csproj" />
     <Project Path="tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj" />
   </Folder>
+  <Folder Name="/third_party/">
+    <Project Path="third_party/SharpGLTF/SharpGLTF.Core.csproj" />
+  </Folder>
 </Solution>

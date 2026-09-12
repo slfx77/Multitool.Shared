@@ -21,18 +21,15 @@ if ($Phase -eq 'prepare') {
     & wsl -d Ubuntu -- bash $linuxScript $Label $Phase
     exit $LASTEXITCODE
 }
-$validationMutex = [Threading.Mutex]::new($false, 'Global\DotnetSharedCompilerBuild')
-$validationHeld = $false
+Import-Module (Join-Path $PSScriptRoot '../scripts/Multitool.Build.psm1') -Force
+$validationRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).ProviderPath
+$validationLease = $null
 try {
-    Write-Host "Waiting for machine-wide build lock for Linux $Phase validation..."
-    try { $validationHeld = $validationMutex.WaitOne([TimeSpan]::FromMinutes(90)) }
-    catch [Threading.AbandonedMutexException] { $validationHeld = $true }
-    if (-not $validationHeld) { throw 'Timed out waiting for build lock.' }
+    $validationLease = Enter-MultitoolBuildSlot -RepoRoot $validationRoot
     & wsl -d Ubuntu -- bash $linuxScript $Label $Phase
     $validationResult = $LASTEXITCODE
 }
 finally {
-    if ($validationHeld) { $validationMutex.ReleaseMutex() }
-    $validationMutex.Dispose()
+    if ($null -ne $validationLease) { Exit-MultitoolBuildSlot $validationLease }
 }
 exit $validationResult

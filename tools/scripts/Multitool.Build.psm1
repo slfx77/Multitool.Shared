@@ -1,0 +1,343 @@
+# Shared build admission and invocation. Donor attribution: build-coordination.md.
+Set-StrictMode -Version Latest
+
+function Get-MultitoolBuildKey {
+    <# .SYNOPSIS Returns the stable mutex/compiler identity for an existing checkout. #>
+    param([Parameter(Mandatory)][string]$RepoRoot)
+    $path = (Resolve-Path -LiteralPath $RepoRoot -ErrorAction Stop).ProviderPath.TrimEnd('\', '/')
+    if ($IsWindows) { $path = $path.ToLowerInvariant() }
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::UTF8.GetBytes($path))).Substring(0, 32).ToLowerInvariant()
+}
+
+function Get-MultitoolFreeMemoryGB {
+    <# .SYNOPSIS Measures available physical memory; fails rather than inventing capacity. #>
+    if ($IsWindows) {
+        return (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreePhysicalMemory / 1MB
+    }
+    if (Test-Path -LiteralPath '/proc/meminfo') {
+        $line = Get-Content -LiteralPath '/proc/meminfo' | Where-Object { $_ -match '^MemAvailable:' }
+        if ($line -match '^MemAvailable:\s+(\d+)\s+kB') { return [double]$Matches[1] / 1MB }
+    }
+    throw 'Available physical memory cannot be measured on this host.'
+}
+
+function Enter-MultitoolBuildSlot {
+    <#
+    .SYNOPSIS Acquires checkout exclusion and one of two machine-wide build slots.
+    .DESCRIPTION Mutexes recover abandoned owners. A single deadline covers checkout,
+    slot and memory admission. Release the returned lease on the acquiring thread.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$RepoRoot,
+        [ValidateRange(0.01, 86400)][double]$TimeoutSeconds = 5400,
+        [ValidateRange(0, 1024)][double]$MinFreeGB = 4
+    )
+    $key = Get-MultitoolBuildKey $RepoRoot
+    $lease = [pscustomobject]@{
+        Key = $key; Checkout = [Threading.Mutex]::new($false, "Global\Multitool.Build.v1.repo.$key")
+        CheckoutHeld = $false; Slot = $null; SlotIndex = 0; FreeGB = 0.0; Released = $false
+    }
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    try {
+        try { $lease.CheckoutHeld = $lease.Checkout.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds)) }
+        catch [Threading.AbandonedMutexException] { $lease.CheckoutHeld = $true }
+        if (-not $lease.CheckoutHeld) { throw 'Timed out waiting for the checkout build lock.' }
+        while ($null -eq $lease.Slot) {
+            if ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) { throw 'Timed out waiting for build admission.' }
+            for ($i = 0; $i -lt 2; $i++) {
+                $index = 1 + (($PID + $i) % 2)
+                $candidate = [Threading.Mutex]::new($false, "Global\Multitool.Build.v1.slot$index")
+                $held = $false
+                try {
+                    try { $held = $candidate.WaitOne(0) }
+                    catch [Threading.AbandonedMutexException] { $held = $true }
+                    if ($held) {
+                        # Measure under the slot; no compiler/process cleanup is part of admission.
+                        $lease.FreeGB = Get-MultitoolFreeMemoryGB
+                        if ($lease.FreeGB -ge $MinFreeGB) {
+                            $lease.Slot = $candidate
+                            $lease.SlotIndex = $index
+                            break
+                        }
+                    }
+                }
+                finally {
+                    if ($candidate -ne $lease.Slot) {
+                        if ($held) { $candidate.ReleaseMutex() }
+                        $candidate.Dispose()
+                    }
+                }
+            }
+            if ($null -eq $lease.Slot) { Start-Sleep -Milliseconds 200 }
+        }
+        return $lease
+    }
+    catch { Exit-MultitoolBuildSlot $lease; throw }
+}
+
+function Exit-MultitoolBuildSlot {
+    <# .SYNOPSIS Releases a build lease once, including admission-failure cleanup. #>
+    param([Parameter(Mandatory)]$Lease)
+    if ($Lease.Released) { return }
+    try {
+        if ($null -ne $Lease.Slot) {
+            try { $Lease.Slot.ReleaseMutex() }
+            finally { $Lease.Slot.Dispose() }
+        }
+    }
+    finally {
+        try {
+            try { if ($Lease.CheckoutHeld) { $Lease.Checkout.ReleaseMutex() } }
+            finally { $Lease.Checkout.Dispose() }
+        }
+        finally { $Lease.Released = $true }
+    }
+}
+
+function Get-MultitoolBuildPlan {
+    <# .SYNOPSIS Produces arguments and process-scoped environment without running tools or acquiring locks. #>
+    param(
+        [Parameter(Mandatory)][string]$RepoRoot,
+        [ValidateSet('Shared', 'Application', 'Bethesda', 'Corpus')][string]$Profile = 'Application',
+        [ValidateSet('build', 'test', 'pack', 'publish', 'restore')][string]$Action = 'build',
+        [string]$Project, [string]$Framework, [string]$Configuration = 'Release',
+        [ValidateRange(0, 64)][int]$MaxNodes = 0,
+        [double]$FreeGB = 16, [double]$CompilerHeapCapGB = 0,
+        [switch]$Full, [switch]$Isolated, [switch]$Shared,
+        [string[]]$Property = @(), [string[]]$BuildArgs = @()
+    )
+    if ($Isolated -and $Shared) { throw '-Isolated and -Shared are mutually exclusive.' }
+    $root = (Resolve-Path -LiteralPath $RepoRoot).ProviderPath
+    $key = Get-MultitoolBuildKey $root
+    if ($Project) {
+        $target = [IO.Path]::GetFullPath($Project, $root)
+        $relative = [IO.Path]::GetRelativePath($root, $target)
+        if ([IO.Path]::IsPathRooted($relative) -or $relative -eq '..' -or
+            $relative.StartsWith('..' + [IO.Path]::DirectorySeparatorChar)) {
+            throw 'The target must be inside its checkout; invoke that checkout''s wrapper for another repository.'
+        }
+    }
+    else {
+        $solutions = @(Get-ChildItem -LiteralPath $root -File | Where-Object { $_.Extension -in '.sln', '.slnx' })
+        $target = if ($solutions.Count -eq 1) { $solutions[0].FullName } else { $root }
+    }
+    $adaptive = $Profile -in 'Bethesda', 'Corpus'
+    if ($MaxNodes -eq 0) {
+        $MaxNodes = if ($Profile -eq 'Shared') { 2 }
+            elseif ($adaptive) { if ($FreeGB -lt 8) { 2 } elseif ($FreeGB -lt 16) { 4 } else { 6 } }
+            else { 4 }
+    }
+    if ($Shared -and -not $IsWindows) {
+        throw 'Shared compiler retirement is currently supported on Windows; omit -Shared to use isolated compilation.'
+    }
+    $isolatedCompiler = $Isolated -or -not $IsWindows -or ($adaptive -and -not $Shared)
+    $conserve = if ($adaptive -and $FreeGB -lt 8) { 9 }
+        elseif ($adaptive -and $FreeGB -lt 16) { 7 } else { 5 }
+    $cap = $CompilerHeapCapGB
+    if ($adaptive -and $cap -eq 0 -and $FreeGB -ge 8) {
+        $cap = [Math]::Round([Math]::Max(6, [Math]::Min(12, $FreeGB * 0.5)), 2)
+    }
+    $pipe = "multitool-v1-$key"
+    $arguments = @($Action, $target, "-m:$MaxNodes", '-nodeReuse:false')
+    if ($Action -ne 'restore') { $arguments += @('-c', $Configuration) }
+    if ($Profile -eq 'Bethesda' -and -not $Full) { $arguments += '-p:BuildTestsOnly=true' }
+    if ($Framework) { $arguments += @("-p:TargetFrameworks=$Framework", "-p:TargetFramework=$Framework") }
+    $arguments += @($Property | ForEach-Object { "-p:$_" })
+    $arguments += @($BuildArgs | Where-Object { $_ -ne '--' })
+    # Ownership properties are appended last; callers cannot redirect the owned compiler pipe.
+    $arguments += "-p:UseSharedCompilation=$((-not $isolatedCompiler).ToString().ToLowerInvariant())"
+    if (-not $isolatedCompiler) { $arguments += "-p:SharedCompilationId=$pipe" }
+    return [pscustomobject]@{
+        Arguments = $arguments; Root = $root; Pipe = $pipe; Isolated = $isolatedCompiler
+        Configuration = $Configuration
+        Environment = @{
+            DOTNET_gcServer = '0'; DOTNET_GCConserveMemory = "$conserve"; MSBUILDDISABLENODEREUSE = '1'
+            DOTNET_GCHeapHardLimit = $(if ($cap -gt 0) { '0x{0:X}' -f [int64]($cap * 1GB) } else { $null })
+        }
+    }
+}
+
+function Get-MultitoolOwnedCompiler {
+    <# .SYNOPSIS Finds only compiler servers with this checkout's exact dedicated pipe identity. #>
+    param([Parameter(Mandatory)][string]$Pipe)
+    if (-not $IsWindows) { return }
+    $pipePattern = '(?:^|[\s"])\-pipename:' + [Regex]::Escape($Pipe) + '(?:[\s"]|$)'
+    Get-CimInstance Win32_Process -Filter "Name='dotnet.exe' OR Name='VBCSCompiler.exe'" -ErrorAction Stop |
+        Where-Object { $_.CommandLine -match 'VBCSCompiler\.(dll|exe)' -and $_.CommandLine -match $pipePattern }
+}
+
+function Stop-MultitoolOwnedCompiler {
+    <# .SYNOPSIS Requests shutdown of this checkout's idle pipe while its exclusive lease is held. #>
+    param([Parameter(Mandatory)]$Lease, [Parameter(Mandatory)][string]$Pipe)
+    if ($Lease.Released -or -not $Lease.CheckoutHeld -or $Pipe -ne "multitool-v1-$($Lease.Key)") {
+        throw 'Compiler retirement requires the matching live checkout lease.'
+    }
+    foreach ($server in @(Get-MultitoolOwnedCompiler $Pipe)) {
+        $compiler = $null
+        if ($server.Name -eq 'VBCSCompiler.exe') { $compiler = [IO.Path]::ChangeExtension($server.ExecutablePath, '.dll') }
+        elseif ($server.CommandLine -match '(?:"([^"]*VBCSCompiler\.dll)"|(\S*VBCSCompiler\.dll))') {
+            $compiler = if ($Matches[1]) { $Matches[1] } else { $Matches[2] }
+        }
+        if (-not $compiler -or -not (Test-Path -LiteralPath $compiler)) {
+            throw 'The owned compiler executable could not be identified for targeted shutdown.'
+        }
+        & dotnet exec $compiler "-pipename:$Pipe" '-shutdown' | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Owned compiler shutdown failed with exit $LASTEXITCODE." }
+    }
+}
+
+function Get-MultitoolSdkIdentity {
+    <# .SYNOPSIS Reads the selected SDK under the build lease, working directory and environment. #>
+    $command = Get-Command dotnet -ErrorAction Stop
+    $hostIdentity = if ($command.CommandType -eq [Management.Automation.CommandTypes]::Application) {
+        $command.Path
+    } else { "$($command.CommandType):$($command.Name)" }
+    $output = @(& dotnet --version)
+    if ($LASTEXITCODE -ne 0) { throw "SDK identity query failed with exit $LASTEXITCODE." }
+    $version = if ($output.Count -gt 0) { ([string]$output[-1]).Trim() } else { '' }
+    if ($version -notmatch '^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
+        throw 'The selected SDK did not report a recognizable version.'
+    }
+    return [ordered]@{ Host = $hostIdentity; Version = $version }
+}
+
+function Sync-MultitoolCompilerPolicy {
+    <#
+    .SYNOPSIS Retires only this checkout's compiler when its recorded creation policy is absent or different.
+    .DESCRIPTION Call with the live checkout lease and desired environment already applied. A corrupt
+    or missing policy cannot authorize reuse. Replacement is atomic within the checkout's obj directory;
+    no policy is published if targeted retirement fails. The stable pipe prevents orphaned policy variants.
+    #>
+    param([Parameter(Mandatory)]$Lease, [Parameter(Mandatory)]$Plan,
+        [Parameter(Mandatory)]$SdkIdentity)
+    if ($Lease.Released -or -not $Lease.CheckoutHeld -or
+        $Plan.Pipe -ne "multitool-v1-$($Lease.Key)" -or
+        (Get-MultitoolBuildKey $Plan.Root) -ne $Lease.Key) {
+        throw 'Compiler policy requires the matching live checkout lease.'
+    }
+    $environment = [ordered]@{}
+    foreach ($name in @($Plan.Environment.Keys | Sort-Object)) { $environment[$name] = $Plan.Environment[$name] }
+    $policy = [ordered]@{
+        SchemaVersion = 1; Pipe = $Plan.Pipe; Configuration = $Plan.Configuration
+        Sdk = $SdkIdentity; Environment = $environment
+    }
+    $serialized = ConvertTo-Json -InputObject $policy -Depth 6 -Compress
+    $path = Join-Path $Plan.Root 'obj/.multitool-build/compiler-policy.json'
+    $existing = $null
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        try {
+            $stored = Get-Content -LiteralPath $path -Raw -ErrorAction Stop | ConvertFrom-Json -AsHashtable -ErrorAction Stop
+            $existing = ConvertTo-Json -InputObject $stored -Depth 6 -Compress
+        }
+        catch { $existing = $null }
+    }
+    if ($existing -ceq $serialized) { return $false }
+    Stop-MultitoolOwnedCompiler -Lease $Lease -Pipe $Plan.Pipe
+    $directory = [IO.Path]::GetDirectoryName($path)
+    [void][IO.Directory]::CreateDirectory($directory)
+    $temporary = Join-Path $directory ("compiler-policy-$([Guid]::NewGuid().ToString('N')).tmp")
+    try {
+        [IO.File]::WriteAllText($temporary, $serialized + [Environment]::NewLine,
+            [Text.UTF8Encoding]::new($false))
+        [IO.File]::Move($temporary, $path, $true)
+    }
+    finally { if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) } }
+    return $true
+}
+
+function Invoke-MultitoolBuild {
+    <# .SYNOPSIS Runs a bounded build, preserving exit codes and restoring the caller's process environment. #>
+    param(
+        [Parameter(Mandatory)][string]$RepoRoot,
+        [ValidateSet('Shared', 'Application', 'Bethesda', 'Corpus')][string]$Profile = 'Application',
+        [ValidateSet('build', 'test', 'pack', 'publish', 'restore')][string]$Action = 'build',
+        [string]$Project, [string]$Framework, [string]$Configuration = 'Release',
+        [ValidateRange(0, 64)][int]$MaxNodes = 0,
+        [ValidateSet(2)][int]$MaxConcurrentBuilds = 2,
+        [ValidateRange(0, 1024)][double]$CompilerHeapCapGB = 0,
+        [ValidateRange(0, 1024)][double]$MinFreeGB = 4,
+        [switch]$Full, [switch]$Isolated, [switch]$Shared,
+        [ValidateRange(0, 1024)][double]$ServerBudgetGB = 2,
+        [switch]$ShutdownAfter, [ValidateRange(1, 1440)][int]$TimeoutMinutes = 90,
+        [switch]$DryRun, [string[]]$Property = @(), [string[]]$BuildArgs = @()
+    )
+    $parameters = @{}
+    foreach ($name in 'RepoRoot','Profile','Action','Project','Framework','Configuration','MaxNodes',
+        'CompilerHeapCapGB','Full','Isolated','Shared','Property','BuildArgs') { $parameters[$name] = Get-Variable -Name $name -ValueOnly }
+    $parameters.FreeGB = Get-MultitoolFreeMemoryGB
+    $plan = Get-MultitoolBuildPlan @parameters
+    if ($DryRun) {
+        Write-Host 'Dry run: no admission locks, environment changes, server retirement or SDK execution.'
+        Write-Host (ConvertTo-Json -InputObject $plan -Depth 4)
+        return 0
+    }
+    $lease = $null
+    $saved = @{}
+    $location = Get-Location
+    $code = 1
+    $primaryFailure = $null
+    $cleanupFailures = [Collections.Generic.List[Exception]]::new()
+    try {
+        $lease = Enter-MultitoolBuildSlot -RepoRoot $RepoRoot -TimeoutSeconds ($TimeoutMinutes * 60) -MinFreeGB $MinFreeGB
+        $parameters.FreeGB = $lease.FreeGB
+        $plan = Get-MultitoolBuildPlan @parameters
+        Write-Host "Build slot $($lease.SlotIndex)/2; $([Math]::Round($lease.FreeGB, 2)) GB available."
+        foreach ($entry in $plan.Environment.GetEnumerator()) {
+            $saved[$entry.Key] = [Environment]::GetEnvironmentVariable($entry.Key, 'Process')
+            [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process')
+        }
+        Set-Location -LiteralPath $plan.Root -ErrorAction Stop
+        if (-not $plan.Isolated) {
+            $identity = Get-MultitoolSdkIdentity
+            $null = Sync-MultitoolCompilerPolicy -Lease $lease -Plan $plan -SdkIdentity $identity
+            if ($ServerBudgetGB -gt 0) {
+                $servers = @(Get-MultitoolOwnedCompiler $plan.Pipe)
+                if (@($servers | Where-Object { [double]$_.WorkingSetSize / 1GB -gt $ServerBudgetGB }).Count -gt 0) {
+                    Stop-MultitoolOwnedCompiler -Lease $lease -Pipe $plan.Pipe
+                }
+            }
+        }
+        Write-Host ('dotnet ' + ($plan.Arguments -join ' '))
+        $arguments = $plan.Arguments
+        & dotnet @arguments | Out-Host
+        $code = $LASTEXITCODE
+    }
+    catch { $primaryFailure = $_ }
+    finally {
+        try {
+            if ($ShutdownAfter -and -not $plan.Isolated -and $null -ne $lease) {
+                try { Stop-MultitoolOwnedCompiler -Lease $lease -Pipe $plan.Pipe }
+                catch { $cleanupFailures.Add($_.Exception) }
+            }
+        }
+        finally {
+            try {
+                try { Set-Location -LiteralPath $location.Path -ErrorAction Stop }
+                catch { $cleanupFailures.Add($_.Exception) }
+            }
+            finally {
+                try {
+                    foreach ($entry in $saved.GetEnumerator()) {
+                        try { [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process') }
+                        catch { $cleanupFailures.Add($_.Exception) }
+                    }
+                }
+                finally {
+                    if ($null -ne $lease) {
+                        try { Exit-MultitoolBuildSlot $lease }
+                        catch { $cleanupFailures.Add($_.Exception) }
+                    }
+                }
+            }
+        }
+    }
+    foreach ($failure in $cleanupFailures) {
+        Write-Warning "Build cleanup failure: $($failure.Message)" -WarningAction Continue
+    }
+    if ($null -ne $primaryFailure) { throw $primaryFailure }
+    if ($code -eq 0 -and $cleanupFailures.Count -gt 0) { return 1 }
+    return $code
+}
+
+Export-ModuleMember -Function Get-MultitoolBuildKey, Get-MultitoolBuildPlan, Enter-MultitoolBuildSlot, Exit-MultitoolBuildSlot, Invoke-MultitoolBuild

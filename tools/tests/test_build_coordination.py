@@ -1,0 +1,397 @@
+"""Exercise real build mutexes and invocation policy without launching the SDK."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = ROOT / "tools/scripts/Multitool.Build.psm1"
+PWSH = shutil.which("pwsh")
+
+
+@unittest.skipUnless(PWSH and os.name == "nt", "Windows PowerShell mutex integration")
+class BuildCoordinationTests(unittest.TestCase):
+    """Check policy, real cross-process exclusion, recovery and observational dry runs."""
+
+    def setUp(self):
+        """Create isolated checkout identities and track only this test's child processes."""
+        self.temp = tempfile.TemporaryDirectory(prefix="multitool-build-")
+        self.root = Path(self.temp.name)
+        self.children = []
+        self.env = {**os.environ, "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root)}
+
+    def tearDown(self):
+        """Terminate only the test's own synthetic workers and remove its scratch directory."""
+        for child in self.children:
+            if child.poll() is None:
+                child.kill()
+            child.communicate(timeout=10)
+        self.temp.cleanup()
+
+    def invoke(self, body, *, timeout=15):
+        """Run a terminating PowerShell assertion script with inherited test paths."""
+        return subprocess.run(
+            [PWSH, "-NoProfile", "-NonInteractive", "-Command",
+             "$ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force; " + body],
+            env=self.env, capture_output=True, text=True, timeout=timeout,
+            creationflags=subprocess.CREATE_NO_WINDOW)
+
+    def worker(self, name):
+        """Hold a real lease until released, publishing readiness only after admission."""
+        checkout = self.root / name
+        checkout.mkdir(exist_ok=True)
+        env = {**self.env, "TEST_CHECKOUT": str(checkout), "TEST_READY": str(self.root / (name + ".ready")),
+               "TEST_RELEASE": str(self.root / (name + ".release"))}
+        script = """
+            $ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force
+            $lease = Enter-MultitoolBuildSlot -RepoRoot $env:TEST_CHECKOUT -TimeoutSeconds 6 -MinFreeGB 0
+            try {
+                [IO.File]::WriteAllText($env:TEST_READY, "$($lease.SlotIndex)")
+                while (-not (Test-Path -LiteralPath $env:TEST_RELEASE)) { Start-Sleep -Milliseconds 50 }
+            } finally { Exit-MultitoolBuildSlot $lease }
+        """
+        child = subprocess.Popen([PWSH, "-NoProfile", "-NonInteractive", "-Command", script], env=env,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                 creationflags=subprocess.CREATE_NO_WINDOW)
+        self.children.append(child)
+        deadline = time.monotonic() + 8
+        ready = Path(env["TEST_READY"])
+        while not ready.exists() and child.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.03)
+        self.assertTrue(ready.exists(), "Synthetic lease holder failed to enter")
+        return child, int(ready.read_text())
+
+    def test_checkout_policies_and_argument_ownership(self):
+        """Preserve profile defaults while preventing a caller from redirecting the compiler pipe."""
+        result = self.invoke("""
+            $a = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Shared -Property SharedCompilationId=foreign
+            $b = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Bethesda -FreeGB 7
+            $c = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Bethesda -FreeGB 12 -Full -Shared
+            $d = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Application -Action restore
+            @($a,$b,$c,$d) | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        a, b, c, d = json.loads(result.stdout)
+        self.assertIn("-m:2", a["Arguments"])
+        self.assertEqual(a["Arguments"][-1], "-p:SharedCompilationId=" + a["Pipe"])
+        self.assertTrue(b["Isolated"])
+        self.assertIn("-p:BuildTestsOnly=true", b["Arguments"])
+        self.assertEqual(b["Environment"]["DOTNET_GCConserveMemory"], "9")
+        self.assertIsNone(b["Environment"]["DOTNET_GCHeapHardLimit"])
+        self.assertNotIn("-p:BuildTestsOnly=true", c["Arguments"])
+        self.assertIn("-m:4", c["Arguments"])
+        self.assertFalse(c["Isolated"])
+        self.assertEqual(c["Environment"]["DOTNET_GCHeapHardLimit"], "0x180000000")
+        self.assertNotIn("-c", d["Arguments"])
+        self.assertIn("-m:4", d["Arguments"])
+
+    def test_dry_run_has_no_sdk_locks_or_environment_changes(self):
+        """A dry run cannot retire a server, acquire admission or alter inherited GC settings."""
+        result = self.invoke("""
+            function global:dotnet { throw 'SDK must not run' }
+            & (Get-Module Multitool.Build) {
+                function script:Enter-MultitoolBuildSlot { throw 'No lock acquisition in a dry run' }
+                function script:Stop-MultitoolOwnedCompiler { throw 'No server retirement in a dry run' }
+                function script:Sync-MultitoolCompilerPolicy { throw 'No policy writes in a dry run' }
+                function script:Get-MultitoolSdkIdentity { throw 'No SDK identity query in a dry run' }
+            }
+            $env:DOTNET_gcServer='sentinel'
+            $code = Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -DryRun -ShutdownAfter -ServerBudgetGB 0.001
+            if ($code -ne 0 -or $env:DOTNET_gcServer -ne 'sentinel') { throw 'Dry run mutated process state' }
+            if (Test-Path -LiteralPath (Join-Path $env:TEST_BUILD_ROOT obj)) { throw 'Dry run wrote compiler policy' }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_corpus_keeps_adaptive_isolation_without_bethesda_test_property(self):
+        """Corpus retains its measured memory defaults without acquiring Bethesda-only project behavior."""
+        result = self.invoke("""
+            @(7,12,24) | ForEach-Object {
+                Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Corpus -FreeGB $_
+            } | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plans = json.loads(result.stdout)
+        for plan, nodes, conserve, cap in zip(plans, (2, 4, 6), ("9", "7", "5"),
+                                              (None, "0x180000000", "0x300000000")):
+            self.assertTrue(plan["Isolated"])
+            self.assertIn(f"-m:{nodes}", plan["Arguments"])
+            self.assertEqual(plan["Environment"]["DOTNET_GCConserveMemory"], conserve)
+            self.assertEqual(plan["Environment"]["DOTNET_GCHeapHardLimit"], cap)
+            self.assertNotIn("-p:BuildTestsOnly=true", plan["Arguments"])
+
+    def test_invocation_preserves_failure_and_restores_environment(self):
+        """A failing SDK child retains its exit status while releasing locks and caller state."""
+        result = self.invoke("""
+            function global:dotnet {
+                if ($env:DOTNET_gcServer -ne '0') { throw 'Missing child GC policy' }
+                if (-not ($args -contains '-p:UseSharedCompilation=false')) { throw 'Missing isolated argument' }
+                $global:LASTEXITCODE = 7
+            }
+            $env:DOTNET_gcServer='sentinel'
+            $before=(Get-Location).Path
+            $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Isolated -MinFreeGB 0
+            if ($code -ne 7 -or $env:DOTNET_gcServer -ne 'sentinel' -or (Get-Location).Path -ne $before) { throw 'Caller state changed' }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+            Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_two_checkouts_run_and_third_waits(self):
+        """Two distinct checkouts share the pool; a third cannot exceed its fixed capacity."""
+        _, first = self.worker("a")
+        _, second = self.worker("b")
+        self.assertNotEqual(first, second)
+        (self.root / "c").mkdir()
+        result = self.invoke("""
+            try { $lease=Enter-MultitoolBuildSlot -RepoRoot (Join-Path $env:TEST_BUILD_ROOT c) -TimeoutSeconds 0.4 -MinFreeGB 0 }
+            catch { if ($_.Exception.Message -like '*Timed out*') { exit 0 }; throw }
+            Exit-MultitoolBuildSlot $lease
+            throw 'Third checkout exceeded pool capacity'
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_same_checkout_excluded_and_abandoned_owner_recovers(self):
+        """Checkout exclusion holds even with a free slot, then recovers after owner death."""
+        child, _ = self.worker("a")
+        result = self.invoke("""
+            try { $lease=Enter-MultitoolBuildSlot -RepoRoot (Join-Path $env:TEST_BUILD_ROOT a) -TimeoutSeconds 0.3 -MinFreeGB 0 }
+            catch { if ($_.Exception.Message -like '*checkout build lock*') { exit 0 }; throw }
+            Exit-MultitoolBuildSlot $lease
+            throw 'Same checkout admitted twice'
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        child.kill()
+        child.communicate(timeout=5)
+        result = self.invoke("""
+            $lease=Enter-MultitoolBuildSlot -RepoRoot (Join-Path $env:TEST_BUILD_ROOT a) -TimeoutSeconds 1 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_memory_timeout_releases_checkout_and_slots(self):
+        """Low-memory refusal cannot leak admission capacity or retain checkout exclusion."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) { function script:Get-MultitoolFreeMemoryGB { return 0.0 } }
+            try { $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2 }
+            catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_outside_checkout_target_is_rejected(self):
+        """A wrapper cannot build another checkout under the wrong output lock."""
+        result = self.invoke("""
+            $otherDrive = if ([IO.Path]::GetPathRoot($env:TEST_BUILD_ROOT) -eq 'Z:\\') { 'Y:\\foreign.csproj' } else { 'Z:\\foreign.csproj' }
+            foreach ($target in @('../foreign.csproj', $otherDrive)) {
+                try { Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Project $target }
+                catch { if ($_.Exception.Message -like '*inside its checkout*') { continue }; throw }
+                throw 'Foreign target accepted'
+            }
+            exit 0
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_non_windows_policy_requires_isolated_compilation(self):
+        """Unsupported server enumeration cannot silently authorize compiler reuse."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                Set-Variable IsWindows -Value $false -Scope Script
+                $plan = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Shared
+                if (-not $plan.Isolated -or $plan.Arguments -notcontains '-p:UseSharedCompilation=false') {
+                    throw 'Non-Windows default reused a server'
+                }
+                try { Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Shared }
+                catch { if ($_.Exception.Message -like '*supported on Windows*') { return }; throw }
+                throw 'Unsupported explicit shared compiler accepted'
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_missing_changed_and_corrupt_compiler_policy_retire_only_owned_pipe(self):
+        """Reuse requires the exact stored SDK/configuration/environment; retirement precedes atomic replacement."""
+        result = self.invoke("""
+            function global:dotnet { throw 'No actual or fake SDK invocation needed for policy comparison' }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            try {
+                & (Get-Module Multitool.Build) {
+                    param($lease,$root)
+                    $script:Retirements=0
+                    function script:Stop-MultitoolOwnedCompiler {
+                        param($Lease,$Pipe)
+                        if ($Lease.Released -or -not $Lease.CheckoutHeld -or $Pipe -ne "multitool-v1-$($Lease.Key)") {
+                            throw 'Foreign or unleased retirement'
+                        }
+                        $script:Retirements++
+                    }
+                    $plan=Get-MultitoolBuildPlan -RepoRoot $root -Profile Shared
+                    $sdk=[ordered]@{Host='fake-dotnet';Version='10.0.400'}
+                    $path=Join-Path $root 'obj/.multitool-build/compiler-policy.json'
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Missing policy authorized reuse' }
+                    $before=[IO.File]::ReadAllBytes($path)
+                    if (Sync-MultitoolCompilerPolicy $lease $plan $sdk) { throw 'Unchanged policy retired server' }
+                    if ($script:Retirements -ne 1) { throw 'Unchanged policy touched server' }
+                    if ([Convert]::ToBase64String($before) -ne [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))) {
+                        throw 'Unchanged policy rewrote metadata'
+                    }
+                    $plan=Get-MultitoolBuildPlan -RepoRoot $root -Profile Shared -CompilerHeapCapGB 1
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Changed heap cap authorized reuse' }
+                    $sdk.Version='10.0.401'
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Changed SDK authorized reuse' }
+                    $plan=Get-MultitoolBuildPlan -RepoRoot $root -Profile Shared -CompilerHeapCapGB 1 -Configuration Debug
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Changed configuration authorized reuse' }
+                    [IO.File]::WriteAllText($path,'{invalid-json')
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Corrupt policy authorized reuse' }
+                    [IO.File]::WriteAllText($path,'{"SchemaVersion":1}')
+                    if (-not (Sync-MultitoolCompilerPolicy $lease $plan $sdk)) { throw 'Incomplete policy authorized reuse' }
+                    if ($script:Retirements -ne 6) { throw 'Unexpected targeted retirement count' }
+                    $actual=Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+                    if ($actual.Environment.DOTNET_GCHeapHardLimit -ne '0x40000000' -or
+                        $actual.Sdk.Version -ne '10.0.401' -or $actual.Configuration -ne 'Debug') { throw 'Policy lost desired settings' }
+                    if (@(Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($path))).Count -ne 1) {
+                        throw 'Atomic policy write left a temporary file'
+                    }
+                } $lease $env:TEST_BUILD_ROOT
+            } finally { Exit-MultitoolBuildSlot $lease }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_failed_targeted_retirement_does_not_publish_new_policy(self):
+        """An old server cannot become trusted by writing metadata after its retirement failed."""
+        result = self.invoke("""
+            function global:dotnet { throw 'SDK must not run' }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            try {
+                & (Get-Module Multitool.Build) {
+                    param($lease,$root)
+                    function script:Stop-MultitoolOwnedCompiler { param($Lease,$Pipe); throw 'Synthetic retirement failure' }
+                    $plan=Get-MultitoolBuildPlan -RepoRoot $root -Profile Shared
+                    $path=Join-Path $root 'obj/.multitool-build/compiler-policy.json'
+                    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
+                    [IO.File]::WriteAllText($path,'old policy bytes')
+                    try { Sync-MultitoolCompilerPolicy $lease $plan ([ordered]@{Host='fake';Version='10.0.400'}); throw 'Retirement did not fail' }
+                    catch { if ($_.Exception.Message -ne 'Synthetic retirement failure') { throw } }
+                    if ([IO.File]::ReadAllText($path) -ne 'old policy bytes') { throw 'Failed retirement replaced the old policy' }
+                    if (@(Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($path))).Count -ne 1) { throw 'Temporary file leaked' }
+                } $lease $env:TEST_BUILD_ROOT
+            } finally { Exit-MultitoolBuildSlot $lease }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_sdk_invocation_exception_still_shuts_down_and_releases_lease(self):
+        """SDK invocation and shutdown failures remain distinct, with the original exception preserved."""
+        result = self.invoke("""
+            function global:dotnet { throw 'Synthetic SDK invocation failure' }
+            $global:Stopped=0; $global:Exited=0
+            & (Get-Module Multitool.Build) {
+                $script:OriginalExit=(Get-Command Exit-MultitoolBuildSlot).ScriptBlock
+                function script:Exit-MultitoolBuildSlot { param($Lease); $global:Exited++; & $script:OriginalExit $Lease }
+                function script:Get-MultitoolSdkIdentity { return [ordered]@{Host='fake';Version='10.0.400'} }
+                function script:Sync-MultitoolCompilerPolicy { return $false }
+                function script:Stop-MultitoolOwnedCompiler {
+                    param($Lease,$Pipe)
+                    if ($Lease.Released -or -not $Lease.CheckoutHeld -or $Pipe -ne "multitool-v1-$($Lease.Key)") { throw 'Shutdown lost ownership' }
+                    $global:Stopped++
+                    throw 'Synthetic shutdown failure'
+                }
+            }
+            $before=(Get-Location).Path; $env:DOTNET_gcServer='sentinel'
+            try {
+                Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -ShutdownAfter -MinFreeGB 0 -ServerBudgetGB 0
+                throw 'SDK invocation unexpectedly succeeded'
+            }
+            catch { if ($_.Exception.Message -ne 'Synthetic SDK invocation failure') { throw } }
+            if ($global:Stopped -ne 1 -or $global:Exited -ne 1 -or $env:DOTNET_gcServer -ne 'sentinel' -or
+                (Get-Location).Path -ne $before) { throw 'Failure cleanup did not finish' }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Build cleanup failure: Synthetic shutdown failure", result.stdout)
+
+    def test_restore_location_failure_still_restores_environment_and_releases(self):
+        """Cleanup failure returns nonzero after success but preserves an existing SDK failure code."""
+        for exit_code in (0, 7):
+            with self.subTest(exit_code=exit_code):
+                result = self.invoke("""
+                    $global:SdkExit=EXIT_VALUE
+                    function global:dotnet { $global:LASTEXITCODE=$global:SdkExit }
+                    $global:Exited=0
+                    & (Get-Module Multitool.Build) {
+                        $script:OriginalExit=(Get-Command Exit-MultitoolBuildSlot).ScriptBlock
+                        function script:Exit-MultitoolBuildSlot { param($Lease); $global:Exited++; & $script:OriginalExit $Lease }
+                        $script:LocationCalls=0
+                        function script:Set-Location {
+                            [CmdletBinding()]param([string]$LiteralPath)
+                            $script:LocationCalls++
+                            if ($script:LocationCalls -eq 2) { throw 'Synthetic location restoration failure' }
+                            Microsoft.PowerShell.Management\\Set-Location -LiteralPath $LiteralPath
+                        }
+                    }
+                    $env:DOTNET_gcServer='sentinel'
+                    $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Isolated -MinFreeGB 0
+                    $expected=if ($global:SdkExit -eq 0) { 1 } else { $global:SdkExit }
+                    if ($code -ne $expected -or $global:Exited -ne 1 -or $env:DOTNET_gcServer -ne 'sentinel') {
+                        throw 'Restoration failure skipped cleanup or lost SDK exit code'
+                    }
+                """.replace("EXIT_VALUE", str(exit_code)))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Build cleanup failure: Synthetic location restoration failure", result.stdout)
+
+    def test_shutdown_failure_preserves_sdk_code_and_fails_otherwise_success(self):
+        """Targeted shutdown is attempted under the live lease and cannot mask the SDK result."""
+        for exit_code in (0, 17):
+            with self.subTest(exit_code=exit_code):
+                result = self.invoke("""
+                    $global:SdkExit=EXIT_VALUE
+                    function global:dotnet { $global:LASTEXITCODE=$global:SdkExit }
+                    $global:Exited=0
+                    & (Get-Module Multitool.Build) {
+                        $script:OriginalExit=(Get-Command Exit-MultitoolBuildSlot).ScriptBlock
+                        function script:Exit-MultitoolBuildSlot { param($Lease); $global:Exited++; & $script:OriginalExit $Lease }
+                        function script:Get-MultitoolSdkIdentity { return [ordered]@{Host='fake';Version='10.0.400'} }
+                        function script:Sync-MultitoolCompilerPolicy { return $false }
+                        function script:Stop-MultitoolOwnedCompiler {
+                            param($Lease,$Pipe)
+                            if ($Lease.Released -or -not $Lease.CheckoutHeld -or $Pipe -ne "multitool-v1-$($Lease.Key)") { throw 'Shutdown lost ownership' }
+                            throw 'Synthetic shutdown failure'
+                        }
+                    }
+                    $env:DOTNET_gcServer='sentinel'
+                    $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -ShutdownAfter -MinFreeGB 0 -ServerBudgetGB 0
+                    $expected=if ($global:SdkExit -eq 0) { 1 } else { $global:SdkExit }
+                    if ($code -ne $expected -or $global:Exited -ne 1 -or $env:DOTNET_gcServer -ne 'sentinel') {
+                        throw 'Shutdown failure lost SDK exit code or caller state'
+                    }
+                """.replace("EXIT_VALUE", str(exit_code)))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Build cleanup failure: Synthetic shutdown failure", result.stdout)
+
+    def test_selected_sdk_identity_uses_fake_sdk_and_rejects_query_failure(self):
+        """The exact host/version policy reads its SDK result rather than inferring it from a plan."""
+        result = self.invoke("""
+            $global:SdkExit=0
+            function global:dotnet {
+                if ($args.Count -ne 1 -or $args[0] -ne '--version') { throw 'Unexpected SDK operation' }
+                $global:LASTEXITCODE=$global:SdkExit
+                '10.0.400'
+            }
+            & (Get-Module Multitool.Build) {
+                $identity=Get-MultitoolSdkIdentity
+                if ($identity.Version -ne '10.0.400' -or $identity.Host -ne 'Function:dotnet') { throw 'Wrong selected SDK identity' }
+                $global:SdkExit=3
+                try { Get-MultitoolSdkIdentity; throw 'Failed SDK identity accepted' }
+                catch { if ($_.Exception.Message -ne 'SDK identity query failed with exit 3.') { throw } }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

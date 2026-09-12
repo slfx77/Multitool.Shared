@@ -12,6 +12,10 @@ claims. Pending work remains part of the program until its acceptance evidence e
 The [brainstorming traceability table](brainstorming-coverage.md) maps every distinct
 original idea to these program requirements.
 
+The accepted [September 12 completion sequence](completion-program-2026-09-12.md)
+updates execution order after the handoff while retaining these requirements and
+the thumbnail/waveform additions.
+
 ## Baseline
 
 Source snapshots include tracked modifications and nonignored untracked source.

@@ -145,11 +145,21 @@ only what can fail, that repeated camera changes accumulate no lighting change a
 unobservable claim is recorded in the test's own documentation rather than asserted. That is now
 twice in this project that a first-draft test proved nothing until a mutation said so.
 
-Portable floor with this project: **739 passed, 1 skipped, 0 failed** (85 / 50 / 356+1 / 131 / 117).
+- **`NativeSceneCameraInputOptions`, 32 cases** — the mouse camera policy, whose every interval is
+  exclusive at both ends and fails quietly rather than loudly when it is not. A polar angle reaching
+  zero or pi puts the eye on the world-up axis where the orbit frame has no defined right vector; a
+  wheel factor reaching one makes a detent do nothing and above one inverts the zoom; a drag
+  threshold of zero turns every click into a drag and removes click-to-select. Every case sits on a
+  boundary rather than safely inside it. **All five mutations are caught**: relaxing each of the
+  four exclusive bounds to inclusive fails 1-2 cases apiece, and replacing this type's private copy
+  of the scaled normalisation with `Vector3.Normalize` fails 6. That private copy is worth testing
+  precisely because it is a copy — the kind of thing simplified away by someone tidying up.
+
+Portable floor with this project: **771 passed, 1 skipped, 0 failed** (85 / 82 / 356+1 / 131 / 117).
 
 ## Still open in 4.0
 
-- The remaining **17** portable D3D12 files (22 portable, 5 directly tested here); a decision on
+- The remaining **16** portable D3D12 files (22 portable, 6 directly tested here); a decision on
   how the 26 device-bound ones are gated.
 - The `--viewer-parity` gallery route.
 

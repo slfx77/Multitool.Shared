@@ -241,8 +241,11 @@ declared 48-byte stride fails 2, and transposing two of `NativeSceneLimits`' thr
 test of mine proved nothing until a mutation said so**: `WithCamera` documents that it avoids
 renormalising, a case asserted no drift over fifty camera changes, and a mutation that renormalised
 every call survived it, because renormalising a unit vector is a fixed point in Float32. The claim is
-unobservable; the case was rewritten to assert only what can fail. Portable floor is now **739
-passed, 1 skipped, 0 failed** (85 / 50 / 356+1 / 131 / 117).
+unobservable; the case was rewritten to assert only what can fail. A sixth suite covers
+`NativeSceneCameraInputOptions` in 32 cases, every one on a boundary: relaxing any of its four
+exclusive bounds to inclusive fails cases, and replacing its private copy of the scaled
+normalisation with `Vector3.Normalize` fails 6. Portable floor is now **771 passed, 1 skipped, 0
+failed** (85 / 82 / 356+1 / 131 / 117).
 
 **The GPU readback decision resolved, by measuring both sides.** Readback really is harness-only:
 twelve files, all under `tools/ControlGallery/Rendering/`, **zero** in `src/`. But AweMultitool's

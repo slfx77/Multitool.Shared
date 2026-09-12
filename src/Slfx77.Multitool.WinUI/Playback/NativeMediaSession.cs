@@ -104,7 +104,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     }
 
     /// <summary>Creates the native player with failure observation in place before assigning its source.</summary>
-    private Exception? Activate(PreparedMediaInput input, bool autoPlay)
+    private AggregateException? Activate(PreparedMediaInput input, bool autoPlay)
     {
         var player = new MediaPlayer();
         try
@@ -252,7 +252,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 catch (Exception error) { completion.TrySetException(error); return; }
             }
             completion.TrySetResult();
-        })) completion.TrySetCanceled();
+        })) completion.TrySetCanceled(CancellationToken.None);
         await completion.Task.ConfigureAwait(false);
     }
 

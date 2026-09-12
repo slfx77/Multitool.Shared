@@ -68,6 +68,15 @@ failed outcome, exact worker logs, owned PIDs and exit codes, artifact hashes,
 scenario evidence and failure details. Failure cleanup addresses retained child
 handles only; it never enumerates or terminates foreign processes.
 
+For a storage failure that the production cache reports only through `LastError`,
+set `MULTITOOL_THUMBNAIL_PROBE_EXCEPTION_TRACE=1` in the harness process before
+launch. Workers then retain at most sixteen storage exception stacks on their
+already bounded stderr streams. Windows sharing violations are excluded, including
+a terminal lease timeout. Reporting is best effort; a full trace quota or failed
+diagnostic sink can omit later detail. The ordinary worker result still determines
+success or failure. The trace changes neither cache behavior nor acceptance
+requirements; it is disabled by default and is a validation-worker feature only.
+
 The support tests distinguish oracle and supervisor validation:
 
 ```powershell

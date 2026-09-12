@@ -1,0 +1,237 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Xunit;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
+
+/// <summary>Checks native material admission against real validated documents and selected scene domains.</summary>
+public sealed class NativeSceneMaterialAdmissionTests
+{
+    /// <summary>Preserves the existing diffuse and Lambert/unlit alpha profiles without sampling a pose.</summary>
+    /// <param name="unlit">Whether lighting is baked into the material.</param>
+    /// <param name="alpha">One of the three implemented alpha modes.</param>
+    [Theory]
+    [InlineData(true, SceneAlphaMode.Opaque)]
+    [InlineData(true, SceneAlphaMode.Mask)]
+    [InlineData(true, SceneAlphaMode.Blend)]
+    [InlineData(false, SceneAlphaMode.Opaque)]
+    [InlineData(false, SceneAlphaMode.Mask)]
+    [InlineData(false, SceneAlphaMode.Blend)]
+    public void DiffuseProfilesRemainAdmitted(bool unlit, SceneAlphaMode alpha)
+    {
+        var material = new SceneMaterial("diffuse", new Vector4(0.25f, 0.5f, 0.75f, 0.5f),
+            new SceneTextureBinding(0, 0), alpha, 0.25f, doubleSided: true, unlit: unlit);
+        var pose = Workspace(Document(material));
+
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+
+        Assert.False(pose.HasPose);
+        Assert.Equal(0, pose.Version);
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.Equal(new SceneTextureBinding(0, 0), material.Texture);
+    }
+
+    /// <summary>Rejects each lighting-map channel that would otherwise be silently discarded.</summary>
+    /// <param name="channel">The independent unsupported source channel.</param>
+    /// <param name="diagnostic">The feature description expected in the preparation failure.</param>
+    [Theory]
+    [InlineData("normal", "normal texture mapping")]
+    [InlineData("metallic-roughness", "metallic-roughness texture mapping")]
+    [InlineData("specular", "specular texture mapping")]
+    [InlineData("occlusion", "occlusion texture mapping")]
+    public void LightingMapsReportTheirUnsupportedChannel(string channel, string diagnostic)
+    {
+        var material = WithMap(channel);
+        var pose = Workspace(Document(material));
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+
+        Assert.Contains("material 0 ('mapped')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(diagnostic, failure.Message, StringComparison.Ordinal);
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.True(material.HasLightingMaps);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Rejects scalar lighting requests that differ from the existing Lambert defaults.</summary>
+    /// <param name="factor">The nondefault active factor.</param>
+    [Theory]
+    [InlineData("MetallicFactor")]
+    [InlineData("RoughnessFactor")]
+    [InlineData("SpecularFactor")]
+    public void NondefaultLitFactorsRequireAnotherRenderer(string factor)
+    {
+        var material = factor switch
+        {
+            "MetallicFactor" => new SceneMaterial("metal", Vector4.One, unlit: false) { MetallicFactor = 0.5f },
+            "RoughnessFactor" => new SceneMaterial("smooth", Vector4.One, unlit: false) { RoughnessFactor = 0.5f },
+            "SpecularFactor" => new SceneMaterial("specular", Vector4.One, unlit: false) { SpecularFactor = 0.5f },
+            _ => throw new ArgumentOutOfRangeException(nameof(factor))
+        };
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(Workspace(Document(material)), TestContext.Current.CancellationToken));
+
+        Assert.Contains(factor, failure.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Retains scalar values that cannot affect an unlit surface with no lighting maps.</summary>
+    [Fact]
+    public void InactiveUnlitFactorsDoNotInventALightingRequirement()
+    {
+        var material = new SceneMaterial("baked", Vector4.One)
+        {
+            MetallicFactor = 0.5f, RoughnessFactor = 0.5f, SpecularFactor = 0.5f,
+            NormalScale = 0.25f, OcclusionStrength = 0.25f
+        };
+
+        NativeSceneMaterialAdmission.Validate(Workspace(Document(material)), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Normal and occlusion scales do not activate absent maps on a default lit material.</summary>
+    [Fact]
+    public void AbsentMapScalesDoNotChangeTheDefaultLitProfile()
+    {
+        var material = new SceneMaterial("lit", Vector4.One, unlit: false)
+        {
+            NormalScale = 0.25f, OcclusionStrength = 0.25f
+        };
+
+        NativeSceneMaterialAdmission.Validate(Workspace(Document(material)), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A valid unsupported material in another scene must not prevent the selected scene from opening.</summary>
+    [Fact]
+    public void SceneSelectionControlsWhichMaterialsRequireAdmission()
+    {
+        var document = Document(new SceneMaterial("selected", Vector4.One), WithMap("normal"));
+
+        NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(Workspace(document, 1), TestContext.Current.CancellationToken));
+
+        Assert.Contains("material 1 ('mapped')", failure.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Geometry without a material uses the existing fallback and does not inspect unused materials.</summary>
+    [Fact]
+    public void MissingMaterialRetainsTheWhiteFallback()
+    {
+        var document = Document(WithMap("normal"), omitMaterial: true);
+
+        NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Different documents with identical labels remain independent through their actual pose owners.</summary>
+    [Fact]
+    public void AdmissionUsesThePosesOwnDocument()
+    {
+        var supported = Workspace(Document(new SceneMaterial("mapped", Vector4.One, unlit: false)));
+        var unsupported = Workspace(Document(WithMap("normal")));
+
+        NativeSceneMaterialAdmission.Validate(supported, TestContext.Current.CancellationToken);
+        Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(unsupported, TestContext.Current.CancellationToken));
+        NativeSceneMaterialAdmission.Validate(supported, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>All existing sampler combinations remain admissible without narrowing the accepted native profile.</summary>
+    [Fact]
+    public void ExistingWrapAndFilterPoliciesRemainAdmitted()
+    {
+        var material = new SceneMaterial("sampled", Vector4.One, new SceneTextureBinding(0, 0));
+        foreach (var wrapU in Enum.GetValues<SceneTextureWrap>())
+        foreach (var wrapV in Enum.GetValues<SceneTextureWrap>())
+        foreach (var min in Enum.GetValues<SceneTextureFilter>())
+        foreach (var mag in Enum.GetValues<SceneTextureFilter>())
+        {
+            var sampler = new SceneSampler(wrapU, wrapV, min, mag);
+            NativeSceneMaterialAdmission.Validate(Workspace(Document(material, sampler: sampler)),
+                TestContext.Current.CancellationToken);
+        }
+    }
+
+    /// <summary>Cancellation takes precedence over an unsupported-material report and does not poison retries.</summary>
+    [Fact]
+    public void CanceledAdmissionCanRetryWithoutChangingTheSource()
+    {
+        var pose = Workspace(Document(WithMap("normal")));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => NativeSceneMaterialAdmission.Validate(pose, cancellation.Token));
+        Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Rejects a missing domain explicitly before reading selected draw identities.</summary>
+    [Fact]
+    public void MissingPoseIsRejected()
+    {
+        Assert.Throws<ArgumentNullException>(() => NativeSceneMaterialAdmission.Validate(null!));
+    }
+
+    /// <summary>Creates an independently mapped material with a real valid document-relative binding.</summary>
+    /// <param name="channel">The lighting channel to populate.</param>
+    /// <returns>A lit material carrying only that lighting map.</returns>
+    private static SceneMaterial WithMap(string channel)
+    {
+        var binding = new SceneTextureBinding(0, 0);
+        return channel switch
+        {
+            "normal" => new SceneMaterial("mapped", Vector4.One, unlit: false) { NormalTexture = binding },
+            "metallic-roughness" => new SceneMaterial("mapped", Vector4.One, unlit: false) { MetallicRoughnessTexture = binding },
+            "specular" => new SceneMaterial("mapped", Vector4.One, unlit: false) { SpecularTexture = binding },
+            "occlusion" => new SceneMaterial("mapped", Vector4.One, unlit: false) { OcclusionTexture = binding },
+            _ => throw new ArgumentOutOfRangeException(nameof(channel))
+        };
+    }
+
+    /// <summary>Builds a small real scene with an optional second scene and independently indexed material.</summary>
+    /// <param name="material">The material available to the selected triangle.</param>
+    /// <param name="other">Optional material used only by the second scene.</param>
+    /// <param name="omitMaterial">Whether the selected triangle uses the existing unbound fallback.</param>
+    /// <param name="sampler">Optional explicit diffuse sampling policy.</param>
+    /// <returns>An owned document with complete geometry and a one-pixel PNG image.</returns>
+    private static SceneDocument Document(SceneMaterial material, SceneMaterial? other = null,
+        bool omitMaterial = false, SceneSampler? sampler = null)
+    {
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
+        var meshes = new List<SceneMesh>
+        {
+            new("selected", [new ScenePrimitive("triangle", vertices, [0, 1, 2], omitMaterial ? null : 0)])
+        };
+        var nodes = new List<SceneNode> { new("selected", Matrix4x4.Identity, meshIndex: 0) };
+        var scenes = new List<SceneDefinition> { new("selected", [0]) };
+        var materials = new List<SceneMaterial> { material };
+        if (other is not null)
+        {
+            materials.Add(other);
+            meshes.Add(new SceneMesh("other", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 1)]));
+            nodes.Add(new SceneNode("other", Matrix4x4.Identity, meshIndex: 1));
+            scenes.Add(new SceneDefinition("other", [1]));
+        }
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+        return new SceneDocument("test", "native-material-admission", scenes, nodes, meshes, materials,
+            [new SceneImage("pixel", png)], [sampler ?? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+    }
+
+    /// <summary>Uses the actual evaluator's validated selected-instance domain without requiring pose publication.</summary>
+    /// <param name="document">The exact source document to retain.</param>
+    /// <param name="sceneIndex">The selected scene.</param>
+    /// <returns>An unsampled real workspace for material admission.</returns>
+    private static ScenePoseWorkspace Workspace(SceneDocument document, int sceneIndex = 0)
+    {
+        var token = TestContext.Current.CancellationToken;
+        return new ScenePoseEvaluator(document, token).CreateWorkspace(sceneIndex, token);
+    }
+}

@@ -279,19 +279,30 @@ driven through the real GUI with `measure-explore-crossing.ps1`; receipt
 | --- | --- | :--: | :--: | :--: |
 | OTV `OTWINRe` | CD root, OTWIN32 folder, Win16 folder, single managed PE file (4) | ● | — | ● |
 | AWT `AweMultitool` | 8 InstallShield generations, 2001–2006 | ● | ● | ● |
+| NMT `NeversoftMultitool` | 13 platforms — DC, DS, GBA, GC, N64, PC, PS2, PS3, PSP, PSX, Wii, X360, Xbox | ● | ● | ● |
+
+**25 crossings in total, every probe launched successfully.** NeversoftMultitool populates all
+three destinations on every one of the thirteen platforms in its corpus.
 
 **OregonTrailViewer reports Maps unavailable on every one of its four source kinds**, which is the
 requirement holding: an application must not create an empty destination for a capability it does
 not implement. **AweMultitool populates all three on every generation**, and Maps being available
 is consistent with its `SetViewAvailable("maps", Workspace.Archive is null)` for a folder source.
 
-> **The counts these probes report are not catalog totals and must not be read as such.** Identical
-> values recur across clearly different sources — AweMultitool reports 85 entries for four separate
-> builds and 4 for two others; OregonTrailViewer reports 37 for three — which is the same artifact
-> already recorded against this method, where a generic sweep returns the application's own
-> navigation menu rather than the destination catalog. The load-bearing result is the per-destination
-> boolean: whether a source populates a destination at all.
+> **The counts these probes report are not catalog totals and must not be read as such, and this
+> pass settles the point rather than restating it.** Across thirteen genuinely different
+> NeversoftMultitool platforms the count takes exactly two values: **10 on eleven of them and 57 on
+> the other two**. Fifty-seven is precisely the number this document already flags as the artifact
+> value, previously observed as "an identical 57 entries for a 258 MB WAD, a single archive and a
+> folder". AweMultitool likewise reports 85 for four separate builds and 4 for two others, and
+> OregonTrailViewer 37 for three. A measure that collapses thirteen platforms onto two values is
+> measuring the application's own navigation menu, not the destination catalog. The load-bearing
+> result is the per-destination boolean: whether a source populates a destination at all.
+>
+> Closing this properly means reading each destination's own control rather than sweeping generic
+> list items, which is work for the phase that owns rendering parity.
 
-**Still open.** BethesdaMultitool and NeversoftMultitool were not measured in this pass; neither has
-a Windows GUI build and BethesdaMultitool's is the largest of the four. Rendering parity per pane
+**Still open.** BethesdaMultitool was not measured in this pass; its Windows GUI target is the
+largest of the four and was not built here. Its Phase 2 source kinds remain BSA/BA2 archives, saves,
+`.dmp` memory dumps and the Redguard, Van Buren and Shadowkey roots. Rendering parity per pane
 remains Phases 3 and 4 in every case — this pass claims crossing and catalog population only.

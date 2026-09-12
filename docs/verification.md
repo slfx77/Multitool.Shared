@@ -457,6 +457,60 @@ unledgered callables, all of them pre-existing**, and this increment's own contr
 that the shared ledger is already broken. The nine new files add unreviewed callables by design —
 M6.2 is deferred and is handed a skeleton, not a claim.
 
+### M2.6 repacker baseline, frozen 2026-09-12 — and the freeze found a silent drop
+
+`Core/Repack/**` is 2,033 lines across 14 files, reached from a GUI tab and a CLI command, and had
+**zero tests**. M2.6 is a parity milestone, so the first obligation was to record what the thing does
+before anything changes it.
+
+Seven phases captured against the complete 4.8 G retail Xbox 360 build
+(`Sample/Builds/Fallout - New Vegas (2010-8-22, X360 - Final)`), driven through the shipped `repack`
+CLI, written into `TestOutput/` so the corpus stays baseline. The artifact carries relative path,
+sha256 and byte length for every emitted file plus the counts each run reported:
+`BethesdaMultitool/docs/repack-baseline-2026-09-12.json`.
+
+| Phase | Files | Bytes |
+| --- | --- | --- |
+| `menus-nodonor` | 42 | 2,665,049 |
+| `menus-donor` | 126 | 2,702,680 |
+| `esp` | 1 | 20,001 |
+| `esm` | 2 | 252,297,303 |
+| `video` | 2 | 353,321,853 |
+| `bsa-misc` | 2 | 1,667,409 |
+| `music` | 155 | 432,267,123 |
+
+**Determinism checked before the hashes were trusted**: `menus-donor` run twice into separate trees is
+126 files byte-identical. A hash oracle against a non-deterministic producer would be worthless.
+
+**Stated limits.** Full emission order is *not* observable — `MenuProcessor` reports every tenth file
+and the CLI's verbose printer shows `CurrentItem`, never `Message`. Content hashes are the oracle and
+subsume order wherever order changes output, including which source wins a contested menu path, but a
+pure reordering with identical bytes would pass. Four of the five BSAs (4.1 G) are uncaptured; only
+`Fallout - Misc.bsa` is. Music hashes are bound to ffmpeg 8.1.2. The INI phase has no CLI toggle, so
+every captured phase also emits `Fallout_default.ini`.
+
+**What the freeze found.** The retail build's only plugin, `update.esp`, is **absent from every
+converted build**, and the run reports `Conversion Complete`. Three things compound: `Data/FalloutNV.esm`
+begins `4SET` (console) while `Data/update.esp` begins `TES4` (already PC format); `EsmProcessor`
+byte-swaps unconditionally with none of the `IsBigEndian` guard `EsmConvertCommand` applies before
+constructing the same converter; and the failure is invisible twice, once because the exception becomes
+a progress `Message` the CLI never prints and once because `RepackAsync` sets `Success` after the phases
+without consulting them. Measured directly: 42 bytes in as `TES4`, 42 bytes out as `4SET`, counted as
+converted. Recorded **fix-required**, not fixed — the fix is well defined, and the baseline that makes
+"unchanged behavior" checkable is what this increment delivers.
+
+**Coverage: 0 tests to 8.** Three run everywhere, five carry the real-asset guard. Two assert the defect
+as found and say in their own text that they must be inverted when it is repaired, not deleted. Two
+synthetic stand-ins for the retail throw were tried and rejected by measurement — a small PC-format
+plugin is silently swapped rather than rejected, and an over-declared record length is tolerated — so
+only the real file reproduces it. `RUN_BUCKET_B=1`: **8 passed, 0 failed, 0 skipped** in 1.4 s; without
+it, 3 passed and 5 skipped. Full detail in [repacker-baseline.md](repacker-baseline.md).
+
+**Warning drift repaired in the same change.** A clean rebuild surfaced five analyzer warnings in files
+this program authored (four CA1859, one S1244) plus two nullable warnings in its own NIF corpus test,
+against the pin-bump's recorded "0 warnings from BMT's own code". All seven are cleared; the 47 cases in
+the four affected classes pass.
+
 ### M0.3 export baseline, captured 2026-09-12
 
 The export half of M0.3, for the routes runnable with the corpora and binaries present.

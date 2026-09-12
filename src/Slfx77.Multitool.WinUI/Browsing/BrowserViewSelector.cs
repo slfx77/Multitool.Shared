@@ -1,0 +1,144 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Settings;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.WinUI.Browsing;
+
+/// <summary>Provides two compact native view buttons for an existing browser toolbar.</summary>
+/// <remarks>The caller drains disposal before closing the window so explicit layout choices reach disk.</remarks>
+[WinRT.GeneratedWinRTExposedType]
+public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
+{
+    private readonly ToggleButton _list = new() { Content = new FontIcon { Glyph = "\uE8FD", FontSize = 16 } };
+    private readonly ToggleButton _thumbnails = new() { Content = new FontIcon { Glyph = "\uF0E2", FontSize = 16 } };
+    private ThumbnailGallery? _gallery;
+    private BrowserViewSettings? _settings;
+    private Task _pending = Task.CompletedTask;
+    private long _choiceRevision;
+    private bool _disposed;
+    private Exception? _pendingSaveFailure;
+
+    /// <summary>Creates mutually exclusive buttons without opening settings or acquiring a source.</summary>
+    public BrowserViewSelector()
+    {
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        buttons.Children.Add(_list);
+        buttons.Children.Add(_thumbnails);
+        Content = buttons;
+        AutomationProperties.SetAutomationId(_list, "Browser.View.List");
+        AutomationProperties.SetAutomationId(_thumbnails, "Browser.View.Thumbnails");
+        _list.Click += OnListClick;
+        _thumbnails.Click += OnThumbnailsClick;
+        IsEnabled = false;
+    }
+
+    /// <summary>Reports a recoverable workflow read or write failure without undoing a user's visual choice.</summary>
+    public event EventHandler<Exception>? SettingsFailed;
+
+    /// <summary>Connects retained controls, common live strings and an optional workflow setting once.</summary>
+    /// <param name="gallery">The browser's existing native gallery.</param>
+    /// <param name="localization">The window's shared live localization owner.</param>
+    /// <param name="settings">Optional persistence; the development gallery may omit it.</param>
+    /// <returns>Completion of initial preference loading. A newer user choice always wins.</returns>
+    /// <exception cref="InvalidOperationException">The selector was already configured.</exception>
+    public async Task InitializeAsync(ThumbnailGallery gallery, LocalizationController localization,
+        BrowserViewSettings? settings = null)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(gallery);
+        ArgumentNullException.ThrowIfNull(localization);
+        if (_gallery is not null) throw new InvalidOperationException("The browser view selector is already configured.");
+        _gallery = gallery;
+        _settings = settings;
+        Bind(_list, "Browser.View.List", localization);
+        Bind(_thumbnails, "Browser.View.Thumbnails", localization);
+        gallery.ViewModeChanged += OnViewModeChanged;
+        RefreshChecks();
+        IsEnabled = true;
+        if (settings is null) return;
+        var revision = _choiceRevision;
+        try
+        {
+            var saved = await settings.LoadAsync(gallery.ViewMode);
+            if (!_disposed && revision == _choiceRevision) gallery.ViewMode = saved;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            if (!_disposed) SettingsFailed?.Invoke(this, error);
+        }
+    }
+
+    /// <summary>Binds tooltip and assistive text through the common catalog and the window's existing language selection.</summary>
+    private static void Bind(ToggleButton button, string key, LocalizationController localization)
+    {
+        localization.Bind(button, AutomationProperties.NameProperty,
+            catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+        localization.Bind(button, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+    }
+
+    /// <summary>Applies the list button's explicit choice; clicking the active choice keeps it selected.</summary>
+    private void OnListClick(object sender, RoutedEventArgs args) => Choose(BrowserViewMode.List);
+
+    /// <summary>Applies the thumbnail button's explicit choice without changing source or selection.</summary>
+    private void OnThumbnailsClick(object sender, RoutedEventArgs args) => Choose(BrowserViewMode.Thumbnails);
+
+    /// <summary>Publishes a user choice and queues its durable write after earlier choices.</summary>
+    private void Choose(BrowserViewMode mode)
+    {
+        if (_disposed || _gallery is null) return;
+        ++_choiceRevision;
+        _gallery.ViewMode = mode;
+        RefreshChecks();
+        if (_settings is { } settings) _pending = SaveAsync(_pending, settings, mode);
+    }
+
+    /// <summary>Preserves selection order without blocking pointer input while file locks are held.</summary>
+    private async Task SaveAsync(Task previous, BrowserViewSettings settings, BrowserViewMode mode)
+    {
+        await previous;
+        try
+        {
+            await settings.SaveAsync(mode);
+            _pendingSaveFailure = null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            _pendingSaveFailure = error;
+            if (!_disposed) SettingsFailed?.Invoke(this, error);
+        }
+    }
+
+    /// <summary>Reflects programmatic changes without storing a new user preference.</summary>
+    private void OnViewModeChanged(object? sender, EventArgs args) => RefreshChecks();
+
+    /// <summary>Maintains exactly one checked button after native ToggleButton input.</summary>
+    private void RefreshChecks()
+    {
+        _list.IsChecked = _gallery?.ViewMode == BrowserViewMode.List;
+        _thumbnails.IsChecked = _gallery?.ViewMode == BrowserViewMode.Thumbnails;
+    }
+
+    /// <summary>Detaches native events immediately and waits for already accepted preference writes.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            IsEnabled = false;
+            _list.Click -= OnListClick;
+            _thumbnails.Click -= OnThumbnailsClick;
+            if (_gallery is not null) _gallery.ViewModeChanged -= OnViewModeChanged;
+            _gallery = null;
+        }
+        await _pending;
+        SettingsFailed = null;
+        if (_pendingSaveFailure is { } failure)
+            throw new IOException("The last browser view choice could not be saved.", failure);
+    }
+}

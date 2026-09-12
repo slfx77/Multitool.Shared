@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "scope": [
+    "src/BethesdaMultitool/Core/Formats/**",
+    "src/BethesdaMultitool/Core/Media/**",
+    "src/BethesdaMultitool/Core/Imaging/**"
+  ],
+  "requireEveryScopedFileClassified": true,
+  "layers": [
+    {
+      "name": "contract",
+      "paths": [
+        "src/BethesdaMultitool/Core/Formats/Archives/IArchiveBackend.cs",
+        "src/BethesdaMultitool/Core/Formats/ConversionResult.cs",
+        "src/BethesdaMultitool/Core/Formats/DiscImage/IDiscSectorSource.cs",
+        "src/BethesdaMultitool/Core/Formats/DiscImage/IRawTrackSource.cs",
+        "src/BethesdaMultitool/Core/Formats/FileFormatBase.cs",
+        "src/BethesdaMultitool/Core/Formats/IDumpScanner.cs",
+        "src/BethesdaMultitool/Core/Formats/IFileConverter.cs",
+        "src/BethesdaMultitool/Core/Formats/IFileFormat.cs",
+        "src/BethesdaMultitool/Core/Formats/IFileRepairer.cs",
+        "src/BethesdaMultitool/Core/Formats/IGapAssessor.cs"
+      ]
+    },
+    {
+      "name": "media-category",
+      "paths": [
+        "src/BethesdaMultitool/Core/Formats/Audio/",
+        "src/BethesdaMultitool/Core/Formats/Dialogue/",
+        "src/BethesdaMultitool/Core/Formats/Subtitles/",
+        "src/BethesdaMultitool/Core/Imaging/",
+        "src/BethesdaMultitool/Core/Media/"
+      ]
+    },
+    {
+      "name": "format",
+      "paths": [
+        "src/BethesdaMultitool/Core/Formats/Bik/",
+        "src/BethesdaMultitool/Core/Formats/Bink/",
+        "src/BethesdaMultitool/Core/Formats/Bsa/",
+        "src/BethesdaMultitool/Core/Formats/Daggerfall/DaggerfallTextureFile.cs",
+        "src/BethesdaMultitool/Core/Formats/Dds/",
+        "src/BethesdaMultitool/Core/Formats/Ddx/",
+        "src/BethesdaMultitool/Core/Formats/DiscImage/",
+        "src/BethesdaMultitool/Core/Formats/Esm/",
+        "src/BethesdaMultitool/Core/Formats/FaceGen/",
+        "src/BethesdaMultitool/Core/Formats/Granny/",
+        "src/BethesdaMultitool/Core/Formats/InstallShield/",
+        "src/BethesdaMultitool/Core/Formats/Interplay/",
+        "src/BethesdaMultitool/Core/Formats/Lip/",
+        "src/BethesdaMultitool/Core/Formats/Menus/",
+        "src/BethesdaMultitool/Core/Formats/Nif/",
+        "src/BethesdaMultitool/Core/Formats/Papyrus/",
+        "src/BethesdaMultitool/Core/Formats/Png/",
+        "src/BethesdaMultitool/Core/Formats/RenderWare/",
+        "src/BethesdaMultitool/Core/Formats/SaveGame/",
+        "src/BethesdaMultitool/Core/Formats/Script/",
+        "src/BethesdaMultitool/Core/Formats/Smacker/",
+        "src/BethesdaMultitool/Core/Formats/SpeedTree/",
+        "src/BethesdaMultitool/Core/Formats/Steam/",
+        "src/BethesdaMultitool/Core/Formats/Xdbf/",
+        "src/BethesdaMultitool/Core/Formats/Xma/",
+        "src/BethesdaMultitool/Core/Formats/Xngine/",
+        "src/BethesdaMultitool/Core/Formats/Xui/",
+        "src/BethesdaMultitool/Core/Formats/Zip/"
+      ]
+    },
+    {
+      "name": "game-adapter",
+      "isolatePeers": true,
+      "paths": [
+        "src/BethesdaMultitool/Core/Formats/Arena/",
+        "src/BethesdaMultitool/Core/Formats/Battlespire/",
+        "src/BethesdaMultitool/Core/Formats/BrotherhoodOfSteel/",
+        "src/BethesdaMultitool/Core/Formats/Daggerfall/",
+        "src/BethesdaMultitool/Core/Formats/Fallout/",
+        "src/BethesdaMultitool/Core/Formats/Redguard/",
+        "src/BethesdaMultitool/Core/Formats/Tactics/",
+        "src/BethesdaMultitool/Core/Formats/Tes3/",
+        "src/BethesdaMultitool/Core/Formats/Travels/",
+        "src/BethesdaMultitool/Core/Formats/VanBuren/"
+      ]
+    },
+    {
+      "name": "dispatch",
+      "paths": [
+        "src/BethesdaMultitool/Core/Formats/Archives/",
+        "src/BethesdaMultitool/Core/Formats/Classic/",
+        "src/BethesdaMultitool/Core/Formats/DiscImage/DiscImageBackend.cs",
+        "src/BethesdaMultitool/Core/Formats/FormatRegistry.cs",
+        "src/BethesdaMultitool/Core/Media/Sprite/"
+      ]
+    }
+  ],
+  "allowances": [
+    {
+      "from": "src/BethesdaMultitool/Core/Formats/Bsa/Extraction/BsaExtractor.cs",
+      "to": "src/BethesdaMultitool/Core/Formats/FormatRegistry.cs",
+      "reason": "M2.3 residue, pending-inversion: the extractor asks the whole-repository format registry for a converter mid-extraction, which is conversion reaching out of a reader directory. The fix is to inject the converter the caller already chose; it changes extraction wiring, so it is recorded rather than done inside the census that found it."
+    },
+    {
+      "from": "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
+      "to": "src/BethesdaMultitool/Core/Formats/Archives/ArchiveProbe.cs",
+      "reason": "M2.3 residue, pending-inversion: ArchiveReader is a reader facade seven format and game-adapter files legitimately consume, but its own Open selects a backend through the dispatch probe. Reclassifying the facade as dispatch was tried and rejected - it made those seven consumers illegal - so the defect is the factory call, not the file's position."
+    },
+    {
+      "from": "src/BethesdaMultitool/Core/Formats/Esm/Parsing/RecordParser.cs",
+      "to": "src/BethesdaMultitool/Core/Formats/Tes3/Tes3RecordParser.cs",
+      "reason": "M2.3 residue, pending-inversion: the generic ESM record parser constructs and drives one game's parser directly. This is the clearest format-into-game-adapter inversion in the tree. RecordParser.ParseAll is the method the FNV game-detection census measures, so inverting it needs that census as its gate and is not done here."
+    },
+    {
+      "from": "src/BethesdaMultitool/Core/Imaging/IndexedBitmap.cs",
+      "to": "src/BethesdaMultitool/Core/Formats/Dds/DecodedTexture.cs",
+      "reason": "M2.3 residue, pending-move: an image media-category primitive converts itself into a type owned by the DDS format directory. Either DecodedTexture belongs in the media category or the conversion belongs beside DDS; the owner question is which, so it is recorded rather than guessed."
+    },
+    {
+      "from": "src/BethesdaMultitool/Core/Media/Audio/Dialogue/DialoguePluginIdentity.cs",
+      "to": "src/BethesdaMultitool/Core/Formats/Esm/Parsing/EsmParser.cs",
+      "reason": "M2.3 residue, pending-inversion: a dialogue media service parses an ESM file header to resolve a plugin owner. The header read is a format concern the media category should receive, not perform."
+    }
+  ]
+}

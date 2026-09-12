@@ -16,11 +16,14 @@ public static class Program
                               multitool-dev graph --inventory JSON --out PATH
                               multitool-dev graph --root PATH --out PATH [--policy JSON]
                               multitool-dev review-check --inventory JSON --ledger JSON
+                              multitool-dev layering --layers JSON (--inventory JSON | --root PATH) [--out PATH] [--policy JSON]
                               multitool-dev dependencies check|sync --root PATH --manifest JSON
 
                               Inventory uses read-only MSBuild evaluation and Roslyn semantic analysis. It does not restore or build.
                               Source policy: {"schemaVersion":1,"sourceRoots":["src","tests","tools"],"exclusions":[{"path":"src/vendor","kind":"imported","reason":"Upstream code"}]}
                               Complexity reviews start unreviewed; branch counts do not prove time or space complexity.
+                              Layering judges resolved first-party call and type-signature dependencies against ordered layers.
+                              Layering policy: {"schemaVersion":1,"scope":["src/**"],"layers":[{"name":"media","paths":["src/Media/"]},{"name":"format","paths":["src/Formats/"]}]}
                               Dependency synchronization writes Directory.Packages.props before a separate restore.
                               Exit codes: 0 success, 1 check failure, 2 incomplete analysis or invalid configuration.
                               """);
@@ -50,6 +53,8 @@ public static class Program
                     foreach (var issue in issues) Console.WriteLine(issue);
 
                     return issues.Count == 0 ? 0 : 1;
+                case "layering":
+                    return await LayeringAsync(options);
                 case "dependencies":
                     if (args.Length < 2 || args[1] is not ("check" or "sync"))
                         throw new ArgumentException("dependencies requires check or sync.");
@@ -111,6 +116,39 @@ public static class Program
         foreach (var diagnostic in inventory.Diagnostics) Console.WriteLine(diagnostic);
 
         return inventory.Complete ? 0 : 2;
+    }
+
+    /// <summary>Judges an inventory against an ordered layering and writes the report beside its verdict.</summary>
+    private static async Task<int> LayeringAsync(Dictionary<string, string> options)
+    {
+        var inventory = options.TryGetValue("inventory", out var inventoryPath)
+            ? ReportJson.Read<SourceInventory>(inventoryPath)
+            : await AnalyzeAsync(options);
+        var report = LayeringChecks.Check(inventory, ReportJson.Read<LayeringPolicy>(Required(options, "layers")));
+        if (options.TryGetValue("out", out var output)) ReportJson.Write(output, report);
+
+        foreach (var issue in report.Issues) Console.WriteLine(issue);
+        foreach (var violation in report.Violations)
+            Console.WriteLine(
+                $"{violation.Rule}: {violation.FromFile} ({violation.FromLayer}) -> {violation.ToFile} "
+                + $"({violation.ToLayer}) via {violation.EdgeKind}/{violation.Resolution} x{violation.Occurrences}: "
+                + $"{violation.From} -> {violation.To}");
+
+        Console.WriteLine(
+            $"Layering judged {report.EdgeCensus.GetValueOrDefault("dependenciesJudged")} first-party dependencies "
+            + $"across {report.Files.Count} classified files in {report.Layers.Length} layers: "
+            + $"{report.Violations.Count} violations, {report.Issues.Count} issues, "
+            + $"{report.UnclassifiedFiles.Count} unclassified scoped files, "
+            + $"{report.EdgeCensus.GetValueOrDefault("dependenciesPermittedByAnAllowance")} permitted by exception.");
+        foreach (var limitation in report.Limitations) Console.WriteLine("limit: " + limitation);
+
+        if (!report.CompleteSourceInventory)
+        {
+            Console.WriteLine("Source inventory is incomplete; this layering judgement is incomplete by the same amount.");
+            return 2;
+        }
+
+        return report.Violations.Count == 0 && report.Issues.Count == 0 ? 0 : 1;
     }
 
     /// <summary>Loads explicit source policy or applies documented managed-source defaults.</summary>

@@ -280,7 +280,7 @@ public static class SourceAnalyzer
                 methods.Add((node, symbol, method, model));
             }
 
-            AddTypes(projectId, syntax, model, assemblyOwners, inventory, cancellationToken);
+            AddTypes(projectId, relative, syntax, model, assemblyOwners, inventory, cancellationToken);
         }
 
         var localIds = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
@@ -399,7 +399,14 @@ public static class SourceAnalyzer
     }
 
     /// <summary>Records type ownership and statically declared base/signature dependencies.</summary>
-    private static void AddTypes(string projectId, SyntaxNode syntax, SemanticModel model,
+    /// <param name="projectId">The owning project/framework evaluation identity.</param>
+    /// <param name="relative">This syntax tree's repository-relative path, carried so a type is attributable to a file.</param>
+    /// <param name="syntax">The syntax tree root being inventoried.</param>
+    /// <param name="model">The tree's semantic model.</param>
+    /// <param name="assemblyOwners">Assembly symbols as seen by this compilation.</param>
+    /// <param name="inventory">Receives type nodes and their declared dependency edges.</param>
+    /// <param name="cancellationToken">Cancels a large traversal.</param>
+    private static void AddTypes(string projectId, string relative, SyntaxNode syntax, SemanticModel model,
         Dictionary<IAssemblySymbol, string> assemblyOwners, SourceInventory inventory,
         CancellationToken cancellationToken)
     {
@@ -409,7 +416,10 @@ public static class SourceAnalyzer
 
             var typeId = projectId + "::type:" + type.ToDisplayString();
             inventory.Nodes.Add(new GraphNode(typeId, "type", type.ToDisplayString()));
-            inventory.Edges.Add(new GraphEdge(projectId, typeId, "contains-type", "resolved"));
+            // The declaring file travels with the ownership edge: a type node alone carries no path, and a
+            // path-based rule such as LayeringChecks cannot place a type without one. A partial type yields
+            // one edge per declaring file, which keeps the split visible rather than collapsing it.
+            inventory.Edges.Add(new GraphEdge(projectId, typeId, "contains-type", "resolved", relative));
             var referenced = new List<ITypeSymbol?> { type.BaseType };
             referenced.AddRange(type.Interfaces);
             foreach (var member in type.GetMembers())

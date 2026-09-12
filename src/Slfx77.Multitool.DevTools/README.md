@@ -10,6 +10,7 @@ package edges and better semantic resolution.
 multitool-dev inventory --root C:\repos\Application --out TestOutput\application
 multitool-dev graph --inventory TestOutput\application\inventory.json --out TestOutput\application\graphs
 multitool-dev review-check --inventory TestOutput\application\inventory.json --ledger TestOutput\application\review-ledger.json
+multitool-dev layering --layers layering-policy.json --inventory TestOutput\application\inventory.json --out TestOutput\application\layering.json
 multitool-dev dependencies check --root C:\repos\Application --manifest dependency-policy.json
 multitool-dev dependencies sync --root C:\repos\Application --manifest dependency-policy.json
 ```
@@ -102,6 +103,44 @@ known. Generated method bodies and possible runtime dispatch targets are not
 invented. Missing restored assets leave package declarations visible and add a
 coverage note rather than asserting a resolved transitive graph.
 
+Layering policy declares an ordered source layering. `dependencies check` cannot
+express one - it validates central NuGet versions - so `layering` is a separate
+command reading the same inventory and graph substrate:
+
+```json
+{
+  "schemaVersion": 1,
+  "scope": ["src/Application/Core/Formats/**"],
+  "requireEveryScopedFileClassified": false,
+  "layers": [
+    { "name": "media-category", "paths": ["src/Application/Core/Formats/Audio/"] },
+    { "name": "format", "paths": ["src/Application/Core/Formats/Nif/", "src/Application/Core/Formats/Dds/"] },
+    { "name": "game-adapter", "paths": ["src/Application/Core/Formats/Daggerfall/"], "isolatePeers": true }
+  ],
+  "allowances": [
+    { "from": "src/Application/Core/Formats/Audio/**", "to": "src/Application/Core/Formats/Nif/**", "reason": "Recorded crossing pending the M2.3 move." }
+  ]
+}
+```
+
+Layers are ordered most general first, so a game adapter may depend on a format
+and a format on a media category, never the reverse. A pattern uses `*` inside
+one segment, `**` across segments, and a trailing `/` for a directory and
+everything beneath it; the pattern naming the most leading segments literally
+claims a file, so a nested layer needs no exclusion written into its parent.
+`isolatePeers` additionally rejects one pattern of a layer depending on another
+pattern of the same layer, which is how sibling game adapters stay separate.
+
+Only resolved first-party `call` and `type-signature` dependencies are judged.
+Reflection, dynamic dispatch, string-named types and container wiring are
+invisible to this rule, and the report says so: it carries the limitation list, a
+census of every edge set aside and why, the layer each scoped file was assigned,
+and the files no layer claimed. An `allowance` suppresses one crossing but
+requires a reason and is reported with the number of dependencies it covered, so
+a zero means it is dead and a rising number means it is widening. A clean result
+means no resolved first-party dependency crosses the layering; it is not a claim
+that the layering holds at runtime.
+
 Dependency policy uses exact literal package versions:
 
 ```json
@@ -119,7 +158,7 @@ package's late `buildTransitive` import to select central versions. Commit the
 updated props and refreshed package lock files together after compatibility
 verification. `check` does not modify files.
 
-Exit codes are `0` for success, `1` for failed review/dependency checks, and `2`
+Exit codes are `0` for success, `1` for failed review/layering/dependency checks, and `2`
 for invalid configuration or incomplete source analysis. An inventory can complete
 successfully while containing documentation/partial findings and unreviewed
 methods; those artifacts are work queues, not statements of completed cleanup.

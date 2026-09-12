@@ -397,6 +397,66 @@ fix — that is exactly how the earlier 26-to-15 "improvement" misled.
 while a fix-required failure stands in that family. The two owner-question rows and the two prepared
 FNV rows do not block on their own, but each carries its written rationale.
 
+### M2.3 reader layering, measured 2026-09-12 — the reorganization premise does not survive it
+
+M2.3's recorded acceptance was "dependency checks", which cannot be run: `dependencies check`
+validates central NuGet versions and has no way to express a layering rule. **The enforcement that
+acceptance named did not exist.** It was built here on the `inventory`/`graph` substrate as
+`multitool-dev layering`, and one change was needed to make it possible: a `contains-type` ownership
+edge now carries its declaring path, because a type node carries none and a path-based rule cannot
+place a type without one. A partial type yields one such edge per declaring file, so the split stays
+visible instead of collapsing to an arbitrary file.
+
+Forty portable cases cover it and none of them is a clean-fixture pass. The fixture is a really
+analyzed repository carrying legal and illegal dependencies at once, so the absence of a verdict on
+the legal pairs is asserted alongside the presence of one on the illegal pairs. Re-running the same
+inventory against a policy whose layers are declared in the opposite order yields the exact
+complement. Mutating the rule so it names only inversions of more than one rank turns four cases red.
+One fixture dependency has no call site at all — a property type — and is still caught.
+
+| | Shared | BethesdaMultitool |
+| --- | --- | --- |
+| Authored callables inventoried | 707 (Core, Media, Core.Tests, SharpGLTF) | 56,342 across 18 evaluations, `complete`, 0 errors |
+| Scoped files classified | 124, 0 unclassified | 1,952, 0 unclassified |
+| First-party dependencies judged | 497 | 21,203 |
+| Distinct crossings | **0** | **7** |
+
+**The BMT tree is not disordered.** The first run against the three tiers M2.3 names produced 296
+crossings, of which 146 came from one file (`Core/Media/Sprite/SpriteRenderPipeline.cs`, a cross-game
+orchestrator in a media-category directory) and 126 from one directory (`Core/Formats/Archives`,
+which holds a contract, sixteen backends and a dispatcher). Naming the two tiers the taxonomy omits —
+a **contract** tier below and a **dispatch** tier above — took 296 to 16 **without moving a file**;
+scoping in `Core/Imaging` and classifying `DaggerfallTextureFile.cs` as the format it is took it to 7.
+So the recorded taxonomy was wrong about the number of tiers, not the tree about its order. The row in
+[program.md](program.md) and the full census, including every intermediate draft policy, are in
+[reader-layering.md](reader-layering.md).
+
+One classification the tool rejected, recorded because the measurement corrected the plan rather than
+the reverse: `Bsa/Index/ArchiveReader.cs` documents itself as choosing an archive "by content probe",
+which reads like dispatch. Classifying it there raised 7 to 33, because seven format and game-adapter
+files legitimately consume it. It is a reader facade; the defect is its own `ArchiveProbe.Open` call.
+
+The 7 remaining crossings are **recorded, not repaired** — each is an inversion or an owner question,
+and M2.3's acceptance is unchanged parser/export behavior, which needs a BMT suite run the standing
+rule forbids taking unfiltered. Each is a counted allowance carrying a disposition, so an eighth
+crossing fails the gate immediately and a repaired one reports zero. Ratchet verified: deleting one
+allowance turns the run red with exactly its two entries and exit 1. Both clean results were
+mutation-checked the same way — reversing the shared policy's order produces violations and exit 1,
+so the shared 0 is a measured zero rather than a vacuous one.
+
+**Review-ledger drift, measured while doing this.** `reviews/source-analyzer.json` was already broken
+at HEAD, independently of this change: 1 live row naming a callable that no longer exists, 3 rows with
+stale hashes, and 4 `SourceAnalyzer` callables with no row at all. The `contains-type` change altered
+`AddTypes` (a signature change, so a new identity) and `AnalyzeProject` (one call site). Both were
+repaired here — the superseded `AddTypes` row is kept and marked `removed` with its supersession
+recorded rather than deleted, and its replacement is a **fresh** derivation against the current body,
+not a re-binding, because the old row's hash already did not match HEAD. `AnalyzeProject` was re-bound
+with the reason its bounds are unchanged. Drift after: **1 removed identity, 2 stale hashes, 4
+unledgered callables, all of them pre-existing**, and this increment's own contribution is zero. Phase
+7's bounded shared re-review owns the remainder; it is a second independent instance of the finding
+that the shared ledger is already broken. The nine new files add unreviewed callables by design —
+M6.2 is deferred and is handed a skeleton, not a claim.
+
 ### M0.3 export baseline, captured 2026-09-12
 
 The export half of M0.3, for the routes runnable with the corpora and binaries present.

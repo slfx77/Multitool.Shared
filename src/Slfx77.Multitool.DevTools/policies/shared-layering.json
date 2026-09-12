@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "scope": ["src/Slfx77.Multitool.Core/**", "src/Slfx77.Multitool.Media/**"],
+  "requireEveryScopedFileClassified": true,
+  "layers": [
+    {
+      "name": "core",
+      "paths": ["src/Slfx77.Multitool.Core/"]
+    },
+    {
+      "name": "media-category",
+      "paths": [
+        "src/Slfx77.Multitool.Media/Audio/",
+        "src/Slfx77.Multitool.Media/Images/",
+        "src/Slfx77.Multitool.Media/Models/"
+      ],
+      "isolatePeers": true
+    }
+  ],
+  "allowances": []
+}

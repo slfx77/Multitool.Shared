@@ -1,10 +1,12 @@
 # Native waveform presentation candidate
 
-This is an isolated TB5 increment in the existing completion program, based on
-Shared integration commit `7ddcb50d365b6e8955c6a9a0784263102aed464a`. It is **not
-compiled, executed or adopted by an application**. The approved memory admission
-threshold has not been bypassed. Persistent envelope caching and source-bound
-consumer acceptance remain outstanding.
+This TB5 implementation is part of the existing completion program. Portable
+processing/lifetime tests pass on the recorded `a2b5c8d` Windows/Linux payload,
+and the normal `29fe397` WinUI build succeeds. **The first native waveform run
+failed before interaction acceptance.** Each played/unplayed path now owns its
+WinUI geometry; the correction still requires a coordinated rebuild and native
+rerun. AWT has an unvalidated source adapter. Persistent envelope caching and
+source-bound consumer acceptance remain outstanding.
 
 ## Existing native ownership
 
@@ -116,7 +118,7 @@ benchmarks or complete callable-review coverage:
 | --- | --- | --- |
 | Column reduction | O(B × C) | 8 × P × C peak bytes plus the retained envelope |
 | Column/frame lookup | O(1) | O(1) |
-| Native geometry rebuild | O(B × C + P × C) | At most 4 × P × C native points and O(C) shapes/figures |
+| Native geometry rebuild | O(B × C + P × C) | At most 8 × P × C native points, 4 × P temporary coordinate values and O(C) shapes/figures |
 | Position refresh | O(1), plus native property/event costs | One coalesced dispatcher callback |
 | Progressive publication | Processing cost plus one UI application | One in-flight snapshot; previous and next may briefly coexist |
 | Source retirement | Decoder and publication completion costs | The current scan/input owners until completion |
@@ -149,7 +151,7 @@ backpressure, noncooperative opening, exact source cancellation, malformed frame
 optional publication failure, decoder cleanup failure, cancellation callback
 failure, repeatable disposal and failure retention across session cleanup calls.
 The Core tests compile the exact non-XAML scan owner, source wrapper and retirement
-collection from WinUI. These cases are currently unexecuted.
+collection from WinUI. They execute in the `a2b5c8d` Core.Tests payload: 483 pass and five symlink-privilege skips on Windows, and all 488 pass on Linux. These are project totals, not 488 new waveform cases.
 
 Before adoption, run the bounded portable suite, native gallery build/publish,
 and source/PDB correspondence checks. Exercise actual waveform clicking/dragging,
@@ -161,3 +163,20 @@ media is paused at zero and that delayed old decoding never publishes on a new
 source. Check actual native template geometry and track/hover alignment at both
 narrow and wide widths. Gallery success still does not establish AWT, NMT, BMT or
 OTV adoption or actual sound-bank/source identity correctness.
+
+
+## Native geometry ownership gate
+
+The source-bound `29fe397` native run exited with WinUI error `0x80070057` in
+`Path.Data` assignment while opening the waveform pane. No interaction check
+completed; the process used normal fail-fast behavior and all 598 payload hashes
+were unchanged. Its receipt and exact harness are retained at
+`TestOutput/native-waveform-lifetime-20260912-v1/waveform-29fe-run1` in the main
+Shared workspace.
+
+The two visual layers now build separate `PointCollection`, `PolyLineSegment`,
+`PathFigure` and `PathGeometry` objects from the same bounded coordinate values.
+No XAML geometry object is attached to both paths. Playback still changes only
+clip/marker properties; it does not rebuild these geometries. The corrected
+source has been reviewed, but this gate remains failed until the new payload
+opens successfully and passes the unchanged interaction checks.

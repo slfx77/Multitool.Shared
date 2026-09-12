@@ -20,7 +20,7 @@ internal sealed class NativeWaveformDrawing : IDisposable
     private double _durationSeconds;
     private double _fraction;
 
-    /// <summary>Creates a retained drawing group with shared geometries for the played and unplayed layers.</summary>
+    /// <summary>Creates a retained drawing group with independently owned played and unplayed geometries.</summary>
     internal NativeWaveformDrawing(Control owner)
     {
         _owner = owner;
@@ -91,7 +91,7 @@ internal sealed class NativeWaveformDrawing : IDisposable
         {
             var center = (channel + 0.5) * channelHeight;
             var scaleY = Math.Max(1, channelHeight * 0.5 - 3);
-            var points = new PointCollection();
+            var points = new List<Point>(columns.Count * 4);
             for (var column = 0; column < columns.Count; column++)
             {
                 var y = center - columns.GetPeak(column, channel).Maximum * scaleY;
@@ -104,12 +104,8 @@ internal sealed class NativeWaveformDrawing : IDisposable
                 points.Add(new Point(Math.Min(width, columns.GetEndFrame(column) * scaleX), y));
                 points.Add(new Point(Math.Min(width, columns.GetStartFrame(column) * scaleX), y));
             }
-            var geometry = new PathGeometry();
-            var figure = new PathFigure { StartPoint = points[0], IsClosed = true, IsFilled = true };
-            figure.Segments.Add(new PolyLineSegment { Points = points });
-            geometry.Figures.Add(figure);
-            _unplayed.Children.Add(CreatePath(geometry));
-            _played.Children.Add(CreatePath(geometry));
+            _unplayed.Children.Add(CreatePath(points));
+            _played.Children.Add(CreatePath(points));
         }
         SetPosition(_fraction);
     }
@@ -117,9 +113,18 @@ internal sealed class NativeWaveformDrawing : IDisposable
     /// <summary>Uses the containing native control's theme-aware foreground, including high-contrast changes.</summary>
     private Binding ForegroundBinding() => new() { Source = _owner, Path = new PropertyPath(nameof(Control.Foreground)) };
 
-    /// <summary>Shares one geometry between both layers and retains a visible baseline for exact silence.</summary>
-    private Microsoft.UI.Xaml.Shapes.Path CreatePath(Geometry geometry)
+    /// <summary>Builds a path with its own native geometry and a visible baseline for exact silence.</summary>
+    /// <param name="points">Nonempty bounded channel coordinates, reused as values between the two layers.</param>
+    /// <returns>A path owning its geometry, figure, segment and native point collection.</returns>
+    private Microsoft.UI.Xaml.Shapes.Path CreatePath(List<Point> points)
     {
+        // WinUI geometry objects cannot be attached to both paths. Only coordinate values are shared.
+        var nativePoints = new PointCollection();
+        foreach (var point in points) nativePoints.Add(point);
+        var figure = new PathFigure { StartPoint = points[0], IsClosed = true, IsFilled = true };
+        figure.Segments.Add(new PolyLineSegment { Points = nativePoints });
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
         var path = new Microsoft.UI.Xaml.Shapes.Path { Data = geometry, StrokeThickness = 1 };
         path.SetBinding(Shape.FillProperty, ForegroundBinding());
         path.SetBinding(Shape.StrokeProperty, ForegroundBinding());

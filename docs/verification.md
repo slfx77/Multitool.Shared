@@ -194,6 +194,44 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+### Phase 4.0 prerequisites, 2026-09-12 - and a clean tree could not build
+
+**Adding the shared projects to each application solution is required, not an IDE convenience.**
+From a fully purged tree, an application solution that does not list them fails its Windows GUI
+target with `PRI252: Slfx77.Multitool.WinUI.pri not found`. AweMultitool: 2 errors without, 0 with.
+NeversoftMultitool: 2 errors without, 0 with. A cross-target-framework mismatch was the obvious
+suspect - AweMultitool is the only application whose GUI framework (`26100.0`) differs from shared
+WinUI's (`19041.0`) - and it was **refuted**: NeversoftMultitool matches exactly and fails
+identically. All three WinUI consumers already pin the reference. Solution membership is what
+changes the outcome. One `Shared` folder was added per application, listing only the projects that
+application already references; no reference, framework or output changed.
+
+**Two Phase 4.1 premises did not survive.** AweMultitool is scheduled first partly for a
+"zero-warning build so any delta is unambiguous": its solution build is **19 warnings**, before and
+after, seventeen of them the deliberately preserved SharpGLTF upstream set. And NeversoftMultitool's
+clean solution build is **685 warnings**, where the ledgers record 328 as baseline and 164 as
+unchanged; neither reproduces, so 4.2's comparison has to be re-derived from a clean build rather
+than quoted.
+
+**Direct3D12 gained a test project.** Its 48 files split into 21 device-bound, 6 already covered by
+source inclusion into the WinUI test project, and 21 portable but uncovered - so "zero tests against
+the entire D3D12 surface" was not quite right, though 42 of 48 had nothing.
+`tests/Slfx77.Multitool.WinUI.Direct3D12.Tests` targets plain `net10.0` and source-includes only
+device-free files, listed individually so adding a GPU dependency breaks the build rather than
+quietly pulling a device into a portable suite. First suite is `SceneDrawOrder`, 12 cases over the
+transparency ordering, posed by the real `ScenePoseEvaluator`.
+
+Three mutations confirm it: removing the blended/opaque split fails 1 case, reversing the depth
+comparison fails 6, and narrowing the `double` depth intermediates to `float` fails 1. **The first
+version of that last test did not catch its mutation** - it used `±float.MaxValue`, where both paths
+give the same order, so it was proving nothing. The replacement puts two blended draws at `2e38` and
+`3e38`, whose centre intermediates overflow float to infinity and compare equal, collapsing to the
+index tie-break; the nearer draw is first in source order on purpose, because otherwise the
+tie-break would coincide with the right answer and hide the defect.
+
+Portable floor is now **701 passed, 1 skipped, 0 failed** (85 / 12 / 356+1 / 131 / 117). Detail in
+[phase4-prerequisites.md](phase4-prerequisites.md).
+
 ### Explore breadth closed, 2026-09-12 - and three instruments corrected on the way
 
 M1.1 carried its own limit: each application was measured against one or two source kinds, not

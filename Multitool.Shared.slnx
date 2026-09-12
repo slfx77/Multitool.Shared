@@ -11,5 +11,6 @@
     <Project Path="tests/Slfx77.Multitool.DevTools.Tests/Slfx77.Multitool.DevTools.Tests.csproj" />
     <Project Path="tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj" />
     <Project Path="tests/Slfx77.Multitool.WinUI.Tests/Slfx77.Multitool.WinUI.Tests.csproj" />
+    <Project Path="tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj" />
   </Folder>
 </Solution>

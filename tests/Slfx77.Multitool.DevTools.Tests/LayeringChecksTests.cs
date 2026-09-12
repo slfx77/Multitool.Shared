@@ -29,6 +29,9 @@ public sealed class LayeringChecksTests
     private const string FormatDds = "src/Fixture/Formats/Dds/DdsReader.cs";
     private const string GameFallout = "src/Fixture/Games/Fallout/FalloutAdapter.cs";
     private const string GameOblivion = "src/Fixture/Games/Oblivion/OblivionAdapter.cs";
+    private const string MediaPartialHolder = "src/Fixture/Media/PartialHolder.cs";
+    private const string FormatHeaderPart1 = "src/Fixture/Formats/Dds/DdsHeader.cs";
+    private const string FormatHeaderPart2 = "src/Fixture/Formats/Dds/DdsHeader.Extra.cs";
     private const string Loose = "src/Fixture/Unsorted/Loose.cs";
 
     /// <summary>Analyzes the shared fixture repository once for every case in this class.</summary>
@@ -113,6 +116,33 @@ public sealed class LayeringChecksTests
                                           public NifReader? Reader { get; set; }
                                       }
                                       """);
+        repository.Write(FormatHeaderPart1, """
+                                            namespace Fixture;
+                                            /// <summary>Half of a type declared across two files in one layer.</summary>
+                                            public sealed partial class DdsHeader
+                                            {
+                                                /// <summary>The width this half declares.</summary>
+                                                public int Width { get; set; }
+                                            }
+                                            """);
+        repository.Write(FormatHeaderPart2, """
+                                            namespace Fixture;
+                                            /// <summary>The other half, so one type has two declaring files.</summary>
+                                            public sealed partial class DdsHeader
+                                            {
+                                                /// <summary>The height this half declares.</summary>
+                                                public int Height { get; set; }
+                                            }
+                                            """);
+        repository.Write(MediaPartialHolder, """
+                                             namespace Fixture;
+                                             /// <summary>A media-layer file naming a type that two files declare.</summary>
+                                             public sealed class PartialHolder
+                                             {
+                                                 /// <summary>Holds the partial format type.</summary>
+                                                 public DdsHeader? Header { get; set; }
+                                             }
+                                             """);
         repository.Write(Loose, """
                                 namespace Fixture;
                                 /// <summary>A file no layer claims.</summary>
@@ -162,7 +192,9 @@ public sealed class LayeringChecksTests
         // legal ones would be rejecting paths, not order, so the absence of the legal pairs is half the claim.
         Assert.Equal([
             $"layer-order {MediaHolder} -> {FormatNif}",
-            $"layer-order {MediaInverted} -> {GameFallout}"
+            $"layer-order {MediaInverted} -> {GameFallout}",
+            $"layer-order {MediaPartialHolder} -> {FormatHeaderPart2}",
+            $"layer-order {MediaPartialHolder} -> {FormatHeaderPart1}"
         ], Crossings(report));
         Assert.Empty(report.Issues);
     }
@@ -181,6 +213,37 @@ public sealed class LayeringChecksTests
             $"layer-order {GameFallout} -> {FormatNif}",
             $"layer-order {GameOblivion} -> {FormatDds}"
         ], Crossings(LayeringChecks.Check(await Analyzed.Value, reversed)));
+    }
+
+    [Fact]
+    public async Task ACrossingIntoAPartialTypeNamesEveryDeclaringFile()
+    {
+        // Found by using the tool: the violation key was built from the node pair alone, so both judgements of
+        // one crossing into a partial type collapsed into a single record naming only the ordinal-first file.
+        // A ledger written from that report is incomplete, and the crossing it never named stays red.
+        var report = LayeringChecks.Check(await Analyzed.Value, Policy());
+        var named = report.Violations
+            .Where(violation => violation.FromFile == MediaPartialHolder)
+            .Select(violation => violation.ToFile).Order(StringComparer.Ordinal).ToArray();
+
+        Assert.Equal([FormatHeaderPart2, FormatHeaderPart1], named);
+    }
+
+    [Fact]
+    public async Task PermittingOneDeclaringFileLeavesTheOtherHalfOfAPartialTypeRed()
+    {
+        // The consequence that makes the key matter. Allowances are matched per file pair, so an allowance for
+        // one half of a partial type must not quietly absolve the other - otherwise the gate reports clean
+        // while a crossing it never listed is still there.
+        var allowed = Policy(allowances:
+        [
+            new LayerAllowance(MediaPartialHolder, FormatHeaderPart1, "Only one half is dispositioned.")
+        ]);
+        var report = LayeringChecks.Check(await Analyzed.Value, allowed);
+
+        Assert.Equal([$"layer-order {MediaPartialHolder} -> {FormatHeaderPart2}"],
+            Crossings(report).Where(crossing => crossing.Contains("PartialHolder", StringComparison.Ordinal))
+                .ToArray());
     }
 
     [Fact]
@@ -241,7 +304,11 @@ public sealed class LayeringChecksTests
                 "Recorded so the remaining crossing stays a decision rather than an oversight.")
         ]));
 
-        Assert.Equal([$"layer-order {MediaHolder} -> {FormatNif}"], Crossings(report));
+        Assert.Equal([
+            $"layer-order {MediaHolder} -> {FormatNif}",
+            $"layer-order {MediaPartialHolder} -> {FormatHeaderPart2}",
+            $"layer-order {MediaPartialHolder} -> {FormatHeaderPart1}"
+        ], Crossings(report));
 
         // A permitted crossing is counted, never silent: an allowance that quietly widens is a visible number.
         var applied = Assert.Single(report.AllowancesApplied);

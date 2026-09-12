@@ -137,7 +137,10 @@ invisible to this rule, and the report says so: it carries the limitation list, 
 census of every edge set aside and why, the layer each scoped file was assigned,
 and the files no layer claimed. An `allowance` suppresses one crossing but
 requires a reason and is reported with the number of dependencies it covered, so
-a zero means it is dead and a rising number means it is widening. A clean result
+a zero means it is dead and a rising number means it is widening. A type
+declared across several files is judged once per declaring file, and each of those
+file pairs is reported separately, so an allowance must name every half of a
+partial type it means to permit. A clean result
 means no resolved first-party dependency crosses the layering; it is not a claim
 that the layering holds at runtime.
 

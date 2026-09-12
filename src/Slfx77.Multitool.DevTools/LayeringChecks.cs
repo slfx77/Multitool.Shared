@@ -292,7 +292,11 @@ public static class LayeringChecks
                 return;
             }
 
-            var key = string.Join('\n', rule, edgeKind, resolution, from, to);
+            // The file pair belongs in the key, not just the node pair. A partial type declared across
+            // several files is judged once per declaring file, so keying on the nodes alone collapses
+            // those judgements into one record that names only the ordinal-first file - and an
+            // allowance ledger derived from that report silently misses the pairs it never named.
+            var key = string.Join('\n', rule, edgeKind, resolution, from, to, fromFile, toFile);
             _violations[key] = _violations.TryGetValue(key, out var existing)
                 ? existing with { Occurrences = existing.Occurrences + 1 }
                 : new LayerViolation(rule, edgeKind, resolution, source.Layer, source.Partition, fromFile, from,

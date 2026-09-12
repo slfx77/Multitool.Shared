@@ -109,3 +109,37 @@ No public NuGet publication, stable release, or macOS validation has been perfor
 `reviews/neutral-scenes.json` contains 49 individually derived, source-hash-bound reviews for every authored callable in Core `Models/` and `SceneGltfBuilder`. Constructors, the explicit image-length getter, and positional records are included. The serializer-context partial class is source-generator infrastructure and has no authored method bodies. Current full shared inventory contains 373 authored callables and zero XML/partial audit findings; this ledger does not claim that all 373 are reviewed. A separate `reviews/neutral-scene-tests.json` ledger covers the 16 current authored scene-test callables. These 65 reviews cover the new scene production/tests. Separate `reviews/exporter-tests.json` and `reviews/neutral-consumer.json` cover 19 existing exporter-test callables and the two final standalone-consumer methods respectively. Both scoped DevTools checks pass against exact current source identities, including the refreshed consumer declaration hash. Application adapters remain in their separate review queue; these scoped ledgers do not claim complete repository coverage.
 
 The bounds distinguish collection enumeration, metadata/geometry sizes, hash-collision cases, retained output buffers, and imported SharpGLTF costs. Registration and accessor validation inside SharpGLTF are explicit additional costs, not assumed constant. Graph validation is iterative; image signature validation examines only eight bytes. The builder stores each mesh definition once even when several nodes instance it. This is source inspection rather than a measured performance guarantee. The exact binding receipt and successful scoped check are `TestOutput/pending-neutral/neutral-review-receipt.json` and `neutral-review-check.log`.
+
+## NIF adapter: contracts derived 2026-09-12
+
+Derived from source so the implementation does not re-derive them. Full detail in
+`TestOutput/pending-m2-1/nif-adapter-groundwork-v1.json`.
+
+**Integration point.** `GlbWriter.BuildGltfScene(GlbScene, NifTextureResolver)` at
+`GlbWriter.cs:49`, reached from both `Write` (`:37`) and `WriteToBytes` (`:45`). The texture
+resolver is already a parameter there, which is what lets the adapter emit real images, samplers
+and bindings instead of stuffing a path into material extras. AweMultitool's
+`GltfModelExporter.cs:81` is the precedent for the call shape.
+
+**The contracts that the quarantined spike violated, stated so they cannot be violated again:**
+
+| Contract | Requirement |
+| --- | --- |
+| Coordinate basis | `GltfCoordinateAdapter` is `CreateRotationX(-PI/2)`, Z-up to Y-up. It must reach positions, normals, tangent directions, node local transforms **and every inverse bind matrix**. Omitting it is a silent 90° regression on every export |
+| Normals | `GlbWriter.ReadNormal` is the reference: absent array or squared length ≤ 0.0001 yields `Vector3.UnitY`; otherwise normalise then `ConvertDirection`. **Never `Vector3.Zero`** — `SceneValidation` rejects it |
+| Tangents | One per vertex, finite, unit length within 0.0001 squared-length tolerance, handedness **exactly ±1**. A source with no authored handedness must have a sign chosen, not smuggled through as zero |
+| Winding | `NormalizeWinding` must be applied or the two export paths disagree on orientation |
+| Starfield no-draw | `ShouldSkipStarfieldNoDrawSubmesh` must be honoured or helper geometry becomes an opaque white surface |
+| Validation | Call `SceneValidation.Validate` before returning true, as `AseNeutralSceneAdapter.cs:68` does |
+| Serialisation | `SceneJson.Serialize`, never `ToJsonString` — the latter is the reflection-disabled defect that made an earlier pilot historical |
+
+**Helper accessibility.** `ShouldSkipStarfieldNoDrawSubmesh` is already `internal`.
+`NormalizeWinding` and `ReadNormal` are `private` and should be **promoted to `internal` rather
+than reimplemented** — sharing them is what makes the neutral and native paths provably agree
+instead of agreeing by inspection.
+
+**The parity gain is real and should not be discarded.** `GlbSkinBinding.PerVertexInfluences` is
+`(int BoneIdx, float Weight)[][]` — unbounded per vertex — while the native writer caps at four
+through `VertexJoints4`. `SceneSkinInfluences` carries the full set, so the neutral path is
+strictly better here and must not be written to match the cap.
+

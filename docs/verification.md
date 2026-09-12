@@ -174,7 +174,63 @@ suite is unchanged at 8,923 cases with its one known `Ps2SceneCommandTests` fail
 was unreachable from that suite: `NeversoftMultitool.Tests` targets `net10.0` and `App/**`
 compiles only into the Windows target.
 
+### Source-text contract gate, measured 2026-09-12
+
+The M0.3 baseline recorded 19 red source-text contract cases across the two applications that have
+them, and concluded that no application had a green suite to gate against. Re-measured now, they do
+not reproduce.
+
+| Run | Total | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: | ---: |
+| BMT contract subset (`*SourceContractTests`) | 400 | 400 | 0 | **0** |
+| NMT contract subset (`*ContractTests`) | 96 | 95 | 1 | **0** |
+| NMT full suite | 8,923 | 7,246 | 1,676 | **1** |
+
+NeversoftMultitool's single failure is not a contract case. It is
+`CLI.Ps2SceneCommandTests.ExecuteWorldzone_RecognizedPakWithNoExportableMesh_ReturnsFailureWithoutOutput`,
+failing `Assert.True` at `Ps2SceneCommandTests.cs:24` — the already-identified defect where the
+worldzone command returns exit 1 and reports correctly but no longer creates its output directory.
+That is a CLI file-output compatibility decision for the command's owner and is deliberately not
+settled by editing the test.
+
+**The improvement's cause is not established here.** The working trees carry uncommitted work that
+post-dates the baseline and no pin moved during this session, so the difference is recorded as
+measured rather than as a fix claim. BethesdaMultitool's full-suite red count remains unmeasured by
+choice: the standing rule forbids an unfiltered run, and the contract subset is what this gate needs.
+
+A per-case inventory now exists at `tests/contract-inventory.json` in both applications: 466 cases
+pinning 32,563 source literals, of which **252 are classified cutover-risk** because their file,
+class or read sources name a component the migration retires. Those are the cases Phases 3 and 4
+must rewrite as part of the increment that breaks them, rather than discovering them one at a time.
+
 ## Running BMT's suite without exhausting the machine
+
+**The sanctioned entry point is `tools/validation/bmt-test.ps1`.** It refuses to run without a
+filter, defaults `--max-threads` to 4 rather than one per CPU thread, passes
+`--minimum-expected-tests` through so a filter matching nothing fails instead of reporting a hollow
+success, and writes a JUnit report under the application's `TestOutput/`. Verified behaviour:
+
+| Invocation | Result |
+| --- | --- |
+| no filter | exit 2, nothing runs |
+| `-FilterClass '*Source*Tests'` (wildcard in the middle) | exit 2, nothing runs |
+| `-FilterClass '*NoSuchClassXyz' -MinimumExpectedTests 1` | exit 8, "Minimum expected tests policy violation, tests ran 0" |
+| `-FilterClass '*SourceContractTests' -MinimumExpectedTests 400` | exit 0, 400 passed |
+
+Two runner facts the wrapper encodes, both learned by hitting them:
+
+- `--filter-class` supports `*` only at the **beginning and/or end** of a filter. A pattern such as
+  `*SourceContract*Tests` is rejected, and the runner responds by printing its help text and exiting
+  5 — which reads like a crash rather than a bad argument.
+- This runner has **no `--report-trx`**. It offers `--report-ctrf`, `--report-junit` and
+  `--report-nunit`; the wrapper uses JUnit.
+
+The wrapper lives in the shared repository rather than in BethesdaMultitool because that
+repository's `.gitignore` deliberately ignores `tools/*` and `tools/scripts/*` behind an allow-list
+reserved for scripts useful to the wider modding community, with repository development tooling
+explicitly kept untracked. Placing it here keeps it versioned and reproducible. It resolves the
+application checkout as a sibling by default and accepts `-Repo` otherwise.
+
 
 **Do not run `BethesdaMultitool.Tests.exe` unfiltered on this machine.** Its runner parallelizes
 by collection at one thread per CPU thread by default, and the retail-asset tests each build a

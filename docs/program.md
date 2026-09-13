@@ -16,13 +16,14 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest source checkpoints are Shared `d73979f` and NMT `640c6cbe`, with
-that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
-process ownership and bounded diagnostics to Shared. Optional bounded binary
-stdout capture supports further media adapters; it does not complete FFmpeg video
-posters. The 27 new process cases, 42 earlier poster cases and current consumer
-acceptance remain unrun: both current validation requests timed out before SDK
-memory admission. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-media-process-extraction).
+The latest source checkpoints are Shared `9e06705` and NMT `b5f467fe`, with
+that exact Shared commit pinned by the consumer. NMT's video thumbnail worker now
+uses Shared for FFmpeg input ownership, probing and bounded poster decoding.
+Format admission remains in NMT. These posters use bounded memory caching;
+persistent decoder identity and native output/lifecycle checks remain open.
+The 102 new cases and current compilation/consumer acceptance remain unrun: both
+validation requests timed out before SDK memory admission. Earlier process and
+poster cases retain their recorded status. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-ffmpeg-poster-candidate).
 
 ## Baseline
 

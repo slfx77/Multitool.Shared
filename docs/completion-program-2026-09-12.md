@@ -936,3 +936,65 @@ confirms all six original application/submodule HEADs and index bytes against
 the preceding verified backup. Earlier framework/poster receipts retain their
 actual source and execution environment. Other media, native viewer, domain,
 quality and platform acceptance requirements remain outstanding.
+
+## Shared FFmpeg poster candidate
+
+Shared `9e0670577c84e6f8ae205e6abf0ee528152d8ac1` and NMT
+`b5f467fe93c86e815f4643e2a7f9a0c2e8f089c9` continue the existing M3/TB2 work.
+The consumer records that exact Shared pin. This is a complete source checkpoint,
+with implementation, consumer integration and acceptance recorded separately:
+
+- **Shared implementation:** a private child-readable input owner copies through
+  64 KiB reads, retains a read handle and cleans up its exact file and directory.
+  Probing captures at most 64 KiB of JSON at depth eight. Exact decimal duration
+  parsing, explicit absolute stream selection and source-dimension admission feed
+  the common poster recipe. Output-side seeking avoids warning-only input-seek
+  fallback; the request explicitly floors to microseconds before FFmpeg's own
+  frame-time-base quantization. FFmpeg applies display transforms and square-pixel
+  scaling. The bounded PAM reader validates the actual dimensions, straight RGBA
+  profile and exact single-frame payload. Process lifetime remains owned by the
+  shared runner introduced in the preceding checkpoint.
+- **NMT integration:** the actual retained Video browser worker routes SFD, PSS,
+  Bink, compound Bink, PSMF, TGR and supported SMO through the shared implementation.
+  The application adapter caps its private input at 512 MiB, validates that same
+  captured input through a 60-byte header probe and retains the existing source
+  lease. Legacy format dispatch and regression tests are preserved. Managed
+  VID1/STR persistent poster paths, preview focus, export checks, source replacement,
+  player controls and CLI behavior keep their existing implementations.
+- **Acceptance:** source-hashed review covers 133 changed/new authored callables
+  across 17 C# files, with preserved callables and generated accessors accounted
+  separately. The 102 new cases comprise 17 input-ownership, 63 probe/PAM/command
+  and 22 format-admission cases. They are **unrun**. Both current coordinated
+  requests timed out before the required 4 GiB memory admission and produced no
+  SDK output. Those requests bind to the preserved `e3ede77` / `fbb781be`
+  parents; the final follow-up adds 12 explicit test-lambda review rows and one
+  preserved GUI-lambda row, with identical production and test source. It records
+  27 preserved callables separately. No test result is inferred from that source
+  equivalence. Syntax/source correspondence does not establish compilation,
+  native frame accuracy, GUI adoption or release readiness.
+
+The new external-decoder posters use the existing bounded memory cache only.
+Persistent FFmpeg reuse remains open: PATH shims and version strings do not
+identify the decoder and loaded dependencies. This does not reduce the accepted
+512 MiB per-application persistent-cache requirement. Its source, companion and
+appearance invalidation gates still apply. The private input disk cap is separate
+from that persistent budget. Native decoder memory remains an external cost;
+bounded captured bytes do not bound a child process's entire allocation.
+
+Required native fixtures include rotated and non-square-pixel inputs, delayed
+video, multiple streams, selected-frame timing, unavailable filter capabilities,
+source replacement and cancellation/disposal. The current scale recipe requires
+`reset_sar`; unsupported tool versions fail explicitly. The poster uses the
+normalized container timeline, retaining video delay relative to earlier audio.
+Other adapters, archives, persistent identities, audio artwork/waveforms, native
+viewers, portraits, domain features and all M1–M6/TB1–TB6 acceptance remain open.
+
+Evidence: `TestOutput/ffmpeg-poster-adoption-v1/commit-verification.json` and
+the `SharedMediaTests/exit.json` and `NmtBuild/exit.json` requests beneath that
+directory. Shared reviews are `docs/complexity/media-process-input-file-v1.json`,
+`ffmpeg-poster-processing-v1.json` and `ffmpeg-video-tests-v1.json` in the same
+review directory. NMT retains `docs/ffmpeg-poster-candidate.md` and the admission
+and adoption reviews in `docs/complexity`. Original application HEADs and index
+bytes are checked against the preceding verified backup. Historical receipts
+remain tied to their own source and execution environment. No public push,
+package publication or release is part of this checkpoint.

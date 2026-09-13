@@ -34,19 +34,19 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `640c6cbef94de9ea464d67a42b3fb03f2fd8e464` on
-`migration/media-process-v1` in
+NMT's latest continuation is `b5f467fe93c86e815f4643e2a7f9a0c2e8f089c9` on
+`migration/ffmpeg-posters-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `d73979f137ab32e1fa69480dd7de1383dec49b41` from `work/media-process-v1`.
-Its audio process compatibility adapter delegates to Shared while preserving
-validation order, error wording, exit codes and the existing converter/test/CLI
-implementation. Shared adds explicit bounded binary stdout capture. All 3,701
-other prior NMT files retain their committed content, and the original repository
-HEADs/indexes are preserved. Current consumer build and Shared Media test requests
-timed out before SDK admission; all 27 new process cases, 42 earlier poster cases,
-native/corpus and full program gates remain open. This is NMT component adoption;
-other applications retain their own workflows and pins.
-See [the current boundary](completion-program-2026-09-12.md#shared-media-process-extraction).
+Shared `9e0670577c84e6f8ae205e6abf0ee528152d8ac1` from `work/ffmpeg-posters-v1`.
+The Shared branch reuses `.worktrees/media-process-v1`; the prior process branch
+and both earlier commits remain retained. The actual video thumbnail worker now
+uses Shared FFmpeg processing through an NMT format adapter. CLI/conversion/player
+behavior and existing regression files remain preserved. New FFmpeg posters use
+bounded memory caching; persistent decoder identity remains open. The 102 new
+cases and current application checks are unrun after both coordinated requests
+timed out before SDK admission. Other applications retain their own workflows,
+pins and acceptance gates; M1–M6 and TB1–TB6 remain active.
+See [the current boundary](completion-program-2026-09-12.md#shared-ffmpeg-poster-candidate).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

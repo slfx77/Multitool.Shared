@@ -34,17 +34,19 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `75840e23e63f11ba863551312ff6d1cf7905d698` on
-`migration/video-gallery-v1` in
+NMT's latest continuation is `282f430a2576d7bafeefb1bdce5122469caae3d6` on
+`migration/str-posters-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `7ead1fac733044af311112aa611624364cf65911` from `work/video-gallery-v1`.
-The actual video gallery now requests cached loose VID1 posters using a retained
-Explore snapshot and the existing shared timing/worker/cache implementation.
-The table, checks, focus, search and language owners remain intact. Independent
-source verification preserves 349 prior files and the six original repository
-HEAD/index states; all 22 new portable cases and 14 native assertions remain
-unrun after build admission timed out. Other poster formats, archive streaming,
-consumer acceptance and the remaining program stay open. See [the current boundary](completion-program-2026-09-12.md#cached-vid1-gallery-adoption-candidate).
+Shared `dd2f8514bc5fc4bbb2b743ba782aefc202fbd556` from `work/str-posters-v1`.
+VID1 and STR use one Shared Media poster cache pipeline; the actual native
+gallery adds loose STR admission. NMT retains one sector parser for legacy
+byte-array APIs and metadata-only poster scanning. Source verification preserves
+354 prior files and all six original HEAD/index states. Forty-two new cases and
+the thirteen retained cache cases adapted to Shared remain unrun. Current build
+admission succeeded, then a forced framework override narrowed restore against
+the unchanged complete application lock, causing NU1004. The corrected request
+timed out before admission. The shared wrapper repair, current
+builds, native/corpus acceptance and the full program remain open. See [the current boundary](completion-program-2026-09-12.md#shared-cache-and-str-poster-candidate).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

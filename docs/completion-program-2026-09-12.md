@@ -6,13 +6,14 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest source checkpoints are Shared `7ead1fac` and NMT `75840e23`, with
-that exact Shared commit pinned by the consumer. Loose VID1 thumbnail tiles now
-execute the shared worker, cache and timed poster recipe with retained source
-leases. Shared cache initialization is cancellable and worker retirement can be
-awaited without synchronously draining decoding. All 22 new portable cases and
-14 native probe assertions remain unrun; the build request timed out before SDK
-admission. See the [current source boundary](#cached-vid1-gallery-adoption-candidate).
+The latest source checkpoints are Shared `dd2f851` and NMT `282f430a`, with
+that exact Shared commit pinned by the consumer. VID1 and STR now use one shared
+protected-input/hash/cache implementation; NMT's actual native gallery admits
+loose STR posters using its bounded streaming sector adapter and existing MDEC
+decoder. Forty-two new portable cases remain unrun. A forced framework override
+narrowed the restore graph against the existing complete lock and caused NU1004.
+The corrected request then timed out before memory admission; no compilation ran.
+See the [current source boundary](#shared-cache-and-str-poster-candidate).
 
 AWT `54175f2` retains its exact Shared `0aee567` pin and earlier grouped Audio,
 texture/filter, native and operation work. Each earlier build or runtime result
@@ -809,3 +810,34 @@ four committed `docs/complexity/video-gallery-*-v1.json` reviews. Build receipt:
 `TestOutput/video-gallery-build-v1/exit.json`, with separate stdout/stderr. The
 previous 128 decoder-option cases and earlier timing cases retain their historical
 unrun status. No gallery, component or milestone is declared complete here.
+
+## Shared cache and STR poster candidate
+
+Shared `dd2f8514bc5fc4bbb2b743ba782aefc202fbd556` and NMT
+`282f430a2576d7bafeefb1bdce5122469caae3d6` continue M3 and TB2/TB3/TB6
+from `7ead1fac` / `75840e23`. All six milestones and accepted additions remain.
+
+| Boundary | Current evidence |
+| --- | --- |
+| Shared implementation | Media owns protected input, bounded content hashing, immutable recipe policy, complete pixel identity and optional persistent cache orchestration. Validation precedes a cache hit and decoding borrows the same rewound input. Existing fitting/timing, worker retirement and source leases remain. |
+| Consumer integration | NMT removes its duplicated VID1 hash/identity implementations, delegates VID1 and STR to Shared, and admits realized loose STR tiles in its actual native gallery. Existing entries, table controls, search, checks, focus, localization and playback owners remain. |
+| STR processing | One NMT streaming sector parser serves the retained byte-array facade and poster source. Metadata-only census/seeking precedes one selected-frame MDEC decode. The explicit poster profile caps compressed frames at 16 MiB, axes at 2048 and total pixels at 1,048,576. Rate inference retains the 150-sector-per-second assumption; unsupported selected bitstreams fail without black placeholder success. Legacy audio extraction still returns its whole array. |
+| Identity and ownership | Original occurrence/name, exact captured bytes, decoder/pixel/timing recipes and size form the key. Windows retains read-protected input; non-Windows private temporary capture remains separately capped at 512 MiB per request. Persistent storage retains 512 MiB per application. The original VID1 key representation is retained with a full 362-byte vector. |
+| Source verification | Four scoped reviews cover 132 authored callables across 29 source files, with preserved methods recorded separately. The committed-object receipt verifies 354 unchanged prior README/CLI/unaffected App/Video files, the exact shared pin and six original HEAD/index states. Three existing cache test files intentionally migrate to Shared APIs. Original STR/MDEC regression files remain unchanged. Removing only cancellation plumbing restores MDEC's complete original non-comment token stream. |
+| Tests | Fourteen new Shared cases, thirteen parser cases, fourteen STR adapter/MDEC cases and one legacy-key case are authored (42 total), plus thirteen retained cache cases adapted to Shared. All are UNRUN. Prior native retirement assertions and earlier unrun cases retain their recorded status. Independent source review found no blocking timing, pixel-fixture, ownership or dispatch defects; this is not runtime evidence. |
+| Actual build | At approximately 5 GiB available RAM, the tracked coordinator admitted the exact committed NMT test-project request. SDK restore failed NU1004. The generated graph actually contains only net10.0 while the unchanged committed lock contains both application targets: the request's global TargetFrameworks override narrowed restore. Removing the unnecessary -Framework argument preserves the tests project's own net10.0 selection. That corrected request timed out before memory admission. No compilation, tests or publish ran. Shared wrapper framework handling remains M2 work. |
+| Distribution | Shared Video retains the exact donor MIT license and committed source provenance through existing Media notice-copy rules. Current publish correspondence remains unverified. No ownership relicensing or public publication occurred. |
+| Remaining acceptance | Current locked builds and tests, corpus STR/VID1 imagery, actual GUI tile/check/focus/keyboard/language behavior, replacement/shutdown/cancellation, cache lifecycle, queued stale UI work, FFmpeg-backed posters, archive stream/duplicate-occurrence ownership, external-change refresh and monitor-DPI handling. Existing Windows cache access-denied evidence remains unresolved. |
+
+Source and build receipts are `TestOutput/str-posters-v1/commit-verification.json`
+and `TestOutput/str-posters-build-v1/exit.json`, with separate stdout/stderr.
+The preserved generated graph and `restore-diagnosis.json` under
+`TestOutput/str-posters-v1` correct the direction suggested by the literal
+NU1004 labels: the complete committed lock is valid and unchanged. The corrected
+request's admission timeout is recorded separately in
+`TestOutput/str-posters-build-v2/exit.json`.
+The coordinated request used locked restore, isolated compilation and one build
+node; memory admission was not bypassed. Scoped reviews are Shared
+`docs/complexity/shared-poster-cache-v1.json` and NMT
+`shared-poster-cache-adoption-v1.json`, `str-stream-demux-v1.json`, and
+`str-posters-app-v1.json` under `docs/complexity`.

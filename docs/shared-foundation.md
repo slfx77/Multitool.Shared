@@ -1,12 +1,13 @@
 # Shared GUI and processing foundation
 
-The latest source checkpoints are Shared `7ead1fac` and NMT `75840e23`, with
-that exact Shared commit pinned by the consumer. Loose VID1 thumbnail tiles now
-execute the shared worker, cache and timed poster recipe with retained source
-leases. Shared cache initialization is cancellable and worker retirement can be
-awaited without synchronously draining decoding. All 22 new portable cases and
-14 native probe assertions remain unrun; the build request timed out before SDK
-admission. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#cached-vid1-gallery-adoption-candidate).
+The latest source checkpoints are Shared `dd2f851` and NMT `282f430a`, with
+that exact Shared commit pinned by the consumer. VID1 and STR now use one shared
+protected-input/hash/cache implementation; NMT's actual native gallery admits
+loose STR posters using its bounded streaming sector adapter and existing MDEC
+decoder. Forty-two new portable cases remain unrun. A forced framework override
+narrowed the restore graph against the existing complete lock and caused NU1004.
+The corrected request then timed out before memory admission; no compilation ran.
+See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-cache-and-str-poster-candidate).
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

@@ -1,0 +1,71 @@
+# Storage and backup retention
+
+The owner reported excessive disk consumption on September 13, 2026. Routine
+full backup generations are suspended. The prepared v21 generation was not run.
+Do not resume the old `refresh-durability-v*.py` sequence after each commit.
+
+Use Git commits and pinned submodule commits for ordinary implementation
+checkpoints. Keep the active source checkouts and original staged/untracked
+work. Creating another full repository clone, bundle set, published payload copy
+or evidence-tree copy is not a routine completion step.
+
+Before retiring existing backup data, identify the exact directories and sizes,
+verify which retained copy contains their commits and unique source/index data,
+and record that correspondence. A historical receipt may remain after a redundant
+copy is retired, but it must identify the retained replacement. Do not delete
+private corpora, original application work, or unique recovery snapshots as
+generated clutter.
+
+The replacement backup process must have bounded retention and avoid copying
+corpora, build outputs, caches and unchanged evidence. Keep compact manifests,
+source identities and useful results; retain large payloads only for a current
+reproduction or an identified comparison that needs the actual bytes. Restore
+verification should use temporary owned directories that are removed after
+successful verification, rather than permanent copies of every generation.
+
+## Measured locations
+
+The September 13 metadata inventory found these separate locations. Windows
+values are logical file lengths; the Linux cache uses allocated bytes from
+`du -x -B1`. Values are GiB (2^30 bytes), not decimal GB.
+
+| Location | GiB | Current handling |
+| --- | ---: | --- |
+| `D:/MultitoolBackup/20260911` | 41.89 | Preserve original snapshots and unique recovery metadata |
+| `D:/MultitoolBackup/20260912` | 7.76 | Verify redundant generations against retained bundles and evidence |
+| Shared `TestOutput` | 19.96 | Separate generated payloads from source snapshots and receipts |
+| Shared worktrees and `C:/dev/Multitool-validation` | 3.62 | Preserve active checkouts and staged/source changes |
+| Other measured application outputs, BMT worktrees and history backup | 18.65 | Includes fixture preparation and research data; no blanket deletion |
+| Linux `~/.cache/multitool-modernization-20260909` | 58.87 | Audit repeated validation outputs and source copies |
+
+The Ubuntu virtual disk file is about 100 GiB. It contains the Linux cache and
+other data; do not add that file's size to the cache as separate disk consumption.
+No historical free-space baseline is available here to attribute the reported
+400 GB change. The drive and comparison date have been requested from the owner.
+
+Within the Linux cache, 45 separate NuGet directories consume 41.85 GiB.
+`tools/validation/linux-acceptance.sh` now directs source-only restores to one
+program cache at `$cache_root/nuget-source`. Committed locks and source checks
+are unchanged. Historical package-mode runs retain isolation because local Shared
+package payloads and deliberate empty-cache consumer checks must not reuse an
+earlier payload with the same package identity. This edit does not remove any
+existing cache or compact the WSL virtual disk.
+
+The v20 bundle and evidence hashes were rechecked successfully. However, three
+older Bethesda bundle-head objects are absent from its verified mirror:
+`36eef7db6207c8a3ecfc09f5212539a1aa800884`,
+`8ddb4cd965060506623b23ad016afb053cfe8954`, and
+`f76a3e07a51df772c756ac00bc78b687acb85c84`.
+Keep their older bundles. A successful v20 verification does not establish
+coverage of every older ref or authorize discarding those generations.
+
+The attempted duplicate-removal review also stopped on a verification-mirror
+ref mismatch. No deletion manifest passed, and no backups or caches were deleted.
+The retained incomplete review records that result explicitly. Bash syntax
+validation passed for the cache-path change; no SDK restore was run for it.
+
+The current metadata-only inventory is under
+`TestOutput/disk-usage-20260913`. It reports logical file lengths separately from
+drive free-space measurements. Its measured totals do not establish when the
+space was consumed. No cleanup or recovered-space amount is implied by an
+inventory alone.

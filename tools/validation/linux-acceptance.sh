@@ -130,7 +130,13 @@ elif [ "$phase" = awt-archive ] || [ "$phase" = neutral-scenes ]; then
 elif [ "$phase" != shared ] && [ "$phase" != otv ]; then
     build+=(-p:TargetFrameworks=net10.0)
 fi
-export NUGET_PACKAGES="$validation_root/nuget-apps"
+if [ "$dependency_mode" = source-only ]; then
+    # Exact third-party package versions can be reused across source checkpoints.
+    export NUGET_PACKAGES="$cache_root/nuget-source"
+else
+    # Historical local Shared packages require an isolated cache for their payload checks.
+    export NUGET_PACKAGES="$validation_root/nuget-apps"
+fi
 
 # Source builds restore the complete committed app graph before selecting net10.0
 # for compilation. Never pass app TargetFrameworks overrides into the MTP tests.

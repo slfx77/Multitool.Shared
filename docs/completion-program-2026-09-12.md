@@ -1081,3 +1081,98 @@ unchanged profile source. Current Shared reviews are
 `docs/complexity/thumbnail-failure-probe-v1.json`. Original application HEADs and
 index bytes remain checked against verified backup v19. All M1–M6 and TB1–TB6
 feature and rollout requirements remain active; no public publication is included.
+
+## Shared video jobs and owned image licensing
+
+**Storage constraint:** routine full backup generations are suspended following
+the owner's September 13 disk-space report. The prepared v21 generation did not
+run. Current source checkpoints remain committed; their new evidence remains
+local. [Storage retention](storage-retention.md) supersedes the earlier practice
+of copying another complete backup generation after every application commit.
+
+Shared `e283a950bf815dab3d2ba297095da350cb2e01f1` and NMT
+`fa0c3c729532aeedaeedb4c5b911d1764d63be85` are complete local source checkpoints.
+NMT pins that exact Shared commit. [WORKING-STATE.md](../WORKING-STATE.md) gives
+the active checkouts, branches and files; Shared's root `main` is not the same
+checkout as its active implementation branch. Earlier candidate and accepted
+commits remain retained.
+
+- **Shared implementation:** `SequentialOperation` implements the existing
+  executable contract, captures ordered item plans and checks the original job
+  token around handlers and synchronous observers. It preserves returned failure
+  results and successful outputs, leaving naming, source ownership and format
+  interpretation to adapters. Unexpected exceptions propagate without rollback.
+  Already delivered observations survive cancellation; the canceled task does
+  not return a partial result list. Concurrent invocations are independent;
+  serialization is within each invocation, not a global job throttle.
+- **NMT integration:** Video GUI and the existing `sfd` command instantiate the
+  same registered shared executor. Format routing moves from GUI bodies into a
+  portable NMT adapter; preview wrappers delegate to it. CLI preflights, duplicate
+  naming rejection, output-directory timing, verbose probes, defaults, messages,
+  converter override and exit code remain unchanged. GUI deterministic suffixed
+  names retain their separate policy. Existing regression tests are preserved.
+- **GUI behavior repair:** cancellation no longer falls through to a successful
+  100-percent conversion summary. The controller publishes its task before
+  reentrant row notifications, retains the actual loose Explore source lease,
+  uses the existing operation coordinator to reject obsolete callbacks, and
+  drains the worker before allowing another conversion or completing shutdown.
+  Per-file completion rejects delayed progress. Source replacement does not
+  cancel an independently accepted conversion job. Native interaction remains
+  unrun; source review does not establish that acceptance.
+- **Remaining operation boundaries:** archive backends remain independently
+  opened legacy resources, borrowed by requests and still read as whole payloads.
+  Their references are not falsely described as resources owned by the loose
+  Explore snapshot. Archive ownership/streaming, shared job controls/status
+  localization, other commands and consumers remain outstanding. Converter-owned
+  transactional outputs and game interpretation retain their existing behavior.
+
+There are ten new Shared cases and six NMT adapter/registry cases, all unrun.
+Reviews cover three Shared production callables, 45 Shared test callables,
+42 changed NMT production callables plus one primary constructor, 60 preserved
+NMT declarations, and 30 NMT test callables. NMT's portable application and test
+project compiled at `bd7d7c0e` with Shared `99a2568`: zero errors and 772 warnings,
+using locked restore, isolated compilation and maintained build coordination.
+Fourteen new adapter/test findings were corrected in `db9a96c1`; equivalent new
+GUI controller statements also received braces. Production nonbrace tokens and
+existing tests remain preserved. Callable reviews bind the corrected source.
+That earlier compiled payload is retained separately and does not verify the
+current corrections. The portable target does not compile the GUI.
+
+The first Shared request at `8a72a9c` and subsequent focused requests at
+`99a2568`/`bd7d7c0e` timed out before the 4 GiB free-memory admission threshold;
+no tests ran. Their individual receipts remain under `TestOutput/video-batch-v1`
+alongside `NmtBuild`, the successful baseline build. Current source requires a
+fresh build and focused tests; native GUI and platform acceptance remain open.
+
+Three additional bounded external poster checks use existing game fixtures:
+THPS2 Dreamcast SFD (320×240, SAR 200:219, output 96×79), THPG Xbox 360 BIKi
+(1280×720, output 96×54), and Project 8 PSP PSMF0012/H.264 (480×272, output 96×54).
+Sources and private copies were held with protected read handles. Eleven
+sequential external commands completed in 1.481030 seconds total under a
+96 MiB committed-memory job cap; maximum recorded commit was 30,396,416 bytes.
+Every source was below 32 MiB and one million source pixels. Private copies
+were removed by exact path. The unchanged profile sources and actual FFmpeg
+9.0.1 executable hashes are bound in retained receipts. These are codec/PAM/
+dimension checks without golden-pixel oracles; they do not validate managed
+admission, cancellation, GUI playback or visual fidelity. PSS/SMO and broader
+revisions remain open. See `TestOutput/ffmpeg-game-poster-v1/RESULTS.md`.
+
+The owner's licensing clarification is implemented for the reviewed
+`Media/Images/PixelBuffers.cs` scope and seven native image/thumbnail adaptations
+in `WinUI/Images`. Root `main` commits `acff36c` and `7bdcea7`, with candidate
+counterparts `99a2568` and `e283a95`, apply 0BSD and remove four copied application
+MIT license files. Donor source hashes and history references remain as
+development provenance. All implementation bodies are preserved; only three
+class licensing remarks change in C#. The actual donor snapshots and scoped
+histories were inspected. Other donor-derived scopes, application roots and
+third-party dependencies retain their terms pending individual audits. Project
+license declarations and generic notice-copy rules remain unchanged because
+other MIT scopes remain. See [the ownership ledger](owned-source-licensing.md).
+
+Evidence: `TestOutput/video-batch-v1/commit-verification.json` for the earlier
+checkpoint and `commit-verification-v2.json` for the current source, current source
+reviews in both candidate repositories, the separate build requests, and
+`TestOutput/owned-image-license-v1` source/donor receipts. The sixteen new tests,
+prior unrun media tests, actual consumer GUI and platform publish checks remain
+open. All M1–M6 and TB1–TB6 requirements remain active. No pushes, packages or
+releases are included.

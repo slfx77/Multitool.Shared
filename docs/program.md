@@ -16,15 +16,17 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest source checkpoints are Shared `562db15` and NMT `b8d07cb1`, with
-that exact Shared commit pinned by the consumer. Expected thumbnail decoder
-startup/completion failures now use Shared's failed marker and bounded negative
-cache. A new opt-in native probe has five cases and 28 assertions, still unrun.
-Five separate external FFmpeg profile checks passed exact synthetic pixel oracles;
-they do not execute managed ownership, parsers, game admission or the GUI.
-Current compilation remains blocked before memory admission, including the
-unchanged 102 prior portable cases. Persistent runtime identity and broader
-consumer acceptance remain open. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-thumbnail-failure-handling-and-native-poster-checks).
+The latest source checkpoints are Shared `e283a95` and NMT `fa0c3c72`, with
+the exact Shared commit pinned by the consumer. The Video GUI and existing `sfd`
+CLI execute one shared sequential operation through NMT adapters. GUI cancellation,
+task draining and stale progress handling are repaired in source; ten Shared and
+six NMT cases remain unrun. Archive ownership/streaming and native GUI acceptance
+remain open. Three additional bounded external game-video poster checks passed
+for SFD, Bink and PSMF; they are codec/dimension evidence, not visual or managed
+acceptance. The reviewed owned image-buffer and native image/thumbnail controls use 0BSD;
+other licensing scopes retain their review gates. The earlier portable NMT build
+passed with zero errors; the current analyzer corrections require fresh validation. See [active checkouts and files](../WORKING-STATE.md)
+and the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-video-jobs-and-owned-image-licensing).
 
 ## Baseline
 

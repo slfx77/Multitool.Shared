@@ -34,20 +34,21 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `b8d07cb1b968acea7ac1b4b519514e9a1e7651c3` on
-`migration/thumbnail-failure-v1` in
+NMT's latest continuation is `fa0c3c729532aeedaeedb4c5b911d1764d63be85` on
+`migration/video-batch-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `562db153c2e0a05f76e394482ebc838100976271` from `work/thumbnail-failure-v1`.
-The Shared branch reuses `.worktrees/media-process-v1`; earlier process and poster
-branches remain retained. NMT adopts common failure-marker publication and
-bounded session-negative caching through its existing shared thumbnail loader.
-All prior NMT application/test/CLI source is preserved. Shared's five-case native
-probe has 28 assertions, unrun. Five separate external FFmpeg command-profile
-checks passed exact pixel oracles with identified executables; they establish
-neither managed nor consumer acceptance. Compilation requests still time out
-before the required 4 GiB admission. Other applications retain their own pins,
-workflows and acceptance gates. M1–M6 and TB1–TB6 remain active.
-See [the current boundary](completion-program-2026-09-12.md#shared-thumbnail-failure-handling-and-native-poster-checks).
+Shared `e283a950bf815dab3d2ba297095da350cb2e01f1` from `work/video-batch-v1`.
+The Shared branch reuses `.worktrees/media-process-v1`; earlier checkpoints stay
+retained. The GUI and existing `sfd` command now execute Shared's registered
+sequential operation. GUI task ownership, cancellation and stale progress are
+source-reviewed, with sixteen new portable cases and native acceptance unrun.
+Existing CLI regression tests and naming policies remain preserved. Three real
+SFD/Bink/PSMF external poster checks passed codec/dimension checks; they do not
+establish visual or managed acceptance. Reviewed owned image-buffer and native image/thumbnail controls now
+use 0BSD; other source/license scopes retain their own review gates.
+Other applications retain separate pins and acceptance records. M1–M6 and
+TB1–TB6 remain active. See [active files](../WORKING-STATE.md) and
+[the current boundary](completion-program-2026-09-12.md#shared-video-jobs-and-owned-image-licensing).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

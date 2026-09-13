@@ -1,7 +1,7 @@
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Converts decoded source pixels to the premultiplied BGRA used by WinUI surfaces.</summary>
-/// <remarks>Adapted from AWT and NMT under the scoped MIT notices in this directory.</remarks>
+/// <remarks>Owned AWT/NMT adaptation under the repository's 0BSD license; source provenance is recorded in NOTICE.md.</remarks>
 public static class PixelBuffers
 {
     /// <summary>Converts complete straight-alpha RGBA pixels without allowing hidden RGB to leak through alpha.</summary>

@@ -82,9 +82,11 @@ export the previous bitmap under the newly selected source name. Its depth,
 size, and transparency filters retain their controls and values inside a native
 flyout beside the name filter.
 
-The extracted implementations retain scoped MIT terms. Each implementation
-directory contains a source-hash mapping in `NOTICE.md` and the original
-applicable license text. The root 0BSD license does not replace those notices.
+The reviewed owned `Media/Images/PixelBuffers.cs` adaptation now uses the root
+0BSD license, with its source-hash mapping retained in `NOTICE.md`; see the
+[ownership record](owned-source-licensing.md). Other extracted image-control
+scopes retain their current MIT terms and applicable notices pending their own
+ownership review. Third-party licenses are not replaced by this scoped change.
 
 ## OTV image adapter
 

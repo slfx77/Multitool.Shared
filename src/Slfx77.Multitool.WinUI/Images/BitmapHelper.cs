@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Creates WinUI images from validated pixel buffers on the presentation thread.</summary>
-/// <remarks>Adapted from AWT and NMT under the scoped MIT notices in this directory.</remarks>
+/// <remarks>Owned AWT/NMT adaptation under the repository's 0BSD license; source provenance is recorded in NOTICE.md.</remarks>
 public static class BitmapHelper
 {
     /// <summary>Converts decoded RGBA off the UI thread before bitmap construction.</summary>

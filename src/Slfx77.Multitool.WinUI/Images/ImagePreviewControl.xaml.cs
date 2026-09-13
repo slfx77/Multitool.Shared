@@ -16,7 +16,7 @@ namespace Slfx77.Multitool.WinUI.Images;
 /// <remarks>
 /// Fit mode can interpolate or enlarge by whole pixels. Actual-size mode uses one display pixel per
 /// source pixel at any display scale. Nearest-neighbor enlargement retains one scaled bitmap within
-/// a 64 MiB limit; oversized source images shrink to fit. Scoped MIT provenance is retained alongside this file.
+/// a 64 MiB limit; oversized source images shrink to fit. This owned adaptation uses the root 0BSD license; NOTICE.md records its provenance.
 /// </remarks>
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class ImagePreviewControl : UserControl

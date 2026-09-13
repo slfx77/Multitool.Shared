@@ -82,11 +82,12 @@ export the previous bitmap under the newly selected source name. Its depth,
 size, and transparency filters retain their controls and values inside a native
 flyout beside the name filter.
 
-The reviewed owned `Media/Images/PixelBuffers.cs` adaptation now uses the root
-0BSD license, with its source-hash mapping retained in `NOTICE.md`; see the
-[ownership record](owned-source-licensing.md). Other extracted image-control
-scopes retain their current MIT terms and applicable notices pending their own
-ownership review. Third-party licenses are not replaced by this scoped change.
+The reviewed owned `Media/Images/PixelBuffers.cs` adaptation and the seven
+native image/thumbnail adaptations listed in `WinUI/Images/NOTICE.md` use the
+root 0BSD license. Their source-hash mappings remain as development provenance;
+see the [ownership record](owned-source-licensing.md). The separate gallery,
+layout and theme scopes retain their current MIT terms and applicable notices
+pending their own reviews. Third-party licenses retain their own terms.
 
 ## OTV image adapter
 

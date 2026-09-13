@@ -34,19 +34,20 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `b5f467fe93c86e815f4643e2a7f9a0c2e8f089c9` on
-`migration/ffmpeg-posters-v1` in
+NMT's latest continuation is `b8d07cb1b968acea7ac1b4b519514e9a1e7651c3` on
+`migration/thumbnail-failure-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `9e0670577c84e6f8ae205e6abf0ee528152d8ac1` from `work/ffmpeg-posters-v1`.
-The Shared branch reuses `.worktrees/media-process-v1`; the prior process branch
-and both earlier commits remain retained. The actual video thumbnail worker now
-uses Shared FFmpeg processing through an NMT format adapter. CLI/conversion/player
-behavior and existing regression files remain preserved. New FFmpeg posters use
-bounded memory caching; persistent decoder identity remains open. The 102 new
-cases and current application checks are unrun after both coordinated requests
-timed out before SDK admission. Other applications retain their own workflows,
-pins and acceptance gates; M1–M6 and TB1–TB6 remain active.
-See [the current boundary](completion-program-2026-09-12.md#shared-ffmpeg-poster-candidate).
+Shared `562db153c2e0a05f76e394482ebc838100976271` from `work/thumbnail-failure-v1`.
+The Shared branch reuses `.worktrees/media-process-v1`; earlier process and poster
+branches remain retained. NMT adopts common failure-marker publication and
+bounded session-negative caching through its existing shared thumbnail loader.
+All prior NMT application/test/CLI source is preserved. Shared's five-case native
+probe has 28 assertions, unrun. Five separate external FFmpeg command-profile
+checks passed exact pixel oracles with identified executables; they establish
+neither managed nor consumer acceptance. Compilation requests still time out
+before the required 4 GiB admission. Other applications retain their own pins,
+workflows and acceptance gates. M1–M6 and TB1–TB6 remain active.
+See [the current boundary](completion-program-2026-09-12.md#shared-thumbnail-failure-handling-and-native-poster-checks).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

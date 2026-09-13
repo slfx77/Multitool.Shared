@@ -1,13 +1,14 @@
 # Shared GUI and processing foundation
 
-The latest source checkpoints are Shared `9e06705` and NMT `b5f467fe`, with
-that exact Shared commit pinned by the consumer. NMT's video thumbnail worker now
-uses Shared for FFmpeg input ownership, probing and bounded poster decoding.
-Format admission remains in NMT. These posters use bounded memory caching;
-persistent decoder identity and native output/lifecycle checks remain open.
-The 102 new cases and current compilation/consumer acceptance remain unrun: both
-validation requests timed out before SDK memory admission. Earlier process and
-poster cases retain their recorded status. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-ffmpeg-poster-candidate).
+The latest source checkpoints are Shared `562db15` and NMT `b8d07cb1`, with
+that exact Shared commit pinned by the consumer. Expected thumbnail decoder
+startup/completion failures now use Shared's failed marker and bounded negative
+cache. A new opt-in native probe has five cases and 28 assertions, still unrun.
+Five separate external FFmpeg profile checks passed exact synthetic pixel oracles;
+they do not execute managed ownership, parsers, game admission or the GUI.
+Current compilation remains blocked before memory admission, including the
+unchanged 102 prior portable cases. Persistent runtime identity and broader
+consumer acceptance remain open. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-thumbnail-failure-handling-and-native-poster-checks).
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

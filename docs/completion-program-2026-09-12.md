@@ -998,3 +998,86 @@ and adoption reviews in `docs/complexity`. Original application HEADs and index
 bytes are checked against the preceding verified backup. Historical receipts
 remain tied to their own source and execution environment. No public push,
 package publication or release is part of this checkpoint.
+
+## Shared thumbnail failure handling and native poster checks
+
+Shared `562db153c2e0a05f76e394482ebc838100976271` and NMT
+`b8d07cb1b968acea7ac1b4b519514e9a1e7651c3` retain the complete FFmpeg poster
+checkpoint and repair its expected-error presentation through the common loader.
+Implementation, consumer adoption and acceptance remain separate:
+
+- **Shared implementation:** decoder startup `Win32Exception` and completion
+  `TimeoutException` now join the existing admitted per-image error set. These
+  failures reach normal dispatcher publication and the failed-artwork marker.
+  Expected errors also retain a null entry in the existing source-session cache,
+  so immediate re-realization does not relaunch a known failing decoder. This is
+  a deliberate behavior repair: previous thrown image errors retried on
+  realization, while adapters returning null already used negative caching.
+  Source refresh and normal LRU eviction still permit retry. No persistent
+  failure entry or new retry/controller framework is introduced.
+- **NMT adoption:** the complete consumer advances only its exact Shared pin and
+  adds `docs/shared-thumbnail-failure-candidate.md`. Its Video browser already
+  instantiates the shared loader. Prior application source, CLI, player, format
+  adapters and all existing tests remain preserved. Other applications have
+  separate pin and interaction gates.
+- **Source/native-probe boundary:** three C# files have 21 changed/new and 16
+  preserved callable rows. The new opt-in
+  `--thumbnail-failure-probe <new-receipt-jsonl>` runs the actual loader, native
+  dispatcher and shared gallery. Five cases contain 28 assertions for expected
+  failures, negative reuse, successful refresh and cancellation/replacement of
+  a held failure. They are **unrun**. Explicit realization transitions do not
+  constitute a full scrolling/keyboard pass; cache eviction remains separately
+  source-reviewed. Compiler and consumer GUI acceptance remain open.
+
+Cancellation is checked before storing a negative result and again before
+dispatch/publication. Old-session cache ownership remains isolated through worker
+draining and lease retirement. Exceptions outside the admitted catch set remain
+in worker diagnostics. The retained cache limits are 1,024 entries and 32 MiB of
+accounted pixel payload; null results cost one accounting byte. Key/reference
+object graphs, transient pixels, dispatcher retention and native allocations are
+not all covered by that pixel budget. This change does not claim such a bound.
+
+Separate external-command checks now provide concrete evidence for the existing
+poster profile from Shared `9e06705`; those production files remain unchanged in
+`562db15`. Five synthetic QTRLE scenarios passed exact original-raw-pixel oracles:
+timed frame selection, SAR 2:1, +90-degree rotation, first-video mapping with audio
+at index 0 and a second video, and a selected video starting at 0.375 seconds on
+the container clock. The delayed fixture retains every packet timestamp; its
+0.15-second target selects original frame 0 without rebasing to video-local time.
+
+The checks directly invoked FFmpeg/ffprobe
+`9.0.1-essentials_build-www.gyan.dev` from the installed package directory. Both
+executable hashes and every command/output/fixture are retained. Earlier 8.1.2
+information came from package metadata, not an executed version response; no
+installation/update was performed here. Before/after executable hashes are not
+complete runtime identity or TOCTOU protection. Persistent FFmpeg cache identity
+remains outstanding.
+
+The 27 external commands ran sequentially with short deadlines, bounded captured
+output and an owned Windows job capped at 256 MiB committed memory after process
+assignment. Peak recorded commit was 16,482,304 bytes across these tiny fixtures.
+The first 20 commands took 3.242719 seconds combined; the delayed check's seven
+commands took 1.416824 seconds. These measurements neither bound production
+native memory nor benchmark large game videos. They do not execute the managed
+runner, JSON/PAM parsers, source leases, cancellation, game-format admission or GUI.
+
+The unchanged `9e06705` Shared Media test request waited five minutes and timed
+out before the 4 GiB admission threshold, with no SDK output. The current gallery
+build request at `562db15` also timed out before admission. All 102 prior new
+portable cases, current native probe and consumer build/publish gates remain
+unrun. These failures are retained separately from successful external command
+checks and earlier historical tests.
+
+Evidence: `TestOutput/thumbnail-failure-v1/commit-verification.json`, its
+`GalleryBuild/exit.json`, and
+`TestOutput/ffmpeg-poster-validation-v2/SharedMediaTests/exit.json`.
+`TestOutput/ffmpeg-poster-native-v1/RESULTS.md` identifies the two immutable native
+receipts, exact source bindings, original pixel oracles, executable identities
+and all limitations. The independent `native-profile-verification.json` beneath
+`TestOutput/thumbnail-failure-v1` verifies 116 retained artifacts and recomputes
+all five pixel oracles directly from the original RGB frames against current
+unchanged profile source. Current Shared reviews are
+`docs/complexity/thumbnail-failure-loader-v1.json` and
+`docs/complexity/thumbnail-failure-probe-v1.json`. Original application HEADs and
+index bytes remain checked against verified backup v19. All M1–M6 and TB1–TB6
+feature and rollout requirements remain active; no public publication is included.

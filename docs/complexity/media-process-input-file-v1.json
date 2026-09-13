@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "createdUtc": "2026-09-13T21:17:56.515559+00:00",
+  "createdUtc": "2026-09-13T21:44:00.788362+00:00",
   "baseCommit": "d73979f137ab32e1fa69480dd7de1383dec49b41",
-  "scope": "All authored callables in one new portable input owner and two new test/helper files, plus one new test-friend assembly declaration. No existing source or tests changed by this component.",
+  "scope": "All 30 authored methods/constructors/explicit accessors and 12 inline callbacks in one new portable input owner and two new test/helper files, plus one new test-friend assembly declaration. No production or test bytes changed by the callback-coverage amendment.",
   "variables": {
     "N": "Remaining input bytes from the borrowed current position.",
     "M": "Caller-selected inclusive temporary disk cap.",
@@ -13,6 +13,7 @@
     "S": "Configured short-read size.",
     "A": "Injected test callback cost.",
     "H": "Test framework and scheduling.",
+    "CANCEL": "Synchronous token cancellation callback costs.",
     "IO": "Stream implementation, filesystem, permission, flush, close, move and delete costs."
   },
   "sourceFiles": [
@@ -49,7 +50,7 @@
       "parserFlags": []
     }
   ],
-  "changedCallableCount": 30,
+  "changedCallableCount": 42,
   "callables": [
     {
       "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessInputFile.cs",
@@ -151,6 +152,20 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@13:64",
+      "kind": "lambda_expression",
+      "line": 13,
+      "lfNormalizedCallableSha256": "d1ea71dcfe29209299fccee5c83e437658462c78ea9f2ab7d5779681180cd044",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "One unchecked integer multiplication and byte conversion for each synthetic fixture element. The enclosing LINQ enumeration and array allocation are charged to its documented test.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
       "name": "InclusiveBoundsAdmitEmptyExactAndLargePolicies",
       "kind": "method_declaration",
       "line": 41,
@@ -179,6 +194,20 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@69:60",
+      "kind": "lambda_expression",
+      "line": 69,
+      "lfNormalizedCallableSha256": "b973944067b0bcb0e9c99eb471acfeca8e89bae5dd1cf53044924cf05ccb81bc",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(P + min(N, M + 1)) + IO",
+      "auxiliarySpace": "O(P + 64 KiB) + fixed stream buffers + IO",
+      "assumptionsAndExternalCosts": "Returns the same production creation operation to an asynchronous assertion. Its synchronous prefix may reach copying/cleanup before yielding. The inclusive cap, cap+1 read rejection, borrowed ownership and exact cleanup are charged once to that operation; temporary disk remains <=M independently of managed buffers. The overflow cases consume at most 65537 bytes; the injected cancellation/source-error cases consume three bytes before cleanup. Cancellation retains the caller token and cleanup runs independently of that token; actual OS calls or a noncooperative borrowed stream are not made forcibly interruptible.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
       "name": "MidCopyCancellationCleansOwnedPathsAndPreservesToken",
       "kind": "method_declaration",
       "line": 86,
@@ -193,6 +222,34 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@94:27",
+      "kind": "lambda_expression",
+      "line": 94,
+      "lfNormalizedCallableSha256": "1d597283b947bcc2d25379648466b3ae84f917061f5390be1c9c92ac211b61fc",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(E + P) + CANCEL + H + IO",
+      "auxiliarySpace": "O(E + P) + H",
+      "assumptionsAndExternalCosts": "Enumerates only the fixture-owned temporary parent (one created child), asserts readiness, then cancels the exact test token. Cancel invokes registered callbacks synchronously; CANCEL is their external latency. The synthetic borrowed ReadAsync checks cancellation directly and installs no callback. An optional foreign-token exception exercises production normalization to the original caller token.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@102:81",
+      "kind": "lambda_expression",
+      "line": 102,
+      "lfNormalizedCallableSha256": "bb1fb29217c2452c4d737cf49f897e63f6ccab0bac3cd4f9dfb443b1ab2d4124",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(P + min(N, M + 1)) + IO",
+      "auxiliarySpace": "O(P + 64 KiB) + fixed stream buffers + IO",
+      "assumptionsAndExternalCosts": "Returns the same production creation operation to an asynchronous assertion. Its synchronous prefix may reach copying/cleanup before yielding. The inclusive cap, cap+1 read rejection, borrowed ownership and exact cleanup are charged once to that operation; temporary disk remains <=M independently of managed buffers. The overflow cases consume at most 65537 bytes; the injected cancellation/source-error cases consume three bytes before cleanup. Cancellation retains the caller token and cleanup runs independently of that token; actual OS calls or a noncooperative borrowed stream are not made forcibly interruptible.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
       "name": "ReadFailureIsNotReplacedAndBorrowedSourceRemainsOpen",
       "kind": "method_declaration",
       "line": 112,
@@ -203,6 +260,34 @@
       "auxiliarySpace": "O(B + P + E) + H",
       "assumptionsAndExternalCosts": "B is synthetic fixture bytes, at most 131103 in these cases; E is entries inside a fixture-owned private parent, at most two. Expected/readback arrays intentionally allocate O(B) in tests and do not represent production memory use. File reads use ordinary read-only FileShare.Read handles and exercise the sharing required by child processes without launching one. Runtime cases are UNRUN; Windows delete/write exclusion and Unix 0700/0600 modes require platform execution. No global temp enumeration, environment changes, corpus access or child processes.",
       "xmlDocumentation": "Adjacent authored summary checked; applicable parameters/results and ownership failures reviewed.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@118:27",
+      "kind": "lambda_expression",
+      "line": 118,
+      "lfNormalizedCallableSha256": "657379f04506f3ccf8514a7ea47cd3d95ae7aec1483856a220a772e39f3761b1",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Throws the existing IOException object to verify that cleanup preserves the original failure instance; no new payload or exception graph is allocated by the expression.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@121:64",
+      "kind": "lambda_expression",
+      "line": 121,
+      "lfNormalizedCallableSha256": "ba087daa3fd886d8ef3f0a685ffd663ab78ea636ca9d9431412afe1fc3c85072",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(P + min(N, M + 1)) + IO",
+      "auxiliarySpace": "O(P + 64 KiB) + fixed stream buffers + IO",
+      "assumptionsAndExternalCosts": "Returns the same production creation operation to an asynchronous assertion. Its synchronous prefix may reach copying/cleanup before yielding. The inclusive cap, cap+1 read rejection, borrowed ownership and exact cleanup are charged once to that operation; temporary disk remains <=M independently of managed buffers. The overflow cases consume at most 65537 bytes; the injected cancellation/source-error cases consume three bytes before cleanup. Cancellation retains the caller token and cleanup runs independently of that token; actual OS calls or a noncooperative borrowed stream are not made forcibly interruptible.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
       "reviewStatus": "source-reviewed; runtime UNRUN"
     },
     {
@@ -235,6 +320,20 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@165:54",
+      "kind": "lambda_expression",
+      "line": 165,
+      "lfNormalizedCallableSha256": "07d4d1a78a4788e696d4b0cdae56d7f532571e24789e6d7cef3b36cd19f7d4e1",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Returns the retained disposal Task to the assertion; it neither starts nor repeats cleanup.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
       "name": "PlatformOwnershipMatchesDeclaredAccessContract",
       "kind": "method_declaration",
       "line": 178,
@@ -245,6 +344,34 @@
       "auxiliarySpace": "O(B + P + E) + H",
       "assumptionsAndExternalCosts": "B is synthetic fixture bytes, at most 131103 in these cases; E is entries inside a fixture-owned private parent, at most two. Expected/readback arrays intentionally allocate O(B) in tests and do not represent production memory use. File reads use ordinary read-only FileShare.Read handles and exercise the sharing required by child processes without launching one. Runtime cases are UNRUN; Windows delete/write exclusion and Unix 0700/0600 modes require platform execution. No global temp enumeration, environment changes, corpus access or child processes.",
       "xmlDocumentation": "Adjacent authored summary checked; applicable parameters/results and ownership failures reviewed.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@185:40",
+      "kind": "lambda_expression",
+      "line": 185,
+      "lfNormalizedCallableSha256": "faaa2205c15b7154cb3d2b8d6bce478b526c4db59cafa8d657df5cc15518fe87",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(P) + IO",
+      "auxiliarySpace": "O(P) + IO",
+      "assumptionsAndExternalCosts": "Attempts one exact owned-file write-open/dispose or deletion to verify Windows sharing exclusion. Native filesystem latency is external; no recursive cleanup or other process is involved.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@189:40",
+      "kind": "lambda_expression",
+      "line": 189,
+      "lfNormalizedCallableSha256": "d5d8b25938100ce2203f616bae3560211a536b4807d79311dd90e7aa4746982c",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(P) + IO",
+      "auxiliarySpace": "O(P) + IO",
+      "assumptionsAndExternalCosts": "Attempts one exact owned-file write-open/dispose or deletion to verify Windows sharing exclusion. Native filesystem latency is external; no recursive cleanup or other process is involved.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
       "reviewStatus": "source-reviewed; runtime UNRUN"
     },
     {
@@ -263,6 +390,20 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@212:60",
+      "kind": "lambda_expression",
+      "line": 212,
+      "lfNormalizedCallableSha256": "b973944067b0bcb0e9c99eb471acfeca8e89bae5dd1cf53044924cf05ccb81bc",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Returns an invalid-capability/negative-limit, pre-canceled or null-input operation to the asynchronous assertion. Validation fails before any temporary allocation. The pre-canceled branch retains its exact token before checking other arguments; no native, filesystem or cancellation-callback work is started.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
       "name": "PreCancellationPrecedesArgumentValidation",
       "kind": "method_declaration",
       "line": 221,
@@ -273,6 +414,34 @@
       "auxiliarySpace": "O(B + P + E) + H",
       "assumptionsAndExternalCosts": "B is synthetic fixture bytes, at most 131103 in these cases; E is entries inside a fixture-owned private parent, at most two. Expected/readback arrays intentionally allocate O(B) in tests and do not represent production memory use. File reads use ordinary read-only FileShare.Read handles and exercise the sharing required by child processes without launching one. Runtime cases are UNRUN; Windows delete/write exclusion and Unix 0700/0600 modes require platform execution. No global temp enumeration, environment changes, corpus access or child processes.",
       "xmlDocumentation": "Adjacent authored summary checked; applicable parameters/results and ownership failures reviewed.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@226:77",
+      "kind": "lambda_expression",
+      "line": 226,
+      "lfNormalizedCallableSha256": "e98c61a06382fe127e1a00a941f23d4788d2ea762781787daff0749a3ff298ab",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Returns an invalid-capability/negative-limit, pre-canceled or null-input operation to the asynchronous assertion. Validation fails before any temporary allocation. The pre-canceled branch retains its exact token before checking other arguments; no native, filesystem or cancellation-callback work is started.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
+      "reviewStatus": "source-reviewed; runtime UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "name": "lambda@229:57",
+      "kind": "lambda_expression",
+      "line": 229,
+      "lfNormalizedCallableSha256": "1d95f5188c4c659dd4c3fc6e50c2da86f5f08315608819d3bbc4a9b04b1a15c7",
+      "workingTreeSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "lfNormalizedSourceSha256": "af9b24043541ef33e67dbcee3a0a03bdbbc1ca2223694263554b3d6eb5e69ea3",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Returns an invalid-capability/negative-limit, pre-canceled or null-input operation to the asynchronous assertion. Validation fails before any temporary allocation. The pre-canceled branch retains its exact token before checking other arguments; no native, filesystem or cancellation-callback work is started.",
+      "xmlDocumentation": "Inline callback behavior is covered by the enclosing documented test; the anonymous expression has no independent XML declaration.",
       "reviewStatus": "source-reviewed; runtime UNRUN"
     },
     {
@@ -551,10 +720,10 @@
       "https://raw.githubusercontent.com/dotnet/runtime/v10.0.0/src/libraries/System.Private.CoreLib/src/System/IO/Directory.Unix.cs"
     ]
   },
-  "reviewGeneratorSha256": "5532075eb5cca620611b1216995f719b14d009a8fe9b6027c6d9c5da31300691",
+  "reviewGeneratorSha256": "f668e3aebb8a2b900dc77b21b2cd86d62567e1d5a07f1d5336e42b1419b7cbd2",
   "validation": {
     "csharpSyntax": "Four C# sources parsed with tree-sitter without error/missing flags.",
-    "xmlDocumentation": "Adjacent XML summaries verified for all 30 authored callables.",
+    "xmlDocumentation": "Adjacent XML summaries verified for 30 authored methods/constructors/explicit accessors; 12 anonymous callbacks are reviewed within their documented tests.",
     "expandedSyntheticCases": 17,
     "sdkInvocations": 0,
     "childProcessesLaunched": 0,
@@ -566,5 +735,13 @@
       "Exact cap+1 cleanup tests use synthetic borrowed streams, not codecs or external corpora.",
       "Child readability is exercised through the same ordinary pathname-open sharing behavior without launching a process."
     ]
+  },
+  "coverageAmendment": {
+    "priorReviewSha256": "d11b45b80f803041a7367f5b485130a1f00c80a1d3b381fbb6f03ea62506fd52",
+    "reviewedSourceCommit": "e3ede77a6920d1a2ed842615ea63cb647b9d6d58",
+    "addedAnonymousCallableCount": 12,
+    "retainedOuterCallableCount": 30,
+    "productionAndTestBytesUnchanged": true,
+    "reason": "Completes the explicit anonymous-callable rows required by the current independent source census."
   }
 }

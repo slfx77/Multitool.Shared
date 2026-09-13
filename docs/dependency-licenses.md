@@ -26,8 +26,11 @@ Examples from the restored manifests:
 | Microsoft.WindowsAppSDK | 2.4.0 | Package-provided license.txt; file hash recorded |
 | Microsoft.Windows.SDK.BuildTools | 10.0.26100.4654 | Legacy Windows SDK license URL; additional review required |
 
-The shared repository's 0BSD declaration applies to its original authored code.
-It does not replace dependency licenses, imported notices, or any application's
-existing license. No application was relicensed in this increment. Provenance
-and ownership of existing forked/imported source remain separate review work;
-an absence of a package dependency does not establish ownership of source code.
+The shared repository's 0BSD declaration applies to its original authored code
+and owned adaptations explicitly recorded in [the ownership ledger](owned-source-licensing.md).
+The reviewed `Media/Images/PixelBuffers.cs` adaptation is now under 0BSD;
+its copied AWT/NMT MIT notices have been removed while source provenance remains.
+Dependency licenses and genuine imported-code notices retain their own terms.
+Other extracted scopes and application roots still require their recorded
+ownership/distribution reviews before changing their existing terms. An absence
+of package dependencies alone does not establish source ownership.

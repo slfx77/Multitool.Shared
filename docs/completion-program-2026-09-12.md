@@ -6,6 +6,10 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
+The latest combined source candidates are Shared `91d4512` and AWT `12b4e87`.
+Their [shared browser filtering increment](#shared-browser-filtering-candidate)
+adds actual control/controller adoption; builds and native acceptance remain open.
+
 ## Foundation milestones
 
 | Milestone | Remaining implementation and acceptance |
@@ -295,7 +299,7 @@ because the 4 GiB admission requirement remained unmet. Receipt:
 
 ## Original export and native startup candidates
 
-The current combined implementation candidates are Shared
+The original-export implementation checkpoints are Shared
 `1c5a95bf808278b8a4e71a6a3f2ce47abf776aca` on
 `codex/foundation-integration-v1` and AWT
 `71bbcd74ea935ef0fdfa7176c8df868a13702ab8` on
@@ -416,3 +420,63 @@ failure or justifies a production retry/lease change.
 Receipts: `TestOutput/cache-native-eventpipe-v1/receipt.json` and
 `full-profile/execution.json`, `full-profile/diagnostic-summary.json` beneath that
 directory. Native application interaction and newer-source acceptance remain open.
+
+## Shared browser filtering candidate
+
+The combined implementation branches now contain Shared
+`91d451237e68252e26e8e1a3ccd8171abecc30d5` and complete AWT source
+`12b4e8779a0fc8e176494b65c6a85749405b3f7d`, with that exact submodule pin.
+The same checkpoints are retained on `work/browser-filter-v1` and
+`migration/browser-filter-v1`. Earlier export/native/browser/waveform candidates
+remain included; their recorded validation still belongs to the named revisions.
+Original application HEADs, index bytes and unrelated work remain preserved.
+
+Shared now implements literal metadata search and predicate filtering through
+`BrowserFilterController<TItem>`. It copies a source sequence, borrows its item
+objects and publishes one retained read-only observable collection. Evaluation
+failures preserve the prior filter/source/results; equivalent reference-ordered
+results do not reset the gallery. Selection, export checks, generations and
+resource ownership remain with the existing session and adapters. Native
+notification failures are explicitly post-commit failures, and retained backing
+capacity is accounted for separately from active item references.
+
+The native `BrowserFilterToolbar` composes search, the existing List/Thumbnail
+selector and an optional contextual filter dropdown in one row. It uses the
+window's shared localization controller, including detached flyout content, and
+the existing visibility/lifecycle service. Pane departure dismisses its popup;
+language updates do not change query text, view mode or source. Disposal drains
+accepted view-setting writes.
+
+AWT Textures now instantiates both shared implementations. Its small canvas
+adapter retains filename/path/identifier search and depth, size and transparency
+rules. The pane retains the same tile objects, hidden preview/export target,
+source recovery option, decoder/cache ownership and independent export jobs.
+The former local substring/projection implementation is removed from this
+candidate. Export Selected still uses the retained occurrence; Export Shown still
+captures visible occurrences. This increment does not add checked-export UI to
+Textures or complete TB1.
+
+Shared has 28 new controller cases and AWT has 17 adapter cases, all authored and
+unrun. Source checks bind 68 Shared and 36 application callable reviews, five
+changed AWT source files, 49 preserved files, 209 preserved callable bodies and
+all 12 earlier application candidate documents. Independent checks recompute the
+source/callable hashes and verify exact parent and submodule identities. Markup
+well-formedness, handler names and syntax parsing are source checks; they do not
+establish XAML compilation, native binding behavior or test acceptance.
+
+The actual committed consumers still need locked restore/build/test/publish and
+native search/filter, mode/scroll, retained preview, keyboard, resizing,
+localization, source-replacement and disposal checks. The existing 4 GiB build
+admission requirement remains unmet; no SDK or new native run is claimed here.
+The native waveform fix and the previous operation/renderer tests remain pending.
+Audio grouped rows, artwork/video posters, portraits, other consumer migrations
+and the full six-milestone program remain open.
+
+Implementation and acceptance records are in the named candidates' Shared
+`docs/browser-filter-{core,toolbar}-v1.md` and AWT
+`docs/browser-filter-candidate.{md,json}`, with adjacent source-hashed complexity
+reviews. Main Shared TestOutput `browser-filter-toolbar-v1` and
+`browser-filter-awt-v1` preserve the review and commit checks. The backup refresh
+is recorded separately in
+`TestOutput/build-coordination-adoption-20260912/durability-v9.json`; its result
+determines durable coverage. Earlier backup receipts and measurements are retained.

@@ -42,12 +42,13 @@ application HEADs and staging are retained. Validation clones live outside the
 original repositories under `C:\dev\Multitool-validation\20260912-build-v1`.
 
 The completion record also tracks the combined AWT browser/native/audio/export candidate
-`71bbcd74ea935ef0fdfa7176c8df868a13702ab8`, descended from complete checkpoint
+`12b4e8779a0fc8e176494b65c6a85749405b3f7d`, descended from complete checkpoint
 `10a1e8832e4dddaa3263c421a8a78c5fff2420e2`, the separate BMT material candidate,
 and shared waveform processing/native presentation. These are implementation
 branches with explicit acceptance gaps, not replacements for the historical
 accepted boundaries below. AWT Textures now has a candidate using Shared's actual
-List/Thumbnail controls; its remaining browser/export workflow and the other
+List/Thumbnail controls, filter controller and compact native search/filter
+toolbar; its remaining browser/export workflow and the other
 consumers still require their own migration and parity gates.
 
 AWT's current candidate also routes Archive GUI and CLI original-byte exports
@@ -60,6 +61,13 @@ Three [actual donor CLI observations](completion-program-2026-09-12.md#runtime-b
 now bind original-byte, Unicode-name and partial-failure behavior to preserved
 binaries and their relevant compiled source. They confirm the documented invalid-size
 preflight difference; they do not run the new adapter or close its application gate.
+
+The latest [browser filtering candidate](completion-program-2026-09-12.md#shared-browser-filtering-candidate)
+removes Textures' local visible-collection rebuilding and substring matching.
+Canvas rules remain in its adapter; hidden preview focus, visible-export scope,
+source recovery and existing image jobs retain their behavior in source. The 17
+new AWT cases and 28 new Shared cases are unrun. Actual XAML/native interaction,
+all four consumer gates and audio's grouped-row adaptation remain outstanding.
 
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.

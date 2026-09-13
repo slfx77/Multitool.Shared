@@ -97,6 +97,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.NativeViewportProbeWindow(arguments[2])
                 : arguments.Length == 4 && arguments[1] == "--window-lifetime-probe"
                 ? new WindowLifetimeProbe(arguments[2], arguments[3])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-retirement-probe"
+                ? new ThumbnailRetirementProbe(arguments[2])
                 : new GalleryWindow();
             _window.Activate();
         }

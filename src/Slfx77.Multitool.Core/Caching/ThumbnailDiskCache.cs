@@ -28,24 +28,32 @@ public sealed class ThumbnailDiskCache
     /// <param name="directory">The application's cache directory, separate from sources and user exports.</param>
     /// <param name="maximumBytes">Logical file-byte budget, including 1 KiB reserved for internal metadata.</param>
     /// <param name="maximumEntries">Total entry bound; each shard receives the rounded-down one-sixteenth share.</param>
+    /// <param name="cancellationToken">Cancels root lease admission and initialization between filesystem operations.</param>
     /// <exception cref="ArgumentOutOfRangeException">The quotas cannot accommodate sixteen one-pixel entries.</exception>
     /// <exception cref="IOException">Storage is unavailable or linked.</exception>
     /// <exception cref="InvalidDataException">Storage metadata is corrupt or records different quotas.</exception>
+    /// <exception cref="OperationCanceledException">Initialization was canceled; complete prior configuration remains reusable.</exception>
+    /// <remarks>Synchronous filesystem calls cannot be interrupted. For P path characters and C components, directory
+    /// traversal takes O(P*C) string work and O(P) auxiliary storage, plus external filesystem costs; configuration and
+    /// shard initialization have fixed bounds. Root lease contention retains its
+    /// two-second retry budget and observes cancellation between attempts.</remarks>
     public ThumbnailDiskCache(string directory, long maximumBytes = DefaultMaximumBytes,
-        int maximumEntries = DefaultMaximumEntries)
+        int maximumEntries = DefaultMaximumEntries, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumBytes,
             MetadataReserve + ShardCount * (ThumbnailCacheFile.HeaderLength + 4L));
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumEntries, ShardCount);
+        cancellationToken.ThrowIfCancellationRequested();
         StoragePath = Path.GetFullPath(directory);
         MaximumBytes = maximumBytes;
         MaximumEntries = maximumEntries;
         _shardBytes = (maximumBytes - MetadataReserve) / ShardCount;
         _shardEntries = maximumEntries / ShardCount;
-        EnsureDirectory(StoragePath);
-        using (ThumbnailCacheFileLease.Acquire(Path.Combine(StoragePath, ".lease"), CancellationToken.None))
-            VerifyConfiguration();
+        EnsureDirectory(StoragePath, cancellationToken);
+        using (ThumbnailCacheFileLease.Acquire(Path.Combine(StoragePath, ".lease"), cancellationToken))
+            VerifyConfiguration(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         _shards = Enumerable.Range(0, ShardCount)
             .Select(index => new ThumbnailCacheShard(Path.Combine(StoragePath, index.ToString("x2",
                 System.Globalization.CultureInfo.InvariantCulture)))).ToArray();
@@ -179,13 +187,19 @@ public sealed class ThumbnailDiskCache
     /// <summary>Selects a fixed quota shard from the digest, without trusting input paths.</summary>
     private ThumbnailCacheShard GetShard(ThumbnailCacheKey key) => _shards[key.DigestBytes[0] & (ShardCount - 1)];
 
-    /// <summary>Creates one owned directory and refuses a reparse-point redirection.</summary>
-    private static void EnsureDirectory(string path)
+    /// <summary>Creates owned path components and refuses a reparse-point redirection.</summary>
+    /// <param name="path">The full cache-owned directory path.</param>
+    /// <param name="cancellationToken">Cancels before filesystem access to the next component.</param>
+    /// <exception cref="OperationCanceledException">The caller canceled between directory operations.</exception>
+    /// <exception cref="IOException">A component is linked or cannot be created.</exception>
+    private static void EnsureDirectory(string path, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var current = Path.GetPathRoot(path)!;
         foreach (var segment in path[current.Length..].Split(Path.DirectorySeparatorChar,
                      StringSplitOptions.RemoveEmptyEntries))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             current = Path.Combine(current, segment);
             if (Directory.Exists(current) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Thumbnail cache directories cannot be filesystem links.");
@@ -193,9 +207,14 @@ public sealed class ThumbnailDiskCache
         }
     }
 
-    /// <summary>Creates or verifies the fixed configuration under the root lease.</summary>
-    private void VerifyConfiguration()
+    /// <summary>Creates or verifies the fixed configuration under the root lease without publishing a partial file.</summary>
+    /// <param name="cancellationToken">Cancels before reads or publication; a complete existing configuration is preserved.</param>
+    /// <exception cref="OperationCanceledException">The caller canceled between filesystem operations.</exception>
+    /// <exception cref="IOException">Configuration storage is linked or unavailable.</exception>
+    /// <exception cref="InvalidDataException">Existing configuration does not match this cache's bounds.</exception>
+    private void VerifyConfiguration(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Span<byte> expected = stackalloc byte[28];
         "MTCFG001"u8.CopyTo(expected);
         BinaryPrimitives.WriteInt64LittleEndian(expected.Slice(8, 8), MaximumBytes);
@@ -208,12 +227,14 @@ public sealed class ThumbnailDiskCache
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Thumbnail cache configuration cannot be a filesystem link.");
             using var existing = File.OpenRead(path);
+            cancellationToken.ThrowIfCancellationRequested();
             Span<byte> actual = stackalloc byte[28];
             if (existing.Length != actual.Length) throw new InvalidDataException("Thumbnail cache configuration is invalid.");
             existing.ReadExactly(actual);
             if (!actual.SequenceEqual(expected)) throw new InvalidDataException("Thumbnail cache configuration does not match its recorded quotas.");
             return;
         }
+        cancellationToken.ThrowIfCancellationRequested();
         var pending = path + ".new";
         File.Delete(pending);
         using (var created = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -221,6 +242,8 @@ public sealed class ThumbnailDiskCache
             created.Write(expected);
             created.Flush(flushToDisk: true);
         }
+        // Cancellation can leave this private pending file; the next holder removes it before creating configuration.
+        cancellationToken.ThrowIfCancellationRequested();
         File.Move(pending, path);
     }
 

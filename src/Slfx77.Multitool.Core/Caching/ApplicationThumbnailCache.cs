@@ -6,7 +6,11 @@ namespace Slfx77.Multitool.Core.Caching;
 /// the shared disk cache coordinates other windows and processes using the same directory.</remarks>
 public sealed class ApplicationThumbnailCache
 {
-    private readonly Lazy<ThumbnailDiskCache> _cache;
+    private readonly object _initializationGate = new();
+    private readonly string? _explicitDirectory;
+    private ThumbnailDiskCache? _cache;
+    private bool _initializing;
+    private bool _initializationFailed;
     private string? _lastError;
 
     /// <summary>Retains an application identity and optional location without creating or reading storage.</summary>
@@ -18,10 +22,8 @@ public sealed class ApplicationThumbnailCache
     {
         ValidateApplicationId(applicationId);
         if (directory is not null) ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-        var explicitDirectory = directory is null ? null : Path.GetFullPath(directory);
+        _explicitDirectory = directory is null ? null : Path.GetFullPath(directory);
         ApplicationId = applicationId;
-        _cache = new Lazy<ThumbnailDiskCache>(() => new ThumbnailDiskCache(explicitDirectory ?? DefaultDirectory(applicationId)),
-            LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     /// <summary>The invariant application identity used for the default storage directory.</summary>
@@ -31,15 +33,63 @@ public sealed class ApplicationThumbnailCache
 
     /// <summary>Opens the common cache once on the requesting worker; unavailable storage leaves decoding usable.</summary>
     /// <returns>The common cache, or null when initialization fails during this owner's lifetime.</returns>
-    /// <remarks>Only successful initialization publishes an instance. A recorded initialization failure is
-    /// retained by this owner; constructing another window owner permits another attempt.</remarks>
-    public ThumbnailDiskCache? TryOpen()
+    /// <remarks>Preserves the parameterless entry point used by existing method-group callers.</remarks>
+    public ThumbnailDiskCache? TryOpen() => TryOpen(CancellationToken.None);
+
+    /// <summary>Opens the common cache while allowing this caller to cancel initialization or admission behind another producer.</summary>
+    /// <param name="cancellationToken">Cancels waiting and initialization between filesystem operations.</param>
+    /// <returns>The shared instance, or null after a retained storage initialization failure.</returns>
+    /// <exception cref="OperationCanceledException">This caller canceled; the owner remains available for another attempt.</exception>
+    /// <remarks>
+    /// One producer initializes outside the admission gate. Cancellation never publishes a partial instance or
+    /// retains a failed initialization. Storage failures remain retained for this owner's lifetime. A canceled
+    /// waiter does not cancel the active initializer. Synchronous filesystem calls cannot be interrupted.
+    /// Admission uses constant auxiliary state per caller; elapsed time includes the active initializer's
+    /// filesystem costs or this caller's cancellation. A published-cache lookup takes constant time.
+    /// </remarks>
+    public ThumbnailDiskCache? TryOpen(CancellationToken cancellationToken)
     {
-        try { return _cache.Value; }
+        cancellationToken.ThrowIfCancellationRequested();
+        var published = Volatile.Read(ref _cache);
+        if (published is not null) return published;
+
+        using var cancellation = cancellationToken.UnsafeRegister(
+            static state => WakeInitializationWaiters(state!), _initializationGate);
+        lock (_initializationGate)
+        {
+            while (_initializing)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Monitor.Wait(_initializationGate);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_cache is not null) return _cache;
+            if (_initializationFailed) return null;
+            _initializing = true;
+        }
+
+        try
+        {
+            var created = new ThumbnailDiskCache(_explicitDirectory ?? DefaultDirectory(ApplicationId),
+                cancellationToken: cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            Volatile.Write(ref _cache, created);
+            return created;
+        }
         catch (Exception error) when (IsStorageFailure(error))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Volatile.Write(ref _lastError, error.Message);
+            lock (_initializationGate) _initializationFailed = true;
             return null;
+        }
+        finally
+        {
+            lock (_initializationGate)
+            {
+                _initializing = false;
+                Monitor.PulseAll(_initializationGate);
+            }
         }
     }
 
@@ -50,7 +100,7 @@ public sealed class ApplicationThumbnailCache
     public bool Clear(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var cache = TryOpen();
+        var cache = TryOpen(cancellationToken);
         if (cache is null) return false;
         try
         {
@@ -63,6 +113,13 @@ public sealed class ApplicationThumbnailCache
             Volatile.Write(ref _lastError, error.Message);
             return false;
         }
+    }
+
+    /// <summary>Wakes admission waiters so each can observe its own cancellation without stopping another initializer.</summary>
+    /// <param name="gate">The owner's short-lived initialization state lock.</param>
+    private static void WakeInitializationWaiters(object gate)
+    {
+        lock (gate) Monitor.PulseAll(gate);
     }
 
     /// <summary>Rejects identifiers that could redirect, alias or prevent creation of a child directory.</summary>

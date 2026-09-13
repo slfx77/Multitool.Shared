@@ -5,7 +5,7 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Retains one source decoder until its bounded worker finishes.</summary>
-internal sealed class ThumbnailSession<TReference> : IDisposable where TReference : notnull
+internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
     private readonly CancellationTokenRegistration _sourceCancellation;
 
@@ -30,6 +30,17 @@ internal sealed class ThumbnailSession<TReference> : IDisposable where TReferenc
         static image => image?.Pixels.Length ?? 1);
     /// <summary>The token retired with this source snapshot.</summary>
     public CancellationToken Token => Worker.CancellationToken;
+
+    /// <summary>Requests cancellation and asynchronously drains work before releasing the captured decoder and cache.</summary>
+    /// <returns>Completion after the active callback and source-cancellation callback have returned.</returns>
+    /// <remarks>Cancellation callbacks execute synchronously. They must not wait for worker disposal or UI dispatch.</remarks>
+    public async ValueTask DisposeAsync()
+    {
+        Worker.Cancel();
+        await _sourceCancellation.DisposeAsync().ConfigureAwait(false);
+        await Worker.DisposeAsync().ConfigureAwait(false);
+        Cache.Clear();
+    }
 
     /// <summary>Drains work before releasing the captured decoder and cache.</summary>
     public void Dispose()

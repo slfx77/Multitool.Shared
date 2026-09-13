@@ -4,13 +4,17 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Runs AWT's bounded thumbnail pipeline with application-owned decoders and exact references.</summary>
-public sealed class ThumbnailLoader<TReference> : IDisposable where TReference : notnull
+/// <remarks>Lifecycle and request methods run on the owning UI thread. Decoders never wait for UI dispatch.
+/// Cancellation callbacks execute synchronously and must not wait for this loader's retirement.</remarks>
+public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
     private readonly DispatcherQueue _dispatcher;
     private readonly int _cellPixels;
     private readonly double _deviceScale;
     private ThumbnailSession<TReference>? _session;
     private bool _disposed;
+    private Task _retirement = Task.CompletedTask;
+    private int _retirementInvocationDepth;
 
     /// <summary>Creates a loader for one gallery's device-pixel cell size and presentation dispatcher.</summary>
     public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale)
@@ -23,19 +27,79 @@ public sealed class ThumbnailLoader<TReference> : IDisposable where TReference :
         _deviceScale = deviceScale;
     }
 
-    /// <summary>Publishes a new source before cancelling and draining the old source's decoder.</summary>
+    /// <summary>Publishes a new source before canceling and draining the old source's decoder.</summary>
     /// <param name="decode">Returns a fitted, owned RGBA buffer; expected format failures return null.</param>
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     public void BeginSession(Func<TReference, int, CancellationToken, DecodedImage?> decode, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(decode);
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ThrowIfSynchronousRetirementReentry();
         var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken);
-        Interlocked.Exchange(ref _session, next)?.Dispose();
+        RetireAsync(Interlocked.Exchange(ref _session, next)).GetAwaiter().GetResult();
     }
 
     /// <summary>Stops decoding before the source owner releases its resources.</summary>
-    public void ClearSession() => Interlocked.Exchange(ref _session, null)?.Dispose();
+    public void ClearSession()
+    {
+        ThrowIfSynchronousRetirementReentry();
+        ClearSessionAsync().GetAwaiter().GetResult();
+    }
+
+    /// <summary>Detaches and requests cancellation before asynchronously waiting for the decoder to finish.</summary>
+    /// <returns>Completion of this and all previously detached workers, before their sources may be released.</returns>
+    /// <remarks>Cancellation callbacks still execute synchronously; their latency is external to asynchronous worker draining.</remarks>
+    public ValueTask ClearSessionAsync() => new(RetireAsync(Interlocked.Exchange(ref _session, null)));
+
+    /// <summary>Retains every detached worker's completion so overlapping clear and shutdown calls drain all work.</summary>
+    /// <param name="session">The just-detached session, or null when another clear already detached it.</param>
+    /// <returns>The retained worker-drain task, including any previously detached sessions.</returns>
+    private Task RetireAsync(ThumbnailSession<TReference>? session)
+    {
+        if (session is null) return _retirement;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _retirement = Task.WhenAll(_retirement, completion.Task);
+        _retirementInvocationDepth++;
+        try
+        {
+            // Publish the pending ownership boundary before a cancellation callback can reenter this loader.
+            _ = CompleteRetirementAsync(session, completion);
+        }
+        finally
+        {
+            _retirementInvocationDepth--;
+        }
+        return _retirement;
+    }
+
+    /// <summary>Completes the already published ownership boundary after session cleanup finishes or fails.</summary>
+    /// <param name="session">The detached worker and its cache.</param>
+    /// <param name="completion">The completion observed by reentrant and overlapping lifecycle calls.</param>
+    /// <returns>Completion after its result has been forwarded without depending on UI dispatch.</returns>
+    private static async Task CompleteRetirementAsync(ThumbnailSession<TReference> session, TaskCompletionSource completion)
+    {
+        try
+        {
+            await session.DisposeAsync().ConfigureAwait(false);
+            completion.TrySetResult();
+        }
+        catch (OperationCanceledException exception)
+        {
+            completion.TrySetCanceled(exception.CancellationToken);
+        }
+        catch (Exception exception)
+        {
+            completion.TrySetException(exception);
+        }
+    }
+
+    /// <summary>Rejects synchronous waits initiated by a cancellation callback during this loader's own retirement.</summary>
+    /// <exception cref="InvalidOperationException">A callback would synchronously wait for its own completion.</exception>
+    private void ThrowIfSynchronousRetirementReentry()
+    {
+        if (_retirementInvocationDepth != 0)
+            throw new InvalidOperationException("A thumbnail cancellation callback cannot synchronously wait for its own retirement.");
+    }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
     public void Request(ThumbnailItem<TReference> item)
@@ -55,9 +119,17 @@ public sealed class ThumbnailLoader<TReference> : IDisposable where TReference :
     /// <summary>Releases the current worker and all cached decoded images once.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        ThrowIfSynchronousRetirementReentry();
         _disposed = true;
         ClearSession();
+    }
+
+    /// <summary>Stops accepting sessions and asynchronously drains every detached decoder before source release.</summary>
+    /// <returns>The retained completion shared with overlapping clear or disposal calls.</returns>
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        return ClearSessionAsync();
     }
 
     /// <summary>Skips recycled tiles, then decodes and publishes through two source-generation checks.</summary>

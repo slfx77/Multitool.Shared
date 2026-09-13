@@ -7,6 +7,13 @@ accepted checkpoints, native viewer work, application migrations, recovery tools
 dialogue work and quality obligations remain active. This document records scope
 and acceptance criteria; it does not claim the additions are implemented.
 
+Shared `975553c` and NMT `7860d0ff` add the first-frame processing branch for TB2
+and repair shared table behavior for TB1. The existing NMT gallery still displays
+its video fallback symbol. The first-frame adapter does not satisfy the accepted
+seekable-video timestamp default below; bounded target-frame decoding, persistent
+cache and source-lease integration precede complete poster adoption. All 71 new
+cases are unrun; see [the source boundary](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+
 ## Placement in the existing program
 
 | Scope ID | Addition | Existing Foundation milestone | Current boundary |

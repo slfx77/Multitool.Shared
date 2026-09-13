@@ -6,8 +6,9 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest Shared source candidate is `f280ba0`, adopted by NMT `2312cce8`
-for [shared tables and video browsing](#shared-tables-and-nmt-video-browser-candidate).
+The latest Shared source candidate is `975553c`, adopted by NMT `7860d0ff`
+for [table repairs and bounded first-frame processing](#table-repairs-and-first-frame-processing-candidate).
+It retains the preceding [shared tables and video browsing](#shared-tables-and-nmt-video-browser-candidate).
 AWT `54175f2` retains its exact Shared `0aee567` pin and the earlier grouped Audio,
 texture/filter, native and operation work. These independently pinned candidates
 still require current builds and native acceptance.
@@ -608,3 +609,64 @@ Shared `docs/checked-gallery-v1.md`, `docs/nmt-table-extraction-candidate.md` an
 NMT `docs/video-browser-candidate.md`, with their source-hashed manifests. The
 next durability receipt is `TestOutput/build-coordination-adoption-20260912/durability-v11.json`;
 backup completion requires that receipt's successful independent restore/hash checks.
+
+## Table repairs and first-frame processing candidate
+
+Shared `975553ca7a97bfc0382df4735a76cb806d31114c` and NMT
+`7860d0ffa78b59d86d503b008642a1a17ee06a04` continue the six milestones and TB1–TB6.
+Shared's integration branch contains the candidate; NMT's complete source checkpoint
+records its exact Shared gitlink. AWT and the other application checkpoints retain
+their existing pins. Original application HEADs/indexes and NMT's release README
+remain preserved; there is no push, release or publication in this increment.
+
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| Portable table repairs | Reference-equality subscriptions, normalized notification roots, independently classified text/byte/duration ordering | NMT adopts these through its existing shared table facade and exact pin | 10 new cases unrun; native selection/sort/column checks pending |
+| Shared video poster | One borrowed next frame becomes bounded, independently owned RGBA through the existing media contracts | NMT's portable wrapper invokes this actual Shared processing implementation | 19 new cases unrun; other format adapters pending |
+| Bounded VID1 first frame | Complete chunk/tag census with one compressed-frame allocation; existing parser/decoder semantics and cooperative cancellation | One-frame NMT `IVideoSource`; existing gallery and playback remain at the previous adoption | 42 new cases unrun; retail-frame, memory and native checks pending |
+
+Mixed table strings now sort as null, ordinary text, byte sizes, then durations
+ascending, with reversed class order descending. Same-kind natural/quantity order
+and stable equal-quantity ties remain. This is an explicit GUI compatibility repair
+for the former nontransitive comparisons. Nested-object property notifications and
+arbitrary custom-comparable contracts remain documented boundaries, not newly
+claimed implementation.
+
+The VID1 path does not buffer the whole video. It caps the first inclusive VIDD
+chunk at 16 MiB and admits dimensions before payload/decoder allocation: at most
+2,048 per axis and 1,048,576 pixels. It retains the parser's bounded compressed
+copies and decoder state. Only the first compressed bitstream is parsed; later tags
+are inspected for count/variant correspondence. Existing playback, conversion and
+archive buffering are unchanged. The new wrapper leaves its borrowed stream open,
+disposes its decoder adapter and returns an independently owned shared poster.
+
+This is **first-frame processing only**. The accepted seekable recipe remains 10%
+of duration capped at one second. VID1 already has known timing and seeking; the
+limited adapter's `CanSeek = false` does not complete that default. Bounded decoding
+to the requested timestamp, persistent cache identity and window-source leases
+must precede completed gallery adoption. Effective diagnostic decoder options also
+need a cache policy: one option is statically latched, so current environment values
+alone are insufficient after an in-process change. No UI poster or TB2 completion
+is claimed.
+
+Source review covers 48 table callables, 26 shared-poster callables and 57 NMT
+callables. Seventy-one legacy method bodies and 339 CLI/UI/prior-video-test files
+are preserved, including all 220 CLI files. The earlier 119-file receipt missed CLI
+because Git's path was `CLI`, not `Cli`; both receipt generations and the explicit
+correction are retained. Review also corrected composed source-name-length and
+external borrowed-memory accessor costs. None of these checks executes C#.
+
+All **71 new cases are unrun**. Current observations remain below the 4 GiB build
+admission threshold. The committed wrapper receives an observational dry run only;
+fresh builds, tests, native interaction, private-frame parity and final platform
+publish gates remain outstanding. The synthetic pixel comparison can exercise
+neutral fallback and is not retail rendering evidence.
+
+Source receipts are in `TestOutput/video-poster-foundation-v1` (final source receipt:
+`source-verification-reviewed.json`), `TestOutput/table-ordering-fixes-v1` and
+`TestOutput/vid1-poster-tests-v1`. Tracked candidate documents are Shared
+`docs/video-poster-recipe-v1.md`, `docs/table-ordering-fixes-v1.md` and NMT
+`docs/video-poster-candidate.md`, with their scoped source-hashed reviews.
+The next durability record is
+`TestOutput/build-coordination-adoption-20260912/durability-v12.json`;
+backup completion requires its independent restored-bundle and evidence-hash checks.

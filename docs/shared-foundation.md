@@ -1,5 +1,12 @@
 # Shared GUI and processing foundation
 
+The latest source increment, Shared `975553c` / NMT `7860d0ff`, repairs portable
+table subscriptions/path notifications/mixed-string ordering and adds one shared
+first-frame RGBA poster recipe with a bounded NMT VID1 adapter. This is processing
+composition, with 71 authored unrun cases; gallery/cache poster adoption and the
+accepted seekable timestamp selection remain pending. Earlier component evidence
+below retains its own source boundary. See the [current completion record](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported
 capabilities and supply game-specific readers, interpretation and rendering

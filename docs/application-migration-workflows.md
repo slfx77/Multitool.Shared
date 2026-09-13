@@ -34,6 +34,16 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
+NMT's latest continuation is `7860d0ffa78b59d86d503b008642a1a17ee06a04` in
+`C:/dev/Multitool-validation/20260912-video-posters/NeversoftMultitool`, pinning Shared
+`975553ca7a97bfc0382df4735a76cb806d31114c`. It retains the preceding Video browser
+and adds a portable first-frame decoder/recipe composition plus shared table repairs.
+The original UI and all 220 CLI files are unchanged from `2312cce8`; the new poster
+path is not connected to gallery/cache requests yet. Its 42 NMT cases and 29 Shared
+cases are unrun. The accepted seekable 10%-of-duration/capped-at-one-second recipe,
+source leases, persistent identity, native checks and current builds remain open.
+See [the current boundary](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The
 [completion checkpoint record](completion-program-2026-09-12.md) identifies the

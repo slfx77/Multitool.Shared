@@ -16,6 +16,12 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
+The latest incremental source checkpoint is Shared `975553c` / NMT `7860d0ff`.
+It repairs three shared table defects and composes bounded VID1 first-frame decoding
+with the shared poster recipe. The 71 new cases are unrun; seekable timestamp
+selection, persistent poster cache and actual gallery adoption remain outstanding.
+See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+
 ## Baseline
 
 Source snapshots include tracked modifications and nonignored untracked source.

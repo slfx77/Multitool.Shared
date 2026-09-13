@@ -9,3 +9,10 @@ The repository root 0BSD license does not replace those terms.
 
 This scope covers the gallery extraction, not every file in this directory.
 Game-format decoding, source catalogs and export policy remain application adapters.
+
+`BrowserFilterToolbar.xaml` and `.xaml.cs` are newly authored compositions of
+native WinUI controls, the existing shared `BrowserViewSelector`, and the shared
+localization and presentation-lifetime services. They do not copy an application
+decoder or filtering implementation and use the repository's existing 0BSD
+terms. The adjacent AWT MIT notice remains applicable to the gallery extraction
+described above; this addition does not relicense those donor files.

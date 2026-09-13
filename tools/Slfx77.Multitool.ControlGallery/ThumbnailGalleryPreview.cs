@@ -1,7 +1,7 @@
-using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Images;
@@ -13,8 +13,12 @@ namespace Slfx77.Multitool.ControlGallery;
 internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
 {
     private readonly ThumbnailGallery _gallery = new();
-    private readonly BrowserViewSelector _modeSelector = new();
-    private readonly ObservableCollection<GalleryThumbnailItem> _items = [];
+    private readonly BrowserFilterToolbar _toolbar = new();
+    private readonly BrowserFilterController<GalleryThumbnailItem> _filter = new(
+        static item => new[] { item.DisplayName, item.Metadata });
+    private readonly CheckBox _validOnly = new();
+    private readonly CheckBox _evenOnly = new();
+    private IReadOnlyList<GalleryThumbnailItem> _items = [];
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap };
     private readonly LocalizationController _localization;
     private ThumbnailLoader<int>? _loader;
@@ -33,19 +37,31 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         View.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         View.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var topRow = new Grid { ColumnSpacing = 12, MinWidth = 0 };
+        topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 0 });
+        topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         actions.Children.Add(Action("Gallery.Thumbnails.Replace", OnReplace));
         actions.Children.Add(Action("Gallery.Thumbnails.Clear", OnClear));
         actions.Children.Add(Action("Gallery.Thumbnails.Inspect", OnInspect));
-        actions.Children.Add(_modeSelector);
-        _ = _modeSelector.InitializeAsync(_gallery, localization);
-        View.Children.Add(actions);
+        var filters = new StackPanel { Spacing = 8 };
+        ConfigureFilter(_validOnly, "Gallery.Thumbnails.ValidOnly");
+        ConfigureFilter(_evenOnly, "Gallery.Thumbnails.EvenOnly");
+        filters.Children.Add(_validOnly);
+        filters.Children.Add(_evenOnly);
+        _toolbar.Filters = filters;
+        _toolbar.SearchChanged += OnSearchChanged;
+        _ = _toolbar.InitializeAsync(_gallery, localization);
+        topRow.Children.Add(_toolbar);
+        Grid.SetColumn(actions, 1);
+        topRow.Children.Add(actions);
+        View.Children.Add(topRow);
         Grid.SetRow(_gallery, 1);
         View.Children.Add(_gallery);
         Grid.SetRow(_state, 2);
         AutomationProperties.SetAutomationId(_state, "Gallery.Thumbnails.State");
         View.Children.Add(_state);
-        _gallery.ItemsView.ItemsSource = _items;
+        _gallery.ItemsView.ItemsSource = _filter.VisibleItems;
         _gallery.ThumbnailRequested += OnThumbnailRequested;
         View.Loaded += OnLoaded;
     }
@@ -64,6 +80,38 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         AutomationProperties.SetAutomationId(button, key);
         button.Click += handler;
         return button;
+    }
+
+    /// <summary>Binds a detached fixture checkbox before its first opening and observes explicit changes.</summary>
+    /// <param name="filter">The retained native checkbox.</param>
+    /// <param name="key">The fixture's display key and stable automation identity.</param>
+    private void ConfigureFilter(CheckBox filter, string key)
+    {
+        _localization.Bind(filter, ContentControl.ContentProperty, key);
+        AutomationProperties.SetAutomationId(filter, key);
+        filter.Checked += OnFilterChanged;
+        filter.Unchecked += OnFilterChanged;
+    }
+
+    /// <summary>Projects the retained source through the shared query controller without reading or generating pixels.</summary>
+    /// <param name="sender">The shared toolbar.</param>
+    /// <param name="args">The query change notification.</param>
+    private void OnSearchChanged(object? sender, EventArgs args) => ApplyFilter();
+
+    /// <summary>Combines both explicit fixture checkboxes with the current shared search text.</summary>
+    /// <param name="sender">The changed native checkbox.</param>
+    /// <param name="args">The checked or unchecked notification.</param>
+    private void OnFilterChanged(object sender, RoutedEventArgs args) => ApplyFilter();
+
+    /// <summary>Captures checkbox values before a filtering transaction and refreshes invariant diagnostics.</summary>
+    private void ApplyFilter()
+    {
+        if (_disposed) return;
+        var validOnly = _validOnly.IsChecked == true;
+        var evenOnly = _evenOnly.IsChecked == true;
+        _filter.SetFilter(_toolbar.Query, item =>
+            (!validOnly || item.Reference % 17 != 0) && (!evenOnly || item.Reference % 2 == 0));
+        Inspect();
     }
 
     /// <summary>Initializes device-correct thumbnail loading once the real window scale is available.</summary>
@@ -100,12 +148,14 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         _loader.ClearSession();
         _source?.Dispose();
         _source = new CancellationTokenSource();
-        _previous = [.. _items];
-        _items.Clear();
+        _previous = _items;
         var generation = ++_generation;
         _loader.BeginSession((reference, cellPixels, token) => Generate(reference, generation, cellPixels, token), _source.Token);
+        var items = new GalleryThumbnailItem[512];
         for (var index = 0; index < 512; index++)
-            _items.Add(new GalleryThumbnailItem { Reference = index, DisplayName = $"tile-{index / 2:D3}" });
+            items[index] = new GalleryThumbnailItem { Reference = index, DisplayName = $"tile-{index / 2:D3}" };
+        _items = items;
+        _filter.ReplaceItems(_items);
         Inspect();
     }
 
@@ -136,8 +186,9 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     /// <param name="args">The native activation.</param>
     private void OnClear(object sender, RoutedEventArgs args)
     {
-        _previous = [.. _items];
-        _items.Clear();
+        _previous = _items;
+        _items = [];
+        _filter.ReplaceItems(_items);
         Inspect();
     }
 
@@ -150,29 +201,35 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     private void Inspect()
     {
         var selected = (_gallery.ItemsView.SelectedItem as GalleryThumbnailItem)?.Reference ?? -1;
-        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode}");
+        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode};visible={_filter.VisibleItems.Count};validOnly={_validOnly.IsChecked == true};evenOnly={_evenOnly.IsChecked == true}");
     }
 
     /// <summary>Retires generated work and awaits preference writes before releasing the shared view.</summary>
     /// <returns>The retained shutdown task, including any failure reported by an earlier call.</returns>
     public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
 
-    /// <summary>Detaches loading callbacks and drains the selector before releasing realized bitmaps.</summary>
+    /// <summary>Detaches loading and filter callbacks and drains the toolbar before releasing realized bitmaps.</summary>
     private async Task DisposeCoreAsync()
     {
         _disposed = true;
         View.Loaded -= OnLoaded;
+        _toolbar.SearchChanged -= OnSearchChanged;
+        _validOnly.Checked -= OnFilterChanged;
+        _validOnly.Unchecked -= OnFilterChanged;
+        _evenOnly.Checked -= OnFilterChanged;
+        _evenOnly.Unchecked -= OnFilterChanged;
         _gallery.ThumbnailRequested -= OnThumbnailRequested;
         _source?.Cancel();
         _loader?.Dispose();
         _source?.Dispose();
         try
         {
-            await _modeSelector.DisposeAsync();
+            await _toolbar.DisposeAsync();
         }
         finally
         {
             _gallery.Dispose();
+            _filter.Dispose();
         }
     }
 }

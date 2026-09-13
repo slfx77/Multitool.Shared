@@ -1,4 +1,6 @@
 {
+  "Browser.Search": "Search",
+  "Browser.Filters": "Filters",
   "Browser.View.List": "List view",
   "Browser.View.Thumbnails": "Thumbnail view",
   "Explore.Title": "Explore",

@@ -28,6 +28,8 @@ internal static class GalleryStrings
                 ["Gallery.Thumbnails.Replace"] = "Replace source",
                 ["Gallery.Thumbnails.Clear"] = "Clear items",
                 ["Gallery.Thumbnails.Inspect"] = "Inspect tiles",
+                ["Gallery.Thumbnails.ValidOnly"] = "Valid images only",
+                ["Gallery.Thumbnails.EvenOnly"] = "Even references only",
                 ["Gallery.Video.State"] = "Inspect layout",
                 ["Gallery.Video.Retemplate"] = "Reapply video template",
                 ["Gallery.Video.Narrow"] = "Toggle video width",

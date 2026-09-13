@@ -6,14 +6,13 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest source checkpoints are Shared `dd2f851` and NMT `282f430a`, with
-that exact Shared commit pinned by the consumer. VID1 and STR now use one shared
-protected-input/hash/cache implementation; NMT's actual native gallery admits
-loose STR posters using its bounded streaming sector adapter and existing MDEC
-decoder. Forty-two new portable cases remain unrun. A forced framework override
-narrowed the restore graph against the existing complete lock and caused NU1004.
-The corrected request then timed out before memory admission; no compilation ran.
-See the [current source boundary](#shared-cache-and-str-poster-candidate).
+The latest source checkpoints are Shared `800e8da` and NMT `c86fbe08`, with
+that exact Shared commit pinned by the consumer. They retain the shared VID1/STR
+poster implementation and repair build-wrapper framework selection so locked
+restore keeps the complete declared graph. Three focused coordinator tests pass;
+the current consumer build timed out before memory admission. The 42 new poster
+cases, native checks and release acceptance remain unrun. See the
+[current source boundary](#framework-selection-correction).
 
 AWT `54175f2` retains its exact Shared `0aee567` pin and earlier grouped Audio,
 texture/filter, native and operation work. Each earlier build or runtime result
@@ -841,3 +840,42 @@ node; memory admission was not bypassed. Scoped reviews are Shared
 `docs/complexity/shared-poster-cache-v1.json` and NMT
 `shared-poster-cache-adoption-v1.json`, `str-stream-demux-v1.json`, and
 `str-posters-app-v1.json` under `docs/complexity`.
+
+## Framework selection correction
+
+Shared `800e8da4ef26c57edfc54019dca57cf04b2c6d3d` and NMT
+`c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96` continue M2 from the complete
+STR poster checkpoint. The application implementation and dependency locks
+remain unchanged from `282f430a`; adoption changes only the shared gitlink and
+adds a concrete build-behavior note. M1–M6 and TB1–TB6 retain their full scope.
+
+The maintained coordinator now forwards only `TargetFramework` for selected
+build/test/publish/pack actions. It no longer synthesizes `TargetFrameworks`,
+which incorrectly narrowed SDK restore against the complete committed lock.
+Explicit `-Action restore -Framework ...` is rejected before admission with an
+instruction to restore the complete graph. This is a deliberate wrapper argument
+repair; application CLI commands, targets and serialized output are unchanged.
+
+Three focused tests passed in 10.63 seconds using inert SDK/admission substitutes:
+eight action/framework forwarding combinations, early restore rejection and
+observational dry runs. They preserve compiler ownership arguments, caller
+environment and working directory. They do not run an SDK or establish actual
+NuGet, compiler, GUI or release acceptance. The source-hashed review covers nine
+changed/new PowerShell/Python/embedded-helper callables, records 32 preserved
+callables and retains both maintained entry points. Existing two-slot admission,
+4 GiB threshold, abandoned-owner recovery and BMT isolated defaults are unchanged.
+
+The exact committed consumer build request includes selected `net10.0`, locked
+restore, isolated compilation and one build node. It timed out before memory
+admission, with empty stdout and no SDK execution. The earlier NU1004 request,
+its captured generated graph and corrected no-override retry remain preserved
+in the preceding section. Actual selected-framework restore/build still needs
+execution against this current pin.
+
+Evidence: `TestOutput/framework-build-adoption-v1/commit-verification.json`,
+`TestOutput/framework-build-request-v1/exit.json` and the source-bound focused
+test logs retained under the Shared candidate's `TestOutput/framework-build-v1`.
+The committed review is `docs/complexity/framework-build-v1.json` in Shared.
+All 42 new poster cases and prior native/consumer checks retain their recorded
+unrun status. Other applications still require explicit pin adoption and their
+own checks; this NMT adoption does not complete M2 or any other milestone.

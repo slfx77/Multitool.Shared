@@ -16,14 +16,13 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest source checkpoints are Shared `dd2f851` and NMT `282f430a`, with
-that exact Shared commit pinned by the consumer. VID1 and STR now use one shared
-protected-input/hash/cache implementation; NMT's actual native gallery admits
-loose STR posters using its bounded streaming sector adapter and existing MDEC
-decoder. Forty-two new portable cases remain unrun. A forced framework override
-narrowed the restore graph against the existing complete lock and caused NU1004.
-The corrected request then timed out before memory admission; no compilation ran.
-See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-cache-and-str-poster-candidate).
+The latest source checkpoints are Shared `800e8da` and NMT `c86fbe08`, with
+that exact Shared commit pinned by the consumer. They retain the shared VID1/STR
+poster implementation and repair build-wrapper framework selection so locked
+restore keeps the complete declared graph. Three focused coordinator tests pass;
+the current consumer build timed out before memory admission. The 42 new poster
+cases, native checks and release acceptance remain unrun. See the
+[current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#framework-selection-correction).
 
 ## Baseline
 

@@ -34,19 +34,17 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `282f430a2576d7bafeefb1bdce5122469caae3d6` on
-`migration/str-posters-v1` in
+NMT's latest continuation is `c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96` on
+`migration/framework-build-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `dd2f8514bc5fc4bbb2b743ba782aefc202fbd556` from `work/str-posters-v1`.
-VID1 and STR use one Shared Media poster cache pipeline; the actual native
-gallery adds loose STR admission. NMT retains one sector parser for legacy
-byte-array APIs and metadata-only poster scanning. Source verification preserves
-354 prior files and all six original HEAD/index states. Forty-two new cases and
-the thirteen retained cache cases adapted to Shared remain unrun. Current build
-admission succeeded, then a forced framework override narrowed restore against
-the unchanged complete application lock, causing NU1004. The corrected request
-timed out before admission. The shared wrapper repair, current
-builds, native/corpus acceptance and the full program remain open. See [the current boundary](completion-program-2026-09-12.md#shared-cache-and-str-poster-candidate).
+Shared `800e8da4ef26c57edfc54019dca57cf04b2c6d3d` from `work/framework-build-v1`.
+Application implementation and complete locks are unchanged from `282f430a`;
+this adoption repairs only shared wrapper framework handling. Build/test/publish/
+pack select the singular framework while restore retains the full declared graph.
+Explicit restore with `-Framework` is rejected before admission. Three focused
+coordinator tests pass, while the current consumer build timed out before SDK
+admission. The STR/VID1 poster, native/corpus and full program gates remain open.
+See [the current boundary](completion-program-2026-09-12.md#framework-selection-correction).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

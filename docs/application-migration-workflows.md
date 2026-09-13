@@ -74,6 +74,16 @@ adapters, duration metadata and leased, serialized recovery. Its 41 new duration
 cases, generated grouping, playback and consumer/native acceptance remain unrun;
 artwork/posters and the other applications remain open.
 
+NMT's complete-source candidate `2312cce8a70f0c04131f4522a844aacded08b142`
+now pins Shared `f280ba08e1eab8fa01a354ca34b611248216061d`. It adopts Shared's
+actual table implementation across existing table declarations and the shared
+search/List/Thumbnail presentation in Video. Original operation checks, columns,
+controllers and CLI source remain preserved; no poster producer is present.
+Its 34 authored portable cases, current builds/publishes and native check/sort/
+filter/lifecycle acceptance remain open. See the [NMT source increment](completion-program-2026-09-12.md#shared-tables-and-nmt-video-browser-candidate).
+AWT keeps its independently recorded `0aee567` pin; broader NMT Audio, Images,
+Models/Levels and domain migrations, plus BMT/OTV adoption, remain assigned work.
+
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.
 

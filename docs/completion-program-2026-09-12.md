@@ -6,10 +6,11 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest combined source candidates are Shared `0aee567` and AWT `54175f2`.
-Their [grouped audio browser increment](#shared-grouped-audio-browser-candidate)
-adds actual AWT Audio adoption to the earlier texture/filter work; builds and native
-acceptance remain open.
+The latest Shared source candidate is `f280ba0`, adopted by NMT `2312cce8`
+for [shared tables and video browsing](#shared-tables-and-nmt-video-browser-candidate).
+AWT `54175f2` retains its exact Shared `0aee567` pin and the earlier grouped Audio,
+texture/filter, native and operation work. These independently pinned candidates
+still require current builds and native acceptance.
 
 ## Foundation milestones
 
@@ -543,3 +544,67 @@ Shared `TestOutput/audio-browser-awt-v1`, `audio-duration-metadata-v1`, and the
 Shared candidate's `TestOutput/audio-browser-v1-review`. Durable coverage requires
 the successful `TestOutput/build-coordination-adoption-20260912/durability-v10.json`
 receipt from the separate backup refresh; earlier receipts are retained.
+
+## Shared tables and NMT video browser candidate
+
+Shared `f280ba08e1eab8fa01a354ca34b611248216061d` extends `0aee567` with actual
+table implementation extraction and optional gallery checks/custom list schemas.
+NMT `2312cce8a70f0c04131f4522a844aacded08b142` descends from complete-source
+checkpoint `b342410` and pins that exact Shared commit. Its isolated checkout is
+`C:\dev\Multitool-validation\20260912-media-browser\NeversoftMultitool`, on
+`migration/media-browser-v1`; Shared uses `work/checked-gallery-v1` and the
+combined foundation integration branch. Original application HEADs and index
+bytes remain separately preserved. No public push or publication occurred.
+
+Shared now owns the NMT native table behavior, portable sorted projection,
+natural comparer and grouping marker. NMT retains only forwarding facades and
+application schemas. Explicit header/view references support gallery composition
+without requiring discovery through a collapsed header presenter. Existing NMT
+tables use the same Shared implementation through their original XAML declarations.
+MIT notices and distribution metadata accompany both Core and WinUI extractions.
+
+The actual NMT Video pane adopts the shared filter/search toolbar and retained
+List/Thumbnail gallery. Original entries retain conversion checks and status;
+search and mode changes preserve independent preview focus and operation scope.
+The existing columns, playback/zoom controls, conversion controllers and output
+conventions remain in source. Archive scan publication completes inside the
+workspace's existing load lease. Shutdown stops pane owners before awaiting
+accepted browser-preference writes. Language changes refresh retained metadata. The final disposal correction
+also clears explicit table-host composition references; the earlier `14e92c3f`
+implementation remains its parent checkpoint.
+
+Video tiles currently use a video symbol: **no cached poster producer is present**.
+TB2 poster decoding/cache identity and the 512 MiB cache requirement remain open,
+as do archive buffering, operation unification and complete job/source-lifetime
+acceptance. The grouped Shared fixture adds optional checks but does not validate
+NMT's operation-owner forwarding or prove native checkbox event routing.
+
+Source review covers 130 extraction/test/facade callables, 86 gallery/fixture
+callables and 66 NMT video/window callables. Thirty-four new portable cases are
+authored and **UNRUN**. Independent correspondence checks bind 29 extracted files,
+231 preserved caller files including all 220 CLI files, 55 mechanically mapped
+donor bodies, 41 preserved video/window bodies and 17 named video XAML subtrees.
+The corrected UTF-8 catalog comparison finds no changes to existing values;
+the earlier locale-decoding artifact remains explicitly superseded in its receipt.
+
+Three inherited table limitations remain actionable: value-equality subscription
+reconciliation, arbitrary mixed-format comparison cycles and unusual normalized
+property-path notifications. Existing NMT rows use reference identity and explicit
+simple paths. Homogeneous-column tests do not establish a total ordering for all
+possible caller strings.
+
+No current SDK build, native application or test runner was executed. Memory
+observations remained below the 4 GiB build admission requirement. The committed
+consumer wrapper's observational Release/locked-restore dry run resolves its own
+solution and pinned coordinator; it supplies no build or publish evidence. Required
+native checks include checkbox pointer/Space/automation behavior, column alignment,
+saved-thumbnail startup, sort/filter/mode continuity, localization, source replacement
+and disposal. Final platform builds/publishes and all six program milestones remain
+open where their recorded gates are unfinished.
+
+Source evidence is retained in `TestOutput/table-extraction-nmt-v1` and
+`TestOutput/checked-gallery-nmt-v1`. Tracked source documentation resides at
+Shared `docs/checked-gallery-v1.md`, `docs/nmt-table-extraction-candidate.md` and
+NMT `docs/video-browser-candidate.md`, with their source-hashed manifests. The
+next durability receipt is `TestOutput/build-coordination-adoption-20260912/durability-v11.json`;
+backup completion requires that receipt's successful independent restore/hash checks.

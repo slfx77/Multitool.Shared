@@ -724,3 +724,54 @@ JSON manifests. Source receipts and the terminal attempt are under main Shared
 The next durability record is
 `TestOutput/build-coordination-adoption-20260912/durability-v13.json`; backup
 completion requires its independent restored-bundle and evidence-hash checks.
+
+## Immutable VID1 poster settings candidate
+
+NMT `0080e428c7a303c92cbdac20cda148494b005e0d` retains exact Shared pin
+`a8d441c6dca00bf330bd932110c0bdfedb2e8865`. It continues the same six milestones
+and TB1–TB6 in a complete isolated source checkpoint. Existing application HEADs,
+indexes, staging, corpora and published-release documentation remain preserved.
+Other consumers retain their current checkpoints. No publication occurs.
+
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| VID1 effective settings | Immutable normalized settings, bounded invariant pixel-options identity and existing low-peek latch | The actual timed poster source, presentation decoder, frame context, macroblocks and coefficient lookups use the same settings | 128 new cases unrun; source mapping reviewed |
+| Existing playback/conversion | Null options retain prior diagnostic environment read points and decoder algorithms | Existing GUI/CLI callers unchanged | Prior source hashes preserved; current compiled/private-frame parity pending |
+| Poster cache and gallery | Shared cache, gallery, timing and fitting remain available | Complete source identity, cache requests, source leases and archive adapters remain to be connected | No native poster, restart hit or stale-work acceptance claimed |
+
+Reader normalization preserves buffer selection, shared cursor identity and the
+mixed case rules for flag skipping. Explicit automatic rounding follows the
+frame gate without rereading environment values. Prediction, scan, write offset,
+field prediction and residual bundle are fixed throughout decoding and reset.
+All eight initial/escape coefficient lookups receive the fixed low-peek policy.
+Logging is captured separately and excluded from pixel identity. Canonical values
+prevent raw strings from injecting identity fields; source/decoder/recipe identity
+still belongs in the final cache key. Sequential capture is not an atomic
+environment transaction, but the resulting combination is the one used by decoding.
+
+Scoped review covers 57 authored bodies: 26 production and 31 test/helper. It
+separately binds 115 unchanged legacy nodes and verifies token correspondence for
+all eight modified legacy production files, preserving literal and ordinary-comment
+contents after explicitly mapped option-routing changes. The 349 preserved prior
+files comprise 220 CLI, 89 App, 39 prior Video tests and the release README.
+These are source checks, not completed global complexity coverage or runtime tests.
+
+The **128 new cases remain unrun**. Ninety-seven cover normalized settings and
+identity, and 31 cover actual coefficient and poster composition paths. The latter
+assert exact coefficients/bit positions and a successfully decoded synthetic
+intra macroblock with distinct expected RGBA colors, including interleaved/reset
+sources. They do not rely solely on neutral fallback comparisons. Static-latch
+subprocess behavior, actual recovery branches and retail presentation parity remain
+open. The original opt-in hash tests are unchanged; the canonical external
+`atvi.vid` fixture remains available at 1,821,888 bytes.
+
+The coordinated isolated `net10.0` test-project build with locked restore ended
+at 05:40:05 UTC on September 13, 2026 with exit 1, `Timed out waiting for build
+admission.` It never reached the SDK. Free memory measured 2.997 GiB before the
+request and 2.515 GiB after timeout; the two-slot pool and 4 GiB floor were retained.
+Source receipts are under `TestOutput/poster-options-v1`; the durable terminal
+attempt is under `TestOutput/poster-options-build-v1`. Tracked NMT candidate docs
+are `docs/video-poster-options-candidate.md` and the corresponding JSON reviews.
+The next durability record is
+`TestOutput/build-coordination-adoption-20260912/durability-v14.json`; backup
+completion requires its independent restored-bundle and evidence-hash checks.

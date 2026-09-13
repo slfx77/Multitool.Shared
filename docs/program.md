@@ -16,12 +16,12 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest incremental source checkpoint is Shared `a8d441c` / NMT `43b933f8`.
-It adds the accepted seekable 10%-of-duration, one-second-capped poster policy
-and bounded sequential VID1 target-frame decoding. The 69 new cases are unrun;
-the coordinated test request timed out before SDK admission. Persistent poster
-identity, source leases and actual gallery adoption remain outstanding.
-See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#bounded-default-poster-positioning-candidate).
+The latest NMT source checkpoint is `0080e428`, retaining Shared `a8d441c`.
+It captures immutable effective VID1 settings and uses them throughout actual
+poster decoding, with a versioned options identity. All 128 new cases are unrun;
+the coordinated build request timed out before SDK admission. Persistent source
+identity, source leases and native gallery adoption remain outstanding.
+See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#immutable-vid1-poster-settings-candidate).
 
 ## Baseline
 

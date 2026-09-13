@@ -1,11 +1,12 @@
 # Shared GUI and processing foundation
 
-The latest source increment, Shared `a8d441c` / NMT `43b933f8`, adds shared default
-poster positioning and bounded sequential VID1 decoding at that timestamp. The
-existing pixel fitter and presentation decoder are reused. All 69 new cases are
-unrun after a coordinated admission timeout; source implementation does not
-complete gallery/cache adoption or decoder parity. Earlier component evidence
-retains its own source boundary. See the [current completion record](completion-program-2026-09-12.md#bounded-default-poster-positioning-candidate).
+The latest source increment is NMT `0080e428`, retaining Shared `a8d441c`.
+The application adapter now captures immutable VID1 settings and routes them
+through the existing decoder while preserving legacy playback/conversion defaults.
+The shared timing and pixel-fitting implementation remains reused. All 128 new
+cases are unrun after a coordinated admission timeout; persistent cache and native
+gallery adoption remain open. Earlier component evidence retains its own source
+boundary. See the [current completion record](completion-program-2026-09-12.md#immutable-vid1-poster-settings-candidate).
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

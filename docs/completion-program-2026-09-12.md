@@ -6,13 +6,13 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest source checkpoints are Shared `800e8da` and NMT `c86fbe08`, with
-that exact Shared commit pinned by the consumer. They retain the shared VID1/STR
-poster implementation and repair build-wrapper framework selection so locked
-restore keeps the complete declared graph. Three focused coordinator tests pass;
-the current consumer build timed out before memory admission. The 42 new poster
-cases, native checks and release acceptance remain unrun. See the
-[current source boundary](#framework-selection-correction).
+The latest source checkpoints are Shared `d73979f` and NMT `640c6cbe`, with
+that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
+process ownership and bounded diagnostics to Shared. Optional bounded binary
+stdout capture supports further media adapters; it does not complete FFmpeg video
+posters. The 27 new process cases, 42 earlier poster cases and current consumer
+acceptance remain unrun: both current validation requests timed out before SDK
+memory admission. See the [current implementation/integration/acceptance boundary](#shared-media-process-extraction).
 
 AWT `54175f2` retains its exact Shared `0aee567` pin and earlier grouped Audio,
 texture/filter, native and operation work. Each earlier build or runtime result
@@ -879,3 +879,60 @@ The committed review is `docs/complexity/framework-build-v1.json` in Shared.
 All 42 new poster cases and prior native/consumer checks retain their recorded
 unrun status. Other applications still require explicit pin adoption and their
 own checks; this NMT adoption does not complete M2 or any other milestone.
+
+## Shared media process extraction
+
+Shared `d73979f137ab32e1fa69480dd7de1383dec49b41` and NMT `640c6cbef94de9ea464d67a42b3fb03f2fd8e464` continue M3's
+shared processing work from the complete framework/poster checkpoints. M1–M6 and
+TB1–TB6 retain their full accepted scope. Implementation, consumer integration and
+acceptance have separate evidence:
+
+- **Shared implementation:** `MediaProcessRunner` owns one launched process,
+  bounded stderr draining and optional binary stdout capture. The extracted
+  diagnostic prefix/suffix policy retains its 1 Mi-character budget and omission
+  marker. Binary capture requires an explicit positive byte limit of at most
+  64 MiB; exceeding it fails without returning partial success. Returned bytes
+  have independent ownership; the logical limit does not promise a single-copy
+  peak allocation.
+- **NMT integration:** the existing `AudioProcessRunner` becomes a thin adapter
+  using the exact recorded Shared pin. It retains caller-cancellation priority,
+  settings/grace validation order and parameter names, Audio diagnostic wording,
+  and the original result fields. All 3,701 other prior NMT files are preserved,
+  including all 1,124 existing test files, `StrictFfmpegAudioConverter`, decoder
+  callers, CLI commands, locks and publication logic. No other application is
+  claimed to adopt this new component merely through its availability.
+- **Acceptance:** source review and parser checks cover 57 authored callables
+  across nine changed/new C# files, with three imported embedded declarations
+  accounted separately. The 27 new Shared process cases cover binary byte
+  identity, concurrent drains, empty/exact limits, overflow before EOF and during
+  completion grace, cancellation identity, actual pipe EOF and inherited stdout.
+  These cases and retained NMT regressions are **unrun**. The current NMT build
+  and Shared Media test requests both timed out before the required 4 GiB memory
+  admission, with no SDK output. No compiled, native, corpus or release success
+  is inferred from the source checks.
+
+A quiet process has no overall encoding deadline. Output EOF or parent exit
+starts completion grace, and a pipe failure remains observable during that grace.
+Cleanup signals only the exact owned live process tree, closes its own readers,
+bounds drain waits and observes late faults. It does not rediscover orphaned
+descendants after parent exit. Native process behavior and runtime disposal costs
+remain explicit external costs. Inputs, output files, media validation and
+publication remain caller responsibilities.
+
+The extraction retains MIT donor notices and licenses in Shared production and
+test directories. Existing Media distribution rules include production notices;
+corresponding built/published payload checks remain pending. FFmpeg video posters
+still require child-readable owned input, selected-stream metadata and a stable
+decoder identity before persistent cache reuse. This runner rejects redirected
+stdin; it does not replace the remaining input/progress-specific process callers.
+
+Evidence: `TestOutput/media-process-adoption-v1/commit-verification.json`,
+`NmtBuild/exit.json` and `SharedMediaTests/exit.json` beneath that directory;
+Shared `docs/complexity/media-process-runner-v1.json` and
+`docs/complexity/media-process-tests-v1.json`; NMT
+`docs/complexity/audio-process-adapter-v1.json` and
+`docs/shared-media-process-candidate.md`. The complete source verifier also
+confirms all six original application/submodule HEADs and index bytes against
+the preceding verified backup. Earlier framework/poster receipts retain their
+actual source and execution environment. Other media, native viewer, domain,
+quality and platform acceptance requirements remain outstanding.

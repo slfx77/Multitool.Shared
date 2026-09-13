@@ -7,13 +7,13 @@ accepted checkpoints, native viewer work, application migrations, recovery tools
 dialogue work and quality obligations remain active. This document records scope
 and acceptance criteria; it does not claim the additions are implemented.
 
-The latest source checkpoints are Shared `800e8da` and NMT `c86fbe08`, with
-that exact Shared commit pinned by the consumer. They retain the shared VID1/STR
-poster implementation and repair build-wrapper framework selection so locked
-restore keeps the complete declared graph. Three focused coordinator tests pass;
-the current consumer build timed out before memory admission. The 42 new poster
-cases, native checks and release acceptance remain unrun. See the
-[current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#framework-selection-correction).
+The latest source checkpoints are Shared `d73979f` and NMT `640c6cbe`, with
+that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
+process ownership and bounded diagnostics to Shared. Optional bounded binary
+stdout capture supports further media adapters; it does not complete FFmpeg video
+posters. The 27 new process cases, 42 earlier poster cases and current consumer
+acceptance remain unrun: both current validation requests timed out before SDK
+memory admission. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-media-process-extraction).
 
 ## Placement in the existing program
 

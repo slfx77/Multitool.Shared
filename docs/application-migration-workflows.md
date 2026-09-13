@@ -34,17 +34,19 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96` on
-`migration/framework-build-v1` in
+NMT's latest continuation is `640c6cbef94de9ea464d67a42b3fb03f2fd8e464` on
+`migration/media-process-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `800e8da4ef26c57edfc54019dca57cf04b2c6d3d` from `work/framework-build-v1`.
-Application implementation and complete locks are unchanged from `282f430a`;
-this adoption repairs only shared wrapper framework handling. Build/test/publish/
-pack select the singular framework while restore retains the full declared graph.
-Explicit restore with `-Framework` is rejected before admission. Three focused
-coordinator tests pass, while the current consumer build timed out before SDK
-admission. The STR/VID1 poster, native/corpus and full program gates remain open.
-See [the current boundary](completion-program-2026-09-12.md#framework-selection-correction).
+Shared `d73979f137ab32e1fa69480dd7de1383dec49b41` from `work/media-process-v1`.
+Its audio process compatibility adapter delegates to Shared while preserving
+validation order, error wording, exit codes and the existing converter/test/CLI
+implementation. Shared adds explicit bounded binary stdout capture. All 3,701
+other prior NMT files retain their committed content, and the original repository
+HEADs/indexes are preserved. Current consumer build and Shared Media test requests
+timed out before SDK admission; all 27 new process cases, 42 earlier poster cases,
+native/corpus and full program gates remain open. This is NMT component adoption;
+other applications retain their own workflows and pins.
+See [the current boundary](completion-program-2026-09-12.md#shared-media-process-extraction).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

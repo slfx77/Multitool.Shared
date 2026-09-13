@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Slfx77.Multitool.Core.Media;
 
@@ -133,6 +134,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     }
 
     /// <summary>Skips recycled tiles, then decodes and publishes through two source-generation checks.</summary>
+    /// <param name="session">The worker, decoder and bounded cache retained for this exact source generation.</param>
+    /// <param name="item">The realized source occurrence requesting artwork.</param>
+    /// <remarks>Expected data and external-decoder failures retain a null cache result until eviction or source refresh.
+    /// Cancellation never publishes a failure marker. Unexpected faults remain observable through the worker.</remarks>
     private void Work(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
     {
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity))
@@ -158,8 +163,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         }
         catch (OperationCanceledException) when (session.Token.IsCancellationRequested)
         { item.EndRequest(session.Identity); return; }
-        catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException or IOException or IndexOutOfRangeException)
-        { /* One bad image retains the existing failed-tile behavior. */ }
+        catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException or IOException
+            or IndexOutOfRangeException or Win32Exception or TimeoutException)
+        {
+            if (!session.Token.IsCancellationRequested) session.Cache.Set(item.Reference, null);
+        }
         if (session.Token.IsCancellationRequested) { item.EndRequest(session.Identity); return; }
         if (!_dispatcher.TryEnqueue(() =>
         {

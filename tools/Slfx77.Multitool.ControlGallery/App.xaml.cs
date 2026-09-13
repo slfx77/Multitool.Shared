@@ -99,6 +99,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new WindowLifetimeProbe(arguments[2], arguments[3])
                 : arguments.Length == 3 && arguments[1] == "--thumbnail-retirement-probe"
                 ? new ThumbnailRetirementProbe(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-failure-probe"
+                ? new ThumbnailFailureProbe(arguments[2])
                 : new GalleryWindow();
             _window.Activate();
         }

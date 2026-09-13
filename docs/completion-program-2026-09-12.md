@@ -540,5 +540,6 @@ Candidate documentation is Shared `docs/audio-browser-shared-v1.md` and AWT
 `docs/audio-duration-metadata-v1.md`,
 with adjacent complexity reviews. Review and commit receipts are under main
 Shared `TestOutput/audio-browser-awt-v1`, `audio-duration-metadata-v1`, and the
-Shared candidate's `TestOutput/audio-browser-v1-review`. The v10 durability receipt
-separately establishes the verified backup result; earlier receipts are retained.
+Shared candidate's `TestOutput/audio-browser-v1-review`. Durable coverage requires
+the successful `TestOutput/build-coordination-adoption-20260912/durability-v10.json`
+receipt from the separate backup refresh; earlier receipts are retained.

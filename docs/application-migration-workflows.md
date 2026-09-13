@@ -62,7 +62,7 @@ now bind original-byte, Unicode-name and partial-failure behavior to preserved
 binaries and their relevant compiled source. They confirm the documented invalid-size
 preflight difference; they do not run the new adapter or close its application gate.
 
-The latest [browser filtering candidate](completion-program-2026-09-12.md#shared-browser-filtering-candidate)
+The texture [browser filtering candidate](completion-program-2026-09-12.md#shared-browser-filtering-candidate)
 removes Textures' local visible-collection rebuilding and substring matching.
 Canvas rules remain in its adapter; hidden preview focus, visible-export scope,
 source recovery and existing image jobs retain their behavior in source. The 17

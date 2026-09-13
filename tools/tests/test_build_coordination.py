@@ -93,7 +93,7 @@ class BuildCoordinationTests(unittest.TestCase):
         self.assertIn("-m:4", d["Arguments"])
 
     def test_dry_run_has_no_sdk_locks_or_environment_changes(self):
-        """A dry run cannot retire a server, acquire admission or alter inherited GC settings."""
+        """A selected-framework dry run cannot run tools, acquire admission or alter inherited GC settings."""
         result = self.invoke("""
             function global:dotnet { throw 'SDK must not run' }
             & (Get-Module Multitool.Build) {
@@ -103,9 +103,80 @@ class BuildCoordinationTests(unittest.TestCase):
                 function script:Get-MultitoolSdkIdentity { throw 'No SDK identity query in a dry run' }
             }
             $env:DOTNET_gcServer='sentinel'
-            $code = Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -DryRun -ShutdownAfter -ServerBudgetGB 0.001
+            $code = Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Framework net10.0-windows10.0.19041.0 -DryRun -ShutdownAfter -ServerBudgetGB 0.001
             if ($code -ne 0 -or $env:DOTNET_gcServer -ne 'sentinel') { throw 'Dry run mutated process state' }
             if (Test-Path -LiteralPath (Join-Path $env:TEST_BUILD_ROOT obj)) { throw 'Dry run wrote compiler policy' }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-p:TargetFramework=net10.0-windows10.0.19041.0", result.stdout)
+        self.assertNotIn("-p:TargetFrameworks=", result.stdout)
+
+    def test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph(self):
+        """Build actions retain one compile TFM and locked restore without overriding declared framework lists."""
+        result = self.invoke("""
+            $global:Invocations=0; $global:Admissions=0; $global:Releases=0
+            function global:dotnet {
+                # Inspect the invocation received by the fake SDK; no native process runs.
+                if ($args[0] -ne $global:ExpectedAction -or
+                    $args -notcontains ('-p:TargetFramework=' + $global:ExpectedFramework) -or
+                    @($args | Where-Object { $_ -like '-p:TargetFrameworks=*' }).Count -ne 0 -or
+                    $args -notcontains '-p:RestoreLockedMode=true' -or
+                    $args -notcontains '--verbosity:quiet' -or
+                    $args[-1] -ne '-p:UseSharedCompilation=false') { throw 'Framework selection changed invocation ownership' }
+                if ($global:Admissions -ne $global:Releases + 1 -or $env:DOTNET_gcServer -ne '0') {
+                    throw 'Invocation lost its admission or environment'
+                }
+                $global:Invocations++
+                $global:LASTEXITCODE=0
+            }
+            & (Get-Module Multitool.Build) {
+                function script:Enter-MultitoolBuildSlot {
+                    # Supply a synthetic lease without occupying the live machine build pool.
+                    $global:Admissions++
+                    return [pscustomobject]@{FreeGB=16;SlotIndex=1}
+                }
+                function script:Exit-MultitoolBuildSlot {
+                    # Record release of the synthetic lease without touching a mutex.
+                    param($Lease)
+                    if ($null -eq $Lease) { throw 'Missing synthetic lease' }
+                    $global:Releases++
+                }
+            }
+            $env:DOTNET_gcServer='sentinel'; $before=(Get-Location).Path
+            foreach ($action in @('build','test','publish','pack')) {
+                foreach ($framework in @('net10.0','net10.0-windows10.0.19041.0')) {
+                    $global:ExpectedAction=$action; $global:ExpectedFramework=$framework
+                    $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Action $action -Framework $framework -Isolated -Property RestoreLockedMode=true -BuildArgs '--verbosity:quiet'
+                    if ($code -ne 0 -or $env:DOTNET_gcServer -ne 'sentinel' -or (Get-Location).Path -ne $before) {
+                        throw 'Framework invocation changed caller state'
+                    }
+                }
+            }
+            if ($global:Invocations -ne 8 -or $global:Admissions -ne 8 -or $global:Releases -ne 8) {
+                throw 'Build action coverage or cleanup is incomplete'
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_framework_restore_is_rejected_before_admission(self):
+        """Explicit restore rejects framework narrowing before locks, SDK calls or caller-state changes."""
+        result = self.invoke("""
+            function global:dotnet { throw 'SDK must not run' }
+            & (Get-Module Multitool.Build) {
+                function script:Enter-MultitoolBuildSlot { throw 'Admission must not run' }
+            }
+            $env:DOTNET_gcServer='sentinel'; $before=(Get-Location).Path
+            foreach ($dry in @($false,$true)) {
+                try {
+                    Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Action restore -Framework net10.0 -DryRun:$dry
+                    throw 'Narrowed restore was accepted'
+                }
+                catch {
+                    if ($_.Exception.Message -notlike '*Omit -Framework to restore the full declared framework graph*') { throw }
+                }
+            }
+            if ($env:DOTNET_gcServer -ne 'sentinel' -or (Get-Location).Path -ne $before -or
+                (Test-Path -LiteralPath (Join-Path $env:TEST_BUILD_ROOT obj))) { throw 'Rejected restore changed caller state' }
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
 

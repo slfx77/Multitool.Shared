@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-13T20:19:51.041432+00:00",
+  "baseCommit": "dd2f8514bc5fc4bbb2b743ba782aefc202fbd556",
+  "scope": "One changed coordinator function, three changed/new Python test methods and five new embedded PowerShell helper functions. Other current functions are bound only as preserved hashes; this is not complete tooling quality closure.",
+  "sourceFiles": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "workingTreeSha256": "bb9f5c9f7fc89ffda3b505957ef44a94beb7552e1bdf8ebe03baa3f4177fefcb",
+      "lfNormalizedSourceSha256": "bb9f5c9f7fc89ffda3b505957ef44a94beb7552e1bdf8ebe03baa3f4177fefcb",
+      "candidateGitBlob": "0c43abf202de8990aaba7bd89c9521180dcca3ff"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "workingTreeSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "candidateGitBlob": "1c710cc552f952c1045d62256d6cdf0bca135782"
+    },
+    {
+      "path": "docs/build-coordination.md",
+      "workingTreeSha256": "4339d9d3ad66d9c8b4f76e1d2cb6da16b80077f1e72f749ebce15c2325ca49d7",
+      "lfNormalizedSourceSha256": "4339d9d3ad66d9c8b4f76e1d2cb6da16b80077f1e72f749ebce15c2325ca49d7",
+      "candidateGitBlob": "e34c0ef025dcac221732cc3e9b8c30e2ee526373"
+    }
+  ],
+  "changedCallableCount": 9,
+  "callables": [
+    {
+      "name": "Get-MultitoolBuildPlan",
+      "line": 98,
+      "lfNormalizedCallableSha256": "1fa771af60e05e5b508d8e7ac691df199b051478536d7d2b9a30476dbd18c7f3",
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "time": "O(L + A + F) + IO on ordinary planning; O(1) for the new restore/framework rejection after parameter binding",
+      "auxiliarySpace": "O(L + A + F) + IO",
+      "assumptionsAndExternalCosts": "L includes path, framework, configuration, argument and enumerated filename characters; A is argument/property count and F is root directory entries when no project is supplied. Path resolution, directory enumeration and PowerShell binding are external IO. Existing key hashing is O(path length). Argument arrays are assembled a fixed number of times; no SDK, process cleanup, locks or environment writes occur. Enum-valued action comparison and rejecting a nonempty framework are bounded checks. Framework contents are copied to one argument; they are not constant-size input.",
+      "behavior": "Preserves existing plan policy and caller raw properties. Adds pre-admission rejection of explicit framework restore; replaces synthesized plural-plus-singular properties with singular only.",
+      "lfNormalizedSourceSha256": "bb9f5c9f7fc89ffda3b505957ef44a94beb7552e1bdf8ebe03baa3f4177fefcb",
+      "workingTreeSourceSha256": "bb9f5c9f7fc89ffda3b505957ef44a94beb7552e1bdf8ebe03baa3f4177fefcb",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "line": 95,
+      "lfNormalizedCallableSha256": "9f37edef1bf267a389149bde2ddb04338c778d160a12555623048dfbd49e5bc4",
+      "language": "Python",
+      "path": "tools/tests/test_build_coordination.py",
+      "time": "O(L + A + F) + H",
+      "auxiliarySpace": "O(L + A + F + O) + H",
+      "assumptionsAndExternalCosts": "A fixed matrix contains eight fake SDK invocations, two rejected restore invocations, or one observational dry run. H includes Python unittest assertions, a short-lived PowerShell subprocess, CIM free-memory observations, source module import and filesystem/path operations. O is captured stdout/stderr size. Fake admission acquires no mutex; fake dotnet launches no SDK. Existing test harness timeouts bound waiting but do not prove real build behavior. Anonymous script blocks and assertions are reviewed with their enclosing callable.",
+      "behavior": "Checks actual coordinator invocation, admission ordering, environment restoration or observational dry-run behavior under inert SDK/admission substitutes.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph",
+      "line": 114,
+      "lfNormalizedCallableSha256": "4e075d0b1f667215e5b23a5e385ad135c85a56a4167c5b882bfb20997ae5da26",
+      "language": "Python",
+      "path": "tools/tests/test_build_coordination.py",
+      "time": "O(L + A + F) + H",
+      "auxiliarySpace": "O(L + A + F + O) + H",
+      "assumptionsAndExternalCosts": "A fixed matrix contains eight fake SDK invocations, two rejected restore invocations, or one observational dry run. H includes Python unittest assertions, a short-lived PowerShell subprocess, CIM free-memory observations, source module import and filesystem/path operations. O is captured stdout/stderr size. Fake admission acquires no mutex; fake dotnet launches no SDK. Existing test harness timeouts bound waiting but do not prove real build behavior. Anonymous script blocks and assertions are reviewed with their enclosing callable.",
+      "behavior": "Checks actual coordinator invocation, admission ordering, environment restoration or observational dry-run behavior under inert SDK/admission substitutes.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "test_framework_restore_is_rejected_before_admission",
+      "line": 161,
+      "lfNormalizedCallableSha256": "f5d4d17b2c34c0921ddd56e2ed0e86b9587bd9ee5389f376c8fff54ed47ddf7d",
+      "language": "Python",
+      "path": "tools/tests/test_build_coordination.py",
+      "time": "O(L + A + F) + H",
+      "auxiliarySpace": "O(L + A + F + O) + H",
+      "assumptionsAndExternalCosts": "A fixed matrix contains eight fake SDK invocations, two rejected restore invocations, or one observational dry run. H includes Python unittest assertions, a short-lived PowerShell subprocess, CIM free-memory observations, source module import and filesystem/path operations. O is captured stdout/stderr size. Fake admission acquires no mutex; fake dotnet launches no SDK. Existing test harness timeouts bound waiting but do not prove real build behavior. Anonymous script blocks and assertions are reviewed with their enclosing callable.",
+      "behavior": "Checks actual coordinator invocation, admission ordering, environment restoration or observational dry-run behavior under inert SDK/admission substitutes.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "global:dotnet",
+      "line": 3,
+      "lfNormalizedCallableSha256": "877bc0b43458e8f3a90f16354750f2eeafc99e9cf0a85d7d395139c71dd8b0a5",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph",
+      "sourceLine": 118,
+      "time": "O(A + L) + H",
+      "auxiliarySpace": "O(A + L) + H",
+      "assumptionsAndExternalCosts": "The fake SDK scans the received argument array and compares strings while checking synthetic ownership; Where-Object output may allocate O(A) references. Other helpers return one fixed lease, count a release or throw before work. H is PowerShell dispatch, fixed exception construction and assertion handling. These functions never invoke a native SDK, mutex or process shutdown.",
+      "behavior": "Synthetic test substitute only; restores no packages and does not represent SDK runtime performance.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "script:Enter-MultitoolBuildSlot",
+      "line": 18,
+      "lfNormalizedCallableSha256": "786eadfc034bb4a862d127d2820dc8d114285fbd6b26e91ed4609d3eb80f6d77",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph",
+      "sourceLine": 133,
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "The fake SDK scans the received argument array and compares strings while checking synthetic ownership; Where-Object output may allocate O(A) references. Other helpers return one fixed lease, count a release or throw before work. H is PowerShell dispatch, fixed exception construction and assertion handling. These functions never invoke a native SDK, mutex or process shutdown.",
+      "behavior": "Synthetic test substitute only; restores no packages and does not represent SDK runtime performance.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "script:Exit-MultitoolBuildSlot",
+      "line": 23,
+      "lfNormalizedCallableSha256": "3e446a954d3e017045f1cedbeaea3bd4eafbb70954a74e9ec08cf221ff603a48",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph",
+      "sourceLine": 138,
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "The fake SDK scans the received argument array and compares strings while checking synthetic ownership; Where-Object output may allocate O(A) references. Other helpers return one fixed lease, count a release or throw before work. H is PowerShell dispatch, fixed exception construction and assertion handling. These functions never invoke a native SDK, mutex or process shutdown.",
+      "behavior": "Synthetic test substitute only; restores no packages and does not represent SDK runtime performance.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "global:dotnet",
+      "line": 2,
+      "lfNormalizedCallableSha256": "f3c76a7d406b8d236608b7185af21419baf26b0bdeed000f30fa47bad583e482",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_framework_restore_is_rejected_before_admission",
+      "sourceLine": 164,
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "The fake SDK scans the received argument array and compares strings while checking synthetic ownership; Where-Object output may allocate O(A) references. Other helpers return one fixed lease, count a release or throw before work. H is PowerShell dispatch, fixed exception construction and assertion handling. These functions never invoke a native SDK, mutex or process shutdown.",
+      "behavior": "Synthetic test substitute only; restores no packages and does not represent SDK runtime performance.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    },
+    {
+      "name": "script:Enter-MultitoolBuildSlot",
+      "line": 4,
+      "lfNormalizedCallableSha256": "a0dd0ad1f23c480ca6f4b7f5134af1dfd0b69e8e5fcb537a30a4c701f8efbf79",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_framework_restore_is_rejected_before_admission",
+      "sourceLine": 166,
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "The fake SDK scans the received argument array and compares strings while checking synthetic ownership; Where-Object output may allocate O(A) references. Other helpers return one fixed lease, count a release or throw before work. H is PowerShell dispatch, fixed exception construction and assertion handling. These functions never invoke a native SDK, mutex or process shutdown.",
+      "behavior": "Synthetic test substitute only; restores no packages and does not represent SDK runtime performance.",
+      "lfNormalizedSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "workingTreeSourceSha256": "a0113ad84a2ff0103b71b691218ee9fda6cd6db805ff97b2820293d242071ec2",
+      "reviewStatus": "source-reviewed; three focused synthetic tests passed; actual SDK acceptance UNRUN"
+    }
+  ],
+  "preservedCallableCount": 32,
+  "preservedCallables": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Get-MultitoolBuildKey",
+      "line": 4,
+      "lfNormalizedCallableSha256": "0ca7c00cbad20819e18f054a5fb73536d1a5e45ae60fd2efbf603461ab9a2ea6"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Get-MultitoolFreeMemoryGB",
+      "line": 13,
+      "lfNormalizedCallableSha256": "f0ca826e7da192bb6695372937e6e98a809e18acb9086a7bd140de9bd1e9513c"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Enter-MultitoolBuildSlot",
+      "line": 25,
+      "lfNormalizedCallableSha256": "d56ebbb95d1171f67e84e562ead91ef10c4e5f6ea5b50adf59ae358fade2a6a5"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Exit-MultitoolBuildSlot",
+      "line": 79,
+      "lfNormalizedCallableSha256": "ef1d8591848a894d6612f0183937143ac8e587a31781a4ff78ca6111b9ff687d"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Get-MultitoolOwnedCompiler",
+      "line": 168,
+      "lfNormalizedCallableSha256": "c134d4538dbad60a2246c80913fe02951a5bf47a568f1f7debc789228000fa0a"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Stop-MultitoolOwnedCompiler",
+      "line": 177,
+      "lfNormalizedCallableSha256": "c43a16bcab7615946b1cb4934baa67f95224557df00b9d19de3efe2696c28dc2"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Get-MultitoolSdkIdentity",
+      "line": 197,
+      "lfNormalizedCallableSha256": "e7e6f89cbae7690dccb93bd59d458338b240e4c154c9d5b28efcc3b5ca3bd8ad"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Sync-MultitoolCompilerPolicy",
+      "line": 212,
+      "lfNormalizedCallableSha256": "f1ee4505136d56d06b0591de0fa9601febb24a13fc32f91f7e20a0ace72e905f"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "language": "PowerShell",
+      "name": "Invoke-MultitoolBuild",
+      "line": 256,
+      "lfNormalizedCallableSha256": "613e37312c030c63b6a22451829d81e211c985ac83bcce5a6d89c844503a1172"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "setUp",
+      "line": 23,
+      "lfNormalizedCallableSha256": "077ceede96b3a6378e0cfade981fb4a10ee76a8f2f1b1ec91c37835ca25ab68d",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "tearDown",
+      "line": 30,
+      "lfNormalizedCallableSha256": "6238bdf881ff25bcabc33b59759d5b36be01c15f8e6e5f28a85aca6bd5fd148c",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "invoke",
+      "line": 38,
+      "lfNormalizedCallableSha256": "a9351aedc6770dae3e95e0af2a192f4350cfc5029c160afb313146e61a437e17",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "worker",
+      "line": 46,
+      "lfNormalizedCallableSha256": "348771e58096a115830aa3b0c4f04ef86bb071610b49843a860d0b4a2920316d",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_checkout_policies_and_argument_ownership",
+      "line": 71,
+      "lfNormalizedCallableSha256": "1ad0f96feb0488a30012b002b1a1d9dd98f93590bce06be30ccb416278eed6c2",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_corpus_keeps_adaptive_isolation_without_bethesda_test_property",
+      "line": 183,
+      "lfNormalizedCallableSha256": "a998582d621e6b4a35911ca9039850198e4e28cb44ad8e611f9c0cf00b93cba9",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_invocation_preserves_failure_and_restores_environment",
+      "line": 200,
+      "lfNormalizedCallableSha256": "19f55a5f4af346687ac118845bdc272c32c14cf4110868fd36690c46cdb5be91",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_two_checkouts_run_and_third_waits",
+      "line": 218,
+      "lfNormalizedCallableSha256": "274dff22e3d787803efa69f6cf298a97f7e0c7d58e4d31bb30c6afa311286fba",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_same_checkout_excluded_and_abandoned_owner_recovers",
+      "line": 232,
+      "lfNormalizedCallableSha256": "941923fc8fdb0af15d142212a7eb7421db9d44cdf26f60051a0473938a6bbd55",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_memory_timeout_releases_checkout_and_slots",
+      "line": 250,
+      "lfNormalizedCallableSha256": "a6f8da458ec8bf301b1e6bb802551d732711b0fe6e3d07116e8b8e371e988b1f",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_outside_checkout_target_is_rejected",
+      "line": 261,
+      "lfNormalizedCallableSha256": "e0fc31d159b991687653c8b18fe18333ed60e10c40a7197be0c9c921337b8e67",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_non_windows_policy_requires_isolated_compilation",
+      "line": 274,
+      "lfNormalizedCallableSha256": "9cb725c42fa76a4f49056d9d11ae114cb29f8262854a210998ee0e5941c0a406",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_missing_changed_and_corrupt_compiler_policy_retire_only_owned_pipe",
+      "line": 290,
+      "lfNormalizedCallableSha256": "3b5f3c6414f796e594e03818b252ae5aaec8e44020cd1306270d17462227fb71",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_failed_targeted_retirement_does_not_publish_new_policy",
+      "line": 338,
+      "lfNormalizedCallableSha256": "d6a66855688b0fdeac47cb2799120f129ab744b1d6e723433bd7393d1d1e8d35",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_sdk_invocation_exception_still_shuts_down_and_releases_lease",
+      "line": 360,
+      "lfNormalizedCallableSha256": "8fc5cbabceea73fa76bcfb99bc193d36352f76cfdc6cff0ee84acae2a8ed256d",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_restore_location_failure_still_restores_environment_and_releases",
+      "line": 389,
+      "lfNormalizedCallableSha256": "fdbc4b1d9c34beaf7755dc6a8587a140f312b05cce28609590fe8ecd33ad8e25",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_shutdown_failure_preserves_sdk_code_and_fails_otherwise_success",
+      "line": 418,
+      "lfNormalizedCallableSha256": "844aecb663b225e4ad6c62d8caf4221c6538ee3c4c8c729a611707d359dd1897",
+      "language": "Python"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "name": "test_selected_sdk_identity_uses_fake_sdk_and_rejects_query_failure",
+      "line": 447,
+      "lfNormalizedCallableSha256": "32726f01a99cbc75e4058a0d0bea85c89e66fa1e8d3516fd3ef82cc8f20d978c",
+      "language": "Python"
+    },
+    {
+      "name": "global:dotnet",
+      "line": 2,
+      "lfNormalizedCallableSha256": "f3c76a7d406b8d236608b7185af21419baf26b0bdeed000f30fa47bad583e482",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "sourceLine": 98
+    },
+    {
+      "name": "script:Enter-MultitoolBuildSlot",
+      "line": 4,
+      "lfNormalizedCallableSha256": "eb87611b297b7846d04593b6713e4ae714ffdb78a740005d7ff2d1d72462a060",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "sourceLine": 100
+    },
+    {
+      "name": "script:Stop-MultitoolOwnedCompiler",
+      "line": 5,
+      "lfNormalizedCallableSha256": "4eeef0b878dfc3ab1789995dfb62b23f8c4fc4ada5850bd43357e2b404c53586",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "sourceLine": 101
+    },
+    {
+      "name": "script:Sync-MultitoolCompilerPolicy",
+      "line": 6,
+      "lfNormalizedCallableSha256": "0009705c55d0b043cc5ec12a51cfa5fdd5eb439b9a462327d79f222d5069bed9",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "sourceLine": 102
+    },
+    {
+      "name": "script:Get-MultitoolSdkIdentity",
+      "line": 7,
+      "lfNormalizedCallableSha256": "35dbc8b8c5c4d4cd2c7a7262fd5902a3638a51c989fa1e3bfe310db254e74a3c",
+      "path": "tools/tests/test_build_coordination.py",
+      "language": "embedded PowerShell",
+      "enclosingPythonCallable": "test_dry_run_has_no_sdk_locks_or_environment_changes",
+      "sourceLine": 103
+    }
+  ],
+  "preservedEntryPoints": [
+    {
+      "path": "tools/scripts/build.ps1",
+      "lfNormalizedSourceSha256": "4b2ae0e3e5193c419af1c5b1a9e7f40e2ef0f14c81dd01511291ac5cbc3d3830",
+      "status": "Entire maintained entry point preserved from the exact baseline."
+    },
+    {
+      "path": "tools/scripts/application-build.ps1",
+      "lfNormalizedSourceSha256": "3114f779105b3696586b164fe5b2f3335347d9c8eef85da48918752483e3a9de",
+      "status": "Entire maintained entry point preserved from the exact baseline."
+    }
+  ],
+  "deliberateCompatibilityRepair": "Framework now selects one build TFM without replacing the declared restore TFM list. Explicit restore plus Framework is rejected before admission with instructions to restore the full graph. Application targets, committed locks, raw property escape hatches and all compiler/lease policies are unchanged.",
+  "primarySources": [
+    {
+      "url": "https://github.com/dotnet/sdk/blob/v10.0.400/src/Cli/dotnet/Commands/Restore/RestoringCommand.cs#L90",
+      "supports": "The SDK strips TargetFramework from a separate restore but retains other global properties; the old synthesized TargetFrameworks narrowed that restore."
+    },
+    {
+      "url": "https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.ProjectModel/ProjectLockFile/PackagesLockFileUtilities.cs#L99",
+      "supports": "NuGet validates the restore project framework count against the lock framework count. Its diagnostic arguments pass project first and lock second."
+    },
+    {
+      "url": "https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.ProjectModel/Strings.resx#L164",
+      "supports": "The diagnostic labels those arguments in reverse order; its wording alone must not justify lock regeneration."
+    }
+  ],
+  "validation": {
+    "pythonSyntax": "Parsed with Python ast.",
+    "powershellSyntax": "Parsed all changed module/script text with the PowerShell AST parser; zero parser errors.",
+    "focusedTestsPassed": 3,
+    "fakeSdkActionFrameworkCombinations": 8,
+    "rejectedRestoreCombinations": 2,
+    "receiptPath": "TestOutput/framework-build-v1/focused-tests.json",
+    "receiptSha256": "f4f134ec0a75cd8d388ce1152f9ae4c20c2da07656d54ea6fcea81cc280d932a",
+    "actualSdkInvocations": 0,
+    "newTestMethods": 2,
+    "modifiedExistingTestMethods": 1,
+    "totalMaintainedTestMethods": 17,
+    "acceptanceGaps": [
+      "Run a coordinated actual CLI and Windows GUI locked build using the repaired wrapper and validate unchanged lock bytes and selected compilation target.",
+      "Run the complete existing coordinator suite after live build owners are clear; only three focused inert/synthetic cases were executed here.",
+      "Adopt the exact repaired Shared commit in consumers after their separate compatibility checks; the running NMT submodule is unchanged."
+    ]
+  }
+}

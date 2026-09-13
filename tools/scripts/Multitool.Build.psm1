@@ -96,7 +96,11 @@ function Exit-MultitoolBuildSlot {
 }
 
 function Get-MultitoolBuildPlan {
-    <# .SYNOPSIS Produces arguments and process-scoped environment without running tools or acquiring locks. #>
+    <#
+    .SYNOPSIS Produces arguments and process-scoped environment without running tools or acquiring locks.
+    .DESCRIPTION Framework selects a build target without replacing the declared restore framework graph.
+    Explicit restore with Framework is rejected before admission; restore the complete declared graph instead.
+    #>
     param(
         [Parameter(Mandatory)][string]$RepoRoot,
         [ValidateSet('Shared', 'Application', 'Bethesda', 'Corpus')][string]$Profile = 'Application',
@@ -108,6 +112,9 @@ function Get-MultitoolBuildPlan {
         [string[]]$Property = @(), [string[]]$BuildArgs = @()
     )
     if ($Isolated -and $Shared) { throw '-Isolated and -Shared are mutually exclusive.' }
+    if ($Action -eq 'restore' -and $Framework) {
+        throw '-Framework cannot be combined with -Action restore. Omit -Framework to restore the full declared framework graph using the committed lock files.'
+    }
     $root = (Resolve-Path -LiteralPath $RepoRoot).ProviderPath
     $key = Get-MultitoolBuildKey $root
     if ($Project) {
@@ -142,7 +149,7 @@ function Get-MultitoolBuildPlan {
     $arguments = @($Action, $target, "-m:$MaxNodes", '-nodeReuse:false')
     if ($Action -ne 'restore') { $arguments += @('-c', $Configuration) }
     if ($Profile -eq 'Bethesda' -and -not $Full) { $arguments += '-p:BuildTestsOnly=true' }
-    if ($Framework) { $arguments += @("-p:TargetFrameworks=$Framework", "-p:TargetFramework=$Framework") }
+    if ($Framework) { $arguments += "-p:TargetFramework=$Framework" }
     $arguments += @($Property | ForEach-Object { "-p:$_" })
     $arguments += @($BuildArgs | Where-Object { $_ -ne '--' })
     # Ownership properties are appended last; callers cannot redirect the owned compiler pipe.

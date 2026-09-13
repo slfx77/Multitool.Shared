@@ -1,0 +1,214 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests.Processes;
+
+/// <summary>Owns synthetic shell children and explicit pipe-release signals without locating unrelated processes.</summary>
+/// <remarks>The pipe-inheritance and atomic readiness patterns derive from NMT; see the adjacent notice.</remarks>
+internal sealed class MediaProcessFixture : IDisposable
+{
+    private readonly string _directory = Path.Combine(AppContext.BaseDirectory, "TestOutput", "media-process-" + Guid.NewGuid().ToString("N"));
+    private readonly string _shell;
+    private readonly List<Process> _owned = [];
+
+    /// <summary>Finds the platform shell and creates one isolated directory for the test's signals.</summary>
+    internal MediaProcessFixture()
+    {
+        _shell = OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe")
+            : "/bin/sh";
+        Assert.SkipWhen(!File.Exists(_shell), "The platform shell is unavailable for the owned-process fixture.");
+        Directory.CreateDirectory(_directory);
+    }
+
+    /// <summary>Whether the child atomically published its complete process identifier list.</summary>
+    internal bool IsReady => File.Exists(Path.Combine(_directory, "ready"));
+
+    /// <summary>Builds an argument-list invocation that publishes its parent identifier before running the supplied body.</summary>
+    /// <param name="windows">A trusted test-authored PowerShell body.</param><param name="unix">A trusted test-authored shell body.</param>
+    /// <returns>A shell invocation with both output pipes redirected and no stdin pipe.</returns>
+    internal ProcessStartInfo Command(string windows, string unix) => StartInfo(
+        PublishWindows("$PID.ToString()") + windows, PublishUnix("printf '%s' $$") + unix);
+
+    /// <summary>Creates a quiet parent and child, optionally closing one pipe or exiting the parent after release.</summary>
+    /// <param name="closeStdout">Closes the parent's actual stdout handle after release while the child has a separate stdout pipe.</param>
+    /// <param name="overflowAfterStderr">Closes stderr after release, then writes 65 stdout bytes after a second explicit signal.</param>
+    /// <param name="exitParent">Exits the parent after release while its child retains stdout.</param>
+    /// <param name="overflowBeforeEof">Writes 65 bytes after release while both output pipes and both processes remain live.</param>
+    /// <returns>A command whose complete parent/child identifiers are published before waiting for test signals.</returns>
+    internal ProcessStartInfo Tree(bool closeStdout = false, bool overflowAfterStderr = false, bool exitParent = false,
+        bool overflowBeforeEof = false)
+    {
+        var child = "-NoLogo -NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes("[Threading.Thread]::Sleep(60000)"));
+        var windows = NativePipeScript;
+        // Windows PowerShell can otherwise leak an unrelated inheritable handle into the child.
+        if (closeStdout) windows += RemoveInheritance(-11);
+        if (overflowAfterStderr || exitParent) windows += RemoveInheritance(-12);
+        windows += "$childInfo = New-Object Diagnostics.ProcessStartInfo; " +
+                   $"$childInfo.FileName = '{QuoteWindows(_shell)}'; $childInfo.Arguments = '{child}'; " +
+                   "$childInfo.UseShellExecute = $false; $childInfo.CreateNoWindow = $true; " +
+                   $"$childInfo.RedirectStandardOutput = ${(closeStdout ? "true" : "false")}; " +
+                   "$childInfo.RedirectStandardError = $true; " +
+                   "$childProcess = [Diagnostics.Process]::Start($childInfo); " +
+                   PublishWindows("($PID.ToString() + ',' + $childProcess.Id)") + WaitWindows("release");
+        var unix = closeStdout ? "sleep 60 >/dev/null 2>/dev/null & child=$!; " : "sleep 60 2>/dev/null & child=$!; ";
+        unix += PublishUnix("printf '%s,%s' $$ $child") + WaitUnix("release");
+        if (closeStdout)
+        {
+            windows += "[Console]::Out.Flush(); " + CloseHandle(-11);
+            unix += "exec 1>&-; ";
+        }
+        if (overflowAfterStderr)
+        {
+            windows += "[Console]::Error.Flush(); " + CloseHandle(-12) +
+                       $"[IO.File]::WriteAllText('{QuoteWindows(Path.Combine(_directory, "stderr-closed"))}', 'closed'); " +
+                       WaitWindows("overflow") +
+                       "$bytes = New-Object byte[] 65; $out = [Console]::OpenStandardOutput(); $out.Write($bytes, 0, $bytes.Length); $out.Flush(); ";
+            unix += "exec 2>&-; " + $"printf closed > '{QuoteUnix(Path.Combine(_directory, "stderr-closed"))}'; " +
+                    WaitUnix("overflow") + "head -c 65 /dev/zero; ";
+        }
+        if (overflowBeforeEof)
+        {
+            windows += "$bytes = New-Object byte[] 65; $out = [Console]::OpenStandardOutput(); $out.Write($bytes, 0, $bytes.Length); $out.Flush(); ";
+            unix += "head -c 65 /dev/zero; ";
+        }
+        return StartInfo(windows + (exitParent ? "exit 0;" : "[Threading.Thread]::Sleep(60000);"),
+            unix + (exitParent ? "exit 0" : "wait"));
+    }
+
+    /// <summary>Waits for readiness separately from cleanup deadlines and retains exact process handles while they are live.</summary>
+    /// <param name="count">The expected number of fixture-owned processes.</param>
+    internal async Task WaitReadyAsync(int count = 2)
+    {
+        await WaitSignalAsync("ready");
+        var ids = File.ReadAllText(Path.Combine(_directory, "ready")).Split(',').Select(value => int.Parse(value, CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(count, ids.Length);
+        foreach (var id in ids)
+        {
+            var process = Process.GetProcessById(id);
+            _owned.Add(process);
+            _ = process.SafeHandle;
+            Assert.False(process.HasExited, "A fixture process exited before the test trigger.");
+        }
+    }
+
+    /// <summary>Waits for a fixture signal with a cold-shell startup allowance and the test's cancellation token.</summary>
+    /// <param name="name">A test-owned signal basename.</param>
+    internal async Task WaitSignalAsync(string name)
+    {
+        var timer = Stopwatch.StartNew();
+        while (!File.Exists(Path.Combine(_directory, name)) && timer.Elapsed < TimeSpan.FromSeconds(25))
+            await Task.Delay(25, TestContext.Current.CancellationToken);
+        Assert.True(File.Exists(Path.Combine(_directory, name)), "The fixture did not publish " + name + ".");
+    }
+
+    /// <summary>Releases one explicit child action after the test has observed readiness.</summary>
+    /// <param name="name">The release signal, or the later stdout-overflow signal.</param>
+    internal void Release(string name = "release") => File.WriteAllText(Path.Combine(_directory, name), "continue");
+
+    /// <summary>Confirms the exact retained parent and child still live before an EOF or cancellation trigger.</summary>
+    internal void AssertAlive()
+    {
+        Assert.Equal(2, _owned.Count);
+        Assert.All(_owned, process => Assert.False(process.HasExited));
+    }
+
+    /// <summary>Confirms the runner ended its live-parent process tree before returning.</summary>
+    internal void AssertExited()
+    {
+        Assert.Equal(2, _owned.Count);
+        Assert.All(_owned, process => Assert.True(process.WaitForExit(1000), "A fixture-owned process survived runner completion."));
+    }
+
+    /// <summary>Confirms a child retains stdout after its parent exits, without claiming the runner can find that orphan.</summary>
+    internal void AssertOnlyChildAlive()
+    {
+        Assert.Equal(2, _owned.Count);
+        Assert.True(_owned[0].WaitForExit(1000));
+        Assert.False(_owned[1].HasExited);
+    }
+
+    /// <summary>Reaps only retained fixture-owned handles and removes this instance's signal directory.</summary>
+    public void Dispose()
+    {
+        foreach (var process in _owned)
+        {
+            try
+            {
+                if (!process.HasExited) process.Kill(true);
+                process.WaitForExit(2000);
+            }
+            catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException)
+            {
+                // A runner may already have reaped this exact fixture-owned process.
+            }
+            finally { process.Dispose(); }
+        }
+        Directory.Delete(_directory, true);
+    }
+
+    /// <summary>Constructs a shell command with explicit argument boundaries and no visible window.</summary>
+    /// <param name="windows">Trusted PowerShell text.</param><param name="unix">Trusted POSIX shell text.</param>
+    /// <returns>The caller-owned process start configuration.</returns>
+    private ProcessStartInfo StartInfo(string windows, string unix)
+    {
+        var info = new ProcessStartInfo(_shell) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes("$ErrorActionPreference = 'Stop'; " + windows)) })
+                info.ArgumentList.Add(argument);
+        }
+        else { info.ArgumentList.Add("-c"); info.ArgumentList.Add(unix); }
+        return info;
+    }
+
+    /// <summary>Builds atomic publication of a complete PowerShell-owned identifier list.</summary>
+    /// <param name="expression">Trusted PowerShell expression yielding the comma-delimited identifiers.</param>
+    /// <returns>Write-then-rename statements inside the fixture directory.</returns>
+    private string PublishWindows(string expression)
+    {
+        var path = QuoteWindows(Path.Combine(_directory, "ready"));
+        return $"[IO.File]::WriteAllText('{path}.pending', {expression}); [IO.File]::Move('{path}.pending', '{path}'); ";
+    }
+
+    /// <summary>Builds atomic publication of a complete POSIX-owned identifier list.</summary>
+    /// <param name="command">A trusted printf command producing the identifier list.</param>
+    /// <returns>Write-then-rename statements inside the fixture directory.</returns>
+    private string PublishUnix(string command)
+    {
+        var path = QuoteUnix(Path.Combine(_directory, "ready"));
+        return $"{command} > '{path}.pending'; mv '{path}.pending' '{path}'; ";
+    }
+
+    /// <summary>Builds a polling wait for a private PowerShell signal.</summary>
+    /// <param name="name">The signal basename.</param><returns>The trusted wait statements.</returns>
+    private string WaitWindows(string name) => $"while (-not [IO.File]::Exists('{QuoteWindows(Path.Combine(_directory, name))}')) {{ [Threading.Thread]::Sleep(25) }}; ";
+    /// <summary>Builds a polling wait for a private POSIX signal.</summary>
+    /// <param name="name">The signal basename.</param><returns>The trusted wait statements.</returns>
+    private string WaitUnix(string name) => $"while test ! -f '{QuoteUnix(Path.Combine(_directory, name))}'; do sleep 0.025; done; ";
+    /// <summary>Escapes a path inside a PowerShell single-quoted literal.</summary>
+    /// <param name="value">The path.</param><returns>The escaped literal contents.</returns>
+    private static string QuoteWindows(string value) => value.Replace("'", "''", StringComparison.Ordinal);
+    /// <summary>Escapes a path inside a POSIX single-quoted literal.</summary>
+    /// <param name="value">The path.</param><returns>The escaped literal contents.</returns>
+    private static string QuoteUnix(string value) => value.Replace("'", "'\"'\"'", StringComparison.Ordinal);
+    /// <summary>Builds a checked request that prevents a child's accidental inheritance of one pipe.</summary>
+    /// <param name="which">The Win32 standard-handle identifier.</param><returns>The checked P/Invoke statement.</returns>
+    private static string RemoveInheritance(int which) => $"if (-not [MediaTestPipe]::SetHandleInformation([MediaTestPipe]::GetStdHandle({which}), 1, 0)) {{ throw 'Pipe inheritance could not be cleared' }}; ";
+    /// <summary>Builds a checked close of the actual inherited OS pipe, rather than a non-owning Console wrapper.</summary>
+    /// <param name="which">The Win32 standard-handle identifier.</param><returns>The checked P/Invoke statement.</returns>
+    private static string CloseHandle(int which) => $"if (-not [MediaTestPipe]::CloseHandle([MediaTestPipe]::GetStdHandle({which}))) {{ exit 29 }}; ";
+
+    // This type is compiled only in the fixture's owned Windows PowerShell process.
+    private const string NativePipeScript = "Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; " +
+        "public static class MediaTestPipe {\n" +
+        "/// <summary>Gets this child process standard handle.</summary><param name=\"which\">Standard-handle identifier.</param><returns>The borrowed OS handle.</returns>\n" +
+        "[DllImport(\"kernel32.dll\")] public static extern IntPtr GetStdHandle(int which);\n" +
+        "/// <summary>Closes this child process inherited pipe.</summary><param name=\"handle\">The owned pipe handle.</param><returns>Whether closing succeeded.</returns>\n" +
+        "[DllImport(\"kernel32.dll\", SetLastError=true)] public static extern bool CloseHandle(IntPtr handle);\n" +
+        "/// <summary>Changes this child process handle inheritance.</summary><param name=\"handle\">The owned pipe handle.</param><param name=\"mask\">Changed flags.</param><param name=\"flags\">Replacement flags.</param><returns>Whether the update succeeded.</returns>\n" +
+        "[DllImport(\"kernel32.dll\", SetLastError=true)] public static extern bool SetHandleInformation(IntPtr handle, uint mask, uint flags); }'; ";
+}

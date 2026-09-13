@@ -6,9 +6,10 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest combined source candidates are Shared `91d4512` and AWT `12b4e87`.
-Their [shared browser filtering increment](#shared-browser-filtering-candidate)
-adds actual control/controller adoption; builds and native acceptance remain open.
+The latest combined source candidates are Shared `0aee567` and AWT `54175f2`.
+Their [grouped audio browser increment](#shared-grouped-audio-browser-candidate)
+adds actual AWT Audio adoption to the earlier texture/filter work; builds and native
+acceptance remain open.
 
 ## Foundation milestones
 
@@ -480,3 +481,64 @@ reviews. Main Shared TestOutput `browser-filter-toolbar-v1` and
 is recorded separately in
 `TestOutput/build-coordination-adoption-20260912/durability-v9.json`; its result
 determines durable coverage. Earlier backup receipts and measurements are retained.
+
+
+## Shared grouped audio browser candidate
+
+Shared `0aee56736c1b2d0c29dc0987b8bde43152d2c85e` and complete AWT source
+`54175f2fd7bc8ce723053ea2f778386dc31f951a` are retained on the combined integration branches and
+`work/audio-browser-v1` / `migration/audio-browser-v1`. AWT records the exact Shared
+submodule commit and updates its developer trace's declared pin. The original
+application repositories retain their HEADs, staging and working source. Earlier
+checkpoints and evidence remain tied to their own source and payload boundaries.
+
+Shared's existing gallery now presents native groups using one retained GridView,
+CollectionViewSource, observable leaf projections and focusable headers. Header
+expansion requests do not select or play a leaf. List and Thumbnail layouts reuse
+the same objects, metadata bindings and mode offsets. Group changes preserve
+scroll anchoring; source replacement and actually changed query results explicitly
+reset it. Per-container reference counts retain repeated tiles' artwork until the
+last native presentation retires. No-artwork audio tiles request no decoder/cache
+work. A bounded native fixture includes duplicate labels, empty/deferred groups
+and one repeated tile with generated artwork; it has not run.
+
+AWT Audio now instantiates this gallery and the shared filter controller/toolbar.
+Application adapters retain bank discovery and recovery policy. Live tile objects,
+hidden preview/export focus, existing player and export bodies remain retained in
+source. Tiles show filenames, timing or an explicit unknown value, music-note
+fallbacks and complete metadata tooltips. Group summaries show counts without
+inventing aggregate durations. Metadata-only language changes do not replace the
+media session. Existing pane-departure stopping remains in the shared player.
+
+Recovery holds an exact source lease, tracks source/option/expansion revisions,
+rejects stale publication and drains cancellation during teardown. One semaphore
+admits a single bank at a time across this pane; queued requests can cancel.
+This limits simultaneous whole-bank reads, but does not make the existing reader
+streaming or immediately interrupt its materialized parser section. Full buffering
+and executable audio-operation consolidation remain open.
+
+Supplemental nullable display timing is computed in the existing WAVE metadata
+pass, with no caption-time file reads. Declared RIFF timing extents, alignment,
+unsigned fact counts, contradictions and known empty data are handled separately
+from the preserved legacy duration/frame fields. Both supplemental properties are
+JSON-ignored. The 41 new synthetic cases are authored and unrun, including five
+cases added after review found timing chunks outside their declared RIFF parent.
+The pre-correction receipt is preserved; current source checks bind the correction.
+
+Source review records 93 Shared, 52 AWT presentation and 21 AWT duration callables,
+with preserved-body/file comparisons and exact committed source hashes. Syntax,
+XML and resource checks do not establish compilation or native behavior. Current
+locked builds, tests, publishes, generated grouping, keyboard/tooltip access,
+selection/mode/scroll continuity, source replacement, recovery cancellation,
+playback and texture-regression checks remain pending. Available memory remains
+below the coordinator's 4 GiB admission threshold; no SDK bypass was used.
+
+TB1/TB2 remain partial. Artwork extraction, video posters, actor portraits, other
+consumer adapters and all unfinished six-milestone requirements remain active.
+Candidate documentation is Shared `docs/audio-browser-shared-v1.md` and AWT
+`docs/audio-browser-candidate.md`, `docs/audio-browser-ui-candidate.json`,
+`docs/audio-duration-metadata-v1.md`,
+with adjacent complexity reviews. Review and commit receipts are under main
+Shared `TestOutput/audio-browser-awt-v1`, `audio-duration-metadata-v1`, and the
+Shared candidate's `TestOutput/audio-browser-v1-review`. The v10 durability receipt
+separately establishes the verified backup result; earlier receipts are retained.

@@ -42,7 +42,7 @@ application HEADs and staging are retained. Validation clones live outside the
 original repositories under `C:\dev\Multitool-validation\20260912-build-v1`.
 
 The completion record also tracks the combined AWT browser/native/audio/export candidate
-`12b4e8779a0fc8e176494b65c6a85749405b3f7d`, descended from complete checkpoint
+`54175f2fd7bc8ce723053ea2f778386dc31f951a`, descended from complete checkpoint
 `10a1e8832e4dddaa3263c421a8a78c5fff2420e2`, the separate BMT material candidate,
 and shared waveform processing/native presentation. These are implementation
 branches with explicit acceptance gaps, not replacements for the historical
@@ -67,7 +67,12 @@ removes Textures' local visible-collection rebuilding and substring matching.
 Canvas rules remain in its adapter; hidden preview focus, visible-export scope,
 source recovery and existing image jobs retain their behavior in source. The 17
 new AWT cases and 28 new Shared cases are unrun. Actual XAML/native interaction,
-all four consumer gates and audio's grouped-row adaptation remain outstanding.
+all four consumer gates remain outstanding. The later
+[grouped audio candidate](completion-program-2026-09-12.md#shared-grouped-audio-browser-candidate)
+now adopts the same shared gallery/filter/toolbar in AWT Audio, with stable bank
+adapters, duration metadata and leased, serialized recovery. Its 41 new duration
+cases, generated grouping, playback and consumer/native acceptance remain unrun;
+artwork/posters and the other applications remain open.
 
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.

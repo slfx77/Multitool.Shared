@@ -51,5 +51,12 @@
   "SceneAnimation.Rest": "Rest pose",
   "SceneAnimation.Loop": "Loop",
   "SceneAnimation.LoopHelp": "Repeat the selected animation. Changing this setting pauses at the current position.",
-  "SceneAnimation.NoInterval": "This animation has no verified playback interval. Its initial pose is available."
+  "SceneAnimation.NoInterval": "This animation has no verified playback interval. Its initial pose is available.",
+  "Table.SortBy": "Sort by {0}",
+  "Table.SortedAscending": "Sorted ascending; activate to reverse",
+  "Table.SortedDescending": "Sorted descending; activate to reverse",
+  "Table.Copy": "Copy",
+  "Table.ResizeHint": "Drag to resize; double-click to fit contents",
+  "Table.ResizeColumn": "Resize column {0}",
+  "Table.ResizeHelp": "Drag to resize the column, or double-click to fit its contents"
 }

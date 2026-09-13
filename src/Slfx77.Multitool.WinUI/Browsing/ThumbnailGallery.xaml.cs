@@ -25,6 +25,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private readonly GroupStyle _groupStyle;
     private bool? _flatCurrentItemSynchronization;
     private bool _disposed;
+    private DataTemplate? _listItemTemplate;
+    private UIElement? _listHeader;
     private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
     private readonly double[] _verticalOffsets = new double[2];
     private double? _pendingOffset;
@@ -47,6 +49,36 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>The native view used for source binding, preview focus, keyboard navigation and scrolling.</summary>
     public GridView ItemsView => Tiles;
 
+    /// <summary>Provides an application's column schema while reusing the gallery's native table and lifecycle.</summary>
+    /// <remarks>The List template receives the same tile objects used by the thumbnail layout. Null uses the shared two-line list row.</remarks>
+    public DataTemplate? ListItemTemplate
+    {
+        get => _listItemTemplate;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (ReferenceEquals(_listItemTemplate, value)) return;
+            _listItemTemplate = value;
+            if (_viewMode == BrowserViewMode.List)
+                Tiles.ItemTemplate = value ?? (DataTemplate)Resources["ListTemplate"];
+        }
+    }
+
+    /// <summary>The retained column header displayed only in List mode.</summary>
+    /// <remarks>The caller owns column definitions and commands; the shared table behavior supplies resizing, sorting and copying.</remarks>
+    public UIElement? ListHeader
+    {
+        get => _listHeader;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (ReferenceEquals(_listHeader, value)) return;
+            ListHeaderHost.Content = value;
+            _listHeader = value;
+            UpdateListHeaderVisibility();
+        }
+    }
+
     /// <summary>The current virtualized presentation of the same source and selected item.</summary>
     /// <remarks>Changing layout never replaces ItemsSource or raises a new preview selection.</remarks>
     public BrowserViewMode ViewMode
@@ -63,7 +95,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             ReleaseRealizedTiles();
             _viewMode = value;
             Tiles.ItemsPanel = (ItemsPanelTemplate)Resources[value == BrowserViewMode.List ? "ListPanel" : "ThumbnailPanel"];
-            Tiles.ItemTemplate = (DataTemplate)Resources[value == BrowserViewMode.List ? "ListTemplate" : "ThumbnailTemplate"];
+            Tiles.ItemTemplate = value == BrowserViewMode.List
+                ? _listItemTemplate ?? (DataTemplate)Resources["ListTemplate"]
+                : (DataTemplate)Resources["ThumbnailTemplate"];
+            UpdateListHeaderVisibility();
             RestoreScrollAfterLayout(_verticalOffsets[(int)value]);
             ViewModeChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -71,6 +106,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
     /// <summary>Raised after a presentation change; source ownership and export checks are unchanged.</summary>
     public event EventHandler? ViewModeChanged;
+
+    /// <summary>Shows the existing header only when the selected presentation uses its column schema.</summary>
+    private void UpdateListHeaderVisibility() => ListHeaderHost.Visibility =
+        _viewMode == BrowserViewMode.List && _listHeader is not null ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Requests thumbnail work after a current tile's normal template-binding phase.</summary>
     /// <remarks>The application connects its typed shared thumbnail loader; recycling never changes export selection.</remarks>
@@ -387,5 +426,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ViewModeChanged = null;
         GroupExpansionRequested = null;
         ReleaseRealizedTiles();
+        ListHeaderHost.Content = null;
+        _listHeader = null;
+        if (_listItemTemplate is not null && ReferenceEquals(Tiles.ItemTemplate, _listItemTemplate))
+            Tiles.ClearValue(ItemsControl.ItemTemplateProperty);
+        _listItemTemplate = null;
     }
 }

@@ -20,6 +20,8 @@ internal sealed class GalleryAudioThumbnailItem : ThumbnailItem<int>
     public override string Badge => string.Empty;
     /// <summary>Suppresses requests except for the single repeated occurrence with generated artwork.</summary>
     public override bool CanRequestThumbnail => HasArtwork;
+    /// <summary>Exercises independent native export checks in both layouts without creating a preview.</summary>
+    public override bool CanCheck => true;
     /// <summary>Uses the native music-note marker instead of an image failure marker.</summary>
     public override string NoArtworkGlyph => "\uE8D6";
     /// <summary>Exposes full localized metadata plus unambiguous synthetic source and occurrence details.</summary>

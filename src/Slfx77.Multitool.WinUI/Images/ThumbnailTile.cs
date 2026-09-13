@@ -11,6 +11,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 {
     private bool _broken;
     private bool _isRealized;
+    private bool _isChecked;
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
@@ -24,6 +25,23 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Whether a realized thumbnail should request source artwork.</summary>
     /// <remarks>Return false when artwork is intentionally unavailable; this is not a decoding failure.</remarks>
     public virtual bool CanRequestThumbnail => true;
+    /// <summary>Whether this adapter exposes an export check independently of preview focus.</summary>
+    /// <remarks>Existing image and audio adapters remain unchecked presentations unless they opt in.</remarks>
+    public virtual bool CanCheck => false;
+    /// <summary>The adapter's export check, retained when the tile is filtered, recycled or changes layout.</summary>
+    /// <remarks>Override both accessors to forward an existing operation owner's check state; the gallery never selects a preview here.</remarks>
+    public virtual bool IsChecked
+    {
+        get => _isChecked;
+        set
+        {
+            if (_isChecked == value) return;
+            _isChecked = value;
+            NotifyCheckStateChanged();
+        }
+    }
+    /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
+    public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
     public virtual string NoArtworkGlyph => "\uE91B";
     /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
@@ -80,7 +98,13 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Badge));
         OnPropertyChanged(nameof(BadgeVisibility));
         OnPropertyChanged(nameof(Metadata));
+        OnPropertyChanged(nameof(CanCheck));
+        OnPropertyChanged(nameof(CheckVisibility));
     }
+
+    /// <summary>Refreshes native check bindings after the existing operation owner changes its state.</summary>
+    /// <remarks>Call on the owning UI thread. This does not change source, gallery selection, artwork or playback.</remarks>
+    protected void NotifyCheckStateChanged() => OnPropertyChanged(nameof(IsChecked));
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
     internal void SetThumbnail(WriteableBitmap? source, double deviceScale)
@@ -116,6 +140,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Retires only the matching generation's request, leaving a replacement request intact.</summary>
     internal void EndRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, null, identity);
 
-    /// <summary>Raises a property notification on the caller's presentation thread.</summary>
-    private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    /// <summary>Raises a display-property notification on the caller's presentation thread.</summary>
+    /// <param name="name">The adapter or shared property that changed, or null to refresh all bindings.</param>
+    /// <remarks>Adapters use this same event when forwarding an existing record's metadata; no second binding owner is created.</remarks>
+    protected void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

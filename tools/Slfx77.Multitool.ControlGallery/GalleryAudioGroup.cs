@@ -75,6 +75,7 @@ internal sealed class GalleryAudioGroup : IDisposable
             {
                 Reference = _identityBase + index, Generation = _generation,
                 Language = _language, DisplayName = $"voice-{index / 2:D3}.wav",
+                IsChecked = index % 2 == 0,
                 HasArtwork = artworkOnFinalEntry && index == count - 1
             };
         return items;

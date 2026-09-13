@@ -13,9 +13,17 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 /// <remarks>Each tile belongs to one gallery. Source decoding and export selection remain separate from native preview focus.</remarks>
 public sealed partial class ThumbnailGallery : UserControl, IDisposable
 {
-    private readonly HashSet<ThumbnailTile> _realized = [];
+    private readonly Dictionary<ThumbnailTile, int> _realized = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FrameworkElement, ThumbnailTile> _realizedContainers = new(ReferenceEqualityComparer.Instance);
     private readonly long _itemsSourceToken;
     private INotifyCollectionChanged? _observedSource;
+    private IEnumerable<ThumbnailGroup>? _groups;
+    private CollectionViewSource? _groupView;
+    private INotifyCollectionChanged? _observedGroups;
+    private readonly HashSet<INotifyCollectionChanged> _observedLeaves = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>> _groupMembers = new(ReferenceEqualityComparer.Instance);
+    private readonly GroupStyle _groupStyle;
+    private bool? _flatCurrentItemSynchronization;
     private bool _disposed;
     private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
     private readonly double[] _verticalOffsets = new double[2];
@@ -28,6 +36,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     public ThumbnailGallery()
     {
         InitializeComponent();
+        _groupStyle = new GroupStyle
+        {
+            HeaderTemplate = (DataTemplate)Resources["GroupHeaderTemplate"],
+            HidesIfEmpty = false
+        };
         _itemsSourceToken = Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
     }
 
@@ -63,25 +76,161 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <remarks>The application connects its typed shared thumbnail loader; recycling never changes export selection.</remarks>
     public event EventHandler<ThumbnailTile>? ThumbnailRequested;
 
+    /// <summary>Requests an application-owned expansion change without selecting or previewing a leaf.</summary>
+    public event EventHandler<ThumbnailGroup>? GroupExpansionRequested;
+
+    /// <summary>Presents existing group and leaf objects through the native grouped view.</summary>
+    /// <param name="groups">A repeatable UI-thread collection; observable outer and leaf collections retain their exact notification identities.</param>
+    /// <remarks>
+    /// The caller owns filtering, expansion and assets. Empty groups keep their headers. Mode changes retain
+    /// this source. Setting the same source is a no-op; replace observable contents to change its projection.
+    /// Native binding or source-enumeration failures propagate; this method does not promise rollback of native callbacks.
+    /// </remarks>
+    public void SetGroupedSource(IEnumerable<ThumbnailGroup> groups)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(groups);
+        if (ReferenceEquals(groups, _groups)) return;
+        var members = CollectGroupMembers(groups, null);
+        var view = new CollectionViewSource { IsSourceGrouped = true, ItemsPath = new PropertyPath(nameof(ThumbnailGroup.Items)) };
+        view.Source = groups;
+        ClearGroupedSource();
+        _flatCurrentItemSynchronization = Tiles.IsSynchronizedWithCurrentItem;
+        _groups = groups;
+        _groupView = view;
+        _groupMembers = members;
+        _observedGroups = groups as INotifyCollectionChanged;
+        if (_observedGroups is not null) _observedGroups.CollectionChanged += OnGroupsChanged;
+        ObserveGroupLeaves();
+        Tiles.IsSynchronizedWithCurrentItem = false;
+        Tiles.GroupStyle.Add(_groupStyle);
+        Tiles.ItemsSource = view.View;
+    }
+
+    /// <summary>Detaches grouped presentation so the caller can reuse the same gallery with a flat source.</summary>
+    /// <remarks>Assets and source collections remain caller-owned. An active grouped native source is cleared.</remarks>
+    public void ClearGroupedSource()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_groupView is null) return;
+        DetachGroups();
+    }
+
+    /// <summary>Forwards only current, enabled group-header activation and leaves native preview selection alone.</summary>
+    /// <param name="sender">The native header button whose data context identifies the group.</param>
+    /// <param name="args">Keyboard or pointer activation, separate from leaf selection.</param>
+    private void OnGroupHeaderClick(object sender, RoutedEventArgs args)
+    {
+        if (_disposed || sender is not FrameworkElement { DataContext: ThumbnailGroup group } ||
+            !group.CanExpand || !_groupMembers.ContainsKey(group)) return;
+        GroupExpansionRequested?.Invoke(this, group);
+    }
+
+    /// <summary>Snapshots reference membership for bitmap retirement without replacing group or tile objects.</summary>
+    /// <param name="groups">The current repeatable outer projection.</param>
+    /// <param name="previous">Membership already maintained by leaf notifications, or null for a new source.</param>
+    /// <returns>One reference-identity set per distinct group object.</returns>
+    private static Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>> CollectGroupMembers(
+        IEnumerable<ThumbnailGroup> groups, Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>>? previous)
+    {
+        var result = new Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>>(ReferenceEqualityComparer.Instance);
+        foreach (var group in groups)
+        {
+            ArgumentNullException.ThrowIfNull(group);
+            if (result.ContainsKey(group)) continue;
+            result.Add(group, previous is not null && previous.TryGetValue(group, out var members)
+                ? members : new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance));
+        }
+        return result;
+    }
+
+    /// <summary>Observes each exact leaf collection once, including covariant typed read-only collections.</summary>
+    private void ObserveGroupLeaves()
+    {
+        foreach (var source in _observedLeaves) source.CollectionChanged -= OnGroupLeavesChanged;
+        _observedLeaves.Clear();
+        foreach (var group in _groupMembers.Keys)
+            if (group.Items is INotifyCollectionChanged source && _observedLeaves.Add(source))
+                source.CollectionChanged += OnGroupLeavesChanged;
+    }
+
+    /// <summary>Reconciles group subscriptions and retires only visuals absent from the current projection.</summary>
+    /// <param name="sender">The exact observed outer projection.</param>
+    /// <param name="args">The committed group collection change.</param>
+    private void OnGroupsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (_disposed || _groups is null || !ReferenceEquals(sender, _observedGroups)) return;
+        _groupMembers = CollectGroupMembers(_groups, _groupMembers);
+        ObserveGroupLeaves();
+        ReleaseAbsentGroupTiles();
+    }
+
+    /// <summary>Updates only changed leaf memberships, preserving unrelated groups' realized artwork.</summary>
+    /// <param name="sender">The exact observed leaf collection, including its original generic runtime type.</param>
+    /// <param name="args">The committed leaf collection change.</param>
+    private void OnGroupLeavesChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (_disposed || sender is not INotifyCollectionChanged source || !_observedLeaves.Contains(source)) return;
+        foreach (var group in _groupMembers.Keys.ToArray())
+            if (ReferenceEquals(group.Items, sender))
+                _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
+        ReleaseAbsentGroupTiles();
+    }
+
+    /// <summary>Releases removed bitmap references while retaining any tile still visible in another group.</summary>
+    private void ReleaseAbsentGroupTiles()
+    {
+        foreach (var pair in _realizedContainers.ToArray())
+            if (!_groupMembers.Values.Any(members => members.Contains(pair.Value)))
+                RetireContainer(pair.Key, pair.Value);
+    }
+
+    /// <summary>Detaches only the grouping owned by this control and restores the preceding flat selection policy.</summary>
+    private void DetachGroups()
+    {
+        if (_groupView is null) return;
+        if (_observedGroups is not null) _observedGroups.CollectionChanged -= OnGroupsChanged;
+        foreach (var source in _observedLeaves) source.CollectionChanged -= OnGroupLeavesChanged;
+        _observedLeaves.Clear();
+        _observedGroups = null;
+        _groups = null;
+        _groupMembers.Clear();
+        var previous = _groupView;
+        _groupView = null;
+        // Detach the old current-item view before restoring a caller's default synchronization policy.
+        if (ReferenceEquals(Tiles.ItemsSource, previous.View)) Tiles.ItemsSource = null;
+        Tiles.GroupStyle.Remove(_groupStyle);
+        Tiles.IsSynchronizedWithCurrentItem = _flatCurrentItemSynchronization;
+        previous.Source = null;
+    }
+
     /// <summary>Releases recycled bitmaps and requests only tiles whose native bindings have completed.</summary>
     /// <param name="sender">The retained native gallery.</param>
     /// <param name="args">The current item, realization phase and recycle state.</param>
     private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
-        if (_disposed || args.Item is not ThumbnailTile item) return;
+        if (_disposed) return;
         if (args.InRecycleQueue)
         {
+            if (args.Item is ThumbnailTile recycled && _realizedContainers.TryGetValue(args.ItemContainer, out var current) &&
+                !ReferenceEquals(current, recycled)) return;
             args.ItemContainer.ClearValue(AutomationProperties.NameProperty);
             args.ItemContainer.ClearValue(AutomationProperties.HelpTextProperty);
             args.ItemContainer.ClearValue(ToolTipService.ToolTipProperty);
-            item.IsRealized = false;
-            _realized.Remove(item);
+            RetireContainer(args.ItemContainer, args.Item as ThumbnailTile);
+            return;
+        }
+        if (args.Item is not ThumbnailTile item)
+        {
+            RetireContainer(args.ItemContainer);
             return;
         }
 
         // Normal bindings run first; marking phase zero handled would suppress tile captions and art.
         if (args.Phase == 0)
         {
+            if (_realizedContainers.TryGetValue(args.ItemContainer, out var previous) && !ReferenceEquals(previous, item))
+                RetireContainer(args.ItemContainer, previous);
             BindMetadata(args.ItemContainer, item, AutomationProperties.NameProperty, nameof(ThumbnailTile.DisplayName));
             BindMetadata(args.ItemContainer, item, AutomationProperties.HelpTextProperty, nameof(ThumbnailTile.Metadata));
             BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty, nameof(ThumbnailTile.Metadata));
@@ -92,9 +241,42 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
         if (_viewMode != BrowserViewMode.Thumbnails) return;
         if (!ReferenceEquals(Tiles.ItemFromContainer(args.ItemContainer), item)) return;
+        if (_groupView is not null && !_groupMembers.Values.Any(members => members.Contains(item))) return;
+        RealizeContainer(args.ItemContainer, item);
+        if (item.CanRequestThumbnail) ThumbnailRequested?.Invoke(this, item);
+    }
+
+    /// <summary>Tracks one native presentation while sharing a tile's visual until its last container retires.</summary>
+    /// <param name="container">The current native item container.</param>
+    /// <param name="item">The exact leaf object, which may also appear in another native container.</param>
+    private void RealizeContainer(FrameworkElement container, ThumbnailTile item)
+    {
+        if (_realizedContainers.TryGetValue(container, out var previous))
+        {
+            if (ReferenceEquals(previous, item)) return;
+            RetireContainer(container, previous);
+        }
+        _realizedContainers.Add(container, item);
+        _realized.TryGetValue(item, out var count);
+        _realized[item] = count + 1;
         item.IsRealized = true;
-        _realized.Add(item);
-        ThumbnailRequested?.Invoke(this, item);
+    }
+
+    /// <summary>Retires only a matching presentation; another current container keeps the tile's bitmap alive.</summary>
+    /// <param name="container">The native container being recycled, rebound or removed.</param>
+    /// <param name="expected">An optional old item that rejects a stale retirement after the container was rebound.</param>
+    private void RetireContainer(FrameworkElement container, ThumbnailTile? expected = null)
+    {
+        if (!_realizedContainers.TryGetValue(container, out var item) ||
+            expected is not null && !ReferenceEquals(item, expected)) return;
+        _realizedContainers.Remove(container);
+        var count = _realized[item];
+        if (count > 1) _realized[item] = count - 1;
+        else
+        {
+            _realized.Remove(item);
+            item.IsRealized = false;
+        }
     }
 
     /// <summary>Keeps complete metadata on the keyboard-focusable native container through language changes.</summary>
@@ -107,10 +289,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <param name="property">The native ItemsSource property.</param>
     private void OnItemsSourceChanged(DependencyObject sender, DependencyProperty property)
     {
+        if (_groupView is not null && !ReferenceEquals(Tiles.ItemsSource, _groupView.View)) DetachGroups();
         if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
         ReleaseRealizedTiles();
         ResetScrollPositions();
-        _observedSource = Tiles.ItemsSource as INotifyCollectionChanged;
+        _observedSource = _groupView is null ? Tiles.ItemsSource as INotifyCollectionChanged : null;
         if (_observedSource is not null) _observedSource.CollectionChanged += OnItemsChanged;
     }
 
@@ -128,17 +311,20 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
         if (args.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
             args.OldItems is null) return;
-        foreach (var previous in args.OldItems)
-        {
-            if (previous is ThumbnailTile item && _realized.Remove(item)) item.IsRealized = false;
-        }
+        var absent = new HashSet<ThumbnailTile>(args.OldItems.OfType<ThumbnailTile>(), ReferenceEqualityComparer.Instance);
+        // Read committed source contents, not native collection-view notification timing.
+        foreach (var current in Tiles.ItemsSource as System.Collections.IEnumerable ?? Tiles.Items)
+            if (current is ThumbnailTile item) absent.Remove(item);
+        foreach (var pair in _realizedContainers.ToArray())
+            if (absent.Contains(pair.Value)) RetireContainer(pair.Key, pair.Value);
     }
 
     /// <summary>Clears the native bitmap references of currently realized tiles without modifying source or selection.</summary>
     private void ReleaseRealizedTiles()
     {
-        foreach (var item in _realized) item.IsRealized = false;
+        foreach (var item in _realized.Keys) item.IsRealized = false;
         _realized.Clear();
+        _realizedContainers.Clear();
     }
 
     /// <summary>Starts new source or filter results at the beginning in both layouts.</summary>
@@ -196,8 +382,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Tiles.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _itemsSourceToken);
         if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
         _observedSource = null;
+        DetachGroups();
         ThumbnailRequested = null;
         ViewModeChanged = null;
+        GroupExpansionRequested = null;
         ReleaseRealizedTiles();
     }
 }

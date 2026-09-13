@@ -30,6 +30,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
+    private readonly GroupedThumbnailGalleryPreview _audioGroups;
     private readonly MediaRemountPreview _remount;
     private readonly WaveformPreview _waveform;
     private readonly PaneWidthPreview _panes;
@@ -78,6 +79,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_imageZoom.View);
         _thumbnails = new ThumbnailGalleryPreview(_localization);
         workspace.Children.Add(_thumbnails.View);
+        _audioGroups = new GroupedThumbnailGalleryPreview(_localization);
+        workspace.Children.Add(_audioGroups.View);
         _remount = new MediaRemountPreview(_localization);
         _remount.View.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_remount.View);
@@ -118,6 +121,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(thumbnailsItem, ContentControl.ContentProperty, "Gallery.Thumbnails");
         AutomationProperties.SetAutomationId(thumbnailsItem, "Gallery.Thumbnails");
         _shell.ExploreNavigationItem.MenuItems.Add(thumbnailsItem);
+        var audioGroupsItem = new NavigationViewItem { Tag = "audioGroups", Icon = new SymbolIcon(Symbol.Audio) };
+        _localization.Bind(audioGroupsItem, ContentControl.ContentProperty, "Gallery.AudioGroups");
+        AutomationProperties.SetAutomationId(audioGroupsItem, "Gallery.AudioGroups");
+        _shell.ExploreNavigationItem.MenuItems.Add(audioGroupsItem);
         var panesItem = new NavigationViewItem { Tag = "panes", Content = "Pane widths", Icon = new SymbolIcon(Symbol.AllApps) };
         AutomationProperties.SetAutomationId(panesItem, "Gallery.Panes");
         _shell.ExploreNavigationItem.MenuItems.Add(panesItem);
@@ -390,13 +397,15 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
         var thumbnails = args.SelectedItem is NavigationViewItem { Tag: "thumbnails" };
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
+        var audioGroups = args.SelectedItem is NavigationViewItem { Tag: "audioGroups" };
+        _audioGroups.View.Visibility = audioGroups ? Visibility.Visible : Visibility.Collapsed;
         var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
         _remount.View.Visibility = remount ? Visibility.Visible : Visibility.Collapsed;
         var waveform = args.SelectedItem is NavigationViewItem { Tag: "waveform" };
         _waveform.View.Visibility = waveform ? Visibility.Visible : Visibility.Collapsed;
         var panes = args.SelectedItem is NavigationViewItem { Tag: "panes" };
         _panes.View.Visibility = panes ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount || waveform || panes
+        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || audioGroups || remount || waveform || panes
             ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -436,6 +445,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativePreview.Dispose();
         _video.Dispose();
         await _thumbnails.DisposeAsync();
+        await _audioGroups.DisposeAsync();
         _remount.Dispose();
         await _waveform.DisposeAsync();
         _chrome.Dispose();

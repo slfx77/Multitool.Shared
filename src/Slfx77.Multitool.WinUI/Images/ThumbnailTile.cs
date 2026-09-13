@@ -19,9 +19,16 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public required string DisplayName { get; init; }
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
+    /// <summary>Fuller metadata for the native list row; compact thumbnail captions remain independent.</summary>
+    public virtual string ListCaption => Caption;
+    /// <summary>Whether a realized thumbnail should request source artwork.</summary>
+    /// <remarks>Return false when artwork is intentionally unavailable; this is not a decoding failure.</remarks>
+    public virtual bool CanRequestThumbnail => true;
+    /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
+    public virtual string NoArtworkGlyph => "\uE91B";
     /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
     public virtual string Metadata => string.Join(Environment.NewLine,
-        new[] { DisplayName, Caption, Badge }.Where(value => value.Length > 0));
+        new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
     /// <summary>Whether the provenance marker occupies space.</summary>
@@ -30,8 +37,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public ImageSource? Thumbnail => _thumbnail;
     /// <summary>Whether the tile should show a pending or failed image marker.</summary>
     public Visibility PlaceholderVisibility => _thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
-    /// <summary>The existing AWT pending and failed image glyphs.</summary>
-    public string PlaceholderGlyph => _broken ? "\uE783" : "\uE91B";
+    /// <summary>The format's artwork marker, or the existing AWT failure marker after a failed request.</summary>
+    public string PlaceholderGlyph => _broken ? "\uE783" : NoArtworkGlyph;
     /// <summary>Whether the gallery currently has this tile on screen; recycling releases its native bitmap.</summary>
     public bool IsRealized
     {
@@ -67,6 +74,9 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(Caption));
+        OnPropertyChanged(nameof(ListCaption));
+        OnPropertyChanged(nameof(NoArtworkGlyph));
+        OnPropertyChanged(nameof(PlaceholderGlyph));
         OnPropertyChanged(nameof(Badge));
         OnPropertyChanged(nameof(BadgeVisibility));
         OnPropertyChanged(nameof(Metadata));

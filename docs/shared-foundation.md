@@ -1,12 +1,12 @@
 # Shared GUI and processing foundation
 
-The latest source increment is NMT `0080e428`, retaining Shared `a8d441c`.
-The application adapter now captures immutable VID1 settings and routes them
-through the existing decoder while preserving legacy playback/conversion defaults.
-The shared timing and pixel-fitting implementation remains reused. All 128 new
-cases are unrun after a coordinated admission timeout; persistent cache and native
-gallery adoption remain open. Earlier component evidence retains its own source
-boundary. See the [current completion record](completion-program-2026-09-12.md#immutable-vid1-poster-settings-candidate).
+The latest source checkpoints are Shared `7ead1fac` and NMT `75840e23`, with
+that exact Shared commit pinned by the consumer. Loose VID1 thumbnail tiles now
+execute the shared worker, cache and timed poster recipe with retained source
+leases. Shared cache initialization is cancellable and worker retirement can be
+awaited without synchronously draining decoding. All 22 new portable cases and
+14 native probe assertions remain unrun; the build request timed out before SDK
+admission. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#cached-vid1-gallery-adoption-candidate).
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

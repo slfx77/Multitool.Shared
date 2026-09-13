@@ -16,12 +16,13 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest NMT source checkpoint is `0080e428`, retaining Shared `a8d441c`.
-It captures immutable effective VID1 settings and uses them throughout actual
-poster decoding, with a versioned options identity. All 128 new cases are unrun;
-the coordinated build request timed out before SDK admission. Persistent source
-identity, source leases and native gallery adoption remain outstanding.
-See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#immutable-vid1-poster-settings-candidate).
+The latest source checkpoints are Shared `7ead1fac` and NMT `75840e23`, with
+that exact Shared commit pinned by the consumer. Loose VID1 thumbnail tiles now
+execute the shared worker, cache and timed poster recipe with retained source
+leases. Shared cache initialization is cancellable and worker retirement can be
+awaited without synchronously draining decoding. All 22 new portable cases and
+14 native probe assertions remain unrun; the build request timed out before SDK
+admission. See the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#cached-vid1-gallery-adoption-candidate).
 
 ## Baseline
 

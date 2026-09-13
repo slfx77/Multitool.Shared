@@ -6,12 +6,17 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest Shared source candidate is `975553c`, adopted by NMT `7860d0ff`
-for [table repairs and bounded first-frame processing](#table-repairs-and-first-frame-processing-candidate).
-It retains the preceding [shared tables and video browsing](#shared-tables-and-nmt-video-browser-candidate).
-AWT `54175f2` retains its exact Shared `0aee567` pin and the earlier grouped Audio,
-texture/filter, native and operation work. These independently pinned candidates
-still require current builds and native acceptance.
+The latest source checkpoints are Shared `7ead1fac` and NMT `75840e23`, with
+that exact Shared commit pinned by the consumer. Loose VID1 thumbnail tiles now
+execute the shared worker, cache and timed poster recipe with retained source
+leases. Shared cache initialization is cancellable and worker retirement can be
+awaited without synchronously draining decoding. All 22 new portable cases and
+14 native probe assertions remain unrun; the build request timed out before SDK
+admission. See the [current source boundary](#cached-vid1-gallery-adoption-candidate).
+
+AWT `54175f2` retains its exact Shared `0aee567` pin and earlier grouped Audio,
+texture/filter, native and operation work. Each earlier build or runtime result
+retains its recorded source; these later candidates require current acceptance.
 
 ## Foundation milestones
 
@@ -775,3 +780,32 @@ are `docs/video-poster-options-candidate.md` and the corresponding JSON reviews.
 The next durability record is
 `TestOutput/build-coordination-adoption-20260912/durability-v14.json`; backup
 completion requires its independent restored-bundle and evidence-hash checks.
+
+## Cached VID1 gallery adoption candidate
+
+Shared `7ead1fac733044af311112aa611624364cf65911` and NMT
+`75840e23e63f11ba863551312ff6d1cf7905d698` continue M3 and TB2/TB3/TB6.
+They retain the full six-milestone program and all accepted additions.
+
+| Boundary | Current evidence |
+| --- | --- |
+| Shared implementation | Cancellable optional cache initialization preserves the parameterless API and retained storage failures. Canceled initializers permit a later attempt. The native loader publishes retirement before cancellation and asynchronously drains all detached sessions. Synchronous self-waits are rejected. Existing synchronous callers remain supported. |
+| Consumer integration | The actual NMT Explore video registration passes its folder snapshot to the retained gallery. The adapter acquires its own lease and invokes cached VID1 decoding for realized admitted tiles, preserving existing entries, checks, sorting, search, focus and language state. |
+| Processing identity | One read-protected handle is hashed and decoded on Windows. The portable producer uses a private temporary snapshot capped at 512 MiB per request, separately from the persistent 512 MiB application quota. Keys bind content, full occurrence, filename variant, immutable options, versioned recipes and pixel bounds. Optional cache failures preserve successful decoded output. |
+| Source verification | Four scoped reviews cover 91 new/changed authored callables in 21 source files. Independent committed-object verification preserves 349 prior files (including README, CLI, unaffected App and prior Video tests), the exact submodule pin and six original HEAD/index states. This is source evidence, not compiler or runtime acceptance. |
+| Tests | Nine new shared cache cases and thirteen NMT producer cases are authored. The opt-in native `--thumbnail-retirement-probe <new-receipt.jsonl>` contains fourteen assertions using the actual loader and BrowserSession leases. All are UNRUN. |
+| Build | The committed NMT net10.0 test-project build requested locked restore, isolated compilation and one MSBuild node through the tracked coordinator. Its three-minute admission window expired before SDK execution (exit 1, empty stdout). No compiler result, test result or publish is inferred. |
+| Remaining acceptance | Current builds, private-corpus imagery, native consumer rendering/selection/keyboard/localization/recycling, source replacement and shutdown, already-queued stale UI callbacks, other video formats and archive streaming/duplicate-occurrence identity. Automatic mutation invalidation without source refresh and live monitor-DPI changes remain separate gaps. Legacy metadata scans retain coarse cancellation boundaries. |
+
+The native probe covers a held decoder returning pixels after cancellation; it
+does not claim deterministic coverage of a publication already queued before
+retirement. Cancellation callbacks and synchronous filesystem calls retain their
+external latency. The older Windows cache access-denied failure remains unresolved.
+Existing GUI playback/conversion and CLI commands remain on their original
+controllers; posters do not create playback sessions or alter release support.
+
+Source receipts: `TestOutput/video-gallery-v1/commit-verification.json` and the
+four committed `docs/complexity/video-gallery-*-v1.json` reviews. Build receipt:
+`TestOutput/video-gallery-build-v1/exit.json`, with separate stdout/stderr. The
+previous 128 decoder-option cases and earlier timing cases retain their historical
+unrun status. No gallery, component or milestone is declared complete here.

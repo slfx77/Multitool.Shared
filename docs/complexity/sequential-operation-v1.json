@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-13T22:41:51.867008+00:00",
+  "baseCommit": "562db153c2e0a05f76e394482ebc838100976271",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+      "workingTreeSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "lfNormalizedSourceSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "candidateGitBlob": "1566d674f295153bf1ce6d4994482387078d21d0",
+      "length": 3109,
+      "parserFlags": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationRequest.cs",
+      "workingTreeSha256": "66131239efca716f1764d9c7591661f6baadbe47722126f61d695bb28d5f01ee",
+      "lfNormalizedSourceSha256": "66131239efca716f1764d9c7591661f6baadbe47722126f61d695bb28d5f01ee",
+      "candidateGitBlob": "92c26bc0aff82ca3c3f99092fe9e2a9237ca665c",
+      "length": 2005,
+      "parserFlags": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationItemResult.cs",
+      "workingTreeSha256": "6ec6e20ec1512fd60486980c7d25c37fe938130ea2f931d47c801eb0e82d98e7",
+      "lfNormalizedSourceSha256": "6ec6e20ec1512fd60486980c7d25c37fe938130ea2f931d47c801eb0e82d98e7",
+      "candidateGitBlob": "b9c4483d43e29aeda42da0a3ac31272bd0f9e26f",
+      "length": 706,
+      "parserFlags": []
+    }
+  ],
+  "changedCallableCount": 3,
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+      "name": "SequentialOperation",
+      "kind": "constructor_declaration",
+      "parameters": "(IExecutableOperation<TInput, TResult> handler)",
+      "line": 14,
+      "workingTreeSourceSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "lfNormalizedSourceSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "lfNormalizedCallableSha256": "f22c97e16f55f0a5a06c8cdb499edd37383c1ffe74e8848c100e449169c38405",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Null-checks and retains one borrowed handler. Concurrent invocations are independent and require a handler safe for that use.",
+      "xmlDocumentation": "Adjacent XML checked for authored named declarations; inline callbacks reviewed in documented parent behavior.",
+      "reviewStatus": "Source-reviewed; SDK compilation, tests and GUI acceptance UNRUN."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+      "name": "ExecuteAsync",
+      "kind": "method_declaration",
+      "parameters": "(\n        SequentialOperationRequest<TInput, TResult> request, CancellationToken cancellationToken = default)",
+      "line": 27,
+      "workingTreeSourceSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "lfNormalizedSourceSha256": "01266cee0a09d24ec0a5b7c529539a4473bc85fe2377af00725a01e227adc480",
+      "lfNormalizedCallableSha256": "ae7cb771701843e6c6740c0a5efa5a21414045964f2e0faf76e5f11d7d230717",
+      "time": "O(N) + sum(T_ITEM + T_OBSERVER)",
+      "auxiliarySpace": "O(N) retained input/result references + max(S_ITEM, S_OBSERVER)",
+      "assumptionsAndExternalCosts": "Sequential within one invocation. No media payload is copied by this layer. Exact job token is checked before and after each handler/observer; returned expected failures continue. Unexpected exceptions or cancellation propagate, preserve prior outputs and already delivered observations, and do not return a partial result list. Async-void observers are outside the contract. A completed handler whose token is canceled before publication has no completion callback.",
+      "xmlDocumentation": "Adjacent XML checked for authored named declarations; inline callbacks reviewed in documented parent behavior.",
+      "reviewStatus": "Source-reviewed; SDK compilation, tests and GUI acceptance UNRUN."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationRequest.cs",
+      "name": "SequentialOperationRequest",
+      "kind": "constructor_declaration",
+      "parameters": "(IEnumerable<TInput> items, Action<int, TInput>? starting = null,\n        Action<SequentialOperationItemResult<TInput, TResult>>? completed = null)",
+      "line": 14,
+      "workingTreeSourceSha256": "66131239efca716f1764d9c7591661f6baadbe47722126f61d695bb28d5f01ee",
+      "lfNormalizedSourceSha256": "66131239efca716f1764d9c7591661f6baadbe47722126f61d695bb28d5f01ee",
+      "lfNormalizedCallableSha256": "267749856bccd44dc98d17f7ebb2b06490055d25e8a6620607c60359cb872c27",
+      "time": "O(N) + enumeration costs",
+      "auxiliarySpace": "O(N)",
+      "assumptionsAndExternalCosts": "Copies a finite enumerable once to a private array and read-only wrapper. Item contents, observer closures and source resources remain borrowed; enumeration may execute caller code and throw. No asynchronous or deep copy guarantee.",
+      "xmlDocumentation": "Adjacent XML checked for authored named declarations; inline callbacks reviewed in documented parent behavior.",
+      "reviewStatus": "Source-reviewed; SDK compilation, tests and GUI acceptance UNRUN."
+    }
+  ],
+  "preservedCallableCount": 0,
+  "preservedCallables": [],
+  "primaryConstructorCount": 0,
+  "primaryConstructors": [],
+  "generatedPositionalRecords": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationItemResult.cs",
+      "line": 9,
+      "note": "Positional record constructor/equality/automatic accessors are generated; no authored body. Constant field-reference assignment; no deep copy."
+    }
+  ],
+  "variables": {
+    "N": "Accepted item count.",
+    "F": "Discovered source count.",
+    "L": "Maximum name/path length.",
+    "B": "Legacy archive payload bytes.",
+    "Q": "Pending UI callbacks.",
+    "T_ITEM": "Adapter execution time.",
+    "S_ITEM": "Adapter auxiliary space.",
+    "T_CONVERT": "Selected converter time including subprocesses.",
+    "S_CONVERT": "Selected converter auxiliary memory.",
+    "T_OBSERVER": "Synchronous observer time.",
+    "S_OBSERVER": "Observer auxiliary memory."
+  },
+  "generatorSha256": "ac4f06ae026bbb7e4c0432e30872cc3bbbe09581b31d3c7ffcde37fdafca23d4",
+  "syntaxHelperSha256": "1726c22a97010ea9fb92622be6a77aedd12bdcbc27ca8150dec71c1932d07fe5",
+  "validation": {
+    "sdkInvoked": false,
+    "runtimeTestsExecuted": 0,
+    "gui": "UNRUN",
+    "limitation": "Syntax and source review cannot establish compiler, native UI, archive ownership, platform or release readiness."
+  }
+}

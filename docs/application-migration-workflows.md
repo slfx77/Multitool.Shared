@@ -56,6 +56,10 @@ regression cases, application build and native interaction remain pending. The
 native developer-route startup exit correction is included but unvalidated.
 This does not advance the accepted boundaries in the following table or complete
 AWT's remaining browser, decoder, conversion, Models/Levels or domain work.
+Three [actual donor CLI observations](completion-program-2026-09-12.md#runtime-baseline-and-windows-cache-checks)
+now bind original-byte, Unicode-name and partial-failure behavior to preserved
+binaries and their relevant compiled source. They confirm the documented invalid-size
+preflight difference; they do not run the new adapter or close its application gate.
 
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.

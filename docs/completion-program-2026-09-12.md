@@ -352,8 +352,67 @@ separately by `TestOutput/build-coordination-adoption-20260912/durability-v7.jso
 its recorded scope and verification result determine coverage. Earlier backup
 receipts and measurements remain unchanged.
 
-The native waveform fix, normal Core/native-policy builds, traced Windows cache
-worker and complete AWT build/tests remain pending the existing 4 GiB admission
-check. The prior Windows cache failure remains open; the Linux result applies
-only to its frozen payload. These source increments do not close a component,
-consumer or release milestone.
+The native waveform fix, normal Core/native-policy builds, opt-in diagnostic worker
+source and complete AWT build/tests remain pending the existing 4 GiB admission
+check. Later runtime checks below use preserved binaries and do not satisfy those
+build gates. These source increments do not close a component, consumer or release
+milestone.
+
+## Runtime baseline and Windows cache checks
+
+Three actual Windows AWT donor CLI checks pass on a frozen 48-file payload. The
+batch check verifies original bytes and complete per-item JSON for a valid entry,
+an unsupported negative-size entry and a valid U+00A0-only filename. The other
+two checks confirm that the donor creates destination directories before
+rejecting a negative size and reports an existing destination before that size
+error. The new adapter's earlier size validation is therefore a deliberate,
+documented difference. These checks establish the baseline; they do not execute
+AWT `71bbcd7` or the new shared operation tests.
+
+The retained assembly and portable PDB match. All 246 physical-file checks pass:
+243 source files and three generated files, with 26 virtual generated documents
+accounted separately. Ten relevant archive and
+parser files match the `c08963c` donor after explicit line-ending normalization.
+The compiled CLI entry point matches complete checkpoint `2cf7118`; its difference
+from `c08963c` is the later native viewer developer route. Four relevant Shared
+asset contracts match `3566d88`, but unrelated scene-material drift prevents a
+whole-Shared source-correspondence claim. The 48 payload files and synthetic
+fixtures remain unchanged. No SDK or source compilation was invoked. Receipt:
+`TestOutput/awt-original-export-baseline-v1/verification.json`, with linked source,
+payload and execution hashes.
+The frozen correspondence receipt labels all 246 physical documents as authored;
+the three generated files are corrected in the accounting above and in
+`TestOutput/review-runtime-baselines-v1.json`, preserving the original receipt.
+
+The unchanged full cache profile also passes on Windows using the preserved native
+`2715d86` worker with process-local EventPipe exception tracing: all seven scenarios
+in 67.43 seconds, 21 workers, and the same exact 112 images/469,771,436 logical
+bytes under the default 512 MiB budget. Nineteen workers exit normally; the harness
+deliberately terminates its two lease holders. All nine runtime payload files and
+the acceptance scripts retain their hashes.
+
+The offline trace reader finds 79,813 events and 470 exceptions in 19 complete
+traces, with zero lost events: 466 lease-sharing conflicts, one expected
+cancellation and three deliberately corrupted-entry errors. All four non-sharing
+exceptions have readable stacks; none is access denied. Sharing samples are capped
+at four per process, while all HRESULTs are counted. The two terminated holders
+leave unreadable 102-byte headers, explicitly recorded as incomplete evidence.
+A separate native positive control captured an actual failing cache constructor
+with its IOException, HRESULT and stack. The installed reader also detects an
+owned truncated trace. These controls validate the diagnostic mechanism without
+replacing the worker or changing acceptance checks.
+
+The follow-up untraced Windows profile passes all seven unchanged scenarios in
+60.07 seconds, again with 19 normal worker exits, two deliberately terminated
+holders and exactly 112 images/469,771,436 logical bytes in the default-budget
+case. Held-lease cancellation completes in 211.93 ms. Foreign mutation causes one
+catalog scan; ten subsequent local reads cause none. Runtime and script hashes
+remain unchanged. The untraced result is separately recorded in
+`TestOutput/cache-native-eventpipe-v1/untraced-full-profile/execution.json`.
+
+Tracing can alter scheduling; these are individual successful executions, not a
+controlled performance comparison. Neither run explains the original access-denied
+failure or justifies a production retry/lease change.
+Receipts: `TestOutput/cache-native-eventpipe-v1/receipt.json` and
+`full-profile/execution.json`, `full-profile/diagnostic-summary.json` beneath that
+directory. Native application interaction and newer-source acceptance remain open.

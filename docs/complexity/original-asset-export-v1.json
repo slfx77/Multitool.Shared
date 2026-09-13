@@ -128,7 +128,7 @@
       "kind": "method_declaration",
       "lfNormalizedSourceSha256": "99b38347823780bfb74719b01e9559ce2a872c85b08dae96c30e3be184e95878",
       "lfNormalizedCallableSha256": "413656895bc9601f7bcf5debb593e8e7e4006f0af569c40fb9e2487f1349d6db",
-      "time": "O(B + Q + I + P) plus source, filesystem, progress and retirement costs.",
+      "time": "O(B + D*P + Q + I + P) plus source, filesystem, progress and retirement costs.",
       "auxiliarySpace": "O(65536 + P + K) live auxiliary managed space, plus fixed stream buffers and adapter/callback space.",
       "assumptionsAndExternalCosts": "B is actual bytes read, including at most one excess block. Q and K include both output-check passes; file bytes are streamed. SHA-256 is linear in accepted bytes. The AWT adapter can materialize up to its separate 256 MiB entry limit. Cancellation latency depends on awaited source/filesystem operations.",
       "reviewStatus": "source-reviewed; executable checks unrun"
@@ -152,9 +152,9 @@
       "kind": "method_declaration",
       "lfNormalizedSourceSha256": "476e5e8ca06b7b4803220f8402436134b13e7a1fb8fe46445d94d65ee2aa6d8f",
       "lfNormalizedCallableSha256": "7318bf836d4b7a236ebe9933dde460ec82b9af90b28e4fa4b6b0ad5c75f46f7a",
-      "time": "O(P + Q).",
+      "time": "O(D*P + Q).",
       "auxiliarySpace": "O(P + K).",
-      "assumptionsAndExternalCosts": "Visits D ancestors. Each Enumerate/Where scans its entries; ToArray retains matching alias path strings. K is the maximum live alias characters/references for one directory. Filesystem enumeration, attributes and directory creation costs remain external.",
+      "assumptionsAndExternalCosts": "Visits D ancestors and repeatedly copies their growing Path.Combine prefixes, costing O(D*P) in the worst case. Each Enumerate/Where scans its entries; ToArray retains matching alias path strings. K is the maximum live alias characters/references for one directory. Filesystem enumeration, attributes and directory creation costs remain external.",
       "reviewStatus": "source-reviewed; executable checks unrun"
     },
     {

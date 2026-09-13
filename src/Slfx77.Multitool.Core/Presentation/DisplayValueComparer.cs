@@ -8,7 +8,7 @@ internal sealed class DisplayValueComparer : IComparer<object?>
     /// <summary>The stateless comparison policy shared by table sort passes.</summary>
     public static DisplayValueComparer Instance { get; } = new();
 
-    /// <summary>Orders nulls, strings, compatible enums and comparable values using the original table display policy.</summary>
+    /// <summary>Orders nulls, classified strings, compatible enums and comparable values.</summary>
     /// <param name="left">The first comparison value.</param>
     /// <param name="right">The second comparison value.</param>
     public int Compare(object? left, object? right)
@@ -47,23 +47,34 @@ internal sealed class DisplayValueComparer : IComparer<object?>
         return CompareStrings(left.ToString() ?? "", right.ToString() ?? "");
     }
 
-    /// <summary>Compares two parsed byte sizes or display durations when both qualify, otherwise compares natural names.</summary>
+    /// <summary>Orders strings by a per-value class, then by natural text or parsed quantity within that class.</summary>
     /// <param name="left">The first comparison value.</param>
     /// <param name="right">The second comparison value.</param>
+    /// <remarks>Text precedes byte sizes, which precede durations. Equal quantities remain ties for stable source ordering.</remarks>
     private static int CompareStrings(string left, string right)
     {
-        if (TryParseByteSize(left, out var leftBytes) && TryParseByteSize(right, out var rightBytes))
+        var leftKind = ClassifyString(left, out var leftBytes, out var leftTime);
+        var rightKind = ClassifyString(right, out var rightBytes, out var rightTime);
+        var kindComparison = leftKind.CompareTo(rightKind);
+        if (kindComparison != 0) return kindComparison;
+        return leftKind switch
         {
-            return leftBytes.CompareTo(rightBytes);
-        }
+            DisplayStringKind.ByteSize => leftBytes.CompareTo(rightBytes),
+            DisplayStringKind.Duration => leftTime.CompareTo(rightTime),
+            _ => NaturalStringComparer.OrdinalIgnoreCase.Compare(left, right)
+        };
+    }
 
-        if (TryParseDisplayDuration(left, out var leftTime)
-            && TryParseDisplayDuration(right, out var rightTime))
-        {
-            return leftTime.CompareTo(rightTime);
-        }
-
-        return NaturalStringComparer.OrdinalIgnoreCase.Compare(left, right);
+    /// <summary>Classifies one string independently of its comparison partner, retaining the existing parsing rules.</summary>
+    /// <param name="value">The display value to classify.</param>
+    /// <param name="bytes">Receives the original parser's quantity for a byte-size value.</param>
+    /// <param name="duration">Receives the original parser's quantity for a duration value.</param>
+    /// <returns>The deterministic class for a fixed parsing culture.</returns>
+    private static DisplayStringKind ClassifyString(string value, out double bytes, out TimeSpan duration)
+    {
+        duration = TimeSpan.Zero;
+        if (TryParseByteSize(value, out bytes)) return DisplayStringKind.ByteSize;
+        return TryParseDisplayDuration(value, out duration) ? DisplayStringKind.Duration : DisplayStringKind.Text;
     }
 
     /// <summary>

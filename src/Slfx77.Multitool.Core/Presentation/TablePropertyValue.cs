@@ -13,8 +13,7 @@ public static class TablePropertyValue
     public static object? Get(object? item, string path)
     {
         var value = item;
-        foreach (var segment in path.Split('.',
-                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var segment in GetSegments(path))
         {
             if (value == null)
             {
@@ -34,4 +33,19 @@ public static class TablePropertyValue
 
         return value;
     }
+
+    /// <summary>Resolves the notification root with the same normalization used for reflected value traversal.</summary>
+    /// <param name="path">The dot-separated public instance property path.</param>
+    /// <returns>The first nonempty normalized segment, or an empty string when none exists.</returns>
+    internal static string GetRootProperty(string path)
+    {
+        var segments = GetSegments(path);
+        return segments.Length == 0 ? "" : segments[0];
+    }
+
+    /// <summary>Splits a property path using the shared whitespace and empty-segment policy.</summary>
+    /// <param name="path">The authored property path.</param>
+    /// <returns>The ordered nonempty trimmed segments.</returns>
+    private static string[] GetSegments(string path) => path.Split('.',
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

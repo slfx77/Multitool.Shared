@@ -4,7 +4,7 @@ using System.ComponentModel;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
-/// <summary>Maintains the original grouped, sortable and filterable table projection without mutating its source.</summary>
+/// <summary>Maintains a grouped, sortable and filterable table projection without mutating its source.</summary>
 /// <remarks>Call on one presentation thread. The scheduler must enqueue callbacks on that same thread; selected rows retain identity Move notifications.</remarks>
 public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposable
 {
@@ -169,7 +169,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             return;
         }
 
-        var rootProperty = _property.Split('.', 2)[0];
+        var rootProperty = TablePropertyValue.GetRootProperty(_property);
         if (!string.IsNullOrEmpty(e.PropertyName) &&
             !string.Equals(e.PropertyName, rootProperty, StringComparison.Ordinal))
         {
@@ -399,20 +399,20 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         return -1;
     }
 
-    /// <summary>Reconciles notifying source items using the donor reference sets and existing Enumerable.Except equality semantics.</summary>
+    /// <summary>Reconciles notifying source items by exact object identity, including distinct value-equal rows.</summary>
     private void RefreshItemSubscriptions()
     {
         var current = _source.Cast<object?>()
             .OfType<INotifyPropertyChanged>()
             .ToHashSet<INotifyPropertyChanged>(ReferenceEqualityComparer.Instance);
 
-        foreach (var removed in _observedItems.Except(current).ToList())
+        foreach (var removed in _observedItems.Except<INotifyPropertyChanged>(current, ReferenceEqualityComparer.Instance).ToList())
         {
             removed.PropertyChanged -= Item_PropertyChanged;
             _observedItems.Remove(removed);
         }
 
-        foreach (var added in current.Except(_observedItems))
+        foreach (var added in current.Except<INotifyPropertyChanged>(_observedItems, ReferenceEqualityComparer.Instance))
         {
             added.PropertyChanged += Item_PropertyChanged;
             _observedItems.Add(added);

@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-13T21:29:48.823669+00:00",
+  "baseCommit": "d73979f137ab32e1fa69480dd7de1383dec49b41",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "workingTreeSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "candidateGitBlob": "5f391a6fda271f0dc87553d2e49089468d1f8e5c",
+      "length": 12133,
+      "parserFlags": [],
+      "priorLfNormalizedSourceSha256": null
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "workingTreeSha256": "8543c475617c09d7b5e4d19cdc351a058852e36d19a54e5299daf34746dcc5aa",
+      "lfNormalizedSourceSha256": "8543c475617c09d7b5e4d19cdc351a058852e36d19a54e5299daf34746dcc5aa",
+      "candidateGitBlob": "4bd74a0998dc846505d1e56838a6ff88302baf92",
+      "length": 1513,
+      "parserFlags": [],
+      "priorLfNormalizedSourceSha256": null
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoPoster.cs",
+      "workingTreeSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "candidateGitBlob": "c9cf60594d27644d500f139f98971843aca3b25b",
+      "length": 7005,
+      "parserFlags": [],
+      "priorLfNormalizedSourceSha256": null
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/PamVideoPosterDecoder.cs",
+      "workingTreeSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "candidateGitBlob": "93576b71613d32782004d173a12f5c5517f27ed3",
+      "length": 5378,
+      "parserFlags": [],
+      "priorLfNormalizedSourceSha256": null
+    }
+  ],
+  "changedCallableCount": 14,
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "ReadAsync",
+      "kind": "method_declaration",
+      "line": 22,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "60c4b4b9e488670a14b8487c66846bd5103419f009663db4537170fb9d1966a4",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(L + J + D) + NATIVE + IO",
+      "auxiliarySpace": "O(L + J + min(D, 1 Mi characters)) + fixed process buffers + NATIVE",
+      "assumptionsAndExternalCosts": "J is capped at 64 KiB before parsing; D is all drained diagnostic characters, retained only by the shared 1 Mi-character tail/prefix policy. The runner may temporarily hold both its capture backing array and owned output copy. ffprobe scans/decodes native metadata independently of the JSON cap; selected output fields and v:0 do not bound native allocation or whole execution time. The caller retains the private snapshot through completion. Completion grace begins only at parent exit or pipe EOF, not as an overall deadline.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "Parse",
+      "kind": "method_declaration",
+      "line": 44,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "01e3c2836959e882a06268356337102f5f98f313280260d386206e87aa06dfb7",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(J) + bounded duration arithmetic",
+      "auxiliarySpace": "O(J)",
+      "assumptionsAndExternalCosts": "JsonDocument input is at most 64 KiB with maximum depth eight. A constant number of known-field scans preserves O(J), and duplicate known fields fail. Duration text may be materialized from a bounded JSON token before its 64-character numeric admission. Only one selected stream is allowed; index is nonnegative, dimensions positive and product at most 16 Mi pixels. Cancellation is checked around the bounded synchronous parse rather than inside JsonDocument runtime processing.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "Integer",
+      "kind": "method_declaration",
+      "line": 88,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "daf8619d17a7dfb7afea4e9e61961e9f1b65f0fe9ab8dd56ece6a2ae2810dc61",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(J) + bounded duration arithmetic",
+      "auxiliarySpace": "O(J)",
+      "assumptionsAndExternalCosts": "JsonDocument input is at most 64 KiB with maximum depth eight. A constant number of known-field scans preserves O(J), and duplicate known fields fail. Duration text may be materialized from a bounded JSON token before its 64-character numeric admission. Only one selected stream is allowed; index is nonnegative, dimensions positive and product at most 16 Mi pixels. Cancellation is checked around the bounded synchronous parse rather than inside JsonDocument runtime processing.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "Duration",
+      "kind": "method_declaration",
+      "line": 99,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "fac00436da0556c34761396d7ee98ad9e30ff02fbe46584f764acc28b38ed252",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(J) + bounded duration arithmetic",
+      "auxiliarySpace": "O(J)",
+      "assumptionsAndExternalCosts": "JsonDocument input is at most 64 KiB with maximum depth eight. A constant number of known-field scans preserves O(J), and duplicate known fields fail. Duration text may be materialized from a bounded JSON token before its 64-character numeric admission. Only one selected stream is allowed; index is nonnegative, dimensions positive and product at most 16 Mi pixels. Cancellation is checked around the bounded synchronous parse rather than inside JsonDocument runtime processing.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "DurationTicks",
+      "kind": "method_declaration",
+      "line": 114,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "5cfb4ec81b3b3b44ea625dfeca8ce551746ef26a78b5e66da2c50d195466f89f",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(T) + bounded BigInteger arithmetic",
+      "auxiliarySpace": "O(T) with T <= 64",
+      "assumptionsAndExternalCosts": "T is at most 64 numeric characters, including sign/decimal/exponent. One 64-character stack buffer and a <=64-digit mantissa (at most 213 bits). Exponent accumulation saturates at magnitude 1000, then result-digit admission prevents large powers: a surviving negative power is at most 63 in magnitude and a positive power at most 18. BigInteger parsing/division/multiplication remain runtime costs over these fixed bounds; floor-to-tick conversion and negative nonzero rejection are exact.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "Property",
+      "kind": "method_declaration",
+      "line": 174,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "b5b1f89cf163a7e0aaaa1cac79f02e626f6c218c46cd361b42da81a14e883ffe",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(J) + bounded duration arithmetic",
+      "auxiliarySpace": "O(J)",
+      "assumptionsAndExternalCosts": "JsonDocument input is at most 64 KiB with maximum depth eight. A constant number of known-field scans preserves O(J), and duplicate known fields fail. Duration text may be materialized from a bounded JSON token before its 64-character numeric admission. Only one selected stream is allowed; index is nonnegative, dimensions positive and product at most 16 Mi pixels. Cancellation is checked around the bounded synchronous parse rather than inside JsonDocument runtime processing.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbe.cs",
+      "name": "CreateStartInfo",
+      "kind": "method_declaration",
+      "line": 192,
+      "workingTreeSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedSourceSha256": "e36873265c18528a9c7a78ead4c5895255879bdd571e5322776276debb8e4c48",
+      "lfNormalizedCallableSha256": "f97b4be35d0aab1c700672cf78ad2dec2ce5d8fca57be7a46158636872a4bfba",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(L)",
+      "auxiliarySpace": "O(L)",
+      "assumptionsAndExternalCosts": "Checks an absolute executable path and constructs literal arguments; no shell expansion, discovery or process launch occurs in this helper.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "name": "FfmpegVideoProbeResult",
+      "kind": "constructor_declaration",
+      "line": 11,
+      "workingTreeSourceSha256": "8543c475617c09d7b5e4d19cdc351a058852e36d19a54e5299daf34746dcc5aa",
+      "lfNormalizedSourceSha256": "8543c475617c09d7b5e4d19cdc351a058852e36d19a54e5299daf34746dcc5aa",
+      "lfNormalizedCallableSha256": "9e85fef037e0a7df102ce7b92b0e53b213be0c3e0a6fa0224b0d01be5f1d572b",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Transfers four validated primitive/nullable fields; automatic property accessors are generated, not authored bodies.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoPoster.cs",
+      "name": "ReadAsync",
+      "kind": "method_declaration",
+      "line": 34,
+      "workingTreeSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedCallableSha256": "cee9aab7c7a9d43cbef50bc5975a87324ac67ad22e19af37a2ab62059ba0a2af",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(L + J + D + P) + NATIVE + IO",
+      "auxiliarySpace": "O(L + J + P + min(D, 1 Mi characters)) + fixed process buffers + NATIVE",
+      "assumptionsAndExternalCosts": "P is bounded RGBA output (maximum 2048*2048*4 = 16 MiB); captured PAM ceiling is P plus 1024 header bytes. Probe/decoder launches are sequential. Binary capture backing storage, returned capture and independently owned RGBA copy can coexist; the cap is not total heap. Native decoder/filter working sets, packets scanned, frame count and OS startup/termination are external costs. The <=1-second presentation target does not bound wall time or bytes traversed in unusual timelines. Known duration uses shared timing then explicit microsecond flooring and FFmpeg frame-time-base quantization on the normalized container timeline. Output-side positioning never requests a demuxer seek; absent/error output is rejected without a fallback poster. The caller retains and disposes the input owner; this component does not create or assign persistent executable identity.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoPoster.cs",
+      "name": "CreateStartInfo",
+      "kind": "method_declaration",
+      "line": 60,
+      "workingTreeSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedCallableSha256": "929484c3f8f33390a34709e748861d16a402e630aa4dd949b32ba40c5c5489b7",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(L)",
+      "auxiliarySpace": "O(L)",
+      "assumptionsAndExternalCosts": "A fixed argument count, invariant bounded index/dimension/position strings and a fixed-size filter recipe. The target is at most one second and is floored to integral microseconds before decimal serialization. Post-input -ss is decoder-selected positioning, not an at-or-after frame guarantee. Explicit absolute stream mapping, -xerror, one output frame, RGBA PAM and reset_sar admission preserve the stated backend profile; actual executable capability remains unverified until native tests.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoPoster.cs",
+      "name": "ValidateBounds",
+      "kind": "method_declaration",
+      "line": 86,
+      "workingTreeSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedSourceSha256": "746fc2d51c2b830f9bb0316ca2241fc52882fbefc21a0480c00e8c8dbf22629c",
+      "lfNormalizedCallableSha256": "de598068fd1b7ac9793a98a4e079ac2ea4eba17d09fea3ee0240c9fbd0f6a847",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Four scalar dimension checks precede any process launch; each maximum is 2048.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/PamVideoPosterDecoder.cs",
+      "name": "Read",
+      "kind": "method_declaration",
+      "line": 20,
+      "workingTreeSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedCallableSha256": "ae21415810bf380ae6e6abb39a81b099464137d84234183a99495526b0673243",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "Expected O(H + P); bounded worst O(H^2 + P)",
+      "auxiliarySpace": "O(H + P)",
+      "assumptionsAndExternalCosts": "H is at most 1024 header bytes; a dictionary rejects duplicate keys and requires exactly five profile fields. Worst-case dictionary collisions are bounded by H. Width/height each at most 2048; exact RGBA payload length is checked before allocating its owned copy. P is at most 16 MiB. Straight RGBA rows match FFmpeg PAM encoding; cancellation surrounds synchronous bounded copying.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/PamVideoPosterDecoder.cs",
+      "name": "Line",
+      "kind": "method_declaration",
+      "line": 59,
+      "workingTreeSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedCallableSha256": "ba497508595c56da0e8d4a59b3ccdd83bd50d9f8220dd4fc16c59cb87ce0083a",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "O(H)",
+      "auxiliarySpace": "O(H)",
+      "assumptionsAndExternalCosts": "Searches only the remaining part of the 1024-byte total header budget, rejects nonprintable ASCII and permits LF or CRLF line endings.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/PamVideoPosterDecoder.cs",
+      "name": "Dimension",
+      "kind": "method_declaration",
+      "line": 80,
+      "workingTreeSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedSourceSha256": "e0bc4ecc9a51202643bca8dbcc073cc0d604b48d8f65198aded8c17a0a3f77ed",
+      "lfNormalizedCallableSha256": "47039397863d72f015e31cc2c461673102ec49f15666d383052c5ed891aefb3f",
+      "xmlDocumentation": "Adjacent authored XML summary and applicable parameters/results/limitations reviewed.",
+      "time": "Expected O(H); bounded worst O(H^2)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Looks up and parses one bounded dimension string, requiring a positive value within both caller and shared 2048 bounds.",
+      "reviewStatus": "source-reviewed; compilation, tests and native application adoption UNRUN"
+    }
+  ],
+  "preservedCallableCount": 0,
+  "preservedCallables": [],
+  "generatedAccessorCount": 4,
+  "generatedAccessors": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "line": 20,
+      "declarationSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "classification": "Compiler-generated auto-accessor; no authored body."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "line": 22,
+      "declarationSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "classification": "Compiler-generated auto-accessor; no authored body."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "line": 24,
+      "declarationSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "classification": "Compiler-generated auto-accessor; no authored body."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/FfmpegVideoProbeResult.cs",
+      "line": 26,
+      "declarationSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "classification": "Compiler-generated auto-accessor; no authored body."
+    }
+  ],
+  "variables": {
+    "L": "Path, filename and literal command argument characters.",
+    "J": "Probe JSON bytes, at most 65536.",
+    "D": "All drained diagnostic characters; retained text at most 1 Mi characters.",
+    "T": "Exact numeric duration characters, at most 64.",
+    "H": "Total PAM header bytes, at most 1024.",
+    "P": "Owned RGBA bytes, at most 16 MiB.",
+    "B": "Borrowed source remainder.",
+    "M": "NMT temporary disk ceiling, 512 MiB.",
+    "NATIVE": "Caller-selected FFmpeg/ffprobe codec, demux, filter, allocator and dependency costs.",
+    "IO": "Stream, temporary filesystem, process startup, pipes, cancellation, scheduling and bounded cleanup costs."
+  },
+  "provenance": {
+    "classification": "New authored command/metadata/PAM orchestration and application adoption; upstream native source consulted for behavior, not copied.",
+    "persistentIdentity": "No persistent executable identity inferred from a PATH name, file hash, version banner or unverified native dependencies. NMT FFmpeg posters currently use the existing source-session memory cache only."
+  },
+  "verifiedPrimaryReferences": [
+    {
+      "url": "https://ffmpeg.org/ffmpeg.html#Main-options",
+      "supports": "Output-side -ss decodes/discards to the requested position; explicit -map selects a stream by its absolute input index."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/fftools/ffmpeg_demux.c",
+      "supports": "Input avformat_seek_file failure only logs a warning and continues, motivating output-side positioning. Ordinary timestamp offset normalizes against input start; autorotation is enabled by default."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavutil/parseutils.c",
+      "supports": "Duration parsing consumes six decimal fractional digits and ignores further digits. The command therefore floors requested ticks to microseconds explicitly."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/fftools/ffmpeg_filter.c",
+      "supports": "Output positioning inserts the trim filter; display transformation is applied in the input filter path."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavfilter/trim.c",
+      "supports": "Trim converts its microsecond start into the incoming frame time base before comparing frame timestamps."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavutil/mathematics.c",
+      "supports": "av_rescale_q uses nearest rounding, explaining backend frame-time-base quantization rather than an at-or-after guarantee."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavfilter/vf_scale.c",
+      "supports": "reset_sar includes source sample aspect when adjusting proportional dimensions, then sets square-pixel output."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavfilter/scale_eval.c",
+      "supports": "force_original_aspect_ratio=decrease constrains both adjusted output dimensions to the requested bounds."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/libavcodec/pamenc.c",
+      "supports": "RGBA output emits the five WIDTH/HEIGHT/DEPTH/MAXVAL/TUPLTYPE fields, RGB_ALPHA tuple type and tightly packed row payload."
+    }
+  ],
+  "reviewGeneratorSha256": "2e5e4548a7e2681975cae13c983393de1bca29d9aaf813b0dd2c59d4a0014bf8",
+  "validation": {
+    "status": "UNRUN",
+    "sdkInvocations": 0,
+    "testsExecuted": 0,
+    "nativeProcessesLaunched": 0,
+    "syntax": "Tree-sitter parsed every scoped current source and prior GUI source without error/missing flags.",
+    "limitations": [
+      "Syntax checks do not establish compiler binding or native command success.",
+      "Actual FFmpeg payloads, frame selection, delayed-video timeline, rotation and sample-aspect fixtures require coordinated native execution.",
+      "reset_sar and decoder/filter availability remain explicit backend requirements.",
+      "An absent/failed chosen frame is rejected; no fallback decode is performed. The decoder owns frame quantization, with no first-PTS-at-or-after guarantee.",
+      "Managed capture, temporary disk, persistent storage and native working sets are separate budgets.",
+      "Executable startup/timeout artwork behavior requires GUI validation through the existing worker failure path.",
+      "No clean consumer build/publish, final adoption or repository-wide quality closure follows from this review."
+    ]
+  },
+  "scope": "Four new shared FFmpeg metadata, result, poster command and PAM parser sources; every authored callable reviewed. Input-owner and synthetic-test coverage are separate reviews."
+}

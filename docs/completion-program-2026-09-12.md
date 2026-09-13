@@ -670,3 +670,57 @@ Source receipts are in `TestOutput/video-poster-foundation-v1` (final source rec
 The next durability record is
 `TestOutput/build-coordination-adoption-20260912/durability-v12.json`;
 backup completion requires its independent restored-bundle and evidence-hash checks.
+
+## Bounded default poster positioning candidate
+
+Shared `a8d441c6dca00bf330bd932110c0bdfedb2e8865` and NMT
+`43b933f87b53fb5f39182fba0a7b210aa66137e8` continue the same six milestones and
+TB1–TB6. Shared's integration branch contains the candidate; NMT's complete
+source checkpoint records that exact gitlink. Original application HEADs,
+indexes, staging and release documentation remain preserved. Other consumers
+retain their existing checkpoints and pins. No publication or release occurs.
+
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| Shared default poster position | Exact duration ticks select 10%, capped at one second; real seek for seekable positive duration, first-frame branch otherwise | NMT's portable wrapper executes Shared policy and the unchanged pixel fitter | 44 new cases unrun; source/callback ownership reviewed |
+| VID1 timed source | Complete metadata census, sequential compressed reads, reset-and-forward seek, shared existing B/reference presentation decoder | Portable processing is composed; gallery requests retain their existing fallback | 25 new cases unrun; private-frame, cancellation and memory measurements pending |
+| Poster persistence and native adoption | Existing shared cache/gallery remain available | Immutable effective decoder options, exact source/occurrence identity and source leases still need wiring | Native requests, restart hits, stale work and archive ownership remain open |
+
+The timed source admits dimensions before allocation, caps each inclusive VIDD
+chunk at 16 MiB and limits each decode pass to 256 compressed frames including
+lookahead. Seek admission conservatively reserves worst-case lookahead. It retains
+bounded parser copies and decoder/presentation buffers, without an accumulating
+compressed-frame array or anchor cache. These are source bounds, not measured
+peak-memory results. The complete tag census remains proportional to source
+chunks. Equal-length source mutation is a caller ownership responsibility.
+
+Frame timestamps and seeking share exact rational, floored-tick boundaries. A
+seek resets the compressed cursor, inherited sprite state and decoder references.
+Active cancellation or failure requires reset before another read; preflight
+rejection preserves the established position. Disposal leaves the borrowed input
+open. Shared copies borrowed pixels before retiring the adapter.
+
+Scoped review covers 19 Shared and 62 NMT authored bodies. It separately verifies
+46 preserved legacy callables, 15 provider bodies equal under the explicit
+field/callback/token substitutions, and 344 unchanged CLI/App/prior-test files,
+including all 220 CLI files. The review corrected seek-anchor pruning cost to
+O(K²), with K capped at 40, and guards the Shared receipt generator against an
+accidental overwriting rerun. Syntax, hashes and independent arithmetic/control-flow
+models are not compiler, test-runner or pixel evidence. Synthetic comparisons may
+exercise neutral decoder fallback and do not establish retail rendering parity.
+
+All **69 new cases are unrun**. The coordinated isolated Shared Media test request
+ended at 05:13:58 UTC on September 13, 2026 with exit 1, `Timed out waiting for
+build admission.` It never reached the SDK. Available memory briefly measured
+4.071 GiB before requesting admission and later 0.166 GiB while queued. The
+maintained two-slot pool and 4 GiB admission floor were preserved. An earlier
+attempt has no terminal result or SDK output and remains explicitly unverified.
+Current consumer build/publish, private-frame and native acceptance remain open.
+
+Tracked candidate records are Shared `docs/video-poster-default-position-v1.md`
+and NMT `docs/video-poster-timing-candidate.md`, with their scoped source-hashed
+JSON manifests. Source receipts and the terminal attempt are under main Shared
+`TestOutput/poster-timing-review-v1` and `TestOutput/poster-timing-v1`.
+The next durability record is
+`TestOutput/build-coordination-adoption-20260912/durability-v13.json`; backup
+completion requires its independent restored-bundle and evidence-hash checks.

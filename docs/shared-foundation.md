@@ -1,11 +1,11 @@
 # Shared GUI and processing foundation
 
-The latest source increment, Shared `975553c` / NMT `7860d0ff`, repairs portable
-table subscriptions/path notifications/mixed-string ordering and adds one shared
-first-frame RGBA poster recipe with a bounded NMT VID1 adapter. This is processing
-composition, with 71 authored unrun cases; gallery/cache poster adoption and the
-accepted seekable timestamp selection remain pending. Earlier component evidence
-below retains its own source boundary. See the [current completion record](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+The latest source increment, Shared `a8d441c` / NMT `43b933f8`, adds shared default
+poster positioning and bounded sequential VID1 decoding at that timestamp. The
+existing pixel fitter and presentation decoder are reused. All 69 new cases are
+unrun after a coordinated admission timeout; source implementation does not
+complete gallery/cache adoption or decoder parity. Earlier component evidence
+retains its own source boundary. See the [current completion record](completion-program-2026-09-12.md#bounded-default-poster-positioning-candidate).
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

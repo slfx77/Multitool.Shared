@@ -34,15 +34,16 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `7860d0ffa78b59d86d503b008642a1a17ee06a04` in
-`C:/dev/Multitool-validation/20260912-video-posters/NeversoftMultitool`, pinning Shared
-`975553ca7a97bfc0382df4735a76cb806d31114c`. It retains the preceding Video browser
-and adds a portable first-frame decoder/recipe composition plus shared table repairs.
-The original UI and all 220 CLI files are unchanged from `2312cce8`; the new poster
-path is not connected to gallery/cache requests yet. Its 42 NMT cases and 29 Shared
-cases are unrun. The accepted seekable 10%-of-duration/capped-at-one-second recipe,
-source leases, persistent identity, native checks and current builds remain open.
-See [the current boundary](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+NMT's latest continuation is `43b933f87b53fb5f39182fba0a7b210aa66137e8` in
+`C:/dev/Multitool-validation/20260912-poster-timing/NeversoftMultitool`, pinning Shared
+`a8d441c6dca00bf330bd932110c0bdfedb2e8865`. It retains the preceding Video browser
+and adds bounded sequential target-frame decoding through the actual Shared
+10%-of-duration/capped-at-one-second recipe. All 220 CLI files, 89 App files and
+35 prior Video test files are unchanged from `7860d0ff`. Its 25 new NMT cases and
+44 Shared cases are unrun; the coordinated Media request timed out before SDK
+admission. Gallery/cache requests still need immutable effective decoder options,
+exact source ownership, persistence and native acceptance. Current builds remain
+open. See [the current boundary](completion-program-2026-09-12.md#bounded-default-poster-positioning-candidate).
 
 The active repositories are under `C:\dev\Multitool`; the original directory names
 below identify historical acceptance checkouts. The

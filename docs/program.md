@@ -16,11 +16,12 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
-The latest incremental source checkpoint is Shared `975553c` / NMT `7860d0ff`.
-It repairs three shared table defects and composes bounded VID1 first-frame decoding
-with the shared poster recipe. The 71 new cases are unrun; seekable timestamp
-selection, persistent poster cache and actual gallery adoption remain outstanding.
-See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#table-repairs-and-first-frame-processing-candidate).
+The latest incremental source checkpoint is Shared `a8d441c` / NMT `43b933f8`.
+It adds the accepted seekable 10%-of-duration, one-second-capped poster policy
+and bounded sequential VID1 target-frame decoding. The 69 new cases are unrun;
+the coordinated test request timed out before SDK admission. Persistent poster
+identity, source leases and actual gallery adoption remain outstanding.
+See the [implementation/integration/acceptance boundary](completion-program-2026-09-12.md#bounded-default-poster-positioning-candidate).
 
 ## Baseline
 

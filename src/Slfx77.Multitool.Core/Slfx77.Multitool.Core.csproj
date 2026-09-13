@@ -12,5 +12,9 @@
           PackagePath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)" />
+    <None Update="Operations/NOTICE.md;Operations/LICENSE.AWT.txt" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

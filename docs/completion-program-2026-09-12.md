@@ -292,3 +292,68 @@ lifecycle corrections. No application build or native acceptance is implied.
 The coordinated Shared rebuild at `3566d88` was refused before SDK execution
 because the 4 GiB admission requirement remained unmet. Receipt:
 `.worktrees/foundation-integration-v1/TestOutput/foundation-integration-v1/gallery-build-v2.json`.
+
+## Original export and native startup candidates
+
+The current combined implementation candidates are Shared
+`1c5a95bf808278b8a4e71a6a3f2ce47abf776aca` on
+`codex/foundation-integration-v1` and AWT
+`71bbcd74ea935ef0fdfa7176c8df868a13702ab8` on
+`migration/foundation-integration-v1`. AWT's complete source is also retained on
+`migration/original-asset-operation-v1`; both clean checkouts have the exact
+Shared pin. They include the earlier browser, PCM/waveform and native Models
+candidates. No SDK, application test, native interaction or publish has run for
+this increment. Its dependency locks still require an admitted restore.
+
+Shared now owns an executable original-asset export handler and exact typed
+dispatch in the existing capability registry. AWT's Archive GUI and
+`archive-browse` CLI reach that same handler through a small cabinet adapter.
+Copying, length validation, hashing, temporary-file publication and portable
+output checks have been removed from that application service. Catalog naming,
+entry decoding, JSON, per-item reporting and source-lease ownership remain with
+the application. The source still materializes a bounded cabinet entry; the
+64 KiB copy buffer does not make its decoder streaming. Other conversion and
+recovery operations remain separate migrations.
+
+Independent review corrected two candidate regressions: a valid U+00A0-only
+filename must survive path validation, and malformed negative cabinet lengths
+must retain per-item `NotSupportedException` reporting. The latter is now checked
+before destination validation or directory creation, a documented change in
+invalid-input timing. Three new application cases use a synthetic IS7 header and
+the real CLI chain; the existing cabinet browsing tests are unchanged. Shared has
+31 new operation/registry cases. All 34 cases are authored but unrun. The source
+records contain 76 Shared and 13 application callable reviews; those narrow
+reviews do not complete the repository-wide complexity or analyzer gates.
+
+AWT also retains native startup correction
+`5ebc0c1f6c0780274169bd2892eaa0c5f1db181d`. Caught developer-route setup and initial
+fixture failures record exit 1 before ordered window cleanup. Secondary reporting
+errors are contained independently; unrelated cancellation during the initial
+fixture is surfaced. Actual source replacement and ordinary GUI selections keep
+their existing behavior. Exit 0 remains insufficient to establish native parity.
+The real WinUI exit, cleanup and fixture checks are unrun.
+
+Candidate documents and hashes live in AWT's
+`docs/original-asset-operation-candidate.{md,json}` and
+`docs/native-parity-exit-candidate.{md,json}`, with Shared's
+`docs/original-asset-export-v1.md` at the named commit. Main Shared TestOutput
+directories `original-asset-export-v1` and `original-asset-operation-awt-v1` retain
+the separate source/commit checks. Donor MIT terms and both immutable Git and
+Windows source hashes are recorded; notice-copy validation remains pending.
+Ten earlier AWT candidate documents retain their exact blobs. Original application
+HEADs and index bytes remain unchanged.
+
+Backup v6 previously verified seven independent bundle restores, 971 evidence
+files, 18 required submodule pins and all earlier required commits at
+`D:\MultitoolBackup\20260912\completion-candidates-v6-234605-496402`.
+It covers AWT `c08963c`, Shared `3566d88`, the completed Linux cache checks and
+failed native waveform evidence. The export/startup backup refresh is tracked
+separately by `TestOutput/build-coordination-adoption-20260912/durability-v7.json`;
+its recorded scope and verification result determine coverage. Earlier backup
+receipts and measurements remain unchanged.
+
+The native waveform fix, normal Core/native-policy builds, traced Windows cache
+worker and complete AWT build/tests remain pending the existing 4 GiB admission
+check. The prior Windows cache failure remains open; the Linux result applies
+only to its frozen payload. These source increments do not close a component,
+consumer or release milestone.

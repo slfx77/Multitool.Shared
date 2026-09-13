@@ -41,13 +41,21 @@ full-source validation commits and their current exact Shared pin. Original
 application HEADs and staging are retained. Validation clones live outside the
 original repositories under `C:\dev\Multitool-validation\20260912-build-v1`.
 
-The completion record also tracks the combined AWT browser/native/audio candidate
+The completion record also tracks the combined AWT browser/native/audio/export candidate
+`71bbcd74ea935ef0fdfa7176c8df868a13702ab8`, descended from complete checkpoint
 `10a1e8832e4dddaa3263c421a8a78c5fff2420e2`, the separate BMT material candidate,
 and shared waveform processing/native presentation. These are implementation
 branches with explicit acceptance gaps, not replacements for the historical
 accepted boundaries below. AWT Textures now has a candidate using Shared's actual
 List/Thumbnail controls; its remaining browser/export workflow and the other
 consumers still require their own migration and parity gates.
+
+AWT's current candidate also routes Archive GUI and CLI original-byte exports
+through Shared's executable registry. Its unchanged cabinet tests, three new
+regression cases, application build and native interaction remain pending. The
+native developer-route startup exit correction is included but unvalidated.
+This does not advance the accepted boundaries in the following table or complete
+AWT's remaining browser, decoder, conversion, Models/Levels or domain work.
 
 The table below retains earlier accepted feature boundaries. Its prior pins and
 build/native results do not establish acceptance for the new complete checkpoints.

@@ -1,66 +1,96 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Wraps retained native section items onto additional rows when their host becomes narrow.</summary>
 /// <remarks>
-/// Uses the stock SelectorBar template and its PART_ItemsView in the pinned WinUI 2.3.6 package.
-/// Only the existing ItemsView layout and available-width constraint change; item objects, fonts,
-/// selection and selection events remain native. A host must accommodate the widest individual
+/// Owns one literal native SelectorBar using its stock template and PART_ItemsView in the pinned
+/// WinUI 2.3.6 package. Only the existing ItemsView layout and available-width constraint change;
+/// item objects, fonts, selection and selection events remain native. The owned Content must not
+/// be replaced. A host must accommodate the widest individual
 /// item and allow the selector's desired height. The native layout derives its line height from
 /// the first item's measured height, including native text scaling; no fixed font or row size is set.
 /// </remarks>
 [ContentProperty(Name = nameof(Items))]
 [WinRT.GeneratedWinRTExposedType]
-public sealed partial class ResponsiveSelectorBar : SelectorBar
+public sealed partial class ResponsiveSelectorBar : UserControl
 {
+    private readonly SelectorBar _selector = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private DependencyObject? _templateRoot;
     private ItemsView? _itemsView;
-    private double _availableWidth = double.PositiveInfinity;
 
-    /// <summary>Uses the native SelectorBar style while accepting its parent's finite header width.</summary>
+    /// <summary>Mounts one stock native selector without applying its style to a managed subclass.</summary>
     public ResponsiveSelectorBar()
     {
-        DefaultStyleKey = typeof(SelectorBar);
         HorizontalAlignment = HorizontalAlignment.Stretch;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        Content = _selector;
     }
 
-    /// <summary>Configures the stock native items host without replacing its items, template or selection.</summary>
-    /// <exception cref="InvalidOperationException">The applied template lacks the required native PART_ItemsView.</exception>
-    /// <remarks>Reapplying a compatible template releases the previous host reference and configures the new host.</remarks>
-    protected override void OnApplyTemplate()
+    /// <summary>Gets the owned native selector's original item collection for retained XAML or code-created items.</summary>
+    public IList<SelectorBarItem> Items => _selector.Items;
+
+    /// <summary>Gets or updates native selection without creating another selection owner.</summary>
+    public SelectorBarItem? SelectedItem
     {
-        _itemsView = null;
-        base.OnApplyTemplate();
-        _itemsView = GetTemplateChild("PART_ItemsView") as ItemsView ??
-            throw new InvalidOperationException(
-                "ResponsiveSelectorBar requires the native SelectorBar template's PART_ItemsView (WinUI 2.3.6 contract).");
-        _itemsView.Layout = new LinedFlowLayout
-        {
-            ItemsJustification = LinedFlowLayoutItemsJustification.Start,
-            ItemsStretch = LinedFlowLayoutItemsStretch.None
-        };
-        ConstrainItemsWidth();
+        get => _selector.SelectedItem;
+        set => _selector.SelectedItem = value;
+    }
+
+    /// <summary>Forwards subscriptions directly to the native selector, preserving its sender and event ordering.</summary>
+    public event TypedEventHandler<SelectorBar, SelectorBarSelectionChangedEventArgs> SelectionChanged
+    {
+        add => _selector.SelectionChanged += value;
+        remove => _selector.SelectionChanged -= value;
     }
 
     /// <summary>Bounds the native Auto-column template before measuring naturally sized, wrapping item rows.</summary>
     /// <param name="availableSize">The parent layout allocation in effective pixels.</param>
     /// <returns>The native selector's desired size, including the height of additional rows.</returns>
     /// <remarks>An unconstrained width keeps the native one-row behavior; finite widths constrain the items host.</remarks>
+    /// <exception cref="InvalidOperationException">The native selector's applied template lacks PART_ItemsView.</exception>
     protected override Size MeasureOverride(Size availableSize)
     {
-        _availableWidth = availableSize.Width;
-        ConstrainItemsWidth();
+        EnsureItemsLayout();
+        var width = double.IsFinite(availableSize.Width) ? Math.Max(0, availableSize.Width) : double.PositiveInfinity;
+        if (_itemsView!.MaxWidth != width) _itemsView.MaxWidth = width;
         return base.MeasureOverride(availableSize);
     }
 
-    /// <summary>Updates only the retained items host's width bound when the measured allocation changes.</summary>
-    private void ConstrainItemsWidth()
+    /// <summary>Configures the current native template host and releases stale cached parts after template replacement.</summary>
+    /// <exception cref="InvalidOperationException">The native selector's applied template lacks PART_ItemsView.</exception>
+    private void EnsureItemsLayout()
     {
-        if (_itemsView is null) return;
-        var width = double.IsFinite(_availableWidth) ? Math.Max(0, _availableWidth) : double.PositiveInfinity;
-        if (_itemsView.MaxWidth != width) _itemsView.MaxWidth = width;
+        _selector.ApplyTemplate();
+        var root = VisualTreeHelper.GetChildrenCount(_selector) > 0 ? VisualTreeHelper.GetChild(_selector, 0) : null;
+        if (root is not null && ReferenceEquals(root, _templateRoot) && _itemsView is not null) return;
+        _templateRoot = null;
+        _itemsView = null;
+        var host = root is null ? null : FindItemsView(root);
+        if (host is null)
+            throw new InvalidOperationException(
+                "ResponsiveSelectorBar requires the native SelectorBar template's PART_ItemsView (WinUI 2.3.6 contract).");
+        host.Layout = new LinedFlowLayout
+        {
+            ItemsJustification = LinedFlowLayoutItemsJustification.Start,
+            ItemsStretch = LinedFlowLayoutItemsStretch.None
+        };
+        _templateRoot = root;
+        _itemsView = host;
+    }
+
+    /// <summary>Finds the pinned items host within the currently applied native selector template.</summary>
+    /// <param name="parent">The current native template subtree; no elements are created or reparented.</param>
+    /// <returns>The existing named ItemsView, or null when the template is incompatible.</returns>
+    private static ItemsView? FindItemsView(DependencyObject parent)
+    {
+        if (parent is ItemsView { Name: "PART_ItemsView" } host) return host;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            if (FindItemsView(VisualTreeHelper.GetChild(parent, index)) is { } found) return found;
+        return null;
     }
 }

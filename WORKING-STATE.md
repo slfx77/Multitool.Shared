@@ -3,8 +3,17 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: preserve cancellation and retryability when opening AWE's thumbnail cache.**
-The latest accepted checkpoint is AWE `622d35aa` / Shared `64862fdd`:
+**Current task: extract shared serialized export ownership, starting with AWE Textures.**
+The latest accepted checkpoint is AWE `646a1f2` / Shared `64862fdd`:
+[OMT thumbnail cancellation](docs/awt-omt-cache-cancellation-20260914.md) now
+cancels contended cache initialization without disabling later requests on the
+same owner. The portable suite passes 637 cases with 191 explicit corpus skips;
+the portable build has 23 existing warnings and the Windows build has 18.
+Five portable and six Windows assembly/PDB pairs match source; the Windows
+manifest accounts for 641 runtime files. No new native interaction is claimed
+for this portable adapter repair.
+
+The preceding AWE `622d35aa` / Shared `64862fdd` checkpoint retains its own evidence:
 [Archive's GUI/CLI batch](docs/awt-archive-batch-20260914.md) now uses Shared's
 ordered operation and one application item-failure adapter. The portable suite
 passes 636 cases with 191 explicit corpus skips; the GUI build passes with 20
@@ -24,15 +33,14 @@ exclusion stops and resets dialogue, and hidden same-file/cross-file links and
 Back navigation pass. The source-review reconciliation of a queued text change
 was not deliberately forced as a native interleaving.
 
-Active implementation covers `Core/Formats/Canvas/OmtThumbnailProducer.cs`, its
-cache-contention regression test and the affected callable review. Its existing
-parameterless `TryOpen` can outwait cancellation and permanently disable this
-window's cache after root-lease timeout. The repair forwards the admitted token;
-the next gate checks cancellation without poisoning the owner, then retrying that
-same owner. Shared retains its current pin. The subsequent export-lifetime
-extraction remains separate: Textures is the first planned consumer of shared
-serialized jobs with confirmed counts and asynchronous retirement. No clone,
-worktree, backup generation or payload copy is part of this work.
+The next implementation covers shared `Core/Operations` job ownership and AWE's
+`App/Helpers/ExportRun.cs` / `App/Tabs/TexturesTab.Export.cs` adoption. The current
+helper loses confirmed output counts when a later item cancels or fails, and
+disposal cancels without draining writes. Extend the existing shared sequential
+runner with serialized ownership and asynchronous retirement; retain per-format
+processing and output policies. Other callers remain on their existing helper
+until their own adoption passes. No clone, worktree, backup generation or payload
+copy is part of this work.
 
 AWE remains the only active consumer. Neversoft, Bethesda and Oregon Trail retain
 their recorded pins. All six milestones, original IDs, TB1–TB6 and unfinished
@@ -42,9 +50,9 @@ acceptance remain in scope. The all-application architecture gate passed at
 
 | Active location | Files / committed state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `622d35aa` pins Shared `64862fdd`: Archive shared batch and its eight additional tests are committed; OMT cache cancellation is active | Archive portable and native checks pass; next verify canceled cache initialization and same-owner retry |
+| AWE integration checkout | `646a1f2` pins Shared `64862fdd`: Archive shared batch and OMT cancellation repair are committed | OMT portable 637/191 and source-bound Windows build pass; next adopt shared serialized ownership in Textures |
 | Shared implementation checkout | `64862fdd`: `Core/Workflows/WorkflowStatus*`, `WinUI/Workflows/ScopedWindowWorkflowServices.cs`, `Controls/ExploreShell.cs`, portable tests and the native registration probe are committed | Shared Core passes 673/6 and native registration passes 15/107; application acceptance remains separate |
-| Shared main | This record, [Archive batch evidence](docs/awt-archive-batch-20260914.md), [Scripts evidence](docs/awt-scripts-filter-20260914.md) and historical [status evidence](docs/workflow-status-ownership-20260914.md) | Keep each result tied to its own committed source and payload; broader gaps remain separate |
+| Shared main | This record, [OMT cancellation evidence](docs/awt-omt-cache-cancellation-20260914.md), [Archive batch evidence](docs/awt-archive-batch-20260914.md) and earlier scoped results | Keep each result tied to its own committed source and payload; broader gaps remain separate |
 
 [Workflow status ownership](docs/workflow-status-ownership-20260914.md) now has a
 shared implementation and committed AWE adoption. Status carries its admitted
@@ -181,7 +189,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | HEAD `64862fdd`; workflow status Core passes 673/6 and native registration passes 15/107. Earlier splitter lifecycle evidence remains `4a50477`; production helper remains `fe610d3`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `622d35aa` / Shared `64862fdd` commits shared Archive batch execution. Portable 636/191 and native 149 observations / three captures pass with normal exit. OMT cache cancellation is active. Earlier Scripts/status/routing/Models acceptance retain their original source. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `646a1f2` / Shared `64862fdd` commits the OMT cancellation repair. Portable 637/191 and source-bound Windows build pass. Shared export ownership is next. Archive native 149/three captures and earlier acceptance retain their original source. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

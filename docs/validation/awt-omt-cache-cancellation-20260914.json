@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "scope": "AWE OMT thumbnail producer forwarding its admitted cancellation token into the existing Shared cache initialization. This is one bounded application adapter repair, not a new cache or GUI owner.",
+  "status": "Scoped acceptance passed: repaired portable build and ordinary suite, five portable assembly/PDB pairs, and current Windows GUI build with six assembly/PDB pairs and runtime payload correspondence. No new GUI interaction claimed.",
+  "applicationCheckout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+  "productionIntroducedCommit": "1dd8392926e5f49c4b20cca3d3ec22d92cfa2186",
+  "currentAcceptedCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+  "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "sourceReview": {
+    "repository": "AweMultitool",
+    "path": "docs/validation/omt-thumbnail-cache-cancellation-review-20260914.json",
+    "atCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+    "physicalSha256": "53cbe44daef96123f9df8447f8af4ece169fe4ef57274b5a1cc916875e763ebb",
+    "bytes": 16568,
+    "gitBlobSha256": "e33370435b3418fb57f1d4c05051086d2f130b58f6ab9197ae6a13d55e448a7e",
+    "authoredCallableCount": 8,
+    "files": [
+      {
+        "path": "src/AweMultitool/Core/Formats/Canvas/OmtThumbnailProducer.cs",
+        "bytes": 12012,
+        "sha256": "51bf7368249a9cb32a422edd1c0d51db89a6341caefda954b84ecaedb4d3266c",
+        "lfSha256": "1e812edd1a4af1445294318580065ff4040f159b67fc5493be66354dd9398dee",
+        "baselineGitBlobLfSha256": "3f3b6405f5e4fe9f830b78b30fc0bc7ef4493e64e23526c3ab408b65d31c3cf2",
+        "encoding": "UTF-8 without BOM, CRLF"
+      },
+      {
+        "path": "tests/AweMultitool.Tests/Core/Formats/Canvas/OmtThumbnailProducerTests.cs",
+        "bytes": 21502,
+        "sha256": "ba2b42951334bcf3e13d746705fe05ad4a8e7182c599e5b707b62bcb4fa93692",
+        "lfSha256": "4819cb4167d8266fa6f14f28b440f14b1c95c33e34c67babb845dd63c451cebb",
+        "baselineGitBlobLfSha256": "fd4d4536c02cea90b814352e9ebdd89a172bae59eee38c2a6d5598155fbf8c98",
+        "encoding": "UTF-8 without BOM, CRLF"
+      }
+    ],
+    "reviewBoundary": "Focused source review; actual execution is recorded separately below."
+  },
+  "implementation": {
+    "call": "OmtThumbnailProducer.Produce -> ApplicationThumbnailCache.TryOpen(cancellationToken)",
+    "delta": "Forward the same admitted request token that already guards cache reads, writes and publication. Previously the parameterless overload supplied CancellationToken.None.",
+    "failureMechanism": "Source reasoning: a contended root lease could time out and retain a cache initialization error before the producer observed its own cancellation; later requests using that owner then lost persistent cache access. No old-code execution was performed.",
+    "ownership": "Producer continues borrowing the already opened OmtTextureSource. Its bounded eligible leaf snapshot remains both the cache identity and decoder input. No source reacquisition, new lifetime owner, cache key, budget, decoder or fitter change."
+  },
+  "regression": {
+    "file": "tests/AweMultitool.Tests/Core/Formats/Canvas/OmtThumbnailProducerTests.cs",
+    "method": "CancellationDuringCacheInitializationKeepsOwnerReusable",
+    "fixture": "Existing OmtThumbnailFixture: privately generated 3x2 OmCv leaf embedded in managed source bytes; an owned cache directory under the test output root. No corpora, payload copies or fixture changes.",
+    "admission": "Hold the real cache root .lease exclusively and observe the dedicated production worker entering WaitSleepJoin while incomplete; no application wait precedes the actual cache call.",
+    "oracles": [
+      "Cancellation throws the original admitted token while the exclusive lease remains held.",
+      "No decoder entry, cache configuration or thumbnail publication occurs; source bytes remain unchanged and cache.LastError stays null.",
+      "After releasing contention and draining the worker, the same producer and cache owner retry successfully with one decode and one persisted thumbnail.",
+      "A reopened cache owner returns exact fitted pixels while its supplied decoder would throw if called."
+    ],
+    "cleanup": "Finally awaits cancellation and held-lease DisposeAsync, observes the worker task with ContinueOnCapturedContext | SuppressThrowing, then joins before fixture or linked cancellation-source disposal. The preceding assertion retains responsibility for the original outcome; cleanup still drains when an assertion fails.",
+    "limits": "The one-second setup observation and ten-second assertion deadline are readiness/hang guards, not a latency benchmark. No forced interruption of synchronous filesystem calls or decoder internals is established."
+  },
+  "runs": [
+    {
+      "name": "OmtCacheCancellationAwtBuild1",
+      "sourceCommit": "1dd8392926e5f49c4b20cca3d3ec22d92cfa2186",
+      "kind": "Portable Release build",
+      "exitCode": 0,
+      "warnings": 25,
+      "errors": 0,
+      "sdkSeconds": 28.92,
+      "wallSeconds": 32.2035771,
+      "warningAccounting": "Production CA2016 and S8949 were removed. Two new test cleanup diagnostics RCS1075 and S6966 remained; the total is not 25 unchanged warnings.",
+      "acceptance": "Historical passing build with actionable new test diagnostics."
+    },
+    {
+      "name": "OmtCacheCancellationAwtTest1",
+      "sourceCommit": "1dd8392926e5f49c4b20cca3d3ec22d92cfa2186",
+      "kind": "Ordinary portable suite",
+      "exitCode": 0,
+      "total": 828,
+      "passed": 637,
+      "explicitCorpusSkips": 191,
+      "failed": 0,
+      "testSeconds": 9.298,
+      "wallSeconds": 14.7043635,
+      "newRegressionExecuted": true,
+      "acceptance": "Historical pass before the test-only cleanup repair."
+    },
+    {
+      "name": "OmtCacheCancellationAwtBuild2",
+      "sourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+      "kind": "Portable Release build",
+      "exitCode": 0,
+      "warnings": 23,
+      "errors": 0,
+      "sdkSeconds": 22.81,
+      "wallSeconds": 25.6877258,
+      "warningAccounting": "The two new cleanup diagnostics RCS1075/S6966 are repaired; the 23 emitted warnings are existing findings. Production and regression assertions are unchanged from Build1.",
+      "acceptance": "Passing repaired build."
+    },
+    {
+      "name": "OmtCacheCancellationAwtTest2",
+      "sourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+      "kind": "Ordinary portable suite",
+      "exitCode": 0,
+      "total": 828,
+      "passed": 637,
+      "explicitCorpusSkips": 191,
+      "failed": 0,
+      "testSeconds": 5.801,
+      "wallSeconds": 7.4360069,
+      "newRegressionExecuted": true,
+      "acceptance": "Passing repaired suite; same regression assertions and production as Test1."
+    },
+    {
+      "name": "OmtCacheCancellationAwtGuiBuild1",
+      "sourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+      "kind": "Windows Release GUI build",
+      "exitCode": 0,
+      "warnings": 18,
+      "errors": 0,
+      "sdkSeconds": 59.43,
+      "wallSeconds": 62.1971253,
+      "warningAccounting": "18 emitted existing warnings; the two production token-forwarding diagnostics no longer appear. This does not establish a repository-wide warning-free build or rerun uncompiled dependencies.",
+      "acceptance": "Passing build with actual source and runtime payload correspondence; no native application interaction performed for this change."
+    }
+  ],
+  "pending": [],
+  "boundaries": [
+    "The Shared source and submodule pin are unchanged. Existing cache failure fallback and producer bounds remain in effect, including the default 512 MiB application disk budget.",
+    "This adds producer-level coverage for an actual cache-initialization wait; unchanged existing tests cover pre-cancel and post-decode publication.",
+    "The ordinary suite explicitly excludes 191 corpus cases. No broader private-corpus, Linux or macOS acceptance is inferred.",
+    "No new GUI interaction is required or claimed for this portable one-line token-forwarding change. ArchiveBatchAwtGui3 remains historical native evidence at 622d35aa; it has not been rerun at this source.",
+    "This closes only the omitted producer cancellation forwarding and its focused regression/build acceptance. Broad migration, warning remediation, cache benchmarks and GUI acceptance remain separate."
+  ],
+  "relatedReports": [
+    {
+      "path": "../awt-archive-batch-20260914.md",
+      "scope": "Historical Archive native acceptance at 622d35aa7fb0293928dd34c46126e3c1e3f62411; not current OMT GUI interaction."
+    }
+  ],
+  "artifactManifest": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild1/result.json",
+      "bytes": 596,
+      "sha256": "05f93a47a88a1a02a0578c7b2e954a14308ea512ac7048bc6cf9ab833d8678c0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild1/stdout.txt",
+      "bytes": 21556,
+      "sha256": "344aa9dbafa7952e907b30cbaf37ce9111c61f2e52175c4f3f7fbc282f5dd0f2"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest1/result.json",
+      "bytes": 595,
+      "sha256": "d421a05686d994d8873f161146dcc942b3d3b1cbee33c3af485471960a27b2ed"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest1/stdout.txt",
+      "bytes": 36580,
+      "sha256": "3daaa6ad3bd8a9e4fa601b256d3c2a5a37dca74a19a5aea9922e8ae0fcb460fc"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/result.json",
+      "bytes": 596,
+      "sha256": "75843f23d5a39ea584ad1e752f4f102b0c5256dd0c3e43a3103649423e93a1af"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/stdout.txt",
+      "bytes": 20152,
+      "sha256": "3b1742ffcb8e276d827ae3a5720a465aef5e6e210ca40b914a0a74de5d31ccbe"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/test-assembly-correspondence.json",
+      "bytes": 1856,
+      "sha256": "b20a19973002a2c7895a78d1e0dbe3ce010470eb6ffc7772ee4b962dcbd66032"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/pdb-AweMultitool.json",
+      "bytes": 93110,
+      "sha256": "ec3a08be154062ffc7ab2d2aeabf6a3481f796804e30f76587af810f9646cf19"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/pdb-AweMultitool.Tests.json",
+      "bytes": 39028,
+      "sha256": "77553f6e9f1e4ef29647f32298c009783f180af385cf7625252f2655b283d47f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/pdb-SharpGLTF.Core.json",
+      "bytes": 43504,
+      "sha256": "7da648a752f060dd4b96f0334f80f124b2322918a3df00f54c32b111e345df2c"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 58208,
+      "sha256": "09002cdf8362598cb7a0559ad1b7bd94d817651ba2a4dbbe5a27c237bbefc906"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16419,
+      "sha256": "cf434732d4879131d5cba4a9e1e6b777ea60bf24f652ac60f818a003adc820ad"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest2/result.json",
+      "bytes": 595,
+      "sha256": "76cae673e64a38757aa22c11d0795dce654f613e4b87459d95094c0cbb0ecc91"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest2/stdout.txt",
+      "bytes": 36580,
+      "sha256": "9ee7c36ac88891f99e66c21634e9ef3a5424456ece22a0591ba51f4079699747"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtTest2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "cb5e7ccbddd28e9845afa07fd053426967c54199cb8be9a41b877ece648e01da"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-AweMultitool.json",
+      "bytes": 129589,
+      "sha256": "a1035b463286ee9e371a6f02849c64f6f2e40874028b17842ddf162ad0f8c7cb"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "501a476d042a9338822f8a597d65ca28b909ca43f978b5a48a5e1c81d3746804"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 58229,
+      "sha256": "05459015d1d446258e11ed30ea4ab0d42e675c411db5263dd8b3535d48b77d34"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "4c2d48a6e87c06f9f97353c025b975004d7b7fd06bc078ac190fd64dc07bbbf2"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "3e3e1d8915bfa9b219ea8f9a2c03b6c352a6df998810653a2a1ddc44a7fe11d5"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 46869,
+      "sha256": "3166b5c7702787e356946b3cf08a054bd27fd11d71038d777f0b6fadcdd12333"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "0f85140e3b53819828ee69de92c1db39d002d3688e80a41cd1073b9cc9f6cbc0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/stdout.txt",
+      "bytes": 17426,
+      "sha256": "3476072c22dc8265b9b2ba60ee4d05f52035956ee8c0c8def5f68fdc4353255f"
+    }
+  ],
+  "artifactPolicy": "SHA-256 identifies exact receipt bytes; raw results and payloads are not rewritten or copied. Historical results remain tied to their recorded commits even after later test edits.",
+  "historicalSourceReview": {
+    "repository": "AweMultitool",
+    "path": "docs/validation/omt-thumbnail-cache-cancellation-review-20260914.json",
+    "atCommit": "1dd8392926e5f49c4b20cca3d3ec22d92cfa2186",
+    "physicalSha256": "d3a32ff832680fe3a9669498163ced1da61a17649ff08e4a671773e20f5206c6",
+    "gitBlobSha256": "4e1ecd4c7296984b469301e5b31eb230f1ce1aa0581bb07ac7fc20fe5cc5b1c7",
+    "authoredCallableCount": 8,
+    "files": [
+      {
+        "path": "src/AweMultitool/Core/Formats/Canvas/OmtThumbnailProducer.cs",
+        "bytes": 12012,
+        "sha256": "51bf7368249a9cb32a422edd1c0d51db89a6341caefda954b84ecaedb4d3266c",
+        "lfSha256": "1e812edd1a4af1445294318580065ff4040f159b67fc5493be66354dd9398dee",
+        "baselineGitBlobLfSha256": "3f3b6405f5e4fe9f830b78b30fc0bc7ef4493e64e23526c3ab408b65d31c3cf2",
+        "encoding": "UTF-8 without BOM, CRLF"
+      },
+      {
+        "path": "tests/AweMultitool.Tests/Core/Formats/Canvas/OmtThumbnailProducerTests.cs",
+        "bytes": 21464,
+        "sha256": "aa9327d47ca734fbf29cd3c2da7e284df797828d50ef2ad5de5eae074b21ad96",
+        "lfSha256": "a3960b6cdf53cb18c6afc355b6bd7bc8789f433d2b452cb6c75bb53e829302b1",
+        "baselineGitBlobLfSha256": "fd4d4536c02cea90b814352e9ebdd89a172bae59eee38c2a6d5598155fbf8c98",
+        "encoding": "UTF-8 without BOM, CRLF"
+      }
+    ],
+    "reviewBoundary": "Focused source review; actual execution is recorded separately below."
+  },
+  "currentSourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+  "portableCorrespondence": {
+    "receipt": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtBuild2/test-assembly-correspondence.json",
+    "sourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+    "sharedCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "assemblyPdbPairs": 5,
+    "assemblyNames": [
+      "AweMultitool.Tests",
+      "AweMultitool",
+      "SharpGLTF.Core",
+      "Slfx77.Multitool.Core",
+      "Slfx77.Multitool.Media"
+    ],
+    "sourceMatchedAtVerification": true,
+    "payloadCopies": false
+  },
+  "windowsCorrespondence": {
+    "receipt": "TestOutput/archive-waveform-20260914/OmtCacheCancellationAwtGuiBuild1/payload-runtime-correspondence.json",
+    "sourceCommit": "646a1f2493fb8f54469fbe6b7d1a7d5a185b02b7",
+    "sharedCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "recordedUtc": "2026-09-14T20:52:36.9481509Z",
+    "assemblyPdbPairs": 6,
+    "assemblyNames": [
+      "AweMultitool",
+      "SharpGLTF.Core",
+      "Slfx77.Multitool.Core",
+      "Slfx77.Multitool.Media",
+      "Slfx77.Multitool.WinUI",
+      "Slfx77.Multitool.WinUI.Direct3D12"
+    ],
+    "runtimeFileCount": 641,
+    "runtimeBytes": 249115061,
+    "sourceMatchedAtVerification": true,
+    "payloadCopies": false,
+    "mutableDirectoryExclusion": "Existing AweMultitool.exe.WebView2 runtime user data is preserved in place and excluded from compiled/runtime asset inventory; distributed viewer assets remain included.",
+    "nativeInteraction": "None for this portable token-forwarding change."
+  },
+  "warningScope": "Counts are emitted diagnostics from the recorded invocations. Existing actionable findings remain open; only the previously documented exact upstream exception remains eligible for exception treatment. No global analyzer gate or warning-free migration is claimed.",
+  "executionEnvironment": "Windows x64, .NET 10 Release, existing maintained build coordination with the recorded owner-authorized memory admission override. The default coordinator policy is unchanged. No Linux/macOS run is inferred."
+}

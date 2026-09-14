@@ -105,8 +105,15 @@ actual GUI passes 149 observations, three reviewed captures and five exact
 original files. Collision failure preserves earlier outputs and the next success;
 focus/checks and completed-source replacement pass. The two earlier helper
 failures remain recorded. Native in-flight retirement and the clipped scope
-explanation after multiline errors remain open. OMT cache cancellation is the
-next bounded repair; shared serialized export ownership follows with Textures.
+explanation after multiline errors remain open.
+
+[OMT cache cancellation](awt-omt-cache-cancellation-20260914.md) passes at AWE
+`646a1f2` / unchanged Shared `64862fdd`: a held real cache lease cancels without
+poisoning the owner, and retry plus reopened-cache reuse pass. The portable suite
+passes 637/191; portable and Windows builds have 23 and 18 existing warnings,
+respectively. Five portable and six Windows assembly/PDB pairs match source.
+No new native interaction is claimed. Shared serialized export ownership follows
+with Textures, retaining confirmed outputs and draining writes before disposal.
 
 [Shared registration](explore-registration-native-20260914.md) passes 10/69 at
 `4a50477`, and [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass

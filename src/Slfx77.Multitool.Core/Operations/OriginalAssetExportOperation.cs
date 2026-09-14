@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 // Adapted from AWE Multitool; see NOTICE.md for source provenance.
-using System.Security.Cryptography;
-
 namespace Slfx77.Multitool.Core.Operations;
 
 /// <summary>Copies one original asset with a bounded copy buffer and commits without overwriting existing output.</summary>
@@ -33,42 +31,23 @@ public sealed class OriginalAssetExportOperation : IExecutableOperation<Original
         var directory = Path.GetDirectoryName(destination)!;
         OriginalAssetExportPath.EnsureDirectory(root, directory);
         OriginalAssetExportPath.RefuseExisting(destination);
-        var temporary = Path.Combine(directory, ".awe-export-" + Guid.NewGuid().ToString("N") + ".tmp");
         await using var input = await request.Source.OpenReadAsync(request.Reference, cancellationToken).ConfigureAwait(false);
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
-            FileShare.None, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
         try
         {
-            long written = 0;
-            await using (output)
-            {
-                var buffer = new byte[65536];
-                while (true)
+            var result = await StagedStreamExport.WriteAsync(input, destination, request.ExpectedLength,
+                computeSha256: true,
+                progress: written => request.Progress?.Report(
+                    new OriginalAssetExportProgress(request.Reference, written, request.ExpectedLength)),
+                validateBeforePublish: () =>
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var count = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-                    if (count == 0) break;
-                    if (count < 0 || count > buffer.Length)
-                        throw new InvalidDataException("The source returned an invalid byte count.");
-                    if (count > request.ExpectedLength - written)
-                        throw new InvalidDataException("Cabinet entry exceeded its declared decoded size.");
-                    written += count;
-                    hash.AppendData(buffer, 0, count);
-                    await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
-                    request.Progress?.Report(new OriginalAssetExportProgress(request.Reference, written, request.ExpectedLength));
-                }
-                if (written != request.ExpectedLength)
-                    throw new InvalidDataException("Cabinet entry ended before its declared decoded size.");
-                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            OriginalAssetExportPath.EnsureDirectory(root, directory);
-            OriginalAssetExportPath.RefuseExisting(destination);
-            File.Move(temporary, destination, overwrite: false);
-            return new OriginalAssetExportResult(request.Reference, relative, destination, written,
-                Convert.ToHexStringLower(hash.GetHashAndReset()));
+                    OriginalAssetExportPath.EnsureDirectory(root, directory);
+                    OriginalAssetExportPath.RefuseExisting(destination);
+                }, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten, result.Sha256!);
         }
-        finally { File.Delete(temporary); }
+        catch (EndOfStreamException error)
+        {
+            throw new InvalidDataException("Cabinet entry ended before its declared decoded size.", error);
+        }
     }
 }

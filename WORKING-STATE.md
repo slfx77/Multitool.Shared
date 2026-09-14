@@ -3,7 +3,7 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: finish AWE live option captions, then shared collapsible panels.**
+**Current task: verify AWE shared Audio panels and finish retained option captions.**
 The architecture route/component gate is complete at `7ff5a25`, with 612 source
 hashes checked across all four consumers. AWE is the sole active consumer; NMT,
 Bethesda and OTV retain their listed pins. All six milestones, original IDs,
@@ -16,7 +16,7 @@ folder panes. Core passes 647 cases with six skips; AWE passes 605 with 191 skip
 actual native Models source/pick/orbit/navigation/shutdown check passes. See
 [the source-bound results](docs/shared-catalog-load-20260914.md).
 
-The current verified checkpoint is Shared
+The last checkpoint with completed visual checks is Shared
 `448d82259b6570e501c8f890ccb73325b4c3ce64` and AWE
 `14257e317e769aa0770b6520040b9e58b611bb93`. It changes Shared
 `WinUI/Localization` and its native gallery probe, plus AWE `UiText`, Archive,
@@ -31,10 +31,41 @@ ownership corrected it and the same assertions now pass. Portable tests pass
 605 cases with 191 skips at `60b4737`; the subsequent delta is Windows-only.
 See [the current evidence and limits](docs/awt-window-localization-20260914.md).
 
-Active application files are `ModelsTab.xaml.cs`, `LevelsTab.xaml.cs` and
-`Resources/en-US.json`: retained story/animation choices still need localized
-captions without using translated text as identity. Shared panel composition and
-workflow registration remain outstanding. No other consumer migration is active.
+The Audio implementation is AWE `e70428ae1be623bf3b70f13998b452ad0549fdd2`
+with Shared `c66326b54a0dbda81417d4245fa8f2f02a200c01`. Windows builds pass with
+48 warnings (the unchanged multiset: 23 application, eight Shared-owned and the
+17 documented upstream warnings); portable tests pass 605 cases with 191 explicit
+corpus skips. Shared's native panel probe passes 11 cases and 62 assertions.
+The final Audio interaction run (`AudioPanelsGui3`, AWE `76ea00b` / Shared
+`c66326b`) verifies retained native controls, selection, search, expanded widths,
+focus, playback through collapse, stopped/reset playback on navigation and
+localized collapsed commands. Its five captures now show the actual rendered
+cards, collapsed strips, waveform/player and localized controls. Physical splitter,
+keyboard and fresh-window defaults are the next scoped checks.
+Earlier black-client captures are preserved. An unchanged gallery payload went
+from black to fully rendered after guarded pointer input, following 55.5 minutes
+of session inactivity. This establishes an idle/input correlation, not a proven
+monitor or compositor cause. No graphics policy or application rendering change
+was needed. Earlier helper failures remain recorded separately.
+
+Story/animation captions are committed at AWE `a06dc5e`. The first runtime attempt
+opens a real Granny model but cannot reach its animation selector through the
+outer UIA enumeration. The Models toolbar is now constrained, and current
+geometry/captures show the inspector and path within the window. Once the legacy
+WebView finishes loading, its following native siblings disappear from the
+helper's descendant enumeration despite remaining visible. Native filter focus
+re-entry does not recover traversal; a bounded native-tree diagnostic is next.
+The sizing correction is committed at `76ea00b6af31f40b4618d2bcf81d4853cec2a534`;
+its Release build passes with 23 application warnings and no errors. The six
+assembly/PDB pairs match current source. Shared dependencies were reused in this
+incremental build, so the lower warning emission count is not remediation.
+Active shared files are `Layout/CollapsiblePanel.xaml`, its code-behind and peer,
+`PanelCollapseController.cs`, `PanelWidthClamp.cs`, shared command strings and a
+native gallery probe. AWE `AudioTab.xaml` and its code-behind adopt the actual
+shared panel chrome around the existing browser and inspector; the center player
+stays mounted. AWE `ModelsTab.xaml` is the current sizing correction. Full workflow
+registration and the other pane adoptions remain outstanding. No other consumer
+migration is active.
 The [implementation notes](docs/architecture/awt-workflow-context-next.md)
 retain the earlier initialization and ownership design. The
 [component map](docs/architecture/shared-workflow-design.md)
@@ -87,10 +118,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Window services and deferred localization at `448d82259b6570e501c8f890ccb73325b4c3ce64`, verified through AWE. Shared collapsible panel design is next. Earlier Core/WAVE/media evidence retained. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Native collapsible panels at `c66326b54a0dbda81417d4245fa8f2f02a200c01`; build and 62 native assertions pass. Earlier ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Window ownership/localization at `14257e317e769aa0770b6520040b9e58b611bb93` / Shared `448d822`; final Windows and seven-pane, Archive, waveform and Models checks pass. 605 portable cases pass at preceding `60b4737`. Story/animation captions are active next. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Models toolbar sizing at `76ea00b6af31f40b4618d2bcf81d4853cec2a534` / Shared `c66326b`, after Audio panel adoption `e70428a`; Windows build, 605 portable cases and Audio UIA checks pass. Audio visual/UIA checks pass at this pin. Physical panel/default checks and story/animation runtime acceptance remain active. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
@@ -98,8 +129,8 @@ The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT's existing integration checkout now uses its
-Shared `448d822` pin. AWE and the Shared implementation candidate have the active
-committed context changes listed above; the other application candidates,
+Shared `c66326b` pin. AWE and the Shared implementation candidate have the active
+committed panel changes listed above; the other application candidates,
 OTV and CorpusTool source are unchanged in this increment. No pushes or releases
 are included.
 

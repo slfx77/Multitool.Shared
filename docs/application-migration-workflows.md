@@ -56,8 +56,17 @@ live language retention and actual native Models interaction. The subsequent
 at AWE `14257e3` / Shared `448d822` removes the remaining Archive/viewer globals,
 adopts shared deferred display bindings and corrects detached Texture choices.
 Actual seven-pane, Archive/export, waveform and native Models checks pass.
-Retained story/animation captions are active next; shared collapsible panels and
-full workflow registration remain outstanding. Other consumer pins are unchanged.
+The current panel candidate is Shared `c66326b` with AWE `e70428a`; the native
+panel probe and Audio interaction assertions pass. The final `76ea00b` run also
+passes scoped Audio visual checks after reactivating an idle display with guarded
+pointer input; physical panel/default checks are next. Retained story/animation captions at
+`a06dc5e` also need completed runtime checks. AWE `76ea00b` constrains the Models
+path toolbar after the first caption check could not reach the inspector.
+Its Release build and in-bounds visual/geometry checks pass. The caption check
+still cannot enumerate native inspector siblings after legacy WebView loading;
+that automation boundary is under investigation.
+Other AWE panels and full workflow registration remain outstanding. Other consumer
+pins are unchanged. [Active files and gates](../WORKING-STATE.md) identify this work.
 
 ## Current implementation checkouts
 

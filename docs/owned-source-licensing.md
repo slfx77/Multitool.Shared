@@ -156,3 +156,56 @@ generic notice-copy rules because other MIT scopes and the patched SharpGLTF
 dependency remain. Final published artifacts still need their own distribution
 checks. No public publication, package release or application-wide relicense is
 claimed by these scoped changes.
+
+## Completed scope: native thumbnail gallery and AWT card styles
+
+The owner's existing authorization and this separate review cover exactly three
+adaptations on Shared main checkpoint
+`5cbf4825cf574dd7240e6ccdaff308be812fa3d4`:
+`WinUI/Browsing/ThumbnailGallery.xaml`, its `.xaml.cs` code-behind, and
+`WinUI/Styles/AwtTheme.xaml`, beneath `src/Slfx77.Multitool.WinUI/`.
+They now use the root 0BSD license. The exact donor hashes remain in their
+[gallery notice](../src/Slfx77.Multitool.WinUI/Browsing/NOTICE.md) and
+[style notice](../src/Slfx77.Multitool.WinUI/Styles/NOTICE.md).
+
+All three preserved donor snapshots were found and rehashed. The gallery inputs
+are the retained `TestOutput/pending-stock-controls/awt-thumbnail-gallery-before/`
+copies of `TexturesTab.xaml` and `TexturesTab.xaml.cs`, matching the extraction
+receipt. The theme input is
+`TestOutput/pending-image-extraction/baseline/awt/src/AweMultitool/App.xaml`.
+These contain local formatting and workflow/localization changes; their hashes
+describe the preserved working snapshots, not a clean donor commit.
+
+AWT's `App.xaml` and both `TexturesTab` files originated with `slfx77` in
+`5f25952a4535ce7d761c2b0247eac5c0c7c10ecb`, under `src/JimmyPCTool/`.
+The application rename appears in
+`224f5484caf72372dd60c83a2b360de437f0296a`; the texture files also changed for loose
+media in `052fdf9ba33e1731b7f7baa3f786723f6648e92d`. The inspected donor head is
+`24f5348d5bc8cc63652287e0a4c4a59d0fd65212`. Shared extracted the theme in
+`3215a57e24ac6060e3d894d7cdba4757845e66f6`, refined native resource references in
+`551650b95be3bc05eb17931359a312499cf30681`, and extracted the gallery in
+`124f8f729e2ba622bb748073ced98117fcf57948`.
+
+The inspected gallery source contains the native tile layout, item-container
+spacing, binding/recycling phases and owned thumbnail lifecycle. The theme
+contains card colors, borders and corner settings. Their exact donor snapshots,
+introduction/path history and Shared bodies contain no separate third-party
+implementation or attribution. AWT's imported-code notices identify decoder and
+library scopes separately; none of those implementations is part of this
+extraction. Owner authorization and this source correspondence support the
+three-file disposition; author names alone do not establish ownership elsewhere.
+
+The [source review](ownership/winui-gallery-styles-v1.json) records donor and
+current-source hashes, source-history evidence and preservation checks. Both
+copied AWT MIT licenses are removed. The gallery files remain byte-identical;
+the theme changes only its licensing comment. XAML elements, attributes and
+values, all C# bodies, `PlatformStyles.xaml`, package declarations and generic
+notice-copy rules remain unchanged. Native WinUI and Community Toolkit resource
+references do not transfer those dependencies' implementation source or terms
+into this owned scope.
+
+Shell, `WindowChrome`, remaining donor adaptations and imported dependencies
+retain their own notices pending separate review. This does not relicense any
+whole application or candidate checkout, advance submodule pins, or rewrite
+historical MIT acceptance evidence. No SDK, package, build, publish or release
+operation was needed for this source-preserving metadata change.

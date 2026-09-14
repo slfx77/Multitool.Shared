@@ -85,9 +85,10 @@ flyout beside the name filter.
 The reviewed owned `Media/Images/PixelBuffers.cs` adaptation and the seven
 native image/thumbnail adaptations listed in `WinUI/Images/NOTICE.md` use the
 root 0BSD license. Their source-hash mappings remain as development provenance;
-see the [ownership record](owned-source-licensing.md). The separate gallery,
-layout and theme scopes retain their current MIT terms and applicable notices
-pending their own reviews. Third-party licenses retain their own terms.
+see the [ownership record](owned-source-licensing.md). The separately reviewed
+`ThumbnailGallery.xaml`/`.xaml.cs` and `AwtTheme.xaml` adaptations also use 0BSD.
+Other layout scopes retain their current terms pending their own reviews.
+Third-party licenses retain their own terms.
 
 ## OTV image adapter
 

@@ -60,9 +60,8 @@ Combined and consumer evidence is recorded in
 `thumbnail-gallery-component-acceptance.json`,
 `awt-thumbnail-gallery-v2-acceptance.json`, and
 `awt-thumbnail-gallery-v2-integration.json`.
-AWT's MIT terms and donor source hashes for the gallery remain in
-`Browsing/NOTICE.md` and `Browsing/LICENSE.AWT.txt`. The separately reviewed native
-image and thumbnail-state adaptations in `Images/NOTICE.md` now use the root
+The reviewed owned gallery adaptations in `Browsing/NOTICE.md` and the native
+image and thumbnail-state adaptations in `Images/NOTICE.md` use the root
 0BSD license, with donor hashes retained as development provenance; see the
 [ownership record](owned-source-licensing.md). Earlier published MIT notice
 checks above remain evidence for their identified historical payloads.

@@ -1,0 +1,394 @@
+{
+  "schema": "owned-winui-gallery-styles-review/v1",
+  "created_utc": "2026-09-14T03:50:12.191828+00:00",
+  "shared_baseline_commit": "5cbf4825cf574dd7240e6ccdaff308be812fa3d4",
+  "donor_repository": "C:\\dev\\Multitool\\AweMultitool",
+  "donor_head": "24f5348d5bc8cc63652287e0a4c4a59d0fd65212",
+  "authorization": "The application owner requested 0BSD for eligible owned source and reiterated that copying their own application code into Shared should not permanently retain donor application MIT terms. This disposition is restricted to the three inspected adaptations.",
+  "scope": [
+    "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml",
+    "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+    "src/Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml"
+  ],
+  "new_terms": "Repository root 0BSD for the three owned adaptations only.",
+  "donor_inputs": [
+    {
+      "donor_path": "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+      "preserved_snapshot": "TestOutput/pending-stock-controls/awt-thumbnail-gallery-before/TexturesTab.xaml",
+      "snapshot_sha256": "fa7138feb43600bf29e857a9300d66957459592d118f584747c35ccd5e442d94",
+      "snapshot_bytes": 17992,
+      "snapshot_attribution_markers": [],
+      "reviewed_donor_head": "24f5348d5bc8cc63652287e0a4c4a59d0fd65212",
+      "committed_source_sha256": "8bbc7fef6bca87e03c15c2c9c1abc8f23a2e0a5abe62862eeaada5470f723653",
+      "matches_clean_committed_bytes": false,
+      "snapshot_correspondence": "Preserved extraction working snapshot includes local formatting and workflow/localization changes; its exact hash is not claimed to identify a clean donor commit.",
+      "history": [
+        {
+          "commit": "052fdf9ba33e1731b7f7baa3f786723f6648e92d",
+          "author": "slfx77",
+          "subject": "feat: read the loose media of the post-container games",
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+          "source_sha256": "8bbc7fef6bca87e03c15c2c9c1abc8f23a2e0a5abe62862eeaada5470f723653",
+          "explicit_attribution_markers": []
+        },
+        {
+          "commit": "224f5484caf72372dd60c83a2b360de437f0296a",
+          "author": "slfx77",
+          "subject": "refactor: rename JimmyPCTool to AweMultitool, and read InstallShield 7 cabinets",
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+          "source_sha256": "1035393b0f903f93ee14e661cb4f7e8544f4deaae12a7fe9dc0d13a3f8b95916",
+          "explicit_attribution_markers": []
+        },
+        {
+          "commit": "5f25952a4535ce7d761c2b0247eac5c0c7c10ecb",
+          "author": "slfx77",
+          "subject": "feat: asset tooling, CLI, GUI, and the install-fix verb",
+          "path": "src/JimmyPCTool/App/Tabs/TexturesTab.xaml",
+          "source_sha256": "e196d55bd1e97947cd68b4078d96cd2846470a11ae28b3370baa70211118a24b",
+          "explicit_attribution_markers": []
+        }
+      ]
+    },
+    {
+      "donor_path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+      "preserved_snapshot": "TestOutput/pending-stock-controls/awt-thumbnail-gallery-before/TexturesTab.xaml.cs",
+      "snapshot_sha256": "8f85bfb6ac8d23102a074c6e3fc731ef1b4a040a8ab95272d86baeda88c75a20",
+      "snapshot_bytes": 15147,
+      "snapshot_attribution_markers": [],
+      "reviewed_donor_head": "24f5348d5bc8cc63652287e0a4c4a59d0fd65212",
+      "committed_source_sha256": "34475673dc49eed82004e6c81e213780ada0d4c9f2deb0fc5ed8b2a022cf9259",
+      "matches_clean_committed_bytes": false,
+      "snapshot_correspondence": "Preserved extraction working snapshot includes local formatting and workflow/localization changes; its exact hash is not claimed to identify a clean donor commit.",
+      "history": [
+        {
+          "commit": "052fdf9ba33e1731b7f7baa3f786723f6648e92d",
+          "author": "slfx77",
+          "subject": "feat: read the loose media of the post-container games",
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+          "source_sha256": "34475673dc49eed82004e6c81e213780ada0d4c9f2deb0fc5ed8b2a022cf9259",
+          "explicit_attribution_markers": []
+        },
+        {
+          "commit": "224f5484caf72372dd60c83a2b360de437f0296a",
+          "author": "slfx77",
+          "subject": "refactor: rename JimmyPCTool to AweMultitool, and read InstallShield 7 cabinets",
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+          "source_sha256": "cd66f660cbcaaba7f7e3000658577334fb0bbfa39678a5d6a75c57db843ace7b",
+          "explicit_attribution_markers": []
+        },
+        {
+          "commit": "5f25952a4535ce7d761c2b0247eac5c0c7c10ecb",
+          "author": "slfx77",
+          "subject": "feat: asset tooling, CLI, GUI, and the install-fix verb",
+          "path": "src/JimmyPCTool/App/Tabs/TexturesTab.xaml.cs",
+          "source_sha256": "f74423332a75b70054753a503539b24772f3215b828e1241759a426cd3bce082",
+          "explicit_attribution_markers": []
+        }
+      ]
+    },
+    {
+      "donor_path": "src/AweMultitool/App.xaml",
+      "preserved_snapshot": "TestOutput/pending-image-extraction/baseline/awt/src/AweMultitool/App.xaml",
+      "snapshot_sha256": "ce14e7685980e6bf4b9b18d6455b8228eea11c88f80bc124cfe854b5defb55f0",
+      "snapshot_bytes": 1629,
+      "snapshot_attribution_markers": [],
+      "reviewed_donor_head": "24f5348d5bc8cc63652287e0a4c4a59d0fd65212",
+      "committed_source_sha256": "ea17dd0715618d330a91d70cbb52042db6498bb736597380cc1009a8eb9c4fd3",
+      "matches_clean_committed_bytes": false,
+      "snapshot_correspondence": "Preserved extraction working snapshot includes local formatting and workflow/localization changes; its exact hash is not claimed to identify a clean donor commit.",
+      "history": [
+        {
+          "commit": "224f5484caf72372dd60c83a2b360de437f0296a",
+          "author": "slfx77",
+          "subject": "refactor: rename JimmyPCTool to AweMultitool, and read InstallShield 7 cabinets",
+          "path": "src/AweMultitool/App.xaml",
+          "source_sha256": "ea17dd0715618d330a91d70cbb52042db6498bb736597380cc1009a8eb9c4fd3",
+          "explicit_attribution_markers": []
+        },
+        {
+          "commit": "5f25952a4535ce7d761c2b0247eac5c0c7c10ecb",
+          "author": "slfx77",
+          "subject": "feat: asset tooling, CLI, GUI, and the install-fix verb",
+          "path": "src/JimmyPCTool/App.xaml",
+          "source_sha256": "30c30e35d3c09f5a384460a11d3eb71a8f2a7ddcc82f9274a627410b5fa16b49",
+          "explicit_attribution_markers": []
+        }
+      ]
+    }
+  ],
+  "shared_sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml",
+      "sha256": "df0aa2da1b9bc51890721525e9298e4c39c0e227dc42cce1c57f9c70990a391f",
+      "sha256_lf": "df0aa2da1b9bc51890721525e9298e4c39c0e227dc42cce1c57f9c70990a391f",
+      "git_filtered_blob_sha1": "de9f95088f737b32f3b552189d40ea9ee337041b",
+      "baseline_sha256": "df0aa2da1b9bc51890721525e9298e4c39c0e227dc42cce1c57f9c70990a391f",
+      "bytes": 4369,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "sha256": "45fb359ee61fb9da22c013942b9a833e4d9b9afe7d1ac326b1db6e19ca8cfab2",
+      "sha256_lf": "45fb359ee61fb9da22c013942b9a833e4d9b9afe7d1ac326b1db6e19ca8cfab2",
+      "git_filtered_blob_sha1": "d3f2187380d1ae15a30faebe2bf72ff93ea80252",
+      "baseline_sha256": "45fb359ee61fb9da22c013942b9a833e4d9b9afe7d1ac326b1db6e19ca8cfab2",
+      "bytes": 5251,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml",
+      "sha256": "cb52b8d5701060222d316fae553fe233f3c0307e76981a7e0a7695da7cb427fc",
+      "sha256_lf": "cb52b8d5701060222d316fae553fe233f3c0307e76981a7e0a7695da7cb427fc",
+      "git_filtered_blob_sha1": "6290a76b7c8261033d08101bf0d35c43f1c17575",
+      "baseline_sha256": "f46ef91dc7d066ade8a96171c2bcad5eb837593aee3ea30889a90c69022da680",
+      "bytes": 1835,
+      "preservation": "Exactly one licensing comment replaced; every other byte and parsed XAML element/attribute/value preserved."
+    }
+  ],
+  "unchanged_guards": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
+      "sha256": "9560a052ecc5a48ba67029ba0e5c74922056629240a7adbc5cd93144bb696f74",
+      "sha256_lf": "9560a052ecc5a48ba67029ba0e5c74922056629240a7adbc5cd93144bb696f74",
+      "git_filtered_blob_sha1": "bcbcefe6f566e34d0c30d1236f356e3584da2924",
+      "baseline_sha256": "9560a052ecc5a48ba67029ba0e5c74922056629240a7adbc5cd93144bb696f74",
+      "bytes": 2227,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/SourceToolbar.xaml",
+      "sha256": "7883ac0847474e692b759bd8afa4a51011e320cf001a4419c1605e78fc7876a5",
+      "sha256_lf": "7883ac0847474e692b759bd8afa4a51011e320cf001a4419c1605e78fc7876a5",
+      "git_filtered_blob_sha1": "a4f940ca8892f1523a42ea69d63c39fc7921137b",
+      "baseline_sha256": "7883ac0847474e692b759bd8afa4a51011e320cf001a4419c1605e78fc7876a5",
+      "bytes": 2036,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/SourceToolbar.xaml.cs",
+      "sha256": "5585efcdd0946f26c8e8eed763931db47d15e468491c63afbaecc199cc4d003f",
+      "sha256_lf": "5585efcdd0946f26c8e8eed763931db47d15e468491c63afbaecc199cc4d003f",
+      "git_filtered_blob_sha1": "cabb1e8c8d57011b9a50c107a90670f22a80a3ce",
+      "baseline_sha256": "5585efcdd0946f26c8e8eed763931db47d15e468491c63afbaecc199cc4d003f",
+      "bytes": 6906,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+      "sha256": "458add4365fb037eba7f56f6fada7c77faa65474e4050e42ca8c061b6f832abf",
+      "sha256_lf": "458add4365fb037eba7f56f6fada7c77faa65474e4050e42ca8c061b6f832abf",
+      "git_filtered_blob_sha1": "533cc29093a948ad734d733506fb30dd39798ff2",
+      "baseline_sha256": "458add4365fb037eba7f56f6fada7c77faa65474e4050e42ca8c061b6f832abf",
+      "bytes": 1395,
+      "preservation": "Exact source bytes preserved."
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+      "sha256_lf": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+      "git_filtered_blob_sha1": "fed48ecccaa201fb8caff986459fa5491a9e77d4",
+      "baseline_sha256": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+      "bytes": 624,
+      "preservation": "Exact source bytes preserved."
+    }
+  ],
+  "removed_redundant_application_licenses": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/LICENSE.AWT.txt",
+      "baseline_sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "matches_donor_license_after_lf_normalization": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/LICENSE.AWT.txt",
+      "baseline_sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "matches_donor_license_after_lf_normalization": true
+    }
+  ],
+  "current_metadata": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/NOTICE.md",
+      "sha256": "db920b176e7822521bfba52f5287a7743ecdecd7536ca5cf22ac1a0c4424f005"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/NOTICE.md",
+      "sha256": "e43295d475d853eb6616869bde29607da9a9a2273c8ad4cf6c9cf6110bec7a94"
+    },
+    {
+      "path": "docs/owned-source-licensing.md",
+      "sha256": "140da19bbaa17bd88507715cc07457dd36ddb02a67a6ffeda927a2518e4cd196"
+    },
+    {
+      "path": "docs/thumbnail-gallery.md",
+      "sha256": "901bf8e279c27922360ef1dc8f680047cb326494af90ed45349e3d66acb5cf8c"
+    },
+    {
+      "path": "docs/shared-images.md",
+      "sha256": "ccf991d1a0277d3922d60676e3a6a9c6bc8f169da8e492ddab77aee8c8e7c016"
+    }
+  ],
+  "retained_other_notices_and_licenses": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Inspection/NOTICE.md",
+      "sha256": "398235252c32a3989e18fdeb45e4d21b7763889c045d9839f0689eed9942d87a",
+      "sha256_lf": "398235252c32a3989e18fdeb45e4d21b7763889c045d9839f0689eed9942d87a",
+      "baseline_sha256": "398235252c32a3989e18fdeb45e4d21b7763889c045d9839f0689eed9942d87a",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/NOTICE.md",
+      "sha256": "dfacf5a8469f4b93f9206b077583deb1a777ad412f676767ed85bc2d9830e98c",
+      "sha256_lf": "dfacf5a8469f4b93f9206b077583deb1a777ad412f676767ed85bc2d9830e98c",
+      "baseline_sha256": "dfacf5a8469f4b93f9206b077583deb1a777ad412f676767ed85bc2d9830e98c",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt",
+      "sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "sha256_lf": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "baseline_sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.SharpGen.txt",
+      "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+      "sha256_lf": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+      "baseline_sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.Mathematics.txt",
+      "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+      "sha256_lf": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+      "baseline_sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.txt",
+      "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+      "sha256_lf": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+      "baseline_sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/NOTICE.md",
+      "sha256": "20353206f7c79932949a23c22cd7d175d83d41c727075b5fb5083a273e4e8a49",
+      "sha256_lf": "20353206f7c79932949a23c22cd7d175d83d41c727075b5fb5083a273e4e8a49",
+      "baseline_sha256": "20353206f7c79932949a23c22cd7d175d83d41c727075b5fb5083a273e4e8a49",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Images/NOTICE.md",
+      "sha256": "d9a7a6aae8158c0f1d4366221ac980abe4ef45b49e64c1ad1a6dbc6912870fb1",
+      "sha256_lf": "d9a7a6aae8158c0f1d4366221ac980abe4ef45b49e64c1ad1a6dbc6912870fb1",
+      "baseline_sha256": "d9a7a6aae8158c0f1d4366221ac980abe4ef45b49e64c1ad1a6dbc6912870fb1",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/LICENSE.AWT.txt",
+      "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "sha256_lf": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "baseline_sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/LICENSE.NMT.txt",
+      "sha256": "93397d3b98d58d18dcdcdfee9695cb2b476fb0ddeecd005942c2e8ac77fd0450",
+      "sha256_lf": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "baseline_sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/NOTICE.md",
+      "sha256": "9d21fb46a8d240a3cb98bcdd3c16980ebcfca3a3c565ac972784ed11ed1d1b4b",
+      "sha256_lf": "9d21fb46a8d240a3cb98bcdd3c16980ebcfca3a3c565ac972784ed11ed1d1b4b",
+      "baseline_sha256": "9d21fb46a8d240a3cb98bcdd3c16980ebcfca3a3c565ac972784ed11ed1d1b4b",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/LICENSE.AWT.txt",
+      "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "sha256_lf": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "baseline_sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NOTICE.md",
+      "sha256": "6c70c1ff8df60c4f5e42bf507ce690fbfea09cbefa00af28578e65007bae839d",
+      "sha256_lf": "68166eb358140e5a8477de74bb83e4668ca5aff6aa6f446b38eb20df8a5d7bd9",
+      "baseline_sha256": "68166eb358140e5a8477de74bb83e4668ca5aff6aa6f446b38eb20df8a5d7bd9",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Rendering/LICENSE.MIT",
+      "sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "sha256_lf": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "baseline_sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Rendering/NOTICE.md",
+      "sha256": "484c4ad067d322d4948d881b069b994d583a31fda2730a827e38ceb9680a3748",
+      "sha256_lf": "484c4ad067d322d4948d881b069b994d583a31fda2730a827e38ceb9680a3748",
+      "baseline_sha256": "484c4ad067d322d4948d881b069b994d583a31fda2730a827e38ceb9680a3748",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.AWT.txt",
+      "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "sha256_lf": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "baseline_sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.BMT.txt",
+      "sha256": "de332cbb2125573aee36c3ebd501c33e9c2cb84f4f59101583fe4ec0154e9c9f",
+      "sha256_lf": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "baseline_sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.NMT.md",
+      "sha256": "93397d3b98d58d18dcdcdfee9695cb2b476fb0ddeecd005942c2e8ac77fd0450",
+      "sha256_lf": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "baseline_sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/NOTICE.md",
+      "sha256": "02033d4a4e71c98a02485ead3779f64a8110c3095c4cb22b78408503a2cfa512",
+      "sha256_lf": "02033d4a4e71c98a02485ead3779f64a8110c3095c4cb22b78408503a2cfa512",
+      "baseline_sha256": "02033d4a4e71c98a02485ead3779f64a8110c3095c4cb22b78408503a2cfa512",
+      "preservation": "No Git content change; current working hash retained separately because existing license files can use CRLF checkout bytes."
+    }
+  ],
+  "source_review": {
+    "gallery": "Native GridView/ItemsWrapGrid tile layout, container spacing, binding/recycling phases and owned thumbnail state/lifecycle. The original recycling handler is present in the owner's introduction commit and retained extraction snapshot. Shared adds its own current-source/recycled-container checks and observer cleanup; no decoder source is included.",
+    "theme": "AWT card colors, borders and corner setters are present in the owner's introduction commit. Shared adds resource aliases and high-contrast colors. PlatformStyles references native WinUI and Community Toolkit resources rather than copying their implementations.",
+    "third_party_notice": {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "sha256": "f3f984c23cec98f0d7a588c76849c022284e8fc61a70682219045c038dbf189a",
+      "finding": "The inspected donor notice identifies ImageSharp, FFmpeg Bink and Granny imported decoder/curve scopes separately. None of those implementations appears in these three adaptations."
+    },
+    "conclusion": "Owner authorization, exact donor correspondence, source-path histories and inspected implementation support this scoped 0BSD disposition. No separate imported implementation or attribution was identified in the reviewed scope. Author names and marker absence alone do not establish ownership of other code."
+  },
+  "historical_shared_commits": {
+    "initial_theme_extraction": "3215a57e24ac6060e3d894d7cdba4757845e66f6",
+    "native_style_resources": "551650b95be3bc05eb17931359a312499cf30681",
+    "gallery_extraction": "124f8f729e2ba622bb748073ced98117fcf57948"
+  },
+  "boundaries": [
+    "No whole application, source root or candidate branch is relicensed.",
+    "SourceToolbar and PlatformStyles are unchanged authored Shared code; this donor audit does not copy native control templates.",
+    "Shell/WindowChrome and remaining donor scopes retain their existing notices pending separate review.",
+    "WinUI's 0BSD AND MIT package expression, project/package references and generic notice-copy rule remain byte-identical because other scopes/dependencies remain.",
+    "Historical source/acceptance receipts retain their MIT-era observations. Existing built outputs are not relabeled or republished by this change.",
+    "Imported SDK, Toolkit, renderer, decoder and other third-party terms/distribution obligations are unchanged."
+  ],
+  "validation": {
+    "sdk_invoked": false,
+    "tests_run": 0,
+    "checks": "Three donor hashes matched; all path-history snapshots inspected for source correspondence and attribution. Gallery bytes and every C# body unchanged; theme differs by exactly one comment and parses to the same XAML. Guards/project metadata are byte-identical; unrelated notices retain exact Git content with their existing CRLF/LF working hashes recorded separately. Scoped diff and notice-link checks pass.",
+    "limitations": "This source-only metadata review does not establish build, GUI, package/publish, platform or consumer adoption acceptance; it makes no blanket third-party ownership claim."
+  },
+  "generator_sha256": "2a084d967aacc866183f63e59086b30bf727484f55ee12a28382369f49075edc"
+}

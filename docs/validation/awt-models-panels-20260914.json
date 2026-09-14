@@ -1,0 +1,831 @@
+{
+  "schema": "awt-models-panel-acceptance-v1",
+  "recordedUtc": "2026-09-14T12:28:30.552708+00:00",
+  "status": "passed-bounded-panel-and-native-option-acceptance-with-explicit-gaps",
+  "scope": "AWT Models retained Shared panel composition using one admitted native ASE and one direct Granny 1 model. Not M4 completion, full localization, renderer parity, animation fidelity, export or release acceptance.",
+  "source": {
+    "application": "8b8791afc071ad2f752a26151d312c1421693d88",
+    "sharedPin": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "committedSourcesReviewed": [
+      {
+        "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "6de85c39dc8e86056da4a3e65742d608dccf3206348dcfec003eb9554ddecafc",
+        "matchingScopedReview": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-panel-composition-review-20260914.json"
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "48f6d1c76833a007dd3b5ef2e6a80c567f9e60ef30666a333af535cee48a61d7",
+        "matchingScopedReview": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/responsive-inspector-adoption-review-20260914.json"
+      }
+    ],
+    "sourceCleanBeforeAndAfterBuild": true,
+    "sourceCleanAfterGui": true
+  },
+  "build": {
+    "evidence": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.26100.0",
+    "runtime": "win-x64",
+    "exitCode": 0,
+    "warnings": 48,
+    "errors": 0,
+    "sdkElapsedSeconds": 66.76,
+    "wallElapsedSeconds": 69.017,
+    "warningScope": "48 emitted warnings remain; this report does not claim a clean analyzer gate or independently audit their complete delta.",
+    "memoryAdmission": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+  },
+  "payload": {
+    "manifest": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+    "files": 641,
+    "bytes": 248939688,
+    "pdbAssemblies": [
+      {
+        "pdbSha256": "CCEE5CDD45116AAB5601A70ED9BDD4D323E75B3CCCC925B1DB0AD0D797B4A65B",
+        "name": "AweMultitool",
+        "assemblySha256": "E8137829AB3206C5D48C169F3DF373F2CE0D5C8F8F89263F0BFAD9F1BC84086E",
+        "virtualGeneratedDocuments": 52,
+        "verifiedSourceFiles": 332
+      },
+      {
+        "pdbSha256": "D7DB2DB03C1C0467BA8169DBFAAF77E501B5D8B01DAFD3A6EC99C2689E0CF5EF",
+        "name": "SharpGLTF.Core",
+        "assemblySha256": "EFF351F55E62A48C7CC871C27383FDB03C56FBD7245B7AAEA4BD30AE321C5BBD",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 118
+      },
+      {
+        "pdbSha256": "4BB4C3A26511A10F47B4BFB787A48B5ED936BAC6E024A5ED5ADF5CF20D63BCB7",
+        "name": "Slfx77.Multitool.Core",
+        "assemblySha256": "76D597B6BBE4E628DB744B25BD6C0CD5585857930730B55E6C5D79815D1A042A",
+        "virtualGeneratedDocuments": 17,
+        "verifiedSourceFiles": 144
+      },
+      {
+        "pdbSha256": "3B73D2B4664FB552F3D1DA76CF1729118C34D808476F5ECF59B5B480F5CA7E6C",
+        "name": "Slfx77.Multitool.Media",
+        "assemblySha256": "7137386879C7FE33C1AA3CB5E9BA1BC5E3AA12419B2612D6A96404A690583319",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 47
+      },
+      {
+        "pdbSha256": "CDDDD837BC1FE3637764F61B3D474B7A5C3DFA65740226457AC8BFD3FAF19046",
+        "name": "Slfx77.Multitool.WinUI",
+        "assemblySha256": "91D20A10363C720E773D9CD6C3A5AAC2BB37EC1943E01438A21137A7A78FCD62",
+        "virtualGeneratedDocuments": 28,
+        "verifiedSourceFiles": 86
+      },
+      {
+        "pdbSha256": "E4877D794AFB1389B025CCD65A11F1046F773B56D5893A483C64451FF423EA81",
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "assemblySha256": "C657430041C4780F1EB944479B7DB180D04553E16034581481902F6093665389",
+        "virtualGeneratedDocuments": 2,
+        "verifiedSourceFiles": 53
+      }
+    ],
+    "exeSha256": "30de8cbd17a214cf62714011a2316413a2edcf362ff5d1148d255a33213a2367",
+    "unchangedAfterGui": true,
+    "excludedMutableDirectories": [
+      {
+        "filesAtInventory": 203,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14163371.0,
+        "path": "AweMultitool.exe.WebView2"
+      }
+    ],
+    "verificationScope": "Existing exact build/PDB/manifest receipts checked; no payload copies or fresh SDK run during this report."
+  },
+  "attempts": [
+    {
+      "run": "ModelsPanelsGui1",
+      "receipt": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui1/acceptance.json",
+      "status": "failed-helper-live-trace-read",
+      "sourceCommit": "8b8791afc071ad2f752a26151d312c1421693d88",
+      "sharedCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+      "helper": {
+        "sha256": "038214FEFDA8062E89D869D1E6D945691CA2216CAA330DB930D783544445EB54",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\models-textures-panels-v1.ps1"
+      },
+      "failure": "Conversion from JSON failed with error: Unexpected end when deserializing object. Path 'data.PresentedCamera.ViewProjection.Z.Y', line 1, position 1693.",
+      "close": {
+        "processId": 40868,
+        "hwnd": 12391300,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": [],
+      "interpretation": "Reader attempted to deserialize an in-progress trailing JSONL record. Preserved failure; no product change between these two runs."
+    },
+    {
+      "run": "ModelsPanelsGui2",
+      "receipt": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/acceptance.json",
+      "status": "passed-with-scoped-gaps",
+      "startedUtc": "2026-09-14T12:20:51.4279703Z",
+      "finishedUtc": "2026-09-14T12:21:17.9540445Z",
+      "helper": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\models-textures-panels-v2.ps1",
+        "sha256": "D3CF3DF912E024CAAA24B478BC685C872FA701F0A879B9FBA82556F3204EF639"
+      },
+      "nativePanelsCompleted": true,
+      "captionChecksCompleted": true,
+      "modelPanelsCompleted": true,
+      "failure": null,
+      "close": {
+        "processId": 56420,
+        "hwnd": 25171176,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    }
+  ],
+  "helperCorrection": {
+    "scope": "v2 Read-PanelTrace only",
+    "maximumTraceBytesExclusive": 8388608,
+    "behavior": "Snapshot current append-only file length, require all snapshot bytes readable, decode only through final newline using strict UTF-8, parse every complete nonblank record. A partial trailing record waits for a later observation; invalid complete records and truncation still fail.",
+    "sourceReadVerified": true
+  },
+  "fixtures": {
+    "nativeAse": {
+      "sha256": "35A4B4EF301730A1AFC0A3E6AA43EAD16A64453405F5F60EC6DB5052992485D1",
+      "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures\\native-unlit-placements.ase",
+      "sourceFolder": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures"
+    },
+    "directGranny1": {
+      "copied": false,
+      "sha256": "B94F2F5B0E01179449548B028117DEB7FF7E2277D40F79BA57C94C193C5570F3",
+      "used": true,
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\The Adventures of Jimmy Neutron vs Jimmy Negatron (2002-8-28, PC - Final)\\DATA1\\grn\\jimmyscratch.grn",
+      "privateFixture": true,
+      "bytes": 128956
+    },
+    "unusedTextureFixture": "The common receipt includes 000-alpha.tga for Textures mode; Models mode did not use it and it supplies no Models evidence."
+  },
+  "observed": {
+    "panels": {
+      "baselineWidthsDip": {
+        "Browser": 320,
+        "Inspector": 320
+      },
+      "baselinePhases": [
+        "native",
+        "granny"
+      ],
+      "transitions": 8,
+      "transitionMechanism": "Native UIA InvokePattern after exact owned foreground/quiet-input and enabled-visible-peer guards; focus set before commands. These are not physical Space-key or splitter-drag tests.",
+      "retentionChecks": 12,
+      "focus": "Each collapse moved focus to its retained Expand command; expansion restored exact FilterBox or DetailsPanelItem focus identity.",
+      "expandedWidthToleranceDip": 2,
+      "captions": "Helper checked actual native command names against the shipped English and pseudo format; captions were not separately recorded as per-command observations.",
+      "collapsedWidthCaveat": "Native phase records 36-DIP strips. One Granny inspector-collapse UIA Group rectangle reports width 307 while its screenshot shows a narrow strip plus an external tooltip; the run does not assert a universal 36-DIP UIA Group bound. No cause is claimed."
+    },
+    "nativeAse": {
+      "admissionProfile": "awt-ase-static-opaque-unlit-v1",
+      "sourceGeneration": 1,
+      "requestIdentity": 1,
+      "adoptions": 1,
+      "orbit": "One guarded native drag with four requested pointer steps changed the recorded camera before the retention baseline. Trace camera event counts are not equated to input step counts.",
+      "cameraRetentionObservations": 5,
+      "sameRecordedCameraInputSnapshot": true,
+      "sameViewportRuntimeId": [
+        42,
+        3216238,
+        4,
+        52
+      ],
+      "sameRequest": true,
+      "beforeAndRestoredPngByteIdentical": true,
+      "measurementLimit": "Camera retention oracle reads the latest bound camera-input state and adoption identity; it does not independently compare every PresentedCamera sample or certify projection/picking behavior."
+    },
+    "directModel": {
+      "picker": {
+        "ownerMatches": true,
+        "pid": 42208,
+        "combos": [],
+        "ownerChain": [
+          13571266,
+          25171176
+        ],
+        "hwnd": 13571266
+      },
+      "inputVsWorkspace": "Direct Granny path replaces the local Models catalog while the Explore source toolbar keeps the original ASE fixture folder. No folder-source replacement was tested.",
+      "retainedSelectionObservations": 6,
+      "selectedAnimationIndex": 1,
+      "rowRuntimeId": [
+        42,
+        3216238,
+        4,
+        120
+      ],
+      "listRuntimeId": [
+        42,
+        3216238,
+        4,
+        49
+      ],
+      "comboRuntimeId": [
+        42,
+        3216238,
+        4,
+        139
+      ],
+      "selectedOptionRuntimeId": [
+        42,
+        3216238,
+        4,
+        158
+      ],
+      "backend": "Existing specialized WebView viewer; no DOM assertions or native-renderer replacement claim.",
+      "pickerFilterLimit": "Native dialog ownership was verified; the observed picker combos list was empty, so filter enumeration is not proven by this run."
+    },
+    "captions": {
+      "closedSelectedCaptionChecks": [
+        {
+          "stage": "bind-pose-before-first-open",
+          "index": 0,
+          "name": "Bind pose",
+          "expected": "Bind pose",
+          "pseudo": false,
+          "menuState": "Collapsed",
+          "id": "Models.Animation.Option.0",
+          "selectedRuntimeId": [
+            42,
+            3216238,
+            4,
+            155
+          ],
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ]
+        },
+        {
+          "stage": "own-selected-English-closed",
+          "index": 1,
+          "name": "Own animation",
+          "expected": "Own animation",
+          "pseudo": false,
+          "menuState": "Collapsed",
+          "id": "Models.Animation.Option.1",
+          "selectedRuntimeId": [
+            42,
+            3216238,
+            4,
+            158
+          ],
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ]
+        },
+        {
+          "stage": "own-selected-pseudo-before-menu-open",
+          "index": 1,
+          "name": "[Own animation~~~~]",
+          "expected": "[Own animation~~~~]",
+          "pseudo": true,
+          "menuState": "Collapsed",
+          "id": "Models.Animation.Option.1",
+          "selectedRuntimeId": [
+            42,
+            3216238,
+            4,
+            158
+          ],
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ]
+        },
+        {
+          "stage": "pseudo-menu-closed",
+          "index": 1,
+          "name": "[Own animation~~~~]",
+          "expected": "[Own animation~~~~]",
+          "pseudo": true,
+          "menuState": "Collapsed",
+          "id": "Models.Animation.Option.1",
+          "selectedRuntimeId": [
+            42,
+            3216238,
+            4,
+            158
+          ],
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ]
+        }
+      ],
+      "retainedOptionsBeforePseudoMenu": [
+        {
+          "index": 0,
+          "name": "[Bind pose~~~~]",
+          "id": "Models.Animation.Option.0",
+          "runtimeId": [
+            42,
+            3216238,
+            4,
+            155
+          ]
+        },
+        {
+          "index": 1,
+          "name": "[Own animation~~~~]",
+          "id": "Models.Animation.Option.1",
+          "runtimeId": [
+            42,
+            3216238,
+            4,
+            158
+          ]
+        }
+      ],
+      "openMenuChecks": [
+        {
+          "stage": "first-open-English",
+          "count": 2,
+          "pseudo": false,
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ],
+          "items": [
+            {
+              "runtimeId": [
+                42,
+                3216238,
+                4,
+                155
+              ],
+              "name": "Bind pose",
+              "id": "Models.Animation.Option.0",
+              "selected": true
+            },
+            {
+              "runtimeId": [
+                42,
+                3216238,
+                4,
+                158
+              ],
+              "name": "Own animation",
+              "id": "Models.Animation.Option.1",
+              "selected": false
+            }
+          ]
+        },
+        {
+          "stage": "first-open-after-pseudo",
+          "count": 2,
+          "pseudo": true,
+          "comboRuntimeId": [
+            42,
+            3216238,
+            4,
+            139
+          ],
+          "items": [
+            {
+              "runtimeId": [
+                42,
+                3216238,
+                4,
+                155
+              ],
+              "name": "[Bind pose~~~~]",
+              "id": "Models.Animation.Option.0",
+              "selected": false
+            },
+            {
+              "runtimeId": [
+                42,
+                3216238,
+                4,
+                158
+              ],
+              "name": "[Own animation~~~~]",
+              "id": "Models.Animation.Option.1",
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "languageFlow": "English selection, Settings navigation to pseudo, return to retained Models/options, then restore original System setting. No language-only switch during active animation playback was tested."
+    },
+    "automation": {
+      "primaryRetrievals": 119,
+      "rawFallbackRetrievals": 56,
+      "rawTraversals": 68,
+      "allComplete": true,
+      "maximumVisitedNodes": 114,
+      "maximumElapsedMilliseconds": 234,
+      "limits": "512 nodes, depth 32, 2 seconds per walk; only native owned-window peers, WebView fragments pruned. Incomplete walks cannot return an accepted peer; external launcher timeout bounds blocking provider calls."
+    },
+    "lifecycle": {
+      "pid": 56420,
+      "hwnd": 25171176,
+      "exitCode": 0,
+      "hwndGone": true,
+      "cleanupFailures": [],
+      "sourceLeaseAcquisitions": 1,
+      "sourceLeaseReleases": 1,
+      "nativeGraphicsRemainingLeases": 0,
+      "windowOwnerFailures": [],
+      "traceDroppedEvents": 0,
+      "traceCounts": {
+        "route-opened": 1,
+        "presentation-active": 16,
+        "native-cleared": 6,
+        "native-state": 47,
+        "camera-input": 20,
+        "admission": 1,
+        "native-source-acquired": 1,
+        "native-adopted": 1,
+        "native-source-released": 1,
+        "browser-fallback": 2,
+        "native-disposed": 1,
+        "native-graphics-released": 1,
+        "window-owners-released": 1,
+        "trace-closed": 1
+      },
+      "scope": "Recorded initial ASE lease/adoption and window cleanup only; not proof of all managed/native allocation retirement or every Granny decoder lifecycle."
+    }
+  },
+  "visualReview": [
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/animation-options-English.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Full native Bind pose/Own animation menu; settled textured Granny character visible."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/animation-options-pseudo.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Both native option captions complete; retained own selection and textured character visible. Legacy Wireframe caption clips at the viewport right edge and Animate is outside the visible toolbar."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/bind-pose-first-load-closed.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Closed Bind pose caption and settled textured character visible; existing English animation note retained."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/direct-model.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Early selected-row/details frame with Select a model to preview placeholder; this capture is not rendered-model evidence. Later settled captures provide it."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/granny-panels-both-collapsed.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Both narrow rounded panel strips and character visible. External Expand Details tooltip extends outside the owned-window crop; tooltip text extent is not fully assessable here."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/granny-panels-collapsed-pseudo.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Both strips retained; character and expanded-width camera toolbar visible with full pseudo captions."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-before.png",
+      "reviewer": "root",
+      "observation": "Root visually confirmed actual native geometry before panel transitions."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-both-collapsed.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Both native triangles visible in widened viewport; narrow rounded panel strips intact."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-restored.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Native triangles, retained row/details and rounded panels visible; byte-identical to native-panels-before."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/own-animation-English-closed.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Closed Own animation caption, one clip/three frames metadata and textured character visible; actual animation motion is not established by a still."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/own-animation-pseudo-closed.png",
+      "reviewer": "root",
+      "observation": "Root visually confirmed Granny and closed pseudo caption; existing legacy toolbar clipping and English AnimationNote remain outstanding."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/startup.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Two native triangles and selected ASE row visible at startup."
+    }
+  ],
+  "knownOutstanding": [
+    "Expanded legacy model viewport toolbar clips pseudo Wireframe and leaves Animate outside the visible row; collapsed wider viewport fits them.",
+    "AnimationNote and bind/own detail values remain authored English.",
+    "An early direct-model capture shows a placeholder before the later settled rendering.",
+    "The owned-window crop cannot assess the complete external Expand Details tooltip."
+  ],
+  "notCovered": [
+    "Native outer panel retention, native ASE camera/viewport and texture image presentation checks; no Granny animation, geometry, material or renderer fidelity claim.",
+    "No internal WebView/DOM control is used as an assertion target. Granny only exercises native outer controls; its camera/body animation remain unverified.",
+    "No physical splitter drag/restart/selection-during-decode races are exercised in this bounded helper.",
+    "Guarded captures require visual review for rendered pixels; metadata/peer assertions alone do not certify nonblank rendering.",
+    "The initial tiny ASE uses the existing native route; the direct Granny model retains the current specialized viewer backend.",
+    "UIA selected names are mandatory. Captures permit visual caption review; visible Text peers are recorded only when the native provider exposes them.",
+    "Retained UIA identities cover the named combo, two options and selected catalog row, not all managed decoder/view ownership.",
+    "Exact-ID lookup retains primary FindAll, then a 512-node/depth-32/two-second native-only RawViewWalker fallback. Incomplete walks return no peer; this does not fix accessibility-provider enumeration.",
+    "Settings navigation precedes language selection; no in-place language switch during animation playback is exercised.",
+    "Granny AnimationNote and bind/own detail values remain authored English; this known gap is recorded, not accepted as localized.",
+    "Whole story/story gates, Granny 2 explicit clips, exports, source replacement, cancellation races and release readiness are not covered.",
+    "No portable tests or published binaries were executed by this bounded run/report; prior test results remain tied to their recorded source and are not re-labelled as this commit.",
+    "No multi-game geometry, materials, skinning, morphs, body/facial animation, offscreen capture, inspection or renderer-fidelity acceptance.",
+    "Panel group bounds may include native-provider descendants; actual captured layout and expanded-width checks are recorded separately."
+  ],
+  "sourceReviews": {
+    "modelsComposition": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-panel-composition-review-20260914.json",
+    "responsiveAdoption": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/responsive-inspector-adoption-review-20260914.json",
+    "optionLocalizationHistorical": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-option-localization-review-20260914.json",
+    "toolbarLayoutHistorical": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-toolbar-layout-review-20260914.json",
+    "sharedPanelComposition": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-composition-review-20260914.json",
+    "sharedController": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-controller-review-20260914.json",
+    "sharedResponsiveSelector": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/responsive-selector-review-20260914.json"
+  },
+  "sourceReviewLimits": "Composition review remains applicable to Models C#; current Models XAML is checked against the later responsive-selector adoption review. Older toolbar/option reviews are retained historical source-hashed scope, not incorrectly labelled current whole-file reviews. Scoped reviews do not complete the callable/analyzer census.",
+  "evidenceReferences": [
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui1/acceptance.json",
+      "bytes": 25577,
+      "sha256": "4b86ecbc36197a8a3c9122ff73d8865674db9e91012c8e4df337a79d9bd6810c",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui1/trace.jsonl",
+      "bytes": 36077,
+      "sha256": "b36f99df7a91389635a5dad43c2cf8bccc3651920a0b61fab209490116c0e4f8",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui1/stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/acceptance.json",
+      "bytes": 515213,
+      "sha256": "18a963a3b2e3f936f28e4dd59b518b648a041663132aaa799e145d1eea4472ce",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/trace.jsonl",
+      "bytes": 88580,
+      "sha256": "63f9c40b5a0436dd5dd5d598dba762893c767445c1bdac8c8a096c577d4a2312",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/stdout.txt",
+      "bytes": 924,
+      "sha256": "c6d8e7aec1f5bbf1b57600c9ae24717bc81044e4cb2d998b80e1f849234ec1d6",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "raw-run-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "a4a118f136ee983e55999cc7df5b8ecfae7d1d1b0571fef60a2f86abf9afa8bd",
+      "kind": "build-and-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stdout.txt",
+      "bytes": 47474,
+      "sha256": "c35bd7b0f75aa5768a8cdd403e4106c18a0f0422f03423a6035d02fb8242c578",
+      "kind": "build-and-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "build-and-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "f9c3f70d77f6ebb4a45050d66ce34719cf064962ab6dc323810a822a2f3d5075",
+      "kind": "build-and-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-AweMultitool.json",
+      "bytes": 127433,
+      "sha256": "b16b3940e4ccbd4d23c427276b417a32285eb967174e67ff25736d066d183216",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "55ece77f1fb079ac0ffcbc8d9d958a312f5ab4b281beaa5dbbea64c897872aaf",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 56863,
+      "sha256": "0f46a3d780d8f882f8f1ce3a858b671326113a9fc1d26532d975415362a0da05",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "a6c04dae922cd38f4441d57454dfcbfa8666a5a8346706499e8d9fcca7f804f3",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "1aa8f5e626f0947872e1bbaac1bff5747382ab46b345d373ac5efefb5a587505",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 44144,
+      "sha256": "5b41b4d8a4e91b7646ff723b02087d698aa40d4ea1dd33b51be9862f0a8eaa70",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v1.ps1",
+      "bytes": 78400,
+      "sha256": "038214fefda8062e89d869d1e6d945691ca2216caa330db930d783544445eb54",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v2.ps1",
+      "bytes": 79268,
+      "sha256": "d3cf3df912e024caaa24b478bc685c872fa701f0a879b9fba82556f3204ef639",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "bytes": 15282,
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "bytes": 2972,
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+      "bytes": 984,
+      "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1",
+      "kind": "fixture-or-catalog"
+    },
+    {
+      "path": "C:/dev/Multitool/AweMultitool/Sample/Builds/The Adventures of Jimmy Neutron vs Jimmy Negatron (2002-8-28, PC - Final)/DATA1/grn/jimmyscratch.grn",
+      "bytes": 128956,
+      "sha256": "b94f2f5b0e01179449548b028117deb7ff7e2277d40f79ba57c94c193c5570f3",
+      "kind": "fixture-or-catalog"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/Resources/en-US.json",
+      "bytes": 20831,
+      "sha256": "29f36eb0480fa9b68e43cba5db7c88c1884aafca1b14ec2248a4640d442448ae",
+      "kind": "fixture-or-catalog"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-panel-composition-review-20260914.json",
+      "bytes": 13073,
+      "sha256": "144e60df713a21f10da4b91d592dabc3b0372a4a0fef269460ea64a7a4d29c2d",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/responsive-inspector-adoption-review-20260914.json",
+      "bytes": 5113,
+      "sha256": "58d82a9dc7e0af101ab77560dbec18fd2940731658636535e77c1dc028ecca53",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-option-localization-review-20260914.json",
+      "bytes": 16280,
+      "sha256": "9af231182b280c044e4fa08743b7cfd2fcc2a6d9463af861db8afebe52f10afc",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-toolbar-layout-review-20260914.json",
+      "bytes": 3736,
+      "sha256": "f4fffd7088f787c640e7c75c92fbea372cdc168334b25bbd7d9715e6de51dc85",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-composition-review-20260914.json",
+      "bytes": 15210,
+      "sha256": "275415cff27a51f9af046dbbd2613a07e8b29a2ad163dfa9816500bdb4f5aced",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-controller-review-20260914.json",
+      "bytes": 26431,
+      "sha256": "3845eef404306c2f1e3d53b21e1895ff09ee810db289f6be389e290548273c57",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/responsive-selector-review-20260914.json",
+      "bytes": 36994,
+      "sha256": "2ebd3cf54944140942670b83822c491a60d363a472f47757258d943216d8fa8f",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/animation-options-English.png",
+      "bytes": 205850,
+      "sha256": "fd904236215db3562a25cd2404328b3c11c8af33edb4fffd79e2c8a83926e256",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/animation-options-pseudo.png",
+      "bytes": 219955,
+      "sha256": "705878f54ba32f47e264ac9dd09d7d9accb469d5a795e6cbd8db2ed1e85b62eb",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/bind-pose-first-load-closed.png",
+      "bytes": 193742,
+      "sha256": "a4b36ac902458bde0fd9c508197ed958d9aee93f2e8a5141dd7a165c955e38b9",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/direct-model.png",
+      "bytes": 117276,
+      "sha256": "c5d667d25f1247bcf051dc41ac4cf6d47525dfd8b9c46aaa320824f11b35e2df",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/granny-panels-both-collapsed.png",
+      "bytes": 167960,
+      "sha256": "fb9bce181e60a03be01ab38e8e013974b587dc6c887125f6a66c428359210cf9",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/granny-panels-collapsed-pseudo.png",
+      "bytes": 171266,
+      "sha256": "6b001a55ff8369bfe22bb82f1e5c2bd2ab64e72001abd65a934a252dba2cb4aa",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-before.png",
+      "bytes": 107680,
+      "sha256": "e445005f366d85d5fab0c69f842bda43fb7e540ca833eb3b9d3853cf7462a27a",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-both-collapsed.png",
+      "bytes": 78064,
+      "sha256": "fbf82686f434ed368fc8a64644f98b63eccee661e80cd5554ebb7f7a3e533772",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/native-panels-restored.png",
+      "bytes": 107680,
+      "sha256": "e445005f366d85d5fab0c69f842bda43fb7e540ca833eb3b9d3853cf7462a27a",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/own-animation-English-closed.png",
+      "bytes": 194822,
+      "sha256": "4bffa80eba1a92d8f0c2d17d5c7f8fc47f25735f85136d79b1c592668e3899a0",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/own-animation-pseudo-closed.png",
+      "bytes": 205057,
+      "sha256": "43295b71561e3f1752f1f7d8034e7bf572e4d2b26939ed99da7d2835bdcd10f1",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ModelsPanelsGui2/startup.png",
+      "bytes": 105537,
+      "sha256": "a2aa2ada17df8fddf742badcc97aa5440f3f9aaf51f147bc24587f27395e5b9d",
+      "kind": "capture"
+    }
+  ]
+}

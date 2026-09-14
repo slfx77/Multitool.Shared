@@ -12,7 +12,7 @@ with 612 source hashes checked; this follows its
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | Clean `8b8791afc071ad2f752a26151d312c1421693d88`, Shared `18e7115`: Audio/Grids/Scenes/Models/Textures inspector XAML uses the shared responsive native selector; Scenes layer checkboxes expose names and help | Release/source checks pass. Scenes header/layer/collapse checks pass; its existing count/action body row still needs a narrow-layout repair. Scripts, Models, Textures and Levels native checks continue |
+| AWE integration checkout | Clean `8b8791afc071ad2f752a26151d312c1421693d88`, Shared `18e7115`: Audio/Grids/Scenes/Models/Textures inspector XAML uses the shared responsive native selector; Scenes layer checkboxes expose names and help | Release/source checks pass. Scoped Scripts and Models checks pass. Scenes header/layer/collapse checks pass; its existing count/action body row still needs a narrow-layout repair. Textures helper correction and Levels native checks are active |
 | Shared implementation checkout | Clean `18e711538cec13eb8355b04c9ce7d653b5196adb`: `ResponsiveSelectorBar.cs`, `NativeSectionWrapLayout.cs`, native probe and scoped reviews | Native probe passes 13 cases / 119 assertions, including wrapping, full text, themes, larger fonts, retained selection/focus. Actual consumer acceptance remains separate |
 | Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
@@ -31,11 +31,18 @@ two `oil01` placements toggle independently. Eight panel transitions retain stat
 and the English/pseudo-localized viewport retains its 286-pixel scroll offset.
 All three inspector captions now remain complete at both 360 and 300 DIP. The
 separate existing layer-count/action row is cramped at 300 DIP with translated
-text; it is not accepted as a completed layout. Scripts' first attempt stopped on
-a helper lookup for a decorative Border without an automation peer; the corrected
-helper uses the actual retained DetailsPane ScrollViewer. Other pane checks are pending.
+text; it is not accepted as a completed layout. [Scripts' corrected native check](docs/awt-scripts-panels-20260914.md)
+passes eight Space-key transitions, effective and blocked physical splitter drags,
+retained playback through panel changes, and stopped/reset playback on Settings.
+Its earlier decorative-Border lookup failure remains recorded. Toolkit splitter
+accessible names still need repair. [Models' native check](docs/awt-models-panels-20260914.md)
+passes retained ASE camera state and Granny catalog/animation-option presentation;
+legacy toolbar clipping and English detail values remain open. Its earlier helper
+failure on an unfinished JSONL record remains recorded. Textures' first attempt
+used an incorrect source-opening command ID; the helper correction is active.
+Levels is being checked against the same committed source and built payload.
 
-The latest scoped consumer acceptance is AWE
+The earlier scoped Grids consumer acceptance is AWE
 `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3`, pinning Shared `c66326b`.
 The Grids pane uses the shared browser and inspector panels. Its locked Release
 build passes with 23 application warnings and no errors; all six assembly/PDB
@@ -63,7 +70,7 @@ Earlier completed increments remain tied to their original source:
   payload rendered its window and Settings, remained responsive and exited 0.
   These are historical startup checks, not full migration or release acceptance.
 
-Remaining AWE work includes side-panel acceptance and responsive selectors, workflow registration,
+Remaining AWE work includes remaining side-panel acceptance and narrow-layout repairs, workflow registration,
 Levels/Granny 2 locale checks, common browser and operation adoption, native scene
 fidelity and the rest of the applicable program. Owned warnings remain actionable;
 the exact 17 documented upstream warnings are the only inherited exception.

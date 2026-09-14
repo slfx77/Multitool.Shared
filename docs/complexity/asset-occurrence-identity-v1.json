@@ -746,9 +746,9 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/AssetOccurrenceSelectionTests.cs",
-      "sha256": "98741280dc7c30fced513292d58a077d1407e3c0226eec0f49096658e612d123",
-      "sha256_lf": "98741280dc7c30fced513292d58a077d1407e3c0226eec0f49096658e612d123",
-      "git_filtered_blob_sha1": "3e57f91d04dfba9ccbbd303d67a914dd18dce1ad",
+      "sha256": "4b114a355db16420970971d1942ba3fca5b9cdba62b38aec5cdd74e52c37aa59",
+      "sha256_lf": "4b114a355db16420970971d1942ba3fca5b9cdba62b38aec5cdd74e52c37aa59",
+      "git_filtered_blob_sha1": "8a441707dc1c08ccfc099bc88f1a0635bafc86ff",
       "syntax_errors": [],
       "callables": [
         {
@@ -809,7 +809,7 @@
           "owner": "AssetOccurrenceSelectionTests",
           "kind": "method_declaration",
           "line": 95,
-          "declaration_sha256_lf": "f9d14d64cbb3cda19b9913ae3d0d054cb81c7af33732c1029060c0ddedba2fae",
+          "declaration_sha256_lf": "abf214aca757426c0957f025a6534325d464dd5fe68edeb0c19592ffb5ada2ad",
           "has_body": true,
           "review_status": "source_reviewed_runtime_pending",
           "time": "O(1) fixture orchestration + invoked production/framework costs",
@@ -821,7 +821,7 @@
           "name": "StrictSourceNeverFallsBackFromAnUnknownOccurrenceToItsPath",
           "owner": "AssetOccurrenceSelectionTests",
           "kind": "method_declaration",
-          "line": 126,
+          "line": 127,
           "declaration_sha256_lf": "6590037b84fe8a917b06ec0dc6465f94f232a5fa685a9a851ced6aabd06103bf",
           "has_body": true,
           "review_status": "source_reviewed_runtime_pending",
@@ -834,7 +834,7 @@
           "name": "DuplicateSiblingCompanionsRemainAmbiguousAndIndependentlyReadable",
           "owner": "AssetOccurrenceSelectionTests",
           "kind": "method_declaration",
-          "line": 144,
+          "line": 145,
           "declaration_sha256_lf": "da2feed9facc8a38073455370e796ad79e1063b4268212d3f085b53068b21493",
           "has_body": true,
           "review_status": "source_reviewed_runtime_pending",
@@ -938,5 +938,17 @@
       ],
       "automatic_or_primary_declarations": []
     }
-  ]
+  ],
+  "test_token_followup": {
+    "created_utc": "2026-09-14T03:00:07.822045+00:00",
+    "reviewed_checkpoint": "08ea36977103196dd8c0589f8a35100c271543ed",
+    "previous_review_sha256": "691fca0ee7353d61c5cf0f0b63af9700e45f1dfe2cf7192d0a15def0df3f4be0",
+    "source_path": "tests/Slfx77.Multitool.Core.Tests/AssetOccurrenceSelectionTests.cs",
+    "changed_callable": "FixedChecksKeepOccurrencesDistinctAndCaptureTheSelectedPayload",
+    "change": "Pass TestContext.Current.CancellationToken to both ordinary BrowserSession.ReplaceAsync calls. The test's source-retirement assertions and retained-lease read remain unchanged.",
+    "audit": "Audited all 18 new Core cases. Their remaining cancellable asynchronous source, companion, file-write and stream-reader calls already supply TestContext.Current.CancellationToken. Synchronous assertions/JSON/selection APIs and disposal have no optional token to supply. Existing deliberate cancellation tests are unchanged.",
+    "retention": "All six production files, three other test/fixture files and their review rows are byte-identical. Only one test declaration hash changes; subsequent test line locations are refreshed without changing their hashes or reviewed bounds. Original base, scope and counts remain intact.",
+    "validation": "Exact two-edit source comparison, syntax parsing and scoped git diff --check only; no SDK, compiler or test execution.",
+    "generator_sha256": "ced28e4929f1d0e9fb55d9aa67bf2bdcb94a71942606e9b070ba032c079ec64f"
+  }
 }

@@ -1,4 +1,4 @@
-using System.Runtime.Versioning;
+using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
@@ -9,7 +9,7 @@ namespace Slfx77.Multitool.Media.Video;
 public static class CachedVideoPoster
 {
     /// <summary>Validates exact captured bytes, then reuses or decodes an owned poster under a complete pixel identity.</summary>
-    /// <param name="source">The caller-leased folder source; archive streaming requires its own ownership adapter.</param>
+    /// <param name="source">The caller-leased folder source whose Windows stream prevents ordinary concurrent writes.</param>
     /// <param name="reference">The exact source and relative loose-file occurrence.</param>
     /// <param name="originalFileName">Original basename used by format interpretation and cache identity.</param>
     /// <param name="cellPixels">Positive square poster bound, at most the shared fitting limit.</param>
@@ -31,11 +31,57 @@ public static class CachedVideoPoster
     /// unlinked snapshot limited to 512 MiB of temporary disk. Its digest describes precisely the captured bytes;
     /// capture does not claim an atomic observation of a concurrently modified source. Cache failures remain optional.
     /// </remarks>
-    public static async ValueTask<DecodedImage?> ReadAsync(FolderAssetSource source, AssetReference reference,
+    public static ValueTask<DecodedImage?> ReadAsync(FolderAssetSource source, AssetReference reference,
         string originalFileName, int cellPixels, VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
         Func<Stream, CancellationToken, ValueTask> validate,
         Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        ReadCoreAsync(source, reference, originalFileName, cellPixels, policy, cache, validate, decode,
+            snapshotInput: !OperatingSystem.IsWindows(), cancellationToken);
+
+    /// <summary>Captures an arbitrary source occurrence before validation, persistent lookup or decoding on every platform.</summary>
+    /// <param name="source">Caller-leased source; opening returns a readable stream owned by this operation.</param>
+    /// <param name="reference">Complete source, original virtual path and optional exact occurrence identity.</param>
+    /// <param name="originalFileName">Original basename required by the format adapter.</param>
+    /// <param name="cellPixels">Positive square poster bound, at most the shared fitting limit.</param>
+    /// <param name="policy">Immutable decoder and pixel recipes captured by the callbacks.</param>
+    /// <param name="cache">The application's optional storage owner.</param>
+    /// <param name="validate">Borrows the completed seekable snapshot at zero before every cache lookup.</param>
+    /// <param name="decode">Borrows that same snapshot at zero and returns independent bounded RGBA pixels.</param>
+    /// <param name="cancellationToken">Cancels opening, copying, validation, storage and decoding.</param>
+    /// <returns>Owned cached or decoded pixels, or null when the decoder emits no poster.</returns>
+    /// <exception cref="ArgumentException">Arguments or input capabilities are invalid.</exception>
+    /// <exception cref="IOException">Input, private snapshot or cleanup fails.</exception>
+    /// <exception cref="InvalidDataException">The decoder returns pixels outside the requested bounds.</exception>
+    /// <exception cref="NotSupportedException">Captured input exceeds 512 MiB or the format adapter declines it.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
+    /// <remarks>The caller retains its source lease until this operation and its stream cleanup complete. Readable
+    /// nonseekable inputs are consumed from their opening position. Hashing, validation and decoding use identical
+    /// captured bytes; capture is not an atomic observation of a concurrently changing source. Callbacks must not
+    /// mutate or dispose the borrowed snapshot and retain responsibility for their own costs and cancellation.
+    /// The private file is unlinked on Unix; Windows denies sharing and deletes it when the handle closes.
+    /// Managed copying uses 64 KiB plus fixed stream buffers; the 512 MiB temporary disk cap is separate from the cache.
+    /// Cleanup failures are attached to an existing primary failure rather than replacing its cancellation identity.</remarks>
+    public static ValueTask<DecodedImage?> ReadAsync(IAssetSource source, AssetReference reference,
+        string originalFileName, int cellPixels, VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
+        Func<Stream, CancellationToken, ValueTask> validate,
+        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode,
+        CancellationToken cancellationToken = default) =>
+        ReadCoreAsync(source, reference, originalFileName, cellPixels, policy, cache, validate, decode,
+            snapshotInput: true, cancellationToken);
+
+    /// <summary>Validates shared arguments and retains both input owners until all borrowed callback work completes.</summary>
+    /// <param name="source">Caller-leased source.</param><param name="reference">Exact source occurrence.</param>
+    /// <param name="originalFileName">Original interpretation basename.</param><param name="cellPixels">Pixel ceiling.</param>
+    /// <param name="policy">Immutable pixel identity.</param><param name="cache">Optional disk cache owner.</param>
+    /// <param name="validate">Borrowing format gate.</param><param name="decode">Borrowing decoder.</param>
+    /// <param name="snapshotInput">Whether to protect input with a private bounded copy.</param>
+    /// <param name="cancellationToken">Request lifetime.</param><returns>Owned pixels after input cleanup completes.</returns>
+    private static async ValueTask<DecodedImage?> ReadCoreAsync(IAssetSource source, AssetReference reference,
+        string originalFileName, int cellPixels, VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
+        Func<Stream, CancellationToken, ValueTask> validate,
+        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode, bool snapshotInput,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(reference);
@@ -49,17 +95,35 @@ public static class CachedVideoPoster
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(cellPixels, VideoPoster.MaximumDimension);
         cancellationToken.ThrowIfCancellationRequested();
+        if (!StringComparer.Ordinal.Equals(reference.SourceId, source.Id))
+            throw new ArgumentException("The poster reference belongs to another source.", nameof(reference));
         DecodedImage? result;
-        await using (var input = await source.OpenReadAsync(reference, cancellationToken).ConfigureAwait(false))
+        Stream? input = null;
+        FileStream? snapshot = null;
+        string? directory = null;
+        Exception? failure = null;
+        try
         {
-            if (OperatingSystem.IsWindows())
-                result = await ReadProtectedAsync(input, null, reference, originalFileName, cellPixels, policy,
-                    cache, validate, decode, cancellationToken).ConfigureAwait(false);
-            else
+            input = await source.OpenReadAsync(reference, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (snapshotInput) (snapshot, directory) = CreateSnapshot();
+            result = await ReadProtectedAsync(input, snapshot, reference, originalFileName, cellPixels, policy,
+                cache, validate, decode, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+            throw;
+        }
+        finally
+        {
+            try { await DisposeInputsAsync(input, snapshot, directory).ConfigureAwait(false); }
+            catch (Exception cleanupFailure)
             {
-                await using var snapshot = CreateSnapshot();
-                result = await ReadProtectedAsync(input, snapshot, reference, originalFileName, cellPixels, policy,
-                    cache, validate, decode, cancellationToken).ConfigureAwait(false);
+                if (failure is not null) failure.Data["CachedVideoPoster.CleanupFailure"] = cleanupFailure;
+                else if (cancellationToken.IsCancellationRequested)
+                    throw new OperationCanceledException("Poster input cleanup was canceled.", cleanupFailure, cancellationToken);
+                else throw;
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
@@ -102,32 +166,55 @@ public static class CachedVideoPoster
         return image;
     }
 
-    /// <summary>Creates a private unlinked non-Windows file released when the outer owner disposes its stream.</summary>
-    /// <returns>A read/write snapshot stream whose copying is separately capped by the content hasher.</returns>
+    /// <summary>Creates an exclusively owned snapshot, immediately unlinking its user-only file on Unix.</summary>
+    /// <returns>A read/write stream and its private directory, both retained through callback completion.</returns>
     /// <exception cref="IOException">Temporary storage cannot be created or unlinked.</exception>
-    [UnsupportedOSPlatform("windows")]
-    private static FileStream CreateSnapshot()
+    private static (FileStream Stream, string Directory) CreateSnapshot()
     {
-        var path = Path.Combine(Path.GetTempPath(), "multitool-video-poster-" + Guid.NewGuid().ToString("N") + ".tmp");
-        var options = new FileStreamOptions
-        {
-            Mode = FileMode.CreateNew,
-            Access = FileAccess.ReadWrite,
-            Share = FileShare.None,
-            BufferSize = VideoPosterContentHash.BufferBytes,
-            Options = FileOptions.Asynchronous | FileOptions.SequentialScan | FileOptions.DeleteOnClose,
-            UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite
-        };
-        var stream = new FileStream(path, options);
+        var directory = System.IO.Directory.CreateTempSubdirectory("multitool-video-poster-").FullName;
+        var path = Path.Combine(directory, "snapshot.bin");
+        FileStream? stream = null;
         try
         {
-            File.Delete(path);
-            return stream;
+            var options = new FileStreamOptions
+            {
+                Mode = FileMode.CreateNew, Access = FileAccess.ReadWrite, Share = FileShare.None,
+                BufferSize = VideoPosterContentHash.BufferBytes,
+                Options = FileOptions.Asynchronous | FileOptions.SequentialScan | FileOptions.DeleteOnClose
+            };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            stream = new FileStream(path, options);
+            if (!OperatingSystem.IsWindows()) File.Delete(path);
+            return (stream, directory);
         }
-        catch
+        catch (Exception failure)
         {
-            stream.Dispose();
+            try { stream?.Dispose(); }
+            catch (Exception cleanupFailure) { failure.Data["CachedVideoPoster.HandleCleanupFailure"] = cleanupFailure; }
+            try { if (stream is not null) File.Delete(path); }
+            catch (Exception cleanupFailure) { failure.Data["CachedVideoPoster.FileCleanupFailure"] = cleanupFailure; }
+            try { System.IO.Directory.Delete(directory, recursive: false); }
+            catch (Exception cleanupFailure) { failure.Data["CachedVideoPoster.DirectoryCleanupFailure"] = cleanupFailure; }
             throw;
         }
+    }
+
+    /// <summary>Attempts every owned stream and exact-path cleanup without disposing the caller's source lease.</summary>
+    /// <param name="input">The stream returned by the source, when opening succeeded.</param>
+    /// <param name="snapshot">The private snapshot stream, when creation succeeded.</param>
+    /// <param name="directory">The exclusively created snapshot directory, deleted only when empty.</param>
+    /// <returns>Completion of all release attempts; the first cleanup failure is rethrown afterward.</returns>
+    private static async Task DisposeInputsAsync(Stream? input, FileStream? snapshot, string? directory)
+    {
+        Exception? failure = null;
+        try { if (snapshot is not null) await snapshot.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception exception) { failure = exception; }
+        try { if (input is not null) await input.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception exception) { failure ??= exception; }
+        try { if (snapshot is not null) File.Delete(snapshot.Name); }
+        catch (Exception exception) { failure ??= exception; }
+        try { if (directory is not null) System.IO.Directory.Delete(directory, recursive: false); }
+        catch (Exception exception) { failure ??= exception; }
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

@@ -99,7 +99,7 @@ public sealed class AssetOccurrenceSelectionTests
         var second = new AssetReference("source", "same.vid", "entry:2");
         var source = new OccurrenceAssetTestSource("source", StringComparer.OrdinalIgnoreCase, (first, [11]), (second, [22]));
         await using var session = new BrowserSession();
-        await session.ReplaceAsync(source);
+        await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var lease = session.AcquireCurrent()!;
         var rows = new List<AssetEntry>();
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken)) rows.Add(entry);
@@ -115,7 +115,8 @@ public sealed class AssetOccurrenceSelectionTests
         Assert.Throws<ArgumentException>(() => new AssetCheckSelection<AssetEntry>(lease.Snapshot,
             [rows[0], duplicate], static _ => [], static node => node.Reference));
         var captured = Assert.Single(checks.CaptureSelected(lease.Snapshot));
-        await session.ReplaceAsync(new OccurrenceAssetTestSource("next", StringComparer.Ordinal));
+        await session.ReplaceAsync(new OccurrenceAssetTestSource("next", StringComparer.Ordinal),
+            TestContext.Current.CancellationToken);
         await using var input = await lease.Snapshot.Source.OpenReadAsync(captured, TestContext.Current.CancellationToken);
         Assert.Equal(22, input.ReadByte());
         Assert.Equal(-1, input.ReadByte());

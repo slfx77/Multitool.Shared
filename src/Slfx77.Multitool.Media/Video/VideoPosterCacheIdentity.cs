@@ -5,11 +5,11 @@ using Slfx77.Multitool.Core.Caching;
 
 namespace Slfx77.Multitool.Media.Video;
 
-/// <summary>Builds bounded poster identities from complete loose-file occurrences and effective pixel inputs.</summary>
+/// <summary>Builds bounded poster identities from complete source occurrences and effective pixel inputs.</summary>
 public static class VideoPosterCacheIdentity
 {
     /// <summary>Hashes separately framed identity fields without retaining unbounded source names.</summary>
-    /// <param name="reference">Stable folder source and relative file occurrence.</param>
+    /// <param name="reference">Stable source, relative path and optional exact occurrence.</param>
     /// <param name="originalFileName">Original basename used by the format adapter.</param>
     /// <param name="contentHash">SHA-256 of the exact bytes used for decoding.</param>
     /// <param name="width">Requested positive poster width bound.</param>
@@ -18,6 +18,8 @@ public static class VideoPosterCacheIdentity
     /// <param name="cancellationToken">Cancels bounded text hashing before the key is returned.</param>
     /// <returns>A canonical key independent of localization, logging and source generations.</returns>
     /// <exception cref="ArgumentException">An identity field or digest length is invalid.</exception>
+    /// <remarks>Legacy references retain their exact serialized identity. Explicit occurrences append a separately
+    /// framed version tag and fixed-size digest; opaque tokens are neither normalized nor treated as paths.</remarks>
     public static ThumbnailCacheKey Create(AssetReference reference, string originalFileName,
         ReadOnlySpan<byte> contentHash, int width, int height, VideoPosterCachePolicy policy,
         CancellationToken cancellationToken = default)
@@ -44,6 +46,11 @@ public static class VideoPosterCacheIdentity
             writer.Write(policy.PixelOptions);
             writer.Write(width);
             writer.Write(height);
+            if (reference.OccurrenceId is { } occurrence)
+            {
+                writer.Write("asset-occurrence-v1");
+                writer.Write(HashText(occurrence, cancellationToken));
+            }
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));

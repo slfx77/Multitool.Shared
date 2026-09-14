@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T13:37:24.505497+00:00",
+  "reviewedUtc": "2026-09-14T13:42:17.568229+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -18,8 +18,8 @@
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
-      "sha256": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
-      "bytes": 2778,
+      "sha256": "8ec9fb82bd8624244cc7645a642675ecdb6602ea1a6c523b4a578534a64b51dd",
+      "bytes": 2783,
       "baselineGitBlobLfSha256": "9560a052ecc5a48ba67029ba0e5c74922056629240a7adbc5cd93144bb696f74"
     },
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "44f123e5e77e9e342ae172f79ab80836603d1f95e756a67bed6c6441bd5e4e47",
-      "bytes": 67060,
+      "sha256": "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec",
+      "bytes": 59828,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     },
     {
@@ -179,11 +179,11 @@
       "name": "NativeSplitterName",
       "kind": "method_declaration",
       "line": 754,
-      "sourceSha256": "7489c149f63d5975c68afa3447feb9466dcf5b1f733d93b33728d0c03c09ccbe",
+      "sourceSha256": "7d1e5f3042eb15261ffb713728b437c5cc6b1ee2ce8a148edf2d057523645134",
       "baselineLfSourceSha256": null,
-      "behavior": "Read actual native Name and record Name/default/key/local type/text, managed Equals/ReferenceEquals versus UnsetValue and new canonical native IUnknown comparison before assertions. Existing bounded four-level/32-setter-per-level style observations retain setter-property identity/value evidence. Production name binding and all oracles remain unchanged.",
-      "time": "O(D*S) bounded style observations, D<=4,S<=32, plus native peer/property/identity calls; native costs external.",
-      "auxiliarySpace": "Bounded diagnostic records and strings; native identity references are scoped inside InspectNativeIdentity.",
+      "behavior": "Read the actual Toolkit peer name and retain bounded current Name/LocalizedName/key/local type/text plus actual native Name binding presence/path/source type/text. Removed all reflection, private-method invocation, pointer/identity and failure-producing independent binding diagnostics. Missing peer still throws; returned Name still feeds the unchanged oracle.",
+      "time": "O(1) authored operations plus native peer/property/binding lookups.",
+      "auxiliarySpace": "At most128 observation records with bounded catalog/fixture names; no diagnostic controls, COM references or reflection state.",
       "status": "source reviewed; SDK/native acceptance pending"
     },
     {
@@ -239,7 +239,7 @@
       "name": "WriteReport",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 1064,
+      "line": 962,
       "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
       "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
       "time": "Existing O(report serialized length); file I/O external.",
@@ -331,54 +331,6 @@
       "status": "source reviewed; SDK/native acceptance pending"
     },
     {
-      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "name": "InspectNativeIdentity",
-      "kind": "method_declaration",
-      "line": 855,
-      "sourceSha256": "5cde712e27a354aff6135f938ea769d9cae71d6e4b44719535185c95794fa744",
-      "baselineLfSourceSha256": null,
-      "behavior": "Probe-only canonical IUnknown comparison for two actual IWinRTObject projections. Borrow each projection NativeObject without disposing it; scoped As<IUnknownVftbl>(IID_IUnknown) obtains two owned canonical references, both disposed before returning pointer-text/equality. Managed values are not marshaled. Diagnostic errors remain unavailable evidence and never replace the original name oracle.",
-      "time": "O(1) authored work plus two native QueryInterface/release calls.",
-      "auxiliarySpace": "O(1) bounded pointer/type/error evidence and two temporary owned COM references; NativeObject references remain borrowed.",
-      "status": "source reviewed; SDK/native probe pending"
-    },
-    {
-      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "name": "InspectSplitterNameState",
-      "kind": "method_declaration",
-      "line": 785,
-      "sourceSha256": "8218b763e00377d99f9272006b5b921b5681a441b4af7502e6c7ef7b9ec7367e",
-      "baselineLfSourceSha256": null,
-      "behavior": "Read-only reflection over this maintained helper: attached retained state, flags, Binding path/source and pure HasStyleName. No Refresh invocation or property mutation.",
-      "time": "O(1) bounded authored work plus external reflection, native property and binding costs.",
-      "auxiliarySpace": "O(1) bounded diagnostic objects/controls per observation; no input or payload buffering.",
-      "status": "Source reviewed; native diagnostics pending."
-    },
-    {
-      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "name": "InspectDirectSplitterBindings",
-      "kind": "method_declaration",
-      "line": 826,
-      "sourceSha256": "158e8599bececea112f83bd05c54b7dd2accfd3ec4f700fe45a0f72c8661ded6",
-      "baselineLfSourceSha256": null,
-      "behavior": "Keep plain TextBox.Text and failing attached-path diagnostics on independent never-mounted native controls; add a third scalar-string Source with no Path. Each target clears its Name binding in finally. Failure observations never change the accepted target or satisfy its native oracle.",
-      "time": "O(1) exactly three diagnostic controls/bindings plus native creation/path/lookup costs.",
-      "auxiliarySpace": "O(1) three bounded result records; no control retained in the report.",
-      "status": "Source reviewed; native diagnostics pending."
-    },
-    {
-      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "name": "InspectPostFailureRefresh",
-      "kind": "method_declaration",
-      "line": 809,
-      "sourceSha256": "1c2c971bac5abe8b426a38529cdbe0f8414052263d4943b717345b01edcb3a6b",
-      "baselineLfSourceSha256": null,
-      "behavior": "Invokes existing retained helper Refresh only after the native name was captured as an unresolved URI with absent binding. NativeSplitterName always returns its original failed name to unchanged Require, so this diagnostic cannot pass the case. Case finally restores original style; no consumer adoption.",
-      "time": "O(1) reflection and native observations plus existing Refresh style traversal/native costs.",
-      "auxiliarySpace": "O(1) bounded diagnostic result; no retained pointer/resource.",
-      "status": "Source reviewed; diagnostic native execution pending."
-    },
-    {
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "QueueRefresh",
       "kind": "method_declaration",
@@ -442,18 +394,18 @@
       "Disabling a helper before its first queued reconciliation cannot install a native binding; a later active helper works."
     ],
     "unchanged": "All prior13 native cases and their assertions remain unchanged; launcher must require14cases and preserve responsive/bounds checks.",
-    "executed": false
+    "executed": false,
+    "currentCandidateStatus": "Cleaned probe build/native run pending; unchanged product implementation passed at verifiedProductCheckpoint."
   },
   "validation": {
     "styleXml": "parsed",
     "catalogJson": "parsed; only three shared keys added",
     "diffCheck": "no whitespace diagnostics",
-    "syntax": "Changed NativeSplitterName and InspectNativeIdentity subtrees parse without errors. Existing whole-probe grammar limitations on empty collection-expression identifiers remain; not an SDK compile result.",
+    "syntax": "Cleaned NativeSplitterName subtree parses without errors. All removed diagnostic methods are absent; RunAsync/CheckSplitterNamesAsync bodies match the native passing checkpoint. Existing whole-probe collection-expression parser limitations remain; this is not a candidate SDK result.",
     "sourceReviewCoverage": "Only listed changed/new callable spans reviewed; unchanged whole-method complexity review remains historical.",
     "acceptanceGaps": [
-      "Current deferred scalar-source candidate requires SDK build and complete14-case native acceptance.",
-      "Native style-assignment crash is unresolved until current-payload execution passes; no failure suppression or safety-policy change made.",
-      "Deferred NameKey retirement, app/equal-value binding overrides, derived-style changes and source-target collection still need applicable native evidence.",
+      "The cleaned probe candidate requires its own SDK build and complete native run.",
+      "Actual AWE consumer splitter naming/localization acceptance remains pending.",
       "No consumer GUI, physical resizing, global localization or analyzer completion claimed."
     ]
   },
@@ -524,5 +476,103 @@
     "time": "At most one pending callback per helper instance. Replacing helper instances R times can queue O(R) callbacks before dispatch. Active reconciliation additionally scans the finite style chain.",
     "auxiliarySpace": "O(R*(1+T)) queued retired/current helper state and scalar strings in that interval; no literal one-per-target bound claimed. Targets are weak and no source lease, control, window or renderer is strongly captured.",
     "retirement": "Callbacks detach immediately. Retired queued instances can only clear their own still-current binding; newer/app bindings win."
+  },
+  "retiredCallables": [
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectNativeIdentity",
+      "kind": "method_declaration",
+      "line": 855,
+      "sourceSha256": "5cde712e27a354aff6135f938ea769d9cae71d6e4b44719535185c95794fa744",
+      "baselineLfSourceSha256": null,
+      "behavior": "Probe-only canonical IUnknown comparison for two actual IWinRTObject projections. Borrow each projection NativeObject without disposing it; scoped As<IUnknownVftbl>(IID_IUnknown) obtains two owned canonical references, both disposed before returning pointer-text/equality. Managed values are not marshaled. Diagnostic errors remain unavailable evidence and never replace the original name oracle.",
+      "time": "O(1) authored work plus two native QueryInterface/release calls.",
+      "auxiliarySpace": "O(1) bounded pointer/type/error evidence and two temporary owned COM references; NativeObject references remain borrowed.",
+      "status": "source reviewed; SDK/native probe pending",
+      "retiredAfterCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+      "reason": "Temporary native failure introspection removed after the complete14-case143-assertion product pass. Prior commit and raw receipts retain this historical implementation."
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectSplitterNameState",
+      "kind": "method_declaration",
+      "line": 785,
+      "sourceSha256": "8218b763e00377d99f9272006b5b921b5681a441b4af7502e6c7ef7b9ec7367e",
+      "baselineLfSourceSha256": null,
+      "behavior": "Read-only reflection over this maintained helper: attached retained state, flags, Binding path/source and pure HasStyleName. No Refresh invocation or property mutation.",
+      "time": "O(1) bounded authored work plus external reflection, native property and binding costs.",
+      "auxiliarySpace": "O(1) bounded diagnostic objects/controls per observation; no input or payload buffering.",
+      "status": "Source reviewed; native diagnostics pending.",
+      "retiredAfterCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+      "reason": "Temporary native failure introspection removed after the complete14-case143-assertion product pass. Prior commit and raw receipts retain this historical implementation."
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectDirectSplitterBindings",
+      "kind": "method_declaration",
+      "line": 826,
+      "sourceSha256": "158e8599bececea112f83bd05c54b7dd2accfd3ec4f700fe45a0f72c8661ded6",
+      "baselineLfSourceSha256": null,
+      "behavior": "Keep plain TextBox.Text and failing attached-path diagnostics on independent never-mounted native controls; add a third scalar-string Source with no Path. Each target clears its Name binding in finally. Failure observations never change the accepted target or satisfy its native oracle.",
+      "time": "O(1) exactly three diagnostic controls/bindings plus native creation/path/lookup costs.",
+      "auxiliarySpace": "O(1) three bounded result records; no control retained in the report.",
+      "status": "Source reviewed; native diagnostics pending.",
+      "retiredAfterCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+      "reason": "Temporary native failure introspection removed after the complete14-case143-assertion product pass. Prior commit and raw receipts retain this historical implementation."
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectPostFailureRefresh",
+      "kind": "method_declaration",
+      "line": 809,
+      "sourceSha256": "1c2c971bac5abe8b426a38529cdbe0f8414052263d4943b717345b01edcb3a6b",
+      "baselineLfSourceSha256": null,
+      "behavior": "Invokes existing retained helper Refresh only after the native name was captured as an unresolved URI with absent binding. NativeSplitterName always returns its original failed name to unchanged Require, so this diagnostic cannot pass the case. Case finally restores original style; no consumer adoption.",
+      "time": "O(1) reflection and native observations plus existing Refresh style traversal/native costs.",
+      "auxiliarySpace": "O(1) bounded diagnostic result; no retained pointer/resource.",
+      "status": "Source reviewed; diagnostic native execution pending.",
+      "retiredAfterCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+      "reason": "Temporary native failure introspection removed after the complete14-case143-assertion product pass. Prior commit and raw receipts retain this historical implementation."
+    }
+  ],
+  "verifiedProductCheckpoint": {
+    "sourceCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+    "sourceScope": "Product helper/localization code unchanged by this cleanup; PlatformStyles edit is a comment only. Candidate probe diagnostics changed and require their own build/run.",
+    "native": {
+      "processId": 36048,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "passed": true,
+      "assertions": 143
+    },
+    "cases": 14,
+    "receipts": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterNamesProbe8\\probe.json",
+        "sha256": "0ab2074e5e57e3895a1b9f0d0e578361f67b70dcd539d7bf9ba9a7250c1c2fb6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterNamesProbe8\\acceptance.json",
+        "sha256": "3d837ae2216bc6e0eb19a1c60c7ea1e70aee76565e82462429b508d3f574cd61"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\SplitterNamesGalleryBuild8\\result.json",
+        "sha256": "97640955b479303d85dd55e0d0f444df363a194fcad0b0c3660272b9ebb47715"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\SplitterNamesGalleryBuild8\\payload-correspondence.json",
+        "sha256": "42ebe4271757b6228a601a047afd679396e8470e60efcd86441b4cb6befd3ede"
+      }
+    ],
+    "cleanupPending": true,
+    "preservedOracles": "RunAsync and CheckSplitterNamesAsync bodies are byte-equivalent after newline normalization to the passing checkpoint; all14 case content/order and143 executed assertions retained.",
+    "removedDiagnostics": [
+      "InspectDirectSplitterBindings",
+      "InspectNativeIdentity",
+      "InspectPostFailureRefresh",
+      "InspectSplitterNameState"
+    ],
+    "limits": "Gallery native acceptance, not AWE consumer acceptance, physical splitter resizing, source/renderer parity, publication or program-wide completion."
   }
 }

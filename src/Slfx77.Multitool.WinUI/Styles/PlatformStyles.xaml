@@ -19,7 +19,7 @@
     <!-- The Toolkit owns the grip, pointer, keyboard and resizing implementation. -->
     <Style x:Key="MultitoolSplitterStyle" TargetType="toolkit:GridSplitter"
            BasedOn="{StaticResource DefaultGridSplitterStyle}">
-        <!-- Declare the attached binding path in XAML metadata as well as its resource key. -->
+        <!-- The helper localizes these defaults and applies the native name after style updates. -->
         <Setter Property="layout:SplitterPresentation.LocalizedName" Value="" />
         <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.Resize" />
         <Setter Property="Padding" Value="2" />

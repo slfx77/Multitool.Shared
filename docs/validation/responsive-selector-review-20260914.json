@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T11:47:09.877313+00:00",
+  "reviewedUtc": "2026-09-14T11:51:07.601689+00:00",
   "baselineCommit": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
   "scope": "Shared retained-native responsive section selector and one additional actual-native gallery scenario. No application edits, SDK runs, desktop interaction or acceptance claims by this review.",
   "variables": {
@@ -16,8 +16,8 @@
   "files": [
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
-      "sha256": "b80cf369b090785fe3f1e9d8fc47cca45a8dd239d6bdfb8d0fe30f35370e373d",
-      "bytes": 3264,
+      "sha256": "063324b73c710483d83541db0120b7815c6738910e1746b38fcd7232db3a33c0",
+      "bytes": 3306,
       "baselineGitBlobLfSha256": null
     },
     {
@@ -32,7 +32,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
       "name": "ResponsiveSelectorBar",
       "kind": "constructor_declaration",
-      "line": 23,
+      "line": 24,
       "sourceSha256": "5c39016bbd016c813a079bdb4932a8cee66f8f241dd9e5af568d519346a790f7",
       "baselineLfSourceSha256": null,
       "behavior": "Uses native SelectorBar default style and stretch alignment; retains inherited item collection and selection contract.",
@@ -44,7 +44,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
       "name": "OnApplyTemplate",
       "kind": "method_declaration",
-      "line": 32,
+      "line": 33,
       "sourceSha256": "d79dcdba9f14333a47fba600bfe043e4c88828f3316094e0f03621a72b4c0c30",
       "baselineLfSourceSha256": null,
       "behavior": "Releases previous items-host reference after native template reapplication, requires existing PART_ItemsView or throws explicit contract error, installs one native LinedFlowLayout with natural row height and natural widths, then constrains host. No item recreation or event subscription.",
@@ -56,7 +56,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
       "name": "MeasureOverride",
       "kind": "method_declaration",
-      "line": 51,
+      "line": 52,
       "sourceSha256": "0442db0c5ed56cd79216141a143b4c12b0c72856d90ddd66648ad5914587b5b8",
       "baselineLfSourceSha256": null,
       "behavior": "Saves allocated width, constrains retained ItemsView before base measurement, and returns native desired size including wrapped rows.",
@@ -68,7 +68,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
       "name": "ConstrainItemsWidth",
       "kind": "method_declaration",
-      "line": 59,
+      "line": 60,
       "sourceSha256": "00a60f4e282b6593b1167256ffe8c76543ebdb59eb0c5b3a0e62a3c2d6c72ee5",
       "baselineLfSourceSha256": null,
       "behavior": "Uses finite nonnegative available width or infinity, changing ItemsView.MaxWidth only when necessary to avoid redundant property/layout invalidation.",
@@ -309,5 +309,22 @@
     "diffCheck": "git diff --check produced no diagnostics before artifact generation.",
     "syntaxInspection": "Tree-sitter parses new control without errors; existing probe contains preexisting collection-expression grammar limitations. Tree-sitter is not an SDK compiler.",
     "unchangedCallableScope": "Only listed new or changed spans are reviewed; previous unchanged method bodies remain historical. Whole-file hashes are refreshed without claiming a complete global complexity re-audit."
+  },
+  "projectionCorrection": {
+    "baselineCommit": "b0b03e4fa67889b100079f5da18943c4e9cc12d3",
+    "previousControlSha256": "b80cf369b090785fe3f1e9d8fc47cca45a8dd239d6bdfb8d0fe30f35370e373d",
+    "change": "Adds GeneratedWinRTExposedType and partial, matching existing hand-authored Shared native subclasses, so C#/WinRT can generate the exposed native interface metadata. No callable body, item ownership, layout or lifetime changes. Partial is a source-generator requirement.",
+    "priorActualRun": {
+      "id": "ResponsiveSelectorProbe1",
+      "reportedBy": "root executing owned native gallery",
+      "build": "Locked build passed with 30 warnings; native acceptance did not start.",
+      "exitCode": -1073741189,
+      "errorCode": "0x800F1000",
+      "failure": "Cannot apply a Style with TargetType Microsoft.UI.Xaml.Controls.SelectorBar to an object of type Microsoft.UI.Xaml.Controls.Control.",
+      "status": "Startup failure before report; not a passed probe or evidence of wrapping."
+    },
+    "diagnosis": "Installed winmd contains ComposableAttribute for SelectorBar and official IDL declares it unsealed; missing generated managed exposure is the narrow inferred cause to verify. Native corrected build/probe remains pending.",
+    "actualSdkComposability": "Read-only installed 2.3.6 winmd custom-attribute inspection confirms ComposableAttribute on SelectorBar, ItemsView, Control and UserControl.",
+    "primarySource": "https://raw.githubusercontent.com/microsoft/microsoft-ui-xaml/main/controls/dev/SelectorBar/SelectorBar.idl"
   }
 }

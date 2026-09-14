@@ -14,7 +14,8 @@ namespace Slfx77.Multitool.WinUI.Layout;
 /// the first item's measured height, including native text scaling; no fixed font or row size is set.
 /// </remarks>
 [ContentProperty(Name = nameof(Items))]
-public sealed class ResponsiveSelectorBar : SelectorBar
+[WinRT.GeneratedWinRTExposedType]
+public sealed partial class ResponsiveSelectorBar : SelectorBar
 {
     private ItemsView? _itemsView;
     private double _availableWidth = double.PositiveInfinity;

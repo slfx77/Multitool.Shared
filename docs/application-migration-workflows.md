@@ -56,8 +56,16 @@ remain application gates; this changes cadence, not acceptance requirements.
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
 scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,
 filtered-all and malformed exports retain expected pixels and browser state.
-Audio is the next complete workflow slice, including common GUI/CLI writing and
-awaited input retirement. Remaining applications retain their pins.
+Audio now shares GUI/CLI writing and awaits input retirement at `7a620f1` /
+Shared `c4f1378`; its portable suite and Windows build passed. The following batch
+moves Grids and Scenes to Shared's owned jobs and progress, shares their GUI/CLI
+composition and exports, and routes Canvas CLI through the texture operation.
+AWE `56e6a4e` / Shared `37487e2` passes 668 portable tests (191 explicit skips).
+AWE `5ad263a` removes the unused local export runner and passes its Windows build.
+The small `2234aee` follow-up removes the unused synchronous Grids disposal wrapper;
+its build check is deferred to the next normal batch. Native replacement,
+cancellation and shutdown acceptance remain at the application gate. See [current files, commits and results](../WORKING-STATE.md). Remaining
+applications retain their pins.
 
 The first component after the completed architecture gate is now accepted within
 its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979`.

@@ -7,6 +7,8 @@ public sealed class AssetSelection
 {
     private readonly StringComparer _comparer;
     private readonly Dictionary<string, bool> _rules;
+    private readonly AssetReferenceComparer _referenceComparer;
+    private readonly Dictionary<AssetReference, bool> _occurrenceRules;
 
     /// <summary>Creates an empty selection for one source.</summary>
     /// <param name="sourceId">The source to which selected assets belong.</param>
@@ -18,12 +20,14 @@ public sealed class AssetSelection
         SourceId = sourceId;
         _comparer = comparer;
         _rules = new Dictionary<string, bool>(comparer);
+        _referenceComparer = new AssetReferenceComparer(comparer);
+        _occurrenceRules = new Dictionary<AssetReference, bool>(_referenceComparer);
     }
 
     /// <summary>The source identity captured by this selection.</summary>
     public string SourceId { get; }
 
-    /// <summary>Checks or unchecks a file or entire subtree, replacing its descendant rules.</summary>
+    /// <summary>Checks or unchecks every occurrence at a path or subtree, replacing covered path and exact-reference rules.</summary>
     /// <param name="path">The relative path, or empty for the source root.</param>
     /// <param name="selected">Whether the subtree should be selected.</param>
     public void SetSelected(string path, bool selected)
@@ -31,8 +35,32 @@ public sealed class AssetSelection
         var normalized = AssetPath.Normalize(path);
         foreach (var descendant in _rules.Keys.Where(key => AssetPath.IsWithin(key, normalized, _comparer)).ToArray())
             _rules.Remove(descendant);
+        foreach (var reference in _occurrenceRules.Keys.Where(key => AssetPath.IsWithin(key.Path, normalized, _comparer)).ToArray())
+            _occurrenceRules.Remove(reference);
 
         _rules[normalized] = selected;
+    }
+
+    /// <summary>Overrides one exact source occurrence without changing sibling occurrences or descendant path rules.</summary>
+    /// <param name="reference">The complete identity within this selection's source.</param>
+    /// <param name="selected">Whether this exact identity is selected.</param>
+    /// <exception cref="ArgumentException">The reference belongs to another source.</exception>
+    /// <exception cref="ArgumentNullException">The reference is null.</exception>
+    public void SetSelected(AssetReference reference, bool selected)
+    {
+        ValidateReference(reference);
+        _occurrenceRules[reference] = selected;
+    }
+
+    /// <summary>Tests an exact reference against its override, then the nearest covering path rule.</summary>
+    /// <param name="reference">The complete identity within this selection's source.</param>
+    /// <returns>Whether this exact occurrence is selected.</returns>
+    /// <exception cref="ArgumentException">The reference belongs to another source.</exception>
+    /// <exception cref="ArgumentNullException">The reference is null.</exception>
+    public bool IsSelected(AssetReference reference)
+    {
+        ValidateReference(reference);
+        return _occurrenceRules.TryGetValue(reference, out var selected) ? selected : IsSelected(reference.Path);
     }
 
     /// <summary>Tests a file against its nearest explicit selection rule.</summary>
@@ -66,21 +94,32 @@ public sealed class AssetSelection
         }
     }
 
-    /// <summary>Materializes selected asset identities once, in deterministic path order.</summary>
+    /// <summary>Materializes each selected occurrence once, in deterministic path and ordinal occurrence order.</summary>
     /// <param name="catalog">The source catalog, which can contain overlapping enumerations.</param>
     /// <returns>Deduplicated selected entries.</returns>
     public IReadOnlyList<AssetEntry> Resolve(IEnumerable<AssetEntry> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        var entries = new SortedDictionary<string, AssetEntry>(_comparer);
+        var entries = new SortedDictionary<AssetReference, AssetEntry>(_referenceComparer);
         foreach (var entry in catalog)
         {
             if (!StringComparer.Ordinal.Equals(entry.Reference.SourceId, SourceId))
                 throw new ArgumentException("The catalog contains assets from another source.", nameof(catalog));
 
-            if (IsSelected(entry.Reference.Path)) entries.TryAdd(entry.Reference.Path, entry);
+            if (IsSelected(entry.Reference)) entries.TryAdd(entry.Reference, entry);
         }
 
         return entries.Values.ToArray();
+    }
+
+    /// <summary>Rejects references outside this source before reading or changing exact selection overrides.</summary>
+    /// <param name="reference">The complete identity supplied by the caller.</param>
+    /// <exception cref="ArgumentNullException">The reference is null.</exception>
+    /// <exception cref="ArgumentException">The source identity differs under ordinal comparison.</exception>
+    private void ValidateReference(AssetReference reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        if (!StringComparer.Ordinal.Equals(reference.SourceId, SourceId))
+            throw new ArgumentException("The asset belongs to another selection source.", nameof(reference));
     }
 }

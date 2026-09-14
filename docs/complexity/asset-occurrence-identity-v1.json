@@ -1,0 +1,942 @@
+{
+  "schema": "asset-occurrence-core-source-review/v1",
+  "base_commit": "3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2",
+  "created_utc": "2026-09-14T02:45:19.088709+00:00",
+  "scope": "Six Core source files and four matching test/fixture files. Media, application adapters, browser sessions/leases and historical fixtures are outside this source change.",
+  "verification": "C# tree-sitter syntax parsing, source/API inspection, exact declaration comparisons and scoped git diff --check only. No SDK, compiler, test runner or corpus execution.",
+  "hash_identity_note": "sha256 identifies measured working bytes; sha256_lf normalizes CRLF to LF. git_filtered_blob_sha1 uses git hash-object -- path without -w. Declaration hashes normalize CRLF to LF. Generated record equality/ToString call the authored members but are not emitted or compiler-verified here.",
+  "variables": {
+    "L": "Total identity string characters touched.",
+    "P": "Path characters.",
+    "N": "Input catalog/tree nodes.",
+    "E": "Exact-reference rules/identities.",
+    "R": "Path rules.",
+    "U": "Unique selected occurrences.",
+    "B": "Fixture payload bytes.",
+    "D": "Hash collision bucket work, expected constant; custom hash behavior can make it linear.",
+    "C_ref": "Complete-reference comparison cost including supplied path comparer.",
+    "A(P)": "Existing AssetPath.IsWithin cost: linear for ordinary ordinal paths; repeated ancestor strings/comparisons can be quadratic for custom/linguistic paths.",
+    "Q(P)/Q_space(P)": "Existing nearest-rule traversal time/peak scratch; custom string traversal may copy repeated ancestors, with quadratic time and linear peak scratch.",
+    "H/H_space": "Explicit callback, comparer, validation, filesystem or other external dependency time/space."
+  },
+  "authored_cases_added": 18,
+  "authored_cases_executed": 0,
+  "changed_callables_reviewed": 33,
+  "unchanged_callables": 25,
+  "generated_and_interface_members": "Automatic property accessors, interface signatures, record-generated equality/hash/copy/ToString and existing primary-constructor members are accounted separately. OccurrenceId is an immutable backing field included by record equality; PrintMembers preserves null-occurrence diagnostics. Compilation is pending.",
+  "limitations": [
+    "No compilation or runtime results.",
+    "Application archive identity assignment and routing require separate review.",
+    "Poster identity/input protection and output collision planning belong to separate scopes.",
+    "Source-specific companion binding remains an adapter responsibility; generic resolution retains ambiguity."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Assets/AssetReference.cs",
+      "sha256": "3aa95591e1ed760f9f9bc54610aa1c4fc6913d8c684bee1e3aacebb71284f685",
+      "sha256_lf": "3aa95591e1ed760f9f9bc54610aa1c4fc6913d8c684bee1e3aacebb71284f685",
+      "git_filtered_blob_sha1": "b4ce58de31de3c36390b31022fdb9507f41f756a",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetReference.AssetReference(stringsourceId,stringpath)",
+          "name": "AssetReference",
+          "owner": "AssetReference",
+          "kind": "constructor_declaration",
+          "line": 12,
+          "declaration_sha256_lf": "747e41e06c7d17594ca2428e3ff60db2011d6cbd5c4191975a1a19e6a0189c00",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L)",
+          "auxiliary_space": "O(P)",
+          "assumptions_and_external_costs": "Constructor chaining preserves the two-argument ABI. Source/token whitespace scans are linear; AssetPath normalization allocates at most proportional to path length."
+        },
+        {
+          "identity": "AssetReference.AssetReference(stringsourceId,stringpath,string?occurrenceId=null)",
+          "name": "AssetReference",
+          "owner": "AssetReference",
+          "kind": "constructor_declaration",
+          "line": 22,
+          "declaration_sha256_lf": "d88ff3b96dd35dc4ae24c501d293abf2d9a4814080064a96dcc4849b987b677d",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L)",
+          "auxiliary_space": "O(P)",
+          "assumptions_and_external_costs": "Constructor chaining preserves the two-argument ABI. Source/token whitespace scans are linear; AssetPath normalization allocates at most proportional to path length."
+        },
+        {
+          "identity": "AssetReference.PrintMembers(StringBuilderbuilder)",
+          "name": "PrintMembers",
+          "owner": "AssetReference",
+          "kind": "method_declaration",
+          "line": 45,
+          "declaration_sha256_lf": "d43f1165cddfbedf2e69e01941f200149cc4e3288476bb88761b66706a0ae671",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L)",
+          "auxiliary_space": "O(L) destination growth",
+          "assumptions_and_external_costs": "StringBuilder appends original fields and an optional exact token; the record formatter owns its buffer."
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 33
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 36
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Assets/AssetReferenceComparer.cs",
+      "sha256": "e1963031c29191fde8bb0cdebe43867b5e9d22f7ba2c4d741903af98f2236594",
+      "sha256_lf": "e1963031c29191fde8bb0cdebe43867b5e9d22f7ba2c4d741903af98f2236594",
+      "git_filtered_blob_sha1": "b8cfe8fe8440a2c1ca230c6d3c8c5c82c01749c2",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetReferenceComparer.AssetReferenceComparer(StringComparerpathComparer)",
+          "name": "AssetReferenceComparer",
+          "owner": "AssetReferenceComparer",
+          "kind": "constructor_declaration",
+          "line": 11,
+          "declaration_sha256_lf": "b941d5b44e8ff69c900c9680c4e68ac04eac7984911c8e90aace0d370975efb3",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Retains one existing comparer reference."
+        },
+        {
+          "identity": "AssetReferenceComparer.Equals(AssetReference?x,AssetReference?y)",
+          "name": "Equals",
+          "owner": "AssetReferenceComparer",
+          "kind": "method_declaration",
+          "line": 20,
+          "declaration_sha256_lf": "75167dfeef8c99d9895c6cc9ffaa0576e665ce4fa9366919337f2e24ba239dc9",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L) + H",
+          "auxiliary_space": "O(1) + H_space",
+          "assumptions_and_external_costs": "Source/occurrence comparisons and hashes are ordinal; custom path equality/hash/order costs and consistency are explicit external contracts."
+        },
+        {
+          "identity": "AssetReferenceComparer.GetHashCode(AssetReferenceobj)",
+          "name": "GetHashCode",
+          "owner": "AssetReferenceComparer",
+          "kind": "method_declaration",
+          "line": 27,
+          "declaration_sha256_lf": "ff130c46e75a4c30e093ba217dd0a15f0cd0970dc1988ddb9599e111c557474b",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L) + H",
+          "auxiliary_space": "O(1) + H_space",
+          "assumptions_and_external_costs": "Source/occurrence comparisons and hashes are ordinal; custom path equality/hash/order costs and consistency are explicit external contracts."
+        },
+        {
+          "identity": "AssetReferenceComparer.Compare(AssetReference?x,AssetReference?y)",
+          "name": "Compare",
+          "owner": "AssetReferenceComparer",
+          "kind": "method_declaration",
+          "line": 37,
+          "declaration_sha256_lf": "e571a8fa87f651a6dc3502096ce0e0d76f3c70097a7d8402c47eb44d3c1d5fd8",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L) + H",
+          "auxiliary_space": "O(1) + H_space",
+          "assumptions_and_external_costs": "Source/occurrence comparisons and hashes are ordinal; custom path equality/hash/order costs and consistency are explicit external contracts."
+        }
+      ],
+      "automatic_or_primary_declarations": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Assets/FolderAssetSource.cs",
+      "sha256": "02ed97b9c9c79979d3e5759bb536d4c1fe3a6d900a59e9bc0cdcdcb519d73b38",
+      "sha256_lf": "02ed97b9c9c79979d3e5759bb536d4c1fe3a6d900a59e9bc0cdcdcb519d73b38",
+      "git_filtered_blob_sha1": "58461468fe13995668f703226178b36dc39814a4",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "FolderAssetSource.FolderAssetSource(stringdirectory)",
+          "name": "FolderAssetSource",
+          "owner": "FolderAssetSource",
+          "kind": "constructor_declaration",
+          "line": 13,
+          "declaration_sha256_lf": "8bf110b1ab8180a385a0fece44515a6c5c244327013050fb655df88e88cb8ea2",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSource.PathComparer.get",
+          "name": "PathComparer",
+          "owner": "FolderAssetSource",
+          "kind": "expression_property_getter",
+          "line": 31,
+          "declaration_sha256_lf": "1305573518104aeca2e2f827214291a82da812a4f7e55eca03dadfc2ec34d75e",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSource.EnumerateAsync(string?prefix=null,[EnumeratorCancellation]CancellationTokencancellationToken=default)",
+          "name": "EnumerateAsync",
+          "owner": "FolderAssetSource",
+          "kind": "method_declaration",
+          "line": 45,
+          "declaration_sha256_lf": "8c24b6462f4cff1bcf813d82f81d84806844dff26512bdb4f235f47e5806a666",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSource.OpenReadAsync(AssetReferencereference,CancellationTokencancellationToken=default)",
+          "name": "OpenReadAsync",
+          "owner": "FolderAssetSource",
+          "kind": "method_declaration",
+          "line": 80,
+          "declaration_sha256_lf": "616dcb2b7c77e0ddfa3c49905ce4bd9b3cf7b6fdc7756b410847d6cebc5ec925",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L + P) + filesystem costs",
+          "auxiliary_space": "O(P) + fixed stream buffer",
+          "assumptions_and_external_costs": "The new occurrence guard is O(1) and precedes filesystem resolution; existing disposal, cancellation and foreign-source checks retain their order. Existing Resolve and FileStream costs remain external."
+        },
+        {
+          "identity": "FolderAssetSource.DisposeAsync()",
+          "name": "DisposeAsync",
+          "owner": "FolderAssetSource",
+          "kind": "method_declaration",
+          "line": 97,
+          "declaration_sha256_lf": "db43d3f4294eaa630d0c518bfaf8a0c3157292db1e27e1742b642d70c50bd28b",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSource.Resolve(stringrelative)",
+          "name": "Resolve",
+          "owner": "FolderAssetSource",
+          "kind": "method_declaration",
+          "line": 104,
+          "declaration_sha256_lf": "8fc6a71e11b2976af70e550f4eb27bfd0454b067f2347a097b2f6613e372324e",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 25
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Assets/IAssetSource.cs",
+      "sha256": "b193db96d62664e2fe1b240b441514b8dd207044d30e31f2f61cb4556c269b09",
+      "sha256_lf": "b193db96d62664e2fe1b240b441514b8dd207044d30e31f2f61cb4556c269b09",
+      "git_filtered_blob_sha1": "bfe9a2a9411b1b911024d35f66daf89a25874f1b",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "IAssetSource.EnumerateAsync(string?prefix=null,CancellationTokencancellationToken=default)",
+          "name": "EnumerateAsync",
+          "owner": "IAssetSource",
+          "kind": "method_declaration",
+          "line": 19,
+          "declaration_sha256_lf": "df19e2b7816eb748321fdb8d363647e23dfcd474e84dfc9969204df2cca6f3b1",
+          "has_body": false,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "IAssetSource.OpenReadAsync(AssetReferencereference,CancellationTokencancellationToken=default)",
+          "name": "OpenReadAsync",
+          "owner": "IAssetSource",
+          "kind": "method_declaration",
+          "line": 28,
+          "declaration_sha256_lf": "a61635f67d12d1219e3eedc747b1455c88abdc62fd77714be3bc5f714aeb6b55",
+          "has_body": false,
+          "review_status": "unchanged_declaration_from_base"
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 7
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 10
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/AssetSelection.cs",
+      "sha256": "1e9dc1d5d87b6947e3cdd32ee7acd827f5c7030d09b0e994d9a54a18bbf0e21b",
+      "sha256_lf": "1e9dc1d5d87b6947e3cdd32ee7acd827f5c7030d09b0e994d9a54a18bbf0e21b",
+      "git_filtered_blob_sha1": "6a0741bffc1657b7265a7c2816d59af0dc85e54b",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetSelection.AssetSelection(stringsourceId,StringComparercomparer)",
+          "name": "AssetSelection",
+          "owner": "AssetSelection",
+          "kind": "constructor_declaration",
+          "line": 16,
+          "declaration_sha256_lf": "77afb906c7586e543a433462d38ee6f1805fef8a26dd44762995fa92320da9be",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Validates source text, retains source comparer and initializes empty path/reference dictionaries."
+        },
+        {
+          "identity": "AssetSelection.SetSelected(stringpath,boolselected)",
+          "name": "SetSelected",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 33,
+          "declaration_sha256_lf": "5b30cb59188c5344765a3791887763dd809e83f4b0262d127aa00e9d2b9a4481",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O((R + E) * A(P) + (R + E) * D * L)",
+          "auxiliary_space": "O(R + E + P)",
+          "assumptions_and_external_costs": "A(P) is existing source-comparer-aware containment; matching keys are materialized before dictionary mutation. Covering path commands remove both rule domains. Dictionary collision cost D is explicit."
+        },
+        {
+          "identity": "AssetSelection.SetSelected(AssetReferencereference,boolselected)",
+          "name": "SetSelected",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 49,
+          "declaration_sha256_lf": "4d2c4244cfd18cd5c8a925ba81309b8126391798a97429e27abdb6c2930f533f",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(D * L) + H",
+          "auxiliary_space": "O(1) additional retained rule",
+          "assumptions_and_external_costs": "Expected D=O(1); worst-case dictionary collisions depend on the supplied comparer. Captures the immutable reference without modifying other rules."
+        },
+        {
+          "identity": "AssetSelection.IsSelected(AssetReferencereference)",
+          "name": "IsSelected",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 60,
+          "declaration_sha256_lf": "a344c49ded822750dc294ec8fd09e927b15784a430b98b990013e5db7182f1c8",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(D * L + Q(P)) + H",
+          "auxiliary_space": "O(Q_space(P)) + H_space",
+          "assumptions_and_external_costs": "Exact override lookup precedes unchanged nearest-path-rule traversal Q(P), whose span/custom-comparer paths are distinct."
+        },
+        {
+          "identity": "AssetSelection.IsSelected(stringpath)",
+          "name": "IsSelected",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 69,
+          "declaration_sha256_lf": "9d7bcd133f955b8ef3fd2ff00270fc6594354f9d493c6ff403fc5b4f76695f7e",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetSelection.Resolve(IEnumerable<AssetEntry>catalog)",
+          "name": "Resolve",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 100,
+          "declaration_sha256_lf": "7c76c15d2ae40ba2d51f0a5f3d170e95177f58675b1c37e5fe6370bcbf5df3dc",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(N * (D * L + Q(P) + C_ref * log(max(2,U)))) + H",
+          "auxiliary_space": "O(U + Q_space(P))",
+          "assumptions_and_external_costs": "Each catalog entry is validated; a balanced sorted dictionary preserves complete-identity uniqueness and path/ordinal-token order. C_ref includes source-specific comparison; first equal entry metadata wins."
+        },
+        {
+          "identity": "AssetSelection.ValidateReference(AssetReferencereference)",
+          "name": "ValidateReference",
+          "owner": "AssetSelection",
+          "kind": "method_declaration",
+          "line": 119,
+          "declaration_sha256_lf": "302bf12cc0eaff90535a460cf14c3a6929c0eaa082fa979e91015c4e6ceb67dd",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(L)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Null and ordinal source validation only."
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/AssetCheckSelection.cs",
+      "sha256": "798d362e1f5aee440e38fe7c662a61e3ddaa8ec079f5e384add8aad813a7b9d9",
+      "sha256_lf": "798d362e1f5aee440e38fe7c662a61e3ddaa8ec079f5e384add8aad813a7b9d9",
+      "git_filtered_blob_sha1": "9430ab0326da7273248259061a9e57b53ab32710",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetCheckSelection.AssetCheckSelection(BrowserSnapshotsnapshot,IEnumerable<TNode>roots,Func<TNode,IEnumerable<TNode>>children,Func<TNode,AssetReference?>exportIdentity)",
+          "name": "AssetCheckSelection",
+          "owner": "AssetCheckSelection",
+          "kind": "constructor_declaration",
+          "line": 29,
+          "declaration_sha256_lf": "1a953e7189e322ceac47185c966195263eed2b0de977b2016a87bcee1e8f9184",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(N + E * D * L) + H",
+          "auxiliary_space": "O(N + E)",
+          "assumptions_and_external_costs": "One fixed-tree traversal; topology and callback enumeration costs are H. Complete-reference hash identity adds token comparison without rescanning the tree. Worst hash-collision cost D is explicit."
+        },
+        {
+          "identity": "AssetCheckSelection.GetState(TNodenode)",
+          "name": "GetState",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 80,
+          "declaration_sha256_lf": "2898831aed1497da4d58df2310d14ee73045e1787e39383f8bb40918837a0c7c",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.ContainsNode(TNodenode)",
+          "name": "ContainsNode",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 85,
+          "declaration_sha256_lf": "8a211b0d75b83cee9e0a838071a631b0d84bbb491ac5885419d30308879873d5",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.SetChecked(BrowserSnapshotcurrentSnapshot,TNodenode,bool?isChecked)",
+          "name": "SetChecked",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 95,
+          "declaration_sha256_lf": "cf2cb8fe69e42b712804e4af8b58538010f517837c32634e1ca33b3db186bdcb",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.Clear(BrowserSnapshotcurrentSnapshot)",
+          "name": "Clear",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 100,
+          "declaration_sha256_lf": "ddbb063ffa82b62b73b1041a5a2339aefebe9929fb37ec11b4f5d2c0aedc1092",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.Apply(BrowserSnapshotcurrentSnapshot,IEnumerable<AssetCheckChange<TNode>>changes)",
+          "name": "Apply",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 111,
+          "declaration_sha256_lf": "882326780e3bb2445389d07548ee3cb226556f701ce69f845ebb324f0a8534b4",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.CaptureSelected(BrowserSnapshotcurrentSnapshot)",
+          "name": "CaptureSelected",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 156,
+          "declaration_sha256_lf": "7cd44db1d82c397b73448ae074778ada0555ccbbb808c8d287a7aa29f9b40d57",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.ApplyRange(intstart,intend,Dictionary<int,Command>commands,Dictionary<int,bool?>before,HashSet<int>ancestors)",
+          "name": "ApplyRange",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 169,
+          "declaration_sha256_lf": "349993f4ab4a54b5dd5640f1235acc18e941392e5204f2c6c8208f737944cf6d",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.SetState(intindex,bool?state,Dictionary<int,bool?>before)",
+          "name": "SetState",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 192,
+          "declaration_sha256_lf": "44eab7dd81dcb7bd6aa36c210e1173e6177bf970eeb4c7b919ba0fd3e3fc3719",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.IndexOf(TNodenode)",
+          "name": "IndexOf",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 210,
+          "declaration_sha256_lf": "7f3d4a6c33857c63e2769d5a4696c60e954698790bdbe4cb35cf89739c7efd96",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "AssetCheckSelection.EnsureCurrent(BrowserSnapshotcurrentSnapshot)",
+          "name": "EnsureCurrent",
+          "owner": "AssetCheckSelection",
+          "kind": "method_declaration",
+          "line": 219,
+          "declaration_sha256_lf": "0b7f424fcbc5ef5928e110fe34acb2d18a27ab5665c17cec5ebfffb803d73c67",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 69
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 72
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 72
+        },
+        {
+          "kind": "primary_constructor_signature",
+          "line": 228,
+          "sha256_lf": "87d3efc492a62e9c245c96590c52933e02b0fa927bbdebc0f94dbbd974eb241c"
+        },
+        {
+          "kind": "primary_constructor_signature",
+          "line": 235,
+          "sha256_lf": "158ca4f6ba9173ff602977cc13b7dea6956c64cdb32dc6decec51656f4cb95c2"
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 238
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 240
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 242
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 244
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 246
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 246
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 248
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 248
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 250
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 250
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 252
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 252
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "sha256": "a8b23d4a1b7acbf9a9e6b2b7bd2386a2161d6490aaac91cebfd6fc82c3e8b5d4",
+      "sha256_lf": "a8b23d4a1b7acbf9a9e6b2b7bd2386a2161d6490aaac91cebfd6fc82c3e8b5d4",
+      "git_filtered_blob_sha1": "a5d9e73b9b1f7fb948cb567d17e1d1de9f5358f8",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetReferenceTests.LegacyJsonAndDiagnosticShapeRemainCompatible(boolrequireConstructorParameters)",
+          "name": "LegacyJsonAndDiagnosticShapeRemainCompatible",
+          "owner": "AssetReferenceTests",
+          "kind": "method_declaration",
+          "line": 12,
+          "declaration_sha256_lf": "1edd4eedb13a769f14669d5aa5ced01d0afabbb6867e03a53351a76960a58b96",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetReferenceTests.OccurrenceJsonRoundTripsExactTokenWithRequiredConstructorPolicy()",
+          "name": "OccurrenceJsonRoundTripsExactTokenWithRequiredConstructorPolicy",
+          "owner": "AssetReferenceTests",
+          "kind": "method_declaration",
+          "line": 28,
+          "declaration_sha256_lf": "bf9dab55febea76ced08772a578f14aa0c0493ad46caa00a73f6b5c5335974e4",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetReferenceTests.BlankOccurrenceTokensAreRejected(stringtoken)",
+          "name": "BlankOccurrenceTokensAreRejected",
+          "owner": "AssetReferenceTests",
+          "kind": "method_declaration",
+          "line": 48,
+          "declaration_sha256_lf": "5fc7ed6bb5e1f13a4ca0c03ef6b8eb218c5e4e302f17d3bb64e65e101955205c",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetReferenceTests.RecordEqualityIncludesOccurrenceWithoutChangingOriginalFields()",
+          "name": "RecordEqualityIncludesOccurrenceWithoutChangingOriginalFields",
+          "owner": "AssetReferenceTests",
+          "kind": "method_declaration",
+          "line": 56,
+          "declaration_sha256_lf": "1a1a444a9e07ad313a9138b891c81ba6938eb792ab20b34cf740ff22d2f13750",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetReferenceTests.SourceAwareComparerRetainsExactSourceAndOccurrence(boolcustom)",
+          "name": "SourceAwareComparerRetainsExactSourceAndOccurrence",
+          "owner": "AssetReferenceTests",
+          "kind": "method_declaration",
+          "line": 76,
+          "declaration_sha256_lf": "8ccb5caf029233657491203189365cb7b87fd63c0a109c8690bb7eb07f9e48e0",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        }
+      ],
+      "automatic_or_primary_declarations": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/OccurrenceAssetTestSource.cs",
+      "sha256": "e1e70d12548383c915aa2276fac26338797f05e0f96e14d4e34933ba8f61f2d9",
+      "sha256_lf": "e1e70d12548383c915aa2276fac26338797f05e0f96e14d4e34933ba8f61f2d9",
+      "git_filtered_blob_sha1": "793b75a49267e327c2b0c2360d1621060bbc4ffa",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "OccurrenceAssetTestSource.OccurrenceAssetTestSource(stringid,StringComparerpathComparer,params(AssetReferenceReference,byte[]Payload)[]assets)",
+          "name": "OccurrenceAssetTestSource",
+          "owner": "OccurrenceAssetTestSource",
+          "kind": "constructor_declaration",
+          "line": 18,
+          "declaration_sha256_lf": "c209dfa40d8dd0f492e9aeebdee9f63c6e4fb0335e677e9c55a1dbcf2d3c6a17",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(B + E * D * L)",
+          "auxiliary_space": "O(B + E)",
+          "assumptions_and_external_costs": "Clones fixture payloads and stores every distinct full identity; dictionary collisions use the source comparer."
+        },
+        {
+          "identity": "OccurrenceAssetTestSource.DisplayName.get",
+          "name": "DisplayName",
+          "owner": "OccurrenceAssetTestSource",
+          "kind": "expression_property_getter",
+          "line": 38,
+          "declaration_sha256_lf": "00a5e47a7ed0e727eb0ecf78c078b27280ed1a736e83ac59fba8f4ad5aa53548",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Fixed label or disposal flag; existing streams retain their byte-array references."
+        },
+        {
+          "identity": "OccurrenceAssetTestSource.EnumerateAsync(string?prefix=null,[EnumeratorCancellation]CancellationTokencancellationToken=default)",
+          "name": "EnumerateAsync",
+          "owner": "OccurrenceAssetTestSource",
+          "kind": "method_declaration",
+          "line": 50,
+          "declaration_sha256_lf": "d889dd4f858c36ce1c982d977dc4a01f3937871fceaf989b6d64df5e5d5077ef",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(E * A(P))",
+          "auxiliary_space": "O(P)",
+          "assumptions_and_external_costs": "Streams fixed metadata, preserving original occurrences; source containment and comparer costs remain explicit."
+        },
+        {
+          "identity": "OccurrenceAssetTestSource.OpenReadAsync(AssetReferencereference,CancellationTokencancellationToken=default)",
+          "name": "OpenReadAsync",
+          "owner": "OccurrenceAssetTestSource",
+          "kind": "method_declaration",
+          "line": 73,
+          "declaration_sha256_lf": "db7d3871e508ae02c7c9692ed16315d7b5f43a5e8d1688a09522c7275f46ecad",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(D * L)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Strict full-reference lookup wraps immutable fixture bytes in a read-only MemoryStream; no payload copy or path fallback."
+        },
+        {
+          "identity": "OccurrenceAssetTestSource.DisposeAsync()",
+          "name": "DisposeAsync",
+          "owner": "OccurrenceAssetTestSource",
+          "kind": "method_declaration",
+          "line": 88,
+          "declaration_sha256_lf": "db43d3f4294eaa630d0c518bfaf8a0c3157292db1e27e1742b642d70c50bd28b",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1)",
+          "auxiliary_space": "O(1)",
+          "assumptions_and_external_costs": "Fixed label or disposal flag; existing streams retain their byte-array references."
+        }
+      ],
+      "automatic_or_primary_declarations": [
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 36
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 40
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 42
+        },
+        {
+          "kind": "automatic_or_interface_accessor",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetOccurrenceSelectionTests.cs",
+      "sha256": "98741280dc7c30fced513292d58a077d1407e3c0226eec0f49096658e612d123",
+      "sha256_lf": "98741280dc7c30fced513292d58a077d1407e3c0226eec0f49096658e612d123",
+      "git_filtered_blob_sha1": "3e57f91d04dfba9ccbbd303d67a914dd18dce1ad",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "AssetOccurrenceSelectionTests.ResolvePreservesDuplicatePathsAndDeduplicatesOnlyExactOccurrences()",
+          "name": "ResolvePreservesDuplicatePathsAndDeduplicatesOnlyExactOccurrences",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 11,
+          "declaration_sha256_lf": "6de6dae7de02dc5144efe1829aff1ddab83a7c9f4bfd1e61b813bc4c10dbda2b",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.ExactOverridesAndSubtreeReplacementRetainIndependentChecks()",
+          "name": "ExactOverridesAndSubtreeReplacementRetainIndependentChecks",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 28,
+          "declaration_sha256_lf": "962f82f32cac4fe7e01a73b208a6906513292c38330fe60b4221ed95430faca8",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.EquivalentSubtreesClearExactOverridesWithCustomComparers(boolcustom)",
+          "name": "EquivalentSubtreesClearExactOverridesWithCustomComparers",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 62,
+          "declaration_sha256_lf": "7183103b58b8d6bd251e1e9a9c7b660372ca1ebd651282928a8a82c417b18da4",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.ExactOverridesRejectForeignSourcesBeforeMutation()",
+          "name": "ExactOverridesRejectForeignSourcesBeforeMutation",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 81,
+          "declaration_sha256_lf": "b4a34f012c3d02ccee04961d1d6425034fb6305d6e7a4d12c72cf94193431366",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.FixedChecksKeepOccurrencesDistinctAndCaptureTheSelectedPayload()",
+          "name": "FixedChecksKeepOccurrencesDistinctAndCaptureTheSelectedPayload",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 95,
+          "declaration_sha256_lf": "f9d14d64cbb3cda19b9913ae3d0d054cb81c7af33732c1029060c0ddedba2fae",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.StrictSourceNeverFallsBackFromAnUnknownOccurrenceToItsPath()",
+          "name": "StrictSourceNeverFallsBackFromAnUnknownOccurrenceToItsPath",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 126,
+          "declaration_sha256_lf": "6590037b84fe8a917b06ec0dc6465f94f232a5fa685a9a851ced6aabd06103bf",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "AssetOccurrenceSelectionTests.DuplicateSiblingCompanionsRemainAmbiguousAndIndependentlyReadable()",
+          "name": "DuplicateSiblingCompanionsRemainAmbiguousAndIndependentlyReadable",
+          "owner": "AssetOccurrenceSelectionTests",
+          "kind": "method_declaration",
+          "line": 144,
+          "declaration_sha256_lf": "da2feed9facc8a38073455370e796ad79e1063b4268212d3f085b53068b21493",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        }
+      ],
+      "automatic_or_primary_declarations": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/FolderAssetSourceTests.cs",
+      "sha256": "9c28ae39eadd0546f6e149b3f7729438e047c376e4e3cda9520ef31fb34c9bcc",
+      "sha256_lf": "9c28ae39eadd0546f6e149b3f7729438e047c376e4e3cda9520ef31fb34c9bcc",
+      "git_filtered_blob_sha1": "c43f0013975ad48f22b8817308b443b1cc796880",
+      "syntax_errors": [],
+      "callables": [
+        {
+          "identity": "FolderAssetSourceTests.FolderAssetSourceTests()",
+          "name": "FolderAssetSourceTests",
+          "owner": "FolderAssetSourceTests",
+          "kind": "constructor_declaration",
+          "line": 13,
+          "declaration_sha256_lf": "96b0d00444d595f475d52d6072a91f53ca811c0b292844533399030ab0c3a8d3",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.Dispose()",
+          "name": "Dispose",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 20,
+          "declaration_sha256_lf": "7d3ba6b303276e6c7f6eb37bdf7275f8b3be575bede30e0da432764c07a64ede",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.EnumeratesNestedPathsWithoutCollapsingDuplicateNames()",
+          "name": "EnumeratesNestedPathsWithoutCollapsingDuplicateNames",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 26,
+          "declaration_sha256_lf": "40ff992aa3a140045416c368ae543afe6cdb29527011b89f1adc282a9855f3a2",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.ExistingStreamRemainsUsableAfterSourceDisposal()",
+          "name": "ExistingStreamRemainsUsableAfterSourceDisposal",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 43,
+          "declaration_sha256_lf": "116709cd52ace5bb6db040eb35574c033afc78f6c8824e8122a89c52ec7c9b4e",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.RejectsForeignReferences()",
+          "name": "RejectsForeignReferences",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 59,
+          "declaration_sha256_lf": "08b5615a36e462f555ccbced7c401097f6e8b74e0b67bac5f1e78d7ddeb6ea1c",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.RejectsOccurrenceReferencesWithoutOpeningTheMatchingLoosePath()",
+          "name": "RejectsOccurrenceReferencesWithoutOpeningTheMatchingLoosePath",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 70,
+          "declaration_sha256_lf": "46765fee5ea60eb940d9469e41dbdaa2267c09ec6f9b661cd1384e146819584f",
+          "has_body": true,
+          "review_status": "source_reviewed_runtime_pending",
+          "time": "O(1) fixture orchestration + invoked production/framework costs",
+          "auxiliary_space": "O(1) fixed fixture data + invoked output/workspace buffers",
+          "assumptions_and_external_costs": "Synthetic cases have fixed small inputs. JSON serializer, reflection, source/filesystem, assertions, collection projection, browser lifetime and comparer behavior are actual invoked dependencies; no test execution is claimed."
+        },
+        {
+          "identity": "FolderAssetSourceTests.CanceledEmptyEnumerationThrows()",
+          "name": "CanceledEmptyEnumerationThrows",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 86,
+          "declaration_sha256_lf": "c82385e0626b2bd87ce792a3c2cef6355b9d4c0f8a4904cf732aeb5f6ba381e9",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        },
+        {
+          "identity": "FolderAssetSourceTests.DoesNotFollowLinkedDescendants()",
+          "name": "DoesNotFollowLinkedDescendants",
+          "owner": "FolderAssetSourceTests",
+          "kind": "method_declaration",
+          "line": 99,
+          "declaration_sha256_lf": "290cb5dc45210f3a93bc8704a54499ca093128d21b2bf5b75fb22191470185ad",
+          "has_body": true,
+          "review_status": "unchanged_declaration_from_base"
+        }
+      ],
+      "automatic_or_primary_declarations": []
+    }
+  ]
+}

@@ -66,6 +66,22 @@ public sealed class FolderAssetSourceTests : IDisposable
                 TestContext.Current.CancellationToken));
     }
 
+    /// <summary>A supplied occurrence token is rejected even when the unqualified loose-file path exists.</summary>
+    [Fact]
+    public async Task RejectsOccurrenceReferencesWithoutOpeningTheMatchingLoosePath()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_root, "source", "same.txt"), "actual loose bytes",
+            TestContext.Current.CancellationToken);
+        await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
+        await Assert.ThrowsAsync<NotSupportedException>(async () =>
+            await source.OpenReadAsync(new AssetReference(source.Id, "same.txt", "entry:1"),
+                TestContext.Current.CancellationToken));
+        await using var input = await source.OpenReadAsync(new AssetReference(source.Id, "same.txt"),
+            TestContext.Current.CancellationToken);
+        using var reader = new StreamReader(input);
+        Assert.Equal("actual loose bytes", await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Verifies cancellation is observed even when a folder contains no files.</summary>
     [Fact]
     public async Task CanceledEmptyEnumerationThrows()

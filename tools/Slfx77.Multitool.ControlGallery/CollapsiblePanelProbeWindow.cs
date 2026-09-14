@@ -129,7 +129,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 ["Library"] = "Library", ["Inspector"] = "Inspector",
                 ["Section.Details"] = "Details", ["Section.Layers"] = "Layers", ["Section.Export"] = "Export"
             },
-            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "Bibliothèque", ["Inspector"] = "Inspecteur" }
+            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "BibliothÃ¨que", ["Inspector"] = "Inspecteur" }
         }, culture, pseudo);
 
     /// <summary>Observes real native activation before any focus assertion can run.</summary>
@@ -371,10 +371,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _localization.Language.SetLanguage("fr-FR");
         await AdvanceLayoutAsync();
         var expand = Part<Button>(_left, "ExpandButton");
-        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "Bibliothèque",
+        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "BibliothÃ¨que",
             "Language change must retain collapse state while refreshing the hidden default title.");
-        Require(AutomationProperties.GetName(expand).Contains("Bibliothèque", StringComparison.Ordinal) &&
-            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("Bibliothèque", StringComparison.Ordinal),
+        Require(AutomationProperties.GetName(expand).Contains("BibliothÃ¨que", StringComparison.Ordinal) &&
+            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("BibliothÃ¨que", StringComparison.Ordinal),
             "The real expand command and never-opened tooltip must use the current domain title.");
         Require(ReferenceEquals(VisualTreeHelper.GetParent(_body), bodyParent) && _bodyLoads == 1 && _bodyUnloads == 0 &&
             ReferenceEquals(_right.HeaderContent, _header) && ReferenceEquals(_header.SelectedItem, _export),
@@ -745,7 +745,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 localEqualsUnset = Equals(local, DependencyProperty.UnsetValue),
                 localReferenceEqualsUnset = ReferenceEquals(local, DependencyProperty.UnsetValue),
                 localNativeIdentity = InspectNativeIdentity(local, DependencyProperty.UnsetValue),
-                bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter) });
+                bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter),
+                retainedState = InspectSplitterNameState(), directBindings = InspectDirectSplitterBindings() });
             var depth = 0;
             for (var style = _splitter.Style; style is not null && depth < 4; style = style.BasedOn, depth++)
                 foreach (var setter in style.Setters.OfType<Setter>().Take(32))
@@ -755,6 +756,53 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                             valueType = setter.Value?.GetType().FullName, valueText = setter.Value as string });
         }
         return name;
+    }
+
+    /// <summary>Reads the existing helper's retained state without calling its reconciliation or changing a property.</summary>
+    /// <returns>Bounded reflection diagnostics over this maintained implementation, or its explicit failure.</returns>
+    private object InspectSplitterNameState()
+    {
+        try
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var property = (DependencyProperty)typeof(SplitterPresentation)
+                .GetField("NameBindingProperty", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+            var state = _splitter.GetValue(property);
+            if (state is null) return new { present = false };
+            var type = state.GetType();
+            var retained = type.GetField("_binding", flags)?.GetValue(state) as Binding;
+            var styleName = type.GetMethod("HasStyleName", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                ?.Invoke(null, [_splitter.Style]);
+            return new { present = true, type = type.FullName,
+                disposed = type.GetField("_disposed", flags)?.GetValue(state),
+                updating = type.GetField("_updating", flags)?.GetValue(state), hasStyleName = styleName,
+                path = retained?.Path?.Path, sourceIsTarget = ReferenceEquals(retained?.Source, _splitter) };
+        }
+        catch (Exception exception) { return new { error = DescribeResourceFailure(exception) }; }
+    }
+
+    /// <summary>Compares plain and attached paths on separate, unmounted native controls; the accepted target is untouched.</summary>
+    /// <returns>Native property and expression observations for exactly two diagnostic bindings.</returns>
+    private object[] InspectDirectSplitterBindings()
+    {
+        var observations = new List<object>(2);
+        foreach (var attached in new[] { false, true })
+        {
+            var target = new GridSplitter();
+            try
+            {
+                SplitterPresentation.SetLocalizedName(target, "Direct attached default");
+                var binding = new Binding { Source = attached ? target : _inspector,
+                    Path = new PropertyPath(attached ? "(Slfx77.Multitool.WinUI.Layout.SplitterPresentation.LocalizedName)" : nameof(TextBox.Text)),
+                    Mode = BindingMode.OneWay };
+                target.SetBinding(AutomationProperties.NameProperty, binding);
+                observations.Add(new { attached, value = AutomationProperties.GetName(target),
+                    expressionPresent = target.GetBindingExpression(AutomationProperties.NameProperty) is not null });
+            }
+            catch (Exception exception) { observations.Add(new { attached, error = DescribeResourceFailure(exception) }); }
+            finally { target.ClearValue(AutomationProperties.NameProperty); }
+        }
+        return observations.ToArray();
     }
 
     /// <summary>Compares projected native objects by canonical IUnknown identity without changing any property.</summary>

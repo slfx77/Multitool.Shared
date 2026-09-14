@@ -61,6 +61,12 @@ consumer integration and acceptance retain separate states. The review is ready 
 has a disposition and each shared boundary has a concrete consumer example and
 parity criteria; an unreviewed route is not silently treated as unsupported.
 
+The accepted consolidated completion plan is now mapped in the
+[concrete workflow and ownership design](architecture/shared-workflow-design.md),
+with source-hashed route inventories and per-application checklists. Custom codec
+sessions and session-only panel state are part of that design; all previous
+feature and acceptance scope remains.
+
 ## Reusable layouts and implementations
 
 These are composition families, not a request to create a new framework for each

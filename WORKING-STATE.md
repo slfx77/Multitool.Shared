@@ -3,15 +3,21 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: architecture planning before further consumer migration.** The
-owner requested an all-application requirements/layout/interface review followed
-by one application migration at a time. The order is AWE, Neversoft, Bethesda,
-then Oregon Trail; all six milestones and TB1–TB6 remain. The current planning
-files are `docs/serial-application-migration.md`, the application workflows and
-the completion/coverage ledgers. Application source is unchanged during this
-review. The last completed implementation/acceptance checkpoint is the Archive
-waveform work below, recorded in Shared `main` commit `7431de4`.
-See [the sequencing refinement](docs/serial-application-migration.md).
+**Current task: implement the accepted consolidated completion plan.** The first
+step is the all-application architecture gate, followed by AWE as the sole active
+consumer migration. The architecture route/component gate is complete, with 612 source hashes checked
+under `docs/architecture/`; its JSON files bind actual source
+registrations and hashes to the four checkpoints below. Shared now contains the portable catalog-load extraction at `e825b45`: Core
+Release build passed with 37 warnings/zero errors, and the full Core suite passed
+646 cases with six explicit skips. AWE source and its pin remain unchanged at this gate checkpoint. Adoption follows
+a reviewed stale-request guard in the extracted implementation, followed
+by injected workflow context and persistent pane adoption. Neversoft, Bethesda and OTV remain pinned.
+
+See [the route and component map](docs/architecture/shared-workflow-design.md).
+The accepted custom-codec bridge and session-only panel state are included. All six
+milestones, original IDs, TB1–TB6 and unfinished acceptance work remain active.
+The last completed implementation/acceptance checkpoint is Archive waveform work,
+recorded in Shared `main` commit `7431de4`; the last sequencing commit is `8f0574d`.
 
 The owner requested real Windows GUI builds and startup checks on September 14
 (UTC), explicitly waiving the memory admission threshold for this pass. All four
@@ -60,7 +66,7 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared streaming WAVE reader and process fixture repair; committed at `b9d869a47cc92427018e24bcd7fef58d1fb4fe51`; Media suite 421 passed, one platform skip |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared catalog-load extraction at `e825b450b004f19c17859783e30be8144a6f8da1`; Core build and full suite pass (646 passed, six skips). WAVE/media acceptance remains tied to the earlier source. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
 | `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Shared Archive waveform adoption at `8e0aadc8d4690b6257564651eedeb07504abeeb1`; current Windows/portable builds, 613 ordinary tests and native waveform checks pass. Earlier native geometry acceptance remains at `a58997c` |

@@ -27,6 +27,12 @@ waveforms are additions to these workflows. The current checkpoints and unfinish
 camera, inspection, maps, domain, recovery and quality work remain active. The scope
 document records requirements and defaults; it does not mark them implemented.
 
+The [route/component map](architecture/shared-workflow-design.md) contains the
+all-application registration census, concrete ownership boundaries and ordered
+consumer checklists. Panel widths/collapse state are session-only; view-mode
+preferences remain persistent. Custom codecs feed the existing native player
+through one shared decoded-media bridge.
+
 ## Work assignment
 
 The active work begins with a read-only architecture survey of all four consumers,

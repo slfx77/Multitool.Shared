@@ -27,6 +27,23 @@ checkouts and changed files. The [video archive continuation](completion-program
 separates implementation, consumer integration and acceptance. Historical build,
 codec and native results below retain their original source boundaries.
 
+## Current architecture and adoption boundary
+
+The accepted consolidated completion plan retains all rows below. Its
+[source-hashed route/component map](architecture/shared-workflow-design.md)
+provides current route dispositions and ordered AWE, NMT, BMT and OTV checklists.
+Historical measurements below remain tied to their original source. In
+particular, the current Bethesda route census includes the classic raster/layer
+Maps path; the earlier measured absence of classic maps is not its current route
+inventory and does not establish current per-game rendering acceptance.
+
+| Scope | Shared implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| Workflow registration, injected context and shared layouts | Existing shell/lifetime/control primitives; remaining extraction specified | Partial in all four; AWE becomes active first | Route review precedes further UI migration; interaction and publish gates remain |
+| Exact-snapshot catalog loading | AWE-owned implementation selected for extraction | Seven AWE folder panes; Archive already explicitly bound | Existing source-load evidence retained; moved implementation requires new checks |
+| Custom decoded-media bridge | Existing native session and sample cursors; coordinated bridge outstanding | Existing game-specific playback paths retained | Codec/revision, seek/A-V, buffer lifetime and shutdown gates outstanding |
+| Collapsible panels | Existing shared and richer BMT helpers need consolidation | Existing optional panels retained | Session-only state, keyboard/focus and lifecycle gates outstanding |
+
 ## Baseline
 
 Source snapshots include tracked modifications and nonignored untracked source.

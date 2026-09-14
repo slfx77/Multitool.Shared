@@ -96,5 +96,22 @@
     "Actual GUI lifecycle, keyboard, localization and rendered corpus parity",
     "Archive FFmpeg integration",
     "Windows GUI publishes, Linux and macOS checks"
-  ]
+  ],
+  "followupAdmission": {
+    "startedUtc": "2026-09-14T03:33:17.8592679Z",
+    "finishedUtc": "2026-09-14T03:35:20.3006358Z",
+    "sourceCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+    "consumerCommit": "5da97adf5b85d349900484e2e4bfe1c845396eb1",
+    "sharedCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+    "sourceValidationAfter": true,
+    "freeGiBAtRequest": 2.788806915283203,
+    "minFreeGiB": 4,
+    "exitCode": 1,
+    "coordinatorExitCode": 1,
+    "receipt": "TestOutput/archive-streaming-v1/SharedTestsV8/exit.json",
+    "receiptSha256": "108602f89de2d77ba646d745cc7b3dde3ac1cd9fa5681146b97b6d4ea1abbc07",
+    "sdkStarted": false,
+    "result": "Timed out waiting for build admission; no tests ran.",
+    "payloadUnchanged": true
+  }
 }

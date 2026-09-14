@@ -23,17 +23,18 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Distinct asset occurrences and protected archive poster input; committed at `d5072749a83f68d4b31947305f657153a77075ca` |
-| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Original archive occurrence routing and video poster adoption; committed at `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Protected poster cleanup diagnostic correction; committed at `8301d91b9ab9317a0e2b06a38a92da462107574c` |
+| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Poster branch diagnostic correction and matching Shared pin; committed at `5da97adf5b85d349900484e2e4bfe1c845396eb1` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Neutral skin-placement correction and production-shaped tests; committed at `69863e2cd33c13d38d86f4c0276be251ef695a8d` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Active edits after `54175f2f`: deferred GLB preparation, ordinary native ASE admission and retained fallback after rendering failure |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Deferred GLB preparation, ordinary native ASE admission and retained fallback; committed at `78e68056773e475209d104412d23d14b663a0a68` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned-image/inspection 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
-now checked out at `d5072749a83f68d4b31947305f657153a77075ca`. Application originals
+now checked out at `8301d91b9ab9317a0e2b06a38a92da462107574c`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
-isolated material checkout above. AWT's existing integration checkout is now being
-edited; OTV and CorpusTool are unchanged in this increment. No pushes or releases are included.
+isolated material checkout above. AWT's existing integration checkout retains its
+Shared `0aee5673` pin. All three newly committed candidates are clean; OTV and
+CorpusTool are unchanged in this increment. No pushes or releases are included.
 
 ## Files in the newest implementation checkpoint
 
@@ -50,11 +51,28 @@ The matching Neversoft files are `Core/Formats/ExploreArchiveSource.cs`,
 FFmpeg poster adapters, `App/Tabs/VideoBrowserPresentation.cs` and the archive
 loader in `VideoConverterTab.xaml.cs`. The browser retains original entry
 references through sorting/filtering and drains workers before releasing leases.
-The exact Shared and Neversoft commits above passed focused portable verification:
-all 43 new Shared cases and 21 new Neversoft cases passed. Analyzer corrections
-are now being made in those candidates and require their own verification.
+Shared `d507274` and Neversoft `f4e4b830` passed focused portable verification:
+all 43 new Shared cases and 21 new Neversoft cases passed. The subsequent analyzer
+corrections in the current candidates require their own verification.
 Native interaction and corpus acceptance remain pending.
 See the [occurrence/poster checkpoint](docs/completion-program-2026-09-12.md#archive-occurrences-and-protected-video-posters).
+
+**Latest correction:** `CachedVideoPoster.cs` now retains the original exception
+and stack while finishing input cleanup outside `finally`; five new regression
+cases cover primary, cleanup-only and late-cancellation failures. The occurrence
+JSON test reuses its expected property-name array. NMT adds braces to seven
+existing poster branches. Source hashes are reviewed and committed; the new
+Shared test request timed out before SDK execution at 2.789 GiB free.
+
+**AWT native candidate:** `ModelsTab.xaml.cs` and `ModelPreviewPreparation.cs`
+defer GLB until browser fallback or export. `MainWindow.xaml.cs`,
+`AseNativeModelPresenter.cs` and `ObservedNativeSourceLease.cs` configure the
+capability-admitted native viewer during ordinary startup with optional tracing.
+Late failures retain exact request/source ownership and tracked fallback work.
+`ModelViewerControl.xaml.cs` invalidates pending loads before initialization and
+clears its recovery bytes when explicitly cleared. Nine preparation and three
+lease cases are authored but unrun. All nine affected C# files match their staged
+source reviews; no Windows build or native acceptance is asserted.
 
 **Previous streaming checkpoint:** Shared Core `IO/ReadOnlyFileRangeStream.cs`
 and its portable tests add borrowed-handle bounded reads. In the Neversoft
@@ -125,6 +143,7 @@ commit adopted that exact Shared license checkpoint without changing application
 | Shared occurrence/poster tests | `d507274`: **102 Core passed, two skipped; 38 Media passed, one skipped**. All 43 new Shared cases passed. Existing skip conditions are recorded in the compact validation record below. |
 | Neversoft occurrence/poster build and tests | `f4e4b830` with Shared `d507274`: **zero build errors, 749 warnings**, 4:04.81; **616 tests passed, zero failed, 57 skipped**, 33.821 seconds. All 21 new cases and the unchanged worldzone regression passed. GUI is excluded from this target. |
 | Earlier admission request | `SharedTestsV6` timed out before SDK execution with 1.552 GiB free. Later V7 requests passed unchanged admission rules after the owner freed memory. |
+| Follow-up correction request | Shared `8301d91` / NMT `5da97adf`: `SharedTestsV8` timed out before SDK execution after two minutes, with 2.789 GiB free at request; exact-source revalidation passed. Five new Shared cleanup cases and twelve AWT cases remain unrun. |
 | Native GUI and releases | Neither these portable checks nor source review establishes GUI adoption, playback fidelity, private-corpus parity or platform publish readiness. |
 
 The successful runs followed the owner freeing memory. Receipts in Shared main's

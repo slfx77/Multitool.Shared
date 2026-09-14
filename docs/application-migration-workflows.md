@@ -44,7 +44,12 @@ the actual Explore owner. Original archive-table occurrences now have separate
 shared identities, and the video gallery uses them for protected VID1/STR poster
 caching and existing FFmpeg poster processing. All 43 new Shared cases and 21 new
 NMT cases passed at these exact commits. Follow-up analyzer corrections are active
-in the same candidate checkouts.
+in the same candidate checkouts and now committed: NMT `5da97adf` pins Shared
+`8301d91`. This removes seven poster brace findings and the Shared cleanup/test
+diagnostics without changing the tested CLI regression or output conventions.
+Five new Shared cleanup cases require execution. `SharedTestsV8` timed out at
+memory admission before SDK execution; the V7 successes remain tied to their
+earlier exact sources.
 
 The earlier Shared focused run passed 26/26 at `a00bf9d4`; Neversoft's portable
 build passed at `5aa13424` with zero errors and 746 warnings. The test-only
@@ -66,15 +71,19 @@ source provenance. Eleven new synthetic cases and stronger corpus correspondence
 checks are committed but unrun. Production legacy dispatch remains until parity
 passes; this does not complete material or native-viewer adoption.
 
-AWT's current complete candidate is `54175f2fd7bc8ce723053ea2f778386dc31f951a`
+AWT's current complete candidate is `78e68056773e475209d104412d23d14b663a0a68`
 in `C:/dev/Multitool-validation/20260912-integration/AweMultitool`, with Shared
 `0aee56736c1b2d0c29dc0987b8bde43152d2c85e`. Source inspection confirms the
 `--viewer-parity` route and eligible ASE native presenter already exist. The next
-native step is now being implemented in this candidate: enabling admitted scenes
+native step is now committed in this candidate: enabling admitted scenes
 during normal launch, separating normalized loading from mandatory GLB generation,
 and retaining safe fallback work after delayed rendering failures. Active files
 are `ModelsTab.xaml.cs`, `ModelPreviewPreparation.cs`, `MainWindow.xaml.cs`,
-`AseNativeModelPresenter.cs` and `ObservedNativeSourceLease.cs`, with focused tests.
+`AseNativeModelPresenter.cs`, `ObservedNativeSourceLease.cs` and
+`ModelViewerControl.xaml.cs`, with twelve focused new tests. The fallback viewer
+invalidates its generation before initialization and clears cached recovery bytes
+on explicit clearing, preventing stale content from reappearing. Source-hashed
+reviews cover all nine affected C# files and preserve unrelated callables.
 Current portable/native parity and lifecycle checks remain required; these edits
 do not yet establish an accepted default-renderer migration.
 

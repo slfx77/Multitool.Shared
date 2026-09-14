@@ -1328,3 +1328,38 @@ payloads; bounded poster copying does not establish end-to-end decoder memory.
 Nested archives remain separate source owners. Current original-name/provenance,
 CLI conventions, output planning and independent recovery workflows are preserved.
 M1–M6 and all TB1–TB6 acceptance requirements remain active.
+
+## Poster diagnostics and AWT native preparation
+
+Shared `8301d91b9ab9317a0e2b06a38a92da462107574c`, adopted by NMT
+`5da97adf5b85d349900484e2e4bfe1c845396eb1`, follows the verified poster checkpoint.
+Shared preserves the original processing exception and stack through input
+cleanup without throwing from `finally`; five new cases cover primary and
+cleanup failures, including disposal-triggered cancellation. The JSON test keeps
+the same expected names in a static array. NMT adds braces to seven existing
+poster branches. Scoped source reviews retain historical evidence separately.
+
+The exact-source `SharedTestsV8` request ran September 14, 03:33:17–03:35:20 UTC
+and timed out before SDK execution at the unchanged 4 GiB gate (2.789 GiB free at
+request). Source revalidation passed. No test result is claimed for this later
+revision; the five new cases, NMT correction build and consumer runtime remain
+outstanding. The receipt is `TestOutput/archive-streaming-v1/SharedTestsV8/exit.json`.
+
+AWT `78e68056773e475209d104412d23d14b663a0a68` retains Shared `0aee5673` and
+continues M4 in the existing application candidate. It prepares its full model
+document before native admission, then invokes the existing GLB writer only for
+fallback or export. Successful bytes are reused; failed/canceled exports remain
+retryable. Native startup no longer requires a developer trace. Exact late-failure
+notifications drive tracked fallback work with fresh matching source leases;
+inactive panes defer loading and source/selection replacement invalidates it.
+The existing fallback viewer assigns load identity before initialization and
+clears recovery bytes with explicit clearing, so stale payloads cannot return.
+
+Nine preparation cases and three actual session-lease cases are authored but
+unrun. Two callable reviews cover 91 changed/new and 118 preserved authored
+callables across nine C# files. Independent source review, syntax/diff checks
+and staged hash correspondence passed. Windows build, actual native frames,
+source replacement, failure recovery, shutdown, corpus/material/animation parity
+and publish checks remain required. Native offscreen capture and replacement of
+the richer backends remain outstanding. No original checkout, corpus, backup
+generation or publication changed in this increment.

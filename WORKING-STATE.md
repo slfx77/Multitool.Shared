@@ -3,34 +3,37 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: fix native section-label wrapping exposed by AWE Scenes, then finish side-panel acceptance.** AWE is the only active
-consumer. Neversoft, Bethesda and Oregon Trail keep the exact pins below. All six
-milestones, original requirements, TB1–TB6 and unfinished acceptance remain open.
-The all-application architecture gate passed at `7ff5a25`, with 612 source hashes
-checked; this work follows its [component map](docs/architecture/shared-workflow-design.md).
+**Current task: complete AWE side-panel workflow checks and repair the remaining narrow-layout issues.**
+AWE is the only active consumer. Neversoft, Bethesda and Oregon Trail retain their
+recorded pins. All six milestones, original requirements, TB1–TB6 and unfinished
+acceptance remain open. The all-application architecture gate passed at `7ff5a25`,
+with 612 source hashes checked; this follows its
+[component map](docs/architecture/shared-workflow-design.md).
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | Committed `c38f542ac92c2fa44820ffe7cfcaa86d7eead8fc`: `App/Tabs/{Scenes,Models,Textures,Scripts,Levels}Tab.xaml/.cs`, `ScriptsTab.Audio.cs`, one `Scripts.Items` resource and scoped reviews | Locked Release/PDB checks pass. Pending changes adopt Shared ResponsiveSelectorBar in Audio/Grids/Scenes/Models/Textures and label Scenes layer checkboxes. Scenes visual acceptance awaits this fix; Scripts/Models/Textures/Levels helpers are prepared |
-| Shared implementation checkout | Committed `fd614a6d5d29c385cb47ee09d228308a1ce8709c` fixes collapsed maximum bounds. Active files: `ResponsiveSelectorBar.cs` and `CollapsiblePanelProbeWindow.cs` add native wrapping and full-text layout checks | At fd614a6 the native probe passes 12 cases / 71 assertions. Responsive selector build/probe and actual Scripts adjacent-splitter drag remain pending |
-| Shared main | This active-work record, workflow/component ledgers and Gen4 acceptance report | Record exact implementation, integration and acceptance boundaries separately |
+| AWE integration checkout | Clean `8b8791afc071ad2f752a26151d312c1421693d88`, Shared `18e7115`: Audio/Grids/Scenes/Models/Textures inspector XAML uses the shared responsive native selector; Scenes layer checkboxes expose names and help | Release/source checks pass. Scenes header/layer/collapse checks pass; its existing count/action body row still needs a narrow-layout repair. Scripts, Models, Textures and Levels native checks continue |
+| Shared implementation checkout | Clean `18e711538cec13eb8355b04c9ce7d653b5196adb`: `ResponsiveSelectorBar.cs`, `NativeSectionWrapLayout.cs`, native probe and scoped reviews | Native probe passes 13 cases / 119 assertions, including wrapping, full text, themes, larger fonts, retained selection/focus. Actual consumer acceptance remains separate |
+| Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
-The new combined consumer build (`FolderPanelsGuiBuild1`) passes with 48 warnings
-and no errors in 62.03 SDK seconds. Its diagnostic identities exactly match the
-previous full dependency-emitting build: 23 application, eight Shared-owned and
-17 upstream warnings. Six assembly/PDB pairs match source; the runtime manifest
-has 641 files / 248,926,443 bytes. No new portable-suite result is claimed for this
-Windows-only delta. The Shared gallery build also passes with its unchanged 30
-warnings; its 12-case probe exits normally with no errors or forced cleanup.
-Per-pane acceptance still applies to the previous boundary until its new checks pass.
+AWE `ResponsiveInspectorGuiBuild1` passes with 48 warnings and no errors in
+66.76 SDK seconds. Six assembly/PDB pairs match source; its runtime manifest has
+641 files / 248,939,688 bytes. The Shared gallery build passes with 30 warnings
+and no errors; its six assembly/PDB pairs and 605 runtime files also match source.
+Owned warnings remain actionable. No new portable-suite result is claimed for this
+Windows-only change. See [the shared native result](docs/responsive-selector-native-20260914.md)
+for exact evidence and all four preserved earlier failed attempts.
 
-Scenes at `c38f542` / `fd614a6` renders the 640×6720 companion-backed scene. Its two
-`oil01` placements toggle independently, eight panel transitions retain state, and
-English/pseudo-localized scrolling retains the same 286-pixel offset. The third
-helper run passes its scripted checks, but screenshot review rejects clipped
-translated section labels: UIA had returned already-clipped bounding rectangles.
-That visual failure remains open. The first two runs also preserve their exact
-harness failures; neither is silently rewritten as product acceptance.
+Scenes at `8b8791a` / `18e7115` renders the 640×6720 companion-backed scene and
+passes the revised native helper with normal exit 0, unchanged source/payload/fixtures,
+and restored preferences. All 22 layer checkboxes expose their names/source summaries;
+two `oil01` placements toggle independently. Eight panel transitions retain state,
+and the English/pseudo-localized viewport retains its 286-pixel scroll offset.
+All three inspector captions now remain complete at both 360 and 300 DIP. The
+separate existing layer-count/action row is cramped at 300 DIP with translated
+text; it is not accepted as a completed layout. Scripts' first attempt stopped on
+a helper lookup for a decorative Border without an automation peer; the corrected
+helper uses the actual retained DetailsPane ScrollViewer. Other pane checks are pending.
 
 The latest scoped consumer acceptance is AWE
 `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3`, pinning Shared `c66326b`.
@@ -81,10 +84,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Collapsed bound correction at `fd614a6`; build and 71 native assertions pass. Responsive native selector implementation/probe is active. Earlier ownership/localization and Core/WAVE evidence retained. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Responsive native selector at `18e7115`; build and 119 native assertions pass. Earlier collapsed bounds, ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels at `ca97ab9` / Shared `c66326b` pass scoped Release/native acceptance; Remaining Scenes/Models/Textures/Scripts/Levels compositions are committed at `c38f542` / Shared `fd614a6`; Release/source checks pass, per-pane native acceptance active. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels at `ca97ab9` / Shared `c66326b` pass scoped Release/native acceptance; Remaining folder-panel compositions are at `c38f542`; responsive inspectors at `8b8791a` / Shared `18e7115` build and pass scoped Scenes checks, with a separate body-row repair and other per-pane native acceptance active. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
@@ -92,7 +95,7 @@ The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT's existing integration checkout now uses its
-Shared `fd614a6` pin. AWE and the Shared implementation candidate have the active
+Shared `18e7115` pin. AWE and the Shared implementation candidate have the active
 committed panel changes listed above; the other application candidates,
 OTV and CorpusTool source are unchanged in this increment. No pushes or releases
 are included.

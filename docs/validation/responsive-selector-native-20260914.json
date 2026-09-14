@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-09-14T12:14:16.246030+00:00",
+  "scope": "Shared native section wrapping and existing panel regression probe. Separate AWE consumer adoption and release gates remain pending.",
+  "source": {
+    "commit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "checkout": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1",
+    "cleanAtVerification": true,
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+        "sha256": "ca7dcf8bd9825727afc9d3f4ee865abddbc7187ddabaf688f30fc880b75609e8",
+        "bytes": 4905
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Layout/NativeSectionWrapLayout.cs",
+        "sha256": "c0736176dbb93408eb3c4a7ac49ac51da9c4bf7d48527b6336d366e0cf15f52f",
+        "bytes": 4210
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+        "sha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa",
+        "bytes": 44479
+      }
+    ],
+    "scopedReview": {
+      "path": ".worktrees/media-process-v1/docs/validation/responsive-selector-review-20260914.json",
+      "sha256": "c1ff21e0dfad269e0c9ea8d6fe518ceabe502cae29e1aaa59f68c23cd73e986c",
+      "bytes": 37538
+    }
+  },
+  "implementation": {
+    "control": "ResponsiveSelectorBar owns one literal native SelectorBar and forwards Items/SelectedItem/SelectionChanged. Existing item objects and native event sender/order remain intact.",
+    "layout": "NativeSectionWrapLayout uses native NonVirtualizingLayout, measures whole items at natural widths and arranges rows with their maximum measured heights; O(N) authored time and O(1) auxiliary state. Intended only for a few section controls, never virtualized asset galleries.",
+    "templateDependency": "Pinned Microsoft.WindowsAppSDK.WinUI 2.3.6 PART_ItemsView is an internal stock-template dependency. Missing part raises an explicit contract error; SDK/template updates require renewed native validation. No Microsoft template was copied.",
+    "license": "New owned implementation is covered by existing repository 0BSD LICENSE; imported SDK/dependency notices and obligations remain unchanged.",
+    "licenseReceipt": {
+      "path": ".worktrees/media-process-v1/LICENSE",
+      "sha256": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+      "bytes": 624
+    }
+  },
+  "build": {
+    "id": "ResponsiveSelectorGalleryBuild5",
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.19041.0",
+    "runtime": "win-x64",
+    "lockedRestore": true,
+    "exitCode": 0,
+    "warnings": 30,
+    "errors": 0,
+    "sdkElapsedSeconds": 45.22,
+    "warningScope": "No warning lines in the three changed/new selector/probe files. Existing dependency/other-source warnings are preserved; no new exception or remediation claim.",
+    "command": "dotnet build C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\Slfx77.Multitool.ControlGallery.csproj -m:1 -nodeReuse:false -c Release -p:RestoreLockedMode=true --framework net10.0-windows10.0.19041.0 -p:UseSharedCompilation=false",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/result.json",
+      "sha256": "a7f83cfe524cca4fcbf7707a4fb0bcc8e8e795eff01df0749f9de78e524e8061",
+      "bytes": 600
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/stdout.txt",
+      "sha256": "cab2b29ebda432701271c24bad5af907d80800b7eb27ac48b7b5a3bf133f936f",
+      "bytes": 29429
+    },
+    "stderr": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "payload": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/payload-correspondence.json",
+      "sha256": "f0a2b5ce6a4a545b459ead4daa34991cf260314d91ab280a1693f4347f725b95",
+      "bytes": 108543
+    },
+    "executable": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+    "executableSha256": "10158077062f1e2f08b62473ea07bd80373f43de6e0e5070408b0f175ab54d9f",
+    "verifiedRuntimeFiles": 605,
+    "runtimeBytes": 240610847,
+    "assemblyPdbPairs": [
+      {
+        "name": "Slfx77.Multitool.ControlGallery",
+        "physicalSourceFiles": 72,
+        "virtualGeneratedDocuments": 10,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-Slfx77.Multitool.ControlGallery.json",
+          "sha256": "ecc6ae52e53af2e72446b992c850b026227462752e7ad78a4257400bd6bd031c",
+          "bytes": 28986
+        }
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "physicalSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-SharpGLTF.Core.json",
+          "sha256": "157cc852912c1364da4e851f4b23fe2330644fe05fdb1c692de3682550765a5b",
+          "bytes": 40597
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "physicalSourceFiles": 144,
+        "virtualGeneratedDocuments": 17,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-Slfx77.Multitool.Core.json",
+          "sha256": "5c349dabb0f2cedd7a2374f1f667e8fc80fdd7b6eb71d0b975f3e592c1b94e5f",
+          "bytes": 52860
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "physicalSourceFiles": 47,
+        "virtualGeneratedDocuments": 0,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-Slfx77.Multitool.Media.json",
+          "sha256": "dac90f36486c60b4daa4cff62b686fe2799ba2b5d2a8954d5bf5a56948087cc2",
+          "bytes": 15287
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "physicalSourceFiles": 86,
+        "virtualGeneratedDocuments": 28,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-Slfx77.Multitool.WinUI.json",
+          "sha256": "c103216a6d5c50f3591d0fbbb66e247ee0fa6504d97a9f933dbd1cf73d10dde0",
+          "bytes": 41316
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "physicalSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveSelectorGalleryBuild5/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "sha256": "d01202b29174132083728efe63492f24ac1b31a5619670c006aec68ae02ce7cf",
+          "bytes": 18776
+        }
+      }
+    ],
+    "verification": "All 605 recorded runtime file sizes and hashes re-read successfully while writing this record. PDB receipt hashes and assembly/PDB hashes agree with payload receipt; original source-document verification is recorded in those receipts."
+  },
+  "native": {
+    "id": "ResponsiveSelectorProbe5",
+    "commandArguments": [
+      "--collapsible-panel-probe",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ResponsiveSelectorProbe5\\probe.json"
+    ],
+    "pid": 14028,
+    "exitCode": 0,
+    "forcedCleanup": false,
+    "completed": true,
+    "released": true,
+    "closed": true,
+    "passed": true,
+    "cases": [
+      {
+        "name": "mounted-slots",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "pixel-native-buttons",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "star-auto-native-buttons",
+        "passed": true,
+        "assertions": 7
+      },
+      {
+        "name": "collapsed-width-bounds",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "optional-splitter",
+        "passed": true,
+        "assertions": 5
+      },
+      {
+        "name": "original-splitter-visibility",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "focus-restoration",
+        "passed": true,
+        "assertions": 6
+      },
+      {
+        "name": "focus-fallback",
+        "passed": true,
+        "assertions": 5
+      },
+      {
+        "name": "center-focus-not-stolen",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "language-retains-collapsed-content",
+        "passed": true,
+        "assertions": 6
+      },
+      {
+        "name": "responsive-section-selector",
+        "passed": true,
+        "assertions": 48
+      },
+      {
+        "name": "clamp-disposal",
+        "passed": true,
+        "assertions": 3
+      },
+      {
+        "name": "panel-disposal",
+        "passed": true,
+        "assertions": 5
+      }
+    ],
+    "assertions": 119,
+    "responsiveAssertions": 48,
+    "phases": [
+      {
+        "phase": "wide-en-US-light",
+        "theme": "Light",
+        "fontSize": 14,
+        "inspectorWidthDip": 500,
+        "headerWidthDip": 458,
+        "headerHeightDip": 47,
+        "itemRows": 1,
+        "captions": 3,
+        "allUntrimmed": true
+      },
+      {
+        "phase": "wide-pseudo",
+        "theme": "Light",
+        "fontSize": 14,
+        "inspectorWidthDip": 500,
+        "headerWidthDip": 458,
+        "headerHeightDip": 47,
+        "itemRows": 1,
+        "captions": 3,
+        "allUntrimmed": true
+      },
+      {
+        "phase": "narrow-pseudo-light",
+        "theme": "Light",
+        "fontSize": 14,
+        "inspectorWidthDip": 300,
+        "headerWidthDip": 258,
+        "headerHeightDip": 86,
+        "itemRows": 2,
+        "captions": 3,
+        "allUntrimmed": true
+      },
+      {
+        "phase": "narrow-pseudo-larger-font",
+        "theme": "Dark",
+        "fontSize": 21,
+        "inspectorWidthDip": 300,
+        "headerWidthDip": 258,
+        "headerHeightDip": 152,
+        "itemRows": 3,
+        "captions": 3,
+        "allUntrimmed": true
+      },
+      {
+        "phase": "expanded-pseudo-larger-font",
+        "theme": "Dark",
+        "fontSize": 21,
+        "inspectorWidthDip": 300,
+        "headerWidthDip": 258,
+        "headerHeightDip": 152,
+        "itemRows": 3,
+        "captions": 3,
+        "allUntrimmed": true
+      }
+    ],
+    "retention": "Actual native SelectionItem provider changes selection with exact event counts; resize/language changes retain all three item instances and selection. Native collapse/expand restores actual selected-item focus without selection events; body remains below wrapped header.",
+    "sourceAndPayloadUnchanged": true,
+    "acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe5/acceptance.json",
+      "sha256": "90dcba029760e6b66abc1205c9f1667a6cd4b3d40dbae2d92065f98b95e06e21",
+      "bytes": 16553
+    },
+    "probe": {
+      "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe5/probe.json",
+      "sha256": "4f8155b3a5b521ebdd9d5661a8968bcc4e16e0543af7e1a36d1e290085e87e5a",
+      "bytes": 14639
+    },
+    "harness": {
+      "path": "TestOutput/awt-post-gui-20260914/run-collapsible-panel-v3.ps1",
+      "sha256": "df59bc11a3e9d22016c9fda66142b597978f5fb3fb209b723eaf29606f786ae2",
+      "bytes": 5019
+    },
+    "stdout": {
+      "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe5/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe5/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "previousAttempts": [
+    {
+      "id": "ResponsiveSelectorProbe1",
+      "sourceCommit": "b0b03e4fa67889b100079f5da18943c4e9cc12d3",
+      "pid": 52792,
+      "exitCode": -1073741189,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": false,
+      "closed": null,
+      "existingCasesPassed": 0,
+      "cause": "Managed SelectorBar subclass failed native stock-style type admission before report; TargetType SelectorBar was applied to native Control.",
+      "evidence": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe1/acceptance.json",
+          "sha256": "f0995613ca0a398152be618547d1b8160e75a6525acb102210ad7eef610b516d",
+          "bytes": 742
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe1/probe.json",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe1/stderr.txt",
+          "sha256": "42e1e2902d8224d42c69d6cb9034940ddedab792ee68ac412d753cd1600637a7",
+          "bytes": 427
+        }
+      ]
+    },
+    {
+      "id": "ResponsiveSelectorProbe2",
+      "sourceCommit": "b94ba86940dd9bddc45712a402d573feb73a7bfd",
+      "pid": 6708,
+      "exitCode": -1073741189,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": false,
+      "closed": null,
+      "existingCasesPassed": 0,
+      "cause": "GeneratedWinRTExposedType plus partial did not fix the same native stock-style failure; literal native composition replaced inheritance.",
+      "evidence": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe2/acceptance.json",
+          "sha256": "67a48623254c4b1b518b38ddffbc2dfade222482307a639fe2c3ab9eb41c9186",
+          "bytes": 741
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe2/probe.json",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe2/stderr.txt",
+          "sha256": "42e1e2902d8224d42c69d6cb9034940ddedab792ee68ac412d753cd1600637a7",
+          "bytes": 427
+        }
+      ]
+    },
+    {
+      "id": "ResponsiveSelectorProbe3",
+      "sourceCommit": "6b5bbc179e13315065ebd31e3ffeff39c8b876d1",
+      "pid": 37280,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": true,
+      "closed": true,
+      "existingCasesPassed": 12,
+      "cause": "Literal native composition started and all 12 existing cases passed. First wide-pseudo intrinsic oracle compared rounded DesiredSize 89 with rendered width 88.484375; independent measurement rounding was corrected without widening tolerance.",
+      "evidence": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe3/acceptance.json",
+          "sha256": "08cd0dde46d69752ab7e09c49726d14dbafa0a2209d786dd466ee7e316fc056b",
+          "bytes": 9284
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe3/probe.json",
+          "sha256": "a28228843601a89b4303bf29d189c178e769b2fd4067c4c5ba11713d6ad6307f",
+          "bytes": 8128
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe3/stderr.txt",
+          "sha256": "fd7e92312e0871c1e057baf7b8829d7dfe4a6c3d557d955b3047092ba7662531",
+          "bytes": 1365
+        }
+      ]
+    },
+    {
+      "id": "ResponsiveSelectorProbe4",
+      "sourceCommit": "e33f517ad2f944e0ede399ac1531264c20345225",
+      "pid": 57484,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": true,
+      "closed": true,
+      "existingCasesPassed": 12,
+      "cause": "Wide intrinsic measurements passed. Narrow native LinedFlowLayout squeezed Details into an 87-DIP item while complete text plus padding needed 113 DIP. Existing containment correctly rejected this product layout; natural-width native section wrapping replaced LinedFlowLayout.",
+      "evidence": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe4/acceptance.json",
+          "sha256": "d28f4ddded68818e3b8b11701ffe008e5f2104a2a429df88bb01c4a7f1f2ce8e",
+          "bytes": 12080
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe4/probe.json",
+          "sha256": "fb3362451ca811bdc4120b3b81cd4d391e65c911a4e96c4f4c78f052f419d657",
+          "bytes": 10688
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ResponsiveSelectorProbe4/stderr.txt",
+          "sha256": "8a36baeb5c4a59fbd4f820b188894209b02394905a4592a51f0b8f2c97fe4c24",
+          "bytes": 1387
+        }
+      ]
+    }
+  ],
+  "consumer": {
+    "application": "AweMultitool",
+    "adoptionCommitPrefix": "8b8791a",
+    "sharedPin": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "status": "Adoption checkpoint reported by root; its GUI build and actual consumer section/header acceptance are separate and pending here."
+  },
+  "limitations": [
+    "No actual AWE consumer acceptance is claimed by this gallery report.",
+    "No physical pointer or keyboard-arrow navigation test, complete DPI/text-scale matrix, other-platform run or publish/release gate.",
+    "Light/dark and 14/21-size text are actual measured cases; operating-system text-scale settings were unchanged.",
+    "Zero/infinite widths and mixed item heights are source-reviewed; the native fixture uses three uniformly styled sections.",
+    "A host must accommodate the widest individual item and desired multirow height.",
+    "No assets, media, game rendering, preferences, cross-window or program-wide quality completion claim."
+  ]
+}

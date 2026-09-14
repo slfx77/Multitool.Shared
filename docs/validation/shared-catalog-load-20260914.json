@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "scope": "Shared catalog-load extraction and AWE seven-folder-binding adoption; not complete AWE migration.",
+  "architectureCommit": "7ff5a25",
+  "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+  "applicationCommit": "ef8e9791d7916dc609c4e321a42653887f310487",
+  "buildsAndTests": [
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/SourceLoadCoreBuild2/result.json",
+      "sha256": "feb26c9dae7122d155199865e2d96298d2b2dd09f86cc3bde557bcdc3d0c9ea8",
+      "sourceCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "BuildCore",
+      "startedUtc": "2026-09-14T08:05:50.5335995Z",
+      "finishedUtc": "2026-09-14T08:06:11.2432557Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "summary": {
+        "warnings": 37,
+        "errors": 0
+      }
+    },
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/SourceLoadCoreTests2/result.json",
+      "sha256": "5e904d986639368511fbee2c8a2b5c3be24fe399f780208bbaad517f6a0ae3aa",
+      "sourceCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "TestCore",
+      "startedUtc": "2026-09-14T08:06:19.3294251Z",
+      "finishedUtc": "2026-09-14T08:06:29.9733485Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "summary": {
+        "passed": 647,
+        "skipped": 6,
+        "failed": 0
+      }
+    },
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/SourceLoadAwtBuild1/result.json",
+      "sha256": "d7657a63a601890082c9e08bbc9324715973430643a842a47b6b0d529c4d1533",
+      "sourceCommit": "ef8e9791d7916dc609c4e321a42653887f310487",
+      "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T08:07:10.3609153Z",
+      "finishedUtc": "2026-09-14T08:07:45.5675191Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "summary": {
+        "warnings": 49,
+        "errors": 0
+      }
+    },
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/SourceLoadAwtTests1/result.json",
+      "sha256": "94d7885ec0857ba0708659670d7e933ffa0bb21644be91b6aae2c10bc2d16ce5",
+      "sourceCommit": "ef8e9791d7916dc609c4e321a42653887f310487",
+      "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T08:08:02.4644280Z",
+      "finishedUtc": "2026-09-14T08:08:12.7701349Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "summary": {
+        "passed": 605,
+        "skipped": 191,
+        "failed": 0
+      }
+    },
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/SourceLoadGuiBuild1/result.json",
+      "sha256": "19f0a2a3fc96ae3405b7206345f38fd477a9bb2af2f0ec78926770e2329097c4",
+      "sourceCommit": "ef8e9791d7916dc609c4e321a42653887f310487",
+      "sharedCommit": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildGui",
+      "startedUtc": "2026-09-14T08:08:36.6261770Z",
+      "finishedUtc": "2026-09-14T08:09:57.1383883Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "summary": {
+        "warnings": 26,
+        "errors": 0
+      }
+    }
+  ],
+  "payload": {
+    "receipt": "TestOutput/archive-waveform-20260914/SourceLoadGuiBuild1/payload-correspondence.json",
+    "sha256": "f4b4c0b31b786623364ab0a1bdfd9e14004396aeb715a3f63814c92ac115377b",
+    "files": 639,
+    "assemblies": [
+      {
+        "virtualGeneratedDocuments": 52,
+        "name": "AweMultitool",
+        "pdbSha256": "7CA1891F1EEC1FEAC235C21D867D46E42C5FEC5BF6630CD622C96CDDCBD2E1DF",
+        "verifiedSourceFiles": 331,
+        "assemblySha256": "0D400B77FD09F6DBCD85D506E4A7FCDB2597569B7378B7F23D57729B0EAC1C47"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "name": "SharpGLTF.Core",
+        "pdbSha256": "6BA8708DD12DDA37F741BB614945E13867F38B6EE88007BD888096832E9D43BE",
+        "verifiedSourceFiles": 118,
+        "assemblySha256": "FC4A928C9BE136A1B16870E34DEF113B541B7374E5DD423F41EB6F5CBAC1114D"
+      },
+      {
+        "virtualGeneratedDocuments": 17,
+        "name": "Slfx77.Multitool.Core",
+        "pdbSha256": "AFE2F47F7E79AF9A87C6451E59CDBDE8F6430C12A76C5BD89C0A11066AA43E76",
+        "verifiedSourceFiles": 144,
+        "assemblySha256": "D7ABE8EC0C2D3238FD83901561C2AA1D11BC95E78E89807153603F03400318FC"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "name": "Slfx77.Multitool.Media",
+        "pdbSha256": "61D8D8FF3E4D72B8BC4F0BE53995609398F1A941DEE7C60314A2808FF34D2E8C",
+        "verifiedSourceFiles": 47,
+        "assemblySha256": "06913EFFF5B5660FF4CEAF57539B6990D4E8BACBE18E540EA1A3F8A9A5707A0B"
+      },
+      {
+        "virtualGeneratedDocuments": 25,
+        "name": "Slfx77.Multitool.WinUI",
+        "pdbSha256": "AF4A41B8D9E19A9DBE0F7C6F1DC313F03359CB6CF962713B42B9FD8EB17439E4",
+        "verifiedSourceFiles": 76,
+        "assemblySha256": "4261B939A236C2A8D3A2A1563AA3D05660760713445A8DFFE2DBAAC43BBDB43E"
+      },
+      {
+        "virtualGeneratedDocuments": 2,
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "pdbSha256": "8DB25EF0A3701B826D9D4F62F9D1D8C1488EAC162EC3E393298B289DC11170FE",
+        "verifiedSourceFiles": 53,
+        "assemblySha256": "097C1E9274D108CA618B8B8CCC2D1ACB97BCB81008FBCCDBBE91C810B5F2998B"
+      }
+    ],
+    "compiledLoader": {
+      "Algorithm": "SHA256",
+      "CompiledHash": "40E486F855273F1438DBAB23483C45B50CC5AF6C955A3FBAB5386B85DE67BC8F",
+      "Kind": "VerifiedFile",
+      "Path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Browsing\\BrowserSourceLoad.cs"
+    },
+    "applicationHasLocalLoaderDocument": false
+  },
+  "native": {
+    "directory": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1",
+    "checks": {
+      "startupRendered": true,
+      "distinctGeometricPicks": [
+        {
+          "node": 0,
+          "occurrence": 0,
+          "sourceGeneration": 1,
+          "kind": "PosedTriangle"
+        },
+        {
+          "node": 1,
+          "occurrence": 1,
+          "sourceGeneration": 1,
+          "kind": "PosedTriangle"
+        }
+      ],
+      "dragAddedNoPick": true,
+      "cameraAndRequestRetainedAcrossSettings": true,
+      "oneNativeAdoption": true,
+      "sourceAndGraphicsBalanced": true,
+      "normalExit": {
+        "processId": 31544,
+        "hwnd": 21956220,
+        "exitCode": 0,
+        "hwndGone": true
+      }
+    },
+    "eventCounts": {
+      "route-opened": 1,
+      "presentation-active": 8,
+      "native-cleared": 2,
+      "native-state": 43,
+      "camera-input": 16,
+      "admission": 1,
+      "native-source-acquired": 1,
+      "native-adopted": 1,
+      "inspection": 2,
+      "native-source-released": 1,
+      "native-disposed": 1,
+      "native-graphics-released": 1,
+      "window-owners-released": 1,
+      "trace-closed": 1
+    },
+    "artifacts": [
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/trace.jsonl",
+        "sha256": "22eef6624924066698f6fad51332559b94c308311f98b9c83ea295c42787c98b"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/interaction.json",
+        "sha256": "52c1e5a245a7b506f9009169a9f57c79558e545b70f5ee5497018581e92b9f13"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/initial.png",
+        "sha256": "957457eec28226f5b95b292edc9e0813c5686eb8f06044752be67b5a7d2deec0"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/after-orbit.png",
+        "sha256": "d07ef282f6976dd162f0123fd6c18163de0b7ad9e04835cdc991b2793bcdb8cc"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/returned.png",
+        "sha256": "d07ef282f6976dd162f0123fd6c18163de0b7ad9e04835cdc991b2793bcdb8cc"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/SharedSourceLoad1/returned-stable.png",
+        "sha256": "f04f81fe81de831cefa03e889bbea6dea3306f1053de23ae1716a1916f1e7931"
+      }
+    ]
+  },
+  "warningReconciliation": {
+    "prior": 26,
+    "current": 49,
+    "removedMovedTest": 1,
+    "reemittedUnchangedShared": 7,
+    "reemittedUnchangedImportedSharpGltf": 17,
+    "newDiagnosticIdentities": 0,
+    "sharedBacklog": [
+      "ThumbnailDiskCache CA2016 x3",
+      "SortedTableView CA1010 / CS1591",
+      "ProcessDiagnosticBuffer CA1305",
+      "PamVideoPosterDecoder CA1859"
+    ]
+  },
+  "limits": [
+    "Windows portable execution only; current Linux/macOS tests and published binaries remain open.",
+    "Six Shared symlink cases lack Windows privilege; AWE191 explicit fixture/platform cases not executed.",
+    "Native fixture is opaque/unlit and geometric picking only; rich fidelity, maps, portraits and source replacement during preparation not established.",
+    "Workflow context injection, singleton removal and remaining full application adoption are next work.",
+    "No public push, release, clone, worktree, full payload copy or routine backup generation."
+  ]
+}

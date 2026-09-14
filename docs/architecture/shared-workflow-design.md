@@ -69,7 +69,8 @@ pane factories. Archive's explicit binding supplies a current consumer example.
 NMT's six remaining path-only callbacks use this same boundary during its pass.
 
 Preserve AWE Models' visible direct-file opening action: it cancels that pane's
-folder scan and replaces its catalog with one chosen ASE/GLB/Granny entry. It is
+folder scan and replaces its catalog with one chosen GLB/Granny entry. Its picker
+accepts `.grn`, `.gr2` and `.glb`; ASE uses folder/parity routes. This action is
 not a source-toolbar alias. Its adapter must retain the selected input explicitly;
 do not silently reopen the whole Explore folder or claim that a lease on an
 unrelated folder owns the selected file. Scenes and Grids currently produce

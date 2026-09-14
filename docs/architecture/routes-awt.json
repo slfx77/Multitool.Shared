@@ -999,7 +999,7 @@
           "ExportPanelItem"
         ],
         "dispositions": [
-          "Visible Open model action accepts ASE/GLB/Granny and replaces only this pane catalog after canceling its folder scan. It is not a source-toolbar alias; workflow-context injection must preserve this explicit-file mode.",
+          "Visible Open model picker accepts .grn/.gr2/.glb (ASE uses folder/parity routes) and replaces only this pane catalog after canceling its folder scan. It is not a source-toolbar alias; workflow-context injection must preserve this explicit-file mode.",
           "Search/model selection, Details/Export subpanes, collision inclusion and format-specific animation selection remain.",
           "Choose/Clear explicit GR2 clip and own animation selection retain skeletal behavior; they are not completed by opaque/unlit native ASE rendering.",
           "Export GLB, textures and all are distinct actions; no export cancel button currently appears. NativeSceneView/inspection is admitted ASE pilot only; local WebView fallback remains."

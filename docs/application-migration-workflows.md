@@ -46,6 +46,12 @@ shared component or mounting a shell alone does not complete an application pass
 Builds use the [shared checkout exclusion and two-slot pool](build-coordination.md),
 and native interaction runs have one desktop owner at a time.
 
+The first component after the completed architecture gate is now accepted within
+its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979`.
+See [builds, tests and native interaction](shared-catalog-load-20260914.md).
+AWE remains active; [workflow context injection](architecture/awt-workflow-context-next.md)
+is next. Other application checkpoints are unchanged.
+
 ## Current implementation checkouts
 
 The September 14 Windows GUI pass builds the current candidates directly and

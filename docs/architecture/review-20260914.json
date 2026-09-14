@@ -8,7 +8,7 @@
       "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
       "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
       "inventory": "docs/architecture/routes-awt.json",
-      "inventorySha256": "d2131bf8f747f6aedc52e33b5860095edd6681b15ea121cc0535c69ea1789689",
+      "inventorySha256": "e3268f0ce0df1c49407dc023f38a2e5b8dffd97f6a5ab8a1c871f3d6a7cc4220",
       "verifiedSourceFiles": 109,
       "sourceClean": true,
       "requirementsValid": true
@@ -50,5 +50,8 @@
     "NeversoftMultitool",
     "BethesdaMultitool",
     "OregonTrailViewer"
+  ],
+  "corrections": [
+    "Verified ModelsTab.xaml.cs picker filters .grn/.gr2/.glb; ASE remains a folder/parity input, not a direct-picker extension. Source hashes and counts unchanged."
   ]
 }

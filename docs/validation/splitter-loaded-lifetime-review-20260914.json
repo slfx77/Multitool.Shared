@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "recordedDate": "2026-09-14",
   "baseline": "9322344f1114b307663044fcaf466ad6f96a1944",
-  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed.",
+  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed. The first native attempt at 27ac4168 reached the new baseline before removal and observed the unresolved Toolkit URI despite current English LocalizedName; a bounded exact-name readiness wait now replaces the one-pass readiness assumption. The assertion value is unchanged.",
   "hashDefinition": "Physical UTF-8 file bytes and exact tree-sitter declaration spans, with LF hashes. Whole-file hashes bind added documentation/fields and existing bodies. Existing parser gaps for empty collection expressions are recorded explicitly.",
   "invalidationPolicy": "Source/declaration hash changes invalidate the affected review; changes to SplitterNameBinding invalidate the native lifecycle claim until current committed payload validation.",
   "accounting": {
     "sourceFiles": 2,
-    "authoredCallableSpans": 28,
+    "authoredCallableSpans": 31,
     "newCase": "splitter-unloaded-binding-lifetime",
     "preservedCases": 14,
     "preservedHistoricalAssertions": 143,
@@ -23,7 +23,7 @@
     "The control owns event subscriptions; helper-to-target reference remains weak, no new window/source/lifecycle owner is introduced.",
     "The probe uses the same native GridSplitter removed from and reinserted into its original Grid. Detached checks observe events/counters and never call GetBindingExpression or the automation peer.",
     "The finally block restores native parent, style, original local name/key/context and display language, then detaches all new case observers.",
-    "Normal successful closure establishes a still-mounted native binding through one bounded dispatcher pass after the completed case task has drained, then queues a localized-name property update before the original owner releases and Window.Close. No self-await or source ownership is introduced."
+    "Normal successful closure establishes a still-mounted native binding through the same bounded readiness principle using at most 128 dispatcher passes after the completed case task has drained, then queues a localized-name property update before the original owner releases and Window.Close. No self-await or source ownership is introduced."
   ],
   "coverage": [
     "Queued locale update immediately followed by actual element removal and observed Unloaded.",
@@ -35,7 +35,7 @@
     "Native queued-name work immediately before ordinary owned closure, with preparation/queue/unload observations reported separately."
   ],
   "limits": [
-    "Compiler and actual Gallery run pending.",
+    "Current revised probe compiler/native run pending. The first native attempt is preserved as failed evidence below.",
     "Window Closed versus Unloaded event order is recorded, not guaranteed. The queued-close setup does not prove the callback ran after disconnection.",
     "The actual AWE Models shutdown AV requires the actual consumer rerun; Gallery success alone cannot close that regression.",
     "No complete repository-wide method review or general toolkit/native resource teardown claim."
@@ -137,9 +137,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "physicalSha256": "bc8d3f81606d30f2ae4996a77f0521a4e5bf098e785be4112aa9e25db156e787",
-      "lfSha256": "bc8d3f81606d30f2ae4996a77f0521a4e5bf098e785be4112aa9e25db156e787",
-      "bytes": 72961,
+      "physicalSha256": "eb7cee28c669aad3449438c41b6f716fa6639ce613fd33234612a44a5321bb67",
+      "lfSha256": "eb7cee28c669aad3449438c41b6f716fa6639ce613fd33234612a44a5321bb67",
+      "bytes": 75576,
       "parserRootHasError": true,
       "parserLimitations": [
         {
@@ -395,7 +395,7 @@
       "name": "RunAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 174,
+      "line": 176,
       "physicalDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
       "lfDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
       "inputVariables": [
@@ -405,7 +405,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -415,7 +415,7 @@
       "name": "(anonymous)",
       "owner": "RunAsync",
       "kind": "lambda_expression",
-      "line": 179,
+      "line": 181,
       "physicalDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
       "lfDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
       "inputVariables": [
@@ -425,7 +425,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -435,9 +435,9 @@
       "name": "CheckSplitterLifetimeAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 665,
-      "physicalDeclarationSha256": "149e22f16d465518215398e42dc7b87968c13c265221707e075a04dd3e6f8f69",
-      "lfDeclarationSha256": "149e22f16d465518215398e42dc7b87968c13c265221707e075a04dd3e6f8f69",
+      "line": 667,
+      "physicalDeclarationSha256": "5e9013a093f0df855b6367448868481a2d31bca4d16a30c4dfc010c19582ddc8",
+      "lfDeclarationSha256": "5e9013a093f0df855b6367448868481a2d31bca4d16a30c4dfc010c19582ddc8",
       "inputVariables": [
         "S: setters visited across finite style hierarchy",
         "L: localized-name length",
@@ -445,7 +445,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -455,7 +455,7 @@
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 739,
+      "line": 747,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
@@ -465,7 +465,47 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "WaitForSplitterNameAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 768,
+      "physicalDeclarationSha256": "eefe3508bc5eb07465972ba785a502f6b81134994f26eece8bed3d01a7c07c28",
+      "lfDeclarationSha256": "eefe3508bc5eb07465972ba785a502f6b81134994f26eece8bed3d01a7c07c28",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "WaitForSplitterNameAsync",
+      "kind": "lambda_expression",
+      "line": 775,
+      "physicalDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
+      "lfDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -475,7 +515,7 @@
       "name": "RemoveSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 758,
+      "line": 793,
       "physicalDeclarationSha256": "4f5a27c199a0515b601ebd8a5433ee3bfdc55ff6ed476779937ce93d6d601f99",
       "lfDeclarationSha256": "4f5a27c199a0515b601ebd8a5433ee3bfdc55ff6ed476779937ce93d6d601f99",
       "inputVariables": [
@@ -485,7 +525,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -495,7 +535,7 @@
       "name": "(anonymous)",
       "owner": "RemoveSplitterAsync",
       "kind": "lambda_expression",
-      "line": 763,
+      "line": 798,
       "physicalDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "lfDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "inputVariables": [
@@ -505,7 +545,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -515,7 +555,7 @@
       "name": "RestoreSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 770,
+      "line": 805,
       "physicalDeclarationSha256": "fb013c3ced092948edf8b7a90a3acb8b69f2272eab5ce357c0b6a82b958a0723",
       "lfDeclarationSha256": "fb013c3ced092948edf8b7a90a3acb8b69f2272eab5ce357c0b6a82b958a0723",
       "inputVariables": [
@@ -525,7 +565,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -535,7 +575,7 @@
       "name": "(anonymous)",
       "owner": "RestoreSplitterAsync",
       "kind": "lambda_expression",
-      "line": 774,
+      "line": 809,
       "physicalDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "lfDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "inputVariables": [
@@ -545,7 +585,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -555,7 +595,7 @@
       "name": "RestoreLocalProperty",
       "owner": null,
       "kind": "method_declaration",
-      "line": 783,
+      "line": 818,
       "physicalDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "lfDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "inputVariables": [
@@ -565,7 +605,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -575,7 +615,7 @@
       "name": "OnSplitterLoaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 790,
+      "line": 825,
       "physicalDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "lfDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "inputVariables": [
@@ -585,7 +625,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -595,7 +635,7 @@
       "name": "OnSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 793,
+      "line": 828,
       "physicalDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "lfDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "inputVariables": [
@@ -605,7 +645,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -615,7 +655,7 @@
       "name": "OnSplitterNameChanged",
       "owner": null,
       "kind": "method_declaration",
-      "line": 800,
+      "line": 835,
       "physicalDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "lfDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "inputVariables": [
@@ -625,7 +665,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -635,7 +675,7 @@
       "name": "ReleaseOwnersAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1060,
+      "line": 1095,
       "physicalDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "lfDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "inputVariables": [
@@ -645,7 +685,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -655,9 +695,9 @@
       "name": "PrepareSplitterShutdownAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1099,
-      "physicalDeclarationSha256": "7e5ef40c549f330c2829c0f529174df39c24a22b47ce70c219d9f9ac21ef8970",
-      "lfDeclarationSha256": "7e5ef40c549f330c2829c0f529174df39c24a22b47ce70c219d9f9ac21ef8970",
+      "line": 1134,
+      "physicalDeclarationSha256": "7531fc61c8e34ea7206fd3066fd323c5bce486b852e6824530deb3e7aa7f121d",
+      "lfDeclarationSha256": "7531fc61c8e34ea7206fd3066fd323c5bce486b852e6824530deb3e7aa7f121d",
       "inputVariables": [
         "S: setters visited across finite style hierarchy",
         "L: localized-name length",
@@ -665,7 +705,27 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "AdvanceShutdownLayoutAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 1154,
+      "physicalDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
+      "lfDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -673,9 +733,9 @@
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
-      "owner": "PrepareSplitterShutdownAsync",
+      "owner": "AdvanceShutdownLayoutAsync",
       "kind": "lambda_expression",
-      "line": 1106,
+      "line": 1157,
       "physicalDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "lfDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "inputVariables": [
@@ -685,7 +745,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -695,7 +755,7 @@
       "name": "OnShutdownSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1120,
+      "line": 1167,
       "physicalDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "lfDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "inputVariables": [
@@ -705,7 +765,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -715,9 +775,9 @@
       "name": "WriteReport",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1155,
-      "physicalDeclarationSha256": "a297273c23ff20c72f177a3244aa1cd533184c4b7cd7690f28d84ebf152a3db6",
-      "lfDeclarationSha256": "a297273c23ff20c72f177a3244aa1cd533184c4b7cd7690f28d84ebf152a3db6",
+      "line": 1202,
+      "physicalDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
+      "lfDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
       "inputVariables": [
         "S: setters visited across finite style hierarchy",
         "L: localized-name length",
@@ -725,7 +785,7 @@
         "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
         "T: accumulated diagnostic/report characters"
       ],
-      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or an at-most-128-pass mounted shutdown-preparation loop with a five-second bound per dispatcher pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
       "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
@@ -734,5 +794,26 @@
   "acceptance": {
     "gallery": "pending",
     "aweActualShutdown": "pending"
+  },
+  "historicalAttempt": {
+    "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+    "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe1\\probe.json",
+    "probeReceiptSha256": "14c19e63a527ddf58afcc9b10c9a12fe9b36d065a73c88f5427b9442092e4b28",
+    "exitCode": 1,
+    "forcedCleanup": false,
+    "completed": true,
+    "released": true,
+    "closed": true,
+    "passed": false,
+    "cases": 15,
+    "assertions": 146,
+    "preservedCasesPassed": 14,
+    "newCaseAssertionsBeforeFailure": 3,
+    "observedNativeName": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+    "observedLocalizedName": "Resize panel widths",
+    "observedBindingPresent": false,
+    "observedLifecycleLoads": 1,
+    "observedLifecycleUnloads": 0,
+    "conclusion": "The original single-pass native baseline was not ready. This does not prove a decoder or production naming defect; revised bounded exact-name readiness still requires a native run."
   }
 }

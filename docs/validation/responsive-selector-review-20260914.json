@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "reviewedUtc": "2026-09-14T11:47:09.877313+00:00",
+  "baselineCommit": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
+  "scope": "Shared retained-native responsive section selector and one additional actual-native gallery scenario. No application edits, SDK runs, desktop interaction or acceptance claims by this review.",
+  "variables": {
+    "N": "Selector item count, fixed three in the probe.",
+    "V": "Visited native template visual nodes.",
+    "H": "Native visual-tree depth.",
+    "T": "Text shaping/measurement work delegated to WinUI.",
+    "P": "Measured probe phases, fixed five.",
+    "K": "Native gallery cases, now thirteen.",
+    "F": "Existing bounded failure records.",
+    "W": "Existing bounded dispatcher/layout observation passes."
+  },
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+      "sha256": "b80cf369b090785fe3f1e9d8fc47cca45a8dd239d6bdfb8d0fe30f35370e373d",
+      "bytes": 3264,
+      "baselineGitBlobLfSha256": null
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "sha256": "2967ed6510e41187197c3e62c7cdfafcf57e6a17ec4c6958f8090863dd1242b6",
+      "bytes": 44436,
+      "baselineGitBlobLfSha256": "31570db03b4e6302e9fbfa24dde04404c0151090f73f9e6f18e003057b84992e"
+    }
+  ],
+  "callables": [
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+      "name": "ResponsiveSelectorBar",
+      "kind": "constructor_declaration",
+      "line": 23,
+      "sourceSha256": "5c39016bbd016c813a079bdb4932a8cee66f8f241dd9e5af568d519346a790f7",
+      "baselineLfSourceSha256": null,
+      "behavior": "Uses native SelectorBar default style and stretch alignment; retains inherited item collection and selection contract.",
+      "time": "O(1) authored property writes plus native style/property callbacks.",
+      "auxiliarySpace": "O(1) authored state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+      "name": "OnApplyTemplate",
+      "kind": "method_declaration",
+      "line": 32,
+      "sourceSha256": "d79dcdba9f14333a47fba600bfe043e4c88828f3316094e0f03621a72b4c0c30",
+      "baselineLfSourceSha256": null,
+      "behavior": "Releases previous items-host reference after native template reapplication, requires existing PART_ItemsView or throws explicit contract error, installs one native LinedFlowLayout with natural row height and natural widths, then constrains host. No item recreation or event subscription.",
+      "time": "O(1) authored work plus native template construction, dependency-property/layout callbacks and base SelectorBar selection wiring.",
+      "auxiliarySpace": "O(1) layout object/reference; native template allocations external.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+      "name": "MeasureOverride",
+      "kind": "method_declaration",
+      "line": 51,
+      "sourceSha256": "0442db0c5ed56cd79216141a143b4c12b0c72856d90ddd66648ad5914587b5b8",
+      "baselineLfSourceSha256": null,
+      "behavior": "Saves allocated width, constrains retained ItemsView before base measurement, and returns native desired size including wrapped rows.",
+      "time": "O(1) authored work plus native measure/layout cost as a function of item count and text/glyph complexity.",
+      "auxiliarySpace": "O(1) authored state; native layout caches external.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
+      "name": "ConstrainItemsWidth",
+      "kind": "method_declaration",
+      "line": 59,
+      "sourceSha256": "00a60f4e282b6593b1167256ffe8c76543ebdb59eb0c5b3a0e62a3c2d6c72ee5",
+      "baselineLfSourceSha256": null,
+      "behavior": "Uses finite nonnegative available width or infinity, changing ItemsView.MaxWidth only when necessary to avoid redundant property/layout invalidation.",
+      "time": "O(1) plus native property invalidation when bound changes.",
+      "auxiliarySpace": "O(1).",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CollapsiblePanelProbeWindow",
+      "kind": "constructor_declaration",
+      "line": 68,
+      "sourceSha256": "b926c7ef89c4b55fd0acc87fe3e7422e26836208101d99fd3be5738247112398",
+      "baselineLfSourceSha256": "48389f14d7e1f26380bf5f8f77b998ad5efda1fa54f01bd94af0a9226fe6b3f5",
+      "behavior": "Retains original native panel composition, adds a third section and binds existing Text properties, uses production ResponsiveSelectorBar, and adds an invisible noninteractive same-root native measurement Canvas. Existing window lifetime/timeout/report ownership unchanged.",
+      "time": "O(N) native item/binding composition for N=3 plus existing fixed 80-item fixture creation and native initialization costs.",
+      "auxiliarySpace": "O(N) added native objects/bindings; existing fixture storage unchanged.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CreateCatalog",
+      "kind": "method_declaration",
+      "line": 122,
+      "sourceSha256": "d02651a30c3e8e3601ef379488264b8a806dc7bc7e0009a82e17c2b248850eb3",
+      "baselineLfSourceSha256": "e23d28f75d96cbd3b459b7cd6a32b157f333f5cb5ac86aee97679db9ba7562d1",
+      "behavior": "Adds three en-US section-caption keys to existing tiny immutable fixture catalog; shared catalog supplies pseudo localization.",
+      "time": "O(1) fixed fixture keys plus external StringCatalog construction.",
+      "auxiliarySpace": "O(1) fixed dictionaries/strings.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RunAsync",
+      "kind": "method_declaration",
+      "line": 165,
+      "sourceSha256": "2255c4131b6f9dbdeb1d8821ece41c8a509c70c3ac0c195ebf73861b55035f6d",
+      "baselineLfSourceSha256": "88795a38ee63d2e79f5ef930417405a375c6ce3977e369c4485aea6381522844",
+      "behavior": "Adds one meaningful responsive selector scenario to the existing sequential native runner, increasing required cases 12 to 13; preserves existing failures and owned shutdown.",
+      "time": "O(K + sum scenario costs + report serialization), K=13; native dispatcher/activation latency external with existing bounded waits.",
+      "auxiliarySpace": "O(K+F+P*N) retained cases/failures/text observations, P=5.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CheckResponsiveSelectorAsync",
+      "kind": "method_declaration",
+      "line": 386,
+      "sourceSha256": "1aaff19fcdcbba10dcdc7710ffd8f0e33e5b210cf40cda55a382446fcc61e213",
+      "baselineLfSourceSha256": null,
+      "behavior": "Exercises wide light English/pseudo, 300-DIP light pseudo, 21+ point dark pseudo, native provider selection, collapse/expand selection and real focus. Restores font/theme/language/width/selected item and detaches local observer in finally; no system settings mutation.",
+      "time": "O(N+P*N+W) authored high-level work, N=3 and P=5, plus native text layout/provider/focus callbacks; W bounded layout-wait passes <=128 per existing wait.",
+      "auxiliarySpace": "O(N) fonts/items and fixed async state; measurements retained O(P*N).",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "item => item.FontSize",
+      "kind": "lambda_expression",
+      "line": 389,
+      "sourceSha256": "f189727989fc89cf9e35ef99a3e679fbbbd27a8ecf6fec86fa888c33c1d97239",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnSelectionChanged",
+      "kind": "local_function_statement",
+      "line": 393,
+      "sourceSha256": "85bd46c55fd682f13ce04f8a4f2ba9f1a29d429f9118bdf9b11f1adf5faaa705",
+      "baselineLfSourceSha256": null,
+      "behavior": "Counts actual native SelectionChanged events in this scoped scenario; subscribed once and detached in finally. Ordinary comment used because C# XML comments on local functions produce CS1587.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1), captured counter owned by current scenario.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(item, index) => ReferenceEquals(_header.Items[index], item)",
+      "kind": "lambda_expression",
+      "line": 411,
+      "sourceSha256": "528e5a27f71a7bf5afa60da7bdc6580d0e7a27bd5995d732e5a60b541a0dcd1d",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "retained => retained",
+      "kind": "lambda_expression",
+      "line": 411,
+      "sourceSha256": "8c21beb482824a737f360f1cd6ac7ecd7c4af5d55d64206b67838818d5eedcac",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "() => ReferenceEquals(_header.SelectedItem, _layers)",
+      "kind": "lambda_expression",
+      "line": 415,
+      "sourceSha256": "0941cc3cfa9090c6532eb7c22742329f7d079a87141e47aefb65c1037f5450f3",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "() => ReferenceEquals(Focused(), _layers)",
+      "kind": "lambda_expression",
+      "line": 421,
+      "sourceSha256": "db4f0a00a5871e3d16aee2ccdb993f8a5742528fb438f9ff7667dbfd439bb449",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "() => ReferenceEquals(_header.SelectedItem, _export)",
+      "kind": "lambda_expression",
+      "line": 426,
+      "sourceSha256": "973d9e725cb3a0646a68b1d83d88b40306741c6892bc181563f79b3e1198de97",
+      "baselineLfSourceSha256": null,
+      "behavior": "Bounded native state predicate or projection over the retained three-item scenario; no ownership transfer.",
+      "time": "O(1) per invocation plus the called native property/focus query.",
+      "auxiliarySpace": "O(1) delegate/captured scenario state.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "MeasureSelector",
+      "kind": "method_declaration",
+      "line": 446,
+      "sourceSha256": "28212e0d14ba0e357539b116b212092dbd927fae8736100543a222f0dd164a17",
+      "baselineLfSourceSha256": null,
+      "behavior": "Reads actual PART_TextVisual via native tree; measures an independent matching-font unwrapped TextBlock in the same XAML root, comparing full intrinsic width/height and native item/header containment. Records numeric dimensions, verifies expected row count and that wrapped header ends before retained body. Temporary measurement child removed in finally. Does not rely on clipped UIA bounds.",
+      "time": "O(N*(V+T)) plus native transform/text layout and measurement costs; V bounded native template nodes per item, T native text shaping complexity. Row min/max and list additions O(N).",
+      "auxiliarySpace": "O(N) row positions plus O(P*N) retained compact measurements; one temporary native TextBlock at a time; native shaping allocation external.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "FindNativePart",
+      "kind": "method_declaration",
+      "line": 500,
+      "sourceSha256": "0eba88050eb8372afa6687b8e433badf5644ef86f0cf0c1c7fd0f978f32f157f",
+      "baselineLfSourceSha256": null,
+      "behavior": "Searches actual native visual tree for pinned template part by name/type and returns retained instance, or null for explicit caller failure.",
+      "time": "O(V) worst-case visited native template nodes; short-circuits first match.",
+      "auxiliarySpace": "O(H) recursion stack for native visual-tree height.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "SelectNativeSection",
+      "kind": "method_declaration",
+      "line": 511,
+      "sourceSha256": "847df7a4aadcab965020bdbce63f479d827cefff775f86ae934f92322c35ceb5",
+      "baselineLfSourceSha256": null,
+      "behavior": "Uses actual native SelectorBarItem SelectionItem provider; missing provider throws instead of substituting direct selection.",
+      "time": "O(1) authored work plus SDK provider lookup and synchronous/event-driven selection callbacks.",
+      "auxiliarySpace": "O(1) authored locals; SDK peer allocations external.",
+      "status": "source reviewed; SDK build and native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "WriteReport",
+      "kind": "method_declaration",
+      "line": 710,
+      "sourceSha256": "a45e4b319065220a3adffc91888542d7a9d5c9023a3618c01c6beca137b813ec",
+      "baselineLfSourceSha256": "163f96e52dab918669895cadf0e8319a01da1d120053e695ffd30ed525047982",
+      "behavior": "Includes bounded intrinsic/rendered selector measurements and explicit larger-font-versus-OS-text-scale limit in existing compact native report. Existing report success still requires all cases, release and close.",
+      "time": "O(K+F+P*N) plus serialization of strings and file-write latency.",
+      "auxiliarySpace": "O(report bytes) serialized output plus existing retained results.",
+      "status": "source reviewed; SDK build and native execution pending"
+    }
+  ],
+  "sdkContract": {
+    "package": "Microsoft.WindowsAppSDK.WinUI",
+    "version": "2.3.6",
+    "proofFiles": [
+      {
+        "packageRelativePath": "metadata/Microsoft.UI.Xaml.winmd",
+        "sha256": "4c88a75617b7f3436dc130f6d2933a064955628dedf424493516ec97905cbe01"
+      },
+      {
+        "packageRelativePath": "metadata/Microsoft.UI.Xaml.xml",
+        "sha256": "328711e9670633aed020a0cd97b855e47e3bf9ce83dd784cad13a4109a189fb8"
+      },
+      {
+        "packageRelativePath": "lib/net6.0-windows10.0.17763.0/Microsoft.WinUI/Themes/generic.xaml",
+        "sha256": "697c9eb1426a33613982a5bbcc2d383a563206239c3efdd2aae8234377e29c30"
+      }
+    ],
+    "evidence": "Read-only actual winmd inspection confirms SelectorBar, ItemsView and LinedFlowLayout are public nonsealed WinRT types. Actual generic.xaml uses PART_ItemsView with horizontal StackLayout, native item collection binding, padding and an Auto-column root. Only host Layout and MaxWidth are changed; no template text or implementation copied.",
+    "narrowException": "PART_ItemsView is a pinned stock-template detail, not a public SelectorBar layout property. Missing native ItemsView throws InvalidOperationException. Any SDK/template update must repeat this contract inspection and native probe before adoption.",
+    "lineHeight": "LinedFlowLayout default NaN derives line height from first native item desired height; no fixed row height/font or application-specific template. Current adopted headers use uniform native text items.",
+    "officialSources": [
+      "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/selector-bar",
+      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.itemsview.layout?view=windows-app-sdk-1.8",
+      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.linedflowlayout.lineheight?view=windows-app-sdk-1.8"
+    ]
+  },
+  "ownership": "Production class retains only the applied native ItemsView and one width scalar; native SelectorBar owns original item/selection/event lifecycle. No singleton, source, decoder, player, job, language owner or disposal subscription is introduced. Probe uses existing window/lifetime and same localization owner; temporary invisible measurement TextBlocks are immediately detached, scoped selection handler removed in finally.",
+  "acceptance": {
+    "executed": false,
+    "expectedCaseCount": 13,
+    "newCase": "responsive-section-selector",
+    "checks": [
+      "500-DIP light single-row English and pseudo captions",
+      "300-DIP light pseudo wrapping without text/item/header clipping",
+      "300-DIP dark 21+ point captions with naturally measured row heights",
+      "Intrinsic same-root native TextBlock measurement, actual text/item/header bounds, no body overlap",
+      "Original item object identities and native selected item retained across layout/language; no extra SelectionChanged events",
+      "Real SelectionItem provider selects Layers/Export with exact event counts; collapse/expand restores actual selected item focus"
+    ],
+    "gaps": [
+      "SDK compilation and actual gallery run remain root-owned pending work.",
+      "Actual consumer 300-DIP pseudo Scenes header and visible rendered output still require its own source/payload-bound native evidence.",
+      "Larger test fonts do not alter or validate every operating-system text-scale setting.",
+      "Caller must allow desired multirow height and enough width for its widest individual native item; mixed arbitrary-height custom item templates are not validated.",
+      "Native provider invocation is not physical keyboard/pointer input.",
+      "This does not complete global localization, UI or callable-complexity review coverage."
+    ]
+  },
+  "validation": {
+    "diffCheck": "git diff --check produced no diagnostics before artifact generation.",
+    "syntaxInspection": "Tree-sitter parses new control without errors; existing probe contains preexisting collection-expression grammar limitations. Tree-sitter is not an SDK compiler.",
+    "unchangedCallableScope": "Only listed new or changed spans are reviewed; previous unchanged method bodies remain historical. Whole-file hashes are refreshed without claiming a complete global complexity re-audit."
+  }
+}

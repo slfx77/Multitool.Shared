@@ -14,6 +14,7 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Shell;
+using Windows.Foundation;
 using Windows.Graphics;
 
 namespace Slfx77.Multitool.ControlGallery;
@@ -22,7 +23,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 12;
+    private const int ExpectedCases = 13;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -36,9 +37,12 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private readonly TextBox _editor = new() { Text = "Retained input", Margin = new Thickness(8) };
     private readonly ListView _list = new() { ItemsSource = Enumerable.Range(0, 80).Select(index => $"Item {index:00}").ToArray() };
     private readonly Grid _body = new();
-    private readonly SelectorBar _header = new();
+    private readonly ResponsiveSelectorBar _header = new();
     private readonly SelectorBarItem _details = new() { Text = "Details" };
+    private readonly SelectorBarItem _layers = new() { Text = "Layers" };
     private readonly SelectorBarItem _export = new() { Text = "Export" };
+    private readonly Canvas _textMeasurements = new() { IsHitTestVisible = false, Opacity = 0 };
+    private readonly List<object> _selectorMeasurements = [];
     private readonly TextBox _inspector = new() { Text = "Inspector data", Margin = new Thickness(8) };
     private readonly TextBox _outside = new() { Text = "Independent center focus", Margin = new Thickness(12) };
     private readonly TextBlock _state = new() { Text = "Running native collapsible panel probe." };
@@ -74,7 +78,11 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _body.Unloaded += OnBodyUnloaded;
         _left.PanelContent = _body;
         _header.Items.Add(_details);
+        _header.Items.Add(_layers);
         _header.Items.Add(_export);
+        _localization.Bind(_details, SelectorBarItem.TextProperty, "Section.Details");
+        _localization.Bind(_layers, SelectorBarItem.TextProperty, "Section.Layers");
+        _localization.Bind(_export, SelectorBarItem.TextProperty, "Section.Export");
         _header.SelectedItem = _export;
         _right.HeaderContent = _header;
         _right.PanelContent = _inspector;
@@ -95,6 +103,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         layout.RowDefinitions.Add(new RowDefinition());
         layout.Children.Add(_state);
         Grid.SetRow(_columns, 1); layout.Children.Add(_columns);
+        layout.Children.Add(_textMeasurements);
         _root.Content = layout;
         Content = _root;
         Title = "Collapsible panel probe";
@@ -109,11 +118,15 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <summary>Returns deterministic titles without touching application settings or process culture.</summary>
     /// <param name="culture">The window's requested display culture.</param>
     /// <param name="pseudo">Whether shared pseudo-localization is requested.</param>
-    /// <returns>The two small immutable fixture-language views.</returns>
+    /// <returns>The small immutable fixture-language views, including retained section captions.</returns>
     private static StringCatalog CreateCatalog(CultureInfo culture, bool pseudo) => new(
         new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
-            ["en-US"] = new Dictionary<string, string> { ["Library"] = "Library", ["Inspector"] = "Inspector" },
+            ["en-US"] = new Dictionary<string, string>
+            {
+                ["Library"] = "Library", ["Inspector"] = "Inspector",
+                ["Section.Details"] = "Details", ["Section.Layers"] = "Layers", ["Section.Export"] = "Export"
+            },
             ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "Bibliothèque", ["Inspector"] = "Inspecteur" }
         }, culture, pseudo);
 
@@ -147,7 +160,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs twelve independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs thirteen independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -165,6 +178,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("focus-fallback", CheckFocusFallbackAsync);
             await RunCaseAsync("center-focus-not-stolen", CheckNoFocusStealAsync);
             await RunCaseAsync("language-retains-collapsed-content", CheckLanguageAsync);
+            await RunCaseAsync("responsive-section-selector", CheckResponsiveSelectorAsync);
             await RunCaseAsync("clamp-disposal", CheckClampAsync);
             await RunCaseAsync("panel-disposal", CheckDisposalAsync);
             _completed = true;
@@ -364,6 +378,142 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             "Language refresh must preserve native slots, mount count and custom-header selection.");
         _localization.Language.SetLanguage("en-US");
         await ClickAsync(_left, "Expand", false);
+    }
+
+    /// <summary>Measures complete native captions through wrapping, larger fonts and collapse without replacing section items.</summary>
+    /// <returns>Completion after observing native layout, selection providers and focus restoration.</returns>
+    /// <remarks>Larger probe fonts exercise measured row height; this does not change the operating system's text-scale setting.</remarks>
+    private async Task CheckResponsiveSelectorAsync()
+    {
+        var items = new[] { _details, _layers, _export };
+        var fonts = items.Select(item => item.FontSize).ToArray();
+        var theme = _root.RequestedTheme;
+        var selectionChanges = 0;
+        // Count notifications from the retained selector; this local handler is detached in finally.
+        void OnSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args) => selectionChanges++;
+        _header.SelectionChanged += OnSelectionChanged;
+        try
+        {
+            _root.RequestedTheme = ElementTheme.Light;
+            _rightColumn.Width = new GridLength(500);
+            await AdvanceLayoutAsync();
+            MeasureSelector("wide-en-US-light", wrapped: false);
+            _localization.Language.SetLanguage("qps-ploc");
+            await AdvanceLayoutAsync();
+            MeasureSelector("wide-pseudo", wrapped: false);
+            _rightColumn.Width = new GridLength(300);
+            await AdvanceLayoutAsync();
+            MeasureSelector("narrow-pseudo-light", wrapped: true);
+            _root.RequestedTheme = ElementTheme.Dark;
+            for (var index = 0; index < items.Length; index++) items[index].FontSize = Math.Max(21, fonts[index] * 1.5);
+            await AdvanceLayoutAsync();
+            MeasureSelector("narrow-pseudo-larger-font", wrapped: true);
+            Require(items.Select((item, index) => ReferenceEquals(_header.Items[index], item)).All(retained => retained) &&
+                ReferenceEquals(_header.SelectedItem, _export) && _export.IsSelected && selectionChanges == 0,
+                "Width, language and font changes must retain the exact items and native selection without selection events.");
+            SelectNativeSection(_layers);
+            await WaitForAsync(() => ReferenceEquals(_header.SelectedItem, _layers), "The native section selection provider did not select Layers.");
+            Require(selectionChanges == 1 && _layers.IsSelected && !_export.IsSelected,
+                "A native section selection must publish exactly one event on the retained SelectorBar.");
+            await FocusAsync(_layers);
+            await ClickAsync(_right, "Collapse", true);
+            await ClickAsync(_right, "Expand", false);
+            await WaitForAsync(() => ReferenceEquals(Focused(), _layers), "Expansion did not restore the selected native section focus.");
+            Require(ReferenceEquals(_header.SelectedItem, _layers) && selectionChanges == 1,
+                "Collapsing and expanding the inspector must retain section selection without a new selection event.");
+            MeasureSelector("expanded-pseudo-larger-font", wrapped: true);
+            SelectNativeSection(_export);
+            await WaitForAsync(() => ReferenceEquals(_header.SelectedItem, _export), "The native provider did not restore Export.");
+            Require(selectionChanges == 2, "Restoring Export must publish one further native selection event.");
+        }
+        finally
+        {
+            _header.SelectionChanged -= OnSelectionChanged;
+            _right.SetCollapsed(false);
+            for (var index = 0; index < items.Length; index++) items[index].FontSize = fonts[index];
+            _header.SelectedItem = _export;
+            _root.RequestedTheme = theme;
+            _localization.Language.SetLanguage("en-US");
+            _rightColumn.Width = new GridLength(260);
+            await AdvanceLayoutAsync();
+        }
+    }
+
+    /// <summary>Compares each rendered native text part with independent, unconstrained text measurement in the same XAML root.</summary>
+    /// <param name="phase">The invariant observation phase written to the probe receipt.</param>
+    /// <param name="wrapped">Whether at least one additional item row must be present.</param>
+    /// <remarks>Clipped UIA rectangles alone cannot satisfy these intrinsic-width and ancestor-containment checks.</remarks>
+    private void MeasureSelector(string phase, bool wrapped)
+    {
+        var tops = new List<double>();
+        foreach (var item in _header.Items)
+        {
+            var text = FindNativePart<TextBlock>(item, "PART_TextVisual") ??
+                throw new InvalidOperationException("The pinned native section template has no PART_TextVisual.");
+            var measure = new TextBlock
+            {
+                Text = text.Text, FontFamily = text.FontFamily, FontSize = text.FontSize, FontWeight = text.FontWeight,
+                FontStyle = text.FontStyle, FontStretch = text.FontStretch, CharacterSpacing = text.CharacterSpacing,
+                IsTextScaleFactorEnabled = text.IsTextScaleFactorEnabled, TextLineBounds = text.TextLineBounds,
+                Language = text.Language, FlowDirection = text.FlowDirection,
+                TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.None
+            };
+            _textMeasurements.Children.Add(measure);
+            try
+            {
+                measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var desired = measure.DesiredSize;
+                var textBounds = text.TransformToVisual(_header).TransformBounds(new Rect(0, 0, text.ActualWidth, text.ActualHeight));
+                var itemBounds = item.TransformToVisual(_header).TransformBounds(new Rect(0, 0, item.ActualWidth, item.ActualHeight));
+                tops.Add(itemBounds.Y);
+                _selectorMeasurements.Add(new
+                {
+                    phase, text = text.Text, fontSize = text.FontSize, theme = _root.ActualTheme.ToString(),
+                    intrinsic = new { width = desired.Width, height = desired.Height },
+                    textBounds, itemBounds, headerWidth = _header.ActualWidth, headerHeight = _header.ActualHeight,
+                    inspectorWidth = _rightColumn.ActualWidth, trimmed = text.IsTextTrimmed
+                });
+                Require(desired.Width > 0 && desired.Height > 0 && !text.IsTextTrimmed &&
+                    text.ActualWidth + 0.5 >= desired.Width && text.ActualHeight + 0.5 >= desired.Height,
+                    $"{phase}: the complete caption '{text.Text}' must fit its actual native text part.");
+                Require(textBounds.X >= itemBounds.X - 0.5 && textBounds.Right <= itemBounds.Right + 0.5 &&
+                    textBounds.Y >= itemBounds.Y - 0.5 && textBounds.Bottom <= itemBounds.Bottom + 0.5 &&
+                    itemBounds.X >= -0.5 && itemBounds.Right <= _header.ActualWidth + 0.5 &&
+                    itemBounds.Y >= -0.5 && itemBounds.Bottom <= _header.ActualHeight + 0.5,
+                    $"{phase}: complete text and item bounds must fit their native item and header, including all rows.");
+            }
+            finally { _textMeasurements.Children.Remove(measure); }
+        }
+        Require(tops.Count == 3 && (tops.Max() - tops.Min() > 1) == wrapped,
+            $"{phase}: native section items must use {(wrapped ? "multiple rows" : "one row")}.");
+        var headerBounds = _header.TransformToVisual(_right).TransformBounds(new Rect(0, 0, _header.ActualWidth, _header.ActualHeight));
+        var bodyBounds = _inspector.TransformToVisual(_right).TransformBounds(new Rect(0, 0, _inspector.ActualWidth, _inspector.ActualHeight));
+        Require(headerBounds.X >= 0 && headerBounds.Right <= _right.ActualWidth + 0.5 &&
+            headerBounds.Bottom <= bodyBounds.Y + 0.5,
+            $"{phase}: wrapping must grow the actual header above the retained inspector without clipping or overlap.");
+    }
+
+    /// <summary>Finds an actual template part in the small native visual tree rather than relying on a clipped automation peer.</summary>
+    /// <typeparam name="T">The required native element type.</typeparam>
+    /// <param name="parent">The current native visual subtree.</param><param name="name">The pinned template part name.</param>
+    /// <returns>The existing matching element, or null if the applied template is incompatible.</returns>
+    private static T? FindNativePart<T>(DependencyObject parent, string name) where T : FrameworkElement
+    {
+        if (parent is T element && element.Name == name) return element;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            if (FindNativePart<T>(VisualTreeHelper.GetChild(parent, index), name) is { } found) return found;
+        return null;
+    }
+
+    /// <summary>Selects the existing native section through its actual SDK selection-item provider.</summary>
+    /// <param name="item">The mounted and visible retained native section.</param>
+    /// <exception cref="InvalidOperationException">The SDK does not expose the expected native selection provider.</exception>
+    private static void SelectNativeSection(SelectorBarItem item)
+    {
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(item);
+        if (peer?.GetPattern(PatternInterface.SelectionItem) is not ISelectionItemProvider select)
+            throw new InvalidOperationException("The native section has no SelectionItem provider.");
+        select.Select();
     }
 
     /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>
@@ -568,9 +718,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 sharedAssembly = typeof(CollapsiblePanel).Assembly.FullName,
                 completed = _completed, released = _released, closed = _closed,
                 passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
-                assertions = _assertions, cases = _cases, errors = _errors,
+                assertions = _assertions, cases = _cases, selectorMeasurements = _selectorMeasurements, errors = _errors,
                 limitations = new[] { "Native automation invocation is not a physical pointer/keyboard-input test.",
                     "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",
+                    "Larger probe fonts exercise native measurement; the operating system text-scale setting is not changed.",
                     "Source and binary correspondence require the launcher's separate commit/PDB/hash receipt." }
             };
             File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions), new UTF8Encoding(false));

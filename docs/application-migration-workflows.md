@@ -115,6 +115,16 @@ attempts and the narrow acceptance boundary are in
 This does not complete richer rendering, native capture, corpus parity or the
 other applications' native-viewer migrations.
 
+AWT's next checkpoint `6e56786`, still using Shared `38179c8`, adopts the actual
+shared List/Thumbnail gallery, search and checkbox filters in its cabinet browser.
+The application adapter supplies bounded, record-specific cached image thumbnails
+while the shared worker/gallery own scheduling and presentation. Exact original
+paths and record identities remain distinct; checked export selection remains
+separate from preview focus. The Windows GUI build and ordinary portable suite
+pass (585 passed, 191 explicit skips). See [the archive acceptance and limits](awt-archive-browser-20260914.md).
+This is M3 consumer integration and partial TB coverage; audio duration/artwork,
+video posters, large lists, recursive trees and cancellation stress remain open.
+
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).
 Other applications retain separate pins and acceptance records. M1–M6 and TB1–TB6

@@ -14,7 +14,14 @@ remain evidence for their original commits. AWT now also passes the committed
 source-scan fix and native fixture checks at `a58997c`, using Shared `38179c8`: two
 distinct picking targets, orbit without an extra pick, retained source/camera/UI
 through Settings, balanced retirement, and 553 portable tests passed with 191 skips.
-See [the AWT results](docs/awt-source-load-20260914.md).
+See [the AWT results](docs/awt-source-load-20260914.md). Its subsequent archive
+browser checkpoint is `6e56786`, retaining Shared `38179c8`: the actual shared
+gallery/filter toolbar and bounded cached cabinet image producer are adopted.
+Windows and portable builds pass, and the ordinary suite passes 585 cases with
+191 explicit skips and no failures. The actual desktop pass verifies thumbnails,
+selection/filter retention, live labels, stopped playback after navigation,
+exact and partial exports, source replacement and normal shutdown.
+See [the archive verification](docs/awt-archive-browser-20260914.md).
 
 Routine full backup generations are suspended following the owner's disk-space
 report. The prepared v21 backup has not run.
@@ -39,9 +46,9 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared native viewport automation peer; committed at `38179c81a1430c5d2593fde9df5ab44a1b123e72` |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Joined source scans, native automation adoption, stable catalog selection and cabinet reference validation; GUI/native fixture and portable checks passed at `a58997cfa5cb292c6b7c0a1561d8124bdad99a2c` |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Shared archive presentation and cached image thumbnails at `6e56786d822344114372fbc28a87752dc0f46c17`; current Windows/portable builds and 585 ordinary tests pass. Earlier native geometry acceptance remains at `a58997c` |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
-| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned gallery/card-style 0BSD changes at `4666b1d` |
+| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
@@ -52,11 +59,22 @@ source are unchanged in this increment. No pushes or releases are included.
 
 ## Implementation history and remaining acceptance
 
-**Next AWT browser step:** the unapplied archive presentation patch remains at
-`C:/dev/Multitool-validation/20260912-integration/AweMultitool/TestOutput/archive-browser-next-v1`.
-It reuses the shared gallery/filter/check controls and requires adoption testing.
-The current Shared pin now supplies its APIs. Cabinet artwork/cache production
-remains unfinished; file glyphs are not claimed as decoded thumbnails.
+**Current AWT browser checkpoint:** archive presentation and bounded image
+thumbnails are committed in the existing AWT integration checkout. Its application
+files are `App/Tabs/ArchiveTab.cs`,
+`App/Tabs/ArchiveGalleryItem.cs`, its `App/MainWindow.xaml.cs` binding and
+`Resources/en-US.json`. `Core/Browsing/CabinetImageThumbnailProducer.cs` and its
+portable tests supply record-specific image decoding and cache identities; the
+shared gallery, filter, checkbox and thumbnail-worker implementations are reused.
+`Core/Diagnostics/ViewerParityTrace.cs` replaces the stale hard-coded dependency
+label with loaded assembly metadata. `Core/Formats/Images/DdsFile.cs` corrects
+wide-channel arithmetic, with cache recipe v2 and nine regression cases. Scoped
+source reviews cover the changed callables; final builds and all 32 new portable
+cases pass at `6e56786`. The preceding `a58997c` native acceptance remains tied to
+that original source; the diagnostic metadata route is not runtime reverified.
+The small native acceptance fixture and harness are under Shared
+`TestOutput/archive-browser-acceptance-20260914`. Archive audio artwork/duration
+probing, video posters and large-list/corpus checks remain outstanding.
 
 The latest AWT increment also changes `ModelViewerPayloadNames.cs`,
 `ModelViewerControl.xaml.cs`, `mesh-viewer.html`, `MainWindow.xaml.cs`,

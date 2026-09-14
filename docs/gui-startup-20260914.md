@@ -23,10 +23,11 @@ retain the accepted text branding pending application icon designs.
 
 These are the exact build outputs launched for this pass. They stay in their
 existing implementation checkouts; original application trees remain preserved.
-AWT has since been rebuilt at `a58997c` / Shared `38179c8` and passed the
-[additional native model checks](awt-source-load-20260914.md). Its executable path
-below now contains that newer verified payload; the startup table and receipt
-retain the original `2582e27` result.
+AWT subsequently passed [native model checks](awt-source-load-20260914.md) at
+`a58997c` / Shared `38179c8`, then built the shared archive browser checkpoint
+`6e56786` with the same Shared pin. Its executable path below now contains that
+newer payload; see [the archive results](awt-archive-browser-20260914.md).
+The startup table and receipt retain the original `2582e27` result.
 
 - [BethesdaMultitool.exe](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/src/BethesdaMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/BethesdaMultitool.exe)
 - [NeversoftMultitool.exe](C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe)

@@ -34,7 +34,9 @@ The native trace's `route-opened.data.sharedCommit` still contains the hard-code
 earlier `0aee567` label. It is stale diagnostic metadata, not the loaded dependency
 identity. The GUI-5 checkout, executable hashes and compiled-source/PDB checks
 establish the actual Shared `38179c8` payload. Original traces are preserved;
-replacing the hard-coded diagnostic label remains a follow-up.
+AWT's subsequent [archive checkpoint](awt-archive-browser-20260914.md) replaces
+the constant with loaded assembly metadata. That later archive launch does not
+exercise the parity trace route, so runtime verification of the field remains open.
 
 ## Corrections
 

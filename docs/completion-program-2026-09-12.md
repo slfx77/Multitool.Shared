@@ -1403,3 +1403,33 @@ remain the unchanged program scope. No release, public push, new checkout or
 backup generation was made. The sequential checks used the maintained build
 coordinator with the owner's explicit `MinFreeGB=0` override, one MSBuild node
 and isolated compilation.
+
+## AWT native source loading and shared archive presentation
+
+The subsequent `a58997c` checkpoint pins Shared `38179c8`, joins source scans
+before explicit selection and exposes the native viewport for automation. The
+opaque/unlit two-placement fixture passes actual rendering, exact picking, orbit
+without an extra pick, retained source/camera/selection through Settings, balanced
+leases and normal shutdown. Its ordinary suite passed 553 cases with 191 skips.
+[The exact-source native record](awt-source-load-20260914.md) retains prior failed
+or confounded attempts and the remaining richer-scene and lifecycle boundaries.
+
+AWT `6e56786`, using the same Shared pin, adopts the shared List/Thumbnail gallery,
+filter toolbar and worker in its cabinet browser. The application supplies exact
+record adapters, metadata and bounded cached image decoding. Preview focus and
+checked exports remain independent. A DDS wide-channel arithmetic correction
+retains existing format admission and invalidates older thumbnail recipes.
+Current Windows/portable builds and all 32 new image/DDS cases pass; the ordinary
+suite totals 585 passed, 191 explicit skips and no failures.
+See [archive implementation and verification](awt-archive-browser-20260914.md) and
+[the source-bound acceptance record](validation/awt-archive-browser-20260914.json).
+
+M3 gains actual AWT consumer adoption, rather than gallery-only evidence. TB1–TB6
+remain partial: this archive browser still needs audio duration/artwork, video
+posters, waveforms, actor portraits where applicable, large-list scrolling,
+recursive/nested selection and in-flight cancellation stress. M4's narrow native
+pilot does not complete material/animation/corpus parity or other applications'
+adoption. M6 records current source hashes, compiled-payload correspondence and
+scoped callable reviews while retaining broader analyzer, licensing and platform
+publish requirements. Original application trees, corpora and prior receipts
+remain preserved; no publication or backup generation occurred.

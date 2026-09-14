@@ -1,0 +1,817 @@
+{
+  "schema": "awt-archive-browser-verification-v1",
+  "recordedUtc": "2026-09-14T06:23:45.012057+00:00",
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+  "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+  "guiBuild": {
+    "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "build-gui.ps1",
+    "startedUtc": "2026-09-14T06:13:25.7492911Z",
+    "finishedUtc": "2026-09-14T06:14:28.6921017Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/Build-GUI-3/result.json",
+      "sha256": "77fd5bbc7f3bdd2e38b4e2aa9a4c6e7635664673f2d34467762796b77c124da0",
+      "bytes": 468
+    },
+    "warnings": 25,
+    "errors": 0,
+    "sdkElapsed": "00:01:00.27"
+  },
+  "portableBuild": {
+    "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "build-tests-gui-check.ps1",
+    "startedUtc": "2026-09-14T06:08:48.4759482Z",
+    "finishedUtc": "2026-09-14T06:09:16.9424038Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/Build-Portable-2/result.json",
+      "sha256": "075f4082d1353be3765ced79ec75e1071a38b16524cbdc65b623f705fb1a9c93",
+      "bytes": 480
+    },
+    "warnings": 26,
+    "errors": 0,
+    "sdkElapsed": "00:00:25.86"
+  },
+  "portableTests": {
+    "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "run-tests-gui-check.ps1",
+    "startedUtc": "2026-09-14T06:12:47.6151580Z",
+    "finishedUtc": "2026-09-14T06:12:58.7290662Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/Tests-2/result.json",
+      "sha256": "229389ad920fc5ab7ad4aabde2f0859b59bf4436c4de9e8164044331c7e125da",
+      "bytes": 478
+    },
+    "total": 776,
+    "passed": 585,
+    "skipped": 191,
+    "failed": 0,
+    "elapsedSeconds": 6.651,
+    "newThumbnailAndDdsCases": 32,
+    "arguments": [
+      "--explicit",
+      "off",
+      "--parallel",
+      "none"
+    ],
+    "payloadCorrespondence": [
+      {
+        "receipt": {
+          "path": "TestOutput/archive-browser-acceptance-20260914/Tests-2/pdb-tests.json",
+          "sha256": "0d54096aebba9a2b22761fe970a0216681303b3e7a49a2bdde94a45998a7720d",
+          "bytes": 38374
+        },
+        "AssemblySha256": "68E319B2BF8E45707979E65A3503FF8BB7966B33CF610EB3F716C347E12ABD3F",
+        "PdbSha256": "C96D5B64445BCF5D91A6340DBD2F7422B060D5F92EA900ADE33C64C64249D254",
+        "VerifiedSourceFiles": 118,
+        "VirtualGeneratedDocuments": 0
+      },
+      {
+        "receipt": {
+          "path": "TestOutput/archive-browser-acceptance-20260914/Tests-2/pdb-application.json",
+          "sha256": "013f456dc7ee3cc344d4b0a1d0127a89f8e83231c7cf035d941dacd0a132cbcb",
+          "bytes": 92160
+        },
+        "AssemblySha256": "B062B28A85021936BE0E7860EAD6C9EB0AFFB0E05F85643DF14461DDF08E72AC",
+        "PdbSha256": "54B1397432BCAE95E263945CC2EEEC7204DFE54BE55BBA318DEC96CDDC7784CC",
+        "VerifiedSourceFiles": 259,
+        "VirtualGeneratedDocuments": 26
+      }
+    ]
+  },
+  "guiPayload": {
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/Build-GUI-3/payload-correspondence.json",
+      "sha256": "264ca5a35e04105d895853bcbd5c18dbbf6b26893d041d0724f64d9907f5ecb4",
+      "bytes": 113802
+    },
+    "files": 638,
+    "bytes": 248791475,
+    "pdbCorrespondence": [
+      {
+        "pdbSha256": "D73C39450D7930DFD369FB5481683979BABEE01D5BCEDF343499DB4B88C4E9E1",
+        "assemblySha256": "831DBCCF5D1CD66990DA59E479813310862E5447F08ED41C71DF739612724019",
+        "verifiedSourceFiles": 332,
+        "virtualGeneratedDocuments": 52,
+        "name": "AweMultitool"
+      },
+      {
+        "pdbSha256": "5B004B5391B5D2C425948A0D47678A24A7F2FA87D4737D32606590AA0BF1B0C0",
+        "assemblySha256": "1690FEBAAEEF2EE6945D0FC77ED573FA169F12F9635D1A3B9CC02DB2AD01EFA8",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "name": "SharpGLTF.Core"
+      },
+      {
+        "pdbSha256": "672DE77E985DFC5012C656007DAF832987021212FBE7EE825D0BE1B4CAF872BE",
+        "assemblySha256": "64ECBF56AD0780B49AF838793F51585D9FA50DF3C51F7B66B9321B9F15C6148A",
+        "verifiedSourceFiles": 143,
+        "virtualGeneratedDocuments": 17,
+        "name": "Slfx77.Multitool.Core"
+      },
+      {
+        "pdbSha256": "67C57BBCACD2BEB40B2720D89AEA668BAE16BC4219818527623C23E2968352C0",
+        "assemblySha256": "4EC7C8C426758A929C7F5E882FFF00DEA8A83832487B5E3AA726165CB55E0F10",
+        "verifiedSourceFiles": 45,
+        "virtualGeneratedDocuments": 0,
+        "name": "Slfx77.Multitool.Media"
+      },
+      {
+        "pdbSha256": "9B596BACBEDB947F8B1084CB5DA0AA7B0B6889C79C33A71FD155E0F18292143D",
+        "assemblySha256": "132E7423EF458E07633588675798C121620394787F53BEDFBF3AC2A0E4A78597",
+        "verifiedSourceFiles": 76,
+        "virtualGeneratedDocuments": 25,
+        "name": "Slfx77.Multitool.WinUI"
+      },
+      {
+        "pdbSha256": "EF6CC780EEEA2631D497B7EFE8E78E9ABE7FA4030EE153767D4A045C4BE01DA5",
+        "assemblySha256": "FE7EB8E0DFC91583A8A1FA6C45ECA0213D26C042146DA59BC6F1ADB90AC213A5",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "name": "Slfx77.Multitool.WinUI.Direct3D12"
+      }
+    ]
+  },
+  "guiAcceptance": {
+    "schema": "awt-archive-browser-native-v1",
+    "startedUtc": "2026-09-14T06:22:41.5137655Z",
+    "harnessPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\run-archive-gui.ps1",
+    "harnessSha256": "0E94FEDDBD5294EE3BB4ECA07E2B30C393B1A9BB11D8C59A05393D99269C4271",
+    "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+    "executableSha256": "BE488F8E4D20888F1E4AE8383CDA63BC188EC65250E1EE4E0FB0C34758FEE368",
+    "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "sourceStatus": [],
+    "fixtureASha256": "363580551FC00678950D531AC6BDF7920A1749A022389C2038156B64E5F47D9C",
+    "fixtureBSha256": "9212524CF67FF2B48920EAE45C31D24A98C7E27C49EF1526B19BC1B09309EC2D",
+    "limitations": [
+      "No release readiness claim; root must verify built DLL/PDB correspondence separately.",
+      "Image artwork requires screenshot review; UIA metadata alone cannot establish decoded thumbnail pixels.",
+      "Seven rows do not establish large-list virtualization or mode-specific scroll restoration.",
+      "Immediate source replacement does not establish an in-flight decoder or exporter cancellation race.",
+      "This fixture does not test game-format decoding, nested archives, private corpora, or video."
+    ],
+    "finishedUtc": "2026-09-14T06:22:56.7154824Z",
+    "failure": null,
+    "cleanupFailures": [],
+    "checks": [
+      {
+        "name": "owned-window-activation",
+        "utc": "2026-09-14T06:22:42.9079755Z",
+        "data": {
+          "stage": "already-foreground",
+          "expectedHwnd": 8918024,
+          "expectedPid": 35148,
+          "foregroundBefore": 8918024
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:43.1694506Z",
+        "data": {
+          "id": "Navigation.Settings",
+          "destination": "Settings.Theme",
+          "selected": true
+        }
+      },
+      {
+        "name": "language-choice",
+        "utc": "2026-09-14T06:22:43.2930704Z",
+        "data": {
+          "runtimeId": [
+            42,
+            1643590,
+            4,
+            120
+          ],
+          "id": "Settings.Language.en-US"
+        }
+      },
+      {
+        "name": "capture-settings-keyboard-focus",
+        "utc": "2026-09-14T06:22:43.8184733Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\settings-keyboard-focus.png",
+          "sha256": "15b05e63dd839836e9ce8d7746fb08015012d6974dfa89a6a8ac2577fb41e02d",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:43.8879296Z",
+        "data": {
+          "id": "Explore.assets",
+          "destination": "Archive.Entries",
+          "selected": true
+        }
+      },
+      {
+        "name": "capture-list-initial",
+        "utc": "2026-09-14T06:22:44.3498715Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\list-initial.png",
+          "sha256": "830cda65fe717cf643953c97334c1210e0ee2c135510d2eaf404116dbae4a8d1",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "independent-focus-checks",
+        "utc": "2026-09-14T06:22:44.7481476Z",
+        "data": {
+          "focused": 2,
+          "checked": [
+            1
+          ],
+          "details": "textures/blue/same.png\nIdentity: records/00000002\nVolume 1 · offset 257\nDecoded 139 bytes · stored 139 bytes\nExport path: textures/blue/same.png\n"
+        }
+      },
+      {
+        "name": "capture-thumbnails-checks",
+        "utc": "2026-09-14T06:22:46.5301182Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\thumbnails-checks.png",
+          "sha256": "e3cad23802f559275d16ee7d27d215212005eb77dafe29df5af860b13f06e3ce",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 3,
+          "galleryColorCounts": [
+            {
+              "rgb": [
+                220,
+                40,
+                35
+              ],
+              "pixels": 6049
+            },
+            {
+              "rgb": [
+                35,
+                190,
+                70
+              ],
+              "pixels": 6049
+            },
+            {
+              "rgb": [
+                35,
+                80,
+                220
+              ],
+              "pixels": 6049
+            }
+          ],
+          "galleryPixelsReady": true
+        }
+      },
+      {
+        "name": "mode-search-filter-retention",
+        "utc": "2026-09-14T06:22:47.4369534Z",
+        "data": {
+          "hiddenCheckedAudio": true,
+          "metadata": "textures/red/same.png\nIdentity: records/00000001\nVolume 1 · offset 139\nDecoded 139 bytes · stored 118 bytes\nExport path: textures/red/same.entry-00000001.png\nConflicting authored paths remain distinct; the export name includes the record index."
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:47.4795293Z",
+        "data": {
+          "id": "Navigation.Settings",
+          "destination": "Settings.Theme",
+          "selected": true
+        }
+      },
+      {
+        "name": "language-choice",
+        "utc": "2026-09-14T06:22:47.5174484Z",
+        "data": {
+          "runtimeId": [
+            42,
+            1643590,
+            4,
+            122
+          ],
+          "id": "Settings.Language.qps-ploc"
+        }
+      },
+      {
+        "name": "capture-settings-pseudo",
+        "utc": "2026-09-14T06:22:47.8800985Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\settings-pseudo.png",
+          "sha256": "74e2f218122f798d4184efda234e84fe4384287b2721dc135d89bcd886b97708",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:47.9403807Z",
+        "data": {
+          "id": "Explore.assets",
+          "destination": "Archive.Entries",
+          "selected": true
+        }
+      },
+      {
+        "name": "closed-filter-live-localization",
+        "utc": "2026-09-14T06:22:48.1775555Z",
+        "data": {
+          "englishCatalogSha256": "25E27365624221C247CA278285A206A83A3D78DBD4ADB4285949A180B6AB9F43",
+          "closedDuringLanguageChange": true,
+          "checks": [
+            {
+              "actual": "[Within the original-read limit~~~~~~~~~~]",
+              "id": "Archive.Filter.Readable",
+              "key": "Archive.ReadableOnly",
+              "english": "Within the original-read limit",
+              "expected": "[Within the original-read limit~~~~~~~~~~]"
+            },
+            {
+              "actual": "[Export name conflicts~~~~~~~]",
+              "id": "Archive.Filter.Renamed",
+              "key": "Archive.RenamedOnly",
+              "english": "Export name conflicts",
+              "expected": "[Export name conflicts~~~~~~~]"
+            }
+          ],
+          "previouslyOpened": true,
+          "pseudoRecipeSourceSha256": "3A23D1A6D919C6433DFB5683AE4A117C5D961C54BBCF82A1E56CE64B323EC9FA"
+        }
+      },
+      {
+        "name": "capture-filters-pseudo",
+        "utc": "2026-09-14T06:22:48.5500753Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\filters-pseudo.png",
+          "sha256": "74e821813cd85f7d6223bb19266fb25e610db88dfeea4ea94a3de4c48c6e4434",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:48.7040136Z",
+        "data": {
+          "id": "Navigation.Settings",
+          "destination": "Settings.Theme",
+          "selected": true
+        }
+      },
+      {
+        "name": "language-choice",
+        "utc": "2026-09-14T06:22:48.7462674Z",
+        "data": {
+          "runtimeId": [
+            42,
+            1643590,
+            4,
+            120
+          ],
+          "id": "Settings.Language.en-US"
+        }
+      },
+      {
+        "name": "target-readiness-wait",
+        "utc": "2026-09-14T06:22:48.7872202Z",
+        "data": {
+          "id": "Explore.assets",
+          "runtimeId": [
+            42,
+            1643590,
+            4,
+            12
+          ],
+          "elapsedMilliseconds": 15
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:48.8315308Z",
+        "data": {
+          "id": "Explore.assets",
+          "destination": "Archive.Entries",
+          "selected": true
+        }
+      },
+      {
+        "name": "capture-audio-playing",
+        "utc": "2026-09-14T06:22:51.1962333Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\audio-playing.png",
+          "sha256": "f840ced601c27384cdbe84acff9d96177b05085d1d47bde4d6b0ec8088bca19d",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:51.2632576Z",
+        "data": {
+          "id": "Navigation.Settings",
+          "destination": "Settings.Theme",
+          "selected": true
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:51.3314081Z",
+        "data": {
+          "id": "Explore.assets",
+          "destination": "Archive.Entries",
+          "selected": true
+        }
+      },
+      {
+        "name": "settings-language-playback-lifecycle",
+        "utc": "2026-09-14T06:22:51.3980853Z",
+        "data": {
+          "focused": 3,
+          "pseudoFilter": "[Export name conflicts~~~~~~~]",
+          "checked": [
+            1,
+            3
+          ],
+          "playNameAfterReturn": "Play"
+        }
+      },
+      {
+        "name": "picker",
+        "utc": "2026-09-14T06:22:52.6806264Z",
+        "data": {
+          "folder": true,
+          "pid": 53400,
+          "ownerChainMatches": true,
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\exports"
+        }
+      },
+      {
+        "name": "original-export-duplicates-relative-paths",
+        "utc": "2026-09-14T06:22:53.0421922Z",
+        "data": [
+          {
+            "id": "records/00000000",
+            "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+            "path": "textures/red/same.entry-00000000.png"
+          },
+          {
+            "id": "records/00000001",
+            "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+            "path": "textures/red/same.entry-00000001.png"
+          },
+          {
+            "id": "records/00000004",
+            "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+            "path": "scripts/nested/note.txt"
+          }
+        ]
+      },
+      {
+        "name": "picker",
+        "utc": "2026-09-14T06:22:54.1853918Z",
+        "data": {
+          "folder": true,
+          "pid": 14944,
+          "ownerChainMatches": true,
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\partial-exports"
+        }
+      },
+      {
+        "name": "partial-export-preserves-success",
+        "utc": "2026-09-14T06:22:54.4177930Z",
+        "data": {
+          "status": "data1.hdr: exported 1 of 2 selected records · 1 failed\nrecords/00000006: The entry exceeds the 256 MiB stored/decoded read limit or has an invalid range.",
+          "successfulSha256": "a6959306c916160da69323dc8353536e3d7ed5db41485a93253e0fd5ac44761c",
+          "valid": "records/00000002",
+          "failed": "records/00000006"
+        }
+      },
+      {
+        "name": "picker",
+        "utc": "2026-09-14T06:22:55.5665594Z",
+        "data": {
+          "folder": false,
+          "pid": 17908,
+          "ownerChainMatches": true,
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-b\\data1.hdr"
+        }
+      },
+      {
+        "name": "source-replacement-reused-record-id",
+        "utc": "2026-09-14T06:22:55.9374574Z",
+        "data": {
+          "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-b\\data1.hdr",
+          "focused": 0,
+          "checked": 0,
+          "details": "replacement/fresh.png\nIdentity: records/00000000\nVolume 1 · offset 0\nDecoded 95 bytes · stored 95 bytes\nExport path: replacement/fresh.png\n"
+        }
+      },
+      {
+        "name": "capture-replacement",
+        "utc": "2026-09-14T06:22:56.2935777Z",
+        "data": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\GUI-6\\replacement.png",
+          "sha256": "d20bfa11933c9ca24f036a3028affdd1585d6be2a4c61e978cb350a80217d682",
+          "size": [
+            1484,
+            932
+          ],
+          "passiveCapture": true,
+          "samples": 1,
+          "galleryColorCounts": [],
+          "galleryPixelsReady": null
+        }
+      },
+      {
+        "name": "navigation-ready",
+        "utc": "2026-09-14T06:22:56.3851896Z",
+        "data": {
+          "id": "Navigation.Settings",
+          "destination": "Settings.Theme",
+          "selected": true
+        }
+      },
+      {
+        "name": "language-choice",
+        "utc": "2026-09-14T06:22:56.4175157Z",
+        "data": {
+          "runtimeId": [
+            42,
+            1643590,
+            4,
+            117
+          ],
+          "id": "Settings.Language.System"
+        }
+      }
+    ],
+    "close": {
+      "hwndGone": true,
+      "hwnd": 8918024,
+      "pid": 35148,
+      "exit": 0
+    },
+    "sourceStatusAfter": [],
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/GUI-6/acceptance.json",
+      "sha256": "e4ec5f432a6856d2ada6f404fbd90544cbc193ca975babf6edbadc87ba5f9603",
+      "bytes": 14470
+    }
+  },
+  "guiAttempts": [
+    {
+      "run": "GUI-1",
+      "sourceCommit": "610b8ace34fc9edf18d989e6db5abb2d7d66dfb8",
+      "executableSha256": "4CF34FADA9518C518C07B3038B2960282BF3DC4BE9D60379EECCBAB41A4AE7D2",
+      "harnessSha256": null,
+      "startedUtc": "2026-09-14T06:00:53.6207017Z",
+      "finishedUtc": "2026-09-14T06:01:15.9321380Z",
+      "failure": "Timed out waiting for owned foreground window",
+      "cleanupFailures": [],
+      "close": {
+        "exit": 0,
+        "hwnd": 2164726,
+        "pid": 29860,
+        "hwndGone": true
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-1/acceptance.json",
+        "sha256": "b4060ca84df7415f78aea0abbd7670b823cc7bcda1a465231dca003af0f2337a",
+        "bytes": 2042
+      }
+    },
+    {
+      "run": "GUI-2",
+      "sourceCommit": "610b8ace34fc9edf18d989e6db5abb2d7d66dfb8",
+      "executableSha256": "4CF34FADA9518C518C07B3038B2960282BF3DC4BE9D60379EECCBAB41A4AE7D2",
+      "harnessSha256": "5862A1B781FEF7694CF728F2F1FAD3D9DF26E37C86D0CFC603F41E907BDDF007",
+      "startedUtc": "2026-09-14T06:06:05.3361516Z",
+      "finishedUtc": "2026-09-14T06:06:09.0331790Z",
+      "failure": "Ambiguous visible automation ID: Settings.Language.en-US",
+      "cleanupFailures": [
+        "Restore display preferences: Visible automation ID missing: Settings.Language"
+      ],
+      "close": {
+        "exit": 0,
+        "pid": 10404,
+        "hwndGone": true,
+        "hwnd": 5706728
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-2/acceptance.json",
+        "sha256": "6a68b97f9a79573752dc58da19ab11921ae6e5f6b86dcd4f1216d02047e2fe03",
+        "bytes": 2977
+      }
+    },
+    {
+      "run": "GUI-3",
+      "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+      "executableSha256": "BE488F8E4D20888F1E4AE8383CDA63BC188EC65250E1EE4E0FB0C34758FEE368",
+      "harnessSha256": "D026EFBF48244B7F1DFE7CF4F240E992A27054E8FC9AAC6FBA92623092877B11",
+      "startedUtc": "2026-09-14T06:14:51.9689529Z",
+      "finishedUtc": "2026-09-14T06:14:59.3025953Z",
+      "failure": "Previously unopened filter did not receive pseudo-localized text",
+      "cleanupFailures": [],
+      "close": {
+        "exit": 0,
+        "hwndGone": true,
+        "hwnd": 1640502,
+        "pid": 51216
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-3/acceptance.json",
+        "sha256": "3813f221b80a1118e1e584c2aeb465d768921c1fc7d5d4609a0376159754cbf8",
+        "bytes": 7139
+      }
+    },
+    {
+      "run": "GUI-4",
+      "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+      "executableSha256": "BE488F8E4D20888F1E4AE8383CDA63BC188EC65250E1EE4E0FB0C34758FEE368",
+      "harnessSha256": "7E700A8EFCE7187F98A6F976CC4E755FB9F2DF0F571CA346A5582DACDD6733C1",
+      "startedUtc": "2026-09-14T06:17:31.9635695Z",
+      "finishedUtc": "2026-09-14T06:17:41.0081424Z",
+      "failure": "Visible automation ID missing: Explore.assets",
+      "cleanupFailures": [],
+      "close": {
+        "exit": 0,
+        "hwnd": 9635440,
+        "hwndGone": true,
+        "pid": 31648
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-4/acceptance.json",
+        "sha256": "4ddc6cc077907e7208a3dc8af1009b474df3899d0b40ff89f2e33262be58a4ac",
+        "bytes": 8969
+      }
+    },
+    {
+      "run": "GUI-5",
+      "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+      "executableSha256": "BE488F8E4D20888F1E4AE8383CDA63BC188EC65250E1EE4E0FB0C34758FEE368",
+      "harnessSha256": "275A25305DE6D1D3B37ADA1EE79E28EBDD7A0F2FF2B20A9E24E6F39CC74D9E54",
+      "startedUtc": "2026-09-14T06:20:38.4189853Z",
+      "finishedUtc": "2026-09-14T06:20:57.4799387Z",
+      "failure": "Timed out waiting for exact visible owned target Source.OpenArchive",
+      "cleanupFailures": [],
+      "close": {
+        "pid": 51316,
+        "exit": 0,
+        "hwnd": 3740546,
+        "hwndGone": true
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-5/acceptance.json",
+        "sha256": "102b775b195399fa5b260660d8c23f47c9578191cb4ac6a8e84ab4b6469948d8",
+        "bytes": 14012
+      }
+    },
+    {
+      "run": "GUI-6",
+      "sourceCommit": "6e56786d822344114372fbc28a87752dc0f46c17",
+      "executableSha256": "BE488F8E4D20888F1E4AE8383CDA63BC188EC65250E1EE4E0FB0C34758FEE368",
+      "harnessSha256": "0E94FEDDBD5294EE3BB4ECA07E2B30C393B1A9BB11D8C59A05393D99269C4271",
+      "startedUtc": "2026-09-14T06:22:41.5137655Z",
+      "finishedUtc": "2026-09-14T06:22:56.7154824Z",
+      "failure": null,
+      "cleanupFailures": [],
+      "close": {
+        "hwndGone": true,
+        "hwnd": 8918024,
+        "pid": 35148,
+        "exit": 0
+      },
+      "receipt": {
+        "path": "TestOutput/archive-browser-acceptance-20260914/GUI-6/acceptance.json",
+        "sha256": "e4ec5f432a6856d2ada6f404fbd90544cbc193ca975babf6edbadc87ba5f9603",
+        "bytes": 14470
+      }
+    }
+  ],
+  "sourceReviews": [
+    {
+      "original": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\archive-browser-adoption-20260914\\review.json",
+      "originalSha256": "d88dab1a0dcfa8b74ee60af0fa4fc89d8b36cefa255d41104eb10a2d059fc6bc",
+      "tracked": {
+        "path": "docs/validation/awt-archive-presentation-review-20260914.json",
+        "sha256": "354716e9b20a0c4eeb5f51c7b3199eb9ebd37d1c356dda07037629d32e8ee5f4",
+        "bytes": 56819
+      },
+      "sourceHashesMatch": true
+    },
+    {
+      "original": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\cabinet-image-thumbnails-20260914\\review.json",
+      "originalSha256": "cd17c838282734cd9eabc4509157d9692e5f3c9bd1a9b3e73f0724ebaac069c3",
+      "tracked": {
+        "path": "docs/validation/awt-cabinet-thumbnails-review-20260914.json",
+        "sha256": "cd17c838282734cd9eabc4509157d9692e5f3c9bd1a9b3e73f0724ebaac069c3",
+        "bytes": 37668
+      },
+      "sourceHashesMatch": true
+    }
+  ],
+  "earlierTestFailure": {
+    "sourceCommit": "610b8ace34fc9edf18d989e6db5abb2d7d66dfb8",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "run-tests-gui-check.ps1",
+    "startedUtc": "2026-09-14T06:02:57.7806087Z",
+    "finishedUtc": "2026-09-14T06:03:11.5976942Z",
+    "exitCode": 2,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "receipt": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/Tests-1/result.json",
+      "sha256": "88822863a063012e39608ea3369570d3640da66a25c2c8e92c457aa223ba6c90",
+      "bytes": 478
+    },
+    "passed": 584,
+    "skipped": 191,
+    "failed": 1,
+    "reason": "The test expected ImageSharp to reject a later GIF frame with LZW minimum code size 12, but the decoder accepted it; the producer had not been called.",
+    "correction": "Only the synthetic test oracle changed: second-frame width zero. Full ImageSharp decode rejects it; MaxFrames=1 succeeds. Tests-2 executes the corrected case."
+  },
+  "guiFailureInterpretation": {
+    "GUI-1": "Foreground activation guard stopped before browser interaction; owned application rendered and closed normally.",
+    "GUI-2": "Language choice was projected twice in UIA; harness whole-window lookup was ambiguous. Later harness scopes to retained ComboBox and coalesces only identical runtime identities.",
+    "GUI-3": "Non-ASCII pseudo-localization assertion was incorrect; actual shipped ASCII brackets/tilde expansion was visibly present. Later harness compares exact catalog-derived expected labels.",
+    "GUI-4": "Immediate navigation lookup after language relayout missed Assets; subsequent failure tree and screenshot exposed it. Later harness waits for the exact visible owned navigation item.",
+    "GUI-5": "All checks through media departure and exact/partial exports passed. The harness used Source.OpenArchive, a localization key, instead of the exposed Explore.OpenArchive automation ID for replacement."
+  },
+  "limits": [
+    "Synthetic cabinet checks do not establish private-corpus or complete migration/release readiness.",
+    "Seven rows do not verify large-list virtualization, mode-specific scrolling or recursive/nested archive selection.",
+    "Replacement after thumbnail completion does not prove an in-flight decoder/export cancellation race.",
+    "Independent payload, pixel and ImageSharp allocation-group limits are not a whole-process memory bound.",
+    "Audio artwork/duration probing, video posters, waveforms and actor portraits remain outstanding for this browser.",
+    "No Linux/macOS/publish checks in this increment; actionable warnings remain.",
+    "Loaded native assembly commit metadata replacement compiled but its parity trace route was not executed here.",
+    "The audio preview still shows the existing empty image-viewer controls beneath transport; contextual visibility remains a GUI follow-up.",
+    "Original source reviews remain source-only historical receipts; final build/test/GUI evidence is recorded separately."
+  ],
+  "storage": {
+    "payloadCopies": false,
+    "newCheckouts": false,
+    "backupGenerations": false,
+    "publicPushes": false,
+    "localEvidenceFiles": 113,
+    "localEvidenceBytes": 4878939
+  }
+}

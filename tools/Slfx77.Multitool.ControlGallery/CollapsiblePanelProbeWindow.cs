@@ -22,7 +22,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 11;
+    private const int ExpectedCases = 12;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -147,7 +147,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs eleven independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs twelve independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -158,6 +158,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("mounted-slots", CheckSlotsAsync);
             await RunCaseAsync("pixel-native-buttons", CheckPixelAsync);
             await RunCaseAsync("star-auto-native-buttons", CheckRelativeWidthsAsync);
+            await RunCaseAsync("collapsed-width-bounds", CheckCollapsedBoundsAsync);
             await RunCaseAsync("optional-splitter", CheckOptionalSplitterAsync);
             await RunCaseAsync("original-splitter-visibility", CheckSplitterVisibilityAsync);
             await RunCaseAsync("focus-restoration", CheckFocusAsync);
@@ -250,6 +251,33 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
         _leftColumn.Width = new GridLength(260);
         _leftColumn.MinWidth = 120;
+    }
+
+    /// <summary>Constrains external width requests while collapsed and restores finite or unbounded expanded maxima.</summary>
+    /// <returns>Completion after actual native layout verifies the collapsed width and restored constraints.</returns>
+    private async Task CheckCollapsedBoundsAsync()
+    {
+        foreach (var maximum in new[] { 333.0, double.PositiveInfinity })
+        {
+            _leftColumn.MinWidth = 137;
+            _leftColumn.MaxWidth = maximum;
+            _leftColumn.Width = new GridLength(287);
+            await AdvanceLayoutAsync();
+            await ClickAsync(_left, "Collapse", true);
+            // Model an external width request from another adjacent splitter. Native
+            // layout must enforce the strip bounds independently of the requested Width.
+            _leftColumn.Width = new GridLength(144);
+            await AdvanceLayoutAsync();
+            Require(_left.IsCollapsed && Math.Abs(_leftColumn.ActualWidth - 36) < 0.01 &&
+                Math.Abs(Part<Border>(_left, "CollapsedStrip").ActualWidth - 36) < 0.01,
+                "A collapsed strip must remain 36 pixels after an external growth request.");
+            await ClickAsync(_left, "Expand", false);
+            Require(_leftColumn.Width == new GridLength(287) && _leftColumn.MinWidth == 137 &&
+                _leftColumn.MaxWidth == maximum && Math.Abs(_leftColumn.ActualWidth - 287) < 0.01,
+                "Expansion must restore the original width and both original bounds.");
+        }
+        _leftColumn.MinWidth = 120;
+        _leftColumn.Width = new GridLength(260);
     }
 
     /// <summary>Exercises the actual right-facing strip with no adjacent splitter object.</summary>

@@ -27,11 +27,12 @@ public sealed class PanelCollapseController : IDisposable
     private bool _updating;
     private bool _disposed;
     private double _expandedMinWidth;
+    private double _expandedMaxWidth;
     private GridLength _expandedWidth;
     private Visibility _expandedSplitterVisibility;
 
     /// <summary>Connects existing controls using the original 36-pixel collapsed width.</summary>
-    /// <param name="column">The panel column whose exact expanded width and minimum are retained.</param>
+    /// <param name="column">The panel column whose exact expanded width, minimum and maximum are retained.</param>
     /// <param name="splitter">The adjacent splitter, or null when the panel has no splitter.</param>
     /// <param name="content">The existing expanded content, including its collapse command when applicable.</param>
     /// <param name="strip">The existing collapsed strip.</param>
@@ -50,13 +51,13 @@ public sealed class PanelCollapseController : IDisposable
     }
 
     /// <summary>Connects one borrowed layout and its commands without changing its initial presentation.</summary>
-    /// <param name="column">The panel column whose exact expanded width and minimum are retained.</param>
+    /// <param name="column">The panel column whose exact expanded width, minimum and maximum are retained.</param>
     /// <param name="splitter">The adjacent splitter, or null when no splitter is present.</param>
     /// <param name="content">The expanded content whose native focus is remembered weakly.</param>
     /// <param name="strip">The collapsed strip that replaces the expanded content.</param>
     /// <param name="collapseButton">The collapse command and fallback focus target after expansion.</param>
     /// <param name="expandButton">The focus target when collapse hides the current focused element.</param>
-    /// <param name="stripWidth">The finite positive width and minimum of the collapsed strip.</param>
+    /// <param name="stripWidth">The finite positive width, minimum and maximum of the collapsed strip.</param>
     /// <exception cref="ArgumentNullException">A required layout element or command is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The strip width is nonpositive or nonfinite.</exception>
     /// <remarks>Construct, change state and dispose on the elements' owning UI thread.</remarks>
@@ -113,7 +114,7 @@ public sealed class PanelCollapseController : IDisposable
         finally { _updating = false; }
     }
 
-    /// <summary>Applies one state transition before notifying observers or accepting a queued reverse transition.</summary>
+    /// <summary>Applies fixed collapsed bounds or restores all expanded width constraints before notifying observers.</summary>
     /// <param name="collapsed">The next distinct presentation state.</param>
     private void ApplyCollapsed(bool collapsed)
     {
@@ -128,10 +129,12 @@ public sealed class PanelCollapseController : IDisposable
         {
             _expandedWidth = _column.Width;
             _expandedMinWidth = _column.MinWidth;
+            _expandedMaxWidth = _column.MaxWidth;
             _expandedSplitterVisibility = _splitter?.Visibility ?? Visibility.Collapsed;
-            // MinWidth stays at the strip width (not 0) so PanelWidthClamp
-            // can never squeeze the collapsed strip out of existence.
+            // Both bounds protect the strip: a second adjacent splitter may remain
+            // visible in layouts with two neighboring collapsible navigation panels.
             _column.MinWidth = _stripWidth;
+            _column.MaxWidth = _stripWidth;
             _column.Width = new GridLength(_stripWidth);
             if (_splitter is not null) _splitter.Visibility = Visibility.Collapsed;
             _content.Visibility = Visibility.Collapsed;
@@ -140,6 +143,7 @@ public sealed class PanelCollapseController : IDisposable
         }
         else
         {
+            _column.MaxWidth = _expandedMaxWidth;
             _column.MinWidth = _expandedMinWidth;
             _column.Width = _expandedWidth;
             if (_splitter is not null) _splitter.Visibility = _expandedSplitterVisibility;

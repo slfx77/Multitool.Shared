@@ -3,33 +3,41 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: AWE window ownership and localization within the accepted completion plan.**
+**Current task: finish AWE live option captions, then shared collapsible panels.**
 The architecture route/component gate is complete at `7ff5a25`, with 612 source
 hashes checked across all four consumers. AWE is the sole active consumer; NMT,
 Bethesda and OTV retain their listed pins. All six milestones, original IDs,
 TB1–TB6 and unfinished acceptance work remain active.
 
-The latest completed component is catalog-load extraction: Shared `281c7ab` and
+The preceding completed component is catalog-load extraction: Shared `281c7ab` and
 AWE `ef8e979`. The actual shared loader replaces AWE's local copy across seven
 folder panes. Core passes 647 cases with six skips; AWE passes 605 with 191 skips
 (the eight original load cases moved to Shared). Portable/GUI builds pass and the
 actual native Models source/pick/orbit/navigation/shutdown check passes. See
 [the source-bound results](docs/shared-catalog-load-20260914.md).
 
-Active checkpoint: Shared `02ef90079c259f7d82b842757795b906e1ade311` and
-AWE `0f6398035a5c1a5a5e4a6b31f565b09aa567e869`. Shared WinUI now owns native
-window picker/status services; AWE's context, folder binding, window composition,
-seven persistent panes and export/report helpers use them. Both implementation
-checkouts are committed. The consumer Release build, 605 ordinary portable cases,
-native Models interaction, seven-pane language retention and picker ownership
-checks pass at these exact commits. See [the evidence and limits](docs/awt-window-workflow-context-20260914.md).
-Active next files are Shared `WinUI/Localization` deferred declarations, followed
-by AWE `UiText`, Archive, the retained viewers and their window composition. The
-Shared candidate may have pending localization edits; AWE remains clean at the
-verified `0f63980` / `02ef900` pin while that implementation is prepared.
+The current verified checkpoint is Shared
+`448d82259b6570e501c8f890ccb73325b4c3ce64` and AWE
+`14257e317e769aa0770b6520040b9e58b611bb93`. It changes Shared
+`WinUI/Localization` and its native gallery probe, plus AWE `UiText`, Archive,
+ModelViewerControl, AseNativeModelPresenter, TabChrome, MainWindow and pane
+composition and Texture filter ownership. The borrowed context is now `WindowWorkflowContext`; remaining
+`MainWindow.Instance` and `UiText.Language` references are removed. Both candidates
+were clean at build time. The gallery passes ten native cases and 43 assertions;
+the final AWE Windows build and actual seven-pane language/picker, Archive
+selection/export, native waveform and native Models interaction checks pass.
+The first GUI check found an empty accessible label on a Texture filter; explicit
+ownership corrected it and the same assertions now pass. Portable tests pass
+605 cases with 191 skips at `60b4737`; the subsequent delta is Windows-only.
+See [the current evidence and limits](docs/awt-window-localization-20260914.md).
+
+Active application files are `ModelsTab.xaml.cs`, `LevelsTab.xaml.cs` and
+`Resources/en-US.json`: retained story/animation choices still need localized
+captions without using translated text as identity. Shared panel composition and
+workflow registration remain outstanding. No other consumer migration is active.
 The [implementation notes](docs/architecture/awt-workflow-context-next.md)
-record initialization ordering, direct file opening and remaining constructor-time
-localization globals. The [component map](docs/architecture/shared-workflow-design.md)
+retain the earlier initialization and ownership design. The
+[component map](docs/architecture/shared-workflow-design.md)
 includes custom codecs and session-only panel state.
 
 The owner requested real Windows GUI builds and startup checks on September 14
@@ -79,10 +87,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Window services at `02ef90079c259f7d82b842757795b906e1ade311`, verified through AWE. Deferred localization is active next. Earlier Core/WAVE/media evidence retained. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Window services and deferred localization at `448d82259b6570e501c8f890ccb73325b4c3ce64`, verified through AWE. Shared collapsible panel design is next. Earlier Core/WAVE/media evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Window-context adoption at `0f6398035a5c1a5a5e4a6b31f565b09aa567e869` / Shared `02ef900`; Windows/portable builds, 605 cases, native Models and seven-pane/picker/language interaction pass. Waveform evidence remains at `8e0aadc8`. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Window ownership/localization at `14257e317e769aa0770b6520040b9e58b611bb93` / Shared `448d822`; final Windows and seven-pane, Archive, waveform and Models checks pass. 605 portable cases pass at preceding `60b4737`. Story/animation captions are active next. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
@@ -90,7 +98,7 @@ The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT's existing integration checkout now uses its
-Shared `02ef900` pin. AWE and the Shared implementation candidate have the active
+Shared `448d822` pin. AWE and the Shared implementation candidate have the active
 committed context changes listed above; the other application candidates,
 OTV and CorpusTool source are unchanged in this increment. No pushes or releases
 are included.

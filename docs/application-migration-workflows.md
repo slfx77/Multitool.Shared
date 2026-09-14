@@ -35,9 +35,9 @@ through one shared decoded-media bridge.
 
 ## Work assignment
 
-The active work begins with a read-only architecture survey of all four consumers,
-followed by a shared layout/interface map and a complete AWE workflow checklist.
-Consumer migration then has one active application. Bounded Shared implementation,
+The all-consumer architecture survey, shared layout/interface map and ordered
+workflow checklists are complete within their recorded static scope.
+Consumer migration has one active application, AWE. Bounded Shared implementation,
 fixture preparation and review tasks support that application; other consumers
 retain their pinned checkpoints and receive compatibility review as needed.
 The primary agent owns integration and application handoffs. Each tool's workflow
@@ -51,10 +51,13 @@ its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979
 See [builds, tests and native interaction](shared-catalog-load-20260914.md).
 AWE also passes scoped [window context adoption](awt-window-workflow-context-20260914.md)
 at `0f63980` / Shared `02ef900`: seven retained folder panes, native picker ownership,
-live language retention and actual native Models interaction. The remaining
-Archive/viewer globals and initial/detached localization bindings are active next;
-full workflow and panel migration remain outstanding. Other consumer pins are
-unchanged.
+live language retention and actual native Models interaction. The subsequent
+[window ownership/localization checkpoint](awt-window-localization-20260914.md)
+at AWE `14257e3` / Shared `448d822` removes the remaining Archive/viewer globals,
+adopts shared deferred display bindings and corrects detached Texture choices.
+Actual seven-pane, Archive/export, waveform and native Models checks pass.
+Retained story/animation captions are active next; shared collapsible panels and
+full workflow registration remain outstanding. Other consumer pins are unchanged.
 
 ## Current implementation checkouts
 

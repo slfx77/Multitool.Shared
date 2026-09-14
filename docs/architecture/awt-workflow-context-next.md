@@ -3,8 +3,12 @@
 The scoped seven-pane service injection described below is now implemented and
 verified at AWE `0f63980` / Shared `02ef900`. See
 [the current consumer evidence](../awt-window-workflow-context-20260914.md).
-The remaining bootstrap, detached-label and viewer-global boundaries below still
-apply; these historical design notes do not imply they are complete.
+The bootstrap, detached-label and viewer-global boundaries were subsequently
+implemented and verified at AWE `14257e3` / Shared `448d822`; see
+[the follow-up evidence and limits](../awt-window-localization-20260914.md).
+These historical notes retain their original proposed type names. The implemented
+application context is now `WindowWorkflowContext`. Full live option captions,
+shared collapsible panels and workflow registration remain outstanding.
 
 These are implementation notes for the existing
 [shared workflow design](shared-workflow-design.md), not a replacement plan.

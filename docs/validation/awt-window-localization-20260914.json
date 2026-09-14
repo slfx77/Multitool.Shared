@@ -1,0 +1,1313 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "programScope": "Existing Shared Multitool Foundation completion program; bounded Shared deferred-localization and AWT window-owner adoption increment. This does not complete an application migration or any whole milestone.",
+  "source": {
+    "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+    "awtCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+    "awtSharedGitlinkVerified": true,
+    "sharedCheckout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+    "awtCheckout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool"
+  },
+  "result": "Scoped Windows build and native GUI regression checks passed on the identified final source/payload; historical failed attempts and remaining program gates remain explicit.",
+  "evidencePolicy": "Evidence paths beginning TestOutput/ or .worktrees/ are relative to the Multitool.Shared repository root; application checkout paths are explicit absolute local paths. Hashes bind existing small receipts, helper source, fixtures and selected screenshots. Detailed payload/PDB records remain in referenced files, not duplicated here. Ignored local evidence is not a public release artifact.",
+  "builds": [
+    {
+      "id": "DeferredLocalizationGalleryBuild1",
+      "result": "DeferredLocalizationGalleryBuild1.result",
+      "log": "DeferredLocalizationGalleryBuild1.log",
+      "sourceCommit": "0a89aa961615f637bbe6f387e78e330c69187d6b",
+      "sharedCommit": "0a89aa961615f637bbe6f387e78e330c69187d6b",
+      "mode": "BuildGallery",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "reportedWarnings": 31,
+      "reportedErrors": 0,
+      "buildElapsed": "00:01:17.37",
+      "payload": {
+        "receipt": "DeferredLocalizationGalleryBuild1.payload",
+        "fileCount": 604,
+        "pdbReceiptCount": 6,
+        "pdbReceipts": [
+          {
+            "assembly": "Slfx77.Multitool.ControlGallery",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.ControlGallery",
+            "physicalSourceDocuments": 71,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 79,
+            "virtualGeneratedDocuments": 25
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "receipt": "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2
+          }
+        ],
+        "excludedMutableDirectories": []
+      }
+    },
+    {
+      "id": "DeferredLocalizationGalleryBuild2",
+      "result": "DeferredLocalizationGalleryBuild2.result",
+      "log": "DeferredLocalizationGalleryBuild2.log",
+      "sourceCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "mode": "BuildGallery",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "reportedWarnings": 30,
+      "reportedErrors": 0,
+      "buildElapsed": "00:00:48.68",
+      "payload": {
+        "receipt": "DeferredLocalizationGalleryBuild2.payload",
+        "fileCount": 604,
+        "pdbReceiptCount": 6,
+        "pdbReceipts": [
+          {
+            "assembly": "Slfx77.Multitool.ControlGallery",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.ControlGallery",
+            "physicalSourceDocuments": 71,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 79,
+            "virtualGeneratedDocuments": 25
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "receipt": "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2
+          }
+        ],
+        "excludedMutableDirectories": []
+      }
+    },
+    {
+      "id": "WindowLocalizationGuiBuild1",
+      "result": "WindowLocalizationGuiBuild1.result",
+      "log": "WindowLocalizationGuiBuild1.log",
+      "sourceCommit": "60b47377b8d5b13929ae516e79ba813ac802408e",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "mode": "BuildGui",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "reportedWarnings": 48,
+      "reportedErrors": 0,
+      "buildElapsed": "00:01:07.74",
+      "payload": {
+        "receipt": "WindowLocalizationGuiBuild1.payload",
+        "fileCount": 640,
+        "pdbReceiptCount": 6,
+        "pdbReceipts": [
+          {
+            "assembly": "AweMultitool",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.AweMultitool",
+            "physicalSourceDocuments": 332,
+            "virtualGeneratedDocuments": 52
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 79,
+            "virtualGeneratedDocuments": 25
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "receipt": "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2
+          }
+        ],
+        "excludedMutableDirectories": [
+          {
+            "path": "AweMultitool.exe.WebView2",
+            "filesAtInventory": 151,
+            "bytesAtInventory": 9620804,
+            "reason": "Runtime WebView2 user data; not compiled code or distributed viewer assets. Preserved in place, never copied or deleted."
+          }
+        ]
+      },
+      "initialInventory": {
+        "receipt": "WindowLocalizationGuiBuild1.initialPayload",
+        "files": 791,
+        "adjustment": "Remove only mutable WebView2 user data from distributable-file correspondence; original inventory is preserved."
+      }
+    },
+    {
+      "id": "WindowLocalizationGuiBuild2",
+      "result": "WindowLocalizationGuiBuild2.result",
+      "log": "WindowLocalizationGuiBuild2.log",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "mode": "BuildGui",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "reportedWarnings": 23,
+      "reportedErrors": 0,
+      "buildElapsed": "00:01:00.42",
+      "payload": {
+        "receipt": "WindowLocalizationGuiBuild2.payload",
+        "fileCount": 640,
+        "pdbReceiptCount": 6,
+        "pdbReceipts": [
+          {
+            "assembly": "AweMultitool",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.AweMultitool",
+            "physicalSourceDocuments": 332,
+            "virtualGeneratedDocuments": 52
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 79,
+            "virtualGeneratedDocuments": 25
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "receipt": "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2
+          }
+        ],
+        "excludedMutableDirectories": [
+          {
+            "bytesAtInventory": 9620804.0,
+            "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+            "path": "AweMultitool.exe.WebView2",
+            "filesAtInventory": 151
+          }
+        ]
+      },
+      "warningScope": "Incremental application compilation reported 23 warnings. Unchanged Shared outputs were reused; the earlier 8 Shared-owned and 17 upstream diagnostics are not thereby resolved."
+    },
+    {
+      "id": "WindowLocalizationAwtBuild1",
+      "result": "WindowLocalizationAwtBuild1.result",
+      "log": "WindowLocalizationAwtBuild1.log",
+      "sourceCommit": "60b47377b8d5b13929ae516e79ba813ac802408e",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "mode": "BuildAwt",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "reportedWarnings": 25,
+      "reportedErrors": 0,
+      "buildElapsed": "00:00:29.22"
+    },
+    {
+      "id": "WindowLocalizationAwtTests1",
+      "result": "WindowLocalizationAwtTests1.result",
+      "log": "WindowLocalizationAwtTests1.log",
+      "sourceCommit": "60b47377b8d5b13929ae516e79ba813ac802408e",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "mode": "TestAwt",
+      "exitCode": 0,
+      "cleanBeforeAndAfter": true,
+      "tests": {
+        "total": 796,
+        "passed": 605,
+        "skipped": 191,
+        "failed": 0,
+        "duration": "9s 664ms",
+        "skipScope": "Explicitly filtered tests are skipped; unavailable/private corpus coverage is not inferred."
+      }
+    }
+  ],
+  "warningAccounting": {
+    "galleryComparison": {
+      "before": 31,
+      "after": 30,
+      "removed": "DeferredLocalizationProbeWindow.CreateCatalog line 85 CA1859; return declaration narrowed from IStringCatalog to StringCatalog without a body change.",
+      "added": 0,
+      "remainingOwned": 13,
+      "remainingUpstreamSharpGltf": 17,
+      "remainingWarningSourceFilesUnchangedFrom02ef900": 14
+    },
+    "awtFullBuildComparison": {
+      "priorWorkflowGui": 48,
+      "firstWindowLocalizationGui": 48,
+      "addedIdentities": 0,
+      "removedIdentities": 0,
+      "lineShiftedIdentities": 11,
+      "applicationOwned": 23,
+      "sharedOwned": 8,
+      "upstreamSharpGltf": 17,
+      "applicationWarningStatementsUnchanged": 23,
+      "priorLog": "Baseline.WorkflowContextGuiBuild1.log"
+    },
+    "finalAwtGuiBuild": {
+      "reported": 23,
+      "scope": "Application-only incremental compilation; unchanged Shared diagnostics are not resolved by omission from this run."
+    },
+    "exceptionScope": "Only the documented 17 upstream SharpGLTF diagnostics are covered by that exception. Owned warnings remain outstanding quality work."
+  },
+  "portableEvidence": {
+    "testedSourceCommit": "60b47377b8d5b13929ae516e79ba813ac802408e",
+    "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+    "tests": {
+      "passed": 605,
+      "skipped": 191,
+      "failed": 0
+    },
+    "finalSourceDelta": [
+      "docs/validation/window-localization-review-20260914.json",
+      "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs"
+    ],
+    "portableCompileExclusionEvidence": "Awt.project",
+    "interpretation": "The final AWT commit changes only the GUI-excluded App/Tabs/TexturesTab.xaml.cs and its source review. The earlier portable result remains source-bound to 60b4737; no fresh portable build/test at 14257e3 is claimed. This Windows-hosted net10.0 run is not Linux/macOS or published-binary evidence."
+  },
+  "runs": [
+    {
+      "id": "DeferredLocalizationProbe1",
+      "acceptance": "DeferredLocalizationProbe1.acceptance",
+      "probe": "DeferredLocalizationProbe1.probe",
+      "helper": "DeferredLocalizationProbe1.helper",
+      "sourceCommit": "0a89aa961615f637bbe6f387e78e330c69187d6b",
+      "pid": 54456,
+      "exitCode": 0,
+      "outcome": "passed",
+      "cases": 10,
+      "assertions": 43,
+      "uiThread": true,
+      "released": true,
+      "closed": true,
+      "forcedCleanup": false,
+      "verifiedPayloadFiles": 604,
+      "caseNames": [
+        "ancestor-loaded",
+        "detached-closed-menu",
+        "copied-arguments",
+        "last-declaration-wins",
+        "equal-shared-raw",
+        "changed-direct-raw",
+        "direct-controller-overrides",
+        "reentrant-later-property",
+        "independent-controllers",
+        "disposed-controller"
+      ]
+    },
+    {
+      "id": "DeferredLocalizationProbe2",
+      "acceptance": "DeferredLocalizationProbe2.acceptance",
+      "probe": "DeferredLocalizationProbe2.probe",
+      "helper": "DeferredLocalizationProbe2.helper",
+      "sourceCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "pid": 36952,
+      "exitCode": 0,
+      "outcome": "passed",
+      "cases": 10,
+      "assertions": 43,
+      "uiThread": true,
+      "released": true,
+      "closed": true,
+      "forcedCleanup": false,
+      "verifiedPayloadFiles": 604,
+      "caseNames": [
+        "ancestor-loaded",
+        "detached-closed-menu",
+        "copied-arguments",
+        "last-declaration-wins",
+        "equal-shared-raw",
+        "changed-direct-raw",
+        "direct-controller-overrides",
+        "reentrant-later-property",
+        "independent-controllers",
+        "disposed-controller"
+      ]
+    },
+    {
+      "id": "WindowLocalizationGui1",
+      "acceptance": "WindowLocalizationGui1.acceptance",
+      "sourceCommit": "60b47377b8d5b13929ae516e79ba813ac802408e",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "outcome": "failed attempt retained",
+      "failure": "Caption mismatch for Gui.TexturesTab.Anydepth.Content. Expected 'Any depth'; got ''.",
+      "close": {
+        "processId": 33264,
+        "hwnd": 32641958,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sourceCleanAfter": true,
+      "helper": "WindowLocalizationGui1.helper",
+      "commonHelper": "WindowLocalizationGui1.commonHelper",
+      "payloadReceipt": "WindowLocalizationGuiBuild1.payload",
+      "diagnosis": "Application ownership defect: selected DepthFilter accessible caption was empty before its dropdown first opened. The final Textures BindWorkflow explicitly assigns the same controller to the two existing combos, nine items and their TextBlock content; no selector/filter state mutation.",
+      "failurePeers": "WindowLocalizationGui1.failurePeers"
+    },
+    {
+      "id": "WindowLocalizationGui2",
+      "acceptance": "WindowLocalizationGui2.acceptance",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "outcome": "passed scoped checks",
+      "failure": null,
+      "close": {
+        "processId": 48176,
+        "hwnd": 22615080,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sourceCleanAfter": true,
+      "helper": "WindowLocalizationGui1.helper",
+      "commonHelper": "WindowLocalizationGui1.commonHelper",
+      "payloadReceipt": "WindowLocalizationGuiBuild2.payload",
+      "verified": {
+        "retainedPaneAnchors": 7,
+        "sourcePathsRetained": true,
+        "sameAutomationElementsAfterLanguage": true,
+        "selectedFilterCaptionsBeforeOpening": [
+          {
+            "id": "DepthFilter",
+            "pseudo": false,
+            "runtimeId": [
+              42,
+              13178124,
+              4,
+              251
+            ],
+            "selectedName": "Any depth"
+          },
+          {
+            "id": "SizeFilter",
+            "pseudo": false,
+            "runtimeId": [
+              42,
+              13178124,
+              4,
+              252
+            ],
+            "selectedName": "Any size"
+          },
+          {
+            "id": "DepthFilter",
+            "pseudo": true,
+            "runtimeId": [
+              42,
+              13178124,
+              4,
+              251
+            ],
+            "selectedName": "[Any depth~~~~]"
+          },
+          {
+            "id": "SizeFilter",
+            "pseudo": true,
+            "runtimeId": [
+              42,
+              13178124,
+              4,
+              252
+            ],
+            "selectedName": "[Any size~~~~]"
+          }
+        ],
+        "firstOpenPseudoFilterItemCounts": [
+          5,
+          4
+        ],
+        "levelsCameraFirstOpenPseudoCaptions": 6,
+        "nativePickersWithMatchingOwnerChain": 4,
+        "dismissedPickersPreservingSource": 3,
+        "preferencesAndWorkflowFilesRestored": true,
+        "directGlb": "Existing WebView fallback opened through the explicit native file picker; Explore source and direct-model input remain separate. No native GLB rendering claim."
+      },
+      "limitations": [
+        "One tiny ASE source leaves the other six catalogs empty; pane activation is not format/preview parity.",
+        "Matching retained UIA element identities covers the recorded anchors, not every managed view or decoder owner.",
+        "Picker dismissal proves owner routing and preserves input/output state; it does not validate an export write.",
+        "Native file-type ComboBox text is recorded when exposed; opaque picker filter state is not inferred from source.",
+        "Direct GLB opening uses the existing WebView fallback; no native GLB fidelity or offscreen capture claim.",
+        "No pending-scan replacement, picker-versus-shutdown race, large gallery, audio playback, private corpus or release gate is covered."
+      ],
+      "screenshots": [
+        "WindowLocalizationGui2.texture-filters-first-load.png",
+        "WindowLocalizationGui2.texture-filters-pseudo.png",
+        "WindowLocalizationGui2.camera-menu-first-open-pseudo.png"
+      ],
+      "visualReview": "Coordinating agent reviewed the texture captions and camera menu screenshot. The owned-window crop clips the external popup top; all six menu captions are independently recorded through UIA."
+    },
+    {
+      "id": "WindowLocalizationArchive1",
+      "acceptance": "WindowLocalizationArchive1.acceptance",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "outcome": "failed attempt retained",
+      "failure": "Timed out waiting for contextual filters",
+      "close": {
+        "hwnd": 4920134,
+        "hwndGone": true,
+        "exit": 0,
+        "pid": 48856
+      },
+      "cleanupFailures": [],
+      "sourceCleanAfter": true,
+      "helper": "WindowLocalizationArchive1.helper",
+      "captureHelper": "WindowLocalizationArchive1.captureHelper",
+      "payloadReceipt": "WindowLocalizationGuiBuild2.payload",
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "diagnosis": "Harness stock-flyout reopening failure after the en-US reset. This is not classified as a new application localization defect: the same final application/payload passes archive v2 using the actual advertised ExpandCollapsePattern with explicit owned identity/state checks. The v1 failure and helper remain preserved.",
+      "failurePeers": "WindowLocalizationArchive1.failurePeers"
+    },
+    {
+      "id": "WindowLocalizationArchive2",
+      "acceptance": "WindowLocalizationArchive2.acceptance",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "outcome": "passed scoped checks",
+      "failure": null,
+      "close": {
+        "hwnd": 26807326,
+        "exit": 0,
+        "hwndGone": true,
+        "pid": 42584
+      },
+      "cleanupFailures": [],
+      "sourceCleanAfter": true,
+      "helper": "WindowLocalizationArchive2.helper",
+      "captureHelper": "WindowLocalizationArchive1.captureHelper",
+      "payloadReceipt": "WindowLocalizationGuiBuild2.payload",
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "verified": {
+        "checkRecords": 54,
+        "independentFocusAndChecks": {
+          "details": "textures/blue/same.png\nIdentity: records/00000002\nVolume 1 · offset 257\nDecoded 139 bytes · stored 139 bytes\nExport path: textures/blue/same.png\n",
+          "focused": 2,
+          "checked": [
+            1
+          ]
+        },
+        "modeSearchFilterRetention": true,
+        "thumbnailFixtureColorPixels": [
+          {
+            "rgb": [
+              220,
+              40,
+              35
+            ],
+            "pixels": 6049
+          },
+          {
+            "rgb": [
+              35,
+              190,
+              70
+            ],
+            "pixels": 6049
+          },
+          {
+            "rgb": [
+              35,
+              80,
+              220
+            ],
+            "pixels": 6049
+          }
+        ],
+        "closedFiltersRefresh": {
+          "checks": [
+            {
+              "english": "Within the original-read limit",
+              "actual": "[Within the original-read limit~~~~~~~~~~]",
+              "key": "Archive.ReadableOnly",
+              "id": "Archive.Filter.Readable",
+              "expected": "[Within the original-read limit~~~~~~~~~~]"
+            },
+            {
+              "english": "Export name conflicts",
+              "actual": "[Export name conflicts~~~~~~~]",
+              "key": "Archive.RenamedOnly",
+              "id": "Archive.Filter.Renamed",
+              "expected": "[Export name conflicts~~~~~~~]"
+            }
+          ],
+          "previouslyOpened": true,
+          "neverOpenedClaim": false
+        },
+        "actualExpandCollapseOpenChecks": 5,
+        "actualExpandCollapseCloseChecks": 5,
+        "paneDepartureStopsPlayback": true,
+        "originalExports": [
+          {
+            "path": "textures/red/same.entry-00000000.png",
+            "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+            "id": "records/00000000"
+          },
+          {
+            "path": "textures/red/same.entry-00000001.png",
+            "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+            "id": "records/00000001"
+          },
+          {
+            "path": "scripts/nested/note.txt",
+            "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+            "id": "records/00000004"
+          }
+        ],
+        "partialExport": {
+          "valid": "records/00000002",
+          "status": "data1.hdr: exported 1 of 2 selected records · 1 failed\nrecords/00000006: The entry exceeds the 256 MiB stored/decoded read limit or has an invalid range.",
+          "successfulSha256": "a6959306c916160da69323dc8353536e3d7ed5db41485a93253e0fd5ac44761c",
+          "failed": "records/00000006"
+        },
+        "replacement": {
+          "reusedIdentity": "records/00000000",
+          "focused": 0,
+          "checked": 0,
+          "newPath": "replacement/fresh.png"
+        }
+      },
+      "screenshots": [
+        "Archive2.thumbnails"
+      ],
+      "limitations": [
+        "Runtime files are bound to the supplied source/PDB receipt; this harness does not independently recalculate PDB source correspondence or establish release readiness.",
+        "Image artwork requires screenshot review; UIA metadata alone cannot establish decoded thumbnail pixels.",
+        "Seven rows do not establish large-list virtualization or mode-specific scroll restoration.",
+        "Immediate source replacement does not establish an in-flight decoder or exporter cancellation race.",
+        "This fixture does not test game-format decoding, nested archives, private corpora, or video."
+      ]
+    },
+    {
+      "id": "WindowLocalizationWaveform1",
+      "acceptance": "WindowLocalizationWaveform1.acceptance",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "outcome": "passed scoped checks",
+      "failure": null,
+      "close": {
+        "pid": 54820,
+        "exit": 0,
+        "hwnd": 10160134,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sourceCleanAfter": true,
+      "helper": "WindowLocalizationWaveform1.helper",
+      "payloadReceipt": "WindowLocalizationGuiBuild2.payload",
+      "payloadUnchanged": true,
+      "verified": {
+        "checkRecords": 30,
+        "seeks": [
+          {
+            "playing": false,
+            "requestedFraction": 0.5,
+            "waveformFraction": 0.5,
+            "stockFraction": 0.5,
+            "caption": "0:02 / 0:04"
+          },
+          {
+            "playing": true,
+            "requestedFraction": 0.25,
+            "waveformFraction": 0.251796875,
+            "stockFraction": 0.261734375,
+            "caption": "0:01 / 0:04"
+          },
+          {
+            "playing": false,
+            "requestedFraction": 0.5,
+            "waveformFraction": 0.5,
+            "stockFraction": 0.5,
+            "caption": "0:04 / 0:08"
+          },
+          {
+            "playing": true,
+            "requestedFraction": 0.25,
+            "waveformFraction": 0.251265625,
+            "stockFraction": 0.2560104125,
+            "caption": "0:02 / 0:08"
+          }
+        ],
+        "seekMethod": "Actual native UIA RangeValue changes with stock transport readback; no physical pointer/hover/keyboard claim.",
+        "nativeClockAdvances": 4,
+        "paneDepartureStopsAndResetsPlayback": true,
+        "replacement": {
+          "sameRecordIdentity": "records/00000003",
+          "newChannels": 2,
+          "newDurationSeconds": 8,
+          "clockResetAndStopped": true
+        },
+        "retainedPreviewAndWaveformAutomationIdentities": true,
+        "imageContextHidesAudioControls": true
+      },
+      "limitations": [
+        "No release-readiness claim. Exact payload files checked against separately recorded build/PDB receipt.",
+        "UIA RangeValue changes exercise actual waveform seeks and stock transport readback; physical pointer clicking/dragging/hover and keyboard seeking are not tested here.",
+        "Captured geometry requires image review. Independent input PCM peaks and channel count do not by themselves establish rendered peak geometry.",
+        "Small sources may finish before replacement; this does not prove in-flight decoder cancellation or long/unknown-duration behavior.",
+        "All fixtures are seekable PCM. Unsupported waveform formats and nonseekable native sources remain separate gates.",
+        "View runtime identity retention does not directly measure native player or envelope object identity.",
+        "No persistent waveform-envelope cache or streaming-memory benchmark is asserted."
+      ],
+      "screenshots": [
+        "Waveform.capture-silence-waveform",
+        "Waveform.capture-opposite-phase-stereo-waveform",
+        "Waveform.capture-stereo-after-native-seeks"
+      ],
+      "visualReview": "Coordinating agent reviewed stereo bands and visible first/last one-second silence. This is a small fixture visual check, not an automated all-peak geometry comparison or memory benchmark."
+    },
+    {
+      "id": "WindowLocalizationNative1",
+      "outcome": "passed scoped native interaction/lifecycle checks",
+      "sourceCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sharedCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "preflight": "Native.preflight",
+      "interaction": "Native.interaction",
+      "ready": "Native.ready",
+      "actions": "Native.actions",
+      "trace": "Native.trace",
+      "close": {
+        "processId": 54576,
+        "hwnd": 26938398,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "acceptedPicks": [
+        {
+          "node": 0,
+          "occurrence": 0,
+          "sourceGeneration": 1,
+          "kind": "PosedTriangle",
+          "historyCount": 0
+        },
+        {
+          "node": 1,
+          "occurrence": 1,
+          "sourceGeneration": 1,
+          "kind": "PosedTriangle",
+          "historyCount": 1
+        }
+      ],
+      "sourceLeases": {
+        "acquired": [
+          1
+        ],
+        "released": [
+          1
+        ]
+      },
+      "remainingGraphicsLeases": 0,
+      "windowReleaseFailures": [],
+      "droppedTraceEvents": 0,
+      "orbitAndStableReturnImagesIdentical": true,
+      "screenshots": [
+        "Native.afterOrbit",
+        "Native.returnedStable"
+      ],
+      "visualReview": "Coordinating agent viewed the returned two-triangle fixture. Identical screenshots establish only this retained rendered view after Settings navigation.",
+      "scope": "Eligible static opaque unlit ASE, geometric both-face PosedTriangle picking, history increment, retained camera view and balanced shutdown. No material-visibility, occlusion, animated geometry, native readback or broad fidelity acceptance.",
+      "fixture": "Gui.fixture"
+    }
+  ],
+  "scopedSourceReviews": [
+    {
+      "receipt": "Review.deferred-localization-review-20260914.json",
+      "repositoryCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "sourceFileEntriesVerified": 3,
+      "namedOrEnumeratedCallableRecords": 28,
+      "scope": "Source-hashed scoped review; native/build acceptance is supplied separately by this aggregate."
+    },
+    {
+      "receipt": "Review.deferred-localization-probe-review-20260914.json",
+      "repositoryCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+      "sourceFileEntriesVerified": 2,
+      "namedOrEnumeratedCallableRecords": 26,
+      "scope": "Source-hashed scoped review; native/build acceptance is supplied separately by this aggregate."
+    },
+    {
+      "receipt": "Review.window-localization-review-20260914.json",
+      "repositoryCommit": "14257e317e769aa0770b6520040b9e58b611bb93",
+      "sourceFileEntriesVerified": 17,
+      "namedOrEnumeratedCallableRecords": 43,
+      "scope": "Source-hashed scoped review; native/build acceptance is supplied separately by this aggregate."
+    }
+  ],
+  "mutableRuntimeData": {
+    "excludedDirectory": "AweMultitool.exe.WebView2",
+    "initialFiles": 151,
+    "initialBytes": 9620804,
+    "initialAllFiles": 791,
+    "distributableCorrespondenceFiles": 640,
+    "policy": "Preserved in place, never copied or deleted. Runtime user data is excluded; distributed viewer HTML/JavaScript/assets remain part of file correspondence. Counts describe the initial inventory, not a permanent runtime cache size."
+  },
+  "buildAdmission": {
+    "minFreeGiBForTheseRuns": 0,
+    "authority": "Existing user authorization to build and verify GUI startup regardless of RAM; normal build-coordinator policy remains unchanged."
+  },
+  "helperProvenance": {
+    "receiptRecordedHashes": "Probe, workflow, archive, waveform and capture/common helper hashes were compared to the referenced current helper files and matched.",
+    "nativeHarness": "The coordinating agent confirmed native-model-v8.ps1 -RunName WindowLocalizationNative1, preceded by WindowLocalizationNative1.preflight.json. Linked helper/capture/common hashes are current observed source; interaction.json itself does not store a harness hash, so these links are not represented as original run-time self-hashes."
+  },
+  "independentAudit": {
+    "performed": "Read existing results/logs/manifests and independently checked declared outcomes, source/githash identity, all 22 scoped source-file physical/LF hashes, cross-referenced helper/payload hashes, PDB summary agreement, exact native pick/lifetime facts, and the two identical screenshot byte streams. No SDK, desktop interaction or payload copying performed while preparing this record.",
+    "limitations": "The aggregate does not rerun all 640 payload hashes or original compiler/PDB algorithms; it binds their detailed receipts and verifies their internal cross-reference identities. Native visual judgments are attributed to the coordinating agent."
+  },
+  "remainingScope": [
+    "Complete live localization of existing Levels Story and Models animation literal captions while separating display text from selection identity; Levels currently parses the English Story prefix.",
+    "Other three applications retain their own adoption and acceptance gates. No BMT/NMT/OTV adoption is inferred from gallery or AWT results.",
+    "No clean recursive checkout/publish, release/private corpus, Linux/macOS published binary, full format/media parity, large cache or memory benchmark gate is closed here.",
+    "Small-source replacement and native waveform RangeValue seeks do not establish in-flight decode/seek cancellation races, pointer/hover/keyboard scrubbing, unknown-duration/nonseekable audio, or persistent waveform cache behavior.",
+    "No new native GLB, broader lighting/material/sampler/transparency, skin/morph/animation, occlusion/collision, portrait capture, dialogue synchronization or map fidelity claim.",
+    "Scoped callable reviews do not replace the complete program-wide complexity, XML documentation, analyzer, duplication, provenance, ownership and licensing inventories."
+  ],
+  "evidence": {
+    "DeferredLocalizationGalleryBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/result.json",
+      "sha256": "3f0486dba99b5694a4c89dda5056a33e015e1db210ca42301f6bd7393b35294d",
+      "bytes": 600
+    },
+    "DeferredLocalizationGalleryBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/stdout.txt",
+      "sha256": "40e367c9210745e0be0779486846fb5933a26c3c1b6eef047da30a2b690dfaa2",
+      "bytes": 31046
+    },
+    "DeferredLocalizationGalleryBuild1.payload": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/payload-correspondence.json",
+      "sha256": "5695e8090c2954d08bb17d764d1c8b7217c1c6cea76733bdda6c93094086c2d2",
+      "bytes": 108350
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.ControlGallery": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-Slfx77.Multitool.ControlGallery.json",
+      "sha256": "49b63e52c6280f85aa5d1819fae24001fe35fb01b54a3649a50515ea1eb66979",
+      "bytes": 28663
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-SharpGLTF.Core.json",
+      "sha256": "260eb981b05203f4866573e146a15d2ecbf81bb9d3242284e05ff44d398bd4c1",
+      "bytes": 40597
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "08a60ae0d5e08a8f65e45ef7063a9abd8e3d502185bf34cb81ffbbd8d8edb93c",
+      "bytes": 52860
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "4c155bd6505ea81eb3f7f73d7df79bc62d52e1b9b3a0ce479eeb3a2d9a24fc09",
+      "bytes": 15287
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "07ca569fd0c5c6180f5c011d69fd3959fed968f4d2d73e6981bb2c43f256a1e1",
+      "bytes": 37642
+    },
+    "DeferredLocalizationGalleryBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "126298e0c64448646bc602e8975a2142ad192a235ce07969e2639ea6f6d8b813",
+      "bytes": 18776
+    },
+    "DeferredLocalizationGalleryBuild2.result": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/result.json",
+      "sha256": "b89298d2ee1ed7b6b74c69677f0d1303293835ab6498acbbf675a52a9a9a0ef1",
+      "bytes": 600
+    },
+    "DeferredLocalizationGalleryBuild2.log": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/stdout.txt",
+      "sha256": "afc20bd3d004184bb53605c41ba863bcfc77e8d840f167bcacd715c6c9dd53fe",
+      "bytes": 29429
+    },
+    "DeferredLocalizationGalleryBuild2.payload": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/payload-correspondence.json",
+      "sha256": "b7d520effb8fdf9a79ffabe2f97285d499d981eaabdc2da3eff9f9217d1d9061",
+      "bytes": 108350
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.ControlGallery": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-Slfx77.Multitool.ControlGallery.json",
+      "sha256": "13623854f879a94a8d5ef3ed4b7f5ecfa0238534411425d9c92d7db904fc2b97",
+      "bytes": 28663
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-SharpGLTF.Core.json",
+      "sha256": "74e9a3d4b9aba2e2c9b66385d9c8aa5fe38a771c3241690b86787d3e854e070e",
+      "bytes": 40597
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "2dc72f9b53d013b9640952d61b42b09f99094d5d41198e67f1c8e9d5fca407c2",
+      "bytes": 52860
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "89aa7956dea8515f34653e34b91a5ea86e5a739cef33f4e439fd10b6ae959e6a",
+      "bytes": 15287
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "99a3df9cd33dd84b51df4346145954293345d0f875bd1dc0bba1db54f0a9296e",
+      "bytes": 37642
+    },
+    "DeferredLocalizationGalleryBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "07d01803cce4511c19e293f11a0c927b542c093bc756d438753635fb52d85dd9",
+      "bytes": 18776
+    },
+    "WindowLocalizationGuiBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/result.json",
+      "sha256": "b6a54075c798d76ab0ab5caf7a610974401be6ffacabb350e846f429bc9de37a",
+      "bytes": 596
+    },
+    "WindowLocalizationGuiBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/stdout.txt",
+      "sha256": "e66e86f3c6ab5402034fc11c5517756b48a0d386f55d28b0387e217eab9d5e4a",
+      "bytes": 47474
+    },
+    "WindowLocalizationGuiBuild1.payload": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "84a23fa8aa81af349069f5b9c843862d85e4f87362607872e57a3307aca2e333",
+      "bytes": 115022
+    },
+    "WindowLocalizationGuiBuild1.pdb.AweMultitool": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-AweMultitool.json",
+      "sha256": "f4cb0ec9ff6f946757159f871fbeede68fff54f15762ad93d77fe6ee606f5940",
+      "bytes": 127432
+    },
+    "WindowLocalizationGuiBuild1.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-SharpGLTF.Core.json",
+      "sha256": "27ff9568d72bdd2a46434bb2746fb792e2d8709f749b1827157b77c4c13aadc6",
+      "bytes": 43525
+    },
+    "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "ece7c5404d5e69064c0ce6922dd0f888c1f44a67a0f55efcd2bc1e1bc556c4af",
+      "bytes": 56863
+    },
+    "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "fabb72f9abd39c33e95eddca674e99ba187ac92f4655ded2a2207b674ad4aeb8",
+      "bytes": 16440
+    },
+    "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "4c7a4303091a9fa4b978278604a67437081578cd1bfd6a43b7d99f65fa14b7ce",
+      "bytes": 40220
+    },
+    "WindowLocalizationGuiBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "c4a5ff0030390698be922ba6e9bb0865d79f2529d4a591f1c0003f48389d63bb",
+      "bytes": 20129
+    },
+    "WindowLocalizationGuiBuild1.initialPayload": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/payload-correspondence.json",
+      "sha256": "07bb31e475be91b527aaf5e299090c3e379eb2472294a8bb179a7b8e285a198c",
+      "bytes": 146023
+    },
+    "WindowLocalizationGuiBuild2.result": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/result.json",
+      "sha256": "393ec9da9d934dfdba1f51f40e3a5b083d05734cc922954483f52505abe96430",
+      "bytes": 596
+    },
+    "WindowLocalizationGuiBuild2.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/stdout.txt",
+      "sha256": "709c29573091998cf432612c6e400be60cf1450797085bf40855de65f69508e7",
+      "bytes": 23917
+    },
+    "WindowLocalizationGuiBuild2.payload": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/payload-runtime-correspondence.json",
+      "sha256": "9bc57a2b56d7790b78cbd21f9e0e3430d45d2449560f86765f4a3b14a9faa6e1",
+      "bytes": 114470
+    },
+    "WindowLocalizationGuiBuild2.pdb.AweMultitool": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-AweMultitool.json",
+      "sha256": "fe4856124957edf5fc27400b9e30710d2d5aeff25927a61779f4ef8f3dfd12c4",
+      "bytes": 127432
+    },
+    "WindowLocalizationGuiBuild2.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-SharpGLTF.Core.json",
+      "sha256": "f16899939bd0e24029ad428c2d9684ffd963ae1a61ebf29b1c219feff660c021",
+      "bytes": 43525
+    },
+    "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "470650877b017dab68157b52e44a5604a24bd004972cb7df5f8f26ca0d152db1",
+      "bytes": 56863
+    },
+    "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "1f447e4b96ecdc1a8bb15a07bdf447958fab6b98a4be61046f6f972899bac37d",
+      "bytes": 16440
+    },
+    "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "2ee2be41c740c005bbfed3fffa2b7f411b90b62a016d7c33691ee28449eff25b",
+      "bytes": 40220
+    },
+    "WindowLocalizationGuiBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "cb8d5ba75d05ad5f4ef7483e3cfece55380ff8377fe71f96854a1d4961750596",
+      "bytes": 20129
+    },
+    "WindowLocalizationAwtBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationAwtBuild1/result.json",
+      "sha256": "76fa876b31280c93dd5634ee5ee1f573ad752f677e868a9197cdcfd107401c5a",
+      "bytes": 596
+    },
+    "WindowLocalizationAwtBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationAwtBuild1/stdout.txt",
+      "sha256": "5a69005328ff44a7b86897219aa0e6163422055257abf8f13cccfb33534595fe",
+      "bytes": 22024
+    },
+    "WindowLocalizationAwtTests1.result": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationAwtTests1/result.json",
+      "sha256": "5a6446b97e180c724357f931cc9bc51e9787d30afe9de968700ba9d83222c1a9",
+      "bytes": 595
+    },
+    "WindowLocalizationAwtTests1.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationAwtTests1/stdout.txt",
+      "sha256": "50292c420710a0a2f772c2a89a450585c0e6d2b6c5197146dbed0ad21df8d5d2",
+      "bytes": 36580
+    },
+    "DeferredLocalizationProbe1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/DeferredLocalizationProbe1/acceptance.json",
+      "sha256": "a5994a8bf6fced9314e40c3c3642c0e79dd2b37d8b9640c3a6af3095375603d7",
+      "bytes": 2230
+    },
+    "DeferredLocalizationProbe1.probe": {
+      "path": "TestOutput/awt-post-gui-20260914/DeferredLocalizationProbe1/probe.json",
+      "sha256": "351f38153999bfb4868bc1e63e4bc856a149f0201b402d7b665e0ab73e2cca77",
+      "bytes": 1435
+    },
+    "DeferredLocalizationProbe1.helper": {
+      "path": "TestOutput/awt-post-gui-20260914/run-deferred-localization.ps1",
+      "sha256": "920c30149d07e76448c8e578755eb96fad4a83f2300c6297a4ed0830ffb643a8",
+      "bytes": 4030
+    },
+    "DeferredLocalizationProbe2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/DeferredLocalizationProbe2/acceptance.json",
+      "sha256": "f04fa65bbe17827fc0331adf0aefdcbd7bf63cb12dcc7927c31d1abba80524bb",
+      "bytes": 2230
+    },
+    "DeferredLocalizationProbe2.probe": {
+      "path": "TestOutput/awt-post-gui-20260914/DeferredLocalizationProbe2/probe.json",
+      "sha256": "72477bde5ee252e433be0c481ffd42ca7eb00863524aef37052ebd1768ac70dc",
+      "bytes": 1435
+    },
+    "DeferredLocalizationProbe2.helper": {
+      "path": "TestOutput/awt-post-gui-20260914/run-deferred-localization-v2.ps1",
+      "sha256": "6ddeb1221075b29f209186aa070ae556fb6c93d47a6a841b2fbf5641d8c6e2ad",
+      "bytes": 4046
+    },
+    "WindowLocalizationGui1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui1/acceptance.json",
+      "sha256": "8557b37aa2bcdfbe96a8c2ea6fb1a6b4a77f1ce2fd94f089be1f00cbfe07aa77",
+      "bytes": 10074
+    },
+    "WindowLocalizationGui1.helper": {
+      "path": "TestOutput/awt-post-gui-20260914/workflow-localization-v5.ps1",
+      "sha256": "636c4a3d9cac462a43d8fa2c42099f08ce12dba3cafc5dd2485b53b75508a806",
+      "bytes": 36223
+    },
+    "WindowLocalizationGui1.commonHelper": {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "bytes": 15282
+    },
+    "WindowLocalizationGui1.failurePeers": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui1/failure-peers.json",
+      "sha256": "de3cf3e1a8b46ac44ff6a67237c9a0845eeb410336588566e38eefd7018a9789",
+      "bytes": 23319
+    },
+    "WindowLocalizationGui2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui2/acceptance.json",
+      "sha256": "da0b2297c6d35fb81c3bef4be80c12384dc70c013f818b2ec54c76c104e47cb0",
+      "bytes": 22478
+    },
+    "WindowLocalizationGui2.texture-filters-first-load.png": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui2/texture-filters-first-load.png",
+      "sha256": "26ee72752f0fda00eba45bbe19e03a86a3055cc8cae0b217978bbfed4edfd70c",
+      "bytes": 141642
+    },
+    "WindowLocalizationGui2.texture-filters-pseudo.png": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui2/texture-filters-pseudo.png",
+      "sha256": "db844d03ee4af4647a196eddc4ef710a48f0e226f2ce3104a44c262ec134d0f9",
+      "bytes": 155396
+    },
+    "WindowLocalizationGui2.camera-menu-first-open-pseudo.png": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationGui2/camera-menu-first-open-pseudo.png",
+      "sha256": "610b2ba32e1886c8de861d873332c3dbf7fc0b98c749cc70b3079cd84f41c436",
+      "bytes": 102134
+    },
+    "Gui.fixture": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+      "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1",
+      "bytes": 984
+    },
+    "Gui.directModelFixture": {
+      "path": "TestOutput/pending-neutral/windows-portable-smoke-v10-native-policy/nmt/neutral-static.glb",
+      "sha256": "accaf14a798a632ef08d1f74baf40b9acfa4324411d88dc041a8ecf6233dacad",
+      "bytes": 1560
+    },
+    "WindowLocalizationArchive1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationArchive1/acceptance.json",
+      "sha256": "745d3c1a704d53d922a1876b62555032fea4c255c7b0aa821a6a6a6a97f3063b",
+      "bytes": 13764
+    },
+    "WindowLocalizationArchive1.helper": {
+      "path": "TestOutput/awt-post-gui-20260914/archive-localization-v1.ps1",
+      "sha256": "910ac730fe3d96bf3e435e456b3a99aae73d5fba8d6f0805e51b078a5c72e916",
+      "bytes": 47483
+    },
+    "WindowLocalizationArchive1.captureHelper": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "bytes": 2972
+    },
+    "WindowLocalizationArchive1.failurePeers": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationArchive1/failure-peers.json",
+      "sha256": "3ec176b03c011db816537de432d3b356f87d76c0e683c9bb087446dd93a5737f",
+      "bytes": 11126
+    },
+    "WindowLocalizationArchive2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationArchive2/acceptance.json",
+      "sha256": "78353a734a9d44519df22ad767ed379001ca37b5a6a5cc2aa68048ee12fbb4cf",
+      "bytes": 26407
+    },
+    "WindowLocalizationArchive2.helper": {
+      "path": "TestOutput/awt-post-gui-20260914/archive-localization-v2.ps1",
+      "sha256": "765b2abfd74c490d82420f8234e235f6e192693a4f2440379c6d25ae944a51cd",
+      "bytes": 51363
+    },
+    "Archive2.thumbnails": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationArchive2/thumbnails-checks.png",
+      "sha256": "ee07691977b3792ce2d84560f7da56c6794ced3d68ed929cd7bd9b5e1f78aa3c",
+      "bytes": 123072
+    },
+    "Archive.fixture0.header": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.hdr",
+      "sha256": "363580551fc00678950d531ac6bdf7920a1749a022389c2038156b64e5f47d9c",
+      "bytes": 603
+    },
+    "Archive.fixture0.volume": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.cab",
+      "sha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35",
+      "bytes": 64591
+    },
+    "Archive.fixture0.manifest": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/expected.json",
+      "sha256": "a50fe3362d9c8ba52cee70c7f8781faf5453b47a525581d53e89466d81e78944",
+      "bytes": 3291
+    },
+    "Archive.fixture1.header": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/data1.hdr",
+      "sha256": "9212524cf67ff2b48920eae45c31d24a98c7e27c49ef1526b19bc1b09309ec2d",
+      "bytes": 264
+    },
+    "Archive.fixture1.volume": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/data1.cab",
+      "sha256": "27c6eab1390b1e8d459f3d384c8e80cdea7632d29780a825728daeaf19498f31",
+      "bytes": 162
+    },
+    "Archive.fixture1.manifest": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/expected.json",
+      "sha256": "aa41b9874a2566ab5772c676fdcc84737af5c287c6d7ce5c429ba2c7f04dba49",
+      "bytes": 1162
+    },
+    "WindowLocalizationWaveform1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationWaveform1/acceptance.json",
+      "sha256": "b466cd36755c76219edab4d5e6af5b2cf4d65035b59c5ecf467381c12647b234",
+      "bytes": 32275
+    },
+    "WindowLocalizationWaveform1.helper": {
+      "path": "TestOutput/archive-waveform-20260914/run-archive-waveform.ps1",
+      "sha256": "fb60a8151858b674801bf3e4e3609af8da3ac561834b49d91cf395c14adfc08d",
+      "bytes": 42540
+    },
+    "Waveform.capture-silence-waveform": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationWaveform1/silence-waveform.png",
+      "sha256": "4817b61b7b150cc500898e7195ab2628ffbcb095ac5d2e2bbc074e4277c238ad",
+      "bytes": 158656
+    },
+    "Waveform.capture-opposite-phase-stereo-waveform": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationWaveform1/opposite-phase-stereo-waveform.png",
+      "sha256": "0180ae25d55e586ac36e331c6fe7548c5f2c0f240feb07259b3635ae312183b2",
+      "bytes": 158766
+    },
+    "Waveform.capture-stereo-after-native-seeks": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationWaveform1/stereo-after-native-seeks.png",
+      "sha256": "4847bfb46d65a1cd3ac04a92fa3f9295b28df7e48c1d23f532e1838adfc9db2e",
+      "bytes": 158074
+    },
+    "Waveform.fixture1.manifest": {
+      "path": "TestOutput/archive-waveform-20260914/fixture-stereo/expected.json",
+      "sha256": "cd918aef55d2a4bd03ba1e03b413a52a6f4a916a9246b8b991d2e4eb6f517bf3",
+      "bytes": 13383
+    },
+    "Native.preflight": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1.preflight.json",
+      "sha256": "869941bfae3752f32999e96e1c19a1f24e74bd76cb529b381ed46d420199ca26",
+      "bytes": 460
+    },
+    "Native.interaction": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/interaction.json",
+      "sha256": "173b12a7e02d879547870f69a0d914a781dbed04d5597e2f0d674eb4f5e21b35",
+      "bytes": 984
+    },
+    "Native.ready": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/ready.json",
+      "sha256": "ccfc84bf5a50bf569b4da73c121fd69d20f1f022ed6e7d035639e10968aad161",
+      "bytes": 442
+    },
+    "Native.actions": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/actions.json",
+      "sha256": "7b4bd7038feae03abcb499c11c996ca1df2597bdfd7ab6ebd56f131f18b0d900",
+      "bytes": 431
+    },
+    "Native.trace": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/trace.jsonl",
+      "sha256": "513a172119177bff4fef068dc25e9c7871bf35be0db65100180000c2c23f4e6d",
+      "bytes": 87648
+    },
+    "Native.afterOrbit": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/after-orbit.png",
+      "sha256": "b7d6fa0472e27de28fbd86991cea321689e526adb75e45ce63d7dd7d987eeb26",
+      "bytes": 105845
+    },
+    "Native.returnedStable": {
+      "path": "TestOutput/awt-post-gui-20260914/WindowLocalizationNative1/returned-stable.png",
+      "sha256": "b7d6fa0472e27de28fbd86991cea321689e526adb75e45ce63d7dd7d987eeb26",
+      "bytes": 105845
+    },
+    "Review.deferred-localization-review-20260914.json": {
+      "path": ".worktrees/media-process-v1/docs/validation/deferred-localization-review-20260914.json",
+      "sha256": "0de8a14de5ec1d6115a9a3203d7bc2b2992f228f911c71696154a09d42781410",
+      "bytes": 35758
+    },
+    "Review.deferred-localization-probe-review-20260914.json": {
+      "path": ".worktrees/media-process-v1/docs/validation/deferred-localization-probe-review-20260914.json",
+      "sha256": "8a8dd06ad352a5ef4fab4bb1a905bfd7747e41e642c94126d95486e9a78dfb32",
+      "bytes": 42791
+    },
+    "Review.window-localization-review-20260914.json": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/window-localization-review-20260914.json",
+      "sha256": "c087e34cd9789157ed3ef8a6dd01d1e69dee0588df061b749cb27742d1bfe62d",
+      "bytes": 55933
+    },
+    "Verifier.verify-awt-payload.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/verify-awt-payload.ps1",
+      "sha256": "4eb453a07ff7d9f61755099b82ab4719658fcfb274d045f36f7721e0b0145fc8",
+      "bytes": 2410
+    },
+    "Verifier.verify-awt-runtime-payload.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/verify-awt-runtime-payload.ps1",
+      "sha256": "8d3f6563e324c2cf26c9f21b0054ae62c3b6b9e31de88a17867400215dc36b3b",
+      "bytes": 3270
+    },
+    "Verifier.verify-gallery-payload.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/verify-gallery-payload.ps1",
+      "sha256": "47496e1ec1fe3ef2bf2e34002fa10fbbeade497ab9dfd556e7938110b76cb0e0",
+      "bytes": 2400
+    },
+    "Verifier.pdb": {
+      "path": "tools/validation/verify-build-pdb.ps1",
+      "sha256": "5c9e4d38852083dafc9eb8ceffaf6d242b54e362982960adebd181e2022ab2df",
+      "bytes": 3702
+    },
+    "Native.helper.native-model-v8.ps1": {
+      "path": "TestOutput/awt-post-gui-20260914/native-model-v8.ps1",
+      "sha256": "e0d3e6770cf7fcfbc427a55a955630717f94f0bf4cf0e127b987200250ec8f05",
+      "bytes": 9041
+    },
+    "Native.helper.capture-owned-passive.py": {
+      "path": "TestOutput/awt-post-gui-20260914/capture-owned-passive.py",
+      "sha256": "be22f6e377cb1b40edf676ec65378efc0421fc75bbb0104107333ca841024000",
+      "bytes": 1371
+    },
+    "Native.helper.capture-owned-window.py": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/capture-owned-window.py",
+      "sha256": "bab99719a2cc0a37fc4fa2522b17b1bcbd70cc08ac0267da52708ce030536af2",
+      "bytes": 1608
+    },
+    "Awt.project": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/AweMultitool.csproj",
+      "sha256": "ad1dd2c5c2502b91ae06cce673671331cca3fa9266f639402efed9b5097dc026",
+      "bytes": 7644
+    },
+    "Baseline.WorkflowContextGuiBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowContextGuiBuild1/stdout.txt",
+      "sha256": "b527c8696451ea862f4b4715df3f6893af977eed046037f453020ce4f84410c8",
+      "bytes": 47474
+    }
+  }
+}

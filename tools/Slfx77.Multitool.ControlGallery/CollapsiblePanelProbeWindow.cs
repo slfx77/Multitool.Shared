@@ -642,7 +642,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Records five relevant lookups through at most four application/theme/platform dictionaries.</summary>
+    /// <summary>Records up to eight actual keys and five lookups through at most four application/theme/platform dictionaries.</summary>
     /// <param name="dictionary">The existing dictionary or isolated diagnostic candidate.</param>
     /// <param name="label">Its diagnostic path, separate from its actual source URI.</param>
     /// <param name="depth">Current traversal depth; merged SDK dictionaries are not entered.</param>
@@ -650,6 +650,19 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private void CaptureResourceDictionary(ResourceDictionary dictionary, string label, int depth, ref int remaining)
     {
         if (remaining-- <= 0) return;
+        var entries = new List<object>();
+        string? enumerationError = null;
+        try
+        {
+            foreach (var entry in dictionary)
+            {
+                var text = entry.Key?.ToString();
+                entries.Add(new { keyType = entry.Key?.GetType().FullName,
+                    keyText = text?[..Math.Min(text.Length, 512)], valueType = entry.Value?.GetType().FullName });
+                if (entries.Count == 8) break;
+            }
+        }
+        catch (Exception exception) { enumerationError = DescribeResourceFailure(exception); }
         var lookups = new List<object>();
         foreach (var key in new[] { "MultitoolCardBorderStyle", "MultitoolIoTextBoxStyle", "MultitoolSplitterStyle",
             "MultitoolColumnSplitterStyle", "MultitoolRowSplitterStyle" })
@@ -670,7 +683,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             }
         }
         _splitterResourceDiagnostics.Add(new { kind = "dictionary", label, source = dictionary.Source?.ToString(),
-            count = dictionary.Count, mergedCount = dictionary.MergedDictionaries.Count, lookups });
+            count = dictionary.Count, mergedCount = dictionary.MergedDictionaries.Count, entries, enumerationError, lookups });
         if (depth >= 2) return;
         for (var index = 0; index < Math.Min(dictionary.MergedDictionaries.Count, 8) && remaining > 0; index++)
         {

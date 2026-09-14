@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T12:52:47.952334+00:00",
+  "reviewedUtc": "2026-09-14T12:56:17.607594+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -18,8 +18,8 @@
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
-      "sha256": "3b241bc68736fe756fc0c4aae0ce9f1145dce605565818b46bc7050301d9d4bc",
-      "bytes": 2777,
+      "sha256": "5e2febb682df5360d2a9c8416223fa0188f8b5fd91940902fe8b9594fe443d39",
+      "bytes": 2955,
       "baselineGitBlobLfSha256": "9560a052ecc5a48ba67029ba0e5c74922056629240a7adbc5cd93144bb696f74"
     },
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "d4dd80cd61eb8be5d204d951ef788f27b644cd7b10dcfac101c43035da9e789a",
-      "bytes": 55002,
+      "sha256": "a2f67d82d717f361248f477eb5f8f67499222be06da4e82de0e42f770c4bd90d",
+      "bytes": 55619,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     }
   ],
@@ -172,7 +172,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "NativeSplitterName",
       "kind": "method_declaration",
-      "line": 694,
+      "line": 707,
       "sourceSha256": "90ab86124537596876b1e10a4f6888534d229e8db10f408bd27bd5a209fe9393",
       "baselineLfSourceSha256": null,
       "behavior": "Reads actual Toolkit automation peer GetName; fails explicitly if absent instead of substituting attached property text.",
@@ -210,10 +210,10 @@
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
       "line": 650,
-      "sourceSha256": "f9fde4cb37942800baeebb41c9d666eb6225bc69aace463eb6cae3157385a643",
-      "behavior": "Capture actual Source/count/merged-count and ContainsKey/lookup independently for5 keys. Traverse only declared AwtTheme/PlatformStyles sources, depth<=2, budget<=4, <=8 child links examined per node. Do not enumerate SDK resource contents.",
-      "time": "O(D*(K+L)) authored loops with D<=4,K=5,L<=8; native lookup/materialization costs external.",
-      "auxiliarySpace": "O(D*K*min(M,4096)) recorded exception text, fixed bounded traversal stack.",
+      "sourceSha256": "aef7b9d4b6385226edbd78621ac9837ad9999201e8e66e526c7ac36d7bf7814d",
+      "behavior": "Capture up to eight actual dictionary entries with key type/text (capped512characters) and value type, retaining enumeration materialization exceptions. Capture actual Source/count/merged-count and ContainsKey/lookup independently for five keys. Traverse only declared AwtTheme/PlatformStyles sources, depth<=2, budget<=4, <=8 child links per node; never traverse SDK dictionaries.",
+      "time": "O(D*(E+K+L)) authored loops with D<=4,E<=8,K=5,L<=8; native dictionary enumeration/materialization and lookups external.",
+      "auxiliarySpace": "O(D*(E*min(T,512)+K*min(M,4096))) bounded retained key/error text; fixed bounded traversal stack.",
       "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
     },
     {
@@ -221,7 +221,7 @@
       "name": "DescribeResourceFailure",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 688,
+      "line": 701,
       "sourceSha256": "a6a14373c996289cce370a57f23a2935b2806922aa6ee335a058ed0bcd312ca4",
       "behavior": "Retain actual exception type/HRESULT and at most4096 messagecharacters; no original exception mutation.",
       "time": "O(min(M,4096)) string formatting.",
@@ -233,7 +233,7 @@
       "name": "WriteReport",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 889,
+      "line": 902,
       "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
       "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
       "time": "Existing O(report serialized length); file I/O external.",
@@ -295,6 +295,18 @@
       "Known WinUI #8547 style Setter RelativeSource Self issue remains a runtime risk; this failed run did not reach that oracle.",
       "XamlTypeInfo generated NameKey but not LocalizedName; this is a diagnostic clue, not an established cause."
     ],
-    "nativeBindingLifetime": "Existing App.DebugSettings BindingFailed handler attached only for CheckSplitterNamesAsync and detached in finally; no failure-policy change or global localizer."
+    "nativeBindingLifetime": "Existing App.DebugSettings BindingFailed handler attached only for CheckSplitterNamesAsync and detached in finally; no failure-policy change or global localizer.",
+    "secondAttempt": {
+      "receipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterNamesProbe2/probe.json",
+      "result": "Actual App/Awt card and I/O styles resolved; PlatformStyles reported count5 but all three splitter ContainsKey/lookups failed, including the standalone never-adopted candidate. No BindingFailed observations; original13 cases passed,121 total assertions before failure.",
+      "nextProbe": "Bounded actual-key enumeration distinguishes native exposed keys from resources failing deferred materialization. No product correction inferred."
+    }
+  },
+  "explicitAttachedMemberCandidate": {
+    "baseCommit": "b3167577316eccadc47940ec4510e3b08d2bd220",
+    "change": "Declare LocalizedName with its existing empty default as a style setter before NameKey, forcing the attached property into generated XAML metadata.",
+    "review": "Root and independent reviewer agree the style-level empty default remains below NameKey local fallback/controller binding and never writes the actual application AutomationProperties.Name. No authored callable changes.",
+    "evidence": "Probe2: card and I/O styles resolve; all three splitter styles do not, including in the never-adopted diagnostic dictionary. Generated XamlTypeInfo includes NameKey only. This is a diagnostic lead, not a proven cause.",
+    "acceptance": "Pending: generated LocalizedName member inspection plus unchanged native style/materialization/override assertions. Consumer remains on 18e7115."
   }
 }

@@ -118,7 +118,7 @@ internal sealed class SceneViewProbeCapture : IDisposable
         for (var index = 0; index < buffers.Length; index++)
         {
             var vertex = geometry.GetVertexView(index);
-            if (buffers[index].ByteLength != 4 * 48 || vertex.SizeInBytes != 4 * 48 || vertex.StrideInBytes != 48 ||
+            if (buffers[index].ByteLength != 4 * SceneGpuVertex.Stride || vertex.SizeInBytes != 4 * SceneGpuVertex.Stride || vertex.StrideInBytes != SceneGpuVertex.Stride ||
                 vertex.BufferLocation != buffers[index].GpuAddress) throw new InvalidOperationException("Unexpected submitted vertex view.");
             copies[index] = new SceneBufferProbeReadback(device, buffers[index].ByteLength);
             _cleanup.Add(copies[index], "control submitted vertex readback");
@@ -136,7 +136,7 @@ internal sealed class SceneViewProbeCapture : IDisposable
             var item = Save(phase + "-vertices-" + index + ".bin", copies[index].Read());
             item["instance"] = index; item["node"] = samples.Pose.Instances[index].NodeIndex;
             item["mesh"] = samples.Pose.Instances[index].MeshIndex; item["primitive"] = samples.Pose.Instances[index].PrimitiveIndex;
-            item["count"] = 4; item["stride"] = 48; item["address"] = buffers[index].GpuAddress;
+            item["count"] = 4; item["stride"] = SceneGpuVertex.Stride; item["address"] = buffers[index].GpuAddress;
             item["indexAddress"] = geometry.GetIndexView(index).BufferLocation;
             vertices.Add(item);
         }

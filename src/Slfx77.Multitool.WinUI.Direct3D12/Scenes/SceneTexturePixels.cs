@@ -8,8 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owned straight RGBA8 pixels for the exact images referenced by one selected scene.</summary>
 /// <remarks>PNG metadata does not alter texture colors or orientation. RGB bytes are interpreted as
-/// sRGB by the native material view; alpha remains linear. The first PNG frame is used without
-/// resizing, atlas padding, mip generation or source-image deduplication by label or contents.</remarks>
+/// sRGB for base color and linear UNORM for normal/occlusion maps; alpha remains linear.
+/// Each selected image identity is decoded once even when several map roles reference it. The first
+/// PNG frame is used without resizing, atlas padding, mip generation or deduplication by label or contents.</remarks>
 internal sealed class SceneTexturePixels
 {
     /// <summary>Retains only privately produced images and their exact document identity.</summary>
@@ -60,8 +61,11 @@ internal sealed class SceneTexturePixels
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            if (primitive.MaterialIndex is { } materialIndex && pose.Document.Materials[materialIndex].Texture is { } binding)
-                selected.Add(binding.ImageIndex);
+            if (primitive.MaterialIndex is not { } materialIndex) continue;
+            var material = pose.Document.Materials[materialIndex];
+            if (material.Texture is { } color) selected.Add(color.ImageIndex);
+            if (material.NormalTexture is { } normal) selected.Add(normal.ImageIndex);
+            if (material.OcclusionTexture is { } occlusion) selected.Add(occlusion.ImageIndex);
         }
         var images = new Dictionary<int, DecodedImage>();
         long pixelBytes = 0;

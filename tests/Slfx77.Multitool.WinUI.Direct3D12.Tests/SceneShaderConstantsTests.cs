@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Pins the root-constant payload the pipeline's root signature is sized against.</summary>
 /// <remarks>
-///     The type declares a DWORD count and a byte length as separate constants, documents five field
+///     The type declares a DWORD count and a byte length as separate constants, documents six field
 ///     offsets, and the root signature is configured from the DWORD count independently. Nothing
 ///     connects any of those to the struct itself. A field added or reordered changes the layout
 ///     while the root signature keeps the old size, and the GPU then reads a matrix out of whatever
@@ -31,9 +31,9 @@ public sealed class SceneShaderConstantsTests
     {
         // Three independent statements of one number. The root signature is built from the first,
         // the upload from the second, and the copy from the third.
-        Assert.Equal(128, SceneShaderConstants.ByteLength);
-        Assert.Equal(32u, SceneShaderConstants.DwordCount);
-        Assert.Equal(128, Unsafe.SizeOf<SceneShaderConstants>());
+        Assert.Equal(144, SceneShaderConstants.ByteLength);
+        Assert.Equal(36u, SceneShaderConstants.DwordCount);
+        Assert.Equal(144, Unsafe.SizeOf<SceneShaderConstants>());
         Assert.Equal(SceneShaderConstants.ByteLength, (int)SceneShaderConstants.DwordCount * sizeof(uint));
     }
 
@@ -49,6 +49,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(80, OffsetOf(constants, constants.LightDirectionAndIntensity));
         Assert.Equal(96, OffsetOf(constants, constants.AmbientColor));
         Assert.Equal(112, OffsetOf(constants, constants.Flags));
+        Assert.Equal(128, OffsetOf(constants, constants.Maps));
     }
 
     [Fact]
@@ -78,20 +79,21 @@ public sealed class SceneShaderConstantsTests
         // have to survive untouched.
         var constants = new SceneShaderConstants(Matrix4x4.Identity,
             new Vector4(2f, -1f, 0.5f, 1f), new Vector4(0f, 0f, 7f, 3f),
-            new Vector4(0.1f, 0.2f, 0.3f, 99f), new Vector4(2f, 0.25f, 1f, 1f));
+            new Vector4(0.1f, 0.2f, 0.3f, 99f), new Vector4(2f, 0.25f, 1f, 1f), new Vector4(1f, 0.5f, 1f, 0.25f));
 
         Assert.Equal(new Vector4(2f, -1f, 0.5f, 1f), constants.BaseColor);
         Assert.Equal(new Vector4(0f, 0f, 7f, 3f), constants.LightDirectionAndIntensity);
         Assert.Equal(new Vector4(0.1f, 0.2f, 0.3f, 99f), constants.AmbientColor);
         Assert.Equal(new Vector4(2f, 0.25f, 1f, 1f), constants.Flags);
+        Assert.Equal(new Vector4(1f, 0.5f, 1f, 0.25f), constants.Maps);
     }
 
     [Fact]
     public void TheFieldsTogetherAccountForTheWholePayload()
     {
-        // 64 + 16 + 16 + 16 + 16 = 128 with no padding. A future field forcing alignment padding
+        // 64 + 16 + 16 + 16 + 16 + 16 = 144 with no padding. A future field forcing alignment padding
         // would have to move both constants with it, and this is what says so.
         Assert.Equal(SceneShaderConstants.ByteLength,
-            Unsafe.SizeOf<Matrix4x4>() + (4 * Unsafe.SizeOf<Vector4>()));
+            Unsafe.SizeOf<Matrix4x4>() + (5 * Unsafe.SizeOf<Vector4>()));
     }
 }

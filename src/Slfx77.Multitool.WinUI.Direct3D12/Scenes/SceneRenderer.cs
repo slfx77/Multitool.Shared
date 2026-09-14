@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>The containing session owns this renderer before initialization, retains its graphics
 /// lease and surface during calls, and proves GPU retirement before disposal. Pose, normal and
 /// image workspaces remain borrowed and must be serialized with rendering. This bounded profile
-/// implements base-color textures and Lambert/unlit materials; game rendering extensions remain explicit.</remarks>
+/// implements base color, rigid authored normal maps, occlusion and Lambert/unlit materials; game rendering extensions remain explicit.</remarks>
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private ScenePoseWorkspace _pose;
@@ -165,7 +165,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             {
                 _geometry.BeginPose(revision, default);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
-                    _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span);
+                    _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span,
+                        _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex]);
                 VerifySamples();
                 if (_pose.Version != version) throw new InvalidOperationException("The scene pose changed during native staging.");
                 _geometry.CommitPose();
@@ -215,7 +216,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var constants = new SceneShaderConstants(_parameters.ViewProjection, material?.BaseColor ?? Vector4.One,
             _parameters.LightDirectionAndIntensity, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
-                status is SceneNormalStatus.Defined or SceneNormalStatus.Unlit ? 0 : 1));
+                status is SceneNormalStatus.Defined or SceneNormalStatus.Unlit ? 0 : 1),
+            new Vector4(material?.NormalTexture is not null ? 1 : 0, material?.NormalScale ?? 1,
+                material?.OcclusionTexture is not null ? 1 : 0, material?.OcclusionStrength ?? 1));
         var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
         commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
@@ -223,6 +226,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var binding = _textures!.GetBinding(material?.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.TextureRootParameter, binding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SamplerRootParameter, binding.Sampler);
+        var normalBinding = _textures.GetBinding(material?.NormalTexture, linear: true);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalTextureRootParameter, normalBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalSamplerRootParameter, normalBinding.Sampler);
+        var occlusionBinding = _textures.GetBinding(material?.OcclusionTexture, linear: true);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionTextureRootParameter, occlusionBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionSamplerRootParameter, occlusionBinding.Sampler);
         var vertices = _geometry!.GetVertexView(instanceIndex);
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));

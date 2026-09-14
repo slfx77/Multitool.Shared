@@ -1,5 +1,6 @@
-// Original shared native scene shader. See the repository's zero-clause BSD LICENSE.
-// This explicit Lambert viewer profile is not a browser-renderer parity claim.
+// Shared native scene shader. Tangent-space mapping is adapted from BethesdaMultitool's
+// reference.frag.hlsl at 9f08c55d; see the renderer NOTICE.md for provenance.
+// Game-specific lighting routes remain separate from this normalized Lambert profile.
 
 cbuffer SceneConstants : register(b0)
 {
@@ -10,10 +11,16 @@ cbuffer SceneConstants : register(b0)
     // X: alpha mode (0 opaque, 1 mask, 2 blend), Y: cutoff,
     // Z: unlit, W: direct normal contribution undefined for this instance.
     float4 Flags;
+    // X/Y: normal enabled/XY scale. Z/W: occlusion enabled/strength.
+    float4 Maps;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
 SamplerState BaseSampler : register(s0);
+Texture2D<float4> NormalTexture : register(t1);
+SamplerState NormalSampler : register(s1);
+Texture2D<float4> OcclusionTexture : register(t2);
+SamplerState OcclusionSampler : register(s2);
 
 struct VertexInput
 {
@@ -21,6 +28,8 @@ struct VertexInput
     float3 Normal : NORMAL0;
     float4 Color : COLOR0;
     float2 TexCoord : TEXCOORD0;
+    float3 Tangent : TANGENT0;
+    float3 Bitangent : BINORMAL0;
 };
 
 struct PixelInput
@@ -29,6 +38,8 @@ struct PixelInput
     float3 Normal : NORMAL0;
     float4 Color : COLOR0;
     float2 TexCoord : TEXCOORD0;
+    float3 Tangent : TANGENT0;
+    float3 Bitangent : BINORMAL0;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -39,6 +50,8 @@ PixelInput VSMain(VertexInput input)
     output.Normal = input.Normal;
     output.Color = input.Color;
     output.TexCoord = input.TexCoord;
+    output.Tangent = input.Tangent;
+    output.Bitangent = input.Bitangent;
     return output;
 }
 
@@ -63,11 +76,39 @@ float3 UnitNormalOrZero(float3 value)
     return result;
 }
 
-// Samples a bound sRGB SRV, whose RGB decode precedes multiplication in linear space.
-// The renderer binds a white fallback texture for an untextured material.
+// Uses Bethesda's guarded T/B/N mapping: preserve the authored tangent, flip B and
+// N on a back face, and retain the geometric normal when a basis is degenerate.
+// Normalized scene maps carry their declared tangent convention; no game-specific
+// green-channel inversion or specular-alpha interpretation is introduced here.
+float3 ApplyNormalMap(PixelInput input, float3 normal, bool frontFace, float3 mapped)
+{
+    float tLengthSquared = dot(input.Tangent, input.Tangent);
+    float bLengthSquared = dot(input.Bitangent, input.Bitangent);
+    if (tLengthSquared > 1e-6f && bLengthSquared > 1e-6f &&
+        isfinite(tLengthSquared) && isfinite(bLengthSquared))
+    {
+        float3 tangent = input.Tangent * rsqrt(tLengthSquared);
+        float3 bitangent = input.Bitangent * rsqrt(bLengthSquared);
+        if (!frontFace) bitangent = -bitangent;
+        mapped.xy *= Maps.y;
+        float3 result = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
+        if (any(result != 0.0f)) return result;
+    }
+    return normal;
+}
+
+// Base RGB is decoded from sRGB; normal/occlusion samples use linear UNORM views.
+// Missing maps have bound fallback descriptors but do not activate their branches.
 float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
 {
     float4 surface = BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+    // Sample outside the varying alpha/basis branches so implicit texture derivatives
+    // remain defined for neighboring pixels, including masked edge fragments.
+    float3 mapped = float3(0.0f, 0.0f, 1.0f);
+    float occlusion = 1.0f;
+    // These draw-constant branches skip unused fetches without diverging within a quad.
+    [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.TexCoord).rgb * 2.0f - 1.0f;
+    [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.TexCoord).r;
     if (Flags.x == 1.0f)
     {
         clip(surface.a - Flags.y);
@@ -86,11 +127,13 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
         float3 normal = UnitNormalOrZero(input.Normal);
         if (any(normal != 0.0f))
         {
-            // Back fragments exist only for a double-sided PSO; flip exactly once.
             if (!frontFace) normal = -normal;
+            if (Maps.x != 0.0f) normal = ApplyNormalMap(input, normal, frontFace, mapped);
             direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
         }
     }
-    surface.rgb *= AmbientColor.rgb + direct;
+    // Occlusion attenuates ambient illumination, never the direct light or alpha.
+    float ambientScale = Maps.z != 0.0f ? lerp(1.0f, occlusion, Maps.w) : 1.0f;
+    surface.rgb *= AmbientColor.rgb * ambientScale + direct;
     return surface;
 }

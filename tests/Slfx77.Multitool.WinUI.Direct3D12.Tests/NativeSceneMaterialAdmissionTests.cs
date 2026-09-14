@@ -39,7 +39,6 @@ public sealed class NativeSceneMaterialAdmissionTests
     [InlineData("normal", "normal texture mapping")]
     [InlineData("metallic-roughness", "metallic-roughness texture mapping")]
     [InlineData("specular", "specular texture mapping")]
-    [InlineData("occlusion", "occlusion texture mapping")]
     public void LightingMapsReportTheirUnsupportedChannel(string channel, string diagnostic)
     {
         var material = WithMap(channel);
@@ -53,6 +52,49 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Same(material, pose.Document.Materials[0]);
         Assert.True(material.HasLightingMaps);
         Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Admits mapped rigid geometry only when its authored tangent basis is retained.</summary>
+    [Fact]
+    public void AuthoredRigidNormalAndOcclusionMapsAreAdmitted()
+    {
+        var material = new SceneMaterial("mapped", Vector4.One, unlit: false)
+        {
+            NormalTexture = new SceneTextureBinding(0, 0), NormalScale = 0.5f,
+            OcclusionTexture = new SceneTextureBinding(0, 0), OcclusionStrength = 0.25f
+        };
+        NativeSceneMaterialAdmission.Validate(Workspace(Document(material, authoredTangents: true)),
+            TestContext.Current.CancellationToken);
+        NativeSceneMaterialAdmission.Validate(Workspace(Document(WithMap("occlusion"))),
+            TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Rejects unsupported basis deformation while preserving the same geometry without a normal map.</summary>
+    /// <param name="skinned">True for joint deformation, false for morph-capable geometry.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DeformedNormalMapsKeepTheirExplicitFallback(bool skinned)
+    {
+        var source = Document(WithMap("normal"), authoredTangents: true);
+        var original = source.Meshes[0].Primitives[0];
+        var primitive = new ScenePrimitive("deformed", original.Vertices, original.Indices, 0,
+            morphTargets: skinned ? null : [new SceneMorphTarget("shape", [Vector3.Zero, Vector3.UnitY, Vector3.Zero])],
+            skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null,
+            tangents: original.Tangents);
+        var nodes = skinned
+            ? new[] { new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0), new SceneNode("joint", Matrix4x4.Identity) }
+            : new[] { new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0) };
+        var scenes = new[] { new SceneDefinition("selected", skinned ? [0, 1] : [0]) };
+        var skins = skinned ? new[] { new SceneSkin("skin", [1], [Matrix4x4.Identity]) } : null;
+        var mapped = new SceneDocument("test", "deformed", scenes, nodes, [new SceneMesh("mesh", [primitive])],
+            source.Materials, source.Images, source.Samplers, skins: skins);
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(Workspace(mapped), TestContext.Current.CancellationToken));
+        Assert.Contains(skinned ? "skinned" : "morphed", failure.Message, StringComparison.Ordinal);
+        var unmapped = new SceneDocument("test", "deformed", scenes, nodes, mapped.Meshes,
+            [new SceneMaterial("plain", Vector4.One, unlit: false)], skins: skins);
+        NativeSceneMaterialAdmission.Validate(Workspace(unmapped), TestContext.Current.CancellationToken);
     }
 
     /// <summary>Rejects scalar lighting requests that differ from the existing Lambert defaults.</summary>
@@ -196,9 +238,10 @@ public sealed class NativeSceneMaterialAdmissionTests
     /// <param name="other">Optional material used only by the second scene.</param>
     /// <param name="omitMaterial">Whether the selected triangle uses the existing unbound fallback.</param>
     /// <param name="sampler">Optional explicit diffuse sampling policy.</param>
+    /// <param name="authoredTangents">Whether selected geometry carries an authored tangent basis.</param>
     /// <returns>An owned document with complete geometry and a one-pixel PNG image.</returns>
     private static SceneDocument Document(SceneMaterial material, SceneMaterial? other = null,
-        bool omitMaterial = false, SceneSampler? sampler = null)
+        bool omitMaterial = false, SceneSampler? sampler = null, bool authoredTangents = false)
     {
         SceneVertex[] vertices =
         [
@@ -208,7 +251,8 @@ public sealed class NativeSceneMaterialAdmissionTests
         ];
         var meshes = new List<SceneMesh>
         {
-            new("selected", [new ScenePrimitive("triangle", vertices, [0, 1, 2], omitMaterial ? null : 0)])
+            new("selected", [new ScenePrimitive("triangle", vertices, [0, 1, 2], omitMaterial ? null : 0,
+                tangents: authoredTangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null)])
         };
         var nodes = new List<SceneNode> { new("selected", Matrix4x4.Identity, meshIndex: 0) };
         var scenes = new List<SceneDefinition> { new("selected", [0]) };

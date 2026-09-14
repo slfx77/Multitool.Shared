@@ -13,12 +13,20 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
 internal sealed class ScenePipelineResources : IDisposable
 {
-    /// <summary>Root parameter for the exact thirty-two DWORD values at register b0.</summary>
+    /// <summary>Root parameter for the exact thirty-six DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
     /// <summary>Root parameter for the single pixel-shader resource descriptor at t0.</summary>
     internal const uint TextureRootParameter = 1;
     /// <summary>Root parameter for the single pixel-shader sampler descriptor at s0.</summary>
     internal const uint SamplerRootParameter = 2;
+    /// <summary>Normal-map resource table at t1.</summary>
+    internal const uint NormalTextureRootParameter = 3;
+    /// <summary>Normal-map sampler table at s1.</summary>
+    internal const uint NormalSamplerRootParameter = 4;
+    /// <summary>Occlusion-map resource table at t2.</summary>
+    internal const uint OcclusionTextureRootParameter = 5;
+    /// <summary>Occlusion-map sampler table at s2.</summary>
+    internal const uint OcclusionSamplerRootParameter = 6;
     /// <summary>Three alpha modes times two sidedness modes times two winding modes.</summary>
     internal const int PipelineCount = 12;
 
@@ -28,7 +36,9 @@ internal sealed class ScenePipelineResources : IDisposable
         new("POSITION", 0, Format.R32G32B32_Float, 0, 0),
         new("NORMAL", 0, Format.R32G32B32_Float, 12, 0),
         new("COLOR", 0, Format.R32G32B32A32_Float, 24, 0),
-        new("TEXCOORD", 0, Format.R32G32_Float, 40, 0)
+        new("TEXCOORD", 0, Format.R32G32_Float, 40, 0),
+        new("TANGENT", 0, Format.R32G32B32_Float, 48, 0),
+        new("BINORMAL", 0, Format.R32G32B32_Float, 60, 0)
     ];
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
     private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
@@ -127,7 +137,7 @@ internal sealed class ScenePipelineResources : IDisposable
         return (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }
 
-    /// <summary>Describes thirty-two root constants plus independent one-entry resource and sampler tables.</summary>
+    /// <summary>Describes thirty-six root constants plus independent one-entry resource and sampler tables.</summary>
     /// <returns>A root signature without application-owned static samplers or unbounded descriptor ranges.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
@@ -136,8 +146,17 @@ internal sealed class ScenePipelineResources : IDisposable
             new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 0)), ShaderVisibility.Pixel);
         var sampler = new RootParameter1(new RootDescriptorTable1(
             new DescriptorRange1(DescriptorRangeType.Sampler, 1, 0)), ShaderVisibility.Pixel);
+        var normal = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 1)), ShaderVisibility.Pixel);
+        var normalSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 1)), ShaderVisibility.Pixel);
+        var occlusion = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 2)), ShaderVisibility.Pixel);
+        var occlusionSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 2)), ShaderVisibility.Pixel);
+        // Thirty-six constants plus six one-DWORD descriptor tables stay below the 64-DWORD limit.
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [constants, texture, sampler]);
+            [constants, texture, sampler, normal, normalSampler, occlusion, occlusionSampler]);
     }
 
     /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>

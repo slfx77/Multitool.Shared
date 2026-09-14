@@ -30,7 +30,7 @@ internal sealed class SceneTextureResource(Direct3D12Device device, SceneTexture
             HeapFlags.None, allocation.Description, ResourceStates.CopyDest);
     }
 
-    /// <summary>Gets the borrowed initialized resource for its single exact source SRV.</summary>
+    /// <summary>Gets the borrowed initialized resource shared by its exact source color and data SRVs.</summary>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     /// <exception cref="InvalidOperationException">Native creation has not completed.</exception>
     internal ID3D12Resource Resource

@@ -89,7 +89,7 @@ internal sealed class SceneBufferProbe : IDisposable
         VerifyIdentity(graph, pose);
         ReadBank(graph, pose, 0, 0, "A", published: true);
         ReadIndices(graph, pose);
-        Require(graph.GetVertexView(4).SizeInBytes == 65537 * 48 &&
+        Require(graph.GetVertexView(4).SizeInBytes == 65537 * SceneGpuVertex.Stride &&
             graph.GetIndexView(4).Format == Format.R32_UInt, "65536 index and full high vertex domain retained");
 
         var addressesA = Enumerable.Range(0, pose.Instances.Count)
@@ -155,7 +155,7 @@ internal sealed class SceneBufferProbe : IDisposable
         {
             var primitive = pose.Document.Meshes[identity.MeshIndex].Primitives[identity.PrimitiveIndex];
             result = checked(result + 2 * device.Device.GetResourceAllocationInfo(0,
-                Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)primitive.Vertices.Count * 48))).SizeInBytes);
+                Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)primitive.Vertices.Count * SceneGpuVertex.Stride))).SizeInBytes);
             if (unique.Add((identity.MeshIndex, identity.PrimitiveIndex)))
                 result = checked(result + device.Device.GetResourceAllocationInfo(0,
                     Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)primitive.Indices.Count * 4))).SizeInBytes);
@@ -251,7 +251,7 @@ internal sealed class SceneBufferProbe : IDisposable
             if (published)
             {
                 var view = graph.GetVertexView(instance);
-                if (view.BufferLocation != buffers[instance].GpuAddress || view.StrideInBytes != 48 || view.SizeInBytes != buffers[instance].ByteLength)
+                if (view.BufferLocation != buffers[instance].GpuAddress || view.StrideInBytes != SceneGpuVertex.Stride || view.SizeInBytes != buffers[instance].ByteLength)
                     throw new InvalidOperationException("Published view does not name the expected complete bank.");
             }
             Compare(buffers[instance], SceneBufferProbeFixtures.ExpectedVertices(pose, instance, delta), label + "-" + instance);

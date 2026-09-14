@@ -14,7 +14,14 @@ Existing terms are preserved for the extracted implementation.
 The development gallery retains generated marker drawing and its explicit
 owned-device removal command. This library contains their shared native
 resource ownership, submission and presentation implementation. No Bethesda
-game scenes, shaders, textures or readers are included.
+game scenes, textures or readers are included.
+
+The normal-map basis calculation in `Scenes/Shaders/Scene.hlsl` is adapted from
+BethesdaMultitool `reference.frag.hlsl` at
+`9f08c55d2631803a5e39f691e0ad71dc93c250cc`. It retains the guarded tangent/bitangent
+normalization, bump scale and back-face basis treatment. Game-specific DDS
+conventions, specular masks and lighting routes remain application adapters.
+The existing Bethesda attribution and license above also cover this extraction.
 
 | Dependency | Version | Upstream source commit | License copy |
 | --- | --- | --- | --- |

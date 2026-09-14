@@ -24,6 +24,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly CancellationTokenSource _cancellation = new();
     private readonly JsonArray _captures = [];
     private readonly JsonArray _addonCaptures = [];
+    private readonly JsonArray _materialCaptures = [];
     private readonly JsonArray _checks = [];
     private readonly HashSet<nint> _usedPipelines = [];
     private ScenePipelineProbeInputs? _inputs;
@@ -55,7 +56,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     {
         ["device"] = _graphics.Device?.Identity ?? 0, ["adapter"] = _graphics.Device?.Adapter,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
-        ["addonCaptures"] = _addonCaptures.Count,
+        ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
         ["fenceCompleted"] = _graphics.Device?.LastCompletedFence ?? 0,
@@ -145,6 +146,8 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["expectationsSha256"] = ScenePipelineProbeInputs.AddonExpectationsSha256,
             ["captures"] = _addonCaptures.DeepClone()
         });
+        await CaptureMaterialsAsync(token);
+        WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
         Require(device.Device.DeviceRemovedReason.Success && device.LastCompletedFence >= device.LastSignaledFence &&
             device.CompletedFenceValue != ulong.MaxValue, "healthy actual device after pipeline and renderer readbacks");
         _trace.Write("suite-passed", State);
@@ -230,8 +233,13 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         var binding = _textures!.GetBinding(_inputs!.Binding(draw));
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.TextureRootParameter, binding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SamplerRootParameter, binding.Sampler);
+        var fallback = _textures.GetBinding(null, linear: true);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalTextureRootParameter, fallback.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalSamplerRootParameter, fallback.Sampler);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionTextureRootParameter, fallback.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionSamplerRootParameter, fallback.Sampler);
         var vertices = _geometry!.GetVertexView(instance);
-        if (vertices.StrideInBytes != 48) throw new InvalidOperationException("Native vertex ABI changed.");
+        if (vertices.StrideInBytes != 72) throw new InvalidOperationException("Native vertex ABI changed.");
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instance));
         commands.DrawIndexedInstanced(3, 1, 0, 0, 0);
@@ -279,8 +287,9 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <summary>Maps only after real fence proof and saves exact raw bytes without any managed expected-color generation.</summary>
     /// <param name="identifier">Stable immutable case/file identity.</param>
     /// <param name="readback">Owned copy destination submitted by the immediately preceding real frame.</param>
-    /// <returns>Owned capture metadata for the independent external oracle.</returns>
-    private JsonObject SaveReadback(string identifier, ScenePipelineProbeReadback readback)
+    /// <param name="expectedCenter">Optional independent gray-byte expectation for the separately scoped material cases.</param>
+    /// <returns>Owned capture metadata for the independent external oracle and optional material check.</returns>
+    private JsonObject SaveReadback(string identifier, ScenePipelineProbeReadback readback, int? expectedCenter = null)
     {
         var bytes = readback.Read();
         var path = identifier + ".bgra";
@@ -292,6 +301,26 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["size"] = new JsonArray(JsonValue.Create(readback.Width), JsonValue.Create(readback.Height)),
             ["resourceFormat"] = "B8G8R8A8_UNorm", ["viewFormat"] = "B8G8R8A8_UNorm_SRgb",
             ["fenceTarget"] = _graphics.Device!.LastSignaledFence, ["fenceCompleted"] = _graphics.Device.LastCompletedFence };
+        if (expectedCenter is { } expected)
+        {
+            var samples = new JsonArray();
+            var passed = true;
+            for (var y = (int)readback.Height / 2 - 1; y <= (int)readback.Height / 2 + 1; y++)
+            for (var x = (int)readback.Width / 2 - 1; x <= (int)readback.Width / 2 + 1; x++)
+            {
+                var offset = checked((int)(readback.Offset + (ulong)y * readback.RowPitch + (ulong)x * 4));
+                samples.Add(new JsonArray(JsonValue.Create(bytes[offset]), JsonValue.Create(bytes[offset + 1]),
+                    JsonValue.Create(bytes[offset + 2]), JsonValue.Create(bytes[offset + 3])));
+                passed &= Math.Abs(bytes[offset] - expected) <= 2 && Math.Abs(bytes[offset + 1] - expected) <= 2 &&
+                    Math.Abs(bytes[offset + 2] - expected) <= 2 && bytes[offset + 3] == 255;
+            }
+            result["center3x3Bgra"] = samples;
+            result["expectedGrayByte"] = expected;
+            result["rgbTolerance"] = 2;
+            result["centerPassed"] = passed;
+            _trace.Write("material-pixels", result);
+            Require(passed, identifier + " actual 3x3 material pixels");
+        }
         _trace.Write("target-readback", result);
         return result;
     }
@@ -337,7 +366,95 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             "actual SceneRenderer frame retains exact pose and generation");
     }
 
-    /// <summary>Records a structural assertion; it never turns raw colors into a managed pixel pass.</summary>
+    /// <summary>Uses the frozen gray128 image in six independently specified normal/occlusion renderer cases.</summary>
+    /// <param name="token">The existing probe lifetime.</param>
+    private async Task CaptureMaterialsAsync(CancellationToken token)
+    {
+        var normal = new SceneTextureBinding(0, 1);
+        var occlusion = new SceneTextureBinding(0, 2);
+        // Gray128 interpreted as linear normal data maps to equal positive XYZ. Authored T=+Y,
+        // B=-X makes its light-facing component 1/sqrt(3), encoded to sRGB byte 200.
+        // AO uses 128/255: ambient-only encodes to 188; base-sRGB times AO encodes to 93.
+        (string Id, SceneMaterial Material, bool Back, Vector3 Light, float Direct, float Ambient, int Expected)[] cases =
+        [
+            ("material-normal-authored", new("normal", Vector4.One, unlit: false) { NormalTexture = normal },
+                false, -Vector3.UnitX, 1, 0, 200),
+            ("material-normal-scale-zero", new("normal-zero", Vector4.One, unlit: false) { NormalTexture = normal, NormalScale = 0 },
+                false, -Vector3.UnitX, 1, 0, 0),
+            ("material-normal-back-bitangent", new("normal-back", Vector4.One, doubleSided: true, unlit: false) { NormalTexture = normal },
+                true, Vector3.UnitX, 1, 0, 200),
+            ("material-occlusion-ambient", new("ambient", Vector4.One, unlit: false) { OcclusionTexture = occlusion },
+                false, Vector3.UnitZ, 0, 1, 188),
+            ("material-occlusion-direct", new("direct", Vector4.One, unlit: false) { OcclusionTexture = occlusion },
+                false, Vector3.UnitZ, 0.5f, 0, 188),
+            ("material-shared-color-data", new("shared", Vector4.One, new SceneTextureBinding(0, 0), unlit: false) { OcclusionTexture = occlusion },
+                false, Vector3.UnitZ, 0, 1, 93)
+        ];
+        foreach (var item in cases)
+            await CaptureMaterialAsync(item.Id, item.Material, item.Back,
+                new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
+                    new Vector3(0.05f, 0.01f, 0.1f), item.Light, item.Direct, new Vector3(item.Ambient)), item.Expected, token);
+    }
+
+    /// <summary>Renders a rigid authored basis through the actual renderer and copies its submitted swap buffer.</summary>
+    /// <param name="identifier">The independent material case/file identity.</param>
+    /// <param name="material">Explicit map roles, sampler identities and strengths.</param>
+    /// <param name="back">Whether source triangle winding is reversed without changing authored normals/tangents.</param>
+    /// <param name="parameters">The explicit camera and analytic light.</param>
+    /// <param name="expected">The independently specified sRGB gray byte.</param>
+    /// <param name="token">Probe lifetime cancellation.</param>
+    private async Task CaptureMaterialAsync(string identifier, SceneMaterial material, bool back,
+        SceneRenderParameters parameters, int expected, CancellationToken token)
+    {
+        var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+        var sourcePrimitive = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+        var tangent = new Vector4(0, 1, 0, 1);
+        var primitive = new ScenePrimitive(identifier, sourcePrimitive.Vertices, back ? [2, 1, 0] : [0, 1, 2], 0,
+            tangents: new SceneTangents([tangent, tangent, tangent]));
+        var sampler = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
+            SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+        var document = new SceneDocument("native-material-probe", identifier, [new SceneDefinition("one", [0])],
+            [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("one", [primitive])],
+            [material], [_inputs.Document.Images[0]], [sampler, sampler, sampler]);
+        var evaluator = new ScenePoseEvaluator(document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        var normalEvaluator = new SceneNormalEvaluator(document, cancellationToken: token);
+        var normals = normalEvaluator.CreateWorkspace(pose, token);
+        normalEvaluator.Evaluate(pose, normals, token);
+        var pixels = await SceneTexturePixels.PrepareAsync(pose, 1024 * 1024, 1024 * 1024, token);
+        token.ThrowIfCancellationRequested();
+        Resize(257, 129);
+        var renderer = new SceneRenderer(pose, normals, pixels,
+            new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024), parameters);
+        _cleanup.Add(renderer, identifier + " renderer");
+        renderer.Initialize(_lease!);
+        var textures = SceneBufferProbeReadback.Field<SceneTextureResources>(renderer, "_textures");
+        var resources = SceneBufferProbeReadback.Field<SceneTextureResource[]>(textures, "_textures");
+        var map = material.NormalTexture ?? material.OcclusionTexture
+            ?? throw new InvalidOperationException("A material capture requires an explicit data map.");
+        var colorView = textures.GetBinding(map);
+        var dataView = textures.GetBinding(map, linear: true);
+        var source = _left!.CurrentTarget().Buffer;
+        var readback = OwnReadback(source);
+        var frame = new NativeViewportFrame(8, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+        if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The material renderer did not present.");
+        _frames++;
+        var device = _graphics.Device!;
+        var commands = device.BeginFrame(_right!);
+        readback.Record(commands, source, ResourceStates.Present);
+        commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0.05f, 0.1f, 0.3f, 1));
+        device.Present(_right);
+        _frames++;
+        Require(pixels.Images.Count == 1 && pixels.PixelBytes == 4 && resources.Length == 2 &&
+            resources.Count(item => item.ImageIndex == 0) == 1 && colorView.Texture.Ptr != dataView.Texture.Ptr &&
+            colorView.Sampler.Ptr == dataView.Sampler.Ptr && renderer.PresentedFrames == 1 &&
+            renderer.PresentedPoseVersion == pose.Version && renderer.PresentedGeneration == 8,
+            identifier + " exact image, paired views and presentation");
+        _materialCaptures.Add(SaveReadback(identifier, readback, expected));
+    }
+
+    /// <summary>Records a native structural check or a separately scoped analytic material-pixel assertion.</summary>
     /// <param name="condition">Actual native state condition.</param>
     /// <param name="name">Stable assertion description.</param>
     private void Require(bool condition, string name)

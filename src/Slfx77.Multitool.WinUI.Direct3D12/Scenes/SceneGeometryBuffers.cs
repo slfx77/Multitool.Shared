@@ -52,7 +52,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         _initializationAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         if (Unsafe.SizeOf<SceneGpuVertex>() != SceneGpuVertex.Stride)
-            throw new InvalidOperationException("The native scene vertex layout is not 48 bytes.");
+            throw new InvalidOperationException("The native scene vertex layout is not 72 bytes.");
         var indexSizes = new Dictionary<(int Mesh, int Primitive), int>();
         ulong total = 0;
         foreach (var instance in pose.Instances)
@@ -123,22 +123,41 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         _staging = true;
     }
 
-    /// <summary>Packs one complete original-order instance using a fixed 12 KiB CPU chunk.</summary>
+    /// <summary>Packs one complete original-order instance using a fixed 18 KiB CPU chunk.</summary>
     /// <param name="instanceIndex">Next exact instance index in ascending selected-scene order.</param>
     /// <param name="positions">World positions from the complete source pose named in BeginPose.</param>
     /// <param name="normals">World normals from that exact same pose, including explicit zero sentinels.</param>
+    /// <param name="sampledWorld">The exact sampled node transform for a rigid authored basis. Null borrows
+    /// the retained workspace's current transform and is valid only when it produced the supplied positions/normals.</param>
     /// <exception cref="InvalidOperationException">No upload is active or the instance is out of sequence.</exception>
     /// <exception cref="ArgumentException">Parallel vertex domains differ from the original primitive.</exception>
     /// <exception cref="OperationCanceledException">The upload is canceled before completing this instance.</exception>
+    /// <remarks>Skin-bound or morph-capable instances stage zero tangents rather than inventing deformation.
+    /// Their normal-mapped materials require separate renderer admission; other material paths keep their posed attributes.</remarks>
     internal void StageInstance(int instanceIndex, ReadOnlySpan<Vector3> positions,
-        ReadOnlySpan<Vector3> normals)
+        ReadOnlySpan<Vector3> normals, Matrix4x4? sampledWorld = null)
     {
         VerifyReady();
         if (!_staging || instanceIndex != _nextInstance || (uint)instanceIndex >= (uint)pose.Instances.Count)
             throw new InvalidOperationException("Scene instances must be staged once in their exact source order.");
-        var primitive = GetPrimitive(pose.Instances[instanceIndex]);
+        var instance = pose.Instances[instanceIndex];
+        var primitive = GetPrimitive(instance);
         if (positions.Length != primitive.Vertices.Count || normals.Length != positions.Length)
             throw new ArgumentException("Posed attributes differ from the original vertex domain.");
+        var tangents = instance.SkinIndex is null && primitive.MorphTargets.Count == 0 ? primitive.Tangents : null;
+        var world = Matrix4x4.Identity;
+        if (tangents is not null)
+        {
+            if (tangents.Values.Count != primitive.Vertices.Count)
+                throw new ArgumentException("Authored tangents differ from the original vertex domain.");
+            if (sampledWorld is { } supplied) world = supplied;
+            else
+            {
+                if (!pose.HasPose)
+                    throw new InvalidOperationException("A rigid tangent basis requires a sampled world transform.");
+                world = pose.WorldMatrices.Span[instance.NodeIndex];
+            }
+        }
         Span<SceneGpuVertex> chunk = stackalloc SceneGpuVertex[256];
         for (var offset = 0; offset < positions.Length;)
         {
@@ -148,7 +167,10 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             {
                 var sourceIndex = offset + index;
                 var vertex = primitive.Vertices[sourceIndex];
-                chunk[index] = new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord);
+                chunk[index] = tangents is null
+                    ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord)
+                    : SceneGpuVertex.FromRigidBasis(vertex, positions[sourceIndex], normals[sourceIndex],
+                        tangents.Values[sourceIndex], world);
             }
             _vertices[_stagingBank][instanceIndex].Write<SceneGpuVertex>(chunk[..count], checked(offset * SceneGpuVertex.Stride));
             offset += count;

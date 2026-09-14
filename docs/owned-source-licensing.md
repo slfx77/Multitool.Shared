@@ -198,6 +198,18 @@ review are refreshed for the license comments. The copied AWT license is removed
 and the provenance notice remains distributed. No behavior test is required for
 this header-only change; existing runtime and consumer acceptance gaps remain.
 
+## Completed scope: catalog-load coordination
+
+`Core/Browsing/BrowserSourceLoad.cs` and its two Core test fixtures are owned AWE
+source introduced in `8504da04378b6b35b05ec0b0cd29b9697caf2bd7`. The source,
+introduction patch and donor third-party notices were reviewed. They contain task
+coordination and Shared session/lease calls without separately imported code.
+The owner's accepted 0BSD instruction applies to these three moved files. Exact
+donor paths and immutable hashes are retained in
+[Browsing/NOTICE.md](../src/Slfx77.Multitool.Core/Browsing/NOTICE.md), distributed
+through the existing Core notice mechanism. This scope adds no copied application
+license and does not change decoder/dependency terms or the AWE root license.
+
 ## Remaining ownership and distribution work
 
 The other donor-derived Shared scopes, application source roots, imported

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T13:42:17.568229+00:00",
+  "reviewedUtc": "2026-09-14T13:57:43.210410+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec",
-      "bytes": 59828,
+      "sha256": "6f4ad4d21a49b142a4c26b9dc69bdf8b36ad155f23042f1317749aab7f0ba009",
+      "bytes": 59820,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     },
     {
@@ -353,6 +353,40 @@
       "time": "O(1) queue/weak/identity work plus O(S+T) Refresh/native operations when active. Dispatcher latency is external.",
       "auxiliarySpace": "O(1) per helper plus its scalar text; one pending callback per instance. Across R same-turn helper replacements, O(R*(1+T)) queued state/text is possible before dispatch. Target references remain weak.",
       "status": "source reviewed; SDK/native acceptance pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CreateCatalog",
+      "kind": "method_declaration",
+      "line": 124,
+      "sourceSha256": "dd0d3583af2f0d648bf27f380805a4555d0802d886204e6df753853539b242e7",
+      "baselineLfSourceSha256": null,
+      "behavior": "Constructs the fixed English/French fixture catalogs. Restores the original French Library title to runtime Bibliotheque with U+00E8 for e-grave using an ASCII C# Unicode escape; culture and pseudo behavior are unchanged.",
+      "time": "O(K + S) authored dictionary population for K fixed 7 entries and S stored string content, plus StringCatalog validation/selection costs.",
+      "auxiliarySpace": "O(K + S) fixture dictionaries/catalog references; K and all fixture strings are constant in this probe.",
+      "inputVariables": [
+        "K: fixed fixture catalog entry count",
+        "T/S: fixed localized fixture string lengths"
+      ],
+      "assumptions": "Same owned native probe window/controller; existing layout/input helpers settle or report failure. The changed subtrees parse without errors. Native confirmation of corrected fixture is pending.",
+      "status": "Source reviewed; test-fixture-only encoding correction, build/native rerun pending."
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CheckLanguageAsync",
+      "kind": "method_declaration",
+      "line": 367,
+      "sourceSha256": "3ae91f94238f713230bafe3a1c810625b11071339004bbdf528d1d70743b3bc6",
+      "baselineLfSourceSha256": null,
+      "behavior": "Uses the restored French fixture title in the same three native title/command/tooltip comparisons. Retains collapse width, content mount counts, header selection, English return and expansion; no assertion or lifecycle change.",
+      "time": "O(T) fixed native string equality/Contains checks for localized title length T, plus external dispatcher/layout, localization refresh, native lookup and ClickAsync latency.",
+      "auxiliarySpace": "O(1) authored references across awaits plus the unchanged localization/layout and native input work; no source/media ownership.",
+      "inputVariables": [
+        "K: fixed fixture catalog entry count",
+        "T/S: fixed localized fixture string lengths"
+      ],
+      "assumptions": "Same owned native probe window/controller; existing layout/input helpers settle or report failure. The changed subtrees parse without errors. Native confirmation of corrected fixture is pending.",
+      "status": "Source reviewed; test-fixture-only encoding correction, build/native rerun pending."
     }
   ],
   "catalogAdditions": {
@@ -393,9 +427,9 @@
       "An application name assigned before deferred old-binding cleanup survives.",
       "Disabling a helper before its first queued reconciliation cannot install a native binding; a later active helper works."
     ],
-    "unchanged": "All prior13 native cases and their assertions remain unchanged; launcher must require14cases and preserve responsive/bounds checks.",
+    "unchanged": "All 14 case registrations and their existing 143 assertions are retained. Four French fixture literals now restore the original U+00E8 title; no comparison, condition or assertion is removed.",
     "executed": false,
-    "currentCandidateStatus": "Cleaned probe build/native run pending; unchanged product implementation passed at verifiedProductCheckpoint."
+    "currentCandidateStatus": "Corrected French test fixture build/native rerun pending; product implementation remains unchanged from verifiedProductCheckpoint."
   },
   "validation": {
     "styleXml": "parsed",
@@ -537,7 +571,7 @@
   ],
   "verifiedProductCheckpoint": {
     "sourceCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
-    "sourceScope": "Product helper/localization code unchanged by this cleanup; PlatformStyles edit is a comment only. Candidate probe diagnostics changed and require their own build/run.",
+    "sourceScope": "Product helper/localization code remains unchanged. The later PlatformStyles edit is comment only; cleaned probe diagnostics and restored French fixture literals require their own build/run.",
     "native": {
       "processId": 36048,
       "completed": true,
@@ -574,5 +608,22 @@
       "InspectSplitterNameState"
     ],
     "limits": "Gallery native acceptance, not AWE consumer acceptance, physical splitter resizing, source/renderer parity, publication or program-wide completion."
+  },
+  "encodingFixtureCorrection": {
+    "sourceParent": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "historicalReference": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "cause": "Earlier diagnostic edits decoded source using Windows default cp1252, corrupting four pre-existing French fixture literals. Fixture and expectations were corrupted together, so prior passes did not detect the intended French text regression.",
+    "oldRuntimeLiteral": "Biblioth\u00c3\u0192\u00c2\u00a8que",
+    "restoredRuntimeLiteral": "Biblioth\u00e8que",
+    "sourceSpelling": "Biblioth\\u00E8que",
+    "occurrences": 4,
+    "changedCallables": [
+      "CreateCatalog",
+      "CheckLanguageAsync"
+    ],
+    "beforeSha256": "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec",
+    "afterSha256": "6f4ad4d21a49b142a4c26b9dc69bdf8b36ad155f23042f1317749aab7f0ba009",
+    "validation": "Exactly four literal replacements; all other source bytes unchanged. Both changed method subtrees parse. No SDK, native GUI or runtime acceptance executed for this correction.",
+    "scope": "Gallery test fixture only. Splitter product helpers/styles and AWE consumer graph are unchanged; prior raw evidence remains historical."
   }
 }

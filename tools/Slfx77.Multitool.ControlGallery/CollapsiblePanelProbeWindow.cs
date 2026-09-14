@@ -129,7 +129,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 ["Library"] = "Library", ["Inspector"] = "Inspector",
                 ["Section.Details"] = "Details", ["Section.Layers"] = "Layers", ["Section.Export"] = "Export"
             },
-            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "BibliothÃƒÂ¨que", ["Inspector"] = "Inspecteur" }
+            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "Biblioth\u00E8que", ["Inspector"] = "Inspecteur" }
         }, culture, pseudo);
 
     /// <summary>Observes real native activation before any focus assertion can run.</summary>
@@ -371,10 +371,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _localization.Language.SetLanguage("fr-FR");
         await AdvanceLayoutAsync();
         var expand = Part<Button>(_left, "ExpandButton");
-        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "BibliothÃƒÂ¨que",
+        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "Biblioth\u00E8que",
             "Language change must retain collapse state while refreshing the hidden default title.");
-        Require(AutomationProperties.GetName(expand).Contains("BibliothÃƒÂ¨que", StringComparison.Ordinal) &&
-            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("BibliothÃƒÂ¨que", StringComparison.Ordinal),
+        Require(AutomationProperties.GetName(expand).Contains("Biblioth\u00E8que", StringComparison.Ordinal) &&
+            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("Biblioth\u00E8que", StringComparison.Ordinal),
             "The real expand command and never-opened tooltip must use the current domain title.");
         Require(ReferenceEquals(VisualTreeHelper.GetParent(_body), bodyParent) && _bodyLoads == 1 && _bodyUnloads == 0 &&
             ReferenceEquals(_right.HeaderContent, _header) && ReferenceEquals(_header.SelectedItem, _export),

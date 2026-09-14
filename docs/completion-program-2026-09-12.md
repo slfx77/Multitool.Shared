@@ -1208,3 +1208,55 @@ The [storage retention rules](storage-retention.md) override routine copying of
 complete backup generations. Current source stays in Git, with source-bound small
 receipts. M1–M6, TB1–TB6, licensing outside the already-reviewed image scopes, and
 all remaining native/domain/recovery/quality requirements retain their scope.
+
+## Raw archive streams and bounded video staging
+
+Shared `f8395ae77f7ba2ae0d832e372073c9857ac42261` adds the portable
+`ReadOnlyFileRangeStream`; `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` resolves
+its focused test diagnostics without changing production code. NMT
+`d043e494bc59d443ba80a3117706dda671697ea4` integrates the stream into its actual
+archive sources and video preparation. Its follow-up
+`5aa134246616bcc464488dcd818d6705b030df46` pins the corrected Shared commit.
+`9f4e40e1d5bb85f06f845138eb42060c89e50b38` then corrects three new test diagnostics
+without changing production code; its test compilation remains pending.
+
+| State | Evidence and remaining boundary |
+| --- | --- |
+| Shared implementation | Independent read-only cursors use a borrowed file handle and explicit offsets. Range boundaries, seeking, cancellation and truncated input are handled without reopening the source or acquiring a second owner. |
+| Consumer integration | NMT raw file-backed entries reuse that implementation through the existing source adapters. One main/companion resolver retains PAK rollover and WAD NO_WAD semantics; original entry objects distinguish duplicate names. Existing byte-array behavior and converter routes are preserved. |
+| Staging and lifecycle | Existing path-based video routes use one 64 KiB copy buffer. Failed/canceled stages are retired, filenames retain VID1 variant behavior, and source disposal failure cannot strand a completed preview stage. Browser/source leases remain with the caller through reading and cleanup. |
+| Source review | Shared has 53 reviewed authored nodes in the three range-stream files. NMT's seventeen-file increment has 22 changed production callables, 126 preserved declarations/callables and 58 new test/helper callables. Generated members are separate. Existing CLI and regression-test files are unchanged. |
+| Shared acceptance | At `a00bf9d4`, all 26 selected tests passed: 16 range cases and ten sequential-operation cases, zero failures/skips. Exact-source/payload and real coordinator exit 0 are recorded in `TestOutput/archive-streaming-v1/SharedTestsV4/exit.json`. No new range/sequential test warnings remain; 37 warnings elsewhere remain quality work. |
+| Consumer acceptance | NMT's `NmtBuildV4` at `5aa13424`/`a00bf9d4` completed with zero errors and 746 warnings in 4:02.37, with source and portable payload correspondence verified. Three new test warnings are corrected in source at `9f4e40e1` but await compilation. `dotnet test` stopped at the unsupported MTP/VSTest route before running tests. A direct-executable request then timed out at memory admission (2.627 GiB free); no tests ran. The 22 new streaming cases, six earlier operation cases, five ownership cases, native GUI, private-corpus and platform publish acceptance remain open. |
+
+The successful Shared run followed the owner freeing memory. Prior admission
+timeouts remain separately recorded; none ran an SDK. An intermediate local
+request wrapper rejected its empty request argument before SDK execution; its
+receipt is retained as a tooling failure, not a build failure.
+
+Compressed/non-file archive fallbacks, SFD/Bink byte-input conversion and direct
+STR/VID decoding still materialize payloads. Archive posters still need shared
+occurrence-aware identities, and companion/content cache invalidation remains
+incomplete. Neither bounded staging nor the focused tests establish bounded
+end-to-end decoder memory or native playback fidelity. M1–M6 and TB1–TB6 retain
+their full scope. No backup generation, push, package or release accompanies
+these local checkpoints.
+
+## Bethesda neutral skin placement correction
+
+BMT `69863e2cd33c13d38d86f4c0276be251ef695a8d` continues the existing material
+candidate at `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912`, with
+Shared still pinned to `2d498be3aac356795a983f34088bfddfd93686f8`.
+
+| State | Evidence and remaining boundary |
+| --- | --- |
+| Adapter implementation | Builder-shaped skins without an owning node are admitted. Original source nodes retain their indices, transforms and child edges; each drawable skin occurrence receives a separate identity placement, mesh, palette and inverse binds. Rigid grouping is preserved. Winding normalization clones geometry before modification. |
+| Identity | Generated metadata records the original unfiltered mesh-part ordinal and optional source node/block. Duplicate labels and repeated part objects remain distinguishable; labels are not identities. |
+| Source verification | Independent review, C# source parsing, diff checks and exact staged Git blob correspondence passed. The candidate's `docs/complexity/neutral-skin-placement-v1.json` reviews 29 changed/new methods and accounts separately for 12 preserved methods and generated members. It retains working-byte, LF and filtered Git hashes. |
+| Synthetic acceptance | Eleven new cases are authored but unrun, including anonymous and mixed geometry, distinct palettes/binds, duplicate occurrences, five influences, buffer nonmutation, malformed owners and independently derived hierarchical noncommuting transforms. The preceding sixteen material cases also remain unrun. |
+| Corpus and adoption | Geometry assertions remain; source-node and per-skin correspondence checks are stronger. The real-corpus class uses its required sequential collection. No corpus ran, and its existing sample does not guarantee a skinned file. Animated poses and private skinned-model evidence remain open. Production still uses the legacy exporter; this is not a renderer or export-dispatch adoption claim. |
+
+This checkpoint advances the existing M3/M4 material and scene work. It does not
+change the recorded SpeedTree measurement, enable unsupported material or
+vegetation semantics, or close NIF/SpeedTree/Shadowkey/Granny/Oblivion PSP parity.
+No private fixture or backup generation was copied.

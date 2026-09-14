@@ -34,15 +34,29 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `6b790f9fcd52822e3bdb9c40d38a96e5a2ba634c` on
+NMT's latest continuation is `9f4e40e1d5bb85f06f845138eb42060c89e50b38` on
 `migration/video-batch-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `e283a950bf815dab3d2ba297095da350cb2e01f1` from `work/video-batch-v1`.
+Shared `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` from `work/video-batch-v1`.
 The Shared branch reuses `.worktrees/media-process-v1`. Its registered video batch
 executor has GUI/CLI adapters; NMT's archive source and preview retirement now
-retain the actual Explore owner. Five new ownership cases and native acceptance
-remain unrun. The earlier build does not verify the new source. Existing CLI
-regression tests and naming policies remain preserved.
+retain the actual Explore owner. Raw archive entries reuse Shared's bounded
+borrowed-handle stream, and existing path-based video routes stage through one
+64 KiB buffer. Compressed/non-file fallbacks and downstream video materialization
+remain open. Shared's corrected-source focused run passed 26/26; Neversoft's
+new ownership/streaming cases and native acceptance remain pending. Neversoft's
+portable build passed at `5aa13424` with zero errors and 746 warnings. The latest
+commit resolves three test-only diagnostics in source and awaits compilation;
+production files match the successful build. Existing CLI regression tests and
+naming policies remain preserved.
+
+Bethesda's existing material checkout at
+`C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` now contains
+`69863e2cd33c13d38d86f4c0276be251ef695a8d`, retaining Shared `2d498be3`.
+The neutral adapter preserves independent skinned occurrences and their exact
+source provenance. Eleven new synthetic cases and stronger corpus correspondence
+checks are committed but unrun. Production legacy dispatch remains until parity
+passes; this does not complete material or native-viewer adoption.
 
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).

@@ -1,0 +1,953 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-09-14T17:37:36.364413+00:00",
+  "scope": "AWE direct-model catalog publication repair using the existing latest-only request owner. Actual portable verification and bounded Models integration/normal shutdown are distinct from deterministic native clear-race reproduction.",
+  "application": {
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "commit": "b64623562a60ee66038696e9fb9d2c350d8fb8c6",
+    "sharedPin": "fe610d38c2518c9fa0c555d008391bab3ecbf305"
+  },
+  "implementation": {
+    "summary": "Admit context-bound direct-file preparation before ResetCatalogue can yield; only the newest uncanceled request may publish while the window is open. Existing worker scans share the same CTS/currentness/cleanup path.",
+    "preserved": [
+      "RunAsync synchronous work remains on Task.Run with captured-context publication.",
+      "Direct files remain independent of the explored folder lifetime; ResetCatalogue still clears _modelRoot.",
+      "Folder scan invocation order and existing reset/disposal implementation remain unchanged.",
+      "No Shared source/navigation/window-lifetime owner or GUI layout is added by this fix."
+    ],
+    "sourcesAndCallableReview": [
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/Core/Concurrency/LatestOnlyJob.cs",
+        "bytes": 8022,
+        "sha256": "1a23c5a0d3668e4e2cecc613bc9220cf4c3b695d27f0c9ebfcc1b4dc39ce32c9"
+      },
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+        "bytes": 79030,
+        "sha256": "85ae27892ba277e5d62e4b682da8141513c8f39e71efbb3a2f3ea3b746ad3b11"
+      },
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Core/Concurrency/LatestOnlyJobTests.cs",
+        "bytes": 16975,
+        "sha256": "87e0c9836ff94b197aae274adbc0c0d8287c4ddf873f3ce33901d23a48079652"
+      },
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/direct-model-catalog-race-review-20260914.json",
+        "bytes": 65125,
+        "sha256": "e3d87c121624dc7101a8d142f191a2baad6082f5b43cd9a3a6d5707a5da5c756"
+      }
+    ],
+    "explicitLifetimeFollowup": "An explicit CancellationToken.None argument resolves S8949 while _scanJob retains replacement/disposal cancellation. Direct-file cleanup cannot borrow its preview token because ResetCatalogue cancels that token.",
+    "applicationCodeUnchangedFrom": "bc047c5a42780af43fc960f177a7a5367736c553",
+    "sharedLifecycleRepair": {
+      "commit": "fe610d38c2518c9fa0c555d008391bab3ecbf305",
+      "source": {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+        "bytes": 8804,
+        "sha256": "1be3f3ee646cb81df44c35c743bdfcf3234a20b7f37c08414916486ddcd1ff24"
+      },
+      "behavior": "Managed Loaded/Unloaded state suspends deferred native binding queries while detached; exact-binding cleanup and current localization resume on remount. Existing helpers retain target-local ownership.",
+      "acceptanceLimit": "This consumer run closes normally; it does not prove every possible Window.Close/Unloaded ordering or general toolkit teardown safety."
+    }
+  },
+  "portable": {
+    "build": {
+      "run": "DirectModelRaceBuild2",
+      "warnings": 25,
+      "errors": 0,
+      "sdkSeconds": 33.94,
+      "newScopeWarnings": 0
+    },
+    "ordinarySuite": {
+      "run": "DirectModelRaceTests2",
+      "total": 806,
+      "passed": 615,
+      "failed": 0,
+      "explicitlyFilteredSkips": 191,
+      "durationSeconds": 11.953
+    },
+    "regressionCoverage": {
+      "newMethods": 9,
+      "newCases": 10,
+      "existingTests": "Original four test methods retained.",
+      "cases": [
+        "Caller-thread/context preparation begins inline and returns while suspended",
+        "Newer synchronous request replaces waiting asynchronous preparation",
+        "Newer asynchronous preparation replaces cancellation-ignoring synchronous work",
+        "Two asynchronous preparations complete in reverse order",
+        "Cancel/dispose while awaiting; disposal prevents later preparation",
+        "Late asynchronous failure cannot retire a waiting replacement",
+        "Current asynchronous failure returns the exact exception",
+        "Linked source cancellation while awaiting",
+        "Cancellation before admission skips preparation and permits later independent work"
+      ],
+      "testLifetime": "Eleven initially omitted test tokens were supplied after xUnit1051 diagnostics; assertions, cancellation-independent cleanup drains, production source and source-replacement semantics were retained."
+    },
+    "receipts": [
+      {
+        "run": "DirectModelRaceBuild1",
+        "sourceCommit": "297d46e10f7f6065b1c4a9dc62ddcd9e5f46ab83",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "mode": "BuildAwt",
+        "exitCode": 0,
+        "sourceCleanBeforeAfter": true,
+        "startedUtc": "2026-09-14T16:55:33.9728812Z",
+        "finishedUtc": "2026-09-14T16:56:05.6052449Z",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild1/result.json",
+            "bytes": 596,
+            "sha256": "d93141893095d925c7c2ca27e6d5586c4b93f8b7aba874f3017d98fcde16e7f5"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild1/stdout.txt",
+            "bytes": 32342,
+            "sha256": "4ac28c6e1345458376424d53a249ef6d0ba63d17ecd38ea170219ce3793ce674"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild1/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      {
+        "run": "DirectModelRaceTests1",
+        "sourceCommit": "297d46e10f7f6065b1c4a9dc62ddcd9e5f46ab83",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "mode": "TestAwt",
+        "exitCode": 0,
+        "sourceCleanBeforeAfter": true,
+        "startedUtc": "2026-09-14T16:56:39.1629648Z",
+        "finishedUtc": "2026-09-14T16:57:01.3917082Z",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests1/result.json",
+            "bytes": 595,
+            "sha256": "ea38cd151d08bf854de2c010279096a528f02328c86fa4bce624192ba7cc2eae"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests1/stdout.txt",
+            "bytes": 36581,
+            "sha256": "16ee16afdae1db90e62b85587213da68dcd999401acfe0c9e487e833e94e3b0a"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests1/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      {
+        "run": "DirectModelRaceBuild2",
+        "sourceCommit": "1eccd0a382cca579e538e65c34a0736a10deb4cf",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "mode": "BuildAwt",
+        "exitCode": 0,
+        "sourceCleanBeforeAfter": true,
+        "startedUtc": "2026-09-14T16:59:39.5758963Z",
+        "finishedUtc": "2026-09-14T17:00:19.8446215Z",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild2/result.json",
+            "bytes": 596,
+            "sha256": "8b9f890afc7eccffeed6a8b78ec311fe9e31f05772660dbefc6d1204ac3ee570"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild2/stdout.txt",
+            "bytes": 22024,
+            "sha256": "4504ee4377380aa6eecf96eec16950e2137d810e442387af83142bd5fce13433"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild2/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      {
+        "run": "DirectModelRaceTests2",
+        "sourceCommit": "1eccd0a382cca579e538e65c34a0736a10deb4cf",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "mode": "TestAwt",
+        "exitCode": 0,
+        "sourceCleanBeforeAfter": true,
+        "startedUtc": "2026-09-14T17:00:45.9199648Z",
+        "finishedUtc": "2026-09-14T17:01:00.8754315Z",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests2/result.json",
+            "bytes": 595,
+            "sha256": "ee67468ce9589796e034c8d04e6ad1863b9b8650eff8b95f2d4b71412fb91513"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests2/stdout.txt",
+            "bytes": 36581,
+            "sha256": "9921c8c8b42e76dc8ac76365c4314537083e64567750c718138f8e2a1bb3d806"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceTests2/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      }
+    ],
+    "pdbCorrespondence": [
+      {
+        "run": "DirectModelRaceBuild1",
+        "role": "pdb-application.json",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild1/pdb-application.json",
+          "bytes": 91845,
+          "sha256": "40e1f994a8dd8fada7ba5daf6bf8db5385dbe9289eee55f2583074a320a820f8"
+        },
+        "assemblyPath": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "assemblySha256": "f1c54d7343c3da5d852ab44c46570eb5e9da3c4f22e2a5883c0eccd3ed249e58",
+        "pdbSha256": "4b350afef1852d2fd91ba927ccb75735ddd2c3052706ff44cbf4435d095d0794",
+        "verifiedSourceFiles": 258,
+        "virtualGeneratedDocuments": 26
+      },
+      {
+        "run": "DirectModelRaceBuild1",
+        "role": "pdb-tests.json",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild1/pdb-tests.json",
+          "bytes": 38384,
+          "sha256": "47f043b830244e2f722567496d13ff979c2d56736948d30e17896f98fce5c402"
+        },
+        "assemblyPath": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+        "assemblySha256": "38058099591c7419899277a1713776cf3923b76cf3fe5caf3ddbfa8459804810",
+        "pdbSha256": "2d2ee46a56541c4ebd89d7cae790f905e7c1f8487b4097e5793b4f9617a31e28",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "run": "DirectModelRaceBuild2",
+        "role": "pdb-application.json",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild2/pdb-application.json",
+          "bytes": 91845,
+          "sha256": "77fcdc947fbfd6cb58171ccb4b1e9f35c4cf66b428743e6f9cd7d39a56cdf31f"
+        },
+        "assemblyPath": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "assemblySha256": "7b0367e360ec6dd4d6d8670895015dcb52fcf32c49c81a1f135d405d31ec6431",
+        "pdbSha256": "93f2a1809a95785e507e61f6df0d951ec910aea8efe123470dbe33697aa4f244",
+        "verifiedSourceFiles": 258,
+        "virtualGeneratedDocuments": 26
+      },
+      {
+        "run": "DirectModelRaceBuild2",
+        "role": "pdb-tests.json",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/DirectModelRaceBuild2/pdb-tests.json",
+          "bytes": 38384,
+          "sha256": "80b46594ca075467a78449d9a02463d66d11a82b112566eeee77b895ffd3ef5a"
+        },
+        "assemblyPath": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+        "assemblySha256": "f651e245d7f562d281f86890ca08f8f0c9e4d21eca05e4e45d39ce2b75a97cf0",
+        "pdbSha256": "514fce7a66404cb9a32b71ce50d1b3022ebe2100fddeb2cb259f56c653b2c042",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0
+      }
+    ],
+    "sourceCommit": "1eccd0a382cca579e538e65c34a0736a10deb4cf",
+    "subsequentChange": "After the 1eccd0a/bc7 portable suite, bc047c5 clarified only the Windows Models lifetime argument, and b646235 adopted the Shared WinUI lifecycle repair. Portable Core/test source is unchanged. No repeated portable suite at the newer pin is claimed.",
+    "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56"
+  },
+  "history": {
+    "initialSource": "297d46e10f7f6065b1c4a9dc62ddcd9e5f46ab83",
+    "build": {
+      "warnings": 36,
+      "errors": 0,
+      "sdkSeconds": 28.28,
+      "newTestWarnings": 11
+    },
+    "ordinarySuite": {
+      "total": 806,
+      "passed": 615,
+      "failed": 0,
+      "explicitlyFilteredSkips": 191,
+      "durationSeconds": 17.759
+    },
+    "resolution": "The eleven new xUnit1051 findings are absent in Build2. Remaining warnings and filtered fixtures are not marked resolved."
+  },
+  "native": {
+    "status": "Bounded Models integration and normal shutdown pass at b646235/fe610d3 after the Shared splitter lifecycle repair. The original bc047c5/bc7 shutdown AV remains a failed historical attempt; full migration and fidelity acceptance remain outstanding.",
+    "buildRun": "SplitterLifetimeAwtGuiBuild1",
+    "interactionRun": "SplitterLifetimeAwtGui1",
+    "helper": {
+      "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/models-textures-panels-v7.ps1",
+      "bytes": 83501,
+      "sha256": "9c77974cffbcc23aca883bfe9ba37cbe3700c0a8bbf25e42c28cb2a69e94d784"
+    },
+    "scope": "Existing Models integration helper v7 adds three current-presentation acknowledgments and separate settled captures to v6. It preserves prior checks and does not deterministically force native overlapping-clear races.",
+    "screenshotsReviewed": true,
+    "buildAttempts": [
+      {
+        "run": "DirectModelRaceGuiBuild1",
+        "sourceCommit": "1eccd0a382cca579e538e65c34a0736a10deb4cf",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "exitCode": 0,
+        "warnings": 24,
+        "errors": 0,
+        "sdkSeconds": 103.43,
+        "newScopeWarning": "S8949 on the direct-file optional lifetime argument; fixed at bc047c5 by explicit CancellationToken.None.",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild1/result.json",
+            "bytes": 596,
+            "sha256": "e4dd030b3a5c40776453a9b7aa3d9c4353c6d97a66dd603262d29cb33101ea51"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild1/stdout.txt",
+            "bytes": 24760,
+            "sha256": "895b6c97fc2825251d12b321d67916ed287ef02cce3ebc76f34829dca384db2e"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild1/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      {
+        "run": "DirectModelRaceGuiBuild2",
+        "sourceCommit": "bc047c5a42780af43fc960f177a7a5367736c553",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "exitCode": 0,
+        "warnings": 23,
+        "errors": 0,
+        "newChangedMethodWarnings": 0,
+        "warningScope": "OpenModel_Click and LatestOnlyJob changes only; existing ModelsTab warnings elsewhere remain.",
+        "sdkSeconds": 102.78,
+        "wallSeconds": 107.6,
+        "sourceCleanBeforeAfter": true,
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/result.json",
+            "bytes": 596,
+            "sha256": "b381aa0724268aabd3b8eb4fca718381d682cf61342cb32d89b0ac91c50bcf38"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/stdout.txt",
+            "bytes": 23918,
+            "sha256": "402cd7fa5c7b3173a770aad50af1fd186034ea2b754b29ce5877103cafe2507e"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      {
+        "run": "SplitterLifetimeAwtGuiBuild1",
+        "sourceCommit": "b64623562a60ee66038696e9fb9d2c350d8fb8c6",
+        "sharedCommit": "fe610d38c2518c9fa0c555d008391bab3ecbf305",
+        "exitCode": 0,
+        "warnings": 48,
+        "errors": 0,
+        "sdkSeconds": 117.98,
+        "wallSeconds": 120.68,
+        "sourceCleanBeforeAfter": true,
+        "warningScope": "Actual warning count for this build graph. Existing actionable diagnostics remain; this is not a warning-free acceptance claim.",
+        "receipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/result.json",
+            "bytes": 596,
+            "sha256": "40c179feb046bc12ff8a602f01e4cec3bd636d48efe43672cd2696392a2c262f"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/stdout.txt",
+            "bytes": 47474,
+            "sha256": "3d1b396dc24fd88d2d90cf2bd836d4e06acf6eb80bb0b8277efe3f7800070e0c"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      }
+    ],
+    "payload": {
+      "manifest": {
+        "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/payload-runtime-correspondence.json",
+        "bytes": 114664,
+        "sha256": "f1ee20a301d364eb4f20b36e3e684be9f3a01eadf94e5e42e10ec9b84788ef85"
+      },
+      "files": 641,
+      "bytes": 248967077,
+      "assemblyPdbPairs": 6,
+      "pdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-AweMultitool.json",
+          "bytes": 127433,
+          "sha256": "6f4919490dbba6007a4910cc3cbcab4295abab173be28bdcfb06264d54cdaf35"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+          "bytes": 43525,
+          "sha256": "a74496f3466293d862ec451bf87cdca2ec4bf6283dafa2bdaa25934f31d6906c"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+          "bytes": 56863,
+          "sha256": "ee36c16bf2cc4763b91364b6533ff33ee0a3528cbcc6934ad2e3a3b331481fd8"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+          "bytes": 16440,
+          "sha256": "6734ba566ba3ba3890a5c230d395d348f4e5c75328584c9138157c7c4164c932"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "bytes": 20129,
+          "sha256": "857ae788a5aa20a88a970c3d6272b0eaa3f433514a20ecceeb6180d07acafc1c"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+          "bytes": 44819,
+          "sha256": "c79731b7c95a3cbb526ecb7d57eb52062bda8014da14574ad30dec5b9ade2e8b"
+        }
+      ],
+      "excludedMutableDirectories": [
+        {
+          "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+          "path": "AweMultitool.exe.WebView2",
+          "filesAtInventory": 204,
+          "bytesAtInventory": 14172218.0
+        }
+      ],
+      "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe"
+    },
+    "interactionAttempts": [
+      {
+        "run": "DirectModelRaceGui1",
+        "outcome": "Failed: actual application shutdown access violation, not a helper failure.",
+        "sourceCommit": "bc047c5a42780af43fc960f177a7a5367736c553",
+        "sharedCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+        "pid": 48176,
+        "hwnd": 30083814,
+        "applicationExitCodeUnsigned": 3221225477,
+        "applicationExitCodeHex": "0xC0000005",
+        "normalCloseAccepted": false,
+        "nativeAcceptance": false,
+        "recordedInteractiveCompletionFlags": {
+          "nativePanelsCompleted": true,
+          "captionChecksCompleted": true,
+          "modelPanelsCompleted": true
+        },
+        "helperInteractionFailure": null,
+        "cleanupFailures": [
+          "Normal close: Owned process exit code: 3221225477"
+        ],
+        "observations": 315,
+        "preferencesRestored": true,
+        "sourceStatusAfter": [],
+        "payloadUnchanged": true,
+        "observedCrashStack": [
+          "FrameworkElement.GetBindingExpression",
+          "SplitterNameBinding.OwnsCurrentBinding",
+          "SplitterNameBinding.Refresh",
+          "SplitterNameBinding.RunQueuedRefresh"
+        ],
+        "stackInterpretation": "The captured access violation occurred during the deferred Shared splitter-name callback in shutdown. The later fe610d3 lifecycle adoption and successful consumer rerun are recorded separately; this original receipt establishes the failure and stack, not every native close-event ordering.",
+        "receipts": [
+          {
+            "path": "TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/acceptance.json",
+            "bytes": 514959,
+            "sha256": "71f1a38f6d0ae9ea81a7bb18521ffc9c4b66a0b1d5490292d179679860482bcb"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/stderr.txt",
+            "bytes": 957,
+            "sha256": "6b5b985316e542bd2b905d1709323bc435431f9c1bde10d02bcbc434e4395bd2"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/stdout.txt",
+            "bytes": 924,
+            "sha256": "c6d8e7aec1f5bbf1b57600c9ae24717bc81044e4cb2d998b80e1f849234ec1d6"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/trace.jsonl",
+            "bytes": 88580,
+            "sha256": "0012b5c606d199e1c6d843956f008eaf438137bfde21e687baaf4246344e7bca"
+          }
+        ],
+        "captures": [
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/animation-options-English.png",
+            "bytes": 206236,
+            "sha256": "276fa24e25cbb610af8e1228353c794bacc5c529ce58b3f86a60c0efd35f2f9c"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/animation-options-pseudo.png",
+            "bytes": 220616,
+            "sha256": "6228d992c48466d18ba1cc28c5db5f2e322fab5c6e98008b94c2e9d108f22ebc"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/bind-pose-first-load-closed.png",
+            "bytes": 193739,
+            "sha256": "1d7e4266ff53d5421db09c0a783fbb86fd4017a17d7671ff4ac63ac8c82d7fc4"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/direct-model.png",
+            "bytes": 117224,
+            "sha256": "e96bd31fd2729946152dc913396678002f60476b8fff60e0aa4502950cbebfe3"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/granny-panels-both-collapsed.png",
+            "bytes": 167955,
+            "sha256": "b8e26b4be9104c0b9c5785028862f9d55b8bcc6febed6d4ac6e46a2948e910e3"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/granny-panels-collapsed-pseudo.png",
+            "bytes": 171282,
+            "sha256": "ba58f4b09d7de32addcd6a513cb47ac0b470f8777ff6fcb998c6933ce8bd6e69"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/native-panels-before.png",
+            "bytes": 107679,
+            "sha256": "b2e79aca780896b81b3eb8dc8dda2fac398e696de2a0cf1da8e00ad260d62aeb"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/native-panels-both-collapsed.png",
+            "bytes": 81117,
+            "sha256": "90bc9ba8420f6fed23a6e0916abb4d57597da24d8a1424e2eda273b5a88df599"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/native-panels-restored.png",
+            "bytes": 107679,
+            "sha256": "b2e79aca780896b81b3eb8dc8dda2fac398e696de2a0cf1da8e00ad260d62aeb"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/own-animation-English-closed.png",
+            "bytes": 194820,
+            "sha256": "e494f7a954fec13716e2d35b085f5fbd35ca4b6a022278fdcb4f5b99b9b09f8f"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/own-animation-pseudo-closed.png",
+            "bytes": 205053,
+            "sha256": "4d5710b787aab52c764d2d9df5fd6029500e6a29bc80b8ce2bc629186470131e"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/DirectModelRaceGui1/startup.png",
+            "bytes": 105536,
+            "sha256": "fd6823e0e475e32a10cdc99a83ef07b33ce764333878accff544a90651116a9e"
+          }
+        ],
+        "screenshotsReviewed": true,
+        "limits": "Completed interaction flags and captures do not override failed normal close. No native acceptance or deterministic native clear-race reproduction.",
+        "visualReview": {
+          "reviewer": "Root agent reviewed all twelve captures; independent agent review and root re-view corrected the interpretation of the two collapsed captures.",
+          "capturesReviewed": 12,
+          "findings": [
+            {
+              "captures": [
+                "startup.png",
+                "native-panels-before.png",
+                "native-panels-restored.png"
+              ],
+              "observation": "Two native ASE triangles are visible. Before and restored images are byte-identical."
+            },
+            {
+              "captures": [
+                "direct-model.png"
+              ],
+              "observation": "Early direct-model capture still shows the Select a model to preview placeholder; it is not rendered-model evidence."
+            },
+            {
+              "captures": [
+                "bind-pose-first-load-closed.png",
+                "own-animation-English-closed.png",
+                "own-animation-pseudo-closed.png"
+              ],
+              "observation": "Later bind-pose/own-animation captures show the textured Jimmy model."
+            },
+            {
+              "captures": [
+                "animation-options-English.png",
+                "animation-options-pseudo.png"
+              ],
+              "observation": "English and pseudo option menus/captions are visible. Legacy pseudo toolbar clipping remains."
+            },
+            {
+              "captures": [
+                "native-panels-both-collapsed.png",
+                "granny-panels-both-collapsed.png"
+              ],
+              "observation": "Independent agent review and root re-view confirm the original native collapsed capture contains both ASE triangles and the original Granny collapsed capture contains the full textured Jimmy model."
+            },
+            {
+              "captures": [
+                "granny-panels-collapsed-pseudo.png"
+              ],
+              "observation": "The later collapsed pseudo-localized Granny capture renders Jimmy."
+            }
+          ],
+          "nextAcceptance": "The later SplitterLifetimeAwtGui1 run supplies normal-close acceptance. This original failed attempt and its unchanged images remain historical evidence.",
+          "reviewCorrection": {
+            "supersededInterpretation": "The earlier draft described the native and Granny collapsed central viewports as blank and treated their presentation/resize/capture readiness as unresolved.",
+            "correction": "That interpretation was a visual review error. Independent review and root re-view confirm both original images contain their models; no product or capture change produced this correction.",
+            "originalImages": [
+              {
+                "name": "granny-panels-both-collapsed.png",
+                "sha256": "b8e26b4be9104c0b9c5785028862f9d55b8bcc6febed6d4ac6e46a2948e910e3"
+              },
+              {
+                "name": "native-panels-both-collapsed.png",
+                "sha256": "90bc9ba8420f6fed23a6e0916abb4d57597da24d8a1424e2eda273b5a88df599"
+              }
+            ],
+            "imageHashesUnchanged": true,
+            "userNotified": true,
+            "retainedLimits": "The early direct-model image remains a placeholder. Legacy pseudo toolbar clipping and the actual shutdown access violation remain; no full animation/material fidelity claim."
+          }
+        },
+        "helper": {
+          "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v6.ps1",
+          "bytes": 79399,
+          "sha256": "244614d1870aeb2ae12cfdd997acde955b053f63885797b121b78306b31706c1"
+        }
+      },
+      {
+        "run": "SplitterLifetimeAwtGui1",
+        "outcome": "Passed bounded Models integration and normal consumer shutdown.",
+        "sourceCommit": "b64623562a60ee66038696e9fb9d2c350d8fb8c6",
+        "sharedCommit": "fe610d38c2518c9fa0c555d008391bab3ecbf305",
+        "pid": 30260,
+        "hwnd": 10226216,
+        "close": {
+          "processId": 30260,
+          "hwnd": 10226216,
+          "exitCode": 0,
+          "hwndGone": true
+        },
+        "normalCloseAccepted": true,
+        "nativeAcceptance": true,
+        "acceptanceScope": "Existing Models catalog/panel/camera/localization interactions and normal close, with reviewed screenshots. Portable controlled-completion tests supply the deterministic race checks; no native overlapping-clear race was forced.",
+        "recordedInteractiveCompletionFlags": {
+          "nativePanelsCompleted": true,
+          "captionChecksCompleted": true,
+          "modelPanelsCompleted": true
+        },
+        "helperInteractionFailure": null,
+        "cleanupFailures": [],
+        "observations": 388,
+        "panelTransitions": 8,
+        "retainedModelSelectionObservations": 6,
+        "preferencesRestored": true,
+        "sourceStatusAfter": [],
+        "payloadUnchanged": true,
+        "stderrBytes": 0,
+        "helper": {
+          "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/models-textures-panels-v7.ps1",
+          "bytes": 83501,
+          "sha256": "9c77974cffbcc23aca883bfe9ba37cbe3700c0a8bbf25e42c28cb2a69e94d784"
+        },
+        "helperDesignNote": {
+          "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v7.md",
+          "bytes": 6040,
+          "sha256": "e55c6af517c99ade51bb3d55e1970ecf4ff0c3eef600a85d30c3d13ed4b24ad5"
+        },
+        "presentationAcknowledgments": [
+          {
+            "stage": "native-panels-before",
+            "utc": "2026-09-14T17:33:04.9632970Z",
+            "request": 1,
+            "stateSequence": 52,
+            "cameraSequence": 51,
+            "activitySequence": 35,
+            "sampleRevision": 1,
+            "presentedRevision": 1,
+            "presentationGeneration": 4,
+            "viewportRectangle": [
+              1116.0,
+              377.0,
+              553.0,
+              709.0
+            ],
+            "expectedAspect": 0.7799717912552891,
+            "presentedAspect": 0.7799718,
+            "stablePolls": 2
+          },
+          {
+            "stage": "native-panels-both-collapsed",
+            "utc": "2026-09-14T17:33:08.7245289Z",
+            "request": 1,
+            "stateSequence": 59,
+            "cameraSequence": 60,
+            "activitySequence": 35,
+            "sampleRevision": 1,
+            "presentedRevision": 1,
+            "presentationGeneration": 6,
+            "viewportRectangle": [
+              832.0,
+              377.0,
+              1121.0,
+              709.0
+            ],
+            "expectedAspect": 1.5811001410437235,
+            "presentedAspect": 1.5811001,
+            "stablePolls": 2
+          },
+          {
+            "stage": "native-panels-restored",
+            "utc": "2026-09-14T17:33:12.0847896Z",
+            "request": 1,
+            "stateSequence": 67,
+            "cameraSequence": 64,
+            "activitySequence": 35,
+            "sampleRevision": 1,
+            "presentedRevision": 1,
+            "presentationGeneration": 8,
+            "viewportRectangle": [
+              1116.0,
+              377.0,
+              553.0,
+              709.0
+            ],
+            "expectedAspect": 0.7799717912552891,
+            "presentedAspect": 0.7799718,
+            "stablePolls": 2
+          }
+        ],
+        "presentationLimit": "Three additional native acknowledgments bind the current request/sample, camera/lens, active presentation, viewport aspect and stable generation before separate settled images. They are not compositor readback. Granny has no equivalent existing frame-presented acknowledgment; its screenshots are reviewed independently.",
+        "receipts": [
+          {
+            "path": "TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/acceptance.json",
+            "bytes": 567613,
+            "sha256": "b02b9c6d6ed3168b68b6d321a5bef12b0db8cd3721b9313b4e8e82134a011874"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/stderr.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/stdout.txt",
+            "bytes": 924,
+            "sha256": "c6d8e7aec1f5bbf1b57600c9ae24717bc81044e4cb2d998b80e1f849234ec1d6"
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/trace.jsonl",
+            "bytes": 88580,
+            "sha256": "87309dc7762f5854be0baf6bd3fdee287193d64b0ad4082928b097457c819887"
+          }
+        ],
+        "captures": [
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/animation-options-English.png",
+            "bytes": 206085,
+            "sha256": "342be26c0d106a989b8d72eeeac8b46854605de43d2cb3ac26817cb22871b335"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/animation-options-pseudo.png",
+            "bytes": 220087,
+            "sha256": "c8796f7b08f21076c17258a6fdfffff48ed43957c566448a97d65250db6f557b"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/bind-pose-first-load-closed.png",
+            "bytes": 193689,
+            "sha256": "e1469d3684dec265b47c5a58c7ccdc070e3ee59551655fad8f22bd946f3867e2"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/direct-model.png",
+            "bytes": 117227,
+            "sha256": "305df5e649a0bc3a625e517017d9422b2e24ffdab7b14404db47f8ae56435881"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/granny-panels-both-collapsed.png",
+            "bytes": 167905,
+            "sha256": "20ba2e5dbdc1c59dd20784b6381ddf446f6f9945317b84b63d09e235ff270157"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/granny-panels-collapsed-pseudo.png",
+            "bytes": 171230,
+            "sha256": "05c566a0dcfc374abfb2fd5bc648bfb34f8344306680ce21cedd47c8c5859fcd"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-before-settled.png",
+            "bytes": 107622,
+            "sha256": "db0a34028b84008bbd8209c9dd55a4725f5728f2dadea10f7f244619a2ae8352"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-before.png",
+            "bytes": 107622,
+            "sha256": "db0a34028b84008bbd8209c9dd55a4725f5728f2dadea10f7f244619a2ae8352"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-both-collapsed-settled.png",
+            "bytes": 81068,
+            "sha256": "fe1747008e3a9d8040944febcfca75cc97c926fc620bf6dcaa210473b01116cf"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-both-collapsed.png",
+            "bytes": 81068,
+            "sha256": "fe1747008e3a9d8040944febcfca75cc97c926fc620bf6dcaa210473b01116cf"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-restored-settled.png",
+            "bytes": 107622,
+            "sha256": "db0a34028b84008bbd8209c9dd55a4725f5728f2dadea10f7f244619a2ae8352"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/native-panels-restored.png",
+            "bytes": 107622,
+            "sha256": "db0a34028b84008bbd8209c9dd55a4725f5728f2dadea10f7f244619a2ae8352"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/own-animation-English-closed.png",
+            "bytes": 194773,
+            "sha256": "de68634970c3c39d68999b28afbc588f086b632f13306c21fa88d8243f4cae00"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/own-animation-pseudo-closed.png",
+            "bytes": 205007,
+            "sha256": "17c40781f605dfff2dbdeb2069d9667c69192f582dc6b7204678167120e87780"
+          },
+          {
+            "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterLifetimeAwtGui1/startup.png",
+            "bytes": 105483,
+            "sha256": "53ceffd744055683d4b730047440a71dcbbc8185bbc0fa6d30e915153d11523b"
+          }
+        ],
+        "screenshotsReviewed": true,
+        "visualReview": {
+          "reviewer": "Root agent personally viewed all fifteen captures.",
+          "capturesReviewed": 15,
+          "native": "Seven startup/before/collapsed/restored images, including three additional settled captures, show both peach ASE triangles.",
+          "granny": "Bind pose, Own animation, English/pseudo option menus and collapsed-panel captures show textured Jimmy.",
+          "earlyDirectCapture": "direct-model.png still has the selected row and early placeholder; the next capture renders the model.",
+          "remainingGaps": "Legacy pseudo toolbar clips Wireframe/Animate at narrow center width and is fully visible with panels collapsed. Existing English detail values prevent full localization acceptance. No full animation or material fidelity claim.",
+          "historicalCorrection": "The corrected reading of the two original failed-run collapsed images is preserved in that attempt; no raw image was rewritten."
+        },
+        "fixtures": [
+          {
+            "kind": "fixture",
+            "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures\\native-unlit-placements.ase",
+            "sourceFolder": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+            "sha256": "35A4B4EF301730A1AFC0A3E6AA43EAD16A64453405F5F60EC6DB5052992485D1"
+          },
+          {
+            "kind": "textureFixture",
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-image-extraction\\stale-fixtures\\000-alpha.tga",
+            "bytes": 24594,
+            "copied": false,
+            "sha256": "466EBBE122A9F9F32C9419AB5974938615FC43A80B97D779393281F48FCA0213"
+          },
+          {
+            "kind": "directModel",
+            "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\The Adventures of Jimmy Neutron vs Jimmy Negatron (2002-8-28, PC - Final)\\DATA1\\grn\\jimmyscratch.grn",
+            "bytes": 128956,
+            "used": true,
+            "privateFixture": true,
+            "sha256": "B94F2F5B0E01179449548B028117DEB7FF7E2277D40F79BA57C94C193C5570F3",
+            "copied": false
+          }
+        ],
+        "limits": [
+          "Native outer panel retention, native ASE camera/viewport and texture image presentation checks; no Granny animation, geometry, material or renderer fidelity claim.",
+          "No internal WebView/DOM control is used as an assertion target. Granny only exercises native outer controls; its camera/body animation remain unverified.",
+          "No physical splitter drag/restart/selection-during-decode races are exercised in this bounded helper.",
+          "Guarded captures require visual review for rendered pixels; metadata/peer assertions alone do not certify nonblank rendering.",
+          "The initial tiny ASE uses the existing native route; the direct Granny model retains the current specialized viewer backend.",
+          "UIA selected names are mandatory. Captures permit visual caption review; visible Text peers are recorded only when the native provider exposes them.",
+          "Retained UIA identities cover the named combo, two options and selected catalog row, not all managed decoder/view ownership.",
+          "Exact-ID lookup retains primary FindAll, then a 512-node/depth-32/two-second native-only RawViewWalker fallback. Incomplete walks return no peer; this does not fix accessibility-provider enumeration.",
+          "Settings navigation precedes language selection; no in-place language switch during animation playback is exercised.",
+          "Granny AnimationNote and bind/own detail values remain authored English; this known gap is recorded, not accepted as localized.",
+          "Whole story/story gates, Granny 2 explicit clips, exports, source replacement, cancellation races and release readiness are not covered."
+        ]
+      }
+    ],
+    "historicalPayloads": [
+      {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/payload-runtime-correspondence.json",
+          "bytes": 114664,
+          "sha256": "0f118a7a47431126bc3ae56f7c1e46a93f2ca8745772f298040239905874fe71"
+        },
+        "files": 641,
+        "bytes": 248964615,
+        "assemblyPdbPairs": 6,
+        "pdbReceipts": [
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-AweMultitool.json",
+            "bytes": 127433,
+            "sha256": "65b5b1a64aae1e5db4e787d013c7af1b16fbf7678dd5604e7cb73ac7ac60c66f"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-SharpGLTF.Core.json",
+            "bytes": 43525,
+            "sha256": "fb1af00d9561d8ec9aa2feea8bab1587c6f58ebea8c8287e8981c519940bb805"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+            "bytes": 56863,
+            "sha256": "1f2c7bea6d74e80da86f328d21c2e10dc59c65164124f08c51470bd056fd66f0"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+            "bytes": 16440,
+            "sha256": "c9b821776233cf030dc6c3772b06ffdf52ab9b0d40e147523e30b8afc819e554"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+            "bytes": 20129,
+            "sha256": "039e9051066cb434cf7f854031894605b9f9085583ee2345dc2ea24b83f0cb2f"
+          },
+          {
+            "path": "TestOutput/archive-waveform-20260914/DirectModelRaceGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+            "bytes": 44819,
+            "sha256": "0c353d93fc1f93ec845159e22a125ae48ee228c2f6818a88031820c1a889edf1"
+          }
+        ],
+        "excludedMutableDirectories": [
+          {
+            "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+            "bytesAtInventory": 14170236.0,
+            "path": "AweMultitool.exe.WebView2",
+            "filesAtInventory": 204
+          }
+        ],
+        "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe"
+      }
+    ]
+  },
+  "limits": [
+    "Portable net10.0 tests ran on Windows; no new Linux or macOS claim.",
+    "191 explicitly filtered corpus cases remain validation gaps for this run.",
+    "No full migration, renderer/animation fidelity, export, publication or release-readiness claim.",
+    "Deterministic gates validate LatestOnlyJob ordering; actual WinUI/WebView race reproduction remains separate."
+  ],
+  "historicalSourceCheckpoints": [
+    {
+      "sourceCommit": "1eccd0a382cca579e538e65c34a0736a10deb4cf",
+      "sourcesAndCallableReview": [
+        {
+          "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/Core/Concurrency/LatestOnlyJob.cs",
+          "bytes": 8022,
+          "sha256": "1a23c5a0d3668e4e2cecc613bc9220cf4c3b695d27f0c9ebfcc1b4dc39ce32c9"
+        },
+        {
+          "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+          "bytes": 78899,
+          "sha256": "793fb96bde73a58acc03817ae071578018fc5113e5f1e0f564d2cf6e6698285e"
+        },
+        {
+          "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Core/Concurrency/LatestOnlyJobTests.cs",
+          "bytes": 16975,
+          "sha256": "87e0c9836ff94b197aae274adbc0c0d8287c4ddf873f3ce33901d23a48079652"
+        },
+        {
+          "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/direct-model-catalog-race-review-20260914.json",
+          "bytes": 63898,
+          "sha256": "1b58b8500ae9c0a9761d6dbafef2848887ab2f2598c390b85025bd3044695265"
+        }
+      ]
+    }
+  ]
+}

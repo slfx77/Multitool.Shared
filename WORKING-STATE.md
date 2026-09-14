@@ -3,7 +3,7 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: repair shared splitter teardown after an actual AWE Models shutdown crash, then finish shared workflow registration.**
+**Current task: complete native splitter lifetime checks, then adopt Shared workflow registration in AWE.**
 AWE is the only active consumer. Neversoft, Bethesda and Oregon Trail retain their
 recorded pins. All six milestones, original requirements, TB1–TB6 and unfinished
 acceptance remain open. The all-application architecture gate passed at `7ff5a25`,
@@ -12,11 +12,11 @@ with 612 source hashes checked; this follows its
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `bc047c5`, Shared `bc7a71e`: race repair and Release GUI build pass; 615 portable tests pass at `1eccd0a`, with 191 explicit corpus skips | Models interaction reaches its checks, but exit fails with native `GetBindingExpression` access violation in Shared splitter cleanup; no current native acceptance |
-| Shared implementation checkout | `9322344` passes historical Gallery Build10/Probe10; active `SplitterNameBinding.cs` patch suspends native queries while unloaded. Separate `ExploreShell.cs` registration/probe candidate is source reviewed | Test splitter unload/reload/retirement and rerun actual AWE shutdown before adopting routing; registration native cases remain pending |
+| AWE integration checkout | `b646235`, Shared `fe610d3`: repaired splitter lifetime passes the actual Models run and normal exit 0; 615 portable tests pass at `1eccd0a`, with 191 explicit corpus skips | Adopt reviewed Shared routes after final lifetime probe; retain the earlier shutdown failure and exact source-bound results |
+| Shared implementation checkout | `10712fc` adds bounded name readiness to the new lifetime case. Routing at `27ac416` passes 10 native cases / 69 assertions with normal exit 0 | Build/probe the corrected lifetime helper; previous 14 cases passed, new baseline was sampled before its deferred native binding |
 | Shared main | This active-work record and scoped Scenes/splitter acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
-The current AWE build `ScenesSplitterGuiBuild1` passes with 48 warnings and no
+The scoped AWE build `ScenesSplitterGuiBuild1` passes with 48 warnings and no
 errors in 83.05 SDK seconds. Six assembly/PDB pairs and 641 runtime files match
 `4404803` / `bc7a71e`. Scenes run 8 exits normally with 636 observations, retained
 source/payload/fixtures and restored preferences. All 11 captures were inspected:
@@ -106,18 +106,18 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | `9322344` passes the corrected 14-case / 143-assertion native probe. Persistent pane/route registration is the active extraction; AWE retains accepted splitter pin `bc7a71e`. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | `10712fc` contains the lifetime probe readiness correction above accepted Shared routing `27ac416`. AWE separately pins production lifetime fix `fe610d3`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `4404803` / Shared `bc7a71e` passes the current Scenes check. Earlier source-bound Gen4, Audio, Scripts, Models, Textures and Levels checks remain recorded above. Direct-model race repair is active; workflow registration, Granny 2 and broader parity remain open. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `b646235` / Shared `fe610d3` passes the actual Models run, current presentation at resized dimensions, and normal shutdown after the earlier native AV. Shared routing adoption remains pending; earlier scoped checks retain their exact sources. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
-isolated material checkout above. AWT's existing integration checkout now uses its
-Shared `18e7115` pin. AWE and the Shared implementation candidate have the active
+isolated material checkout above. AWE's existing integration checkout currently uses its
+Shared `fe610d3` pin. AWE and the Shared implementation candidate have the active
 committed panel changes listed above; the other application candidates,
 OTV and CorpusTool source are unchanged in this increment. No pushes or releases
 are included.

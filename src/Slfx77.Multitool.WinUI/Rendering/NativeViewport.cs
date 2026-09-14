@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -27,8 +29,9 @@ public sealed class NativeViewport : ContentControl, IDisposable
     /// <summary>Creates the actual native SwapChainPanel without acquiring a device.</summary>
     public NativeViewport()
     {
-        Panel = new SwapChainPanel { IsTabStop = true };
-        IsTabStop = false;
+        Panel = new SwapChainPanel { IsTabStop = false };
+        IsTabStop = true;
+        AutomationProperties.SetAutomationId(this, "NativeViewport.Input");
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
         Content = Panel;
@@ -37,6 +40,10 @@ public sealed class NativeViewport : ContentControl, IDisposable
         Panel.SizeChanged += OnPanelSizeChanged;
         Panel.CompositionScaleChanged += OnPanelCompositionScaleChanged;
     }
+
+    /// <summary>Exposes the actual focusable input control beneath its containing scene or renderer group.</summary>
+    /// <returns>A native peer that focuses this viewport without synthesizing keys or changing window activation.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NativeViewportAutomationPeer(this);
 
     /// <summary>Gets the actual panel for an adapter's native binding and input handlers.</summary>
     public SwapChainPanel Panel { get; }

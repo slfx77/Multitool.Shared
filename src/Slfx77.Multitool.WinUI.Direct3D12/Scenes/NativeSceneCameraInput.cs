@@ -674,7 +674,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Checks real focus in this viewport and the foreground native window before admitting keys or ticks.</summary>
     /// <param name="domain">Exact panel whose containing window must own foreground input.</param>
     /// <returns>Whether text fields, other panes and background windows cannot consume movement here.</returns>
-    private bool HasMotionFocus(NativeSceneCameraInputDomain domain)
+    private static bool HasMotionFocus(NativeSceneCameraInputDomain domain)
     {
         var root = domain.Panel.XamlRoot;
         if (root is null || !NativeSceneCameraFocus.IsForeground(root)) return false;

@@ -13,7 +13,7 @@ with 612 source hashes checked; this follows its
 | Active location | Files / state | Next check |
 | --- | --- | --- |
 | AWE integration checkout | `37650cd`, Shared `18e7115`: `ScenesTab.xaml` places the layer count above its existing action buttons; scoped XML review committed | Prior `8b8791a` build and Scripts/Models/Textures/Levels panel checks pass. Build and 300-DIP English/pseudo acceptance for the new Scenes row are pending |
-| Shared implementation checkout | Candidate `0bc4f9edde89a13b5bca7d6761825cbe872a4094`: splitter presentation/style/localization changes and native probe additions; diagnostic follow-up active | Release gallery build passes. All 13 existing cases still pass; the new 14th case cannot resolve `MultitoolSplitterStyle` at runtime despite its declaration in the built dictionary. Investigate resource materialization before consumer adoption; no new splitter acceptance yet |
+| Shared implementation checkout | `f5b2f40`: `SplitterPresentation.cs`, `SplitterNameBinding.cs`, `PlatformStyles.xaml` and the native gallery probe; property-ownership diagnostics active | `ad42c0e` Release gallery build passes (30 warnings, zero errors; 605 runtime files verified). All 13 prior native cases pass. The new case still exposes the Toolkit resource URI: localized text is correct, but the native name binding is absent. XAML metadata/style loading is fixed; native unset-value comparison remains under investigation. AWE retains accepted pin `18e7115` |
 | Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
 AWE `ResponsiveInspectorGuiBuild1` passes with 48 warnings and no errors in
@@ -95,7 +95,7 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Responsive native selector at `18e7115`; build and 119 native assertions pass. Earlier collapsed bounds, ownership/localization and Core/WAVE evidence retained. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Accepted responsive selector at `18e7115`; splitter accessibility candidate at `f5b2f40` remains under native investigation and is not adopted. Earlier accepted bounds, ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
 | `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels at `ca97ab9` / Shared `c66326b` pass scoped Release/native acceptance; Remaining folder-panel compositions are at `c38f542`; responsive inspectors at `8b8791a` / Shared `18e7115` build and pass scoped Scenes checks, with a separate body-row repair and other per-pane native acceptance active. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |

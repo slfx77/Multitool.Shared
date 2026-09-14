@@ -42,12 +42,16 @@ The Shared branch reuses `.worktrees/media-process-v1`. Its registered video bat
 executor has GUI/CLI adapters; NMT's archive source and preview retirement retain
 the actual Explore owner. Original archive-table occurrences now have separate
 shared identities, and the video gallery uses them for protected VID1/STR poster
-caching and existing FFmpeg poster processing. Shared adds 43 focused cases and
-NMT adds 21; all are unrun. Both candidate source checkouts are committed and clean.
+caching and existing FFmpeg poster processing. All 43 new Shared cases and 21 new
+NMT cases passed at these exact commits. Follow-up analyzer corrections are active
+in the same candidate checkouts.
 
 The earlier Shared focused run passed 26/26 at `a00bf9d4`; Neversoft's portable
 build passed at `5aa13424` with zero errors and 746 warnings. The test-only
-corrections in `9f4e40e1` and the new production changes still require compilation.
+corrections in `9f4e40e1` and new production changes compiled at `f4e4b830`:
+zero errors, 749 warnings; 616 focused tests passed with 57 skips and no failures.
+Shared `d507274` passed 102 Core cases (two skips) and 38 Media cases (one skip).
+See the [exact-source portable results](validation/archive-posters-portable-20260914.json).
 Current native, corpus and platform-publish acceptance remains pending. Existing
 CLI regression tests and naming policies are preserved. Compressed/non-file
 source materialization, downstream video buffers, other browser adoption and
@@ -66,10 +70,13 @@ AWT's current complete candidate is `54175f2fd7bc8ce723053ea2f778386dc31f951a`
 in `C:/dev/Multitool-validation/20260912-integration/AweMultitool`, with Shared
 `0aee56736c1b2d0c29dc0987b8bde43152d2c85e`. Source inspection confirms the
 `--viewer-parity` route and eligible ASE native presenter already exist. The next
-native step is enabling admitted scenes during normal launch and separating
-normalized loading from mandatory GLB generation. Current portable/native parity
-and lifecycle checks remain required before that default changes. This audit
-does not add AWT edits or a new acceptance result.
+native step is now being implemented in this candidate: enabling admitted scenes
+during normal launch, separating normalized loading from mandatory GLB generation,
+and retaining safe fallback work after delayed rendering failures. Active files
+are `ModelsTab.xaml.cs`, `ModelPreviewPreparation.cs`, `MainWindow.xaml.cs`,
+`AseNativeModelPresenter.cs` and `ObservedNativeSourceLease.cs`, with focused tests.
+Current portable/native parity and lifecycle checks remain required; these edits
+do not yet establish an accepted default-renderer migration.
 
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).

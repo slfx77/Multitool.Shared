@@ -26,13 +26,14 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Distinct asset occurrences and protected archive poster input; committed at `d5072749a83f68d4b31947305f657153a77075ca` |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Original archive occurrence routing and video poster adoption; committed at `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Neutral skin-placement correction and production-shaped tests; committed at `69863e2cd33c13d38d86f4c0276be251ef695a8d` |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Active edits after `54175f2f`: deferred GLB preparation, ordinary native ASE admission and retained fallback after rendering failure |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned-image/inspection 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `d5072749a83f68d4b31947305f657153a77075ca`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
-isolated material checkout above. AWT, OTV and CorpusTool are not being edited
-in this increment. No pushes or releases are included.
+isolated material checkout above. AWT's existing integration checkout is now being
+edited; OTV and CorpusTool are unchanged in this increment. No pushes or releases are included.
 
 ## Files in the newest implementation checkpoint
 
@@ -49,9 +50,10 @@ The matching Neversoft files are `Core/Formats/ExploreArchiveSource.cs`,
 FFmpeg poster adapters, `App/Tabs/VideoBrowserPresentation.cs` and the archive
 loader in `VideoConverterTab.xaml.cs`. The browser retains original entry
 references through sorting/filtering and drains workers before releasing leases.
-The Shared and Neversoft candidate checkouts are clean. Shared has 43 new cases
-and Neversoft has 21, all unrun. Independent source review and staged hash checks
-passed; compilation, native interaction and corpus acceptance remain pending.
+The exact Shared and Neversoft commits above passed focused portable verification:
+all 43 new Shared cases and 21 new Neversoft cases passed. Analyzer corrections
+are now being made in those candidates and require their own verification.
+Native interaction and corpus acceptance remain pending.
 See the [occurrence/poster checkpoint](docs/completion-program-2026-09-12.md#archive-occurrences-and-protected-video-posters).
 
 **Previous streaming checkpoint:** Shared Core `IO/ReadOnlyFileRangeStream.cs`
@@ -65,7 +67,7 @@ existing path-based video routes. Six new archive/staging test files cover 22 ca
 The prior build evidence remains tied to its recorded source. Shared's focused tests passed
 26/26 again after its test-only analyzer cleanup. Neversoft's portable build
 passed at `5aa13424`; its three test-only diagnostic fixes are committed in
-`9f4e40e1` and still need compilation. No original application checkout is being edited.
+`9f4e40e1` and compiled in the later `f4e4b830` build. No original application checkout is being edited.
 
 Bethesda's checkpoint changes `NifNeutralSceneAdapter.cs`, adds
 `NifNeutralSkinPlacement.cs` and eleven synthetic cases, and strengthens the
@@ -85,7 +87,7 @@ are relative to the **Neversoft candidate checkout**, not Shared main.
   `VideoConverterTabPreviewController.cs`: retained jobs/preview tasks, source
   transitions and persistent archive cache identities.
 - `tests/NeversoftMultitool.Tests/Core/ExploreArchiveOwnershipTests.cs` and
-  `ExploreArchiveOwnershipFixture.cs`: five synthetic ownership cases, unrun.
+  `ExploreArchiveOwnershipFixture.cs`: five synthetic ownership cases, passed in the current focused run.
 - `docs/complexity/video-archive-ownership-{core,gui}-v1.json`,
   `video-preview-ownership-v1.json` and `docs/shared-video-batch-candidate.md`:
   source reviews and the explicit integration/acceptance boundary.
@@ -116,12 +118,13 @@ commit adopted that exact Shared license checkpoint without changing application
 | --- | --- |
 | Shared portable tests | `a00bf9d4`: **26 passed**, zero failures/skips (16 range cases and ten sequential-operation cases). No diagnostics in the new range/sequential test files; 37 warning lines elsewhere remain quality work. |
 | Neversoft portable build | `5aa13424` with Shared `a00bf9d4`: **zero errors, 746 warnings**, 4:02.37. Application and test projects compiled; the GUI is excluded from this target. Source identity and 44 top-level portable output hashes are recorded. |
-| Latest Neversoft correction | `9f4e40e1` changes only the new archive tests and their review/documentation. It resolves three reported test diagnostics in source; compilation remains pending. Production files are identical to the successful build. |
+| Latest Neversoft correction | `9f4e40e1` changes only the new archive tests and their review/documentation. Those corrections compiled and passed in the later `f4e4b830` run. |
 | Latest licensing adoption | Shared `3d6d4ce6` and NMT `9ff91cd4`: source-body preservation, callable hashes, project XML and diff checks passed. This metadata/comment change does not replace the earlier exact-source build/test evidence or establish publish readiness. |
-| Neversoft test execution | No selected cases ran. `dotnet test` stopped at MTP's unsupported VSTest route. The subsequent direct-executable request timed out at memory admission with 2.627 GiB free; the executable never started. |
+| Earlier Neversoft runner requests | `dotnet test` stopped at MTP's unsupported VSTest route. The subsequent direct-executable request timed out at memory admission with 2.627 GiB free. These historical requests ran no tests; the later V7 request succeeded. |
 | Bethesda skin correction | `69863e2c` with Shared `2d498be3`: source parsing, independent code review, staged blob/hash correspondence and diff checks passed. Eleven new synthetic cases are authored but unrun. The earlier sixteen material cases also remain unrun. |
-| Occurrence/poster source | Shared `d507274` and NMT `f4e4b830`: scoped independent review, syntax/diff checks and staged source correspondence passed. The 64 new cases are unrun; GUI and codec acceptance remain pending. |
-| Latest verification request | `SharedTestsV6` at those exact checkpoints timed out after two minutes waiting for 4 GiB admission (1.552 GiB free at request). No SDK started; source revalidation passed and recorded output hashes were unchanged. The Media and NMT V6 requests remain unrun. |
+| Shared occurrence/poster tests | `d507274`: **102 Core passed, two skipped; 38 Media passed, one skipped**. All 43 new Shared cases passed. Existing skip conditions are recorded in the compact validation record below. |
+| Neversoft occurrence/poster build and tests | `f4e4b830` with Shared `d507274`: **zero build errors, 749 warnings**, 4:04.81; **616 tests passed, zero failed, 57 skipped**, 33.821 seconds. All 21 new cases and the unchanged worldzone regression passed. GUI is excluded from this target. |
+| Earlier admission request | `SharedTestsV6` timed out before SDK execution with 1.552 GiB free. Later V7 requests passed unchanged admission rules after the owner freed memory. |
 | Native GUI and releases | Neither these portable checks nor source review establishes GUI adoption, playback fidelity, private-corpus parity or platform publish readiness. |
 
 The successful runs followed the owner freeing memory. Receipts in Shared main's
@@ -130,12 +133,14 @@ The successful runs followed the owner freeing memory. Receipts in Shared main's
 Earlier build/test results and admission timeouts remain in their original
 receipt directories; they are historical evidence for their recorded commits.
 No output payloads or backup generations were copied for this increment.
+The current V7 results and exact receipt hashes are also Git-tracked in
+[the compact validation record](docs/validation/archive-posters-portable-20260914.json).
 
 The Neversoft source review covers seventeen files: 22 changed production
 callables, 126 preserved declarations/callables and 58 new test/helper callables.
 Its 22 streaming cases, six earlier operation cases and five ownership cases
-still need execution. Existing CLI regression tests, including the worldzone
-empty-output-directory test, remain unchanged and also need the selected run.
+passed in V7. Existing CLI regression tests, including the worldzone
+empty-output-directory test, remain unchanged and passed in that selected run.
 Source parsing and source-hashed complexity reviews are separate from those
 runtime checks. Memory admission remains at 4 GiB; no build bypass is used.
 

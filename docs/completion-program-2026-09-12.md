@@ -1302,7 +1302,8 @@ preserved. No new backup generation or public publication was performed.
 | Protected processing | Arbitrary source streams, including nonseekable input, use a private snapshot capped at 512 MiB with 64 KiB copying. Hashing, validation and decoding use the same captured bytes. Null-occurrence keys retain their prior layout; occurrence-bearing keys append separately framed identity. The Windows loose-file optimization remains. Copying does not promise an atomic view of external mutation. |
 | NMT adoption | Original unfiltered archive ordinals and actual entry/filesystem ownership drive enumeration and qualified reads. Unknown or mismatched selectors never fall back; legacy path reads retain first-match behavior. Video gallery workers retain complete references independently of sorting/filtering, and retire before source leases. VID1/STR persist through Shared; FFmpeg retains its existing bounded temporary input and memory-only poster caching. |
 | Source review | Four scoped source-hashed reviews cover Core identity, protected Media input, NMT occurrence routing and actual poster adapters/GUI call sites. Independent review, syntax/diff checks and staged source correspondence passed. A test gate now bounds startup and drains its decoder even on failure. Ordinary new test calls carry the test cancellation token. |
-| Acceptance | 18 new Core, 25 new Media and 21 new NMT cases are authored but unrun. New source requires locked compilation and execution; prior 26/26 Shared and NMT build results remain tied to their earlier hashes. Native replacement/recycling/selection, actual archive FFmpeg execution, corpus imagery and Windows/Linux/macOS publish evidence remain open. |
+| Portable acceptance | At Shared `d507274` and NMT `f4e4b830`, all 18 new Core, 25 new Media and 21 new NMT cases passed. Focused totals: Core 102 passed/two skipped; Media 38 passed/one skipped; NMT 616 passed/57 skipped, no failures. NMT's locked portable build passed with zero errors and 749 warnings in 4:04.81. Source and built-payload correspondence passed. |
+| Remaining acceptance | Follow-up diagnostic corrections require their own verification. Native replacement/recycling/selection, actual archive FFmpeg execution, corpus imagery and Windows/Linux/macOS publish evidence remain open. |
 
 Core's `docs/asset-occurrence-identity-v1.md`, Media's
 `docs/archive-poster-source-v1.md`, and NMT's
@@ -1315,6 +1316,13 @@ and the recorded output hashes were unchanged. Its immutable receipt is
 `TestOutput/archive-streaming-v1/SharedTestsV6/exit.json`; `sharedCommit` identifies
 the Shared source and the legacy `sourceCommit` field records the NMT consumer.
 Media and NMT V6 requests remain unrun. No admission bypass was used.
+After the owner freed memory, all four V7 requests completed under the maintained
+pool and unchanged 4 GiB gate. The selected unchanged worldzone compatibility
+test passed. Of NMT's 57 skips, 47 are explicitly excluded cases; ten require
+missing fixtures or opt-in performance/presentation-hash settings. Shared's three
+skips are existing platform/privilege conditions. Exact times, commits, source
+checks, receipt hashes and skip reasons are Git-tracked in
+[the compact validation record](validation/archive-posters-portable-20260914.json).
 Compressed archive opening and downstream legacy codecs can still materialize
 payloads; bounded poster copying does not establish end-to-end decoder memory.
 Nested archives remain separate source owners. Current original-name/provenance,

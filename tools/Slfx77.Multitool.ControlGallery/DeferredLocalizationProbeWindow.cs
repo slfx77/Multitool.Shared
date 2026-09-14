@@ -82,7 +82,7 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
     /// <param name="culture">The explicit display culture selected by the owner.</param>
     /// <param name="pseudo">Whether the language service requested pseudo-localization.</param>
     /// <returns>The selected immutable catalog view.</returns>
-    private static IStringCatalog CreateCatalog(CultureInfo culture, bool pseudo) => new StringCatalog(Catalogs, culture, pseudo);
+    private static StringCatalog CreateCatalog(CultureInfo culture, bool pseudo) => new StringCatalog(Catalogs, culture, pseudo);
 
     /// <summary>Observes the real child Loaded event after its deferred binding's own registration.</summary>
     /// <param name="sender">The target mounted beneath the explicitly owned ancestor.</param>

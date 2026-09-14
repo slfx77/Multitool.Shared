@@ -37,9 +37,9 @@
   "files": [
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
-      "physicalSha256": "7f2c831c2d90ff0ffb3cedc289fa99cde1dfd2effd1110923320972d64c9a5a5",
-      "lfSha256": "411e9e4bba23938beab5eca8a9eef53899b549f052c7bb464896076dbb3167bb",
-      "bytes": 22081,
+      "physicalSha256": "baeaf6dd7e76da68fec3a10a3f1171d0fe8b72c1709913e9b6887eb7ff10e511",
+      "lfSha256": "83a26e8949cc65a045b663f52f0ea3584837f21a6a6722b66ae1433ec4d3b675",
+      "bytes": 22080,
       "parserRootHasError": true,
       "scope": "All 24 named probe callables and its one native callback."
     },
@@ -100,8 +100,8 @@
       "kind": "method_declaration",
       "line": 85,
       "endLine": 85,
-      "physicalDeclarationSha256": "e48b9ee4295a4c5d0e375a32c0c76d497f439dccda5976690f717becea3183fe",
-      "lfDeclarationSha256": "e48b9ee4295a4c5d0e375a32c0c76d497f439dccda5976690f717becea3183fe",
+      "physicalDeclarationSha256": "b15a2d5daff024e02710effbd56d39f15250d351e7f6fa12b831f3a3cd7346fc",
+      "lfDeclarationSha256": "b15a2d5daff024e02710effbd56d39f15250d351e7f6fa12b831f3a3cd7346fc",
       "parserNodeHasError": false,
       "inputVariables": [
         "K: fixed fixture key/culture counts"
@@ -585,6 +585,27 @@
       "externalCosts": "Environment.GetCommandLineArgs, selected existing/probe constructor, Window.Activate, and exceptional console output.",
       "assumptionsAndOracle": "Only the exact three-argument --deferred-localization-probe route selects the new window. Other launcher methods/routes are not newly accepted by this review.",
       "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    }
+  ],
+  "reviewHistory": [
+    {
+      "observedCommittedSource": "0a89aa961615f637bbe6f387e78e330c69187d6b",
+      "previousReviewSha256": "cd15aba338dbdbea77e58367c07ba3ea9c01c2be65868b6f84057feff7a5cd00",
+      "previousProbePhysicalSha256": "7f2c831c2d90ff0ffb3cedc289fa99cde1dfd2effd1110923320972d64c9a5a5",
+      "previousCreateCatalogDeclarationSha256": "e48b9ee4295a4c5d0e375a32c0c76d497f439dccda5976690f717becea3183fe",
+      "reason": "The exact committed-source Release build reported CA1859 on CreateCatalog. Its declared return type is narrowed from IStringCatalog to StringCatalog, preserving the same constructed instance and method-group compatibility with the catalog factory. Only this declaration and its containing file hashes changed.",
+      "priorRuntimeEvidenceReportedByRoot": {
+        "build": "Release passed, 31 warnings and zero errors before this correction",
+        "nativeCasesPassed": 10,
+        "nativeAssertionsPassed": 43,
+        "processId": 54456,
+        "exitCode": 0,
+        "closed": true,
+        "released": true,
+        "sourceCorrespondence": "Six PDB checks and 604 payload files reported verified by root. Original receipts remain preserved.",
+        "scope": "Historical evidence for the committed pre-correction source only; this source-only review did not execute or independently validate that run."
+      },
+      "correctedSourceAcceptance": "Exact corrected-source rebuild, analyzer check and native rerun pending; root owns execution."
     }
   ]
 }

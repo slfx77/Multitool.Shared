@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T12:44:02.322760+00:00",
+  "reviewedUtc": "2026-09-14T12:52:47.952334+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "066c47bf9e41e0d3e1a57c13d6dfc01fbcd0a71d3022ce5edcb642a5833b447e",
-      "bytes": 49736,
+      "sha256": "d4dd80cd61eb8be5d204d951ef788f27b644cd7b10dcfac101c43035da9e789a",
+      "bytes": 55002,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     }
   ],
@@ -148,7 +148,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RunAsync",
       "kind": "method_declaration",
-      "line": 166,
+      "line": 167,
       "sourceSha256": "212f9ee3859219a4ebc64a5ce346651d9aa57c343233c3d16a9f00028bc4ae2f",
       "baselineLfSourceSha256": "2255c4131b6f9dbdeb1d8821ece41c8a509c70c3ac0c195ebf73861b55035f6d",
       "behavior": "Adds localized-splitter-names after responsive section acceptance; expected native cases increase13 to14. Prior cases/assertions/lifecycle unchanged.",
@@ -160,25 +160,85 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "CheckSplitterNamesAsync",
       "kind": "method_declaration",
-      "line": 525,
-      "sourceSha256": "b5c2e76908a08cf817aa0d529a1f09d4491ea82c334534c8236f192f760e9174",
+      "line": 526,
+      "sourceSha256": "d63bd0fe96d4a37428e25cc7206522dc932e258288994a55c969571156f290a5",
       "baselineLfSourceSha256": null,
-      "behavior": "Uses actual mounted Toolkit splitter/peer. Checks all three shared styles without owner, then borrowed existing owner/pseudo, app-local name and equal-text override, ClearValue, actual native application Binding and local resource-key override. Restores original style/local values/language in finally. No new controller/window.",
-      "time": "O(S) high-level native transitions, S=3 styles plus fixed override stages; native property/layout/automation latency external via existing bounded AdvanceLayoutAsync.",
-      "auxiliarySpace": "O(1) fixed three-style array, strings/native Binding, async state.",
-      "status": "source reviewed; SDK/native acceptance pending"
+      "behavior": "Original global style lookup and all native assertions retained; on lookup failure run bounded diagnostics then rethrow. Subscribe existing application BindingFailed only during this case, detach in finally.",
+      "time": "O(S) existing native transitions; failure path adds bounded D*K diagnostic lookups plus external native dictionary materialization.",
+      "auxiliarySpace": "O(1) fixed budgets; recorded messages bounded as described below.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
     },
     {
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "NativeSplitterName",
       "kind": "method_declaration",
-      "line": 603,
+      "line": 694,
       "sourceSha256": "90ab86124537596876b1e10a4f6888534d229e8db10f408bd27bd5a209fe9393",
       "baselineLfSourceSha256": null,
       "behavior": "Reads actual Toolkit automation peer GetName; fails explicitly if absent instead of substituting attached property text.",
       "time": "O(1) authored call plus external native peer lookup/name retrieval.",
       "auxiliarySpace": "O(1) authored locals; native peer state external.",
       "status": "source reviewed; SDK/native acceptance pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnSplitterBindingFailed",
+      "kind": "method_declaration",
+      "baselineLfSourceSha256": null,
+      "line": 611,
+      "sourceSha256": "343ef7c1cac6311a4b577536c7496c7c56256a2cf9ae03ce4e45d1add6050197",
+      "behavior": "Record actual native message only while case handler is attached; at most32 preexisting-plus-binding entries admitted, each message capped4096characters. Do not suppress native errors.",
+      "time": "O(min(M,4096)) message slice.",
+      "auxiliarySpace": "O(min(M,4096)) per admitted message.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CaptureSplitterResourceDiagnostics",
+      "kind": "method_declaration",
+      "baselineLfSourceSha256": null,
+      "line": 619,
+      "sourceSha256": "d8784b21e7666ac0da0212669f1314fb6fdffa0d87da00c56da920c075800cf6",
+      "behavior": "Inspect current application graph; independently parse one standalone PlatformStyles candidate solely for diagnostics, never mount/adopt it. Catch diagnostic failures so caller rethrows original lookup exception.",
+      "time": "At most5 dictionary inspections *5 keys; native parse/materialization costs external.",
+      "auxiliarySpace": "Bounded dictionaries/results/messages; native temporary resource objects external.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CaptureResourceDictionary",
+      "kind": "method_declaration",
+      "baselineLfSourceSha256": null,
+      "line": 650,
+      "sourceSha256": "f9fde4cb37942800baeebb41c9d666eb6225bc69aace463eb6cae3157385a643",
+      "behavior": "Capture actual Source/count/merged-count and ContainsKey/lookup independently for5 keys. Traverse only declared AwtTheme/PlatformStyles sources, depth<=2, budget<=4, <=8 child links examined per node. Do not enumerate SDK resource contents.",
+      "time": "O(D*(K+L)) authored loops with D<=4,K=5,L<=8; native lookup/materialization costs external.",
+      "auxiliarySpace": "O(D*K*min(M,4096)) recorded exception text, fixed bounded traversal stack.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "DescribeResourceFailure",
+      "kind": "method_declaration",
+      "baselineLfSourceSha256": null,
+      "line": 688,
+      "sourceSha256": "a6a14373c996289cce370a57f23a2935b2806922aa6ee335a058ed0bcd312ca4",
+      "behavior": "Retain actual exception type/HRESULT and at most4096 messagecharacters; no original exception mutation.",
+      "time": "O(min(M,4096)) string formatting.",
+      "auxiliarySpace": "O(min(M,4096)) retained text.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "WriteReport",
+      "kind": "method_declaration",
+      "baselineLfSourceSha256": null,
+      "line": 889,
+      "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
+      "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
+      "time": "Existing O(report serialized length); file I/O external.",
+      "auxiliarySpace": "Existing O(report serialized length) serialization buffer; bounded added diagnostic data.",
+      "status": "source reviewed; corrected diagnostic probe SDK/native execution pending"
     }
   ],
   "catalogAdditions": {
@@ -224,5 +284,17 @@
       "Native style precedence and actual Toolkit peer names require the new gallery case and consumer checks.",
       "No physical resizing regression, source/renderer parity, full localization or program-wide analyzer completion claimed."
     ]
+  },
+  "diagnosticFollowup": {
+    "sourceCommit": "0bc4f9e",
+    "priorReceipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterNamesProbe1/probe.json",
+    "priorResult": "All prior13 cases passed; new case failed at global MultitoolSplitterStyle lookup before any splitter-name oracle. No readable-name success claimed.",
+    "scope": "Probe-only bounded native resource/binding diagnostics. Product files unchanged. Standalone parse candidate is never an accepted style. Original lookup exception and all14 case requirements retained.",
+    "unresolved": [
+      "Declaration exists in source and built XAML; exact runtime lookup/materialization cause remains unknown.",
+      "Known WinUI #8547 style Setter RelativeSource Self issue remains a runtime risk; this failed run did not reach that oracle.",
+      "XamlTypeInfo generated NameKey but not LocalizedName; this is a diagnostic clue, not an established cause."
+    ],
+    "nativeBindingLifetime": "Existing App.DebugSettings BindingFailed handler attached only for CheckSplitterNamesAsync and detached in finally; no failure-policy change or global localizer."
   }
 }

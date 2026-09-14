@@ -44,6 +44,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private readonly SelectorBarItem _export = new() { Text = "Export" };
     private readonly Canvas _textMeasurements = new() { IsHitTestVisible = false, Opacity = 0 };
     private readonly List<object> _selectorMeasurements = [];
+    private readonly List<object> _splitterResourceDiagnostics = [];
     private readonly TextBox _inspector = new() { Text = "Inspector data", Margin = new Thickness(8) };
     private readonly TextBox _outside = new() { Text = "Independent center focus", Margin = new Thickness(12) };
     private readonly TextBlock _state = new() { Text = "Running native collapsible panel probe." };
@@ -525,6 +526,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private async Task CheckSplitterNamesAsync()
     {
         var oldStyle = _splitter.Style;
+        Application.Current.DebugSettings.BindingFailed += OnSplitterBindingFailed;
         try
         {
             Require(Slfx77.Multitool.WinUI.Localization.Localization.GetContext(_splitter) is null,
@@ -536,7 +538,12 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 ("MultitoolColumnSplitterStyle", "Resize panel widths")
             })
             {
-                _splitter.Style = (Style)Application.Current.Resources[style];
+                try { _splitter.Style = (Style)Application.Current.Resources[style]; }
+                catch
+                {
+                    CaptureSplitterResourceDiagnostics();
+                    throw;
+                }
                 await AdvanceLayoutAsync();
                 Require(NativeSplitterName() == expected,
                     $"An unowned {style} must expose its readable fallback through the actual native peer.");
@@ -589,6 +596,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
         finally
         {
+            Application.Current.DebugSettings.BindingFailed -= OnSplitterBindingFailed;
             _splitter.ClearValue(AutomationProperties.NameProperty);
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             _localization.Language.SetLanguage("en-US");
@@ -596,6 +604,89 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await AdvanceLayoutAsync();
         }
     }
+
+    /// <summary>Records a bounded native binding diagnostic without changing the failure policy or acceptance checks.</summary>
+    /// <param name="sender">The actual application's debug settings.</param>
+    /// <param name="args">The native binding failure observed only during the splitter case.</param>
+    private void OnSplitterBindingFailed(object sender, BindingFailedEventArgs args)
+    {
+        if (_splitterResourceDiagnostics.Count < 32)
+            _splitterResourceDiagnostics.Add(new { kind = "binding-failed", message = args.Message[..Math.Min(args.Message.Length, 4096)] });
+    }
+
+    /// <summary>Inspects existing dictionaries and a separate parse candidate only after the real style lookup fails.</summary>
+    /// <remarks>The candidate is never installed or accepted. Diagnostic failures never replace the original lookup exception.</remarks>
+    private void CaptureSplitterResourceDiagnostics()
+    {
+        try
+        {
+            var remaining = 4;
+            CaptureResourceDictionary(Application.Current.Resources, "Application", 0, ref remaining);
+        }
+        catch (Exception exception)
+        {
+            _splitterResourceDiagnostics.Add(new { kind = "dictionary-inspection-failed", error = DescribeResourceFailure(exception) });
+        }
+        try
+        {
+            var candidate = new ResourceDictionary
+            {
+                Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml")
+            };
+            var remaining = 1;
+            CaptureResourceDictionary(candidate, "Standalone diagnostic candidate; never adopted", 2, ref remaining);
+        }
+        catch (Exception exception)
+        {
+            _splitterResourceDiagnostics.Add(new { kind = "standalone-parse-failed", error = DescribeResourceFailure(exception) });
+        }
+    }
+
+    /// <summary>Records five relevant lookups through at most four application/theme/platform dictionaries.</summary>
+    /// <param name="dictionary">The existing dictionary or isolated diagnostic candidate.</param>
+    /// <param name="label">Its diagnostic path, separate from its actual source URI.</param>
+    /// <param name="depth">Current traversal depth; merged SDK dictionaries are not entered.</param>
+    /// <param name="remaining">The remaining bounded dictionary budget.</param>
+    private void CaptureResourceDictionary(ResourceDictionary dictionary, string label, int depth, ref int remaining)
+    {
+        if (remaining-- <= 0) return;
+        var lookups = new List<object>();
+        foreach (var key in new[] { "MultitoolCardBorderStyle", "MultitoolIoTextBoxStyle", "MultitoolSplitterStyle",
+            "MultitoolColumnSplitterStyle", "MultitoolRowSplitterStyle" })
+        {
+            bool? contains = null;
+            string? containsError = null;
+            try { contains = dictionary.ContainsKey(key); }
+            catch (Exception exception) { containsError = DescribeResourceFailure(exception); }
+            try
+            {
+                var value = dictionary[key];
+                lookups.Add(new { key, contains, containsError, lookupSucceeded = true,
+                    valueType = value?.GetType().FullName, targetType = (value as Style)?.TargetType?.FullName });
+            }
+            catch (Exception exception)
+            {
+                lookups.Add(new { key, contains, containsError, lookupSucceeded = false, error = DescribeResourceFailure(exception) });
+            }
+        }
+        _splitterResourceDiagnostics.Add(new { kind = "dictionary", label, source = dictionary.Source?.ToString(),
+            count = dictionary.Count, mergedCount = dictionary.MergedDictionaries.Count, lookups });
+        if (depth >= 2) return;
+        for (var index = 0; index < Math.Min(dictionary.MergedDictionaries.Count, 8) && remaining > 0; index++)
+        {
+            var merged = dictionary.MergedDictionaries[index];
+            var source = merged.Source?.ToString();
+            if (source is not null && (source.EndsWith("/Styles/AwtTheme.xaml", StringComparison.OrdinalIgnoreCase) ||
+                source.EndsWith("/Styles/PlatformStyles.xaml", StringComparison.OrdinalIgnoreCase)))
+                CaptureResourceDictionary(merged, $"{label}.Merged[{index}]", depth + 1, ref remaining);
+        }
+    }
+
+    /// <summary>Retains the native exception type, HRESULT and bounded message for a diagnostic operation.</summary>
+    /// <param name="exception">The actual diagnostic failure.</param>
+    /// <returns>At most 4,096 message characters plus fixed identifying fields.</returns>
+    private static string DescribeResourceFailure(Exception exception) =>
+        $"{exception.GetType().FullName} (0x{exception.HResult:X8}): {exception.Message[..Math.Min(exception.Message.Length, 4096)]}";
 
     /// <summary>Reads the actual Toolkit automation peer rather than assuming the attached display value is accessible.</summary>
     /// <returns>The peer's current readable name.</returns>
@@ -806,7 +897,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 sharedAssembly = typeof(CollapsiblePanel).Assembly.FullName,
                 completed = _completed, released = _released, closed = _closed,
                 passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
-                assertions = _assertions, cases = _cases, selectorMeasurements = _selectorMeasurements, errors = _errors,
+                assertions = _assertions, cases = _cases, selectorMeasurements = _selectorMeasurements,
+                splitterResourceDiagnostics = _splitterResourceDiagnostics, errors = _errors,
                 limitations = new[] { "Native automation invocation is not a physical pointer/keyboard-input test.",
                     "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",
                     "Larger probe fonts exercise native measurement; the operating system text-scale setting is not changed.",

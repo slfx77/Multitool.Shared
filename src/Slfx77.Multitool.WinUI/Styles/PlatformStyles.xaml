@@ -22,8 +22,6 @@
         <!-- Declare the attached binding path in XAML metadata as well as its resource key. -->
         <Setter Property="layout:SplitterPresentation.LocalizedName" Value="" />
         <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.Resize" />
-        <Setter Property="AutomationProperties.Name"
-                Value="{Binding Path=(layout:SplitterPresentation.LocalizedName), RelativeSource={RelativeSource Self}}" />
         <Setter Property="Padding" Value="2" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="IsThumbVisible" Value="True" />

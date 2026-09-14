@@ -593,6 +593,33 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             await AdvanceLayoutAsync();
             Require(NativeSplitterName() == "Resize panel widths", "Clearing the local resource key must restore its retained style key.");
+
+            var sharedStyle = _splitter.Style;
+            var applicationStyle = new Style(typeof(GridSplitter)) { BasedOn = sharedStyle };
+            applicationStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, "Application style name"));
+            _splitter.Style = applicationStyle;
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Application style name", "A meaningful derived-style name must override the shared default.");
+            _localization.Language.SetLanguage("qps-ploc");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Application style name", "Language changes must preserve a derived-style name.");
+            _splitter.Style = sharedStyle;
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == pseudo, "Returning to the shared style must restore its current localized default.");
+
+            SplitterPresentation.SetNameKey(_splitter, null);
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "Disabling the shared name must retire its native binding.");
+            AutomationProperties.SetName(_splitter, "Name after retirement");
+            _localization.Language.SetLanguage("en-US");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Name after retirement", "Retired callbacks must not replace a later application name.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "Retired callbacks must not reinstall a binding after ClearValue.");
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "Re-enabling the style key must restore the current default.");
         }
         finally
         {
@@ -704,9 +731,21 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <summary>Reads the actual Toolkit automation peer rather than assuming the attached display value is accessible.</summary>
     /// <returns>The peer's current readable name.</returns>
     /// <exception cref="InvalidOperationException">The mounted native splitter has no automation peer.</exception>
-    private string NativeSplitterName() =>
-        (FrameworkElementAutomationPeer.CreatePeerForElement(_splitter) ??
+    private string NativeSplitterName()
+    {
+        var name = (FrameworkElementAutomationPeer.CreatePeerForElement(_splitter) ??
             throw new InvalidOperationException("The native splitter has no automation peer.")).GetName();
+        if (_splitterResourceDiagnostics.Count < 128)
+        {
+            var local = _splitter.ReadLocalValue(AutomationProperties.NameProperty);
+            var binding = _splitter.GetBindingExpression(AutomationProperties.NameProperty)?.ParentBinding;
+            _splitterResourceDiagnostics.Add(new { kind = "native-name", name,
+                localizedName = SplitterPresentation.GetLocalizedName(_splitter), key = SplitterPresentation.GetNameKey(_splitter),
+                localType = local?.GetType().FullName, localText = local as string,
+                bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter) });
+        }
+        return name;
+    }
 
     /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>
     private async Task CheckClampAsync()

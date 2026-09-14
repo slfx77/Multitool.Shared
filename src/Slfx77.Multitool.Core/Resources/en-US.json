@@ -60,5 +60,8 @@
   "Table.ResizeColumn": "Resize column {0}",
   "Table.ResizeHelp": "Drag to resize the column, or double-click to fit its contents",
   "Layout.Panel.Collapse": "Collapse {0}",
-  "Layout.Panel.Expand": "Expand {0}"
+  "Layout.Panel.Expand": "Expand {0}",
+  "Layout.Splitter.Resize": "Resize panels",
+  "Layout.Splitter.ResizeColumns": "Resize panel widths",
+  "Layout.Splitter.ResizeRows": "Resize panel heights"
 }

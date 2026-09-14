@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+                    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+                    xmlns:layout="using:Slfx77.Multitool.WinUI.Layout">
     <ResourceDictionary.MergedDictionaries>
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
         <ResourceDictionary Source="ms-appx:///CommunityToolkit.WinUI.Controls.Sizers/SizerBase.xaml" />
@@ -18,6 +19,9 @@
     <!-- The Toolkit owns the grip, pointer, keyboard and resizing implementation. -->
     <Style x:Key="MultitoolSplitterStyle" TargetType="toolkit:GridSplitter"
            BasedOn="{StaticResource DefaultGridSplitterStyle}">
+        <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.Resize" />
+        <Setter Property="AutomationProperties.Name"
+                Value="{Binding Path=(layout:SplitterPresentation.LocalizedName), RelativeSource={RelativeSource Self}}" />
         <Setter Property="Padding" Value="2" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="IsThumbVisible" Value="True" />
@@ -27,12 +31,14 @@
     </Style>
     <Style x:Key="MultitoolColumnSplitterStyle" TargetType="toolkit:GridSplitter"
            BasedOn="{StaticResource MultitoolSplitterStyle}">
+        <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.ResizeColumns" />
         <Setter Property="Width" Value="8" />
         <Setter Property="ResizeDirection" Value="Columns" />
         <Setter Property="Orientation" Value="Vertical" />
     </Style>
     <Style x:Key="MultitoolRowSplitterStyle" TargetType="toolkit:GridSplitter"
            BasedOn="{StaticResource MultitoolSplitterStyle}">
+        <Setter Property="layout:SplitterPresentation.NameKey" Value="Layout.Splitter.ResizeRows" />
         <Setter Property="Height" Value="8" />
         <Setter Property="ResizeDirection" Value="Rows" />
         <Setter Property="Orientation" Value="Horizontal" />

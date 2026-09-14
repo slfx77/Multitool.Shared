@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
@@ -23,7 +24,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 13;
+    private const int ExpectedCases = 14;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -160,7 +161,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs thirteen independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs fourteen independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -179,6 +180,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("center-focus-not-stolen", CheckNoFocusStealAsync);
             await RunCaseAsync("language-retains-collapsed-content", CheckLanguageAsync);
             await RunCaseAsync("responsive-section-selector", CheckResponsiveSelectorAsync);
+            await RunCaseAsync("localized-splitter-names", CheckSplitterNamesAsync);
             await RunCaseAsync("clamp-disposal", CheckClampAsync);
             await RunCaseAsync("panel-disposal", CheckDisposalAsync);
             _completed = true;
@@ -516,6 +518,91 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             throw new InvalidOperationException("The native section has no SelectionItem provider.");
         select.Select();
     }
+
+    /// <summary>Exercises actual shared splitter styles, native automation names, deferred ownership and local overrides.</summary>
+    /// <returns>Completion after native property bindings and automation peers reflect every observed change.</returns>
+    /// <remarks>The existing window controller is borrowed; this creates no global language or additional controller.</remarks>
+    private async Task CheckSplitterNamesAsync()
+    {
+        var oldStyle = _splitter.Style;
+        try
+        {
+            Require(Slfx77.Multitool.WinUI.Localization.Localization.GetContext(_splitter) is null,
+                "Standalone splitter styles must first be tested without any window localization owner.");
+            foreach (var (style, expected) in new[]
+            {
+                ("MultitoolSplitterStyle", "Resize panels"),
+                ("MultitoolRowSplitterStyle", "Resize panel heights"),
+                ("MultitoolColumnSplitterStyle", "Resize panel widths")
+            })
+            {
+                _splitter.Style = (Style)Application.Current.Resources[style];
+                await AdvanceLayoutAsync();
+                Require(NativeSplitterName() == expected,
+                    $"An unowned {style} must expose its readable fallback through the actual native peer.");
+            }
+
+            AutomationProperties.SetName(_splitter, "Application override");
+            Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
+            _localization.Language.SetLanguage("qps-ploc");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Application override",
+                "Deferred localization and language changes must not replace an application-local accessible name.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            await AdvanceLayoutAsync();
+            var pseudo = SharedStrings.Create(_localization.Language.Culture, true).GetString("Layout.Splitter.ResizeColumns");
+            Require(NativeSplitterName() == pseudo,
+                "Clearing a local override must reveal the current pseudo-localized style value.");
+
+            AutomationProperties.SetName(_splitter, pseudo);
+            Require(Equals(_splitter.ReadLocalValue(AutomationProperties.NameProperty), pseudo),
+                "The equal-text override must actually establish a native local property value.");
+            _localization.Language.SetLanguage("en-US");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == pseudo,
+                "An equal-value application override must survive later shared language changes.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths",
+                "Removing the equal-value override must reveal the updated English style value.");
+
+            _splitter.SetBinding(AutomationProperties.NameProperty, new Binding
+            {
+                Source = _inspector, Path = new PropertyPath(nameof(TextBox.Text)), Mode = BindingMode.OneWay
+            });
+            _localization.Language.SetLanguage("qps-ploc");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == _inspector.Text,
+                "A native application binding must remain above the localized style value after a language change.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            _localization.Language.SetLanguage("en-US");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths",
+                "Removing an application binding must reveal the current shared style value.");
+
+            SplitterPresentation.SetNameKey(_splitter, "Layout.Splitter.Resize");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panels", "A local shared-name key must override the style's default key.");
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "Clearing the local resource key must restore its retained style key.");
+        }
+        finally
+        {
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            _localization.Language.SetLanguage("en-US");
+            _splitter.Style = oldStyle;
+            await AdvanceLayoutAsync();
+        }
+    }
+
+    /// <summary>Reads the actual Toolkit automation peer rather than assuming the attached display value is accessible.</summary>
+    /// <returns>The peer's current readable name.</returns>
+    /// <exception cref="InvalidOperationException">The mounted native splitter has no automation peer.</exception>
+    private string NativeSplitterName() =>
+        (FrameworkElementAutomationPeer.CreatePeerForElement(_splitter) ??
+            throw new InvalidOperationException("The native splitter has no automation peer.")).GetName();
 
     /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>
     private async Task CheckClampAsync()

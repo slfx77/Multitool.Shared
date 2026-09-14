@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.WinUI.Localization;
 
@@ -60,6 +61,35 @@ public sealed partial class Localization : DependencyObject
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
         var render = LocalizationController.CreateResourceRenderer(key, arguments);
+        BindRenderer(target, property, render);
+    }
+
+    /// <summary>Binds a shared catalog key through the target's existing window owner, including deferred mounting.</summary>
+    /// <param name="target">The retained target; an unowned FrameworkElement waits for its existing Loaded registration.</param>
+    /// <param name="property">The display property owned by this binding.</param>
+    /// <param name="key">The nonblank invariant key in the shared catalog.</param>
+    /// <remarks>No display controller is created. The formatter retains its target weakly and uses the owner assigned before rendering.</remarks>
+    /// <exception cref="ArgumentNullException">The target, property or key is null.</exception>
+    /// <exception cref="ArgumentException">The shared key is blank.</exception>
+    public static void BindShared(DependencyObject target, DependencyProperty property, string key)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        var weakTarget = new WeakReference<DependencyObject>(target);
+        BindRenderer(target, property, catalog =>
+        {
+            if (!weakTarget.TryGetTarget(out var current) || GetContext(current) is not { } owner)
+                throw new InvalidOperationException("Shared display text requires its target's existing window localization owner.");
+            return SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).GetString(key);
+        });
+    }
+
+    /// <summary>Uses the existing immediate or pending registration without introducing a second localization lifetime.</summary>
+    /// <param name="target">The validated display target.</param><param name="property">The validated display property.</param>
+    /// <param name="render">The formatter, which runs only after a window controller assigns this target's owner.</param>
+    private static void BindRenderer(DependencyObject target, DependencyProperty property, Func<IStringCatalog, string> render)
+    {
         if (GetContext(target) is { } owner)
         {
             owner.Bind(target, property, render);

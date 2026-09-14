@@ -1,0 +1,1102 @@
+{
+  "schema": "awt-textures-panels-acceptance-v1",
+  "reviewedUtc": "2026-09-14T12:42:57.251625+00:00",
+  "scope": "Bounded AWE Textures shared panel composition, gallery mode/query/filter retention, image-above-section order and declared English/pseudo captions. No whole image-fidelity, TB, workflow, application or program milestone completion.",
+  "checkpoint": {
+    "application": "AweMultitool",
+    "sourceCommit": "8b8791afc071ad2f752a26151d312c1421693d88",
+    "sharedCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "target": "net10.0-windows10.0.26100.0/win-x64",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "bindingNote": "Accepted source is the immutable 8b commit. Root subsequently committed an unrelated Scenes XAML repair at 37650cd; this review compares accepted Textures blobs and does not require the working HEAD to remain 8b."
+  },
+  "acceptance": {
+    "passed": true,
+    "receipt": {
+      "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/acceptance.json",
+      "sha256": "1dd4eca2f6e45703c2dd6f836904257a6c04bdf654be124a9a93c55f5c214e3f",
+      "bytes": 150038
+    },
+    "mode": "Textures",
+    "texturePanelsCompleted": true,
+    "startedUtc": "2026-09-14T12:35:43.4399192Z",
+    "finishedUtc": "2026-09-14T12:35:54.0671726Z",
+    "close": {
+      "processId": 21076,
+      "hwnd": 16582640,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "cleanupFailures": [],
+    "sourceStatusAfter": [],
+    "payloadUnchanged": true,
+    "preferencesRestored": true
+  },
+  "sourceReview": {
+    "receipt": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/textures-panel-composition-review-20260914.json",
+      "sha256": "e07b413a7a2a12c380b7fe1475ebb79b972661bfe8b8340f2c11e8b9b0e5ac39",
+      "bytes": 13057
+    },
+    "priorSharedPin": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+    "files": [
+      {
+        "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+        "sha256": "1b97e43aee20b02dfca0a84c77ceccc4eb2652a697ea879a47c3908c377a0866",
+        "lfSha256": "f4212caee64e21511c4f7d4c51730554b01038230892c0ea112419d2a7c30b0e",
+        "bytes": 12695,
+        "acceptedCommitLfBlobMatches": true,
+        "priorReviewFileSha256": "4c902200dd480eb39725f09ba36fbd5f481b817d8d8ee294f572ec02a82ea4f0",
+        "priorReviewFileMatches": false,
+        "reviewDelta": "Only the opening/closing PanelSelector element names change from SelectorBar to layout:ResponsiveSelectorBar; replacing those exact tags reproduces the prior reviewed LF hash. Existing names, child items, events and image-above-selector row order remain identical."
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+        "sha256": "5d55d6a9c440965cc8917d176c7e5e81423e9f9dfeb7fe3378c109b992547b8c",
+        "lfSha256": "6f605f59c9c654d39bc5f51b88c3a14337f8b0a6465abcb470fa7764bf265a1b",
+        "bytes": 26602,
+        "acceptedCommitLfBlobMatches": true,
+        "priorReviewFileSha256": "5d55d6a9c440965cc8917d176c7e5e81423e9f9dfeb7fe3378c109b992547b8c",
+        "priorReviewFileMatches": true,
+        "pdbDocumentSha256": "5d55d6a9c440965cc8917d176c7e5e81423e9f9dfeb7fe3378c109b992547b8c"
+      }
+    ],
+    "changedCSharpCallables": 3,
+    "scope": "The earlier three-callable review still matches C#. The separately accepted responsive selector changes only two XAML element names; the final committed source and native runtime are bound here. No domain decoder, source/job/cache/export implementation is changed by panel composition.",
+    "relatedNativeSelectorGate": "docs/validation/responsive-selector-native-20260914.json"
+  },
+  "build": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+      "sha256": "a4a118f136ee983e55999cc7df5b8ecfae7d1d1b0571fef60a2f86abf9afa8bd",
+      "bytes": 596
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stdout.txt",
+      "sha256": "c35bd7b0f75aa5768a8cdd403e4106c18a0f0422f03423a6035d02fb8242c578",
+      "bytes": 47474
+    },
+    "stderr": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "exitCode": 0,
+    "warnings": 48,
+    "errors": 0,
+    "sdkSeconds": 66.76,
+    "startedUtc": "2026-09-14T12:10:28.0506552Z",
+    "finishedUtc": "2026-09-14T12:11:37.0674501Z",
+    "minFreeGiB": 0,
+    "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+    "scope": "Reuses root-executed GUI build; no new SDK invocation, portable suite, warning reconciliation, publish or cross-platform gate in this documentation task."
+  },
+  "payload": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "f9c3f70d77f6ebb4a45050d66ce34719cf064962ab6dc323810a822a2f3d5075",
+      "bytes": 114664
+    },
+    "files": 641,
+    "bytes": 248939688,
+    "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+    "executableSha256": "30de8cbd17a214cf62714011a2316413a2edcf362ff5d1148d255a33213a2367",
+    "pdbCorrespondence": [
+      {
+        "name": "AweMultitool",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-AweMultitool.json",
+          "sha256": "b16b3940e4ccbd4d23c427276b417a32285eb967174e67ff25736d066d183216",
+          "bytes": 127433
+        },
+        "assemblySha256": "e8137829ab3206c5d48c169f3df373f2ce0d5c8f8f89263f0bfad9f1bc84086e",
+        "pdbSha256": "ccee5cdd45116aab5601a70ed9bdd4d323e75b3cccc925b1db0ad0d797b4a65b",
+        "verifiedSourceFiles": 332,
+        "virtualGeneratedDocuments": 52
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-SharpGLTF.Core.json",
+          "sha256": "55ece77f1fb079ac0ffcbc8d9d958a312f5ab4b281beaa5dbbea64c897872aaf",
+          "bytes": 43525
+        },
+        "assemblySha256": "eff351f55e62a48c7cc871c27383fdb03c56fbd7245b7aaea4bd30ae321c5bbd",
+        "pdbSha256": "d7db2db03c1c0467ba8169dbfaaf77e501b5d8b01dafd3a6ec99c2689e0cf5ef",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+          "sha256": "0f46a3d780d8f882f8f1ce3a858b671326113a9fc1d26532d975415362a0da05",
+          "bytes": 56863
+        },
+        "assemblySha256": "76d597b6bbe4e628db744b25bd6c0cd5585857930730b55e6c5d79815d1a042a",
+        "pdbSha256": "4bb4c3a26511a10f47b4bfb787a48b5ed936bac6e024a5ed5adf5cf20d63bcb7",
+        "verifiedSourceFiles": 144,
+        "virtualGeneratedDocuments": 17
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+          "sha256": "a6c04dae922cd38f4441d57454dfcbfa8666a5a8346706499e8d9fcca7f804f3",
+          "bytes": 16440
+        },
+        "assemblySha256": "7137386879c7fe33c1aa3cb5e9ba1bc5e3aa12419b2612d6a96404a690583319",
+        "pdbSha256": "3b73d2b4664fb552f3d1da76cf1729118c34d808476f5ecf59b5b480f5ca7e6c",
+        "verifiedSourceFiles": 47,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+          "sha256": "5b41b4d8a4e91b7646ff723b02087d698aa40d4ea1dd33b51be9862f0a8eaa70",
+          "bytes": 44144
+        },
+        "assemblySha256": "91d20a10363c720e773d9cd6c3a5aac2bb37ec1943e01438a21137a7a78fcd62",
+        "pdbSha256": "cdddd837bc1fe3637764f61b3d474b7a5c3dfa65740226457ac8bfd3faf19046",
+        "verifiedSourceFiles": 86,
+        "virtualGeneratedDocuments": 28
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "sha256": "1aa8f5e626f0947872e1bbaac1bff5747382ab46b345d373ac5efefb5a587505",
+          "bytes": 20129
+        },
+        "assemblySha256": "c657430041c4780f1eb944479b7db180d04553e16034581481902f6093665389",
+        "pdbSha256": "e4877d794afb1389b025ccd65a11f1046f773b56d5893a483c64451ff423ea81",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2
+      }
+    ],
+    "excludedMutableDirectories": [
+      {
+        "filesAtInventory": 203,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14163371.0,
+        "path": "AweMultitool.exe.WebView2"
+      }
+    ],
+    "verificationScope": "The executed helper checked manifest hashes before/after all attempts. This review hashes stored manifest/PDB receipts and verifies their agreement; it does not reread potentially superseded live output after the later Scenes repair."
+  },
+  "harness": {
+    "accepted": {
+      "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v5.ps1",
+      "sha256": "5c272b006f0ad412a9e5381fe46983025eb067380cdfd331c753dc4b8bb74f82",
+      "bytes": 79828
+    },
+    "common": {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "bytes": 15282
+    },
+    "capture": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "bytes": 2972
+    },
+    "modeSwitch": "Only the Textures branch was executed after the common native ASE startup. Models/Granny-specific functions present in the same script are not accepted here.",
+    "correctionsWereHelperOnly": true
+  },
+  "fixtures": {
+    "accepted": [
+      {
+        "role": "initial native route",
+        "file": {
+          "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+          "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1",
+          "bytes": 984
+        },
+        "copied": false,
+        "acceptedReceiptKey": "fixture"
+      },
+      {
+        "role": "selected texture",
+        "file": {
+          "path": "TestOutput/pending-image-extraction/stale-fixtures/000-alpha.tga",
+          "sha256": "466ebbe122a9f9f32c9419ab5974938615fc43a80b97d779393281f48fca0213",
+          "bytes": 24594
+        },
+        "copied": false,
+        "acceptedReceiptKey": "textureFixture"
+      }
+    ],
+    "textureSourceFolder": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-image-extraction\\stale-fixtures",
+    "neighbor": {
+      "file": {
+        "path": "TestOutput/pending-image-extraction/stale-fixtures/999-malformed.tga",
+        "sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+        "bytes": 3
+      },
+      "scope": "Existing three-byte malformed neighbor is filtered out by query 000-alpha. No malformed decode/result is asserted by this run; this hash is documentation-time identity."
+    },
+    "trace": {
+      "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/trace.jsonl",
+      "sha256": "465da816e8ca7172f649e0fd79140866969368ba72532b955d9f277284a381bb",
+      "bytes": 35529
+    },
+    "traceCounts": {
+      "native-adopted": 1,
+      "native-source-acquired": 1,
+      "admission": 1,
+      "window-owners-released": 1,
+      "native-disposed": 1,
+      "camera-input": 14,
+      "native-graphics-released": 1,
+      "route-opened": 1,
+      "native-source-released": 1,
+      "presentation-active": 21,
+      "trace-closed": 1,
+      "native-state": 23,
+      "native-cleared": 4
+    },
+    "traceScope": "One initial native ASE adoption and release is recorded across the deterministic folder change. This is not whole source-lease or renderer correctness accounting."
+  },
+  "nativeBehavior": {
+    "sourcePicker": {
+      "hwnd": 46730408,
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-image-extraction\\stale-fixtures",
+      "pickerKind": "FolderPicker",
+      "editId": 1152,
+      "acceptButtonId": 1,
+      "commandId": "Explore.OpenFolder"
+    },
+    "pickerOwnership": {
+      "combos": [],
+      "ownerMatches": true,
+      "pid": 34864,
+      "hwnd": 46730408,
+      "ownerChain": [
+        46730408,
+        16582640
+      ]
+    },
+    "baseline": {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-image-extraction\\stale-fixtures",
+      "workflow": "Textures",
+      "panelRuntimeIds": {
+        "Browser": [
+          42,
+          11667508,
+          4,
+          136
+        ],
+        "Inspector": [
+          42,
+          11667508,
+          4,
+          183
+        ]
+      },
+      "phase": "alpha",
+      "widths": {
+        "Browser": 260.0,
+        "Inspector": 400.0
+      }
+    },
+    "transitions": [
+      {
+        "side": "Browser",
+        "rectangle": {
+          "rectangle": [
+            779.0,
+            368.0,
+            36.0,
+            754.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Group",
+          "enabled": true,
+          "class": "CollapsiblePanel",
+          "name": "Containers",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            136
+          ],
+          "offscreen": false,
+          "id": "Textures.BrowserPanel"
+        },
+        "phase": "alpha",
+        "focusRuntimeId": [
+          42,
+          11667508,
+          4,
+          233
+        ],
+        "workflow": "Textures",
+        "collapsed": true
+      },
+      {
+        "side": "Inspector",
+        "rectangle": {
+          "rectangle": [
+            1970.0,
+            368.0,
+            133.0,
+            754.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Group",
+          "enabled": true,
+          "class": "CollapsiblePanel",
+          "name": "Details",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            183
+          ],
+          "offscreen": false,
+          "id": "Textures.InspectorPanel"
+        },
+        "phase": "alpha",
+        "focusRuntimeId": [
+          42,
+          11667508,
+          4,
+          234
+        ],
+        "workflow": "Textures",
+        "collapsed": true
+      },
+      {
+        "side": "Inspector",
+        "rectangle": {
+          "rectangle": [
+            1606.0,
+            368.0,
+            400.0,
+            754.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Group",
+          "enabled": true,
+          "class": "CollapsiblePanel",
+          "name": "[Details~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            183
+          ],
+          "offscreen": false,
+          "id": "Textures.InspectorPanel"
+        },
+        "phase": "alpha",
+        "focusRuntimeId": [
+          42,
+          11667508,
+          4,
+          169
+        ],
+        "workflow": "Textures",
+        "collapsed": false
+      },
+      {
+        "side": "Browser",
+        "rectangle": {
+          "rectangle": [
+            779.0,
+            368.0,
+            260.0,
+            754.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Group",
+          "enabled": true,
+          "class": "CollapsiblePanel",
+          "name": "[Containers~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            136
+          ],
+          "offscreen": false,
+          "id": "Textures.BrowserPanel"
+        },
+        "phase": "alpha",
+        "focusRuntimeId": [
+          42,
+          11667508,
+          4,
+          134
+        ],
+        "workflow": "Textures",
+        "collapsed": false
+      }
+    ],
+    "transitionCount": 4,
+    "input": "UIA Invoke on actual native panel commands after establishing content focus; this helper does not execute Space-key panel commands.",
+    "focusScope": "Collapse focuses the matching Expand command. Expansion restores the selected source row or existing FilteringCheckbox, verified using the actual native focused element.",
+    "collapsedInspectorGeometryCaveat": "At the Inspector-Collapse observation its Group BoundingRectangle width is 133 while the screenshot shows a narrow visible strip. The helper asserts hidden content/splitter, available expand command and retained focus, but does not assert a 36-pixel inspector Group rectangle. Do not infer an exact collapsed inspector allocation from that rectangle.",
+    "retainedChecks": 7,
+    "query": "000-alpha",
+    "galleryMode": "Thumbnails (List off when established)",
+    "selectedTexture": "000-alpha.tga",
+    "dimensions": "96 × 64",
+    "dimensionsSeparatorCodePoint": "U+00D7",
+    "alphaFiltering": {
+      "colorDepth": "32-bit",
+      "size": "Sprite (17–128)",
+      "transparentOnly": true,
+      "filterFlyoutClosedBeforePanelActions": true,
+      "pseudoSelectionsRecheckedAfterReturn": true
+    },
+    "imageControls": {
+      "zoom": "100%",
+      "filtering": true,
+      "recoveredState": "Original observed state retained; no recovery-policy change asserted."
+    },
+    "previewOrderObservations": [
+      {
+        "scope": "Both native items below the image; wrapper AutomationPeer identity is not asserted.",
+        "exportItem": {
+          "rectangle": [
+            1677.0,
+            880.0,
+            64.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "Export",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            177
+          ],
+          "offscreen": false,
+          "id": "ExportPanelItem"
+        },
+        "viewport": {
+          "rectangle": [
+            1624.0,
+            466.0,
+            364.0,
+            389.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Pane",
+          "enabled": true,
+          "class": "ScrollViewer",
+          "name": "",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            172
+          ],
+          "offscreen": false,
+          "id": "Image.Viewport"
+        },
+        "dimensions": "96 × 64",
+        "stage": "texture-before",
+        "detailsItem": {
+          "rectangle": [
+            1611.0,
+            880.0,
+            66.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "Details",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            175
+          ],
+          "offscreen": false,
+          "id": "DetailsPanelItem"
+        }
+      },
+      {
+        "scope": "Both native items below the image; wrapper AutomationPeer identity is not asserted.",
+        "exportItem": {
+          "rectangle": [
+            1677.0,
+            880.0,
+            64.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "Export",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            177
+          ],
+          "offscreen": false,
+          "id": "ExportPanelItem"
+        },
+        "viewport": {
+          "rectangle": [
+            1624.0,
+            466.0,
+            364.0,
+            389.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Pane",
+          "enabled": true,
+          "class": "ScrollViewer",
+          "name": "",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            172
+          ],
+          "offscreen": false,
+          "id": "Image.Viewport"
+        },
+        "dimensions": "96 × 64",
+        "stage": "Browser-Collapse",
+        "detailsItem": {
+          "rectangle": [
+            1611.0,
+            880.0,
+            66.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "Details",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            175
+          ],
+          "offscreen": false,
+          "id": "DetailsPanelItem"
+        }
+      },
+      {
+        "scope": "Both native items below the image; wrapper AutomationPeer identity is not asserted.",
+        "exportItem": {
+          "rectangle": [
+            1724.0,
+            880.0,
+            111.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Export~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            177
+          ],
+          "offscreen": false,
+          "id": "ExportPanelItem"
+        },
+        "viewport": {
+          "rectangle": [
+            1624.0,
+            466.0,
+            364.0,
+            389.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Pane",
+          "enabled": true,
+          "class": "ScrollViewer",
+          "name": "",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            172
+          ],
+          "offscreen": false,
+          "id": "Image.Viewport"
+        },
+        "dimensions": "96 × 64",
+        "stage": "Inspector-Expand",
+        "detailsItem": {
+          "rectangle": [
+            1611.0,
+            880.0,
+            113.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Details~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            175
+          ],
+          "offscreen": false,
+          "id": "DetailsPanelItem"
+        }
+      },
+      {
+        "scope": "Both native items below the image; wrapper AutomationPeer identity is not asserted.",
+        "exportItem": {
+          "rectangle": [
+            1724.0,
+            880.0,
+            111.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Export~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            177
+          ],
+          "offscreen": false,
+          "id": "ExportPanelItem"
+        },
+        "viewport": {
+          "rectangle": [
+            1624.0,
+            466.0,
+            364.0,
+            389.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Pane",
+          "enabled": true,
+          "class": "ScrollViewer",
+          "name": "",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            172
+          ],
+          "offscreen": false,
+          "id": "Image.Viewport"
+        },
+        "dimensions": "96 × 64",
+        "stage": "Browser-Expand",
+        "detailsItem": {
+          "rectangle": [
+            1611.0,
+            880.0,
+            113.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Details~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            175
+          ],
+          "offscreen": false,
+          "id": "DetailsPanelItem"
+        }
+      },
+      {
+        "scope": "Both native items below the image; wrapper AutomationPeer identity is not asserted.",
+        "exportItem": {
+          "rectangle": [
+            1724.0,
+            880.0,
+            111.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Export~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            177
+          ],
+          "offscreen": false,
+          "id": "ExportPanelItem"
+        },
+        "viewport": {
+          "rectangle": [
+            1624.0,
+            466.0,
+            364.0,
+            389.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.Pane",
+          "enabled": true,
+          "class": "ScrollViewer",
+          "name": "",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            172
+          ],
+          "offscreen": false,
+          "id": "Image.Viewport"
+        },
+        "dimensions": "96 × 64",
+        "stage": "textures-restored-pseudo",
+        "detailsItem": {
+          "rectangle": [
+            1611.0,
+            880.0,
+            113.0,
+            39.0
+          ],
+          "pid": 21076,
+          "rectangleEmpty": false,
+          "type": "ControlType.ListItem",
+          "enabled": true,
+          "class": "Microsoft.UI.Xaml.Controls.SelectorBarItem",
+          "name": "[Details~~~~]",
+          "runtimeId": [
+            42,
+            11667508,
+            4,
+            175
+          ],
+          "offscreen": false,
+          "id": "DetailsPanelItem"
+        }
+      }
+    ],
+    "languageScope": "Both collapsed command identities/state survive Settings and qps-ploc; restored depth/size selected captions, transparency-only state and shared Filtering caption are checked. Section item captions are recorded in the five order observations and visually reviewed; not a complete language audit."
+  },
+  "automation": {
+    "retrievals": 147,
+    "paths": {
+      "FindAll-Descendants": 143,
+      "RawViewWalker-native-only": 4
+    },
+    "rawWalks": 12,
+    "allComplete": true,
+    "rawMatches": {
+      "1": 4,
+      "0": 8
+    },
+    "maxVisited": 112,
+    "maxElapsedMilliseconds": 225,
+    "limits": {
+      "nodes": 512,
+      "depth": 32,
+      "milliseconds": 2000
+    },
+    "scope": "Four exact IDs resolved through complete owner-checked raw walks; incomplete/ambiguous/foreign paths were not accepted. This does not repair provider enumeration or establish complete accessibility."
+  },
+  "visualReview": {
+    "completed": true,
+    "captures": [
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/startup.png",
+          "sha256": "a2aa2ada17df8fddf742badcc97aa5440f3f9aaf51f147bc24587f27395e5b9d",
+          "bytes": 105537
+        },
+        "reviewer": "independent reviewer",
+        "method": "view_image inspection",
+        "observation": "The initial native ASE route visibly renders two tan triangles and its retained outer model controls. This is setup evidence, not the Models panel/animation acceptance."
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/texture-panels-before.png",
+          "sha256": "710366537aac149a894f7ba726f60d93b7edbdad827da442f85da81c1699c0e1",
+          "bytes": 103615
+        },
+        "reviewer": "root reviewer",
+        "method": "root visual review reported in task handoff",
+        "observation": "Root reviewed the actual alpha preview above Details/Export and the native browser/card controls before collapse."
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/texture-panels-both-collapsed.png",
+          "sha256": "1f678648bbd225f3c7b97ea80054f2cdf1a4f2935bd5f2f4f12819babebd0fd4",
+          "bytes": 82777
+        },
+        "reviewer": "independent reviewer",
+        "method": "view_image inspection",
+        "observation": "Both visible side strips are narrow; the central gallery retains query 000-alpha, thumbnail mode, the alpha artwork and the existing source path."
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/texture-panels-collapsed-pseudo.png",
+          "sha256": "eb54f56fc229f6c77dfe157dcc5923fa937ca9cc9f6828e38dab218968a1c86a",
+          "bytes": 87162
+        },
+        "reviewer": "independent reviewer",
+        "method": "view_image inspection",
+        "observation": "The same alpha tile and query remain visible with both side panels collapsed; navigation, Recovered and Filters captions update to pseudo text."
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/texture-panels-restored-pseudo.png",
+          "sha256": "ee7d29526767f12929746ec44400854527b5fa04675942d1ff7ceadbbeb6583b",
+          "bytes": 113970
+        },
+        "reviewer": "root reviewer",
+        "method": "root visual review reported in task handoff",
+        "observation": "Root reviewed the restored alpha preview, retained native controls and pseudo card/section captions."
+      }
+    ],
+    "scope": "Root reviewed before/restored texture views; independent reviewer inspected startup and both collapsed views. Visible alpha artwork and retained layout are established, not pixel-exact alpha/color/export fidelity."
+  },
+  "preservedEarlierAttempts": [
+    {
+      "run": "TexturesPanelsGui1",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/acceptance.json",
+        "sha256": "2b579aae112c99111ae999cb8e74e842946d3c028b7a015d9497b40700a564d2",
+        "bytes": 228149
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v2.ps1",
+        "sha256": "d3cf3df912e024caaa24b478bc685c872fa701f0a879b9fba82556f3204ef639",
+        "bytes": 79268
+      },
+      "failure": "Timed out: visible owned peer Source.OpenFolder",
+      "cause": "Source.OpenFolder was the caption resource key, not the registered command ID.",
+      "correction": "v3 uses Explore.OpenFolder and the actual stock FolderPicker edit 1152, verifies readback and owner, and retains the selected source row as the focus target.",
+      "close": {
+        "processId": 8924,
+        "hwnd": 23532658,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sameSourcePinAndPayloadAsAcceptedRun": true,
+      "sourceStatusAfter": [],
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "failurePeers": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/failure-peers.json",
+        "sha256": "e0b86f0c42e856f3c8577cd9a77f0cbf7f56133d1aa1d5f75b70eb4c60e698fc",
+        "bytes": 30841
+      },
+      "captures": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/failure.png",
+          "sha256": "1d59b1bda5a6bd862b1f9eb8424164126540525bc5c8c07da1ba46d145df410b",
+          "bytes": 55172
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/startup.png",
+          "sha256": "08c1fcf51014e926ad82832546fd3e86693c816141461ecc37ea7ab0c7a9a394",
+          "bytes": 105582
+        }
+      ],
+      "trace": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/trace.jsonl",
+        "sha256": "b36f99df7a91389635a5dad43c2cf8bccc3651920a0b61fab209490116c0e4f8",
+        "bytes": 36077
+      },
+      "stdout": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/stdout.txt",
+        "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+        "bytes": 40
+      },
+      "stderr": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "run": "TexturesPanelsGui2",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/acceptance.json",
+        "sha256": "6e4a2cf8ea58aead53f710f2825406c944552c11f670c9f2b809d0c5be0e5904",
+        "bytes": 273571
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v3.ps1",
+        "sha256": "52faee099861e5f86030d17730d363805fff7420873f74f61f19b9ad18db80ca",
+        "bytes": 80074
+      },
+      "failure": "Timed out: visible owned peer PanelSelector",
+      "cause": "The composed PanelSelector wrapper does not publish an automation peer.",
+      "correction": "v4 targets the two actual native DetailsPanelItem/ExportPanelItem peers to check image order.",
+      "close": {
+        "processId": 48160,
+        "hwnd": 21761010,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sameSourcePinAndPayloadAsAcceptedRun": true,
+      "sourceStatusAfter": [],
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "failurePeers": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/failure-peers.json",
+        "sha256": "7d631c234b4e6614acc61d50e1c208dffccedf935ae938a88ef6c89fa7cad23b",
+        "bytes": 39017
+      },
+      "captures": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/failure.png",
+          "sha256": "710366537aac149a894f7ba726f60d93b7edbdad827da442f85da81c1699c0e1",
+          "bytes": 103615
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/startup.png",
+          "sha256": "a2aa2ada17df8fddf742badcc97aa5440f3f9aaf51f147bc24587f27395e5b9d",
+          "bytes": 105537
+        }
+      ],
+      "trace": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/trace.jsonl",
+        "sha256": "de4eb5db809544f73ac0ad6fd883c8e6eb6b5bf75abb773542268a3d52405f7b",
+        "bytes": 33669
+      },
+      "stdout": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/stdout.txt",
+        "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+        "bytes": 40
+      },
+      "stderr": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "run": "TexturesPanelsGui3",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/acceptance.json",
+        "sha256": "917e7f1f80c9a752038a3c6ae6ae18b62dc78ffbd05b8a69cd16fa8d3406c0cc",
+        "bytes": 57708
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/models-textures-panels-v4.ps1",
+        "sha256": "c80a4f906042f4d0d24377a3e151e7255edd069c6e233a68b800525df9db29b6",
+        "bytes": 79642
+      },
+      "failure": "retained texture details item peer was recreated.",
+      "cause": "v4 compared DetailsPanelItem with content.Inspector, which was deliberately the FilteringCheckbox focus target; this was the wrong baseline.",
+      "correction": "v5 separately captures and compares both native section-item baselines while retaining FilteringCheckbox as the focus target.",
+      "close": {
+        "processId": 45596,
+        "hwnd": 23401556,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sameSourcePinAndPayloadAsAcceptedRun": true,
+      "sourceStatusAfter": [],
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "failurePeers": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/failure-peers.json",
+        "sha256": "80c2a6fb5c55e438356d73afaef32b52fd54183ad59a70972c39a16e0f2da595",
+        "bytes": 39090
+      },
+      "captures": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/failure.png",
+          "sha256": "710366537aac149a894f7ba726f60d93b7edbdad827da442f85da81c1699c0e1",
+          "bytes": 103615
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/startup.png",
+          "sha256": "a2aa2ada17df8fddf742badcc97aa5440f3f9aaf51f147bc24587f27395e5b9d",
+          "bytes": 105537
+        }
+      ],
+      "trace": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/trace.jsonl",
+        "sha256": "de4eb5db809544f73ac0ad6fd883c8e6eb6b5bf75abb773542268a3d52405f7b",
+        "bytes": 33669
+      },
+      "stdout": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/stdout.txt",
+        "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+        "bytes": 40
+      },
+      "stderr": {
+        "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui3/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "remainingGaps": [
+    "No second collapse order, physical splitter dragging, process-restart or full DPI/system text-scale matrix is exercised in this Textures run.",
+    "One deterministic native-ASE-to-texture-folder replacement is exercised; cancellation/selection-during-decode/source-retirement races and internal ownership counts remain unverified.",
+    "No export command, broad image corpus, decoder fidelity, persistent cache correctness or pixel-exact alpha/color comparison. The malformed neighbor is unselected.",
+    "Only selected English/pseudo captions and options are asserted; full localization and accessibility remain outstanding. The wrapper itself has no automation peer, and inspector Group geometry is qualified above.",
+    "Panel collapse is session-only; the helper changes ordinary language/view preferences during setup and restores their original bytes afterward. It does not assert that all existing workflow settings are nonpersistent."
+  ],
+  "runtimeLogs": {
+    "stdout": {
+      "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    "stderr": {
+      "path": "TestOutput/awt-post-gui-20260914/TexturesPanelsGui4/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "relatedDocumentation": [
+    "docs/awt-collapsible-panels-20260914.md",
+    "docs/architecture/routes-awt.md",
+    "docs/responsive-selector-native-20260914.md"
+  ]
+}

@@ -39,10 +39,10 @@ inventory and does not establish current per-game rendering acceptance.
 
 | Scope | Shared implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Workflow registration, injected context and shared layouts | Existing shell/lifetime/control primitives; remaining extraction specified | Partial in all four; AWE becomes active first | Route review precedes further UI migration; interaction and publish gates remain |
+| Workflow registration, injected context and shared layouts | Existing shell/lifetime/control primitives; remaining registration extraction specified | AWE is active; window context/localization owners adopted | All-consumer architecture gate passed at `7ff5a25`; scoped AWE interaction evidence is linked from the active-work record. Full registration and publish gates remain |
 | Exact-snapshot catalog loading | Shared `281c7ab` owns the extracted loader and stale-request guard | AWE `ef8e979` removes the local copy; seven folder bindings use Shared | Core647/AWE605 ordinary cases pass, scoped native Models source/inspection/navigation/shutdown passes; [current results](shared-catalog-load-20260914.md). Full migration/platform/release gates remain |
 | Custom decoded-media bridge | Existing native session and sample cursors; coordinated bridge outstanding | Existing game-specific playback paths retained | Codec/revision, seek/A-V, buffer lifetime and shutdown gates outstanding |
-| Collapsible panels | Existing shared and richer BMT helpers need consolidation | Existing optional panels retained | Session-only state, keyboard/focus and lifecycle gates outstanding |
+| Collapsible panels | Shared native `CollapsiblePanel`/controller and responsive section layout at `18e7115`; new readable splitter names in progress | AWE Audio, Grids and remaining folder panes adopt Shared; latest runtime checks at `8b8791a` | Audio/Grids and scoped Scripts, Models, Textures and Levels checks pass; Scenes count-row repair at `37650cd` awaits its build/GUI check. Other consumers and broader fidelity remain open; see [application workflow evidence](application-migration-workflows.md) |
 
 ## Baseline
 

@@ -1,0 +1,1118 @@
+{
+  "schema": "awt-levels-panel-story-acceptance-v1",
+  "recordedUtc": "2026-09-14T12:38:42.348911+00:00",
+  "status": "passed-bounded-native-panel-and-story-option-acceptance-with-explicit-limits",
+  "scope": "One AWE Levels browser panel and retained native Whole story/Story 108 options. The level still uses the application specialized WebView renderer. Not renderer parity, complete map migration, global localization or milestone completion.",
+  "source": {
+    "application": "8b8791afc071ad2f752a26151d312c1421693d88",
+    "sharedPin": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "cleanBeforeAndAfterBuild": true,
+    "cleanAfterGui": true,
+    "currentCompositionFiles": [
+      {
+        "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "67106a88b28a5b64c3abfe955e5281f3069a11a8634f66b8b9c44d1cbfc3c39f",
+        "matchingReview": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/levels-panel-composition-review-20260914.json"
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "8bc39a439b08fc4e115dd2a2773a4b471b471add959f4c48ff74c56b3a24404e",
+        "matchingReview": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/levels-panel-composition-review-20260914.json"
+      }
+    ],
+    "sourceContextNotFreshTestEvidence": [
+      {
+        "path": "tests/AweMultitool.Tests/Core/Formats/Level/LevelAssemblyTests.cs",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "9f31a444fca0bae82ddc7f55279d36c666811fb802b003574ee5ab156f66f902",
+        "scope": "Existing CorpusFact StoryProgressFiltersTheLevelPopulation includes gate 108 and differing population assertions; not executed for this GUI report."
+      },
+      {
+        "path": "src/AweMultitool/App/Controls/ModelViewerControl.xaml.cs",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "53e72034765f973c071a6d76edaf4be80b044e39735f0536477461b503936e28",
+        "scope": "Existing loaded-message forwarding to stdout; no native renderer parity inferred."
+      },
+      {
+        "path": "src/AweMultitool/Assets/mesh-viewer.html",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "86b509519531bd1a14d13c75c9f2b2557ccc41f77b5e764487c16a43f86ffdc9",
+        "scope": "Existing specialized level viewer; loaded diagnostics are emitted before an exact rendered-frame assertion."
+      },
+      {
+        "path": "src/AweMultitool/Resources/en-US.json",
+        "commit": "8b8791afc071ad2f752a26151d312c1421693d88",
+        "gitBlobSha256": "fe6eb359e79a7f38e853178be159c4814f348fbc1106d2b7044cb8de77ae1a6c",
+        "scope": "Application story-label catalog used by this exact committed consumer."
+      }
+    ]
+  },
+  "build": {
+    "run": "ResponsiveInspectorGuiBuild1",
+    "evidence": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.26100.0",
+    "runtime": "win-x64",
+    "exitCode": 0,
+    "warnings": 48,
+    "errors": 0,
+    "sdkElapsedSeconds": 66.76,
+    "wallElapsedSeconds": 69.017,
+    "warningScope": "48 emitted warnings remain; this report does not independently certify the analyzer delta or quality gate.",
+    "memoryAdmission": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+  },
+  "payload": {
+    "manifest": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+    "files": 641,
+    "bytes": 248939688,
+    "sourceMatchedAssemblies": [
+      {
+        "pdbSha256": "CCEE5CDD45116AAB5601A70ED9BDD4D323E75B3CCCC925B1DB0AD0D797B4A65B",
+        "name": "AweMultitool",
+        "assemblySha256": "E8137829AB3206C5D48C169F3DF373F2CE0D5C8F8F89263F0BFAD9F1BC84086E",
+        "virtualGeneratedDocuments": 52,
+        "verifiedSourceFiles": 332
+      },
+      {
+        "pdbSha256": "D7DB2DB03C1C0467BA8169DBFAAF77E501B5D8B01DAFD3A6EC99C2689E0CF5EF",
+        "name": "SharpGLTF.Core",
+        "assemblySha256": "EFF351F55E62A48C7CC871C27383FDB03C56FBD7245B7AAEA4BD30AE321C5BBD",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 118
+      },
+      {
+        "pdbSha256": "4BB4C3A26511A10F47B4BFB787A48B5ED936BAC6E024A5ED5ADF5CF20D63BCB7",
+        "name": "Slfx77.Multitool.Core",
+        "assemblySha256": "76D597B6BBE4E628DB744B25BD6C0CD5585857930730B55E6C5D79815D1A042A",
+        "virtualGeneratedDocuments": 17,
+        "verifiedSourceFiles": 144
+      },
+      {
+        "pdbSha256": "3B73D2B4664FB552F3D1DA76CF1729118C34D808476F5ECF59B5B480F5CA7E6C",
+        "name": "Slfx77.Multitool.Media",
+        "assemblySha256": "7137386879C7FE33C1AA3CB5E9BA1BC5E3AA12419B2612D6A96404A690583319",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 47
+      },
+      {
+        "pdbSha256": "CDDDD837BC1FE3637764F61B3D474B7A5C3DFA65740226457AC8BFD3FAF19046",
+        "name": "Slfx77.Multitool.WinUI",
+        "assemblySha256": "91D20A10363C720E773D9CD6C3A5AAC2BB37EC1943E01438A21137A7A78FCD62",
+        "virtualGeneratedDocuments": 28,
+        "verifiedSourceFiles": 86
+      },
+      {
+        "pdbSha256": "E4877D794AFB1389B025CCD65A11F1046F773B56D5893A483C64451FF423EA81",
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "assemblySha256": "C657430041C4780F1EB944479B7DB180D04553E16034581481902F6093665389",
+        "virtualGeneratedDocuments": 2,
+        "verifiedSourceFiles": 53
+      }
+    ],
+    "executableSha256": "30de8cbd17a214cf62714011a2316413a2edcf362ff5d1148d255a33213a2367",
+    "unchangedAfterGui": true,
+    "excludedMutableDirectories": [
+      {
+        "filesAtInventory": 203,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14163371.0,
+        "path": "AweMultitool.exe.WebView2"
+      }
+    ],
+    "scope": "Existing exact-source build/PDB/runtime inventory verified through referenced receipts. No fresh SDK operation or payload copy performed by this report."
+  },
+  "attempts": [
+    {
+      "run": "LevelsPanelsGui1",
+      "receipt": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui1/acceptance.json",
+      "status": "interactions-complete-but-cleanup-helper-failed",
+      "sourceCommit": "8b8791afc071ad2f752a26151d312c1421693d88",
+      "sharedCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+      "helper": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\levels-panels-story-v1.ps1",
+        "sha256": "2B97211BFB554357AF7EA90347705CE2DBC4B40CD5F2770F23299F798C3FA40D"
+      },
+      "completedField": true,
+      "interactionFailure": null,
+      "cleanupFailures": [
+        "Logs/preferences: Owned process exited before bounded stdout drain after normal exit"
+      ],
+      "close": {
+        "processId": 28736,
+        "hwnd": 16388998,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "payloadUnchanged": true,
+      "interpretation": "Completed=true does not override the cleanup failure. Wait-Camera rejects an exited owned process and was therefore the wrong primitive for post-exit stdout draining."
+    },
+    {
+      "run": "LevelsPanelsGui2",
+      "receipt": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/acceptance.json",
+      "status": "passed-bounded-scope",
+      "startedUtc": "2026-09-14T12:31:56.6794701Z",
+      "finishedUtc": "2026-09-14T12:32:34.0976748Z",
+      "helper": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\levels-panels-story-v2.ps1",
+        "sha256": "E7C168D3DBBA2D2CCC511CB7DF92D32E991A845F044C167624DDCD0CFED4D370"
+      },
+      "completed": true,
+      "failure": null,
+      "cleanupFailures": [],
+      "close": {
+        "processId": 7580,
+        "hwnd": 9573292,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "payloadUnchanged": true
+    }
+  ],
+  "helperCorrection": {
+    "diffVerified": true,
+    "changedRegions": 2,
+    "changes": [
+      "Schema version marker v1 to v2.",
+      "Replace post-exit UI waiter with explicit Read-LevelsOutput loop bounded to five seconds, polling every 20 ms and recording EOF completion."
+    ],
+    "interactionAssertionsUnchanged": true,
+    "actualDrain": {
+      "elapsedMilliseconds": 0,
+      "characters": 1315,
+      "ended": true
+    },
+    "parser": {
+      "errors": 0,
+      "functions": 30
+    },
+    "scope": "No application or payload changes between these attempts; process-exit guard remains on normal live GUI waits."
+  },
+  "fixtures": {
+    "levelOmt": {
+      "copied": false,
+      "sourceFolder": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+      "bytes": 2033926,
+      "privateFixture": true,
+      "sha256": "A1B525C433C613FC7E63B8FA69ABB51A7A91565DCE78970745AFE158A05E7F6B",
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt\\level1.omt"
+    },
+    "scenarioGam": {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\gam\\Level1.gam",
+      "sha256": "40B809D007671E082C07C2766E487F30115A85EF3A067D5C15FF374B32CDB3F2",
+      "copied": false,
+      "bytes": 198967
+    },
+    "selectedCatalog": {
+      "summary": "195 shape(s), 47 texture(s)",
+      "rowRuntimeId": [
+        42,
+        21957568,
+        4,
+        132
+      ],
+      "nativeTexts": [
+        "Level1",
+        "195 shape(s), 47 texture(s)"
+      ],
+      "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+      "fixture": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt\\level1.omt",
+      "basis": "Exact named catalog row within this source, original whole-level summary, and fixed hashed OMT/GAM; no bare caption as a global identity.",
+      "scenario": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\gam\\Level1.gam",
+      "displayName": "level1"
+    },
+    "copied": false,
+    "exportWrites": false
+  },
+  "observed": {
+    "panels": {
+      "browserOnly": true,
+      "transitions": [
+        {
+          "collapsed": true,
+          "focusRuntimeId": [
+            42,
+            21957568,
+            4,
+            475
+          ],
+          "focusId": "Levels.BrowserPanel.Expand",
+          "width": null,
+          "focusRestored": true,
+          "input": "Space"
+        },
+        {
+          "collapsed": false,
+          "focusRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "focusId": "",
+          "width": 320.0,
+          "focusRestored": true,
+          "input": "Space"
+        },
+        {
+          "collapsed": true,
+          "focusRuntimeId": [
+            42,
+            21957568,
+            4,
+            475
+          ],
+          "focusId": "Levels.BrowserPanel.Expand",
+          "width": null,
+          "focusRestored": true,
+          "input": "Space"
+        },
+        {
+          "collapsed": false,
+          "focusRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "focusId": "",
+          "width": 320.0,
+          "focusRestored": true,
+          "input": "Space"
+        }
+      ],
+      "baselineAndRestoredWidthDip": 320,
+      "expandedWidthToleranceDip": 2,
+      "collapsedWidth": "Not numerically asserted; screenshots show the narrow shared strip.",
+      "input": "Four guarded physical Space activations on the exact native panel commands; not UIA Invoke or splitter dragging.",
+      "retainedChecks": 9,
+      "focus": "Collapse transfers focus to the retained Expand button; expansion restores the exact selected level row.",
+      "presentation": "Expected list/splitter visibility, existing command captions, story/camera controls and source selection retained."
+    },
+    "storyOptions": {
+      "closedCaptionChecks": [
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.Whole",
+          "expected": "Whole story",
+          "pseudo": false,
+          "stage": "initial-whole",
+          "actual": "Whole story",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            433
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "selected-108",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "baseline-108",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "browser-Collapse",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "browser-Expand",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "browser-Collapse",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "[Story 108~~~~]",
+          "pseudo": true,
+          "stage": "collapsed-settings-pseudo",
+          "actual": "[Story 108~~~~]",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "[Story 108~~~~]",
+          "pseudo": true,
+          "stage": "browser-Expand",
+          "actual": "[Story 108~~~~]",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "[Story 108~~~~]",
+          "pseudo": true,
+          "stage": "expanded-pseudo",
+          "actual": "[Story 108~~~~]",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "[Story 108~~~~]",
+          "pseudo": true,
+          "stage": "after-pseudo-menu",
+          "actual": "[Story 108~~~~]",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        },
+        {
+          "comboRuntimeId": [
+            42,
+            21957568,
+            4,
+            100
+          ],
+          "id": "Levels.Story.108",
+          "expected": "Story 108",
+          "pseudo": false,
+          "stage": "returned-english",
+          "actual": "Story 108",
+          "itemRuntimeId": [
+            42,
+            21957568,
+            4,
+            448
+          ]
+        }
+      ],
+      "openMenuChecks": [
+        {
+          "scope": "Required Whole and 108 options; no claim that these are the only gates.",
+          "pseudo": false,
+          "items": [
+            {
+              "id": "Levels.Story.108",
+              "name": "Story 108",
+              "runtimeId": [
+                42,
+                21957568,
+                4,
+                448
+              ],
+              "selected": false
+            },
+            {
+              "id": "Levels.Story.Whole",
+              "name": "Whole story",
+              "runtimeId": [
+                42,
+                21957568,
+                4,
+                433
+              ],
+              "selected": true
+            }
+          ],
+          "stage": "initial"
+        },
+        {
+          "scope": "Required Whole and 108 options; no claim that these are the only gates.",
+          "pseudo": true,
+          "items": [
+            {
+              "id": "Levels.Story.108",
+              "name": "[Story 108~~~~]",
+              "runtimeId": [
+                42,
+                21957568,
+                4,
+                448
+              ],
+              "selected": true
+            },
+            {
+              "id": "Levels.Story.Whole",
+              "name": "[Whole story~~~~]",
+              "runtimeId": [
+                42,
+                21957568,
+                4,
+                433
+              ],
+              "selected": false
+            }
+          ],
+          "stage": "retained-first-pseudo-open"
+        }
+      ],
+      "numericIdentity": "Current application reads ComboBoxItem.Tag int/null; stable Levels.Story.Whole and Levels.Story.108 IDs and native option instances remain independent of captions.",
+      "intentionalSelection": "Whole story initially, then Story 108; choosing 108 intentionally rebuilds before the retained-state baseline.",
+      "languageFlow": "English to pseudo through Settings, first pseudo menu open, then English return and original language restoration; native option objects stay retained. No claim for all gates or language changes during active animation playback."
+    },
+    "retainedState": {
+      "observations": [
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "baseline-108",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB",
+          "pseudo": false,
+          "browserCollapsed": false
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "browser-Collapse",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB",
+          "pseudo": false,
+          "browserCollapsed": true
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "browser-Expand",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB",
+          "pseudo": false,
+          "browserCollapsed": false
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "browser-Collapse",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB",
+          "pseudo": false,
+          "browserCollapsed": true
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "collapsed-settings-pseudo",
+          "info": "[195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+          "pseudo": true,
+          "browserCollapsed": true
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "browser-Expand",
+          "info": "[195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+          "pseudo": true,
+          "browserCollapsed": false
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "expanded-pseudo",
+          "info": "[195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+          "pseudo": true,
+          "browserCollapsed": false
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "after-pseudo-menu",
+          "info": "[195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+          "pseudo": true,
+          "browserCollapsed": false
+        },
+        {
+          "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\Jimmy Neutron Boy Genius (2001-10-2, PC - Final)\\DATA1\\omt",
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "story": 108,
+          "loadedCount": 2,
+          "cameraPose": "Not queried or changed; no camera-pose parity assertion.",
+          "rowRuntimeId": [
+            42,
+            21957568,
+            4,
+            132
+          ],
+          "stage": "returned-english",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB",
+          "pseudo": false,
+          "browserCollapsed": false
+        }
+      ],
+      "sameSelectedRow": [
+        42,
+        21957568,
+        4,
+        132
+      ],
+      "sameViewerHost": [
+        42,
+        19076160
+      ],
+      "sameStoryCombo": [
+        42,
+        21957568,
+        4,
+        100
+      ],
+      "levelLayerOptions": "Existing Entities, Editor icons and Collision values and peers are compared to baseline; this run does not toggle them or validate their game semantics.",
+      "camera": "Camera Views command identity is retained; camera pose/projection/inspection behavior is not queried or changed.",
+      "imageReturnByteIdentical": true,
+      "identityScope": "Native option/list/host and named control peers, not all managed object identities or decoder ownership."
+    },
+    "viewer": {
+      "backend": "Existing application ModelViewerControl / mesh-viewer.html via WebView2.",
+      "loadedCallbacks": [
+        {
+          "index": 1,
+          "meshes": 537,
+          "withMap": 537,
+          "mapsReady": 537,
+          "types": "MeshBasicMaterial",
+          "rendererAtCallback": {
+            "calls": 0,
+            "triangles": 0,
+            "textures": 0
+          }
+        },
+        {
+          "index": 2,
+          "meshes": 516,
+          "withMap": 516,
+          "mapsReady": 516,
+          "types": "MeshBasicMaterial",
+          "rendererAtCallback": {
+            "calls": 0,
+            "triangles": 0,
+            "textures": 0
+          }
+        }
+      ],
+      "readyObservations": [
+        {
+          "viewRect": [
+            1108.0,
+            417.0,
+            897.0,
+            676.0
+          ],
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "visualAcceptance": "Captured pixels still require root review; loaded is emitted before an exact draw-call/fidelity assertion.",
+          "loadedCount": 1,
+          "stage": "whole-story",
+          "info": "195 shape(s) · 12,317 triangles · 98 texture(s) · 101 sprite(s) · 32 entity mesh(es) · 2,023 KB"
+        },
+        {
+          "viewRect": [
+            1108.0,
+            417.0,
+            897.0,
+            676.0
+          ],
+          "viewRuntimeId": [
+            42,
+            19076160
+          ],
+          "visualAcceptance": "Captured pixels still require root review; loaded is emitted before an exact draw-call/fidelity assertion.",
+          "loadedCount": 2,
+          "stage": "story-108",
+          "info": "195 shape(s) · 9,693 triangles · 87 texture(s) · 89 sprite(s) · 23 entity mesh(es) · 1,756 KB"
+        }
+      ],
+      "loadedCountAtEndIncludingPostExitDrain": 2,
+      "noAdditionalLoadedCallbacksAfterStoryBaseline": true,
+      "measurementLimit": "Loaded callbacks report prepared content before a rendered-frame assertion; their renderer.calls/triangles counters are zero. Captured visible pixels supply bounded rendered-content evidence, not geometry/material/population fidelity or proof of every internal lifetime.",
+      "reportedPopulationChange": "Whole-story metadata reports 12,317 triangles, 98 textures, 101 sprites and 32 entity meshes; Story 108 reports 9,693 triangles, 87 textures, 89 sprites and 23 entity meshes. These are observed application reports, not independently recomputed fidelity oracles."
+    },
+    "automation": {
+      "primaryFindAllRetrievals": 148,
+      "rawFallbackRetrievals": 16,
+      "rawWalks": 28,
+      "allComplete": true,
+      "maximumNodes": 383,
+      "maximumElapsedMilliseconds": 1042,
+      "limits": "512 nodes, depth 32 and two seconds; exact owned native peers, foreign/browser descendants pruned. No guessed alternate story selection; incomplete traversal yields no accepted peer."
+    },
+    "lifecycle": {
+      "pid": 7580,
+      "hwnd": 9573292,
+      "exitCode": 0,
+      "hwndGone": true,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "stderrBytes": 0,
+      "stdoutDrain": {
+        "elapsedMilliseconds": 0,
+        "characters": 1315,
+        "ended": true
+      },
+      "scope": "Normal owned process/window exit and no logged helper cleanup failure. This route has no native source-lease trace, so no lease-balance, GPU-retirement or complete allocation claim."
+    }
+  },
+  "visualReview": [
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-whole-story.png",
+      "reviewer": "root",
+      "observation": "Actual textured whole-story level and existing card/story controls visible; no new panel clipping reported."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-108.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Actual textured level visible, selected Level1 row and Story 108 caption complete; full camera toolbar fits at this size."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-browser-collapsed.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Wider textured level viewport visible with retained Story 108; rounded collapsed strip and focused expand command intact."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-collapsed-pseudo.png",
+      "reviewer": "root",
+      "observation": "Actual textured level remains visible with the retained collapsed browser and pseudo story controls; no new panel clipping reported."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-pseudo.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Selected source row, Story 108 caption, rounded card and complete pseudo camera toolbar remain visible after expansion."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-menu-pseudo.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Visible native menu includes complete Story 108 label and retained selection. Popup extends above the owned-window crop; the screenshot cannot establish the full popup/Whole-story item extent."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-returned-english.png",
+      "reviewer": "gui_startup_routes",
+      "observation": "Returned English Story 108 and selected row remain visible. Image is byte-identical to level-story-108.png."
+    }
+  ],
+  "visualLimits": [
+    "The open story popup extends beyond the top of the owned-window crop; native UIA verifies the two required option identities/captions, while the screenshot covers only its visible portion.",
+    "Legacy movement-help text has low contrast over the textured scene; its contrast was not measured and is outside the panel/story acceptance.",
+    "Existing catalog summaries and status/domain values remain English; full localization is not accepted."
+  ],
+  "notCovered": [
+    "One existing Jimmy Neutron level1 OMT/GAM pair, opened from the real omt source folder with no fixture copies or export writes.",
+    "Native panel, story captions and retained UIA identities are the acceptance scope. The current level viewport is the retained application WebView backend, not completed shared native rendering.",
+    "Existing page loaded diagnostics establish model load completion; root must also inspect actual captured pixels. No geometry/material/animation, population-fidelity, occlusion, inspection or camera-pose parity claim.",
+    "Whole story and Story 108 are tested using their invariant IDs and existing native option objects. Choosing 108 intentionally rebuilds before the retention baseline; later panel/language changes must retain these items and produce no new loaded diagnostics.",
+    "No physical splitter drag, restart, source replacement, export, cancellation race, all story gates, or broad application migration is covered.",
+    "The baseline row summary and model statistics are recorded; raw category/status/detail values are not claimed fully localized.",
+    "Owned HWND/PID and exact native identities are required. Existing raw lookup avoids browser/foreign descendants, with bounded traversal; root must externally time out native calls.",
+    "No fresh portable tests or publication checks were run for this bounded report. The existing CorpusFact source documents expected story filtering; source inspection is not a new test execution.",
+    "No offscreen capture, synchronized animation, body/face playback, native renderer migration, geometry/material/export validation or release readiness."
+  ],
+  "sourceReviews": {
+    "levelsComposition": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/levels-panel-composition-review-20260914.json",
+    "storyOptionsHistorical": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-option-localization-review-20260914.json",
+    "sharedPanelComposition": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-composition-review-20260914.json",
+    "sharedController": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-controller-review-20260914.json"
+  },
+  "qualityLimits": "Current Levels XAML and C# Git blobs match the scoped panel review. The older story-option review retains its actual historical source hashes; neither review completes the callable census or analyzer remediation.",
+  "evidenceReferences": [
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui1/acceptance.json",
+      "bytes": 239827,
+      "sha256": "fc3374013a7a91f4dc58351f8073a33a8e1c2739e371ce5fb53691bf882b502e",
+      "kind": "raw-gui-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/acceptance.json",
+      "bytes": 241296,
+      "sha256": "e46f5ab8bc54f7126a14650d41eeeee5b722ed7b0e728164f9fb520d347df082",
+      "kind": "raw-gui-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/stdout.txt",
+      "bytes": 1318,
+      "sha256": "c865d7a5dab5142829873417c7f5d7502f419555134f1e6b4418af33bbe3b8c8",
+      "kind": "raw-gui-evidence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "raw-gui-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "a4a118f136ee983e55999cc7df5b8ecfae7d1d1b0571fef60a2f86abf9afa8bd",
+      "kind": "build-and-payload-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stdout.txt",
+      "bytes": 47474,
+      "sha256": "c35bd7b0f75aa5768a8cdd403e4106c18a0f0422f03423a6035d02fb8242c578",
+      "kind": "build-and-payload-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "build-and-payload-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "f9c3f70d77f6ebb4a45050d66ce34719cf064962ab6dc323810a822a2f3d5075",
+      "kind": "build-and-payload-evidence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-AweMultitool.json",
+      "bytes": 127433,
+      "sha256": "b16b3940e4ccbd4d23c427276b417a32285eb967174e67ff25736d066d183216",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "55ece77f1fb079ac0ffcbc8d9d958a312f5ab4b281beaa5dbbea64c897872aaf",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 56863,
+      "sha256": "0f46a3d780d8f882f8f1ce3a858b671326113a9fc1d26532d975415362a0da05",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "a6c04dae922cd38f4441d57454dfcbfa8666a5a8346706499e8d9fcca7f804f3",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "1aa8f5e626f0947872e1bbaac1bff5747382ab46b345d373ac5efefb5a587505",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 44144,
+      "sha256": "5b41b4d8a4e91b7646ff723b02087d698aa40d4ea1dd33b51be9862f0a8eaa70",
+      "kind": "pdb-source-correspondence"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/levels-panels-story-v1.ps1",
+      "bytes": 57669,
+      "sha256": "2b97211bfb554357af7ea90347705ce2dbc4b40cd5f2770f23299f798c3fa40d",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/levels-panels-story-v2.ps1",
+      "bytes": 57497,
+      "sha256": "e7c168d3dbba2d2ccc511cb7df92d32e991a845f044c167624ddcd0cfed4d370",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "bytes": 15282,
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "bytes": 2972,
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "kind": "recorded-helper"
+    },
+    {
+      "path": "C:/dev/Multitool/AweMultitool/Sample/Builds/Jimmy Neutron Boy Genius (2001-10-2, PC - Final)/DATA1/omt/level1.omt",
+      "bytes": 2033926,
+      "sha256": "a1b525c433c613fc7e63b8fa69abb51a7a91565dce78970745afe158a05e7f6b",
+      "kind": "existing-private-fixture"
+    },
+    {
+      "path": "C:/dev/Multitool/AweMultitool/Sample/Builds/Jimmy Neutron Boy Genius (2001-10-2, PC - Final)/DATA1/gam/Level1.gam",
+      "bytes": 198967,
+      "sha256": "40b809d007671e082c07c2766e487f30115a85ef3a067d5c15ff374b32cdb3f2",
+      "kind": "existing-private-fixture"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/levels-panel-composition-review-20260914.json",
+      "bytes": 7798,
+      "sha256": "c98058c415073df7ca265623120bbb6113dcca553e93752c3411f4f4966c0aed",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-option-localization-review-20260914.json",
+      "bytes": 16280,
+      "sha256": "9af231182b280c044e4fa08743b7cfd2fcc2a6d9463af861db8afebe52f10afc",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-composition-review-20260914.json",
+      "bytes": 15210,
+      "sha256": "275415cff27a51f9af046dbbd2613a07e8b29a2ad163dfa9816500bdb4f5aced",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/shared/Multitool.Shared/docs/validation/collapsible-panel-controller-review-20260914.json",
+      "bytes": 26431,
+      "sha256": "3845eef404306c2f1e3d53b21e1895ff09ee810db289f6be389e290548273c57",
+      "kind": "scoped-source-review"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-whole-story.png",
+      "bytes": 832541,
+      "sha256": "48d6cdfa6d7b121e151ea253399165ddd3bcbc8a61963e2f67f422d3373a66eb",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-108.png",
+      "bytes": 832450,
+      "sha256": "be0b2853f86cf78f75ea5b99b631b6e4f9f65b0653d64825e9c8bc3c883055bd",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-browser-collapsed.png",
+      "bytes": 956155,
+      "sha256": "bd4664c056270846460d346e0e9765443ce2b6df17e557c3b6a692af18b19da7",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-collapsed-pseudo.png",
+      "bytes": 964867,
+      "sha256": "133ca74f5e02586942462b74cba38da7bf43ed6690f91f8674d1ce43e7acc9d1",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-pseudo.png",
+      "bytes": 842315,
+      "sha256": "9ab35ce7d30a815cf950d55d64d97014551d2d0d4ae5f096db7d0a2039b4e14b",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-story-menu-pseudo.png",
+      "bytes": 864729,
+      "sha256": "4350246acc178c565f3a51210eecfc524269f06a353a5f73394446c4d6fb2eb1",
+      "kind": "capture"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/LevelsPanelsGui2/level-returned-english.png",
+      "bytes": 832450,
+      "sha256": "be0b2853f86cf78f75ea5b99b631b6e4f9f65b0653d64825e9c8bc3c883055bd",
+      "kind": "capture"
+    }
+  ]
+}

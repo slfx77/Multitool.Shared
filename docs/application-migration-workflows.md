@@ -63,9 +63,15 @@ and fresh-window defaults pass. The same consumer passes retained Granny 1
 animation captions before/after reopening localized choices, with the Models path
 toolbar constrained. [Gen4 at `ca97ab9`](awt-gen4-panels-20260914.md) now passes
 its committed Release build and native raster/panel/state/localization check;
-Scenes is the next panel adoption. Other AWE panes, Levels and
-Granny 2 option checks, full workflow registration and remaining locale/layout gaps
-stay open. Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
+Shared `18e7115` supplies the responsive native inspector selector; AWE `8b8791a`
+adopts it and passes scoped [Scripts](awt-scripts-panels-20260914.md),
+[Models](awt-models-panels-20260914.md), [Textures](awt-textures-panels-20260914.md)
+and [Levels](awt-levels-panels-20260914.md) interaction checks. Scenes retains its
+layer selection, scroll offset and readable header; its separate count/action row
+is repaired at `37650cd` but awaits build and narrow-layout acceptance. Shared
+splitter accessibility names are being corrected. Granny 2 option checks, full
+workflow registration, remaining locale/layout gaps and renderer parity stay open.
+Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
 identify current work.
 
 ## Current implementation checkouts

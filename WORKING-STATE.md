@@ -12,8 +12,8 @@ with 612 source hashes checked; this follows its
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | Clean `8b8791afc071ad2f752a26151d312c1421693d88`, Shared `18e7115`: Audio/Grids/Scenes/Models/Textures inspector XAML uses the shared responsive native selector; Scenes layer checkboxes expose names and help | Release/source checks pass. Scoped Scripts and Models checks pass. Scenes header/layer/collapse checks pass; its existing count/action body row still needs a narrow-layout repair. Textures helper correction and Levels native checks are active |
-| Shared implementation checkout | Clean `18e711538cec13eb8355b04c9ce7d653b5196adb`: `ResponsiveSelectorBar.cs`, `NativeSectionWrapLayout.cs`, native probe and scoped reviews | Native probe passes 13 cases / 119 assertions, including wrapping, full text, themes, larger fonts, retained selection/focus. Actual consumer acceptance remains separate |
+| AWE integration checkout | `37650cd`, Shared `18e7115`: `ScenesTab.xaml` places the layer count above its existing action buttons; scoped XML review committed | Prior `8b8791a` build and Scripts/Models/Textures/Levels panel checks pass. Build and 300-DIP English/pseudo acceptance for the new Scenes row are pending |
+| Shared implementation checkout | Base `18e711538cec13eb8355b04c9ce7d653b5196adb`; active splitter presentation/style/localization changes and native probe additions | Responsive selector already passes 13 cases / 119 assertions. Fix the observed Toolkit splitter resource-URI names using the existing window localizer while preserving application overrides; new build/native checks pending |
 | Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
 AWE `ResponsiveInspectorGuiBuild1` passes with 48 warnings and no errors in
@@ -38,9 +38,13 @@ Its earlier decorative-Border lookup failure remains recorded. Toolkit splitter
 accessible names still need repair. [Models' native check](docs/awt-models-panels-20260914.md)
 passes retained ASE camera state and Granny catalog/animation-option presentation;
 legacy toolbar clipping and English detail values remain open. Its earlier helper
-failure on an unfinished JSONL record remains recorded. Textures' first attempt
-used an incorrect source-opening command ID; the helper correction is active.
-Levels is being checked against the same committed source and built payload.
+failure on an unfinished JSONL record remains recorded. Textures now passes retained
+image, search, thumbnail selection, settings and panel/language checks. Its three
+earlier helper failures remain recorded. Levels passes retained Story 108, keyboard
+panel transitions, language changes and normal close with no post-baseline reload;
+its first helper incorrectly used a live-process waiter during post-exit log draining.
+These results remain tied to `8b8791a` / `18e7115`; the new Scenes row at `37650cd`
+and active Shared splitter correction require their own acceptance.
 
 The earlier scoped Grids consumer acceptance is AWE
 `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3`, pinning Shared `c66326b`.

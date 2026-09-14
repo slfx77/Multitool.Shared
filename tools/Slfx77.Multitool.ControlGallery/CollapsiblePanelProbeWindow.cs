@@ -744,6 +744,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 localType = local?.GetType().FullName, localText = local as string,
                 localEqualsUnset = Equals(local, DependencyProperty.UnsetValue),
                 localReferenceEqualsUnset = ReferenceEquals(local, DependencyProperty.UnsetValue),
+                localNativeIdentity = InspectNativeIdentity(local, DependencyProperty.UnsetValue),
                 bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter) });
             var depth = 0;
             for (var style = _splitter.Style; style is not null && depth < 4; style = style.BasedOn, depth++)
@@ -754,6 +755,28 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                             valueType = setter.Value?.GetType().FullName, valueText = setter.Value as string });
         }
         return name;
+    }
+
+    /// <summary>Compares projected native objects by canonical IUnknown identity without changing any property.</summary>
+    /// <param name="first">The observed native local value.</param><param name="second">The current native unset sentinel.</param>
+    /// <returns>Bounded identity evidence or an explicit diagnostic failure; no COM reference escapes this call.</returns>
+    /// <remarks>The projections' NativeObject references are borrowed; only the two QueryInterface results are disposed.</remarks>
+    private static object InspectNativeIdentity(object? first, object? second)
+    {
+        if (first is not WinRT.IWinRTObject firstProjection || second is not WinRT.IWinRTObject secondProjection)
+            return new { available = false, reason = "Both observed values must be native C#/WinRT projections." };
+        try
+        {
+            var unknownId = new Guid("00000000-0000-0000-C000-000000000046");
+            using var firstUnknown = firstProjection.NativeObject.As<WinRT.Interop.IUnknownVftbl>(unknownId);
+            using var secondUnknown = secondProjection.NativeObject.As<WinRT.Interop.IUnknownVftbl>(unknownId);
+            return new { available = true, equal = firstUnknown.ThisPtr == secondUnknown.ThisPtr,
+                firstUnknown = $"0x{firstUnknown.ThisPtr:X}", secondUnknown = $"0x{secondUnknown.ThisPtr:X}" };
+        }
+        catch (Exception exception)
+        {
+            return new { available = false, error = DescribeResourceFailure(exception) };
+        }
     }
 
     /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>

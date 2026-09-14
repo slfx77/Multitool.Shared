@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T13:11:24.622409+00:00",
+  "reviewedUtc": "2026-09-14T13:18:59.620420+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "b74818b89bddf7bda3c264e881dba6a9e8643e2886b0f0a9c5b9d690bfc7f3e7",
-      "bytes": 58309,
+      "sha256": "aaa8e2243a4a2e5dee99864dfb7d8202b11ecbfa43d752188de1520f661e1145",
+      "bytes": 60744,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     },
     {
@@ -179,11 +179,11 @@
       "name": "NativeSplitterName",
       "kind": "method_declaration",
       "line": 734,
-      "sourceSha256": "158fdb450ae41a76785ef5c981708fccfb5ce7e2e5dcddbe0efccbc056f5256b",
+      "sourceSha256": "ebf487015b6499cbba93cf36045470f31fd5fe2f73c367674fd7fe3745b43661",
       "baselineLfSourceSha256": null,
-      "behavior": "Read actual native peer Name and record bounded observed Name, LocalizedName, key, local value type/text, actual binding path and source identity before each assertion. Missing peer still throws.",
-      "time": "O(1) authored calls plus native peer/property/binding lookups and bounded observed strings.",
-      "auxiliarySpace": "At most128 diagnostic records; existing names are bounded catalog/fixture strings.",
+      "behavior": "Read actual native Name and record Name/default/key/local type/text, managed Equals/ReferenceEquals versus UnsetValue and new canonical native IUnknown comparison before assertions. Existing bounded four-level/32-setter-per-level style observations retain setter-property identity/value evidence. Production name binding and all oracles remain unchanged.",
+      "time": "O(D*S) bounded style observations, D<=4,S<=32, plus native peer/property/identity calls; native costs external.",
+      "auxiliarySpace": "Bounded diagnostic records and strings; native identity references are scoped inside InspectNativeIdentity.",
       "status": "source reviewed; SDK/native acceptance pending"
     },
     {
@@ -239,7 +239,7 @@
       "name": "WriteReport",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 941,
+      "line": 973,
       "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
       "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
       "time": "Existing O(report serialized length); file I/O external.",
@@ -329,6 +329,18 @@
       "time": "O(S) via Refresh.",
       "auxiliarySpace": "O(1).",
       "status": "source reviewed; SDK/native acceptance pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectNativeIdentity",
+      "kind": "method_declaration",
+      "line": 764,
+      "sourceSha256": "5cde712e27a354aff6135f938ea769d9cae71d6e4b44719535185c95794fa744",
+      "baselineLfSourceSha256": null,
+      "behavior": "Probe-only canonical IUnknown comparison for two actual IWinRTObject projections. Borrow each projection NativeObject without disposing it; scoped As<IUnknownVftbl>(IID_IUnknown) obtains two owned canonical references, both disposed before returning pointer-text/equality. Managed values are not marshaled. Diagnostic errors remain unavailable evidence and never replace the original name oracle.",
+      "time": "O(1) authored work plus two native QueryInterface/release calls.",
+      "auxiliarySpace": "O(1) bounded pointer/type/error evidence and two temporary owned COM references; NativeObject references remain borrowed.",
+      "status": "source reviewed; SDK/native probe pending"
     }
   ],
   "catalogAdditions": {
@@ -346,7 +358,9 @@
       "https://raw.githubusercontent.com/CommunityToolkit/Windows/a6b4dc451c0e54dd29f58743894a956100e7f713/components/Sizers/src/SizerAutomationPeer.cs",
       "https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/relativesource-markup-extension",
       "https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/property-path-syntax",
-      "https://raw.githubusercontent.com/microsoft/microsoft-ui-xaml/main/dxaml/xcp/dxaml/lib/PropertyPathParser.cpp"
+      "https://raw.githubusercontent.com/microsoft/microsoft-ui-xaml/main/dxaml/xcp/dxaml/lib/PropertyPathParser.cpp",
+      "https://raw.githubusercontent.com/microsoft/CsWinRT/master/src/WinRT.Runtime/Marshalers.cs",
+      "https://raw.githubusercontent.com/microsoft/CsWinRT/master/src/WinRT.Runtime/ObjectReference.cs"
     ],
     "mechanism": "Pinned Toolkit style sets Name to the resource URI; pinned peer returns a nonempty attached Name verbatim. Shared replaces only that style value; Toolkit peer and grip/keyboard/pointer behavior remain owned upstream.",
     "licensing": "No Toolkit code/template copied. New shared helper and authored bindings follow existing0BSD ownership; existing imported dependency notices unchanged."
@@ -372,7 +386,7 @@
     "styleXml": "parsed",
     "catalogJson": "parsed; only three shared keys added",
     "diffCheck": "no whitespace diagnostics",
-    "syntax": "Tree-sitter parses new helper and Localization.cs without errors; old probe collection-expression grammar limitations remain. This is not SDK compilation.",
+    "syntax": "Changed NativeSplitterName and InspectNativeIdentity subtrees parse without errors. Existing whole-probe grammar limitations on empty collection-expression identifiers remain; not an SDK compile result.",
     "sourceReviewCoverage": "Only listed changed/new callable spans reviewed; unchanged whole-method complexity review remains historical.",
     "acceptanceGaps": [
       "Actual SDK compilation and native14-case probe of explicit target Binding remain pending.",
@@ -400,6 +414,13 @@
       "sourceCommit": "a61e7d3",
       "receipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterNamesProbe3/probe.json",
       "result": "An explicit LocalizedName setter emitted missing XAML metadata and allowed style lookup; first actual unowned-name oracle failed at122 assertions. All prior13 cases passed; no BindingFailed messages. Style Setter Self binding is now removed by the candidate."
+    },
+    "fourthAttempt": {
+      "sourceCommit": "ad42",
+      "receipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterNamesProbe4/probe.json",
+      "result": "First unowned name still returned Toolkit URI while LocalizedName was correct and no native binding was installed. ReadLocalValue type was WinRT.IInspectable; direct managed unset-wrapper comparison is under investigation.",
+      "intermediateCommit": "f5b2f4030eb5467f2da5649a27ae52c7cd8c6aa4",
+      "nextProbe": "Probe-only canonical IUnknown equality added beside managed comparisons. No product change or cause established before runtime evidence."
     }
   },
   "explicitAttachedMemberCandidate": {

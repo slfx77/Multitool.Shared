@@ -78,7 +78,9 @@ public static class StagedStreamExport
             cancellationToken.ThrowIfCancellationRequested();
             validateBeforePublish?.Invoke();
             cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, target, overwrite);
+            // Replacement preserves existing destination metadata and permits readers that share delete access.
+            if (overwrite && File.Exists(target)) File.Replace(temporary, target, destinationBackupFileName: null);
+            else File.Move(temporary, target, overwrite);
             ownsTemporary = false;
         }
         catch (Exception error) { failure = error; }

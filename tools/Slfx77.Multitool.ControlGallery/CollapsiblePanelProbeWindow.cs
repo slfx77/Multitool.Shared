@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -677,6 +678,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _splitter.Loaded += OnSplitterLoaded;
         _splitter.Unloaded += OnSplitterUnloaded;
         var nameToken = _splitter.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnSplitterNameChanged);
+        Exception? scenarioFailure = null;
         try
         {
             _splitter.ClearValue(AutomationProperties.NameProperty);
@@ -739,12 +741,17 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             Require(_splitterLoads == loads + 3 && _splitterUnloads == unloads + 3,
                 "All three scenarios must remove and reload the actual retained splitter, not merely hide it.");
         }
+        catch (Exception exception)
+        {
+            scenarioFailure = exception;
+            throw;
+        }
         finally
         {
             try
             {
                 if (!_columns.Children.Contains(_splitter)) _columns.Children.Insert(index, _splitter);
-                await WaitForAsync(() => _splitter.IsLoaded, "Restoring the original splitter parent never loaded it.");
+                await WaitForSplitterStateAsync(() => _splitter.IsLoaded, "Restoring the original splitter parent never loaded it.");
                 _splitter.Style = oldStyle;
                 RestoreLocalProperty(_splitter, SplitterPresentation.NameKeyProperty, oldKey);
                 RestoreLocalProperty(_splitter, Slfx77.Multitool.WinUI.Localization.Localization.ContextProperty, oldContext);
@@ -752,6 +759,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 else RestoreLocalProperty(_splitter, AutomationProperties.NameProperty, oldName);
                 _localization.Language.SetLanguage(oldLanguage);
                 await AdvanceLayoutAsync();
+            }
+            catch (Exception cleanupFailure) when (scenarioFailure is not null)
+            {
+                throw new AggregateException("The splitter lifecycle case and parent restoration both failed.", scenarioFailure, cleanupFailure);
             }
             finally
             {
@@ -764,7 +775,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Waits for the exact expected native name after asynchronous style/loading reconciliation and records the actual observations.</summary>
     /// <param name="expected">The complete required name; no substring or fallback is accepted.</param><param name="phase">The invariant lifecycle observation identity.</param>
-    /// <returns>Completion within the existing bounded native layout loop; absent readiness remains a failure.</returns>
+    /// <returns>Completion only after exact native readiness; the five-second polling deadline and separate layout timeout bound waiting.</returns>
     private async Task WaitForSplitterNameAsync(string expected, string phase)
     {
         var reads = 0;
@@ -772,7 +783,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         var ready = false;
         try
         {
-            await WaitForAsync(() =>
+            await WaitForSplitterStateAsync(() =>
             {
                 if (!_splitter.IsLoaded) return false;
                 reads++;
@@ -789,13 +800,30 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
     }
 
+    /// <summary>Waits for a specific native lifecycle observation while allowing frame-driven loading events to run.</summary>
+    /// <param name="condition">The exact required event, mounted state or native name observation.</param>
+    /// <param name="message">The invariant reported when the five-second readiness bound expires.</param>
+    /// <returns>Completion only after the condition succeeds; timer turns provide scheduling, not acceptance evidence.</returns>
+    private async Task WaitForSplitterStateAsync(Func<bool> condition, string message)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (true)
+        {
+            _shutdown.Token.ThrowIfCancellationRequested();
+            if (condition()) return;
+            if (elapsed.Elapsed >= TimeSpan.FromSeconds(5)) throw new InvalidOperationException(message);
+            await Task.Delay(16, _shutdown.Token);
+            await AdvanceLayoutAsync();
+        }
+    }
+
     /// <summary>Removes the actual native element and requires its real Unloaded event before detached observations.</summary>
     private async Task RemoveSplitterAsync()
     {
         var unloads = _splitterUnloads;
         Require(_splitter.IsLoaded && _columns.Children.Contains(_splitter), "Only the original mounted splitter may be removed.");
         _columns.Children.Remove(_splitter);
-        await WaitForAsync(() => _splitterUnloads == unloads + 1 && !_splitter.IsLoaded,
+        await WaitForSplitterStateAsync(() => _splitterUnloads == unloads + 1 && !_splitter.IsLoaded,
             "Removing the actual splitter did not deliver one native Unloaded event.");
         await AdvanceLayoutAsync();
     }
@@ -806,7 +834,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     {
         var loads = _splitterLoads;
         _columns.Children.Insert(index, _splitter);
-        await WaitForAsync(() => _splitterLoads == loads + 1 && _splitter.IsLoaded,
+        await WaitForSplitterStateAsync(() => _splitterLoads == loads + 1 && _splitter.IsLoaded,
             "Reinserting the retained splitter did not deliver one native Loaded event.");
         await AdvanceLayoutAsync();
         Require(ReferenceEquals(VisualTreeHelper.GetParent(_splitter), _columns) && _columns.Children.IndexOf(_splitter) == index,
@@ -1137,11 +1165,16 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
         Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
         _splitter.Style = (Style)Application.Current.Resources["MultitoolColumnSplitterStyle"];
-        for (var pass = 0; pass < 128; pass++)
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < TimeSpan.FromSeconds(5))
         {
             _shutdownPreparationPasses++;
             await AdvanceShutdownLayoutAsync();
-            if (!_splitter.IsLoaded || _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null) continue;
+            if (!_splitter.IsLoaded || _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null)
+            {
+                await Task.Delay(16, CancellationToken.None);
+                continue;
+            }
             _splitter.Unloaded += OnShutdownSplitterUnloaded;
             _shutdownNamePrepared = true;
             return;

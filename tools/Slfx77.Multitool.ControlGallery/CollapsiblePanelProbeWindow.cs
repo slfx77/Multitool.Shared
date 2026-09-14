@@ -742,7 +742,16 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             _splitterResourceDiagnostics.Add(new { kind = "native-name", name,
                 localizedName = SplitterPresentation.GetLocalizedName(_splitter), key = SplitterPresentation.GetNameKey(_splitter),
                 localType = local?.GetType().FullName, localText = local as string,
+                localEqualsUnset = Equals(local, DependencyProperty.UnsetValue),
+                localReferenceEqualsUnset = ReferenceEquals(local, DependencyProperty.UnsetValue),
                 bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter) });
+            var depth = 0;
+            for (var style = _splitter.Style; style is not null && depth < 4; style = style.BasedOn, depth++)
+                foreach (var setter in style.Setters.OfType<Setter>().Take(32))
+                    if (Equals(setter.Property, AutomationProperties.NameProperty))
+                        _splitterResourceDiagnostics.Add(new { kind = "native-name-style", depth,
+                            propertyReferenceEquals = ReferenceEquals(setter.Property, AutomationProperties.NameProperty),
+                            valueType = setter.Value?.GetType().FullName, valueText = setter.Value as string });
         }
         return name;
     }

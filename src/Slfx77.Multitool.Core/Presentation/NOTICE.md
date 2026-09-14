@@ -39,3 +39,19 @@ copying a third-party test suite. Source review remains distinct from compiled
 or native validation. The separately maintained [WinUI table scope](../../Slfx77.Multitool.WinUI/Tables/NOTICE.md)
 retains its existing terms pending its own review. Imported dependencies and
 application-wide distribution obligations are outside this relicense.
+
+## Bethesda camera movement adaptation
+
+`CameraMotion.cs`, its options, input, mode, state/result and collision contracts adapt
+the movement behavior in BethesdaMultitool's `FlythroughCameraController.cs`,
+`WalkVoidRecovery.cs` and `WalkVerticalMath.cs` under
+`src/BethesdaMultitool/Core/Formats/Nif/Rendering` at checkpoint
+`9f08c55d2631803a5e39f691e0ad71dc93c250cc`. The extraction replaces GUI key and camera
+ownership with portable immutable inputs/results, explicit axes and cancellable
+collision queries. Its synthetic tests do not copy the donor test suite.
+
+The owner has authorized 0BSD for eligible owned code. The inspected donor files
+contain the application's own movement/recovery implementations, without imported
+code or third-party attribution; their path history names the owner, slfx77. This
+scoped adaptation therefore uses the root 0BSD license, consistently with Core.
+This review does not change unrelated imported dependencies or application terms.

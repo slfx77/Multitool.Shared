@@ -39,3 +39,10 @@ output under `notices/Slfx77.Multitool.WinUI.Direct3D12`.
 The project also uses the existing Windows App SDK and shared WinUI graph.
 Those projects retain their own licenses and notices. This notice does not
 change their terms or claim that transitive Media dependencies are absent.
+
+`NativeSceneGeometryCollisionProvider` adapts AWE's visual-geometry ground ray
+and bounded inside-surface recovery policy from `Assets/mesh-viewer.html` at
+AWE commit `8c5c9a2dd45faf17176f762845cba089cb3e0fd7`. It queries the existing
+complete native pose through Shared's attributed triangle intersection helper.
+The adapter reports ground/ceiling support only, without claiming authored game
+collision or horizontal wall resolution.

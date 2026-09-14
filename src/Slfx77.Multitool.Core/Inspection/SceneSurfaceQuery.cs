@@ -1,0 +1,171 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+
+namespace Slfx77.Multitool.Core.Inspection;
+
+/// <summary>Finds the nearest geometric surface in an exact, already sampled scene.</summary>
+/// <remarks>Queries borrow the caller's pose synchronously; serialize them with sampling and retirement.
+/// Per-placement bounds are cached for one exact workspace/version. A changed pose rebuilds them from
+/// indexed positions, without retaining another vertex copy. Queries ignore materials and are suitable
+/// only for adapters that explicitly use visual geometry as collision. They do not implement wall sliding.</remarks>
+public sealed class SceneSurfaceQuery
+{
+    private readonly SceneDocument _document;
+    private readonly int _scene;
+    private readonly ScenePoseInstance[] _instances;
+    private readonly Vector3[] _minimum;
+    private readonly Vector3[] _maximum;
+    private ScenePoseWorkspace? _cachedPose;
+    private long _cachedVersion;
+
+    /// <summary>Preflights the complete selected triangle domain before allocating bounds.</summary>
+    /// <param name="layout">Validated selected scene layout; a published pose is not yet required.</param>
+    /// <param name="maximumTriangles">Positive scan limit; excess geometry is rejected rather than truncated.</param>
+    /// <param name="cancellationToken">Cancellation observed during preflight and copying.</param>
+    /// <exception cref="InvalidOperationException">The selected scene exceeds its triangle budget.</exception>
+    public SceneSurfaceQuery(ScenePoseWorkspace layout, int maximumTriangles,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumTriangles);
+        cancellationToken.ThrowIfCancellationRequested();
+        _document = layout.Document;
+        _scene = layout.SceneIndex;
+        long triangles = 0;
+        foreach (var instance in layout.Instances)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            triangles += _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices.Count / 3;
+            if (triangles > maximumTriangles)
+                throw new InvalidOperationException("The selected collision geometry exceeds its triangle budget.");
+        }
+        _instances = layout.Instances.ToArray();
+        _minimum = new Vector3[_instances.Length];
+        _maximum = new Vector3[_instances.Length];
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Returns the nearest double-sided triangle hit, or null when the closed ray segment misses.</summary>
+    /// <param name="pose">Current complete pose for the exact original scene and instance domain.</param>
+    /// <param name="origin">Finite world-space ray origin.</param>
+    /// <param name="direction">Finite nonzero direction, normalized before measuring distances.</param>
+    /// <param name="maximumDistance">Positive finite length in document units.</param>
+    /// <param name="cancellationToken">Cancellation observed during bounds updates and triangle traversal.</param>
+    /// <returns>An owned hit point; no borrowed geometry escapes.</returns>
+    /// <exception cref="ArgumentException">The pose domain or ray is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The pose is unpublished or changes during the query.</exception>
+    /// <remarks>Bounds construction costs O(indexed vertices); a query costs O(instances + candidate
+    /// triangles), with O(instances) retained bounds and constant per-query scratch space.</remarks>
+    public Vector3? Nearest(ScenePoseWorkspace pose, Vector3 origin, Vector3 direction,
+        float maximumDistance, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pose);
+        RequireFinite(origin);
+        RequireFinite(direction);
+        if (!float.IsFinite(maximumDistance) || maximumDistance <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumDistance));
+        var length = Math.Sqrt((double)direction.X * direction.X +
+            (double)direction.Y * direction.Y + (double)direction.Z * direction.Z);
+        if (length == 0) throw new ArgumentException("The surface ray requires a direction.", nameof(direction));
+        direction = new Vector3((float)(direction.X / length), (float)(direction.Y / length), (float)(direction.Z / length));
+        RequirePose(pose, cancellationToken);
+        var version = pose.Version;
+        UpdateBounds(pose, version, cancellationToken);
+        var ray = new CameraRay(origin, direction, 0, maximumDistance);
+        var nearest = (double)maximumDistance;
+        Vector3? result = null;
+        for (var instanceIndex = 0; instanceIndex < _instances.Length; instanceIndex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!IntersectsBounds(origin, direction, nearest, _minimum[instanceIndex], _maximum[instanceIndex])) continue;
+            var instance = _instances[instanceIndex];
+            var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
+            var positions = pose.GetWorldPositions(instanceIndex).Span;
+            for (var offset = 0; offset < indices.Count; offset += 3)
+            {
+                if ((offset / 3 & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if (!SceneTriangleIntersection.TryIntersect(ray, positions[indices[offset]],
+                        positions[indices[offset + 1]], positions[indices[offset + 2]],
+                        InspectionTriangleFaces.Both, out var distance, out var point) ||
+                    distance > nearest || result.HasValue && distance == nearest) continue;
+                nearest = distance;
+                result = point;
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        if (pose.Version != version) throw new InvalidOperationException("The collision pose changed during its query.");
+        return result;
+    }
+
+    /// <summary>Rejects foreign, unpublished or structurally different pose workspaces.</summary>
+    private void RequirePose(ScenePoseWorkspace pose, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(pose.Document, _document) || pose.SceneIndex != _scene || pose.Instances.Count != _instances.Length)
+            throw new ArgumentException("The collision pose belongs to another scene.", nameof(pose));
+        if (!pose.HasPose) throw new InvalidOperationException("Collision requires a complete scene pose.");
+        for (var index = 0; index < _instances.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (pose.Instances[index] != _instances[index])
+                throw new ArgumentException("The collision pose has different placements.", nameof(pose));
+        }
+    }
+
+    /// <summary>Rebuilds broad-phase bounds only after the exact published pose changes.</summary>
+    private void UpdateBounds(ScenePoseWorkspace pose, long version, CancellationToken token)
+    {
+        if (ReferenceEquals(pose, _cachedPose) && version == _cachedVersion) return;
+        _cachedPose = null;
+        for (var index = 0; index < _instances.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var instance = _instances[index];
+            var positions = pose.GetWorldPositions(index).Span;
+            var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
+            var min = new Vector3(float.PositiveInfinity);
+            var max = new Vector3(float.NegativeInfinity);
+            for (var offset = 0; offset < indices.Count; offset++)
+            {
+                if ((offset & 255) == 0) token.ThrowIfCancellationRequested();
+                var point = positions[indices[offset]];
+                RequireFinite(point);
+                min = Vector3.Min(min, point);
+                max = Vector3.Max(max, point);
+            }
+            _minimum[index] = min;
+            _maximum[index] = max;
+        }
+        token.ThrowIfCancellationRequested();
+        if (pose.Version != version) throw new InvalidOperationException("The collision pose changed during bounds preparation.");
+        _cachedVersion = version;
+        _cachedPose = pose;
+    }
+
+    /// <summary>Tests the finite ray segment against a closed world-space box using binary64 slabs.</summary>
+    private static bool IntersectsBounds(Vector3 origin, Vector3 direction, double far, Vector3 min, Vector3 max)
+    {
+        if (min.X > max.X || min.Y > max.Y || min.Z > max.Z) return false;
+        double near = 0;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var o = (double)origin[axis];
+            var d = (double)direction[axis];
+            if (d == 0) { if (o < min[axis] || o > max[axis]) return false; continue; }
+            var a = (min[axis] - o) / d;
+            var b = (max[axis] - o) / d;
+            near = Math.Max(near, Math.Min(a, b));
+            far = Math.Min(far, Math.Max(a, b));
+            if (near > far) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Rejects undefined inputs instead of inventing collision coordinates.</summary>
+    private static void RequireFinite(Vector3 value)
+    {
+        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+            throw new ArgumentException("Surface coordinates must be finite.", nameof(value));
+    }
+}

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Inspection;
 using System.Numerics;
 
@@ -801,6 +802,30 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (!ReferenceEquals(_cameraInput, input) || request.Prepared is null || request.Viewport?.Session is null)
             throw new InvalidOperationException("The scene has no adopted camera input domain.");
         return new NativeSceneCameraInputDomain(request);
+    }
+
+    /// <summary>Creates visual surface queries tied to the exact prepared source.</summary>
+    internal ICameraCollisionProvider CreateGeometryCollisionProvider(float eyeHeight, float maximumStepHeight,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return new NativeSceneGeometryCollisionProvider(this, request, eyeHeight, maximumStepHeight,
+            maximumRayDistance, maximumTriangles, cancellationToken);
+    }
+
+    /// <summary>Borrows the current complete pose for a synchronous collision query on the owning UI thread.</summary>
+    /// <param name="request">Exact source that created the collision provider.</param>
+    /// <param name="cancellationToken">The current camera command cancellation.</param>
+    /// <returns>Borrowed geometry; the caller must not await, pump messages or retain it outside this query.</returns>
+    internal ScenePoseWorkspace GetCollisionPose(NativeSceneRequest request, CancellationToken cancellationToken)
+    {
+        VerifyAlive();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!IsCurrent(request) || request.Prepared is not { } prepared || request.Playback is null ||
+            _failure is not null || !prepared.Samples.HasSample)
+            throw new OperationCanceledException("The collision source is no longer current.", cancellationToken);
+        request.Token.ThrowIfCancellationRequested();
+        return prepared.Samples.Pose;
     }
 
     /// <summary>Checks source and native owner identity without requiring a freshly presented camera.</summary>

@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -33,6 +34,20 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
     /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
     public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;
+    /// <summary>Creates source-bound visual ground and ceiling queries for an already adopted scene.</summary>
+    /// <param name="eyeHeight">Positive adapter-selected eye height in document units.</param>
+    /// <param name="maximumStepHeight">Height above the feet from which the downward floor ray begins.</param>
+    /// <param name="maximumRayDistance">Positive finite query length in document units.</param>
+    /// <param name="maximumTriangles">Explicit complete-scene scan budget; geometry is never truncated.</param>
+    /// <param name="cancellationToken">Cancellation during provider preparation.</param>
+    /// <returns>A borrowed provider that rejects queries after source replacement or retirement.</returns>
+    /// <remarks>Visual geometry is an explicit application policy. This does not provide authored collision,
+    /// material transparency tests, horizontal wall collision or an independent source lifetime.</remarks>
+    public ICameraCollisionProvider CreateGeometryCollisionProvider(float eyeHeight, float maximumStepHeight,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken = default) =>
+        _controller.CreateGeometryCollisionProvider(eyeHeight, maximumStepHeight, maximumRayDistance,
+            maximumTriangles, cancellationToken);
+
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController => _controller;
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>

@@ -45,3 +45,7 @@ under `notices/Slfx77.Multitool.Core/Inspection`. Core's package license express
 is `0BSD`. Historical build and package evidence retains the MIT notice and
 license bytes distributed by those earlier checkpoints; this change does not
 rewrite that evidence or claim validation of a newly built package.
+
+`SceneSurfaceQuery` reuses the same attributed triangle intersection helper for
+nearest posed-surface queries. Its bounds cache, source-domain checks and bounded
+query orchestration are newly authored; it does not import game collision policy.

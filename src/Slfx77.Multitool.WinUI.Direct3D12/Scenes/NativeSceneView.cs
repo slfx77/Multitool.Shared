@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
 
@@ -22,6 +23,10 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         _controller = new NativeSceneController(this);
         _controller.StateChanged += OnControllerStateChanged;
     }
+
+    /// <summary>Exposes the retained viewport as an accessible group while preserving native descendant peers.</summary>
+    /// <returns>A peer associated with this view and its application-provided automation properties.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NativeSceneViewAutomationPeer(this);
 
     /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
     public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;

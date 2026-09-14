@@ -670,24 +670,36 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await WaitForSplitterStateAsync(() => _splitter.IsLoaded, "The original splitter did not finish loading before its lifecycle case.");
         var index = _columns.Children.IndexOf(_splitter);
         Require(index >= 0 && _splitter.IsLoaded, "The lifecycle case requires the original mounted native splitter.");
+        RecordSplitterLifetimeState("before-state-capture");
         var oldStyle = _splitter.Style;
         var oldName = _splitter.ReadLocalValue(AutomationProperties.NameProperty);
         var oldBinding = _splitter.GetBindingExpression(AutomationProperties.NameProperty)?.ParentBinding;
         var oldKey = _splitter.ReadLocalValue(SplitterPresentation.NameKeyProperty);
         var oldContext = _splitter.ReadLocalValue(Slfx77.Multitool.WinUI.Localization.Localization.ContextProperty);
         var oldLanguage = _localization.Language.Language;
+        RecordSplitterLifetimeState("before-loaded-observer");
         _splitter.Loaded += OnSplitterLoaded;
+        RecordSplitterLifetimeState("after-loaded-observer");
         _splitter.Unloaded += OnSplitterUnloaded;
+        RecordSplitterLifetimeState("after-unloaded-observer");
         var nameToken = _splitter.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnSplitterNameChanged);
+        RecordSplitterLifetimeState("after-name-observer");
         List<Exception> failures = new();
         try
         {
+            RecordSplitterLifetimeState("before-baseline-reset");
             _splitter.ClearValue(AutomationProperties.NameProperty);
+            RecordSplitterLifetimeState("after-name-reset");
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            RecordSplitterLifetimeState("after-key-reset");
             Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
+            RecordSplitterLifetimeState("after-context");
             _localization.Language.SetLanguage("en-US");
+            RecordSplitterLifetimeState("after-language");
             _splitter.Style = (Style)Application.Current.Resources["MultitoolColumnSplitterStyle"];
+            RecordSplitterLifetimeState("after-style");
             await AdvanceLayoutAsync();
+            RecordSplitterLifetimeState("after-layout");
             await WaitForSplitterNameAsync("Resize panel widths", "mounted-baseline");
             Require(NativeSplitterName() == "Resize panel widths", "The mounted lifecycle baseline must expose its English native name.");
             Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is not null,
@@ -769,6 +781,23 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             }
         }
         if (failures.Count != 0) throw new AggregateException("The splitter lifecycle case or its cleanup failed.", failures);
+    }
+
+    /// <summary>Records mounted-tree and dispatcher state around lifecycle setup without reading native bindings or peers.</summary>
+    /// <param name="phase">The invariant observation point in the still-owned native window.</param>
+    private void RecordSplitterLifetimeState(string phase)
+    {
+        if (_splitterLifecycleReadiness.Count >= 32) return;
+        _splitterLifecycleReadiness.Add(new
+        {
+            phase, uiThread = DispatcherQueue.HasThreadAccess, threadId = Environment.CurrentManagedThreadId,
+            context = SynchronizationContext.Current?.GetType().FullName,
+            loaded = _splitter.IsLoaded, visible = _splitter.Visibility.ToString(),
+            rootLoaded = _root.IsLoaded, columnsLoaded = _columns.IsLoaded,
+            inOriginalParent = ReferenceEquals(VisualTreeHelper.GetParent(_splitter), _columns),
+            hasRoot = _splitter.XamlRoot is not null, width = _splitter.ActualWidth, height = _splitter.ActualHeight,
+            panelCollapsed = _left.IsCollapsed, loads = _splitterLoads, unloads = _splitterUnloads
+        });
     }
 
     /// <summary>Waits for the exact expected native name after asynchronous style/loading reconciliation and records the actual observations.</summary>

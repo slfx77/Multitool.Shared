@@ -90,6 +90,14 @@ separately reviewed captures and normal exit. Pseudo-localized Audio inspector
 clipping and remaining domain wording stay open; broad request races and complete
 application migration are not established.
 
+AWE [Scripts filtering](awt-scripts-filter-20260914.md) passes at `a94d1553` /
+Shared `64862fdd`: the actual shared filter replaces the local matching loop,
+with 628 portable passes / 191 explicit corpus skips and 608 native observations.
+Four captures were separately reviewed and the application exits normally.
+Selected dialogue survives retained results; exclusion stops/resets playback;
+hidden same-file/cross-file references and Back navigation pass. Archive's GUI/CLI
+batch extraction is the next active operation increment; other pins remain fixed.
+
 [Shared registration](explore-registration-native-20260914.md) passes 10/69 at
 `4a50477`, and [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass
 15/164 consecutively on that same payload. The production splitter helper remains

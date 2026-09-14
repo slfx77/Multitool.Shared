@@ -3,17 +3,24 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: adopt Shared filtering in AWE's Scripts Objects/Lines browser.**
-The last accepted checkpoint is AWE `3e54e624` / Shared `64862fdd`, with the
-workflow-status results below. Active source work is confined to
-`ScriptsTab.xaml.cs`, its existing `ScriptsTab.Audio.cs` disposal path, the
-script-row types, the application `Core/Browsing/ScriptSearchFields.cs` adapter
-and focused adapter tests. Shared retains its current pin and controller.
-The next gate is selection/dialogue continuity through filtering, followed by
-hidden-target reference navigation and source replacement in the actual GUI.
-Two new synthetic GAM fixtures total 491 bytes; existing dialogue/PCM fixtures
-are reused in place. No new clone, worktree, backup generation or payload copy
-is part of this increment.
+**Current task: share AWE's Archive original-export batch between GUI and CLI.**
+The latest accepted checkpoint is AWE `a94d1553` / Shared `64862fdd`:
+[Scripts filtering](docs/awt-scripts-filter-20260914.md) now uses the existing
+Shared controller. The portable suite passes 628 cases with 191 explicit corpus
+skips. The GUI build passes with 20 existing application warnings; its matching
+payload passes 608 native observations and four separately reviewed captures,
+then exits normally with code 0. Filtering retains selected details and playback,
+exclusion stops and resets dialogue, and hidden same-file/cross-file links and
+Back navigation pass. The source-review reconciliation of a queued text change
+was not deliberately forced as a native interleaving.
+
+Active implementation now covers the Archive GUI/CLI batch callers, the existing
+`AweOperations` registry, a cabinet item adapter and focused portable tests.
+The next gate is unchanged CLI output/failure behavior and native partial export
+results with captured source ownership. Shared retains its current pin; its
+existing `SequentialOperation` supplies ordered execution. Other export lifetimes
+and counters remain separate work. Tiny existing cabinet fixtures are reused in
+place. No clone, worktree, backup generation or payload copy is part of this work.
 
 AWE remains the only active consumer. Neversoft, Bethesda and Oregon Trail retain
 their recorded pins. All six milestones, original IDs, TB1–TB6 and unfinished
@@ -23,9 +30,9 @@ acceptance remain in scope. The all-application architecture gate passed at
 
 | Active location | Files / committed state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `3e54e624` pins Shared `64862fdd`: window/context/folder binding, seven folder panes, existing model viewer and two focused source reviews | Scoped footer/routing/media/Archive check passes; preserve remaining application acceptance work |
+| AWE integration checkout | `a94d1553` pins Shared `64862fdd`: Scripts shared filtering and adapter tests are committed; Archive batch extraction is active | Scripts portable and native checks pass; next verify the shared Archive batch in both entry points |
 | Shared implementation checkout | `64862fdd`: `Core/Workflows/WorkflowStatus*`, `WinUI/Workflows/ScopedWindowWorkflowServices.cs`, `Controls/ExploreShell.cs`, portable tests and the native registration probe are committed | Shared Core passes 673/6 and native registration passes 15/107; application acceptance remains separate |
-| Shared main | This record, the bounded workflow/foundation/program updates and [status evidence](docs/workflow-status-ownership-20260914.md) | Record this accepted component; keep historical route/splitter evidence and broader gaps separate |
+| Shared main | This record, [Scripts evidence](docs/awt-scripts-filter-20260914.md) and historical [status evidence](docs/workflow-status-ownership-20260914.md) | Keep each result tied to its own committed source and payload; broader gaps remain separate |
 
 [Workflow status ownership](docs/workflow-status-ownership-20260914.md) now has a
 shared implementation and committed AWE adoption. Status carries its admitted
@@ -162,7 +169,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | HEAD `64862fdd`; workflow status Core passes 673/6 and native registration passes 15/107. Earlier splitter lifecycle evidence remains `4a50477`; production helper remains `fe610d3`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `3e54e624` / Shared `64862fdd` commits analyzer-corrected status adoption; Build 2 passes with 20 emitted application warnings. Scoped actual footer/routing acceptance passes 786 observations / 43 exact readings; historical Build 1 is separately recorded. Earlier routing and Models acceptance retain their original source. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `a94d1553` / Shared `64862fdd` commits shared Scripts filtering. Portable 628/191 and native 608 observations / four captures pass with normal exit. Archive batch extraction is active. Earlier status, routing and Models acceptance retain their original source. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

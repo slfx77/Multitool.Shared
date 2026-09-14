@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "status": "Committed implementation and integration, ordinary portable tests, Windows GUI build and scoped actual native/pixel acceptance passed; broader migration remains open.",
+  "stages": {
+    "sharedImplementation": "Existing pinned BrowserFilterController reused without Shared source changes.",
+    "aweIntegration": "Committed at a94d155; local matching and item collection removed.",
+    "portableAcceptance": "passed on Windows: 628 succeeded, 191 explicit corpus-filter skips, 0 failures; all 13 new producer cases executed",
+    "nativeAcceptance": "passed: dialogue and GAM segments, 608 observations, four separately reviewed captures and normal exit on a94d155 / Shared648",
+    "releaseReadiness": "not established",
+    "guiBuild": "passed on committed a94d155 / Shared648"
+  },
+  "aweSourceCommit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+  "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "baseline": {
+    "aweCommit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+    "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "acceptance": "docs/workflow-status-ownership-20260914.md",
+    "scope": "Prior status/routing pass: 786 observations, 43 exact footer readings, eight reviewed captures and normal exit. It does not validate the newly compiled filtering increment."
+  },
+  "implementation": {
+    "sharedOwner": "Slfx77.Multitool.Core.Browsing.BrowserFilterController<ListRow> retains the read-only projection and literal ordinal-ignore-case matching.",
+    "adapter": "AweMultitool.Core.Browsing.ScriptSearchFields supplies the existing object captions, ordered property names/display values and displayed line text.",
+    "selection": "The existing native ItemList keeps its original visible selected row during reset; exclusion restores file details and retires dialogue. Identical ordered results do not reset the shared collection.",
+    "queryOrdering": "Source replacement synchronously admits visible FilterBox.Text within the existing projection guard before replacing borrowed rows.",
+    "navigation": "Existing original array indices, same/cross-level links, Back stack and clearing a filter for hidden targets remain.",
+    "ownership": "Current BrowserSession/source guards, leases, exports, status authority, NativeMediaSession, row-resolution cancellation and aggregate pane disposal retain their owners.",
+    "typeExtraction": "Four Script*Row types move from ScriptsRows.cs into matching files; ScriptObjectRow.Matches is removed."
+  },
+  "sourceReview": {
+    "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "commit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+    "gitPath": "docs/validation/scripts-filter-adoption-review-20260914.json",
+    "gitBlobBytes": 34018,
+    "gitBlobSha256": "165eae186d8601e3727a168658760bf1159194047666aea96b12357372632a6c",
+    "authoredCallableSpans": 28,
+    "files": [
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs",
+        "bytes": 22693,
+        "sha256": "c224e09871cdd49732ff9d8e489162cf27f55d78631fa476fe89e4edfada3512",
+        "lfSha256": "5d7e73ff45d2106634b212eeeca170e94a6df55183aabd2ba5cbf9d811fb1d88",
+        "baselineGitBlobLfSha256": "9a8df574e98dc340591597d7f3ed24c204b8a999d1cf00ceaf71775e327e0a7a"
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsTab.Audio.cs",
+        "bytes": 11299,
+        "sha256": "edcd6406fb4726046c349f2595207b16b50c792ca699cdcac1c1abd0797f182e",
+        "lfSha256": "cbc8f68913ab257bed78f98898065fcd8815d8073028326eb86ab35fe25cf93d",
+        "baselineGitBlobLfSha256": "580bfcf6d246556f6faf856c5b42f08cc4fa878c8b10e8218c4d6dd701f2d918"
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptFileRow.cs",
+        "bytes": 357,
+        "sha256": "bbe8b99504ddb61d1b731c5b38283384fe752f2c1afba9ceb3cc49b5088267be",
+        "lfSha256": "6a862cfa3979c7c83c31176a0008f704f65274e03a3ad0ed8a70ab6e9e360803",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptLineRow.cs",
+        "bytes": 337,
+        "sha256": "8ad9ed212fc5744613b072efb600937e3501f57d0847565e128cdbf536b80681",
+        "lfSha256": "69164098ae0cfdddfb30e2a7edf2ec9ce91b5529e2547dfdad37e1747e271ecd",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptObjectRow.cs",
+        "bytes": 498,
+        "sha256": "b96ab4ee6bf530734dbc7304a072045249659d43fb6ae4dda5636f4bd6541887",
+        "lfSha256": "d726346051b6bda48aaa2cac5665401b176afcc61015dda453e2fec023238e91",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptTableRow.cs",
+        "bytes": 829,
+        "sha256": "7cb7e871743955f97b575f4b11eca56341675b7999739d1682c65b656dc225b2",
+        "lfSha256": "da48f420c9818402c8452311e65db330ae8474db632ad59cc6996c7e2d11653b",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/Core/Browsing/ScriptSearchFields.cs",
+        "bytes": 1654,
+        "sha256": "c7c78b80474aa17a10e8656d21d61e45fefc4b9f646edd6369dced031aa076d5",
+        "lfSha256": "d3deafb5ee1040ec0c6bdcc4f56d8c40ab6924657ad7ff0b185204a25ea1edb1",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "tests/AweMultitool.Tests/Core/Browsing/ScriptSearchFieldsTests.cs",
+        "bytes": 6300,
+        "sha256": "8ddf7e2c17209e84594bb0580e67b4c6558869d4fa2762653c3918860ac95f99",
+        "lfSha256": "dc497253c9cf6305cb3b913f8eb0e0bf747e8d9e77fd8efb0a21cfe345efbb79",
+        "baselineGitBlobLfSha256": null
+      }
+    ],
+    "removedFiles": [
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsRows.cs",
+        "baselineGitBlobLfSha256": "e53803102d5b8af72f111530040ec0b5158f2ca7f5003a3798bc4da8f749e201",
+        "reason": "Four unchanged-identity row types moved to matching files. ScriptObjectRow.Matches was removed because Shared now implements matching through ScriptSearchFields."
+      }
+    ],
+    "independentReview": "Read-only current diff and all 13 producer cases had no source blocker. That source review alone did not establish deferred native SelectionChanged/player continuity; the subsequent actual consumer result is recorded separately below."
+  },
+  "portableTests": {
+    "status": "passed",
+    "newCases": 13,
+    "path": "tests/AweMultitool.Tests/Core/Browsing/ScriptSearchFieldsTests.cs",
+    "coverage": [
+      "7 object-caption/class-summary/link/property-name/property-value cases, including the second duplicate-name value.",
+      "Invariant real/word property display under fr-FR.",
+      "3 lazy earlier-field matches before an intentionally invalid later payload; full nonmatch still surfaces the original formatting failure.",
+      "Line display text excludes index, byte-count and unrelated parsed-field metadata.",
+      "Existing displayed empty-line fallback remains searchable."
+    ],
+    "name": "ScriptsFilterAwtTest1",
+    "sourceCommit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+    "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "platform": "Windows x64, Release net10.0",
+    "total": 819,
+    "passed": 628,
+    "failed": 0,
+    "skipped": 191,
+    "skipReason": "Existing explicit corpus-test filtering; these skipped tests were not executed.",
+    "durationSeconds": 6.567,
+    "wallSeconds": 8.5320777,
+    "sourceCleanBeforeAndAfter": true,
+    "receiptDirectory": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtTest1"
+  },
+  "builds": [
+    {
+      "name": "ScriptsFilterAwtBuild1",
+      "sourceCommit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "passed",
+      "mode": "portable test/application build on Windows",
+      "warnings": 25,
+      "errors": 0,
+      "sdkSeconds": 20.27,
+      "wallSeconds": 22.6657316,
+      "warningInterpretation": "25 emitted existing diagnostics; no warning lines for the new producer or its test file. Other existing warnings are not repaired by this increment.",
+      "sourceCleanBeforeAndAfter": true,
+      "managedAssemblyPdbPairs": 5,
+      "correspondencePath": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/test-assembly-correspondence.json",
+      "correspondenceScope": "Test runner and authored/patched managed dependencies verified against current source; no copied payload or native GUI acceptance."
+    },
+    {
+      "name": "ScriptsFilterAwtGuiBuild1",
+      "sourceCommit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "passed",
+      "mode": "Windows x64 Release GUI build",
+      "warnings": 20,
+      "errors": 0,
+      "sdkSeconds": 47.29,
+      "wallSeconds": 49.3761181,
+      "warningInterpretation": "20 emitted existing application warnings; no zero-warning or broad diagnostic-remediation claim.",
+      "sourceCleanBeforeAndAfter": true,
+      "managedAssemblyPdbPairs": 6,
+      "runtimeFiles": 641,
+      "runtimeBytes": 249099664,
+      "correspondencePath": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/payload-runtime-correspondence.json"
+    }
+  ],
+  "fixturePreparation": {
+    "manifest": "TestOutput/awt-post-gui-20260914/scripts-filter-fixture-v1/expected.json",
+    "provenance": "Synthetic fixtures authored for Scripts shared filtering and reference navigation. No private game bytes. Existing reader defines big-endian GAM records, length-prefixed Latin-1 text and wrapping raw-word checksums.",
+    "files": [
+      {
+        "path": "alpha.gam",
+        "bytes": 342,
+        "sha256": "c82c39c80bca68dce7b784ef5b2d3910a8c5526f31b8cf84471de7c7c5798454",
+        "levelId": "ALFA",
+        "objects": [
+          {
+            "index": 0,
+            "classCode": "SWT1",
+            "properties": [
+              {
+                "name": "ObjectTag",
+                "kind": 1,
+                "value": "SwitchAlpha"
+              },
+              {
+                "name": "ToggleObject",
+                "kind": 1,
+                "value": "DoorTarget"
+              },
+              {
+                "name": "MarkerName",
+                "kind": 1,
+                "value": "Amber Key"
+              },
+              {
+                "name": "MarkerName",
+                "kind": 1,
+                "value": "Second Marker"
+              },
+              {
+                "name": "Rate",
+                "kind": 3,
+                "value": 12.5
+              },
+              {
+                "name": "Count",
+                "kind": 6,
+                "value": 37
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "classCode": "TGT1",
+            "properties": [
+              {
+                "name": "ObjectTag",
+                "kind": 1,
+                "value": "DoorTarget"
+              },
+              {
+                "name": "NextTrigger",
+                "kind": 1,
+                "value": "RemoteBeta"
+              },
+              {
+                "name": "LevelName",
+                "kind": 1,
+                "value": "beta.gam"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "classCode": "EXT1",
+            "properties": [
+              {
+                "name": "ObjectTag",
+                "kind": 1,
+                "value": "SpareAlpha"
+              },
+              {
+                "name": "Note",
+                "kind": 1,
+                "value": "No wiring"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "beta.gam",
+        "bytes": 149,
+        "sha256": "d0d3a0db927217150aa8b3496d5d68620636897fc01f1fc728c5c8b11df824ff",
+        "levelId": "BETA",
+        "objects": [
+          {
+            "index": 0,
+            "classCode": "TGT2",
+            "properties": [
+              {
+                "name": "ObjectTag",
+                "kind": 1,
+                "value": "RemoteBeta"
+              },
+              {
+                "name": "Note",
+                "kind": 1,
+                "value": "Remote endpoint"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "classCode": "EXT2",
+            "properties": [
+              {
+                "name": "ObjectTag",
+                "kind": 1,
+                "value": "SpareBeta"
+              },
+              {
+                "name": "Note",
+                "kind": 1,
+                "value": "Unlinked endpoint"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "expectedLinks": [
+      {
+        "sourceFile": "alpha.gam",
+        "sourceIndex": 0,
+        "property": "ToggleObject",
+        "targetFile": "alpha.gam",
+        "targetIndex": 1,
+        "tag": "DoorTarget"
+      },
+      {
+        "sourceFile": "alpha.gam",
+        "sourceIndex": 1,
+        "property": "NextTrigger",
+        "targetFile": "beta.gam",
+        "targetIndex": 0,
+        "tag": "RemoteBeta"
+      }
+    ],
+    "expectedAlphaQueries": [
+      {
+        "query": "SWT1",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": "markERname",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": "Amber Key",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": "Second Marker",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": "12.5",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": "37",
+        "tags": [
+          "SwitchAlpha"
+        ]
+      },
+      {
+        "query": " Amber Key ",
+        "tags": []
+      },
+      {
+        "query": " \t ",
+        "tags": [
+          "SwitchAlpha",
+          "DoorTarget",
+          "SpareAlpha"
+        ]
+      },
+      {
+        "query": "DoorTarget",
+        "tags": [
+          "SwitchAlpha",
+          "DoorTarget"
+        ]
+      }
+    ],
+    "existingDialogue": [
+      {
+        "path": "Dialogue/scene.sbt",
+        "bytes": 84,
+        "sha256": "0908985d981953f903b8505ca0622d5e6bc3518723d5c5cf19c2703f08a481dc"
+      },
+      {
+        "path": "VO/scene/sceneaaa.sbv",
+        "bytes": 960044,
+        "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b"
+      }
+    ],
+    "existingDialogueRoot": "C:/dev/Multitool/Multitool.Shared/TestOutput/pending-image-extraction/dialogue-navigation-fixture",
+    "existingFixtureMutation": "none"
+  },
+  "baselineParser": {
+    "resultPath": "TestOutput/awt-post-gui-20260914/ScriptsFilterFixtureBaseline1/result.json",
+    "kind": "Read-only fixture inspection using prior verified committed payload",
+    "builtSourceCommit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+    "builtSharedCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "payloadReceipt": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/payload-runtime-correspondence.json",
+    "executableSha256": "9B2E2592A91628190FE2041BCE99E304EC220395A16112E70D3D184529C0D4FA",
+    "fixtureManifestSha256": "F171E12A8452313B5E272C7E87627E2FF1D144981D3BCA5D0E8B7A0277D9A71C",
+    "exitCode": 0,
+    "pid": 54088,
+    "limitation": "Current Scripts filter edits are not compiled or accepted by this baseline parser check.",
+    "observed": "Both files parsed: five objects across five classes; alpha includes the duplicate MarkerName values and invariant 12.5/37.",
+    "acceptanceBoundary": "Read-only inspection by the already verified baseline executable validates fixture encoding only. It supplies no new-filter, new-build, linked-navigation or native-selection acceptance."
+  },
+  "native": {
+    "name": "ScriptsFilterAwtGui1",
+    "status": "passed within recorded Scripts filtering/navigation/dialogue-lifecycle scope",
+    "sourceCommit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+    "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "pid": 56396,
+    "hwnd": 27329766,
+    "startedUtc": "2026-09-14T20:05:17.7431936Z",
+    "finishedUtc": "2026-09-14T20:05:40.7289781Z",
+    "observations": 608,
+    "observationKinds": {
+      "native-input-dpi-context": 1,
+      "activation": 1,
+      "native-id-retrieval": 524,
+      "native-raw-id-search": 7,
+      "language": 1,
+      "filter-projection": 24,
+      "dialogue-stopped": 4,
+      "dialogue-clock-advanced": 10,
+      "dialogue-semantic-retention": 8,
+      "capture-dialogue-filter-retained-playing": 1,
+      "complete-native-absence": 6,
+      "excluded-preview-lifecycle": 2,
+      "capture-dialogue-filter-excluded-overview": 1,
+      "native-picker": 2,
+      "source-opened": 2,
+      "object-projection": 12,
+      "capture-gam-cross-level-target": 1,
+      "capture-dialogue-prepared-after-source-return": 1
+    },
+    "dialogueFilterCompleted": true,
+    "gamFilterCompleted": true,
+    "completed": true,
+    "passed": true,
+    "normalExitCode": 0,
+    "hwndGone": true,
+    "cleanupFailures": [],
+    "preferencesRestored": true,
+    "payloadUnchanged": true,
+    "fixtureUnchanged": true,
+    "helper": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\scripts-filter-native-v1.ps1",
+      "sha256": "CDB37060B54987C96A8EBEF8DE0517934704BA262E3E894C077BD53ADC79E146"
+    },
+    "payloadReceipt": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\ScriptsFilterAwtGuiBuild1\\payload-runtime-correspondence.json",
+      "sha256": "A560C97554930924196676F37E268E76DFC45F196426366567F5C29AD50EFBE1",
+      "verifiedFiles": 641
+    },
+    "acceptancePath": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/acceptance.json",
+    "acceptanceSha256": "8827fb55fa4996a1ecde302972a9413000301ad4acc8b7c31e369ef934b71b69",
+    "retainedPlayingQueryChecks": [
+      {
+        "position": 0.5728125,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 0.8810416999999999,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 1.1914583,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 1.4729374999999998,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 1.7583958,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 2.0667083,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      },
+      {
+        "position": 7.745749999999999,
+        "factRuntimeId": [
+          42,
+          11076788,
+          4,
+          112
+        ],
+        "selection": "scene\ta\ta\ta\tspeaker\tNavigation silence",
+        "playerRuntimeId": [
+          42,
+          11076788,
+          4,
+          129
+        ],
+        "stage": "retained-dialogue-query"
+      }
+    ],
+    "excludedPreviewChecks": [
+      {
+        "nativeStockState": {
+          "playName": "Play",
+          "maximum": 100.0,
+          "reset": true,
+          "readable": true,
+          "secondsWhenRangeValid": 0.0,
+          "minimum": 0.0,
+          "value": 0.0
+        },
+        "selected": false,
+        "limit": "",
+        "stage": "metadata-exclusion",
+        "visible": false
+      },
+      {
+        "nativeStockState": {
+          "playName": "Play",
+          "maximum": 100.0,
+          "reset": true,
+          "readable": true,
+          "secondsWhenRangeValid": 0.0,
+          "minimum": 0.0,
+          "value": 0.0
+        },
+        "selected": false,
+        "limit": "",
+        "stage": "restore-without-autoplay",
+        "visible": false
+      }
+    ],
+    "explicitStoppedChecks": [
+      {
+        "playName": "Play",
+        "position": 0.0,
+        "stage": "initial-selection"
+      },
+      {
+        "playName": "Play",
+        "position": 0.0,
+        "stage": "explicit-reselection"
+      },
+      {
+        "playName": "Play",
+        "position": 0.0,
+        "stage": "navigation-return"
+      },
+      {
+        "playName": "Play",
+        "position": 0.0,
+        "stage": "fresh-stopped-dialogue-after-source-return"
+      }
+    ],
+    "rawVisualReview": {
+      "scope": "Root reviews captured pixels separately.",
+      "completed": false
+    },
+    "visualReview": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/visual-review.json",
+      "bytes": 2829,
+      "sha256": "2c8849a6bd7b7613110b50273586b17a68bef2b2c9155ee1683878339eb02254",
+      "completed": true,
+      "images": [
+        {
+          "file": "dialogue-filter-retained-playing.png",
+          "bytes": 115931,
+          "sha256": "2da44fb10e12287437c248db28762f0abc210c69f38186e2cc40d55489c83091",
+          "inspectedBy": "root using view_image",
+          "observation": "The selected Line 1 remains displayed with matched dialogue and native transport at 0:08 / 1:00 with Pause. Rounded panels and transport render correctly. The cleared search displays both authored lines; continuity across the earlier matching queries is established by the native trace, not this still image."
+        },
+        {
+          "file": "dialogue-filter-excluded-overview.png",
+          "bytes": 87893,
+          "sha256": "2615a4f79c00a36933bf205849f7e828a39e12b21a14fc9f37adeb83a8c0b2d7",
+          "inspectedBy": "root using view_image",
+          "observation": "The literal line 1 query has no visible rows. The inspector displays the scene dialogue-table overview, and no media controls remain visible."
+        },
+        {
+          "file": "gam-cross-level-target.png",
+          "bytes": 104338,
+          "sha256": "1d34e7db1821ad624ee40dacaa838512d45bcd836b5a05129919123215380a0a",
+          "inspectedBy": "root using view_image",
+          "observation": "The beta file and RemoteBeta object are selected. The inspector shows its exact TGT2 identity, properties and incoming DoorTarget / NextTrigger / alpha reference; the object filter is clear and Back is available."
+        },
+        {
+          "file": "dialogue-prepared-after-source-return.png",
+          "bytes": 116242,
+          "sha256": "63809505769d1c7ed85fbdf85bef6ce7911cc447a069edc322bbca6e5438b65f",
+          "inspectedBy": "root using view_image",
+          "observation": "After returning to the dialogue source and explicitly selecting its voice line, the matched details and native transport render at 0:00 / 1:00 with Play. No autoplay is visible."
+        }
+      ],
+      "limitations": [
+        "Silent PCM validates presentation and lifecycle, not audible codec fidelity.",
+        "Native trace establishes retained identity and clock movement; still images alone do not.",
+        "This run does not establish export, broad theme/localization/DPI, late heavy decoder disposal, or complete application migration acceptance.",
+        "Existing English domain detail values and text truncation in compact list columns remain outside this filtering increment."
+      ],
+      "rawEvidencePolicy": "The original acceptance.json and its visualReview.completed=false flag are preserved; this separate hash records the completed pixel review."
+    },
+    "limitations": [
+      "Synthetic dialogue and linked GAM; no private-corpus, custom-codec, audible-content, exporter or full migration acceptance.",
+      "Native selected row semantics and exact details/fact/player peers are checked; changed projections may recreate ListViewItem containers.",
+      "Invisible stock playback peers may retire on source clear. If their state cannot be read, complete native absence plus explicit reselection/prepared-zero is recorded; hidden-clock reset then remains a source-reviewed rather than directly sampled fact.",
+      "Only visible bounded two/three-row projections are counted; any unexpected offscreen row rejects the fixture observation.",
+      "No splitter drags, language matrix, DPI/theme matrix or active decoder shutdown race. All original preference bytes are restored after owned exit."
+    ],
+    "queuedTextChangeBoundary": "Source review verifies synchronous query admission. The native route test does not establish that a queued TextChanged/file-selection interleaving was forced."
+  },
+  "limits": [
+    "No complete Scripts/AWE migration, original requirement or TB1-TB6 completion is claimed. Other consumers and Shared pin remain unchanged.",
+    "No game-engine behavior, private-corpus, audible content, custom codec, exporter, DPI/theme matrix, full localization, other-platform or release acceptance is supplied by fixture preparation or source review.",
+    "Retained selection/details and nonresetting playback pass this bounded two-line native fixture. A queued TextChanged/file-selection interleaving was not deliberately induced; synchronous query reconciliation remains source-reviewed.",
+    "The current source review hashes supersede affected spans only; the broader callable inventory and analyzer program remain open.",
+    "Existing English domain-detail values and truncation in compact list columns remain broader UI work; these are not claimed as repaired by the filtering increment."
+  ],
+  "receipts": [
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/scripts-filter-adoption-review-20260914.json",
+      "bytes": 34018,
+      "sha256": "165eae186d8601e3727a168658760bf1159194047666aea96b12357372632a6c"
+    },
+    {
+      "path": "docs/validation/workflow-status-ownership-20260914.json",
+      "bytes": 86762,
+      "sha256": "90fc350a4f4ebb4beeb72e39bd94a21b6e82985570ae65876188f99689cc2c25"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-filter-fixture-v1/alpha.gam",
+      "bytes": 342,
+      "sha256": "c82c39c80bca68dce7b784ef5b2d3910a8c5526f31b8cf84471de7c7c5798454"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-filter-fixture-v1/beta.gam",
+      "bytes": 149,
+      "sha256": "d0d3a0db927217150aa8b3496d5d68620636897fc01f1fc728c5c8b11df824ff"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-filter-fixture-v1/expected.json",
+      "bytes": 4602,
+      "sha256": "f171e12a8452313b5e272c7e87627e2ff1d144981d3bca5d0e8b7a0277d9a71c"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterFixtureBaseline1/result.json",
+      "bytes": 678,
+      "sha256": "07c5b8827b6169789a783ca7289259a45a7d4b70e87aacecfacba4796e1bac70"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterFixtureBaseline1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterFixtureBaseline1/stdout.txt",
+      "bytes": 975,
+      "sha256": "6a01be1b220be493fa4af3b3924f6ca62994f33e38390ead3947ac65e64fad2d"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-filter-native-v1.ps1",
+      "bytes": 55188,
+      "sha256": "cdb37060b54987c96a8ebef8de0517934704ba262e3e894c077bd53adc79e146"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-filter-native-v1.md",
+      "bytes": 4047,
+      "sha256": "19b3cba4906b1c0c6cfc09e30f27e029c2ec0bd2df3f5e2b09cf81b4d677b218"
+    },
+    {
+      "path": "TestOutput/pending-image-extraction/dialogue-navigation-fixture/Dialogue/scene.sbt",
+      "bytes": 84,
+      "sha256": "0908985d981953f903b8505ca0622d5e6bc3518723d5c5cf19c2703f08a481dc"
+    },
+    {
+      "path": "TestOutput/pending-image-extraction/dialogue-navigation-fixture/VO/scene/sceneaaa.sbv",
+      "bytes": 960044,
+      "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/pdb-AweMultitool.json",
+      "bytes": 92161,
+      "sha256": "515cd0cb50972c04962ee3d8c26e6d3c6a12571e665391c498dbef8f5dcac0db"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/pdb-AweMultitool.Tests.json",
+      "bytes": 38705,
+      "sha256": "05b617363eb7c07c2cdcd4d20ab12c4a320c1dc6a13f44710842edb8dc9a5341"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43504,
+      "sha256": "382d9d0ebf8aace6a0d48379af60a3beba54c7cb1fc7391868cac9154e3198d1"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 58208,
+      "sha256": "b559a6759cee99f91eb3c6e0cddc41d7eaa287b030834790e6e30b5175a38297"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16419,
+      "sha256": "e362a6da3eb06618e71659c26d6f4c99b1db41b10a6e9209ab7eddc4d660873d"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/result.json",
+      "bytes": 596,
+      "sha256": "55715caf30c1c1f6ebbd6de1b6f4e058359d4a6d99578e15c12ba2a795ad9c3f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/stdout.txt",
+      "bytes": 22024,
+      "sha256": "f0e34378b137e0edd6b02fe721bf1f97482b1b34ebc05609230fb1afb5c15e21"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtBuild1/test-assembly-correspondence.json",
+      "bytes": 1966,
+      "sha256": "d9cc40b7d49c79ffb071e8b3fb47388d7608c01976364b1fb509c092efed5536"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtTest1/result.json",
+      "bytes": 595,
+      "sha256": "9524ca7a483c9ea42011300380a02c1716939737fb9753b9f6b2d5b8eedc8eb4"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtTest1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtTest1/stdout.txt",
+      "bytes": 36580,
+      "sha256": "bce46c14353b0976f06099056dd8b1bfad31727a27374b7c55645a90c9c62288"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "a560c97554930924196676f37e268e76dfc45f196426366567f5c29ad50efbe1"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-AweMultitool.json",
+      "bytes": 128640,
+      "sha256": "21533f30949a06fff3d9f926438b8ee4013385fb5c1402d5ce66cb1613be4b40"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "a1cb600d2b2bee017f266d6823c1f32802aa2426f443550fbeb5dfc3a692ffa2"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 58229,
+      "sha256": "2867d5bbf0b228f4ac04b28f9437826b761eaafc2b377a2ee78da8b93afccb7f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "53413cac9393121b31391f4e5784be692751416ab3b3c2b161b0b0e101116a61"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "a89e9fa76014d92a5026a9a1fa364c62556fbd79a477965a55a16be6cc0955cf"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 46869,
+      "sha256": "cfeeafad8d4704a56aa33eb7607dde212e8b57af4c422cf2eb87af01a1738ab6"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "dea27756cf7491db826c6b45ba073aa71ea8acb731ed321d8110eb272b4803bc"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ScriptsFilterAwtGuiBuild1/stdout.txt",
+      "bytes": 19378,
+      "sha256": "fb2ba74c3ae5af977d162160504de0c54eb68a1e8c9b904b66e40c2d4992dd12"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/acceptance.json",
+      "bytes": 291382,
+      "sha256": "8827fb55fa4996a1ecde302972a9413000301ad4acc8b7c31e369ef934b71b69"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/dialogue-filter-excluded-overview.png",
+      "bytes": 87893,
+      "sha256": "2615a4f79c00a36933bf205849f7e828a39e12b21a14fc9f37adeb83a8c0b2d7"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/dialogue-filter-retained-playing.png",
+      "bytes": 115931,
+      "sha256": "2da44fb10e12287437c248db28762f0abc210c69f38186e2cc40d55489c83091"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/dialogue-prepared-after-source-return.png",
+      "bytes": 116242,
+      "sha256": "63809505769d1c7ed85fbdf85bef6ce7911cc447a069edc322bbca6e5438b65f"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/gam-cross-level-target.png",
+      "bytes": 104338,
+      "sha256": "1d34e7db1821ad624ee40dacaa838512d45bcd836b5a05129919123215380a0a"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsFilterAwtGui1/visual-review.json",
+      "bytes": 2829,
+      "sha256": "2c8849a6bd7b7613110b50273586b17a68bef2b2c9155ee1683878339eb02254"
+    }
+  ],
+  "storageAndPublication": "No clone, worktree, payload copy or backup generation was created for this record; no public push or release occurred."
+}

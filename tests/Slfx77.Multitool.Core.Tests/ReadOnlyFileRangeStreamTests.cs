@@ -113,11 +113,14 @@ public sealed class ReadOnlyFileRangeStreamTests
         {
             if (arrayOverload)
             {
-                await range.ReadAsync(bytes, 0, bytes.Length, cancellation.Token);
+                // This case intentionally verifies the compatibility array overload.
+#pragma warning disable CA1835
+                _ = await range.ReadAsync(bytes, 0, bytes.Length, cancellation.Token);
+#pragma warning restore CA1835
             }
             else
             {
-                await range.ReadAsync(bytes.AsMemory(), cancellation.Token);
+                _ = await range.ReadAsync(bytes.AsMemory(), cancellation.Token);
             }
         });
         Assert.Equal(cancellation.Token, failure.CancellationToken);
@@ -161,7 +164,7 @@ public sealed class ReadOnlyFileRangeStreamTests
         if (asynchronous)
         {
             await Assert.ThrowsAsync<EndOfStreamException>(async () =>
-                await range.ReadAsync(bytes.AsMemory(), TestContext.Current.CancellationToken));
+                _ = await range.ReadAsync(bytes.AsMemory(), TestContext.Current.CancellationToken));
         }
         else
         {
@@ -186,7 +189,7 @@ public sealed class ReadOnlyFileRangeStreamTests
         Assert.False(fixture.Handle.IsClosed);
         Assert.Throws<ObjectDisposedException>(() => first.ReadByte());
         await Assert.ThrowsAsync<ObjectDisposedException>(async () =>
-            await first.ReadAsync(new byte[1], TestContext.Current.CancellationToken));
+            _ = await first.ReadAsync(new byte[1], TestContext.Current.CancellationToken));
         Assert.Equal(fixture.Bytes[5], sibling.ReadByte());
         var direct = new byte[1];
         Assert.Equal(1, RandomAccess.Read(fixture.Handle, direct, 8));

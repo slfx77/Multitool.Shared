@@ -7,6 +7,16 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Exercises actual ordered execution, observer boundaries, source-plan capture and retained prior work.</summary>
 public sealed class SequentialOperationTests
 {
+    private static readonly int[] FirstIndex = [0];
+    private static readonly int[] TwoIndices = [0, 1];
+    private static readonly int[] ThreeIndices = [0, 1, 2];
+    private static readonly int[] SingleInput = [7];
+    private static readonly string[] StartedTrace = ["start-0", "decode-0"];
+    private static readonly string[] CompletedTrace = ["start-0", "decode-0", "return-0", "complete-0",
+        "start-1", "decode-1", "return-1", "complete-1"];
+    private static readonly string[] ResultNames = ["result-0", "result-1"];
+    private static readonly bool[] MixedResults = [true, false, true];
+
     /// <summary>A held asynchronous adapter blocks the next item and completion observers run before the next start.</summary>
     [Fact]
     public async Task AsyncHandlersAreSerializedAndObserversRunInOrder()
@@ -42,7 +52,7 @@ public sealed class SequentialOperationTests
                 Interlocked.Decrement(ref active);
             }
         });
-        var request = new SequentialOperationRequest<int, string>(new[] { 0, 1 },
+        var request = new SequentialOperationRequest<int, string>(TwoIndices,
             (index, input) =>
             {
                 Assert.Equal(index, input);
@@ -58,13 +68,12 @@ public sealed class SequentialOperationTests
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
             Assert.False(execution.IsCompleted);
-            Assert.Equal(new[] { 0 }, calls.ToArray());
-            Assert.Equal(new[] { "start-0", "decode-0" }, order.ToArray());
+            Assert.Equal(FirstIndex, calls.ToArray());
+            Assert.Equal(StartedTrace, order.ToArray());
             release.TrySetResult();
             var results = await execution.WaitAsync(TimeSpan.FromSeconds(10), token);
-            Assert.Equal(new[] { "start-0", "decode-0", "return-0", "complete-0",
-                "start-1", "decode-1", "return-1", "complete-1" }, order.ToArray());
-            Assert.Equal(new[] { "result-0", "result-1" }, results.Select(item => item.Result));
+            Assert.Equal(CompletedTrace, order.ToArray());
+            Assert.Equal(ResultNames, results.Select(item => item.Result));
             Assert.Equal(0, Volatile.Read(ref active));
         }
         finally
@@ -95,7 +104,7 @@ public sealed class SequentialOperationTests
 
         Assert.Empty(original);
         Assert.Equal(3, request.Items.Count);
-        Assert.Equal(new[] { 0, 1, 2 }, results.Select(item => item.Index));
+        Assert.Equal(ThreeIndices, results.Select(item => item.Index));
         Assert.Same(first, results[0].Input);
         Assert.Same(second, results[1].Input);
         Assert.Same(first, results[2].Input);
@@ -115,14 +124,14 @@ public sealed class SequentialOperationTests
                 new byte[] { checked((byte)(input + 17)) }, token);
             return true;
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1, 2 }, completed: observed.Add);
+        var request = new SequentialOperationRequest<int, bool>(ThreeIndices, completed: observed.Add);
 
         var results = await new SequentialOperation<int, bool>(handler)
             .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal(new[] { true, false, true }, results.Select(item => item.Result));
+        Assert.Equal(MixedResults, results.Select(item => item.Result));
         Assert.Equal(results, observed);
-        Assert.Equal(new[] { 0, 1, 2 }, observed.Select(item => item.Index));
+        Assert.Equal(ThreeIndices, observed.Select(item => item.Index));
         Assert.Equal(new byte[] { 17 }, File.ReadAllBytes(Path.Combine(directory.Root, "0.bin")));
         Assert.Equal(new byte[] { 19 }, File.ReadAllBytes(Path.Combine(directory.Root, "2.bin")));
         Assert.Equal(2, Directory.GetFiles(directory.Root).Length);
@@ -149,14 +158,14 @@ public sealed class SequentialOperationTests
             cancellation.Cancel();
             return Task.FromResult(false);
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1, 2 }, completed: observed.Add);
+        var request = new SequentialOperationRequest<int, bool>(ThreeIndices, completed: observed.Add);
         var operation = new SequentialOperation<int, bool>(handler);
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             operation.ExecuteAsync(request, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
-        Assert.Equal(new[] { 0, 1 }, calls);
+        Assert.Equal(TwoIndices, calls);
         var completed = Assert.Single(observed);
         Assert.Equal(0, completed.Index);
         Assert.True(completed.Result);
@@ -203,7 +212,7 @@ public sealed class SequentialOperationTests
             calls.Add(input);
             return Task.FromResult(true);
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1, 2 },
+        var request = new SequentialOperationRequest<int, bool>(ThreeIndices,
             (index, _) =>
             {
                 starts.Add(index);
@@ -214,8 +223,8 @@ public sealed class SequentialOperationTests
             new SequentialOperation<int, bool>(handler).ExecuteAsync(request, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
-        Assert.Equal(new[] { 0, 1 }, starts);
-        Assert.Equal(new[] { 0 }, calls);
+        Assert.Equal(TwoIndices, starts);
+        Assert.Equal(FirstIndex, calls);
         Assert.Equal(0, Assert.Single(observed).Index);
     }
 
@@ -226,7 +235,7 @@ public sealed class SequentialOperationTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var observed = new List<SequentialOperationItemResult<int, bool>>();
         var handler = new SequentialTestOperation<int, bool>((_, _) => Task.FromResult(true));
-        var request = new SequentialOperationRequest<int, bool>(new[] { 7 }, completed: item =>
+        var request = new SequentialOperationRequest<int, bool>(SingleInput, completed: item =>
         {
             observed.Add(item);
             cancellation.Cancel();
@@ -253,13 +262,13 @@ public sealed class SequentialOperationTests
             calls.Add(input);
             return input == 1 ? Task.FromException<bool>(failure) : Task.FromResult(true);
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1, 2 }, completed: observed.Add);
+        var request = new SequentialOperationRequest<int, bool>(ThreeIndices, completed: observed.Add);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             new SequentialOperation<int, bool>(handler).ExecuteAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Same(failure, error);
-        Assert.Equal(new[] { 0, 1 }, calls);
+        Assert.Equal(TwoIndices, calls);
         Assert.Equal(0, Assert.Single(observed).Index);
     }
 
@@ -275,7 +284,7 @@ public sealed class SequentialOperationTests
             calls++;
             return Task.FromResult(true);
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1 },
+        var request = new SequentialOperationRequest<int, bool>(TwoIndices,
             (_, _) => throw failure, _ => completions++);
 
         var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
@@ -299,7 +308,7 @@ public sealed class SequentialOperationTests
             calls.Add(input);
             return Task.FromResult(true);
         });
-        var request = new SequentialOperationRequest<int, bool>(new[] { 0, 1 },
+        var request = new SequentialOperationRequest<int, bool>(TwoIndices,
             (index, _) => starts.Add(index),
             completed =>
             {
@@ -311,8 +320,8 @@ public sealed class SequentialOperationTests
             new SequentialOperation<int, bool>(handler).ExecuteAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Same(failure, error);
-        Assert.Equal(new[] { 0 }, starts);
-        Assert.Equal(new[] { 0 }, calls);
+        Assert.Equal(FirstIndex, starts);
+        Assert.Equal(FirstIndex, calls);
         Assert.True(Assert.Single(observed).Result);
     }
 }

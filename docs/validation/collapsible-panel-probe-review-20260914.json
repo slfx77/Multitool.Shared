@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "recordedDate": "2026-09-14",
-  "baseline": "f1b69c58ace386c253c659b522055b7348572934",
-  "scope": "Source-derived opt-in CollapsiblePanel native probe review only.35 new named callable bodies plus the existing App.OnLaunched route body with one new branch. No execution, build, native UI acceptance or repository-wide quality claim.",
+  "baseline": "c07479d0f239c5ecfe02626d72d22d1b83f2b639",
+  "scope": "Source-derived opt-in CollapsiblePanel native probe review only. 35 new named callable bodies plus the existing App.OnLaunched route body with one new branch. This revision corrects the first actual build error and adds native Group-peer assertions; no successful build, native UI acceptance or repository-wide quality claim.",
   "invalidationPolicy": "Any reviewed source/declaration change invalidates corresponding rows; production dependency changes require rechecking assertions and delegated behavior. Launcher records future commit/PDB/payload correspondence separately.",
   "hashDefinition": "SHA256 physical UTF8 LF files and exact tree-sitter declaration spans; whole-file hashes bind XML docs and field initializers.",
   "accounting": {
@@ -17,8 +17,8 @@
   "files": [
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "9302a96cff8ab06d82785b98ff2eb2949e39a4e12c5d03b94d2bdc3281ca74a9",
-      "bytes": 31300,
+      "sha256": "049df8d5dd5e349ac7d1f7acd258016301fa6c05bf8cbd567b02645d1a05dc61",
+      "bytes": 32179,
       "parserLimitations": [
         {
           "type": "identifier",
@@ -53,7 +53,7 @@
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
-      "sha256": "d64d453a1e10dae7caa88f6f2023d3a80d10cb47909a2893646c590fec19d8c1"
+      "sha256": "61a638f0ce2d711cbc30cf1d6996240b05c4e995ecb2b882c1477ed9a68b47a8"
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
@@ -66,6 +66,10 @@
     {
       "path": "src/Slfx77.Multitool.WinUI/Shell/WindowLifetime.cs",
       "sha256": "afc71b694706a323f61e6b8dda99629ce961397dd55252137d21fa5d27dbe17c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "sha256": "ca0a0b9e267d9338dd2907d6442eac596e5cd3e027cd93d59f694392a56cbb9f"
     }
   ],
   "callables": [
@@ -182,18 +186,18 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
       "line": 196,
-      "declarationSha256": "11fcb0972a8241650c38df2735b11a2b23d73afbe014be2d38e160b60cbe21d9",
-      "inputVariables": "V=native named-part lookup; U=layout/property work",
-      "expectedTime": "O(1) fixture comparisons plus V+U",
-      "worstCaseTime": "Native template/layout cost external",
-      "auxiliarySpace": "O(1) local",
-      "externalCostsAndOwnership": "Checks actual ContentPresenter, default/custom title visibility, SelectorBar identity, mounted body and native list selection."
+      "declarationSha256": "d68dafb107221c2b10f4d6375e367fff28c5b0bd32f5d718aed158e8854e8b66",
+      "inputVariables": "V=native named-part lookup; U=layout, peer creation, role/identity/name queries and property work; S=returned accessible-name characters",
+      "expectedTime": "O(1) fixed fixture comparisons plus O(S)+V+U",
+      "worstCaseTime": "Native template/layout/automation-peer and localized-property costs external",
+      "auxiliarySpace": "O(1) local references plus native peer/query allocations O(S)",
+      "externalCostsAndOwnership": "Checks real CreatePeerForElement results, Group roles, stable container IDs/current localized names, actual ContentPresenter, default/custom title visibility, SelectorBar identity, mounted body and native list selection; peers borrow the existing panels."
     },
     {
       "id": "CollapsiblePanelProbeWindow.CheckPixelAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 210,
+      "line": 218,
       "declarationSha256": "beb2d81daa8c97aa3e81a99b9df2e68e74e261d203bcc79a49e7ca4e8b1dbcc5",
       "inputVariables": "X=two native clicks/layout; D=parent lookup",
       "expectedTime": "O(1)+X+D",
@@ -205,7 +209,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckRelativeWidthsAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 231,
+      "line": 239,
       "declarationSha256": "c29796a2fbdf83f7896747564ae7241d36581dfa74a92a1bb0e98777524f6a1c",
       "inputVariables": "K=2 width units; X_i=native round-trip/layout work",
       "expectedTime": "O(K)+sum X_i",
@@ -217,7 +221,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckOptionalSplitterAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 248,
+      "line": 256,
       "declarationSha256": "6290ba4cec6dd1014745ef2795cbda2ebbc537f10e320360749b963f7b6e805d",
       "inputVariables": "X=right-panel native round trip; D=header-parent lookup",
       "expectedTime": "O(1)+X+D",
@@ -229,7 +233,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckSplitterVisibilityAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 261,
+      "line": 269,
       "declarationSha256": "9e795c7358624fe517c0e0e89de30846aa1a7b966ed1dfe942bc8c07fff461a7",
       "inputVariables": "X=two native actions",
       "expectedTime": "O(1)+X",
@@ -241,7 +245,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckFocusAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 274,
+      "line": 282,
       "declarationSha256": "8b5895cd7c198b834f325157c2abc4132c0474f27733f77327327b05313182e8",
       "inputVariables": "F=native focus work; X=button/layout/predicate work",
       "expectedTime": "O(1)+F+X",
@@ -253,7 +257,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckFocusFallbackAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 285,
+      "line": 293,
       "declarationSha256": "ce442b2c18ce4bbbe9c17d0fcd2fca1c419a54165235a7987370b193ceb65ca6",
       "inputVariables": "F=native focus; X=button/layout/predicate work",
       "expectedTime": "O(1)+F+X",
@@ -265,7 +269,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckNoFocusStealAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 300,
+      "line": 308,
       "declarationSha256": "ad9f873d06c6362c48783b9ada0ff3df8da558a13d2fd0344cc63f6ec13b17f0",
       "inputVariables": "F=center focus; T=4 programmatic transitions; U=layout",
       "expectedTime": "O(T)+F+U",
@@ -277,7 +281,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckLanguageAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 314,
+      "line": 322,
       "declarationSha256": "3bc43fb15f233f3f5fc75182a97abe315810438820035a5064924edff26be41a",
       "inputVariables": "K=translated title/command characters; X=click/layout; V=part/parent lookup; F=existing language refresh",
       "expectedTime": "O(K)+X+V+F",
@@ -289,7 +293,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckClampAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 334,
+      "line": 342,
       "declarationSha256": "0d61ecde54d6b57f6e3c02f4a8375ab6de79f71520453d0559b399430f6f55c2",
       "inputVariables": "D=layout ancestry; P=5 columns; X=layout/predicate work",
       "expectedTime": "O(1) setup plus shared clamp O(D+P) and X",
@@ -301,7 +305,7 @@
       "id": "CollapsiblePanelProbeWindow.CheckDisposalAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 359,
+      "line": 367,
       "declarationSha256": "7324abb028d534d021869be124b136c706d706d4736340c16c65480cd5115c5e",
       "inputVariables": "X=native Invoke/layout/focus work",
       "expectedTime": "O(1)+X",
@@ -313,7 +317,7 @@
       "id": "CollapsiblePanelProbeWindow.ClickAsync(CollapsiblePanel panel, string action, bool collapsed)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 383,
+      "line": 391,
       "declarationSha256": "6673a4e3576093c8e7e499fa6d5157fe58db31e196a7db982fbc1fce423b2427",
       "inputVariables": "D=button ancestry; V=part lookup; X=native provider and predicate/layout work",
       "expectedTime": "O(D)+V+X",
@@ -325,7 +329,7 @@
       "id": "CollapsiblePanelProbeWindow.Invoke(Button button)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 394,
+      "line": 402,
       "declarationSha256": "31ca5a9fd60eee22789286fbef60f3f95f6f4d9d48126bba61d4f5c1d6359c11",
       "inputVariables": "U=native AutomationPeer creation/GetPattern/Invoke",
       "expectedTime": "O(1)+U",
@@ -337,7 +341,7 @@
       "id": "CollapsiblePanelProbeWindow.Part(CollapsiblePanel panel, string name)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 407,
+      "line": 415,
       "declarationSha256": "ab646e0faebe496e5e0fe2d1738374b986c291ac15ae7ba801538ea9783d0a23",
       "inputVariables": "L=part-name length; V=native namescope lookup",
       "expectedTime": "O(L)+V upper bound including failure text",
@@ -349,7 +353,7 @@
       "id": "CollapsiblePanelProbeWindow.IsPresented(UIElement element)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 413,
+      "line": 421,
       "declarationSha256": "2e37668acef3193629d9230e4576569b455e87b43dc96375315524ddef3b17b6",
       "inputVariables": "D=visual ancestors",
       "expectedTime": "O(D) managed checks/native parent reads",
@@ -361,7 +365,7 @@
       "id": "CollapsiblePanelProbeWindow.Focused()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 422,
+      "line": 430,
       "declarationSha256": "f981670ce78208763ec58c98fecb214b77d6ad693d839ca05a2fe602755e0031",
       "inputVariables": "U=owned XamlRoot/native focus lookup",
       "expectedTime": "O(1)+U",
@@ -373,7 +377,7 @@
       "id": "CollapsiblePanelProbeWindow.FocusAsync(Control control)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 426,
+      "line": 434,
       "declarationSha256": "76e9f3feb68e8436d8b6f5a89a3d4e06cb99257668e3800cd5eb3513c66b96dc",
       "inputVariables": "F=Control.Focus; X=focus predicate helper",
       "expectedTime": "O(1)+F+X",
@@ -385,7 +389,7 @@
       "id": "CollapsiblePanelProbeWindow.WaitForAsync(Func<bool> condition, string message)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 434,
+      "line": 442,
       "declarationSha256": "2494f126804b6bf16ea910f6b6f077f1ca6cde9492ccb36726313742fda56b33",
       "inputVariables": "P<=128 native observation passes; Q_i=predicate; L_i=layout callback",
       "expectedTime": "O(P)+sum(Q_i+L_i)",
@@ -397,7 +401,7 @@
       "id": "CollapsiblePanelProbeWindow.AdvanceLayoutAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 447,
+      "line": 455,
       "declarationSha256": "6d21a59d94bfea46be06f33fdd8e1b26a8a3e9f131733e756cc9f76c5381400e",
       "inputVariables": "U=one low-priority native layout; S=dispatcher/task scheduling",
       "expectedTime": "O(1)+U+S",
@@ -409,7 +413,7 @@
       "id": "CollapsiblePanelProbeWindow.Require(bool condition, string message)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 467,
+      "line": 475,
       "declarationSha256": "358ade281c85080c1e5aabd1dee2c84de0143c3cd3a3aec23ff4f6f6e1ef88f6",
       "inputVariables": "M=failure-message characters",
       "expectedTime": "O(1) success; exception construction on failure",
@@ -421,7 +425,7 @@
       "id": "CollapsiblePanelProbeWindow.ReleaseOwnersAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 475,
+      "line": 483,
       "declarationSha256": "bdde7a2da490a394f4f84020a898da4ad2abb3f1f0b2108d8b0e6af9eb86c261",
       "inputVariables": "X=retained run completion; O=4 disposable owners; U_i=disposal",
       "expectedTime": "O(O)+X+sum U_i",
@@ -433,7 +437,7 @@
       "id": "CollapsiblePanelProbeWindow.Release(IDisposable? owner)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 499,
+      "line": 507,
       "declarationSha256": "abbc897f68c815460b4154c608d7e39e8591ebdb8bb002a93f47eafd801d5382",
       "inputVariables": "U=one optional IDisposable operation; E=exception text",
       "expectedTime": "O(1)+U, plus failure capture O(E)",
@@ -445,7 +449,7 @@
       "id": "CollapsiblePanelProbeWindow.OnClosed(object sender, WindowEventArgs args)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 507,
+      "line": 515,
       "declarationSha256": "e848cb4fde22c1028e79db1fb2162e6175b5f4a6141eb97aeedc32ddebc00df3",
       "inputVariables": "R=report serialization/write cost",
       "expectedTime": "O(1)+R",
@@ -457,7 +461,7 @@
       "id": "CollapsiblePanelProbeWindow.ReportFailure(Exception exception)",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 516,
+      "line": 524,
       "declarationSha256": "cc340a4064ebfbe0db57e6f27a56fbd902f74e70fe5f8532ee18490177179cb2",
       "inputVariables": "E=exception string size; K<=16 retained errors",
       "expectedTime": "O(E) format/output per invocation",
@@ -469,7 +473,7 @@
       "id": "CollapsiblePanelProbeWindow.WriteReport()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 524,
+      "line": 532,
       "declarationSha256": "163f96e52dab918669895cadf0e8319a01da1d120053e695ffd30ed525047982",
       "inputVariables": "J=serialized report bytes; C<=11 case records; E=retained error text",
       "expectedTime": "O(J+C+E) serializer/output work",
@@ -481,7 +485,7 @@
       "id": "CollapsiblePanelProbeWindow.DisposeAsync()",
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "kind": "method_declaration",
-      "line": 547,
+      "line": 555,
       "declarationSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd",
       "inputVariables": "X=existing WindowLifetime cleanup",
       "expectedTime": "O(1)+X",
@@ -514,32 +518,32 @@
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 280,
+      "line": 288,
       "declarationSha256": "2a78be560532cc1bfd62936a73470cddc4d4570e96eec67143b9e95c8ffc07c5",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 293,
+      "line": 301,
       "declarationSha256": "99d650bee8b2028842c4666910b1ce57cb02859ac07fba9b7f5d47d1ee00c512",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 340,
+      "line": 348,
       "declarationSha256": "02d228723eaa405e378266e5a3d6de15d5dd543a1ae82b9529065f9315c5c5ad",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 388,
+      "line": 396,
       "declarationSha256": "ce021b8924391f7aac580f8de557a2c77ec7a4ef0254f9dc28d3bf9edd979cd4",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 429,
+      "line": 437,
       "declarationSha256": "1910f4f4a0398c08a24e7bf3ed5c17afdce6f7ad4f2af49698b1d469cf0a10ea",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     },
     {
-      "line": 451,
+      "line": 459,
       "declarationSha256": "3e8a6c4bfcc709f54abdaa2c37804ecd4ba251dc153c17bd877dae9ac49498f0",
       "accounting": "Included in enclosing helper/case costs; field-initializer row-label lambda charged to constructor fixture setup."
     }
@@ -552,14 +556,43 @@
     "Saved editor focus and disabled-target fallback are tested; nonvisual document Hyperlink focus is excluded. No physical pointer/keyboard event or cross-window focus claim.",
     "Clock/media continuity, source replacement, settings persistence and AWE application parity remain consumer gates; no general layout benchmark or garbage-collection proof.",
     "Part-name lookups intentionally bind assertions to real production XAML names. Tests do not instantiate a copied template or mirror controller arithmetic.",
-    "Probe has two standard C# empty collection expressions that tree-sitter marks with zero-byte identifier limitations; compiler validation is pending."
+    "Probe has two standard C# empty collection expressions that tree-sitter marks with zero-byte identifier limitations; compiler validation is pending.",
+    "Mounted-slot assertions now inspect actual Group automation peers with exact container IDs and localized accessible names. The first failed build remains recorded; correcting its enum qualification is not compiler or runtime acceptance."
   ],
   "validation": {
     "sourceReview": "complete for current hashes",
-    "build": "not performed",
+    "build": "First actual Gallery build failed at c07479d; corrected source has not been built.",
     "nativeRun": "pending",
     "externalLauncherTimeoutSeconds": 30,
     "ownedProcessOnly": true,
-    "productionSourceEditedByThisTask": false
+    "productionSourceEditedByThisTask": false,
+    "priorBuildEvidence": {
+      "sourceCommit": "c07479d0f239c5ecfe02626d72d22d1b83f2b639",
+      "exitCode": 1,
+      "diagnostic": "CS0103: GridResizeDirection was unqualified at probe line35; pinned Toolkit enum is GridSplitter.GridResizeDirection.",
+      "artifacts": [
+        {
+          "sharedMainRelativePath": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild1/result.json",
+          "sha256": "860b7b65d945a5eb860495ed06e05af130bec06b8945906522435673adf63013",
+          "bytes": 600
+        },
+        {
+          "sharedMainRelativePath": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild1/stdout.txt",
+          "sha256": "af9589d3ce3d37842768aaaa7b24375fe3f4320da10071cb2a6f065b5afc5f6e",
+          "bytes": 24230
+        },
+        {
+          "sharedMainRelativePath": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild1/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ]
+    },
+    "enumEvidence": {
+      "package": "CommunityToolkit.WinUI.Controls.Sizers",
+      "version": "8.2.251219",
+      "metadataMember": "T:CommunityToolkit.WinUI.Controls.GridSplitter.GridResizeDirection",
+      "xmlSha256": "8b3df7da7cd1543f1bba56287b593a06ae555fb0f51b66fdf24fff25909988d8"
+    }
   }
 }

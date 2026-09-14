@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "date": "2026-09-14",
   "baselineCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
-  "scope": "Concrete shared native side-panel composition, slots and live commands. Controller/clamp changes have their separate scoped review. No complete milestone, SDK or GUI acceptance inferred.",
+  "scope": "Concrete shared native side-panel composition, slots and live commands. Controller/clamp changes have their separate scoped review. No complete milestone, SDK or GUI acceptance inferred. The native Group automation peer exposes the shared panel identity and preserves stock child peers.",
   "variables": {
     "V": "Native visual/template objects created or laid out.",
     "I": "Automation identity characters.",
@@ -13,11 +13,6 @@
   },
   "files": [
     {
-      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
-      "sha256": "d64d453a1e10dae7caa88f6f2023d3a80d10cb47909a2893646c590fec19d8c1",
-      "bytes": 8687
-    },
-    {
       "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml",
       "sha256": "b394ab968912e157677f4d748c76bce4470ae0e2002656c1475d3c0fba150377",
       "bytes": 2329
@@ -26,6 +21,16 @@
       "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
       "sha256": "6a315f477e33f16babab681fe0a08e8f5792465ca9901867244637db173be135",
       "bytes": 3154
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
+      "sha256": "61a638f0ce2d711cbc30cf1d6996240b05c4e995ecb2b882c1477ed9a68b47a8",
+      "bytes": 9057
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "sha256": "ca0a0b9e267d9338dd2907d6442eac596e5cd3e027cd93d59f694392a56cbb9f",
+      "bytes": 1098
     }
   ],
   "parserHasError": false,
@@ -33,126 +38,182 @@
     {
       "name": "CollapsiblePanel",
       "kind": "constructor_declaration",
-      "line": 25,
+      "line": 26,
       "sourceSha256": "bd35aa8a8a39d5198f00a3a9b05a22475e4844e73ce3493c1bc2359abc668f20",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(V) native control/template construction",
       "auxiliarySpace": "O(V) retained visual objects",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "HeaderContent.get",
       "kind": "accessor_declaration",
-      "line": 30,
+      "line": 35,
       "sourceSha256": "43c1090bff158a44932561805e080fa7323a36ad54cfd8e2f34ebc3e19dd8c0a",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "HeaderContent.set",
       "kind": "accessor_declaration",
-      "line": 31,
+      "line": 36,
       "sourceSha256": "69c525d4c8360c807d3e607f5ab85c956cb82ee70a177b5db68aec38f79fdf59",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "PanelContent.get",
       "kind": "accessor_declaration",
-      "line": 37,
+      "line": 42,
       "sourceSha256": "7fc3ec7609b51837d12da12fbcaf23b429baefd9e09a97c79ab583f7b9e67232",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "PanelContent.set",
       "kind": "accessor_declaration",
-      "line": 38,
+      "line": 43,
       "sourceSha256": "f19b76fffa2099b5453a692cf09f28a5311a03b07fd01d1f35b924161c6c6783",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "IsCollapsed",
       "kind": "property_declaration",
-      "line": 42,
+      "line": 47,
       "sourceSha256": "e6abd1724afac8aac35e923346bef682658c0ca2a8727552d940ed486574317c",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "Initialize",
       "kind": "method_declaration",
-      "line": 60,
+      "line": 65,
       "sourceSha256": "1f8a31da2b6df0c9e1711e3f14267d4eae400b8034c089315cca9ed686010281",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(I + T) local strings, plus shared binding lookup, formatting, native property notifications and controller focus subscription costs",
       "auxiliarySpace": "O(I + T) strings plus fixed bindings, tooltips, controller and borrowed content graph",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "SetCollapsed",
       "kind": "method_declaration",
-      "line": 91,
+      "line": 96,
       "sourceSha256": "c667b52de993d47127b9b2fd82a4ab462b3e234b6145e66bdfd5a94bbb8e3e3d",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(D) delegated focus/visibility validation plus native layout/focus/event-handler costs",
       "auxiliarySpace": "O(1) local plus controller weak focus state and native layout work",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "Dispose",
       "kind": "method_declaration",
-      "line": 99,
+      "line": 104,
       "sourceSha256": "32ac3524730c1b06f5725b9611ddab47945c5fe50571cda91fecd2c8a36a83db",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(H) possible delegate removal plus controller subscription retirement",
       "auxiliarySpace": "O(1) local plus delegate replacement allocation",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "OnHeaderChanged",
       "kind": "method_declaration",
-      "line": 114,
+      "line": 119,
       "sourceSha256": "0f77c786bcbdf91fde2b0f07a260a5112a33f46c9e90609448bffd2cddc0bab3",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(1) local plus native dependency-property/binding/layout notification costs",
       "auxiliarySpace": "O(1) local; retained slot content belongs to application",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "OnCollapsedChanged",
       "kind": "method_declaration",
-      "line": 124,
+      "line": 129,
       "sourceSha256": "a7672aedfe8722920eaf8f1602298b1916a4f49e82616b0d3364e47f06690294",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(H) handler dispatch plus arbitrary subscriber work",
       "auxiliarySpace": "O(1) local; subscribers external",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
     },
     {
       "name": "BindCommand",
       "kind": "method_declaration",
-      "line": 131,
+      "line": 136,
       "sourceSha256": "f2195fa34d76e15e82f4dbfac999056a2adfaf6b1e20ae691e3f85aaca409689",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
       "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
+      "name": "OnCreateAutomationPeer",
+      "kind": "method_declaration",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native automation peer construction/property lookup and child-tree enumeration performed by WinUI",
+      "auxiliarySpace": "O(1) managed peer retaining its existing native owner; platform automation storage external",
+      "assumptions": "Owning UI thread; group identity uses invariant class name and existing localized AutomationProperties.Name. No child automation replacement.",
+      "line": 30,
+      "sourceSha256": "fa96e0bb92578fbe6d3de741e40c86041dac93066148f075fc23e65541e354a7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "name": "CollapsiblePanelAutomationPeer",
+      "kind": "constructor_declaration",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native automation peer construction/property lookup and child-tree enumeration performed by WinUI",
+      "auxiliarySpace": "O(1) managed peer retaining its existing native owner; platform automation storage external",
+      "assumptions": "Owning UI thread; group identity uses invariant class name and existing localized AutomationProperties.Name. No child automation replacement.",
+      "line": 10,
+      "sourceSha256": "053d091360bb4bc08471cd76aff47ecf0cb8de82a4a17cc9b234f414832ee1c8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "name": "GetClassNameCore",
+      "kind": "method_declaration",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native automation peer construction/property lookup and child-tree enumeration performed by WinUI",
+      "auxiliarySpace": "O(1) managed peer retaining its existing native owner; platform automation storage external",
+      "assumptions": "Owning UI thread; group identity uses invariant class name and existing localized AutomationProperties.Name. No child automation replacement.",
+      "line": 14,
+      "sourceSha256": "450ffc1acbddf99e4d2f30b59d4ecfe9ab3531d441f54c945b80b1b0c7b3faa8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "name": "GetAutomationControlTypeCore",
+      "kind": "method_declaration",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native automation peer construction/property lookup and child-tree enumeration performed by WinUI",
+      "auxiliarySpace": "O(1) managed peer retaining its existing native owner; platform automation storage external",
+      "assumptions": "Owning UI thread; group identity uses invariant class name and existing localized AutomationProperties.Name. No child automation replacement.",
+      "line": 18,
+      "sourceSha256": "f66daf2308fe5e069a0699783bd307ca7659ef9b771a206346f3612d1e2f0769"
     }
   ],
   "accounting": {
-    "namedAuthoredBodies": 12,
+    "namedAuthoredBodies": 16,
     "generatedXamlMethods": "Excluded; XAML bound by full file hash.",
     "autoEventAccessors": "Compiler generated; no authored event bodies.",
     "anonymousCallbacks": 1
@@ -167,7 +228,7 @@
   "anonymousCallbacks": [
     {
       "owner": "BindCommand",
-      "line": 134,
+      "line": 139,
       "sourceSha256": "1ded59bca38f5010c6aa5aca2e12ff7e247d714a1b47f9afb671f029baf60adb",
       "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
       "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",

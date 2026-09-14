@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
@@ -23,6 +24,10 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
 
     /// <summary>Creates the native slots and AWE-derived card without acquiring a layout or source owner.</summary>
     public CollapsiblePanel() => InitializeComponent();
+
+    /// <summary>Groups the retained workflow and its native disclosure commands for assistive technology.</summary>
+    /// <returns>A peer exposing the panel identity while retaining the native child peers.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new CollapsiblePanelAutomationPeer(this);
 
     /// <summary>The application's optional header controls; a null value displays the panel's localized title.</summary>
     public object? HeaderContent

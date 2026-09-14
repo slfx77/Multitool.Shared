@@ -32,7 +32,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private readonly ColumnDefinition _rightColumn = new() { Width = new GridLength(260), MinWidth = 120 };
     private readonly CollapsiblePanel _left = new();
     private readonly CollapsiblePanel _right = new();
-    private readonly GridSplitter _splitter = new() { Width = 8, ResizeDirection = GridResizeDirection.Columns };
+    private readonly GridSplitter _splitter = new() { Width = 8, ResizeDirection = GridSplitter.GridResizeDirection.Columns };
     private readonly TextBox _editor = new() { Text = "Retained input", Margin = new Thickness(8) };
     private readonly ListView _list = new() { ItemsSource = Enumerable.Range(0, 80).Select(index => $"Item {index:00}").ToArray() };
     private readonly Grid _body = new();
@@ -192,11 +192,19 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Verifies actual presenters, default/custom headers and retained native list selection.</summary>
+    /// <summary>Verifies actual accessible groups, presenters, default/custom headers and retained native list selection.</summary>
     private async Task CheckSlotsAsync()
     {
         _list.SelectedIndex = 23;
         await AdvanceLayoutAsync();
+        var leftPeer = FrameworkElementAutomationPeer.CreatePeerForElement(_left);
+        var rightPeer = FrameworkElementAutomationPeer.CreatePeerForElement(_right);
+        Require(leftPeer is not null && rightPeer is not null, "Both mounted panels must create actual native automation peers.");
+        Require(leftPeer?.GetAutomationControlType() == AutomationControlType.Group && rightPeer?.GetAutomationControlType() == AutomationControlType.Group,
+            "Both panel peers must expose the standard accessible group role.");
+        Require(leftPeer?.GetAutomationId() == "PanelProbe.Left" && rightPeer?.GetAutomationId() == "PanelProbe.Right" &&
+            leftPeer?.GetName() == "Library" && rightPeer?.GetName() == "Inspector",
+            "Panel peers must expose their stable container identities and current localized names.");
         Require(ReferenceEquals(_left.PanelContent, _body) && ReferenceEquals(_right.PanelContent, _inspector), "Panels must retain supplied bodies.");
         Require(ReferenceEquals(Part<ContentPresenter>(_right, "HeaderPresenter").Content, _header), "The actual custom-header presenter must host the supplied SelectorBar.");
         Require(Part<TextBlock>(_left, "TitleText").Text == "Library" && Part<TextBlock>(_left, "TitleText").Visibility == Visibility.Visible,

@@ -16,7 +16,7 @@ AWT terms are retained verbatim in `LICENSE.AWT.txt`; NMT terms are retained ver
 constraints and a retained star-sized preview. This shared adaptation retains
 the donor notice and leaves the original three-pane calculation unchanged.
 
-`CollapsiblePanel.xaml` and `CollapsiblePanel.xaml.cs` are new shared composition
+`CollapsiblePanel.xaml`, `CollapsiblePanel.xaml.cs` and `CollapsiblePanelAutomationPeer.cs` are new shared composition
 code under the repository's 0BSD terms. They reference the shared AWE card style
 and controller rather than copying a consumer's panel layout. The controller and
 clamp retain the donor terms above, including their subsequent ownership and

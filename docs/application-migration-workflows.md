@@ -20,6 +20,11 @@ supersedes the earlier shared WebView rollout. Existing AWT/NMT browser renderer
 remain in their accepted applications until native replacements pass parity;
 consolidating their browser hosts no longer completes the viewer milestone.
 
+Bethesda's native renderer is the behavioral reference for shared rendering,
+including materials, animation, cameras and inspection. AWE remains the visual
+reference for the WinUI shell. Extract existing Bethesda mechanisms where reusable;
+keep engine-specific lighting and world interpretation in adapters.
+
 The accepted [thumbnail and waveform scope](browser-thumbnail-waveform-scope.md)
 extends the existing program's milestones 3–6. List/Thumbnail modes, shared search,
 metadata tooltips, persistent cached actor portraits and interactive audio
@@ -60,11 +65,17 @@ Audio, Grids, Scenes and Canvas now share their respective GUI/CLI export
 operations and shared job ownership. The local export runner is removed.
 The following batch also shares Scripts/GAM processing and replaces complete-file
 audio metadata/export buffers with bounded readers and the shared staged writer.
-At AWE `72bbf6a` / Shared `e57047c`, 691 application tests and 702 Core tests pass;
-the Windows GUI builds. The small `49b9ae2` analyzer follow-up awaits the next normal
-build. Native workflow interaction remains at the application gate. See
-[current files, commits and results](../WORKING-STATE.md). Next is native material
-rendering and AWE Models/Maps adoption. Remaining applications retain their pins.
+The native-material batch now extracts Bethesda's guarded tangent-space mapping
+into Shared, adds linear normal/occlusion views, and adopts opaque/cutout/blended
+ASE materials in AWE's existing native presenter. Shared `4fdf89c` passes the 52
+retained pixel cases plus six material cases; its unchanged C# policies/layout pass
+157 tests at `097a31b`. AWE `f3cba6f` builds in Release, passes 693 tests (191 corpus
+skips), and actually renders a parsed overlapping-alpha ASE in its native pane.
+Normal close releases source and graphics ownership. The previous Scripts analyzer
+follow-up is included; the GUI retains its prior 17 warnings. Richer lighting,
+deformed normal bases, animation, Maps and broader parity remain unfinished.
+See [current files, commits and results](../WORKING-STATE.md). Other applications
+retain their pins.
 
 The first component after the completed architecture gate is now accepted within
 its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979`.

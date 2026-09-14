@@ -3,71 +3,78 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Completed coding batch: bounded audio processing and shared script exports.**
-WAVE metadata and OMT directory readers now skip sample payloads. AWE catalog
-scans and CLI extraction use those readers. Raw audio exports use Shared's staged
-64 KiB copy, preserving existing output until publication succeeds. Scripts/GAM
-GUI and CLI exports share operations and serialization; the GUI uses shared
-progress, cancellation and awaited retirement.
+**Completed coding batch: Bethesda-derived native materials and AWE alpha rendering.**
+Bethesda is the reference for rendering behavior, cameras, animation and inspection.
+AWE remains the visual reference for the shared WinUI shell. Shared now uses BMT's
+guarded tangent-space normal calculation, including authored handedness, bump scale,
+back-face handling and degenerate-basis fallback. Normal and occlusion maps use
+linear views; base color uses sRGB. A reused image is decoded/uploaded once.
 
-**Next coding batch: native Models/Maps material support and AWE adoption.**
-The native renderer currently admits base-color textures and Lambert/unlit
-lighting. Normal, metallic/roughness, specular and occlusion maps remain unsupported.
-Extend rendering before admitting affected models; preserve the existing fallback
-until its replacement passes parity.
+The native vertex path retains authored rigid tangent/bitangent transforms from
+the exact sampled pose. Normal maps without authored tangents, skinned/morphed
+normal maps, metallic/roughness and specular lighting still have explicit admission
+limits. Bethesda's engine-specific effects remain adapters and pending extraction.
+This increment does not establish full Bethesda rendering parity.
+
+AWE Models now admits static unlit ASE opaque, cutout and blended materials through
+the existing native presenter. Additive, lit and animated ASE paths retain fallback.
+Transparent ordering remains per primitive; intersecting transparency has that limit.
 
 ## Active checkouts
 
-| Location | Current checkpoint | Current component files |
+| Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `e57047c`, branch `work/video-batch-v1` | `Core/Operations/StagedStreamExport*`, `OriginalAssetExportOperation.cs`; next: `WinUI.Direct3D12/Scenes` |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `49b9ae2`, branch `migration/foundation-integration-v1`, Shared pin `e57047c` | AudioCatalog, WaveFile, OmtFile, BorrowedBinaryReader, AudioExport operations/CLI, ScriptsTab and Script/GAM operations; next: Models adapters |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `4fdf89c`, branch `work/video-batch-v1` | `WinUI.Direct3D12/Scenes`: shader, geometry, textures, material admission; existing native material probe |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `f3cba6f`, branch `migration/foundation-integration-v1`, Shared pin `4fdf89c` | `AseNativePreviewAdmission.cs` and tests; existing Models presenter consumes Shared |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
-These are tracked repositories and existing Git-linked implementation checkouts.
-Core, Media, WinUI and DevTools are projects within `Multitool.Shared`. The main
-checkout does not yet contain every implementation-branch change. Routine full
-backups, new clones, worktrees and payload copies remain suspended.
+The implementation checkouts are clean. Core, Media, WinUI and DevTools are projects
+within the tracked Shared repository. Main does not yet contain all implementation
+branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
+Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
 
-- Shared `e57047c`: Core build passed (37 existing warnings); 702 tests passed,
-  six explicit platform skips. Original-asset exports retain their source identity,
-  hash and no-overwrite policy while using the same bounded copy implementation.
-- AWE `72bbf6a` / Shared `e57047c`: portable build passed (46 existing/re-emitted
-  warnings); 691 tests passed, 191 explicit corpus skips. Windows GUI build passed
-  with 20 warnings and zero errors. The three new GUI findings were corrected in
-  `49b9ae2` using explicit existing cancellation defaults and the original concrete
-  list parameter; that small follow-up awaits the next normal build. Seventeen
-  previous GUI warnings remain.
-- Real 8 MiB catalog/list/export tests stay below a 4 MiB managed allocation ceiling.
-  A generated large WAVE rejects sample/unused-body reads. OMT v1/v2/v3 fixtures
-  verify identities, metadata, cancellation and exact CLI output.
-- Existing-file publication uses `File.Replace`: Windows `File.Move` failed while
-  the retained source reader was open. The application regression now passes
-  without releasing its source early. Script JSON preserves platform newlines;
-  plain text/TSV output retains its previous byte conventions.
-- Logs: `TestOutput/archive-waveform-20260914/BoundedAudioScripts*`. No new source/PDB
-  inventory, detailed review JSON or native harness was added. Native workflow
-  interaction and broader corpus/platform checks remain application-gate work.
+- Shared's 157 native policy/layout tests pass at `097a31b`. The later shader-only
+  correction is validated by the built `4fdf89c` renderer: all 52 retained pixel
+  cases and six new normal/occlusion cases pass on the RTX 4080. These exercise
+  authored tangents, zero bump scale, back-face bitangents, ambient-only occlusion,
+  unoccluded direct lighting and shared image/color-data interpretation. Native
+  resources and both surfaces retire normally.
+- The first native run exposed an FXC control-flow diagnostic; the corrected
+  initialized result compiles with warnings treated as errors and passes the GPU
+  checks above. Runtime shader compilation is distinct from the C# build.
+- AWE `f3cba6f` / Shared `4fdf89c`: Release portable and GUI builds pass; 693 tests
+  pass and 191 corpus cases remain skipped. GUI warnings remain at the prior 17;
+  this also verifies the previous Scripts analyzer follow-up.
+- The actual AWE GUI opens a real parsed ASE fixture with an opaque background and
+  two overlapping transparent objects in reversed source order. Its retained native
+  scene presents; the captured window shows the blended overlap. Normal close
+  releases the source, graphics leases and window owners with no reported failures.
+- Logs and the single AWE capture: `TestOutput/archive-waveform-20260914/`
+  `BmtNativeMaterials*` and `AweNativeAlpha1`. No PDB inventory, detailed review JSON,
+  payload copy or additional recording was created. Historical runner failure
+  `BmtNativeMaterialsAweBuild1` selected the wrong project directory; the corrected
+  runner's application build is `BmtNativeMaterialsAweBuild2`.
 
-The preceding image-export batch (`56e6a4e` / `5ad263a`) passed 668 tests and its
-GUI build. It shared Grids/Scenes/Canvas processing and removed the local export
-runner. Earlier component checks retain their own source and evidence:
-[Textures exports](docs/owned-export-jobs-20260914.md),
+Earlier completed batches retain their evidence: bounded WAVE/OMT metadata and
+shared staged audio copying (`BoundedAudioScripts*`), shared Scripts/GAM processing,
+Grids/Scenes/Canvas exports, [Textures exports](docs/owned-export-jobs-20260914.md),
 [OMT cancellation](docs/awt-omt-cache-cancellation-20260914.md),
 [Archive export](docs/awt-archive-batch-20260914.md), and
 [Scripts filtering](docs/awt-scripts-filter-20260914.md).
 
-## Remaining program and cadence
+## Next work and remaining program
 
-Implement complete coding batches, then run focused regressions and combined
-consumer builds. Repeat checks for failures or material changes. Defer exhaustive
-analysis, callable reviews and broader platform/native acceptance to application
-gates; preserve historical evidence without another long report for each edit.
-
-Richer native materials/animation, picking, capture, structured presentation,
+Continue extracting Bethesda's reusable rendering and interaction mechanisms into
+Shared for AWE Models/Maps, preserving specialized effects in adapters. Complete
+richer lighting, deformed tangent bases, animation, camera/inspection behavior and
+capture before retiring corresponding fallback viewers. Domain presentation,
 remaining preview/recovery buffering and application acceptance remain unfinished.
+
+Implement complete coding batches, then focused regressions and combined consumer
+builds. Repeat checks for failures or material changes. Exhaustive analysis,
+callable reviews and broader platform/native acceptance remain application gates.
 The [completion plan](docs/completion-program-2026-09-12.md),
 [component map](docs/architecture/shared-workflow-design.md),
 [application workflows](docs/application-migration-workflows.md), and

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Browsing;
@@ -176,6 +177,111 @@ public sealed class CachedVideoPosterSourceTests
         Assert.False(Directory.Exists(fixture.CachePath));
     }
 
+    /// <summary>Cleanup and late cancellation cannot replace a decoder failure or erase its original throwing frame.</summary>
+    /// <param name="cancelDuringDisposal">Whether disposal also cancels the request after the decoder has failed.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PrimaryDecoderFailureSurvivesCleanupFailure(bool cancelDuringDisposal)
+    {
+        await using var fixture = new CachedVideoPosterFixture();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var expected = new InvalidDataException("Expected decoder failure before cleanup.");
+        var cleanup = new IOException("Expected secondary cleanup failure.");
+        var input = new VideoPosterHashTestStream([1, 2], seekable: false)
+        {
+            DisposalFailure = cleanup,
+            AfterDispose = cancelDuringDisposal ? cancellation.Cancel : null
+        };
+        await using var source = Source(input);
+        FileStream? snapshot = null;
+
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => Read(fixture, source,
+            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (_, _, _) => FailDecoder(expected), cancellation.Token).AsTask());
+
+        Assert.Same(expected, failure);
+        Assert.Same(cleanup, failure.Data["CachedVideoPoster.CleanupFailure"]);
+        Assert.Contains(nameof(FailDecoder), failure.StackTrace!, StringComparison.Ordinal);
+        Assert.Equal(cancelDuringDisposal, cancellation.IsCancellationRequested);
+        Assert.True(input.Disposed);
+        Assert.False(source.Disposed);
+        Assert.NotNull(snapshot);
+        Assert.False(snapshot.CanRead);
+        Assert.False(File.Exists(snapshot.Name));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(snapshot.Name)));
+    }
+
+    /// <summary>A completed decode still reports the actual cleanup failure instead of returning pixels or wrapping the error.</summary>
+    [Fact]
+    public async Task SuccessfulDecodePropagatesCleanupFailure()
+    {
+        await using var fixture = new CachedVideoPosterFixture();
+        var expected = new IOException("Expected cleanup-only failure.");
+        var input = new VideoPosterHashTestStream([1, 2], seekable: false) { DisposalFailure = expected };
+        await using var source = Source(input);
+        FileStream? snapshot = null;
+        var decoded = false;
+
+        var failure = await Assert.ThrowsAsync<IOException>(() => Read(fixture, source,
+            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (_, _, _) =>
+            {
+                decoded = true;
+                return ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(1));
+            }, TestContext.Current.CancellationToken).AsTask());
+
+        Assert.True(decoded);
+        Assert.Same(expected, failure);
+        Assert.True(input.Disposed);
+        Assert.False(source.Disposed);
+        Assert.NotNull(snapshot);
+        Assert.False(snapshot.CanRead);
+        Assert.False(File.Exists(snapshot.Name));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(snapshot.Name)));
+    }
+
+    /// <summary>Cancellation first raised by disposal prevents pixel publication and retains any cleanup failure as its inner error.</summary>
+    /// <param name="cleanupFails">Whether the same disposal also fails after requesting cancellation.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DisposalCancellationRetainsRequestToken(bool cleanupFails)
+    {
+        await using var fixture = new CachedVideoPosterFixture();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var cleanup = new IOException("Expected failure after disposal cancellation.");
+        var input = new VideoPosterHashTestStream([1, 2], seekable: false)
+        {
+            AfterDispose = cancellation.Cancel,
+            DisposalFailure = cleanupFails ? cleanup : null
+        };
+        await using var source = Source(input);
+        FileStream? snapshot = null;
+        var decoded = false;
+
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Read(fixture, source,
+            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (_, _, token) =>
+            {
+                Assert.False(token.IsCancellationRequested);
+                decoded = true;
+                return ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(1));
+            }, cancellation.Token).AsTask());
+
+        Assert.True(decoded);
+        Assert.True(cancellation.IsCancellationRequested);
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        if (cleanupFails) Assert.Same(cleanup, failure.InnerException);
+        else Assert.Null(failure.InnerException);
+        Assert.True(input.Disposed);
+        Assert.False(source.Disposed);
+        Assert.NotNull(snapshot);
+        Assert.False(snapshot.CanRead);
+        Assert.False(File.Exists(snapshot.Name));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(snapshot.Name)));
+    }
+
     /// <summary>Cancellation during validation deletes the exact protected file and empty private directory on every host.</summary>
     [Fact]
     public async Task ValidatorCancellationRemovesSnapshot()
@@ -233,6 +339,13 @@ public sealed class CachedVideoPosterSourceTests
         Assert.False(Directory.Exists(Path.GetDirectoryName(snapshotPath)));
         Assert.True(input.Disposed);
     }
+
+    /// <summary>Throws from a stable frame so cleanup tests independently check preservation of the decoder stack.</summary>
+    /// <param name="failure">The original exception whose identity and stack must survive cleanup.</param>
+    /// <returns>No result; the supplied failure is always thrown.</returns>
+    /// <exception cref="Exception">The supplied decoder failure.</exception>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ValueTask<DecodedImage?> FailDecoder(Exception failure) => throw failure;
 
     /// <summary>Creates a single exact archive-shaped occurrence over one transferred stream.</summary>
     /// <param name="input">The stream whose disposal the test observes.</param><returns>A caller-owned source.</returns>

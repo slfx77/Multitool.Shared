@@ -7,6 +7,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks legacy serialization and exact occurrence identity independently of source path comparison rules.</summary>
 public sealed class AssetReferenceTests
 {
+    private static readonly string[] ExpectedOccurrencePropertyNames = ["SourceId", "Path", "OccurrenceId"];
+
     /// <summary>The original constructor, JSON fields and diagnostic text remain valid under both constructor policies.</summary>
     /// <param name="requireConstructorParameters">Whether deserialization rejects missing nonoptional constructor parameters.</param>
     [Theory]
@@ -33,7 +35,7 @@ public sealed class AssetReferenceTests
         var options = new JsonSerializerOptions { RespectRequiredConstructorParameters = true };
         var serialized = JsonSerializer.Serialize(reference, options);
         using var document = JsonDocument.Parse(serialized);
-        Assert.Equal(new[] { "SourceId", "Path", "OccurrenceId" },
+        Assert.Equal(ExpectedOccurrencePropertyNames,
             document.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Equal(token, document.RootElement.GetProperty("OccurrenceId").GetString());
         Assert.Equal("textures/skin.dds", reference.Path);

@@ -36,6 +36,8 @@ internal sealed class VideoPosterHashTestStream : Stream
     internal Action? AfterRead { get; set; }
     /// <summary>Gets or sets a secondary cleanup failure without preventing observable closure.</summary>
     internal Exception? DisposalFailure { get; set; }
+    /// <summary>Gets or sets a callback invoked once after closure and before any configured cleanup failure.</summary>
+    internal Action? AfterDispose { get; set; }
     /// <summary>Reports the test stream's remaining read lifetime.</summary>
     public override bool CanRead => !Disposed;
     /// <summary>Reports the configured seek capability.</summary>
@@ -113,6 +115,10 @@ internal sealed class VideoPosterHashTestStream : Stream
         var first = !Disposed;
         Disposed = true;
         base.Dispose(disposing);
-        if (first && DisposalFailure is { } failure) throw failure;
+        if (first)
+        {
+            AfterDispose?.Invoke();
+            if (DisposalFailure is { } failure) throw failure;
+        }
     }
 }

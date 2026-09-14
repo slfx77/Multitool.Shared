@@ -77,6 +77,8 @@ public static class CachedVideoPoster
     /// <param name="validate">Borrowing format gate.</param><param name="decode">Borrowing decoder.</param>
     /// <param name="snapshotInput">Whether to protect input with a private bounded copy.</param>
     /// <param name="cancellationToken">Request lifetime.</param><returns>Owned pixels after input cleanup completes.</returns>
+    /// <remarks>Cleanup finishes before a captured processing failure is rethrown with its original stack.
+    /// A secondary cleanup failure remains attached to that primary exception, including when cancellation arrives during disposal.</remarks>
     private static async ValueTask<DecodedImage?> ReadCoreAsync(IAssetSource source, AssetReference reference,
         string originalFileName, int cellPixels, VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
         Func<Stream, CancellationToken, ValueTask> validate,
@@ -97,11 +99,11 @@ public static class CachedVideoPoster
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, source.Id))
             throw new ArgumentException("The poster reference belongs to another source.", nameof(reference));
-        DecodedImage? result;
+        DecodedImage? result = null;
         Stream? input = null;
         FileStream? snapshot = null;
         string? directory = null;
-        Exception? failure = null;
+        ExceptionDispatchInfo? failure = null;
         try
         {
             input = await source.OpenReadAsync(reference, cancellationToken).ConfigureAwait(false);
@@ -112,20 +114,17 @@ public static class CachedVideoPoster
         }
         catch (Exception exception)
         {
-            failure = exception;
-            throw;
+            failure = ExceptionDispatchInfo.Capture(exception);
         }
-        finally
+        try { await DisposeInputsAsync(input, snapshot, directory).ConfigureAwait(false); }
+        catch (Exception cleanupFailure)
         {
-            try { await DisposeInputsAsync(input, snapshot, directory).ConfigureAwait(false); }
-            catch (Exception cleanupFailure)
-            {
-                if (failure is not null) failure.Data["CachedVideoPoster.CleanupFailure"] = cleanupFailure;
-                else if (cancellationToken.IsCancellationRequested)
-                    throw new OperationCanceledException("Poster input cleanup was canceled.", cleanupFailure, cancellationToken);
-                else throw;
-            }
+            if (failure is not null) failure.SourceException.Data["CachedVideoPoster.CleanupFailure"] = cleanupFailure;
+            else if (cancellationToken.IsCancellationRequested)
+                throw new OperationCanceledException("Poster input cleanup was canceled.", cleanupFailure, cancellationToken);
+            else throw;
         }
+        failure?.Throw();
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }

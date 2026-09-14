@@ -72,8 +72,19 @@ retained pixel cases plus six material cases; its unchanged C# policies/layout p
 157 tests at `097a31b`. AWE `f3cba6f` builds in Release, passes 693 tests (191 corpus
 skips), and actually renders a parsed overlapping-alpha ASE in its native pane.
 Normal close releases source and graphics ownership. The previous Scripts analyzer
-follow-up is included; the GUI retains its prior 17 warnings. Richer lighting,
-deformed normal bases, animation, Maps and broader parity remain unfinished.
+follow-up is included; the GUI retains its prior 17 warnings. AWE `85a29fb`, with
+the same Shared pin, now admits representable unlit ASE morph clips with explicit
+playback intervals, shared native clip/transport controls and stable source order
+for equal-time poses. Its portable suite passes 698 tests (191 corpus skips).
+The test-only invariant-formatting follow-up `8c5c9a2` builds the Release GUI with
+16 warnings and no errors; its portable rerun confirms 698 passes and 191 corpus
+skips. Native run
+`AweNativeAnimation4` at that commit renders a parsed three-pose ASE: paused seeks
+to 0.5/1.5/repeated 0.5 seconds pass with visually checked captures; play, pause,
+stop and loop work, and navigation stops/resets playback while retaining request 1.
+Normal exit releases the source and all graphics leases with no window failures.
+Richer lighting, deformed normal bases, other animation families, Maps and broader
+parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications
 retain their pins.
 

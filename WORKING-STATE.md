@@ -3,7 +3,14 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Completed coding batch: Bethesda-derived native materials and AWE alpha rendering.**
+**Latest completed batch: AWE native ASE animation.**
+AWE now sends representable unlit ASE morph scenes directly to Shared's native
+viewer and retained animation controls. Clip selection, play/pause/stop, seeking,
+looping and rest pose use the existing shared scene session. The adapter retains
+absolute per-mesh timing, supplies an explicit playback interval and preserves
+source order for coincident frame timestamps. Navigation stops and resets playback.
+
+**Previous completed batch: Bethesda-derived native materials and AWE alpha rendering.**
 Bethesda is the reference for rendering behavior, cameras, animation and inspection.
 AWE remains the visual reference for the shared WinUI shell. Shared now uses BMT's
 guarded tangent-space normal calculation, including authored handedness, bump scale,
@@ -16,8 +23,9 @@ normal maps, metallic/roughness and specular lighting still have explicit admiss
 limits. Bethesda's engine-specific effects remain adapters and pending extraction.
 This increment does not establish full Bethesda rendering parity.
 
-AWE Models now admits static unlit ASE opaque, cutout and blended materials through
-the existing native presenter. Additive, lit and animated ASE paths retain fallback.
+AWE Models admits unlit ASE opaque, cutout and blended materials through the
+existing native presenter, now including representable morph animation. Additive,
+lit, skeletal and unsupported source behaviors retain their existing fallback.
 Transparent ordering remains per primitive; intersecting transparency has that limit.
 
 ## Active checkouts
@@ -25,15 +33,28 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `4fdf89c`, branch `work/video-batch-v1` | `WinUI.Direct3D12/Scenes`: shader, geometry, textures, material admission; existing native material probe |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `f3cba6f`, branch `migration/foundation-integration-v1`, Shared pin `4fdf89c` | `AseNativePreviewAdmission.cs` and tests; existing Models presenter consumes Shared |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `8c5c9a2` (animation `85a29fb`), branch `migration/foundation-integration-v1`, Shared pin `4fdf89c` | `AseParser.cs`, ASE admission/scene adapter, native presenter, Models XAML and focused tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
-The implementation checkouts are clean. Core, Media, WinUI and DevTools are projects
-within the tracked Shared repository. Main does not yet contain all implementation
+The Shared and AWE implementation checkouts are clean and committed. Core, Media,
+WinUI and DevTools are projects within the tracked Shared repository. Main does not yet contain all implementation
 branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- AWE `8c5c9a2` / Shared `4fdf89c`: Release portable and GUI builds pass; 698 tests
+  pass and 191 corpus cases remain skipped. The GUI reports 16 warnings, zero
+  errors. The test fixture formatting follow-up removes its new analyzer warning.
+- Actual AWE native animation passes paused seeks at 0.5 and 1.5 seconds, repeated
+  seeking back to 0.5, play/pause/stop, looping and stop/reset on navigation. Two
+  window captures show the distinct interpolated geometry. The same scene request
+  remains adopted; normal closure releases its source, graphics and window owners.
+  This is synthetic ASE consumer evidence, not full game/corpus animation parity.
+- Current logs: `TestOutput/archive-waveform-20260914/AweNativeAnimationBuild2`,
+  `AweNativeAnimationTests2`, `AweNativeAnimationGui1` and `AweNativeAnimation4`.
+  Earlier interaction attempts exposed harness assumptions about buffered logs
+  and control mount timing; the correction required no application changes.
 
 - Shared's 157 native policy/layout tests pass at `097a31b`. The later shader-only
   correction is validated by the built `4fdf89c` renderer: all 52 retained pixel
@@ -68,8 +89,8 @@ Grids/Scenes/Canvas exports, [Textures exports](docs/owned-export-jobs-20260914.
 
 Continue extracting Bethesda's reusable rendering and interaction mechanisms into
 Shared for AWE Models/Maps, preserving specialized effects in adapters. Complete
-richer lighting, deformed tangent bases, animation, camera/inspection behavior and
-capture before retiring corresponding fallback viewers. Domain presentation,
+richer lighting, deformed tangent bases, skeletal animation, camera/inspection
+behavior and capture before retiring corresponding fallback viewers. Domain presentation,
 remaining preview/recovery buffering and application acceptance remain unfinished.
 
 Implement complete coding batches, then focused regressions and combined consumer

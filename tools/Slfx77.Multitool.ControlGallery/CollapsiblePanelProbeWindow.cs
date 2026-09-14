@@ -560,6 +560,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                     throw;
                 }
                 await AdvanceLayoutAsync();
+                await WaitForSplitterNameAsync(expected, "names-unowned-" + style);
                 Require(NativeSplitterName() == expected,
                     $"An unowned {style} must expose its readable fallback through the actual native peer.");
             }
@@ -568,11 +569,13 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
             _localization.Language.SetLanguage("qps-ploc");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Application override", "names-local-override");
             Require(NativeSplitterName() == "Application override",
                 "Deferred localization and language changes must not replace an application-local accessible name.");
             _splitter.ClearValue(AutomationProperties.NameProperty);
             await AdvanceLayoutAsync();
             var pseudo = SharedStrings.Create(_localization.Language.Culture, true).GetString("Layout.Splitter.ResizeColumns");
+            await WaitForSplitterNameAsync(pseudo, "names-cleared-local-override");
             Require(NativeSplitterName() == pseudo,
                 "Clearing a local override must reveal the current pseudo-localized style value.");
 
@@ -581,10 +584,12 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 "The equal-text override must actually establish a native local property value.");
             _localization.Language.SetLanguage("en-US");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync(pseudo, "names-equal-text-override");
             Require(NativeSplitterName() == pseudo,
                 "An equal-value application override must survive later shared language changes.");
             _splitter.ClearValue(AutomationProperties.NameProperty);
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panel widths", "names-cleared-equal-override");
             Require(NativeSplitterName() == "Resize panel widths",
                 "Removing the equal-value override must reveal the updated English style value.");
 
@@ -594,19 +599,23 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             });
             _localization.Language.SetLanguage("qps-ploc");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync(_inspector.Text, "names-application-binding");
             Require(NativeSplitterName() == _inspector.Text,
                 "A native application binding must remain above the localized style value after a language change.");
             _splitter.ClearValue(AutomationProperties.NameProperty);
             _localization.Language.SetLanguage("en-US");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panel widths", "names-cleared-application-binding");
             Require(NativeSplitterName() == "Resize panel widths",
                 "Removing an application binding must reveal the current shared style value.");
 
             SplitterPresentation.SetNameKey(_splitter, "Layout.Splitter.Resize");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panels", "names-local-key");
             Require(NativeSplitterName() == "Resize panels", "A local shared-name key must override the style's default key.");
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panel widths", "names-cleared-local-key");
             Require(NativeSplitterName() == "Resize panel widths", "Clearing the local resource key must restore its retained style key.");
 
             var sharedStyle = _splitter.Style;
@@ -614,42 +623,55 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             applicationStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, "Application style name"));
             _splitter.Style = applicationStyle;
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Application style name", "names-application-style");
             Require(NativeSplitterName() == "Application style name", "A meaningful derived-style name must override the shared default.");
             _localization.Language.SetLanguage("qps-ploc");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Application style name", "names-localized-application-style");
             Require(NativeSplitterName() == "Application style name", "Language changes must preserve a derived-style name.");
             _splitter.Style = sharedStyle;
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync(pseudo, "names-restored-shared-style");
             Require(NativeSplitterName() == pseudo, "Returning to the shared style must restore its current localized default.");
 
             SplitterPresentation.SetNameKey(_splitter, null);
             await AdvanceLayoutAsync();
+            await WaitForSplitterStateAsync(() => _splitter.IsLoaded &&
+                _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "The disabled shared name did not finish retiring its native binding.");
             Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
                 "Disabling the shared name must retire its native binding after deferred style reconciliation.");
             AutomationProperties.SetName(_splitter, "Name after retirement");
             _localization.Language.SetLanguage("en-US");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Name after retirement", "names-override-after-retirement");
             Require(NativeSplitterName() == "Name after retirement", "Retired callbacks must not replace a later application name.");
             _splitter.ClearValue(AutomationProperties.NameProperty);
             Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
                 "Retired callbacks must not reinstall a binding after ClearValue.");
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panel widths", "names-reenabled-key");
             Require(NativeSplitterName() == "Resize panel widths", "Re-enabling the style key must restore the current default.");
 
             SplitterPresentation.SetNameKey(_splitter, null);
             AutomationProperties.SetName(_splitter, "Application name before queued retirement");
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Application name before queued retirement", "names-override-before-retirement");
             Require(NativeSplitterName() == "Application name before queued retirement",
                 "Deferred retirement must preserve an application name assigned before its queued clear.");
             _splitter.ClearValue(AutomationProperties.NameProperty);
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             SplitterPresentation.SetNameKey(_splitter, null);
             await AdvanceLayoutAsync();
+            await WaitForSplitterStateAsync(() => _splitter.IsLoaded &&
+                _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "The helper retired before reconciliation left a native binding installed.");
             Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
                 "A helper retired before its first queued reconciliation must not install a native binding.");
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             await AdvanceLayoutAsync();
+            await WaitForSplitterNameAsync("Resize panel widths", "names-later-active-helper");
             Require(NativeSplitterName() == "Resize panel widths", "A later active helper must still restore its current default.");
         }
         finally
@@ -788,7 +810,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <param name="phase">The invariant observation point in the still-owned native window.</param>
     private void RecordSplitterLifetimeState(string phase)
     {
-        if (_splitterLifecycleReadiness.Count >= 32) return;
+        if (_splitterLifecycleReadiness.Count >= 64) return;
         _splitterLifecycleReadiness.Add(new
         {
             phase, uiThread = DispatcherQueue.HasThreadAccess, threadId = Environment.CurrentManagedThreadId,
@@ -822,7 +844,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
         finally
         {
-            if (_splitterLifecycleReadiness.Count < 32)
+            if (_splitterLifecycleReadiness.Count < 64)
                 _splitterLifecycleReadiness.Add(new { phase, expected, actual, reads, ready,
                     loads = _splitterLoads, unloads = _splitterUnloads });
         }

@@ -2,19 +2,22 @@
   "schemaVersion": 1,
   "recordedDate": "2026-09-14",
   "baseline": "9322344f1114b307663044fcaf466ad6f96a1944",
-  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed. Two failed native attempts remain below. This candidate changes only probe scheduling: timer turns before actual layout work, exact names and real Loaded/Unloaded counters as oracles, and both scenario/restoration errors retained. Production SplitterNameBinding remains byte-identical to fe610d3. The third native attempt failed at the initial IsLoaded guard before observers or readiness ran. The exact loaded wait now precedes this guard. The case retains up to five independent scenario/restoration/detachment failures and throws its aggregate after finally, addressing Build4 CA2219 without removing assertions. Probe4 preserved the initial loaded guard but again read no native names for the full timer-based baseline wait; longer waiting did not resolve the state. This candidate adds only bounded state snapshots around each setup observer registration and mutation to locate the first false IsLoaded observation. No production or acceptance predicate changes. Probe5 failed before setup diagnostics because the initial IsLoaded wait never succeeded. Probe6 ended at the external foreground guard and supplies no GUI acceptance. This revision adds only state capture before that initial wait and at a readiness deadline; all native oracles and production behavior remain unchanged.",
+  "scope": "Current focused source review: unchanged production SplitterNameBinding native-query guard; 13 original case declarations byte-identical; explicitly reviewed original CheckSplitterNamesAsync readiness correction; new removal/remount/queued-close case and bounded diagnostics. Historical attempts below retain their actual source and results. Current candidate has no new native acceptance yet.",
   "hashDefinition": "Physical UTF-8 file bytes and exact tree-sitter declaration spans, with LF hashes. Whole-file hashes bind added documentation/fields and existing bodies. Existing parser gaps for empty collection expressions are recorded explicitly.",
   "invalidationPolicy": "Source/declaration hash changes invalidate the affected review; changes to SplitterNameBinding invalidate the native lifecycle claim until current committed payload validation.",
   "accounting": {
     "sourceFiles": 2,
-    "authoredCallableSpans": 34,
+    "authoredCallableSpans": 37,
     "newCase": "splitter-unloaded-binding-lifetime",
-    "preservedCases": 14,
-    "preservedHistoricalAssertions": 143,
+    "preservedCases": 13,
+    "preservedHistoricalAssertions": 119,
     "newCaseAssertions": 21,
     "expectedCases": 15,
     "expectedSuccessfulAssertions": 164,
-    "closurePreparationUsesAssertions": false
+    "closurePreparationUsesAssertions": false,
+    "reviewedExistingCases": 1,
+    "reviewedExistingAssertions": 24,
+    "originalCases": 14
   },
   "ownership": [
     "Loaded state is captured during construction and maintained by actual Loaded/Unloaded events; detached queued work exits through managed state before native binding queries.",
@@ -34,7 +37,8 @@
     "Exactly three native unload/load pairs, original parent position and factory identity.",
     "Native queued-name work immediately before ordinary owned closure, with preparation/queue/unload observations reported separately.",
     "Diagnostic-only: thread/dispatcher/context, IsLoaded, Visibility, root/parent presence, dimensions and panel collapse state before state capture, after capture, after each observer registration, and after each baseline property/style/layout mutation. No diagnostic GetBindingExpression or automation-peer call.",
-    "Diagnostic-only: initial mounted/tree/dispatcher state is now recorded before the first IsLoaded wait and again at any readiness deadline, including failures that never reach observer registration."
+    "Diagnostic-only: initial mounted/tree/dispatcher state is now recorded before the first IsLoaded wait and again at any readiness deadline, including failures that never reach observer registration.",
+    "Exact native readiness in the pre-existing localized-splitter-names case, retaining all 24 original assertions. Readiness diagnostics are bounded to 64 entries to retain this case and later actual removal/remount observations."
   ],
   "limits": [
     "Current revised probe compiler/native run pending. Timer yields permit event scheduling but never replace exact name, event-count or mounted-state assertions.",
@@ -111,12 +115,6 @@
       "declarationSha256": "1aaff19fcdcbba10dcdc7710ffd8f0e33e5b210cf40cda55a382446fcc61e213"
     },
     {
-      "case": "localized-splitter-names",
-      "method": "CheckSplitterNamesAsync",
-      "unchanged": true,
-      "declarationSha256": "62e6496fdcd2826408a96e1f576a64e6c7a1f54d088eeb7c094b19f68a4286ab"
-    },
-    {
       "case": "clamp-disposal",
       "method": "CheckClampAsync",
       "unchanged": true,
@@ -140,9 +138,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "physicalSha256": "e37058b2fbaf3b26644421a91c54d0ccaf52da13ea90d76351131f12185232f5",
-      "lfSha256": "e37058b2fbaf3b26644421a91c54d0ccaf52da13ea90d76351131f12185232f5",
-      "bytes": 79502,
+      "physicalSha256": "59b1fc515ceb7e9744288776a6fed322bd1c2c21d733bab9c0ea51664a055ea5",
+      "lfSha256": "59b1fc515ceb7e9744288776a6fed322bd1c2c21d733bab9c0ea51664a055ea5",
+      "bytes": 81521,
       "parserRootHasError": true,
       "parserLimitations": [
         {
@@ -191,7 +189,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -211,7 +209,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -231,7 +229,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -251,7 +249,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -271,7 +269,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -291,7 +289,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -311,7 +309,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -331,7 +329,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -351,7 +349,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -371,7 +369,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -391,7 +389,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -410,7 +408,7 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -429,14 +427,71 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CheckSplitterNamesAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 537,
+      "physicalDeclarationSha256": "59f93da7e01201917e35be7be41d593834ac2f59ebb7a3e577648dd609f75906",
+      "lfDeclarationSha256": "59f93da7e01201917e35be7be41d593834ac2f59ebb7a3e577648dd609f75906",
+      "inputVariables": [
+        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
+        "L: native name length",
+        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
+        "T: diagnostic/report characters"
+      ],
+      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
+      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "CheckSplitterNamesAsync",
+      "kind": "lambda_expression",
+      "line": 639,
+      "physicalDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
+      "lfDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
+      "inputVariables": [
+        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
+        "L: native name length",
+        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
+        "T: diagnostic/report characters"
+      ],
+      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
+      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "CheckSplitterNamesAsync",
+      "kind": "lambda_expression",
+      "line": 667,
+      "physicalDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
+      "lfDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
+      "inputVariables": [
+        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
+        "L: native name length",
+        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
+        "T: diagnostic/report characters"
+      ],
+      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
+      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "CheckSplitterLifetimeAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 668,
+      "line": 690,
       "physicalDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
       "lfDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
       "inputVariables": [
@@ -448,14 +503,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied. Error retention is bounded to one scenario, one restoration and three observer-detachment exceptions; all are preserved in an aggregate thrown after finally.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 671,
+      "line": 693,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
@@ -467,14 +522,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 764,
+      "line": 786,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
@@ -486,33 +541,33 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RecordSplitterLifetimeState",
       "owner": null,
       "kind": "method_declaration",
-      "line": 789,
-      "physicalDeclarationSha256": "b2ee6296ee7046530fcda9bacd444d5d5229158815c0946226c6ab578a2d9a2c",
-      "lfDeclarationSha256": "b2ee6296ee7046530fcda9bacd444d5d5229158815c0946226c6ab578a2d9a2c",
+      "line": 811,
+      "physicalDeclarationSha256": "42f4feaf06eb95a66cb00ba2a0f930274367be7998449064aeb314a6497cd921",
+      "lfDeclarationSha256": "42f4feaf06eb95a66cb00ba2a0f930274367be7998449064aeb314a6497cd921",
       "inputVariables": [
         "N: native scalar/visual-parent/XamlRoot/property getter and dispatcher costs",
         "T: diagnostic phase/type-name string characters"
       ],
       "timeBound": "O(1) managed checks and fixed native scalar/tree-parent queries plus N. No native binding or automation-peer query; one immediate parent comparison, no tree traversal.",
-      "auxiliarySpaceBound": "O(T) diagnostic string content within the existing maximum 32-entry list; no source or native-control copy, no new owner or subscription.",
+      "auxiliarySpaceBound": "O(T) diagnostic string content within the now-authorized maximum 64-entry readiness list, plus fixed local counters/references. Other diagnostic caps remain unchanged.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WaitForSplitterNameAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 807,
-      "physicalDeclarationSha256": "1d02eb2ac0b812d65faaefd1484ffb48074de4bfb799f0abbe15a3ecab51cd0f",
-      "lfDeclarationSha256": "1d02eb2ac0b812d65faaefd1484ffb48074de4bfb799f0abbe15a3ecab51cd0f",
+      "line": 829,
+      "physicalDeclarationSha256": "6b77eaee518d0510e09c2b2d93785399fb531a982a8c620f0cdc1f2d52117617",
+      "lfDeclarationSha256": "6b77eaee518d0510e09c2b2d93785399fb531a982a8c620f0cdc1f2d52117617",
       "inputVariables": [
         "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
         "L: native name length",
@@ -520,16 +575,16 @@
         "T: diagnostic/report characters"
       ],
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
-      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "auxiliarySpaceBound": "O(T) diagnostic string content within the now-authorized maximum 64-entry readiness list, plus fixed local counters/references. Other diagnostic caps remain unchanged.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "WaitForSplitterNameAsync",
       "kind": "lambda_expression",
-      "line": 814,
+      "line": 836,
       "physicalDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "lfDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "inputVariables": [
@@ -541,14 +596,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WaitForSplitterStateAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 835,
+      "line": 857,
       "physicalDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
       "lfDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
       "inputVariables": [
@@ -560,14 +615,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RemoveSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 853,
+      "line": 875,
       "physicalDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "lfDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "inputVariables": [
@@ -579,14 +634,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "RemoveSplitterAsync",
       "kind": "lambda_expression",
-      "line": 858,
+      "line": 880,
       "physicalDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "lfDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "inputVariables": [
@@ -598,14 +653,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RestoreSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 865,
+      "line": 887,
       "physicalDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "lfDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "inputVariables": [
@@ -617,14 +672,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "RestoreSplitterAsync",
       "kind": "lambda_expression",
-      "line": 869,
+      "line": 891,
       "physicalDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "lfDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "inputVariables": [
@@ -636,14 +691,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RestoreLocalProperty",
       "owner": null,
       "kind": "method_declaration",
-      "line": 878,
+      "line": 900,
       "physicalDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "lfDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "inputVariables": [
@@ -655,14 +710,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "OnSplitterLoaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 885,
+      "line": 907,
       "physicalDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "lfDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "inputVariables": [
@@ -674,14 +729,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "OnSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 888,
+      "line": 910,
       "physicalDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "lfDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "inputVariables": [
@@ -693,14 +748,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "OnSplitterNameChanged",
       "owner": null,
       "kind": "method_declaration",
-      "line": 895,
+      "line": 917,
       "physicalDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "lfDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "inputVariables": [
@@ -712,14 +767,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "ReleaseOwnersAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1155,
+      "line": 1177,
       "physicalDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "lfDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "inputVariables": [
@@ -731,14 +786,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "PrepareSplitterShutdownAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1194,
+      "line": 1216,
       "physicalDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
       "lfDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
       "inputVariables": [
@@ -750,14 +805,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "AdvanceShutdownLayoutAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1219,
+      "line": 1241,
       "physicalDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
       "lfDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
       "inputVariables": [
@@ -769,14 +824,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "AdvanceShutdownLayoutAsync",
       "kind": "lambda_expression",
-      "line": 1222,
+      "line": 1244,
       "physicalDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "lfDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "inputVariables": [
@@ -788,14 +843,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "OnShutdownSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1232,
+      "line": 1254,
       "physicalDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "lfDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "inputVariables": [
@@ -807,14 +862,14 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WriteReport",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1267,
+      "line": 1289,
       "physicalDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
       "lfDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
       "inputVariables": [
@@ -826,11 +881,11 @@
       "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived independent review; revised Gallery build/run pending. Actual unchanged production helper AWE shutdown passed; receipt below."
+      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
     }
   ],
   "acceptance": {
-    "gallery": "pending",
+    "gallery": "Historical Probe7 at 989a453 passed 15/164 and normal closure; same-payload Probe8 failed earlier name readiness. Current revised source build and native acceptance pending.",
     "aweActualShutdown": "Passed normal exit 0 for AWE b646235 / Shared fe610d3 as recorded in consumerAttempt; production source unchanged."
   },
   "historicalAttempts": [
@@ -985,6 +1040,77 @@
       "probeReportPresent": false,
       "acceptance": false,
       "conclusion": "The external launcher refused guarded pointer input because the owned application did not establish foreground, then stopped that owned process. No hover was performed and no probe result was accepted; this attempt provides no evidence for or against desktop-readiness or splitter-lifecycle behavior."
+    },
+    {
+      "attempt": 7,
+      "sourceCommit": "989a45372b700d93e5531c61b07fbc8e3ed9acd6",
+      "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe7\\probe.json",
+      "probeReceiptSha256": "364fbdf209f59df4e0a0b7bb31fa034efd19ffbfa7eede25018d2eb38d27be7d",
+      "acceptanceReceiptSha256": "9dadd29ce6cb7f5accfae057d59d676444dbd461a2208260b81247bb3cef7326",
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "cases": 15,
+      "assertions": 164,
+      "nameCase": {
+        "name": "localized-splitter-names",
+        "passed": true,
+        "assertions": 24
+      },
+      "lifetimeCase": {
+        "name": "splitter-unloaded-binding-lifetime",
+        "passed": true,
+        "assertions": 21
+      },
+      "lifecycleCounters": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 1
+      },
+      "conclusion": "A scoped native pass: 15 cases/164 assertions, three actual removal/remount cycles, queued closure prepared and observed, normal exit 0. This historical payload does not establish deterministic readiness in the previous name case, as the repeat failed."
+    },
+    {
+      "attempt": 8,
+      "sourceCommit": "989a45372b700d93e5531c61b07fbc8e3ed9acd6",
+      "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe8\\probe.json",
+      "probeReceiptSha256": "22e49a78e1a5753f58a34377bedd5e110eef5484875f47398f785f3ff1a964c7",
+      "acceptanceReceiptSha256": "9af7c3b9a51bbb7cbd25c028f76d155e02a5532ed9bd995e9837b89774539cdb",
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "cases": 15,
+      "assertions": 143,
+      "nameCase": {
+        "name": "localized-splitter-names",
+        "passed": false,
+        "assertions": 3,
+        "error": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer.\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.Require(Boolean condition, String message) in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 1150\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.CheckSplitterNamesAsync() in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 563\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.CheckSplitterNamesAsync() in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 662\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.RunCaseAsync(String name, Func`1 check) in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 214"
+      },
+      "lifetimeCase": {
+        "name": "splitter-unloaded-binding-lifetime",
+        "passed": true,
+        "assertions": 21
+      },
+      "lifecycleCounters": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "The same payload passed the new lifetime case with 21 assertions but failed the previous name case at its first unowned-style assertion after one layout pass. Whole probe failed with 143 assertions. The current source awaits exact positive native names before retaining the original assertion."
     }
   ],
   "consumerAttempt": {
@@ -1006,5 +1132,16 @@
     "source": "Parent-reported Gallery Build4 at the Probe3 source commit: 31 warnings, 0 errors, 53.47 seconds.",
     "correction": "An exception list captures case/restoration and each independent observer-detachment error; aggregation occurs after finally. No original assertion or error is dropped.",
     "verification": "The Probe4 receipt confirms both primary and restoration errors are retained. Root reports the intervening compile passed with CA2219 removed; diagnostic candidate compile/run remain pending."
+  },
+  "reviewedExistingCase": {
+    "case": "localized-splitter-names",
+    "method": "CheckSplitterNamesAsync",
+    "baselineDeclarationSha256": "62e6496fdcd2826408a96e1f576a64e6c7a1f54d088eeb7c094b19f68a4286ab",
+    "currentDeclarationSha256": "59f93da7e01201917e35be7be41d593834ac2f59ebb7a3e577648dd609f75906",
+    "originalRequireDeclarations": 21,
+    "requireDeclarationsByteIdentical": true,
+    "successfulAssertionsIncludingThreeStyleIterationsAndCaseGuard": 24,
+    "change": "After existing layout drains, wait for exact native positive name values. Two deferred retirement checks wait for IsLoaded and actual binding-null before their unchanged assertions; equal-local-value and direct ClearValue assertions remain immediate. Existing style/context/language/override/retirement scenarios and finally cleanup are preserved.",
+    "sourceEvidence": "Probe8 on the same payload as passing Probe7 failed the first unowned-style native name after one layout pass; it read the Toolkit fallback. This correction targets that demonstrated readiness gap, not production behavior."
   }
 }

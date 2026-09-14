@@ -1,0 +1,738 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "baseline": "9322344f1114b307663044fcaf466ad6f96a1944",
+  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed.",
+  "hashDefinition": "Physical UTF-8 file bytes and exact tree-sitter declaration spans, with LF hashes. Whole-file hashes bind added documentation/fields and existing bodies. Existing parser gaps for empty collection expressions are recorded explicitly.",
+  "invalidationPolicy": "Source/declaration hash changes invalidate the affected review; changes to SplitterNameBinding invalidate the native lifecycle claim until current committed payload validation.",
+  "accounting": {
+    "sourceFiles": 2,
+    "authoredCallableSpans": 28,
+    "newCase": "splitter-unloaded-binding-lifetime",
+    "preservedCases": 14,
+    "preservedHistoricalAssertions": 143,
+    "newCaseAssertions": 21,
+    "expectedCases": 15,
+    "expectedSuccessfulAssertions": 164,
+    "closurePreparationUsesAssertions": false
+  },
+  "ownership": [
+    "Loaded state is captured during construction and maintained by actual Loaded/Unloaded events; detached queued work exits through managed state before native binding queries.",
+    "OwnsCurrentBinding includes its own managed loaded guard for the reentrant SetBinding exception path.",
+    "Dispose removes native property callbacks immediately. If an owned binding still exists, only loading observers remain until safe mounted exact-binding retirement; newer application values/bindings remain intact.",
+    "The control owns event subscriptions; helper-to-target reference remains weak, no new window/source/lifecycle owner is introduced.",
+    "The probe uses the same native GridSplitter removed from and reinserted into its original Grid. Detached checks observe events/counters and never call GetBindingExpression or the automation peer.",
+    "The finally block restores native parent, style, original local name/key/context and display language, then detaches all new case observers.",
+    "Normal successful closure establishes a still-mounted native binding through one bounded dispatcher pass after the completed case task has drained, then queues a localized-name property update before the original owner releases and Window.Close. No self-await or source ownership is introduced."
+  ],
+  "coverage": [
+    "Queued locale update immediately followed by actual element removal and observed Unloaded.",
+    "No native Name notifications after the detached boundary, then current pseudo name after same-element remount.",
+    "Disable while detached; remount clears the exact owned native binding.",
+    "Application override assigned while detached survives deferred retirement and remount.",
+    "Re-enable preserves the application override; clearing it restores the current English default.",
+    "Exactly three native unload/load pairs, original parent position and factory identity.",
+    "Native queued-name work immediately before ordinary owned closure, with preparation/queue/unload observations reported separately."
+  ],
+  "limits": [
+    "Compiler and actual Gallery run pending.",
+    "Window Closed versus Unloaded event order is recorded, not guaranteed. The queued-close setup does not prove the callback ran after disconnection.",
+    "The actual AWE Models shutdown AV requires the actual consumer rerun; Gallery success alone cannot close that regression.",
+    "No complete repository-wide method review or general toolkit/native resource teardown claim."
+  ],
+  "preservedCaseDeclarations": [
+    {
+      "case": "mounted-slots",
+      "method": "CheckSlotsAsync",
+      "unchanged": true,
+      "declarationSha256": "d68dafb107221c2b10f4d6375e367fff28c5b0bd32f5d718aed158e8854e8b66"
+    },
+    {
+      "case": "pixel-native-buttons",
+      "method": "CheckPixelAsync",
+      "unchanged": true,
+      "declarationSha256": "beb2d81daa8c97aa3e81a99b9df2e68e74e261d203bcc79a49e7ca4e8b1dbcc5"
+    },
+    {
+      "case": "star-auto-native-buttons",
+      "method": "CheckRelativeWidthsAsync",
+      "unchanged": true,
+      "declarationSha256": "c29796a2fbdf83f7896747564ae7241d36581dfa74a92a1bb0e98777524f6a1c"
+    },
+    {
+      "case": "collapsed-width-bounds",
+      "method": "CheckCollapsedBoundsAsync",
+      "unchanged": true,
+      "declarationSha256": "ead819bd3051e46436890123c7f4ceaf21e70aa71f26855ef2f0aa65982622f9"
+    },
+    {
+      "case": "optional-splitter",
+      "method": "CheckOptionalSplitterAsync",
+      "unchanged": true,
+      "declarationSha256": "6290ba4cec6dd1014745ef2795cbda2ebbc537f10e320360749b963f7b6e805d"
+    },
+    {
+      "case": "original-splitter-visibility",
+      "method": "CheckSplitterVisibilityAsync",
+      "unchanged": true,
+      "declarationSha256": "9e795c7358624fe517c0e0e89de30846aa1a7b966ed1dfe942bc8c07fff461a7"
+    },
+    {
+      "case": "focus-restoration",
+      "method": "CheckFocusAsync",
+      "unchanged": true,
+      "declarationSha256": "8b5895cd7c198b834f325157c2abc4132c0474f27733f77327327b05313182e8"
+    },
+    {
+      "case": "focus-fallback",
+      "method": "CheckFocusFallbackAsync",
+      "unchanged": true,
+      "declarationSha256": "ce442b2c18ce4bbbe9c17d0fcd2fca1c419a54165235a7987370b193ceb65ca6"
+    },
+    {
+      "case": "center-focus-not-stolen",
+      "method": "CheckNoFocusStealAsync",
+      "unchanged": true,
+      "declarationSha256": "ad9f873d06c6362c48783b9ada0ff3df8da558a13d2fd0344cc63f6ec13b17f0"
+    },
+    {
+      "case": "language-retains-collapsed-content",
+      "method": "CheckLanguageAsync",
+      "unchanged": true,
+      "declarationSha256": "3ae91f94238f713230bafe3a1c810625b11071339004bbdf528d1d70743b3bc6"
+    },
+    {
+      "case": "responsive-section-selector",
+      "method": "CheckResponsiveSelectorAsync",
+      "unchanged": true,
+      "declarationSha256": "1aaff19fcdcbba10dcdc7710ffd8f0e33e5b210cf40cda55a382446fcc61e213"
+    },
+    {
+      "case": "localized-splitter-names",
+      "method": "CheckSplitterNamesAsync",
+      "unchanged": true,
+      "declarationSha256": "62e6496fdcd2826408a96e1f576a64e6c7a1f54d088eeb7c094b19f68a4286ab"
+    },
+    {
+      "case": "clamp-disposal",
+      "method": "CheckClampAsync",
+      "unchanged": true,
+      "declarationSha256": "0d61ecde54d6b57f6e3c02f4a8375ab6de79f71520453d0559b399430f6f55c2"
+    },
+    {
+      "case": "panel-disposal",
+      "method": "CheckDisposalAsync",
+      "unchanged": true,
+      "declarationSha256": "7324abb028d534d021869be124b136c706d706d4736340c16c65480cd5115c5e"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "physicalSha256": "1be3f3ee646cb81df44c35c743bdfcf3234a20b7f37c08414916486ddcd1ff24",
+      "lfSha256": "1be3f3ee646cb81df44c35c743bdfcf3234a20b7f37c08414916486ddcd1ff24",
+      "bytes": 8804,
+      "parserRootHasError": false,
+      "parserLimitations": []
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "physicalSha256": "bc8d3f81606d30f2ae4996a77f0521a4e5bf098e785be4112aa9e25db156e787",
+      "lfSha256": "bc8d3f81606d30f2ae4996a77f0521a4e5bf098e785be4112aa9e25db156e787",
+      "bytes": 72961,
+      "parserRootHasError": true,
+      "parserLimitations": [
+        {
+          "kind": "identifier",
+          "line": 46,
+          "column": 60,
+          "text": ""
+        },
+        {
+          "kind": "identifier",
+          "line": 47,
+          "column": 67,
+          "text": ""
+        },
+        {
+          "kind": "identifier",
+          "line": 54,
+          "column": 45,
+          "text": ""
+        },
+        {
+          "kind": "identifier",
+          "line": 55,
+          "column": 46,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "SplitterNameBinding",
+      "owner": null,
+      "kind": "constructor_declaration",
+      "line": 30,
+      "physicalDeclarationSha256": "fbf873bdb5bc94343418c0a0eceb541c84a5bcdc870059409dc533fd711e8722",
+      "lfDeclarationSha256": "fbf873bdb5bc94343418c0a0eceb541c84a5bcdc870059409dc533fd711e8722",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "Dispose",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 51,
+      "physicalDeclarationSha256": "6a18ab81036d95c534d995844b8ba3323865b979f3c01ba27e57c698fea3dbaf",
+      "lfDeclarationSha256": "6a18ab81036d95c534d995844b8ba3323865b979f3c01ba27e57c698fea3dbaf",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "OwnsCurrentBinding",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 71,
+      "physicalDeclarationSha256": "f92207d2b8208b8e424021e99235a995c6dacabe39a6867bbadbc1a47dfbfe5b",
+      "lfDeclarationSha256": "f92207d2b8208b8e424021e99235a995c6dacabe39a6867bbadbc1a47dfbfe5b",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "QueueRefresh",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 79,
+      "physicalDeclarationSha256": "1bf190da4daab3f5aeba75704828ff8bbcaa3f4dddd97b74d112d3db9db75e7d",
+      "lfDeclarationSha256": "1bf190da4daab3f5aeba75704828ff8bbcaa3f4dddd97b74d112d3db9db75e7d",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "RunQueuedRefresh",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 91,
+      "physicalDeclarationSha256": "f7bef3bcde830aab908e3cea8b61d05ae37ee1dcd43e5145119d4d7979efa467",
+      "lfDeclarationSha256": "f7bef3bcde830aab908e3cea8b61d05ae37ee1dcd43e5145119d4d7979efa467",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
+      "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "Refresh",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 113,
+      "physicalDeclarationSha256": "dfee6a6a57d0b9a61e315f4c089e496dd838a5551f3336173cbc05ab7580dd1b",
+      "lfDeclarationSha256": "dfee6a6a57d0b9a61e315f4c089e496dd838a5551f3336173cbc05ab7580dd1b",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
+      "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "HasStyleName",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 143,
+      "physicalDeclarationSha256": "18097444d2b68201820a7ec32212039bf7f0dbc67c3f61c92cb724d203da0116",
+      "lfDeclarationSha256": "18097444d2b68201820a7ec32212039bf7f0dbc67c3f61c92cb724d203da0116",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
+      "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "OnPropertyChanged",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 154,
+      "physicalDeclarationSha256": "8c71638f907197c4a22b32aafcda2720204a71eee7361295890c18ac6e9ca2ff",
+      "lfDeclarationSha256": "8c71638f907197c4a22b32aafcda2720204a71eee7361295890c18ac6e9ca2ff",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "OnLoaded",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 158,
+      "physicalDeclarationSha256": "69aa018d138f484794bd44845d1ae5f31746bc4fdc0d916b0a71648a114b6981",
+      "lfDeclarationSha256": "69aa018d138f484794bd44845d1ae5f31746bc4fdc0d916b0a71648a114b6981",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "OnUnloaded",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 166,
+      "physicalDeclarationSha256": "b11f2da51379409072328897fa720ba6b962ccbc57e8853d744b5c1ff9713682",
+      "lfDeclarationSha256": "b11f2da51379409072328897fa720ba6b962ccbc57e8853d744b5c1ff9713682",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "name": "DetachLoadingObservers",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 169,
+      "physicalDeclarationSha256": "dd7f2dbb0ba29c08f49499c7e9cdb3295eb4604ca7ea6d04b988b92d3877c0e1",
+      "lfDeclarationSha256": "dd7f2dbb0ba29c08f49499c7e9cdb3295eb4604ca7ea6d04b988b92d3877c0e1",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
+      "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RunAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 174,
+      "physicalDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
+      "lfDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "RunAsync",
+      "kind": "lambda_expression",
+      "line": 179,
+      "physicalDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
+      "lfDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CheckSplitterLifetimeAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 665,
+      "physicalDeclarationSha256": "149e22f16d465518215398e42dc7b87968c13c265221707e075a04dd3e6f8f69",
+      "lfDeclarationSha256": "149e22f16d465518215398e42dc7b87968c13c265221707e075a04dd3e6f8f69",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "CheckSplitterLifetimeAsync",
+      "kind": "lambda_expression",
+      "line": 739,
+      "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
+      "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RemoveSplitterAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 758,
+      "physicalDeclarationSha256": "4f5a27c199a0515b601ebd8a5433ee3bfdc55ff6ed476779937ce93d6d601f99",
+      "lfDeclarationSha256": "4f5a27c199a0515b601ebd8a5433ee3bfdc55ff6ed476779937ce93d6d601f99",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "RemoveSplitterAsync",
+      "kind": "lambda_expression",
+      "line": 763,
+      "physicalDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
+      "lfDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RestoreSplitterAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 770,
+      "physicalDeclarationSha256": "fb013c3ced092948edf8b7a90a3acb8b69f2272eab5ce357c0b6a82b958a0723",
+      "lfDeclarationSha256": "fb013c3ced092948edf8b7a90a3acb8b69f2272eab5ce357c0b6a82b958a0723",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "RestoreSplitterAsync",
+      "kind": "lambda_expression",
+      "line": 774,
+      "physicalDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
+      "lfDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RestoreLocalProperty",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 783,
+      "physicalDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
+      "lfDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnSplitterLoaded",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 790,
+      "physicalDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
+      "lfDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnSplitterUnloaded",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 793,
+      "physicalDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
+      "lfDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnSplitterNameChanged",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 800,
+      "physicalDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
+      "lfDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "ReleaseOwnersAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 1060,
+      "physicalDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
+      "lfDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "PrepareSplitterShutdownAsync",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 1099,
+      "physicalDeclarationSha256": "7e5ef40c549f330c2829c0f529174df39c24a22b47ce70c219d9f9ac21ef8970",
+      "lfDeclarationSha256": "7e5ef40c549f330c2829c0f529174df39c24a22b47ce70c219d9f9ac21ef8970",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "(anonymous)",
+      "owner": "PrepareSplitterShutdownAsync",
+      "kind": "lambda_expression",
+      "line": 1106,
+      "physicalDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
+      "lfDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "OnShutdownSplitterUnloaded",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 1120,
+      "physicalDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
+      "lfDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "WriteReport",
+      "owner": null,
+      "kind": "method_declaration",
+      "line": 1155,
+      "physicalDeclarationSha256": "a297273c23ff20c72f177a3244aa1cd533184c4b7cd7690f28d84ebf152a3db6",
+      "lfDeclarationSha256": "a297273c23ff20c72f177a3244aa1cd533184c4b7cd7690f28d84ebf152a3db6",
+      "inputVariables": [
+        "S: setters visited across finite style hierarchy",
+        "L: localized-name length",
+        "R: distinct retired/re-enabled helper lifetimes",
+        "N: native XAML/dispatcher/layout/event and arbitrary callback costs",
+        "T: accumulated diagnostic/report characters"
+      ],
+      "timeBound": "Fixed bounded fixture setup/cases plus existing native layout/automation costs N; each new wait uses the existing at-most-128 layout passes and five-second dispatcher bounds, or one separate five-second mounted shutdown-preparation pass. Name/loaded event counters are O(1); report serialization scales with T diagnostic characters.",
+      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
+      "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
+      "reviewStatus": "Source-derived independent review; compiler/native Gallery and actual AWE shutdown acceptance pending."
+    }
+  ],
+  "acceptance": {
+    "gallery": "pending",
+    "aweActualShutdown": "pending"
+  }
+}

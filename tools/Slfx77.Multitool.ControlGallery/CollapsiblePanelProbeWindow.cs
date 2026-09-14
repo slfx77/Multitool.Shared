@@ -24,7 +24,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 14;
+    private const int ExpectedCases = 15;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -64,6 +64,13 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private bool _closing;
     private bool _released;
     private bool _closed;
+    private int _splitterLoads;
+    private int _splitterUnloads;
+    private int _splitterNameChanges;
+    private int _splitterNameChangesAtUnload;
+    private bool _shutdownNamePrepared;
+    private bool _shutdownNameQueued;
+    private bool _shutdownSplitterUnloaded;
 
     /// <summary>Reserves new evidence and composes two production panels around existing native content.</summary>
     /// <param name="reportPath">A new report in an existing directory; an existing file is never reused.</param>
@@ -162,7 +169,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs fourteen independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs fifteen independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -182,6 +189,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("language-retains-collapsed-content", CheckLanguageAsync);
             await RunCaseAsync("responsive-section-selector", CheckResponsiveSelectorAsync);
             await RunCaseAsync("localized-splitter-names", CheckSplitterNamesAsync);
+            await RunCaseAsync("splitter-unloaded-binding-lifetime", CheckSplitterLifetimeAsync);
             await RunCaseAsync("clamp-disposal", CheckClampAsync);
             await RunCaseAsync("panel-disposal", CheckDisposalAsync);
             _completed = true;
@@ -652,6 +660,145 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
     }
 
+    /// <summary>Exercises actual native removal before queued name work and exact binding retirement on remount.</summary>
+    /// <remarks>Binding/peer queries occur only while mounted. Detached checks use event counters, not disconnected native binding access.</remarks>
+    private async Task CheckSplitterLifetimeAsync()
+    {
+        var index = _columns.Children.IndexOf(_splitter);
+        Require(index >= 0 && _splitter.IsLoaded, "The lifecycle case requires the original mounted native splitter.");
+        var oldStyle = _splitter.Style;
+        var oldName = _splitter.ReadLocalValue(AutomationProperties.NameProperty);
+        var oldBinding = _splitter.GetBindingExpression(AutomationProperties.NameProperty)?.ParentBinding;
+        var oldKey = _splitter.ReadLocalValue(SplitterPresentation.NameKeyProperty);
+        var oldContext = _splitter.ReadLocalValue(Slfx77.Multitool.WinUI.Localization.Localization.ContextProperty);
+        var oldLanguage = _localization.Language.Language;
+        _splitter.Loaded += OnSplitterLoaded;
+        _splitter.Unloaded += OnSplitterUnloaded;
+        var nameToken = _splitter.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnSplitterNameChanged);
+        try
+        {
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
+            _localization.Language.SetLanguage("en-US");
+            _splitter.Style = (Style)Application.Current.Resources["MultitoolColumnSplitterStyle"];
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "The mounted lifecycle baseline must expose its English native name.");
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is not null,
+                "The removal scenario must begin with a real installed native binding.");
+            var loads = _splitterLoads;
+            var unloads = _splitterUnloads;
+
+            _localization.Language.SetLanguage("qps-ploc");
+            await RemoveSplitterAsync();
+            await AdvanceLayoutAsync();
+            Require(_splitterNameChanges == _splitterNameChangesAtUnload,
+                "Queued localization must not change the native name after actual Unloaded.");
+            await RestoreSplitterAsync(index);
+            var pseudo = SharedStrings.Create(_localization.Language.Culture, true).GetString("Layout.Splitter.ResizeColumns");
+            Require(NativeSplitterName() == pseudo, "Remounting must reconcile the current language through the same native splitter.");
+
+            await RemoveSplitterAsync();
+            SplitterPresentation.SetNameKey(_splitter, null);
+            _localization.Language.SetLanguage("en-US");
+            await AdvanceLayoutAsync();
+            Require(_splitterNameChanges == _splitterNameChangesAtUnload,
+                "Retiring an owned binding while detached must defer native name access until remount.");
+            await RestoreSplitterAsync(index);
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "Remounting a retired helper must clear only its still-owned binding.");
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "Re-enabling the remounted splitter must install the current English name.");
+
+            await RemoveSplitterAsync();
+            SplitterPresentation.SetNameKey(_splitter, null);
+            AutomationProperties.SetName(_splitter, "Application name while detached");
+            var afterOverride = _splitterNameChanges;
+            await AdvanceLayoutAsync();
+            Require(_splitterNameChanges == afterOverride, "Deferred retired work must not replace an application name assigned while detached.");
+            await RestoreSplitterAsync(index);
+            Require(NativeSplitterName() == "Application name while detached",
+                "Remounted retirement must preserve the application's newer local name.");
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "Preserving an application name must not reinstall the retired helper binding.");
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Application name while detached", "Re-enabling the helper must preserve that existing application override.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "Clearing the override after re-enabling must restore the current native default.");
+            Require(_splitterLoads == loads + 3 && _splitterUnloads == unloads + 3,
+                "All three scenarios must remove and reload the actual retained splitter, not merely hide it.");
+        }
+        finally
+        {
+            try
+            {
+                if (!_columns.Children.Contains(_splitter)) _columns.Children.Insert(index, _splitter);
+                await WaitForAsync(() => _splitter.IsLoaded, "Restoring the original splitter parent never loaded it.");
+                _splitter.Style = oldStyle;
+                RestoreLocalProperty(_splitter, SplitterPresentation.NameKeyProperty, oldKey);
+                RestoreLocalProperty(_splitter, Slfx77.Multitool.WinUI.Localization.Localization.ContextProperty, oldContext);
+                if (oldBinding is not null) _splitter.SetBinding(AutomationProperties.NameProperty, oldBinding);
+                else RestoreLocalProperty(_splitter, AutomationProperties.NameProperty, oldName);
+                _localization.Language.SetLanguage(oldLanguage);
+                await AdvanceLayoutAsync();
+            }
+            finally
+            {
+                _splitter.Loaded -= OnSplitterLoaded;
+                _splitter.Unloaded -= OnSplitterUnloaded;
+                _splitter.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken);
+            }
+        }
+    }
+
+    /// <summary>Removes the actual native element and requires its real Unloaded event before detached observations.</summary>
+    private async Task RemoveSplitterAsync()
+    {
+        var unloads = _splitterUnloads;
+        Require(_splitter.IsLoaded && _columns.Children.Contains(_splitter), "Only the original mounted splitter may be removed.");
+        _columns.Children.Remove(_splitter);
+        await WaitForAsync(() => _splitterUnloads == unloads + 1 && !_splitter.IsLoaded,
+            "Removing the actual splitter did not deliver one native Unloaded event.");
+        await AdvanceLayoutAsync();
+    }
+
+    /// <summary>Reinserts the retained splitter at its original native parent position and waits for current queued naming work.</summary>
+    /// <param name="index">Its original position in the application's existing column grid.</param>
+    private async Task RestoreSplitterAsync(int index)
+    {
+        var loads = _splitterLoads;
+        _columns.Children.Insert(index, _splitter);
+        await WaitForAsync(() => _splitterLoads == loads + 1 && _splitter.IsLoaded,
+            "Reinserting the retained splitter did not deliver one native Loaded event.");
+        await AdvanceLayoutAsync();
+        Require(ReferenceEquals(VisualTreeHelper.GetParent(_splitter), _columns) && _columns.Children.IndexOf(_splitter) == index,
+            "Remounting must restore the same native splitter to its original parent position.");
+    }
+
+    /// <summary>Restores an original local dependency-property value without converting an absent value into a local override.</summary>
+    /// <param name="target">The retained mounted control.</param><param name="property">Its original property.</param><param name="value">The captured local value or native unset sentinel.</param>
+    private static void RestoreLocalProperty(DependencyObject target, DependencyProperty property, object value)
+    {
+        if (Equals(value, DependencyProperty.UnsetValue)) target.ClearValue(property);
+        else target.SetValue(property, value);
+    }
+
+    /// <summary>Counts actual loading of the retained splitter.</summary><param name="sender">The retained element.</param><param name="args">Its native Loaded notification.</param>
+    private void OnSplitterLoaded(object sender, RoutedEventArgs args) => _splitterLoads++;
+    /// <summary>Records actual unloading and the name-notification boundary without querying native binding infrastructure.</summary>
+    /// <param name="sender">The retained element.</param><param name="args">Its native Unloaded notification.</param>
+    private void OnSplitterUnloaded(object sender, RoutedEventArgs args)
+    {
+        _splitterUnloads++;
+        _splitterNameChangesAtUnload = _splitterNameChanges;
+    }
+    /// <summary>Counts native name notifications without reading the disconnected property's binding or automation peer.</summary>
+    /// <param name="sender">The retained splitter.</param><param name="property">The observed native name property.</param>
+    private void OnSplitterNameChanged(DependencyObject sender, DependencyProperty property) => _splitterNameChanges++;
+
     /// <summary>Records a bounded native binding diagnostic without changing the failure policy or acceptance checks.</summary>
     /// <param name="sender">The actual application's debug settings.</param>
     /// <param name="args">The native binding failure observed only during the splitter case.</param>
@@ -920,15 +1067,61 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         try { if (_run is not null) await _run; }
         catch (Exception exception) { ReportFailure(exception); }
         if (!_completed) ReportFailure(new InvalidOperationException("Native closure preceded all panel scenarios."));
+        var closePrepared = true;
+        if (_completed && _errors.Count == 0)
+        {
+            try { await PrepareSplitterShutdownAsync(); }
+            catch (Exception exception) { ReportFailure(exception); closePrepared = false; }
+        }
         _left.CollapsedChanged -= OnCollapsedChanged;
         _body.Loaded -= OnBodyLoaded;
         _body.Unloaded -= OnBodyUnloaded;
-        var released = Release(_clamp);
+        var released = Release(_clamp) && closePrepared;
         released &= Release(_left);
         released &= Release(_right);
+        if (_shutdownNamePrepared)
+        {
+            try
+            {
+                SplitterPresentation.SetLocalizedName(_splitter, "Queued immediately before native window closure");
+                _shutdownNameQueued = true;
+            }
+            catch (Exception exception) { ReportFailure(exception); released = false; }
+        }
         released &= Release(_localization);
         _released = released;
         _shutdown.Dispose();
+    }
+
+    /// <summary>Establishes an owned binding on the still-mounted splitter before deliberately queuing final name work at closure.</summary>
+    /// <remarks>The ordinary probe run has already drained. This separate bounded dispatcher pass does not await that run or reuse its canceled token.</remarks>
+    /// <returns>Completion after verifying the actual mounted binding; failure prevents a successful release claim.</returns>
+    private async Task PrepareSplitterShutdownAsync()
+    {
+        _splitter.ClearValue(AutomationProperties.NameProperty);
+        _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_splitter, _localization);
+        _splitter.Style = (Style)Application.Current.Resources["MultitoolColumnSplitterStyle"];
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            try { _root.UpdateLayout(); completion.TrySetResult(); }
+            catch (Exception exception) { completion.TrySetException(exception); }
+        })) throw new InvalidOperationException("The native dispatcher rejected mounted closure preparation.");
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        if (!_splitter.IsLoaded || _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null)
+            throw new InvalidOperationException("Queued closure work requires a still-mounted splitter with an actual native binding.");
+        _splitter.Unloaded += OnShutdownSplitterUnloaded;
+        _shutdownNamePrepared = true;
+    }
+
+    /// <summary>Records native unloading during closure without touching the disconnected binding or peer.</summary>
+    /// <param name="sender">The retained splitter.</param><param name="args">Its actual Unloaded notification.</param>
+    private void OnShutdownSplitterUnloaded(object sender, RoutedEventArgs args)
+    {
+        _splitter.Unloaded -= OnShutdownSplitterUnloaded;
+        _shutdownSplitterUnloaded = true;
+        if (_closed) WriteReport();
     }
 
     /// <summary>Attempts one independent owner so its failure cannot skip later resources.</summary>
@@ -969,13 +1162,18 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 galleryAssembly = typeof(CollapsiblePanelProbeWindow).Assembly.FullName,
                 sharedAssembly = typeof(CollapsiblePanel).Assembly.FullName,
                 completed = _completed, released = _released, closed = _closed,
-                passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
+                passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases
+                    && _shutdownNamePrepared && _shutdownNameQueued,
                 assertions = _assertions, cases = _cases, selectorMeasurements = _selectorMeasurements,
                 splitterResourceDiagnostics = _splitterResourceDiagnostics, errors = _errors,
+                splitterLifecycle = new { loads = _splitterLoads, unloads = _splitterUnloads, nameChanges = _splitterNameChanges,
+                    shutdownBindingPrepared = _shutdownNamePrepared, shutdownNameQueued = _shutdownNameQueued,
+                    shutdownUnloadedObserved = _shutdownSplitterUnloaded },
                 limitations = new[] { "Native automation invocation is not a physical pointer/keyboard-input test.",
                     "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",
                     "Larger probe fonts exercise native measurement; the operating system text-scale setting is not changed.",
-                    "Source and binary correspondence require the launcher's separate commit/PDB/hash receipt." }
+                    "Source and binary correspondence require the launcher's separate commit/PDB/hash receipt.",
+                    "Window Closed and splitter Unloaded ordering is observed, not assumed; queued close work does not prove the actual AWE consumer teardown." }
             };
             File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions), new UTF8Encoding(false));
         }

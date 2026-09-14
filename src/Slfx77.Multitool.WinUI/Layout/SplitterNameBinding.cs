@@ -23,6 +23,7 @@ internal sealed class SplitterNameBinding : IDisposable
     private bool _updating;
     private bool _disposed;
     private bool _queued;
+    private bool _loaded;
 
     /// <summary>Observes the retained target and schedules its default after native style application finishes.</summary>
     /// <param name="target">The actual splitter, with its existing shared localized text and optional window owner.</param>
@@ -30,10 +31,12 @@ internal sealed class SplitterNameBinding : IDisposable
     {
         _target = new(target);
         _dispatcher = target.DispatcherQueue;
+        _loaded = target.IsLoaded;
         _nameCallback = target.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnPropertyChanged);
         _styleCallback = target.RegisterPropertyChangedCallback(FrameworkElement.StyleProperty, OnPropertyChanged);
         _textCallback = target.RegisterPropertyChangedCallback(SplitterPresentation.LocalizedNameProperty, OnPropertyChanged);
         target.Loaded += OnLoaded;
+        target.Unloaded += OnUnloaded;
         try { QueueRefresh(); }
         catch
         {
@@ -43,17 +46,22 @@ internal sealed class SplitterNameBinding : IDisposable
     }
 
     /// <summary>Retires observers immediately and defers removal of only the binding installed by this helper.</summary>
-    /// <remarks>Native clearing waits for style processing to unwind; newer application or helper bindings are preserved.</remarks>
+    /// <remarks>Native clearing waits for style processing to unwind and for a connected target.
+    /// A detached target keeps only loading observers until retirement can preserve or clear its exact binding safely.</remarks>
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
         if (_target.TryGetTarget(out var target))
         {
-            target.Loaded -= OnLoaded;
             target.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, _nameCallback);
             target.UnregisterPropertyChangedCallback(FrameworkElement.StyleProperty, _styleCallback);
             target.UnregisterPropertyChangedCallback(SplitterPresentation.LocalizedNameProperty, _textCallback);
+        }
+        if (_binding is null)
+        {
+            DetachLoadingObservers();
+            return;
         }
         QueueRefresh();
     }
@@ -61,7 +69,7 @@ internal sealed class SplitterNameBinding : IDisposable
     /// <summary>Checks whether the actual native binding still belongs to this default-name helper.</summary>
     /// <returns>False after any application assignment or replacement binding, including an equal-value assignment.</returns>
     private bool OwnsCurrentBinding() =>
-        _binding is not null &&
+        _loaded && _binding is not null &&
         _target.TryGetTarget(out var target) &&
         ReferenceEquals(target.GetBindingExpression(AutomationProperties.NameProperty)?.ParentBinding, _binding);
 
@@ -70,7 +78,7 @@ internal sealed class SplitterNameBinding : IDisposable
     /// <exception cref="InvalidOperationException">The dispatcher rejects reconciliation for an active helper.</exception>
     private void QueueRefresh()
     {
-        if (_queued) return;
+        if (!_loaded || _queued) return;
         _queued = true;
         if (_dispatcher.TryEnqueue(DispatcherQueuePriority.Low, RunQueuedRefresh)) return;
         _queued = false;
@@ -83,10 +91,15 @@ internal sealed class SplitterNameBinding : IDisposable
     private void RunQueuedRefresh()
     {
         _queued = false;
+        // A retained managed element can outlive its native binding infrastructure during window teardown.
+        // Loading events provide this gate without querying the disconnected native object.
+        if (!_loaded) return;
         if (!_target.TryGetTarget(out var target)) return;
         if (_disposed)
         {
             if (OwnsCurrentBinding()) target.ClearValue(AutomationProperties.NameProperty);
+            _binding = null;
+            DetachLoadingObservers();
             return;
         }
         Refresh();
@@ -99,7 +112,7 @@ internal sealed class SplitterNameBinding : IDisposable
     /// </remarks>
     private void Refresh()
     {
-        if (_disposed || _updating || !_target.TryGetTarget(out var target)) return;
+        if (_disposed || !_loaded || _updating || !_target.TryGetTarget(out var target)) return;
         _updating = true;
         try
         {
@@ -142,5 +155,22 @@ internal sealed class SplitterNameBinding : IDisposable
 
     /// <summary>Schedules the final applied-style check after native initialization without recreating any control.</summary>
     /// <param name="sender">The retained target.</param><param name="args">Its native loading notification.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args) => QueueRefresh();
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _loaded = true;
+        QueueRefresh();
+    }
+
+    /// <summary>Suspends queued native binding access when the target leaves the tree, including window destruction.</summary>
+    /// <param name="sender">The retained target.</param><param name="args">Its native unloading notification.</param>
+    private void OnUnloaded(object sender, RoutedEventArgs args) => _loaded = false;
+
+    /// <summary>Releases the remaining loading observers once no owned native binding needs deferred retirement.</summary>
+    private void DetachLoadingObservers()
+    {
+        _loaded = false;
+        if (!_target.TryGetTarget(out var target)) return;
+        target.Loaded -= OnLoaded;
+        target.Unloaded -= OnUnloaded;
+    }
 }

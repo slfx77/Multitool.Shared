@@ -105,6 +105,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
         _columns.ColumnDefinitions.Add(_rightColumn);
         _columns.Children.Add(_left);
+        // Observe before first mounting so style/helper retirement cannot make the probe add a new first Loaded listener.
+        _splitter.Loaded += OnSplitterLoaded;
+        _splitter.Unloaded += OnSplitterUnloaded;
         Grid.SetColumn(_splitter, 1); _columns.Children.Add(_splitter);
         Grid.SetColumn(_outside, 2); _outside.VerticalAlignment = VerticalAlignment.Top; _columns.Children.Add(_outside);
         Grid.SetColumn(_right, 4); _columns.Children.Add(_right);
@@ -701,11 +704,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         var oldKey = _splitter.ReadLocalValue(SplitterPresentation.NameKeyProperty);
         var oldContext = _splitter.ReadLocalValue(Slfx77.Multitool.WinUI.Localization.Localization.ContextProperty);
         var oldLanguage = _localization.Language.Language;
-        RecordSplitterLifetimeState("before-loaded-observer");
-        _splitter.Loaded += OnSplitterLoaded;
-        RecordSplitterLifetimeState("after-loaded-observer");
-        _splitter.Unloaded += OnSplitterUnloaded;
-        RecordSplitterLifetimeState("after-unloaded-observer");
+        RecordSplitterLifetimeState("before-scoped-name-observer");
         var nameToken = _splitter.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnSplitterNameChanged);
         RecordSplitterLifetimeState("after-name-observer");
         List<Exception> failures = new();
@@ -796,10 +795,6 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             catch (Exception cleanupFailure) { failures.Add(cleanupFailure); }
             finally
             {
-                try { _splitter.Loaded -= OnSplitterLoaded; }
-                catch (Exception exception) { failures.Add(exception); }
-                try { _splitter.Unloaded -= OnSplitterUnloaded; }
-                catch (Exception exception) { failures.Add(exception); }
                 try { _splitter.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken); }
                 catch (Exception exception) { failures.Add(exception); }
             }
@@ -1190,10 +1185,15 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             try { await PrepareSplitterShutdownAsync(); }
             catch (Exception exception) { ReportFailure(exception); closePrepared = false; }
         }
+        var released = true;
+        try { _splitter.Loaded -= OnSplitterLoaded; }
+        catch (Exception exception) { ReportFailure(exception); released = false; }
+        try { _splitter.Unloaded -= OnSplitterUnloaded; }
+        catch (Exception exception) { ReportFailure(exception); released = false; }
         _left.CollapsedChanged -= OnCollapsedChanged;
         _body.Loaded -= OnBodyLoaded;
         _body.Unloaded -= OnBodyUnloaded;
-        var released = Release(_clamp) && closePrepared;
+        released &= Release(_clamp) && closePrepared;
         released &= Release(_left);
         released &= Release(_right);
         if (_shutdownNamePrepared)

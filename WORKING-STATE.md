@@ -13,7 +13,7 @@ with 612 source hashes checked; this follows its
 | Active location | Files / state | Next check |
 | --- | --- | --- |
 | AWE integration checkout | `37650cd`, Shared `18e7115`: `ScenesTab.xaml` places the layer count above its existing action buttons; scoped XML review committed | Prior `8b8791a` build and Scripts/Models/Textures/Levels panel checks pass. Build and 300-DIP English/pseudo acceptance for the new Scenes row are pending |
-| Shared implementation checkout | Base `18e711538cec13eb8355b04c9ce7d653b5196adb`; active splitter presentation/style/localization changes and native probe additions | Responsive selector already passes 13 cases / 119 assertions. Fix the observed Toolkit splitter resource-URI names using the existing window localizer while preserving application overrides; new build/native checks pending |
+| Shared implementation checkout | Candidate `0bc4f9edde89a13b5bca7d6761825cbe872a4094`: splitter presentation/style/localization changes and native probe additions; diagnostic follow-up active | Release gallery build passes. All 13 existing cases still pass; the new 14th case cannot resolve `MultitoolSplitterStyle` at runtime despite its declaration in the built dictionary. Investigate resource materialization before consumer adoption; no new splitter acceptance yet |
 | Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
 AWE `ResponsiveInspectorGuiBuild1` passes with 48 warnings and no errors in

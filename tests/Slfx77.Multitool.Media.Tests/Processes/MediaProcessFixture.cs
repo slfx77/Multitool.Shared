@@ -42,9 +42,9 @@ internal sealed class MediaProcessFixture : IDisposable
     internal ProcessStartInfo Tree(bool closeStdout = false, bool overflowAfterStderr = false, bool exitParent = false,
         bool overflowBeforeEof = false)
     {
-        var child = "-NoLogo -NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes("[Threading.Thread]::Sleep(60000)"));
+        var child = "-NoLogo -NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes("$ProgressPreference = 'SilentlyContinue'; [Threading.Thread]::Sleep(60000)"));
         var windows = NativePipeScript;
-        // Windows PowerShell can otherwise leak an unrelated inheritable handle into the child.
+        // Windows PowerShell retains pipe aliases; each matching handle must stop inheriting.
         if (closeStdout) windows += RemoveInheritance(-11);
         if (overflowAfterStderr || exitParent) windows += RemoveInheritance(-12);
         windows += "$childInfo = New-Object Diagnostics.ProcessStartInfo; " +
@@ -158,7 +158,7 @@ internal sealed class MediaProcessFixture : IDisposable
         var info = new ProcessStartInfo(_shell) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
         if (OperatingSystem.IsWindows())
         {
-            foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes("$ErrorActionPreference = 'Stop'; " + windows)) })
+            foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes("$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; " + windows)) })
                 info.ArgumentList.Add(argument);
         }
         else { info.ArgumentList.Add("-c"); info.ArgumentList.Add(unix); }
@@ -195,20 +195,84 @@ internal sealed class MediaProcessFixture : IDisposable
     /// <summary>Escapes a path inside a POSIX single-quoted literal.</summary>
     /// <param name="value">The path.</param><returns>The escaped literal contents.</returns>
     private static string QuoteUnix(string value) => value.Replace("'", "'\"'\"'", StringComparison.Ordinal);
-    /// <summary>Builds a checked request that prevents a child's accidental inheritance of one pipe.</summary>
+    /// <summary>Builds a checked request that prevents inheritance of every alias of one fixture-owned pipe.</summary>
     /// <param name="which">The Win32 standard-handle identifier.</param><returns>The checked P/Invoke statement.</returns>
-    private static string RemoveInheritance(int which) => $"if (-not [MediaTestPipe]::SetHandleInformation([MediaTestPipe]::GetStdHandle({which}), 1, 0)) {{ throw 'Pipe inheritance could not be cleared' }}; ";
-    /// <summary>Builds a checked close of the actual inherited OS pipe, rather than a non-owning Console wrapper.</summary>
+    private static string RemoveInheritance(int which) => $"[MediaTestPipe]::RemoveStandardInheritance({which}); ";
+    /// <summary>Builds a checked close of every current-process handle for the selected standard pipe.</summary>
     /// <param name="which">The Win32 standard-handle identifier.</param><returns>The checked P/Invoke statement.</returns>
-    private static string CloseHandle(int which) => $"if (-not [MediaTestPipe]::CloseHandle([MediaTestPipe]::GetStdHandle({which}))) {{ exit 29 }}; ";
+    private static string CloseHandle(int which) => $"[MediaTestPipe]::CloseStandardPipe({which}); ";
 
     // This type is compiled only in the fixture's owned Windows PowerShell process.
-    private const string NativePipeScript = "Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; " +
-        "public static class MediaTestPipe {\n" +
-        "/// <summary>Gets this child process standard handle.</summary><param name=\"which\">Standard-handle identifier.</param><returns>The borrowed OS handle.</returns>\n" +
-        "[DllImport(\"kernel32.dll\")] public static extern IntPtr GetStdHandle(int which);\n" +
-        "/// <summary>Closes this child process inherited pipe.</summary><param name=\"handle\">The owned pipe handle.</param><returns>Whether closing succeeded.</returns>\n" +
-        "[DllImport(\"kernel32.dll\", SetLastError=true)] public static extern bool CloseHandle(IntPtr handle);\n" +
-        "/// <summary>Changes this child process handle inheritance.</summary><param name=\"handle\">The owned pipe handle.</param><param name=\"mask\">Changed flags.</param><param name=\"flags\">Replacement flags.</param><returns>Whether the update succeeded.</returns>\n" +
-        "[DllImport(\"kernel32.dll\", SetLastError=true)] public static extern bool SetHandleInformation(IntPtr handle, uint mask, uint flags); }'; ";
+    private const string NativePipeScript = "Add-Type -TypeDefinition '" + """
+        using System;
+        using System.Collections.Generic;
+        using System.Runtime.InteropServices;
+        public static class MediaTestPipe
+        {
+            /// <summary>Gets this fixture process standard handle.</summary>
+            [DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int which);
+            /// <summary>Closes a verified current-process pipe alias.</summary>
+            [DllImport("kernel32.dll", SetLastError=true)] private static extern bool CloseHandle(IntPtr handle);
+            /// <summary>Changes inheritance flags on a verified current-process pipe alias.</summary>
+            [DllImport("kernel32.dll", SetLastError=true)] private static extern bool SetHandleInformation(IntPtr handle, uint mask, uint flags);
+            /// <summary>Tests kernel-object identity rather than numeric handle equality or a pipe name.</summary>
+            [DllImport("kernelbase.dll")] private static extern bool CompareObjectHandles(IntPtr first, IntPtr second);
+            /// <summary>Queries only this process handle snapshot; the buffer is bounded to one MiB.</summary>
+            [DllImport("ntdll.dll")] private static extern int NtQueryInformationProcess(IntPtr process, int kind, IntPtr buffer, int bytes, out int required);
+
+            /// <summary>Captures current-process aliases of one exact standard pipe without opening other processes.</summary>
+            /// <param name="target">The borrowed standard handle, kept open throughout identity checks.</param>
+            /// <returns>Matching handles, excluding the original handle, which the caller closes last.</returns>
+            private static List<IntPtr> FindAliases(IntPtr target)
+            {
+                for (int bytes = 16384; bytes <= 1048576; bytes *= 2)
+                {
+                    IntPtr buffer = Marshal.AllocHGlobal(bytes);
+                    try
+                    {
+                        int required;
+                        int status = NtQueryInformationProcess(new IntPtr(-1), 51, buffer, bytes, out required);
+                        if (status == unchecked((int)0xC0000004)) continue;
+                        if (status < 0) throw new InvalidOperationException("Fixture handle snapshot failed: " + status);
+                        int stride = IntPtr.Size * 3 + 16;
+                        long count = Marshal.ReadIntPtr(buffer).ToInt64();
+                        if (count < 0 || count > (bytes - IntPtr.Size * 2) / stride)
+                            throw new InvalidOperationException("Fixture handle snapshot has an invalid count.");
+                        var aliases = new List<IntPtr>();
+                        for (int index = 0; index < count; index++)
+                        {
+                            IntPtr handle = Marshal.ReadIntPtr(buffer, IntPtr.Size * 2 + index * stride);
+                            if (handle != target && CompareObjectHandles(target, handle)) aliases.Add(handle);
+                        }
+                        return aliases;
+                    }
+                    finally { Marshal.FreeHGlobal(buffer); }
+                }
+                throw new InvalidOperationException("Fixture handle snapshot exceeds its one MiB bound.");
+            }
+
+            /// <summary>Prevents every matching pipe alias from leaking into this fixture child.</summary>
+            /// <param name="which">The Win32 standard-handle identifier.</param>
+            public static void RemoveStandardInheritance(int which)
+            {
+                IntPtr target = GetStdHandle(which);
+                foreach (IntPtr handle in FindAliases(target))
+                    if (CompareObjectHandles(target, handle) && !SetHandleInformation(handle, 1, 0))
+                        throw new InvalidOperationException("Fixture pipe alias inheritance could not be cleared.");
+                if (!SetHandleInformation(target, 1, 0))
+                    throw new InvalidOperationException("Fixture standard pipe inheritance could not be cleared.");
+            }
+
+            /// <summary>Closes matching aliases first, then the standard handle, without ending either fixture process.</summary>
+            /// <param name="which">The Win32 standard-handle identifier.</param>
+            public static void CloseStandardPipe(int which)
+            {
+                IntPtr target = GetStdHandle(which);
+                foreach (IntPtr handle in FindAliases(target))
+                    if (CompareObjectHandles(target, handle) && !CloseHandle(handle))
+                        throw new InvalidOperationException("Fixture pipe alias could not be closed.");
+                if (!CloseHandle(target)) throw new InvalidOperationException("Fixture standard pipe could not be closed.");
+            }
+        }
+        """ + "'; ";
 }

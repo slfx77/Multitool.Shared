@@ -33,12 +33,7 @@ public sealed class LocalizationController : IDisposable
     /// <param name="key">The invariant resource key.</param>
     /// <param name="arguments">Captured values; only explicit ResourceArgument values are translated.</param>
     public void Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        var captured = (object?[])arguments.Clone();
-        Bind(target, property, catalog => captured.Length == 0 ? catalog.GetString(key)
-            : catalog.Format(key, captured.Select(value => value is ResourceArgument resource ? catalog.GetString(resource.Key) : value).ToArray()));
-    }
+        => Bind(target, property, CreateResourceRenderer(key, arguments));
 
     /// <summary>Binds a pure display formatter without rerunning its source operation.</summary>
     /// <param name="target">The existing control.</param>
@@ -47,8 +42,11 @@ public sealed class LocalizationController : IDisposable
     public void Bind(DependencyObject target, DependencyProperty property, Func<IStringCatalog, string> render)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(render);
-        Localization.SetContext(target, this);
+        Localization.ClearPending(target, property);
+        Localization.AssignContext(target, this);
         var properties = _targets.GetOrCreateValue(target);
         if (!properties.TryGetValue(property, out var binding))
         {
@@ -58,6 +56,7 @@ public sealed class LocalizationController : IDisposable
         }
         binding.Set(render);
         binding.Apply(Language.Catalog);
+        Localization.ApplyPending(target);
     }
 
     /// <summary>Publishes raw data while retiring any former display binding, even for equal text.</summary>
@@ -66,6 +65,9 @@ public sealed class LocalizationController : IDisposable
     /// <param name="value">The exact untranslated source value.</param>
     public void SetRaw(DependencyObject target, DependencyProperty property, object? value)
     {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(property);
+        Localization.ClearPending(target, property);
         if (_targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding)) binding.Clear();
         target.SetValue(property, value);
     }
@@ -85,12 +87,41 @@ public sealed class LocalizationController : IDisposable
     /// <param name="declarations">Explicit display-only mappings.</param>
     /// <exception cref="ArgumentException">A declaration or property is unsupported.</exception>
     public void BindKeys(DependencyObject target, string declarations)
+        => VisitKeyDeclarations(target, declarations, (property, key) => Bind(target, property, key));
+
+    /// <summary>Captures resource values once for both owned and not-yet-owned declarations.</summary>
+    /// <param name="key">The nonblank invariant resource key.</param>
+    /// <param name="arguments">Values copied at declaration time; explicit ResourceArgument values resolve at display time.</param>
+    /// <returns>The existing display formatter, independent of any window or controller.</returns>
+    /// <exception cref="ArgumentNullException">The key or argument array is null.</exception>
+    /// <exception cref="ArgumentException">The key is blank.</exception>
+    internal static Func<IStringCatalog, string> CreateResourceRenderer(string key, object?[] arguments)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentNullException.ThrowIfNull(arguments);
+        var captured = (object?[])arguments.Clone();
+        return catalog => captured.Length == 0 ? catalog.GetString(key)
+            : catalog.Format(key, captured.Select(value => value is ResourceArgument resource
+                ? catalog.GetString(resource.Key) : value).ToArray());
+    }
+
+    /// <summary>Uses one parser and property vocabulary for immediate and deferred XAML declarations.</summary>
+    /// <param name="target">The existing target used to resolve typed display properties.</param>
+    /// <param name="declarations">Semicolon-separated Property=Resource declarations.</param>
+    /// <param name="bind">Receives each validated property and key synchronously in authored order.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+    /// <exception cref="ArgumentException">A declaration or display property is unsupported.</exception>
+    internal static void VisitKeyDeclarations(DependencyObject target, string declarations,
+        Action<DependencyProperty, string> bind)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(declarations);
+        ArgumentNullException.ThrowIfNull(bind);
         foreach (var pair in declarations.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var separator = pair.IndexOf('=');
             if (separator <= 0 || separator == pair.Length - 1) throw new ArgumentException("A display binding requires Property=Resource.", nameof(declarations));
-            Bind(target, DisplayProperty.Resolve(target, pair[..separator]), pair[(separator + 1)..]);
+            bind(DisplayProperty.Resolve(target, pair[..separator]), pair[(separator + 1)..]);
         }
     }
 

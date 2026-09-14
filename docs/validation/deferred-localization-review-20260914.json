@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "baseline": "02ef90079c259f7d82b842757795b906e1ade311",
+  "scope": "Source-derived review of exactly three deferred-localization files, including existing methods for complete named-callable coverage. No SDK/build/GUI/runtime/package or repository-wide quality acceptance.",
+  "hashDefinition": "SHA-256 of physical UTF-8 LF file bytes and exact tree-sitter declaration byte spans. XML is bound by file hashes. Auto-getter and anonymous callbacks separately accounted; no generated WinRT methods counted.",
+  "invalidationPolicy": "Any reviewed file/declaration hash change invalidates the corresponding review; changed dependency hashes require rechecking delegated-cost/ownership assumptions. Later commit IDs do not establish runtime acceptance.",
+  "accounting": {
+    "sourceFiles": 3,
+    "authoredNamedCallableBodies": 28,
+    "baselineStatusCounts": {
+      "changed": 6,
+      "new": 17,
+      "unchanged": 5
+    },
+    "compilerSynthesizedAutoGetters": 1,
+    "authoredAnonymousCallbacks": 4,
+    "localFunctions": 0,
+    "propertyWrapperDoubleCounting": false
+  },
+  "costConventions": [
+    "Calls are serialized on their owning UI thread; no new marshaling/thread-safety layer.",
+    "Dictionary expected bounds assume ordinary hashing/amortized growth; worst rows include collisions/resizes. H is retained historical dictionary slots, not only live P.",
+    "ConditionalWeakTable and native WinUI work are external implementation costs; property writes can synchronously invoke arbitrary callbacks. No constant wall-clock bound asserted.",
+    "Catalog/format work includes resource loading, custom argument formatting, output and reentrancy. These three files do no explicit source/file/network/archive/decode/process I/O.",
+    "Space distinguishes auxiliary allocation, retained registration/output storage and borrowed graphs. Array copies are shallow.",
+    "Apply X excludes recursive guarded Apply already charged to the active loop. Finite-batch bounds require callbacks eventually stop mutating declarations."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "physicalSha256": "5e3eaa48f493d090b6fe7b4e84cb3f5095783ffb434516c39a1c35ceab827d73",
+      "lfSha256": "5e3eaa48f493d090b6fe7b4e84cb3f5095783ffb434516c39a1c35ceab827d73",
+      "bytes": 7730,
+      "parserRootHasError": false,
+      "baselineParserLimitations": [],
+      "newParserLimitations": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "physicalSha256": "fdde1f620ee47f087c68e9b7abe8528c61c4e080dcfc1467d759e5c74a0ef579",
+      "lfSha256": "fdde1f620ee47f087c68e9b7abe8528c61c4e080dcfc1467d759e5c74a0ef579",
+      "bytes": 9283,
+      "parserRootHasError": true,
+      "baselineParserLimitations": [
+        {
+          "type": "identifier",
+          "line": 12,
+          "column": 71,
+          "text": ""
+        },
+        {
+          "type": "identifier",
+          "line": 23,
+          "column": 69,
+          "text": ""
+        }
+      ],
+      "newParserLimitations": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "physicalSha256": "0d8dd3652cfdad4360443d61e345e4ee3201065dd705e99ada71c718a8dd3cf2",
+      "lfSha256": "0d8dd3652cfdad4360443d61e345e4ee3201065dd705e99ada71c718a8dd3cf2",
+      "bytes": 5727,
+      "parserRootHasError": false,
+      "baselineParserLimitations": [],
+      "newParserLimitations": []
+    }
+  ],
+  "relatedDependencyInputs": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/DisplayBinding.cs",
+      "sha256": "814c43fdd39e1beb90d63ecbdd096032fe332c9784b02cf7f755fc50ab5c346b",
+      "scope": "Read-only dependency for delegated-cost/ownership interpretation; not a full callable audit."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/DisplayProperty.cs",
+      "sha256": "c936750c3b427b21c34ebb4a86c7c48a4802138e24b5bceb8411bfef20918f3c",
+      "scope": "Read-only dependency for delegated-cost/ownership interpretation; not a full callable audit."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Localization/DisplayMessageState.cs",
+      "sha256": "7a56a794f40514b1eab176df2753fb874dc2cbb37bc6f0ddbde3d1fb9dbb2925",
+      "scope": "Read-only dependency for delegated-cost/ownership interpretation; not a full callable audit."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Localization/DisplayLanguage.cs",
+      "sha256": "ff061cc42e89794fc4ccb716a2ffe87188fd6dd4a559010051df1cf1dddca696",
+      "scope": "Read-only dependency for delegated-cost/ownership interpretation; not a full callable audit."
+    }
+  ],
+  "callables": [
+    {
+      "id": "Localization.SetContext(DependencyObject target, LocalizationController? value)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 25,
+      "declarationSha256": "b71e23853c82988aece46bca1d4af1673cb539745cdf810c7a990e429df050e0",
+      "baselineStatus": "changed",
+      "inputVariables": "P/H: live pending keys/historical dictionary slots; X: pending drain cost",
+      "expectedTime": "O(1) local owner assignment plus X.",
+      "worstCaseTime": "O(1) local; X is unbounded under arbitrary reentrant callbacks.",
+      "auxiliarySpace": "O(1) local plus delegated drain snapshots/output.",
+      "externalCosts": "Native SetValue notifications and ApplyPending.",
+      "ownershipAndAssumptions": "Borrows owner; drains this target only. Null restores ancestor lookup, not an inheritance barrier."
+    },
+    {
+      "id": "Localization.GetContext(DependencyObject target)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 34,
+      "declarationSha256": "3e89f3778fbb24f3681b3318748248fec889e0a81e88cc6bc0cfb8b725ad2206",
+      "baselineStatus": "changed",
+      "inputVariables": "D: visited target/ancestors through first owner or root",
+      "expectedTime": "O(D) checks/native calls; explicit target owner is O(1).",
+      "worstCaseTime": "O(D) local for an acyclic framework visual tree; native latency external.",
+      "auxiliarySpace": "O(1), iterative ancestry traversal.",
+      "externalCosts": "At most one GetValue and one GetParent per visited visual.",
+      "ownershipAndAssumptions": "Non-UIElement resolves only explicit context; no global lookup, owner creation or retained search state."
+    },
+    {
+      "id": "Localization.Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 58,
+      "declarationSha256": "a6996d6cbe76d577fb9b3c47b024e0151d92820c1f1ec8752f2f3de76309e1b8",
+      "baselineStatus": "new",
+      "inputVariables": "A: argument count; K: inspected key characters; D: ancestry; X: owner Bind or pending Set",
+      "expectedTime": "O(A+K+D) validation/capture/lookup plus X.",
+      "worstCaseTime": "Same local term plus delegated dictionary/native/callback bounds.",
+      "auxiliarySpace": "O(A) retained argument references and formatter; pending dictionary growth charged to Set.",
+      "externalCosts": "GetContext, attached state calls, immediate rendering only when owned.",
+      "ownershipAndAssumptions": "Copies array membership, not mutable objects; deferred state has no controller. Latest property declaration wins."
+    },
+    {
+      "id": "Localization.BindKeys(DependencyObject target, string declarations)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 83,
+      "declarationSha256": "2154b47fdf52f8749ec6dbdee288facf84dcae3e73f4711b2ca1d5419f82939f",
+      "baselineStatus": "new",
+      "inputVariables": "L: declaration characters; M: mappings; X_i: static Bind cost",
+      "expectedTime": "O(L+M)+sum X_i.",
+      "worstCaseTime": "Same parsing bound plus delegated costs; invalid later mappings do not roll back earlier ones.",
+      "auxiliarySpace": "O(L+M) split/slice storage plus retained bindings.",
+      "externalCosts": "Shared VisitKeyDeclarations and fixed DisplayProperty resolver; synchronous callback per mapping.",
+      "ownershipAndAssumptions": "One grammar for immediate/deferred APIs; per-property last declaration wins."
+    },
+    {
+      "id": "Localization.SetRaw(DependencyObject target, DependencyProperty property, object? value)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 93,
+      "declarationSha256": "b03132aedc37ff6495fe8446d683d4ec6a809a8ff358fe528acd16a42d121eed",
+      "baselineStatus": "new",
+      "inputVariables": "D: ancestry; H: pending slots; Q: active properties; U: native/callback cost",
+      "expectedTime": "Expected O(D+1)+U.",
+      "worstCaseTime": "O(D+H+Q) dictionary collision work plus ConditionalWeakTable/native costs.",
+      "auxiliarySpace": "O(1) local; no copied raw payload.",
+      "externalCosts": "Pending callback unregister; owner lookup; existing SetRaw or direct SetValue.",
+      "ownershipAndAssumptions": "Cancels pending and active ownership even for equal text. Existing inactive formatter may remain retained."
+    },
+    {
+      "id": "Localization.AssignContext(DependencyObject target, LocalizationController? value)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 105,
+      "declarationSha256": "02a2991119211b0c5fdd11d89315917a6ed108ad68c28cb11a70a008bf965dd6",
+      "baselineStatus": "new",
+      "inputVariables": "U: dependency-property notifications",
+      "expectedTime": "O(1)+U.",
+      "worstCaseTime": "O(1) local; arbitrary notification work external.",
+      "auxiliarySpace": "O(1), one borrowed owner reference on target.",
+      "externalCosts": "One SetValue.",
+      "ownershipAndAssumptions": "Deliberately no flush; direct Bind uses it to avoid recursive SetContext drain."
+    },
+    {
+      "id": "Localization.ClearPending(DependencyObject target, DependencyProperty property)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 114,
+      "declarationSha256": "e998480333db4444dfcc31cdd26f3f9ac08789dcf29441469ebb715d74575e86",
+      "baselineStatus": "new",
+      "inputVariables": "H: pending slots; U: observer/state cleanup",
+      "expectedTime": "Expected O(1)+U.",
+      "worstCaseTime": "O(H) collision work plus native cleanup.",
+      "auxiliarySpace": "O(1); releases one tuple if present.",
+      "externalCosts": "Attached GetValue then Pending.Remove.",
+      "ownershipAndAssumptions": "No state creation; removes only the specified property."
+    },
+    {
+      "id": "Localization.ApplyPending(DependencyObject target)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 119,
+      "declarationSha256": "bf43993d6e438d3f8f5d3ecccec0475a5ec639a94167f007af7c4ac03dda7442",
+      "baselineStatus": "new",
+      "inputVariables": "X: pending Apply cost",
+      "expectedTime": "O(1) lookup plus X.",
+      "worstCaseTime": "Delegated Apply/reentrant/native bounds.",
+      "auxiliarySpace": "O(1) local plus delegated snapshots.",
+      "externalCosts": "Attached GetValue then existing state Apply.",
+      "ownershipAndAssumptions": "No owner creation, global lookup or subtree walk."
+    },
+    {
+      "id": "Localization.ReleasePending(DependencyObject target, PendingLocalizationBindings pending)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "kind": "method_declaration",
+      "line": 125,
+      "declarationSha256": "045e9c5fadd5a1afb40ed9fc19763214a6715ea850b3e213c6440addcb9b5318",
+      "baselineStatus": "new",
+      "inputVariables": "U: attached-value clear notifications",
+      "expectedTime": "O(1) identity check and optional clear plus U.",
+      "worstCaseTime": "O(1) local; native notification cost external.",
+      "auxiliarySpace": "O(1); drops attached reference.",
+      "externalCosts": "GetValue and at most one ClearValue.",
+      "ownershipAndAssumptions": "Reference identity protects a reentrant replacement state."
+    },
+    {
+      "id": "LocalizationController.LocalizationController(DisplayLanguage language, IEnumerable<string>? resourcePropertyKeys = null)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "constructor_declaration",
+      "line": 19,
+      "declarationSha256": "52fa1638747126e26d92306ec8d39813048a2a112c23be2da5c56237195e383a",
+      "baselineStatus": "unchanged",
+      "inputVariables": "R: key count; E: arbitrary enumeration; S: existing language subscribers",
+      "expectedTime": "O(R) copy plus E and event subscription.",
+      "worstCaseTime": "Enumeration may be unbounded; delegate combination can copy O(S) references.",
+      "auxiliarySpace": "O(R+S) worst new key/event-list storage; key strings borrowed.",
+      "externalCosts": "Enumerates supplied keys and subscribes to DisplayLanguage.Changed.",
+      "ownershipAndAssumptions": "Window owns disposal. Language borrowed; controls/source data not copied or owned."
+    },
+    {
+      "id": "LocalizationController.Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 35,
+      "declarationSha256": "7513138c1a5a870bf76666f8f04c7e5913186566b34d13fbe5c9bcfc77db6249",
+      "baselineStatus": "changed",
+      "inputVariables": "A: arguments; K: inspected key characters; X: formatter-overload Bind",
+      "expectedTime": "O(A+K)+X.",
+      "worstCaseTime": "Capture bound plus delegated controller/native/reentrant work.",
+      "auxiliarySpace": "O(A) shallow copy and formatter plus binding storage.",
+      "externalCosts": "CreateResourceRenderer then formatter Bind; adoption performs formatting.",
+      "ownershipAndAssumptions": "Copies array membership now; only ResourceArgument values request translation."
+    },
+    {
+      "id": "LocalizationController.Bind(DependencyObject target, DependencyProperty property, Func<IStringCatalog, string> render)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 42,
+      "declarationSha256": "427c04580024187c1021d333f3955da3866e225b94161e51a1247fd1dbee4d4a",
+      "baselineStatus": "changed",
+      "inputVariables": "Q: target property entries; B: weak bindings; H: pending slots; F/U: render/native work; X: other pending drain",
+      "expectedTime": "Expected amortized O(1) bookkeeping plus F+U+X.",
+      "worstCaseTime": "O(Q+H+B) collision/resize work plus ConditionalWeakTable,F,U,X; callbacks can reenter.",
+      "auxiliarySpace": "Amortized O(1) new registration; O(Q+B) occasional resize, plus formatter/output allocations.",
+      "externalCosts": "Clear pending, stamp owner, existing DisplayBinding Set/Apply, then drain remaining keys.",
+      "ownershipAndAssumptions": "Current direct binding wins first. Weak-key table/weak list do not retain targets; changing context does not migrate old active bindings."
+    },
+    {
+      "id": "LocalizationController.SetRaw(DependencyObject target, DependencyProperty property, object? value)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 66,
+      "declarationSha256": "9249f6a2693409367f6d0553d1d661a5b3b2b6d58523232643a264c7b89ffe99",
+      "baselineStatus": "changed",
+      "inputVariables": "H: pending slots; Q: active properties; U: native notifications",
+      "expectedTime": "Expected O(1)+U.",
+      "worstCaseTime": "O(H+Q) dictionary collisions plus ConditionalWeakTable/native work.",
+      "auxiliarySpace": "O(1); pending formatter released, existing inactive binding retained.",
+      "externalCosts": "Unregister pending callback, existing Clear, then SetValue.",
+      "ownershipAndAssumptions": "Clears before equal or different raw write; no new owner or drain of unrelated keys."
+    },
+    {
+      "id": "LocalizationController.Resolve(DependencyObject target, DependencyProperty property, string fallback, IStringCatalog? catalog = null)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 81,
+      "declarationSha256": "697ecdf521ebb95418c2cd8473d14c314451be4d67a1d0b5eeccbe1032b8b8b3",
+      "baselineStatus": "unchanged",
+      "inputVariables": "Q: target property entries; F/Y: formatter work/output size",
+      "expectedTime": "Expected O(1) lookup plus F when bound.",
+      "worstCaseTime": "O(Q) collisions plus ConditionalWeakTable and arbitrary formatter costs.",
+      "auxiliarySpace": "O(1) local plus formatter/output Y.",
+      "externalCosts": "Existing DisplayBinding.Resolve may invoke retained formatter/catalog.",
+      "ownershipAndAssumptions": "No property mutation or ownership reclaim; inactive formatter can still resolve captions."
+    },
+    {
+      "id": "LocalizationController.BindKeys(DependencyObject target, string declarations)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 89,
+      "declarationSha256": "abf9467401271a1222293a7231fcf726d55463fb0ae58f923141abf771cd101a",
+      "baselineStatus": "changed",
+      "inputVariables": "L: declaration characters; M: mappings; X_i: direct Bind costs",
+      "expectedTime": "O(L+M)+sum X_i.",
+      "worstCaseTime": "Same parser term plus delegated bounds; no rollback.",
+      "auxiliarySpace": "O(L+M) split/slices plus retained bindings.",
+      "externalCosts": "Shared parser/property vocabulary and synchronous controller Bind.",
+      "ownershipAndAssumptions": "No second language engine or declarative grammar."
+    },
+    {
+      "id": "LocalizationController.CreateResourceRenderer(string key, object?[] arguments)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 98,
+      "declarationSha256": "0c945c75a63a3f1e45f2c6484a8316bca02605e6cc662bf8bcfaacea0fa29dff",
+      "baselineStatus": "new",
+      "inputVariables": "A: argument count; K: key characters; T: ResourceArgument count; F/Y: catalog/format work and output",
+      "expectedTime": "Declaration O(A+K); each render O(A+T) local plus F, or one lookup for A=0.",
+      "worstCaseTime": "Capture O(A+K); supplied catalog/custom argument formatting can be unbounded or reentrant.",
+      "auxiliarySpace": "O(A) retained copy; nonempty render O(A) temporary translated array plus output Y.",
+      "externalCosts": "No lookup at declaration; delegate calls GetString for resources then Format.",
+      "ownershipAndAssumptions": "Captures key/copied references only, no automatic controller/window/language capture; mutable argument objects remain shared."
+    },
+    {
+      "id": "LocalizationController.VisitKeyDeclarations(DependencyObject target, string declarations, Action<DependencyProperty, string> bind)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 114,
+      "declarationSha256": "8b75132b9144bdaf9294a739d0b0f2cbfa5c4c1bb2f0b6823ea2abcea1cc5f6f",
+      "baselineStatus": "new",
+      "inputVariables": "L: declaration characters; M: mappings; X_i: callback costs",
+      "expectedTime": "O(L+M)+sum X_i.",
+      "worstCaseTime": "Same local split/trim/search/slice bound plus arbitrary callback costs.",
+      "auxiliarySpace": "O(L+M) strings/array plus callback allocations.",
+      "externalCosts": "Fixed DisplayProperty.Resolve and supplied synchronous callback.",
+      "ownershipAndAssumptions": "Single existing grammar; a malformed late mapping leaves earlier effects applied."
+    },
+    {
+      "id": "LocalizationController.BindUid(DependencyObject target, string uid)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 131,
+      "declarationSha256": "d913ac62a767bfb12376aaa69fe16f9b5147a339f53158c9ac42d533dd6fad50",
+      "baselineStatus": "unchanged",
+      "inputVariables": "R: captured keys; U: UID length; V: matched suffix characters; X_i: matched Bind cost",
+      "expectedTime": "O(U+R*(U+1)+V)+sum X_i upper bound.",
+      "worstCaseTime": "Same local bound plus delegated Bind/render/native costs.",
+      "auxiliarySpace": "O(U) prefix and transient matching suffixes up to O(V); bound keys borrowed.",
+      "externalCosts": "Ordinal prefix checks, fixed property resolver and direct Bind.",
+      "ownershipAndAssumptions": "Uses constructor-captured key catalog; does not enumerate/recreate a visual subtree."
+    },
+    {
+      "id": "LocalizationController.Dispose()",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 139,
+      "declarationSha256": "1e801f6cfad6a28e89fd408ec91b80c5c969c8e0269ac4dcb51027c916b7bb20",
+      "baselineStatus": "unchanged",
+      "inputVariables": "B: weak binding-list count; S: language subscribers; U_i: live detach costs",
+      "expectedTime": "O(B) traversal/clear plus unsubscribe and sum U_i.",
+      "worstCaseTime": "O(B+S) local/event-list work plus native observer removal; repeat call O(1).",
+      "auxiliarySpace": "O(1) traversal; event removal may allocate O(S); retained list capacity/table not compacted.",
+      "externalCosts": "Language unsubscribe and surviving DisplayBinding.Detach.",
+      "ownershipAndAssumptions": "Idempotent. Caller drains window work; no control/catalog/source ownership, no global pending registry to drain."
+    },
+    {
+      "id": "LocalizationController.OnLanguageChanged(object? sender, EventArgs args)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "kind": "method_declaration",
+      "line": 151,
+      "declarationSha256": "3476c37c037ad596b55a2e3a322ced44178417c8fbd683952aa15df516042dfa",
+      "baselineStatus": "unchanged",
+      "inputVariables": "B: weak entries; D: removed entries; F_i/U_i: live formatting/native work",
+      "expectedTime": "O(B + shifted references)+sum(F_i+U_i); no-pruning refresh O(B) local.",
+      "worstCaseTime": "O(B^2) local for interspersed removals shifting live suffixes, plus callbacks.",
+      "auxiliarySpace": "O(1) traversal plus per-render output/arrays and callback recursion.",
+      "externalCosts": "One catalog snapshot; existing binding Apply; List.RemoveAt compaction.",
+      "ownershipAndAssumptions": "Unchanged loop; UI-thread serialized use/pure formatters assumed. Arbitrary reentrant list mutation has no new atomicity guarantee."
+    },
+    {
+      "id": "PendingLocalizationBindings.PendingLocalizationBindings(DependencyObject target)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "constructor_declaration",
+      "line": 22,
+      "declarationSha256": "a96c5764f33103e98cd4fa077efdb6e614e79e67c9558faf3889382d46e79a05",
+      "baselineStatus": "new",
+      "inputVariables": "Target is a borrowed reference, no variable data traversed",
+      "expectedTime": "O(1).",
+      "worstCaseTime": "O(1) local absent allocation failure.",
+      "auxiliarySpace": "O(1) weak reference/empty dictionary/state.",
+      "externalCosts": "No property/event registration or catalog work.",
+      "ownershipAndAssumptions": "Only weak target; no controller, language, window or global registry."
+    },
+    {
+      "id": "PendingLocalizationBindings.Set(DependencyProperty property, Func<IStringCatalog, string> render)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 27,
+      "declarationSha256": "8d549b3dda70070efa0baf650a25b7e2dbb42c7230920ff300e048dfc85fbd97",
+      "baselineStatus": "new",
+      "inputVariables": "H: historical pending slots; P: live keys; X: Apply work; U: observer/event costs",
+      "expectedTime": "Expected amortized O(1)+U+X.",
+      "worstCaseTime": "O(H) collision/resize work plus U,X; callbacks unbounded.",
+      "auxiliarySpace": "Amortized O(1) entry; O(H) resize; one Loaded handler per state, plus Apply snapshots.",
+      "externalCosts": "Unregister old property observer, register new, hook Loaded once for FrameworkElement, try Apply.",
+      "ownershipAndAssumptions": "One latest formatter per property. Capturing already happened; nonvisual targets require explicit context."
+    },
+    {
+      "id": "PendingLocalizationBindings.Remove(DependencyProperty property)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 47,
+      "declarationSha256": "9f154cf8216d016725b1f56413d5f706a14708e3cd5f56b70ffeccd4c177b79b",
+      "baselineStatus": "new",
+      "inputVariables": "H: pending slots; U: cleanup costs",
+      "expectedTime": "Expected O(1)+U.",
+      "worstCaseTime": "O(H) collisions plus native cleanup.",
+      "auxiliarySpace": "O(1); final empty state releases attached reference.",
+      "externalCosts": "Weak target lookup, RemoveBinding, ReleaseIfEmpty.",
+      "ownershipAndAssumptions": "Active drain delays release until finally; no rendering or other-property mutation."
+    },
+    {
+      "id": "PendingLocalizationBindings.Apply()",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 61,
+      "declarationSha256": "e2e64a69d136e111ad3764804f6fb2adef6812e5b7e7ca7fa11aeb119d780346",
+      "baselineStatus": "new",
+      "inputVariables": "P_j/H_j: live keys/historical slots per batch; D_i: ancestry per adoption; X_i: owner Bind excluding guarded recursive Apply; J: finite reentrant batches",
+      "expectedTime": "Expected O(sum_j(H_j+P_j)+sum_i D_i)+sum_i X_i. Ordinary batch O(H+P+sum D_i) local.",
+      "worstCaseTime": "O(sum_j H_j*P_j+sum_i D_i) collision bound plus X_i. Arbitrary callbacks can queue forever; no finite end-to-end termination claim.",
+      "auxiliarySpace": "O(max_j P_j) temporary keys; state already retains O(max H_j) dictionary; recursive Apply allocates no second snapshot.",
+      "externalCosts": "Current owner lookup, observer unregister, existing Bind/render/property writes for each surviving key.",
+      "ownershipAndAssumptions": "Keys snapshot only; formatter read live and removed before adoption. Reentrant cancellation/replacement wins. A render failure consumes that entry and propagates; no rollback/retry guarantee."
+    },
+    {
+      "id": "PendingLocalizationBindings.RemoveBinding(DependencyObject target, DependencyProperty property)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 88,
+      "declarationSha256": "1dcbb05629d214eb4a7bb54f05fab980b4e269445725fab45fbf16c1527c49f4",
+      "baselineStatus": "new",
+      "inputVariables": "H: pending dictionary slots; U: observer unregister",
+      "expectedTime": "Expected O(1)+U if present.",
+      "worstCaseTime": "O(H) collision work plus U.",
+      "auxiliarySpace": "O(1); removal does not shrink dictionary capacity.",
+      "externalCosts": "At most one UnregisterPropertyChangedCallback with stored token.",
+      "ownershipAndAssumptions": "Controlled private calls pass live target; absent key is no-op."
+    },
+    {
+      "id": "PendingLocalizationBindings.ReleaseIfEmpty(DependencyObject target)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 96,
+      "declarationSha256": "88f977807a05a2fb1b287a299557a8bb772ad1d54b9628df94465cad6db3dad6",
+      "baselineStatus": "new",
+      "inputVariables": "U: Loaded unsubscribe/attached clear",
+      "expectedTime": "O(1) checks plus U when empty and not applying.",
+      "worstCaseTime": "O(1) local; native/event costs external.",
+      "auxiliarySpace": "O(1); releases event and attached references.",
+      "externalCosts": "Loaded removal then identity-checked ReleasePending.",
+      "ownershipAndAssumptions": "Never release during active drain or while keys remain; no window ownership."
+    },
+    {
+      "id": "PendingLocalizationBindings.OnLoaded(object sender, RoutedEventArgs args)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 110,
+      "declarationSha256": "2dcb73555e803e94bb8d29195b3d748a864708741115b2dbf7f24177c44c71b8",
+      "baselineStatus": "new",
+      "inputVariables": "X: pending Apply work",
+      "expectedTime": "O(1)+X.",
+      "worstCaseTime": "Inherited Apply/native/reentrancy bounds.",
+      "auxiliarySpace": "O(1) handler plus delegated allocations.",
+      "externalCosts": "Ordinary WinUI Loaded notification invokes Apply.",
+      "ownershipAndAssumptions": "No owner can leave declarations pending. Late context on an already-loaded ancestor does not walk descendants; explicit context/rebind is required."
+    },
+    {
+      "id": "PendingLocalizationBindings.OnPropertyChanged(DependencyObject sender, DependencyProperty property)",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/PendingLocalizationBindings.cs",
+      "kind": "method_declaration",
+      "line": 116,
+      "declarationSha256": "a897c614d1f8a1e10179eb348dd98c72de0007b2f1a2b63aa3db96a17cdb3abd",
+      "baselineStatus": "new",
+      "inputVariables": "H: pending slots; U: cleanup",
+      "expectedTime": "Expected O(1)+U.",
+      "worstCaseTime": "O(H) dictionary collisions plus U.",
+      "auxiliarySpace": "O(1).",
+      "externalCosts": "WinUI property callback dispatches Remove, no rendering/string comparison.",
+      "ownershipAndAssumptions": "Changed raw values cancel pending binding; equal values require explicit static/controller SetRaw."
+    }
+  ],
+  "separateAutoGetters": [
+    {
+      "id": "LocalizationController.Language.get",
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "line": 28,
+      "declarationSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "kind": "existing compiler-synthesized auto-getter",
+      "time": "O(1) fixed reference return",
+      "auxiliarySpace": "O(1), no language/catalog copy",
+      "externalCosts": "None in getter; returned language is borrowed"
+    }
+  ],
+  "anonymousCallbackAccounting": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "line": 85,
+      "declarationSha256": "d00cb6b62f6148760888b9f20d0d14a0ec22155b58095f7c91ecaa172bd31e72",
+      "enclosingCallable": "BindKeys(DependencyObject target, string declarations)",
+      "accounting": "Included in enclosing callable costs, not an additional named/local method."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "line": 90,
+      "declarationSha256": "d00cb6b62f6148760888b9f20d0d14a0ec22155b58095f7c91ecaa172bd31e72",
+      "enclosingCallable": "BindKeys(DependencyObject target, string declarations)",
+      "accounting": "Included in enclosing callable costs, not an additional named/local method."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "line": 103,
+      "declarationSha256": "67e01b84dc1b34a29d455ddcc1acf2446c97d5509e91dbaec79fcf76ab20a9e1",
+      "enclosingCallable": "CreateResourceRenderer(string key, object?[] arguments)",
+      "accounting": "Included in enclosing callable costs, not an additional named/local method."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/LocalizationController.cs",
+      "line": 104,
+      "declarationSha256": "a11a8c02673786944dd6fc921a94c9b97f34dc19d4de7e68bbf61e33bc7766f5",
+      "enclosingCallable": "CreateResourceRenderer(string key, object?[] arguments)",
+      "accounting": "Included in enclosing callable costs, not an additional named/local method."
+    }
+  ],
+  "lifecycleAndReentrancyReview": [
+    "Target-attached pending state weakly references its target and stores no controller/language/window. Captured caller arguments can themselves reference arbitrary graphs.",
+    "One property observer per pending key and one Loaded hook per FrameworkElement. Replacement/adoption cancels the old observer; final release removes Loaded and clears attached state by identity.",
+    "Static/direct SetRaw cancel pending before writes, including equal values. Unmediated equal SetValue cannot be reliably observed. Existing inactive DisplayMessageState retains its formatter.",
+    "Direct Bind cancels that key, assigns context without flushing, publishes the new binding, then drains other keys. The guard and live dictionary prevent stale formatter replay; they do not suppress arbitrary consumer reentrancy.",
+    "SetContext drains only its target, not descendants. Detached nonvisual targets and closed flyout items need explicit context; late-owned already-loaded descendants need explicit context or rebind. No view recreation or active cross-controller binding migration.",
+    "No atomic group update, failed-render rollback, bounded arbitrary callback execution or shutdown coordinator is introduced. Render errors propagate after that pending entry was removed.",
+    "Controller disposal retains existing semantics: detach language/property observers; do not dispose controls/catalog/source sessions or attempt global cleanup of unowned nodes.",
+    "Unchanged OnLanguageChanged has O(B^2) worst list compaction; recorded rather than modified. No repository-wide performance conclusion."
+  ],
+  "validation": {
+    "sourceReview": "complete for stated source hashes",
+    "runtimeAcceptance": "pending",
+    "buildExecution": "not performed",
+    "guiExecution": "not performed",
+    "checks": [
+      "Three expected frozen source hashes matched.",
+      "28 named/constructor bodies, one auto-getter and four anonymous callbacks enumerated and separately hashed.",
+      "Two zero-byte identifier parser limitations in unchanged controller collection expressions match HEAD exactly (lines 12/23); no new parser limitations.",
+      "Implementation checks covered UTF-8 LF/no BOM, XML documentation and git diff --check; these are not compiler/runtime validation."
+    ],
+    "requiredNativeCases": [
+      "Initial constructor/XAML declarations resolve after context or first Loaded without global owner/view recreation.",
+      "Explicitly owned closed flyout items and ordinary loaded descendants refresh under the intended window.",
+      "Original argument-array mutation cannot change captured membership; ResourceArgument values still translate on later language changes.",
+      "Later bindings, changed raw values and explicit equal raw overrides supersede through static and direct controller paths.",
+      "Reentrant cancellation/replacement of a later property during drain cannot resurrect its old formatter; current direct binding stays authoritative.",
+      "Language changes and close/unload preserve viewer lifetime; final adoption/cancel releases pending observers."
+    ]
+  }
+}

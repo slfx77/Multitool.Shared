@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <summary>Shares one complete catalog load for an exact source snapshot, including its owned lease cleanup.</summary>
 /// <remarks>Callbacks retain the initiating synchronization context. Source replacement still belongs to BrowserSession;
 /// this owner neither starts a second session nor cancels unrelated work. Use one instance per workflow.
-/// Callers verify that the exact snapshot is still current before publishing results.</remarks>
+/// Callers serialize admission with their source publication and verify that the exact snapshot is current
+/// before admission and result publication. This retains the latest admitted snapshot, not a history of loads.</remarks>
 public sealed class BrowserSourceLoad
 {
     private readonly object _gate = new();
@@ -29,6 +30,12 @@ public sealed class BrowserSourceLoad
             if (ReferenceEquals(_snapshot, snapshot) && _completion is not null)
             {
                 return _completion.Task;
+            }
+
+            // Existing joiners still wait for cleanup; a different canceled source cannot replace that attempt.
+            if (snapshot.CancellationToken.IsCancellationRequested)
+            {
+                return Task.FromCanceled(snapshot.CancellationToken);
             }
 
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

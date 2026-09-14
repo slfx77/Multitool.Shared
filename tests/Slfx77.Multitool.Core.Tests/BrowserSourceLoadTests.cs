@@ -10,6 +10,35 @@ public sealed class BrowserSourceLoadTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
 
+    /// <summary>A late request for a retired source cannot displace a replacement's pending catalog load.</summary>
+    [Fact]
+    public async Task RetiredRequestCannotDisplaceCurrentAttempt()
+    {
+        await using var session = new BrowserSession();
+        await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
+        var oldSnapshot = session.Current!;
+        var oldWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var newWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var owner = new BrowserSourceLoad();
+        var old = owner.EnsureAsync(oldSnapshot, _ => oldWork.Task);
+        await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
+        var currentSnapshot = session.Current!;
+        var current = owner.EnsureAsync(currentSnapshot, _ => newWork.Task);
+        try
+        {
+            var stale = owner.EnsureAsync(oldSnapshot, _ => throw new InvalidOperationException("Retired source loaded."));
+            var canceled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stale);
+            Assert.Equal(oldSnapshot.CancellationToken, canceled.CancellationToken);
+            Assert.True(stale.IsCanceled);
+            Assert.Same(current, owner.EnsureAsync(currentSnapshot,
+                _ => throw new InvalidOperationException("Current catalog loaded twice.")));
+            Assert.False(current.IsCompleted);
+        }
+        finally { oldWork.TrySetResult(); newWork.TrySetResult(); }
+        await current.WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => old);
+    }
+
     /// <summary>Loaded, visibility and explicit-open callers join one publication, including synchronous reentry.</summary>
     [Fact]
     public async Task ReentrantAndExplicitCallersJoinOneCatalogLoad()
@@ -80,6 +109,8 @@ public sealed class BrowserSourceLoadTests
         await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
         try
         {
+            Assert.Same(first, owner.EnsureAsync(snapshot,
+                _ => throw new InvalidOperationException("Canceled join restarted.")));
             Assert.Equal(0, source.DisposalCalls);
             finishLoad.SetResult();
             await source.DisposalEntered.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);

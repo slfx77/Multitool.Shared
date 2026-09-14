@@ -23,3 +23,8 @@ is required. Dependency and other imported notices retain their own terms.
 The extraction changes namespace, public accessibility and documentation. Callback
 order, synchronization context, retry, failure aggregation and source ownership
 are preserved. Consumer adoption is a separate pinned commit and acceptance step.
+
+A subsequent shared guard rejects a canceled nonmatching snapshot before it can
+replace the current pending attempt. Matching joiners still wait for their actual
+load and source cleanup. One new regression and an added cleanup-join assertion
+cover this hardening; it adds no imported source.

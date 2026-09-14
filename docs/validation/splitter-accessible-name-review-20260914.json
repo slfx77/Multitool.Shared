@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T13:25:16.754438+00:00",
+  "reviewedUtc": "2026-09-14T13:29:28.835290+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -30,15 +30,15 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "ba98a37d28726e314ee52bf2e5bfb5bdb4364b801fa044f09f0e21cb4142bcf9",
-      "bytes": 65368,
+      "sha256": "9844434d90be532c891117d51518f3ce0999a0c25c5781311937fde36060bd2c",
+      "bytes": 65652,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "baselineGitBlobLfSha256": null,
-      "sha256": "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155",
-      "bytes": 5283
+      "sha256": "2d5230f30abe206c69aaaf70e817e5a6847b053b867ff24d226b3a888e758b76",
+      "bytes": 5656
     }
   ],
   "callables": [
@@ -239,7 +239,7 @@
       "name": "WriteReport",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 1041,
+      "line": 1044,
       "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
       "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
       "time": "Existing O(report serialized length); file I/O external.",
@@ -251,18 +251,18 @@
       "name": "SplitterNameBinding",
       "kind": "constructor_declaration",
       "line": 23,
-      "sourceSha256": "f5652e9852b0123998aef286aa962d2b1577285d76be13506a54a097e7e64aa1",
+      "sourceSha256": "e58c00d917a6020389b163a70c4e8fd4d6eff6072600d04d42b5a5941025733c",
       "baselineLfSourceSha256": null,
-      "behavior": "Create one native Binding sourced from the actual splitter through the fully qualified attached LocalizedName path. Register three target-local DP callbacks and one Loaded handler. If initial reconciliation throws, dispose this state before rethrowing.",
-      "time": "O(S) initial style scan plus native Binding/path/DP operations.",
-      "auxiliarySpace": "O(1) target-local state and callbacks; no process/window owner.",
+      "behavior": "Register only existing target-local Name/Style/LocalizedName callbacks and Loaded handler, then reconcile. No custom PropertyPath or proxy source is constructed. Constructor failure still retires registered callbacks.",
+      "time": "O(S) initial style scan plus native DP and scalar Binding operations.",
+      "auxiliarySpace": "O(1) target-local state and one current scalar Binding.",
       "status": "source reviewed; SDK/native acceptance pending"
     },
     {
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "Dispose",
       "kind": "method_declaration",
-      "line": 45,
+      "line": 39,
       "sourceSha256": "a1e4f772ae5b1227604350a3f82ac5fcc7791462fe9336b01ded86dcd7259f64",
       "baselineLfSourceSha256": null,
       "behavior": "Idempotently remove all four target-local observers; clear Name only if its actual ParentBinding is still this instance. Leave application local values/bindings untouched.",
@@ -274,10 +274,10 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "OwnsCurrentBinding",
       "kind": "method_declaration",
-      "line": 58,
-      "sourceSha256": "936eebf78d0f076cba21313e4cfcf726a7b5425d8c753e0bbc272139bd79b5d6",
+      "line": 52,
+      "sourceSha256": "63cb2469c2588ef1cb93ba322e9c3e1243047fc153c43956499f110f7d1ead67",
       "baselineLfSourceSha256": null,
-      "behavior": "Compare actual native BindingExpression.ParentBinding identity to this helper binding, independently of displayed text. Equal-value assignments must remove/replace the native binding to be considered an application override; this exact native behavior is a pending probe gate.",
+      "behavior": "Require a non-null helper Binding and compare it to actual native ParentBinding identity. Null/null never implies ownership; application assignments and bindings are not inferred from displayed-text equality.",
       "time": "O(1) authored identity check; native binding retrieval external.",
       "auxiliarySpace": "O(1).",
       "status": "source reviewed; SDK/native acceptance pending"
@@ -286,19 +286,19 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "Refresh",
       "kind": "method_declaration",
-      "line": 63,
-      "sourceSha256": "7ebee51f4b48a7f06ab110986c3a18b1843f3f5e4cc17c5afa68592b4c8173dc",
+      "line": 61,
+      "sourceSha256": "3a93fb62538050e2e246ee1c58a22d30da771bfa14b1bb2f3d2b1a4c22311ce5",
       "baselineLfSourceSha256": null,
-      "behavior": "Guard reentrancy. Yield to a meaningful nearest explicit style name, clearing only the owned binding. Otherwise install only when Name has no local value and this binding is absent. Never use displayed-text equality to infer local ownership.",
-      "time": "O(S) style-setter traversal plus constant native local-value/binding calls.",
-      "auxiliarySpace": "O(1), assuming finite native-valid BasedOn chain.",
+      "behavior": "Keep existing style and application-local ownership guards. Read already-localized default. If the current native binding is owned and its scalar Source text is unchanged, retain it; otherwise create a new native Binding with Source=current string and no Path. Replace only owned or unset Name; preserve foreign values/bindings including equal text. Reentrant callbacks remain guarded; on SetBinding failure preserve the previous ownership marker when the new binding was not installed.",
+      "time": "O(S+T) style scan and text comparison, T=localized name length; native binding replacement external.",
+      "auxiliarySpace": "O(1) authored state plus one replacement native Binding and borrowed current text; no source proxy or custom path.",
       "status": "source reviewed; SDK/native acceptance pending"
     },
     {
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "HasStyleName",
       "kind": "method_declaration",
-      "line": 84,
+      "line": 91,
       "sourceSha256": "18097444d2b68201820a7ec32212039bf7f0dbc67c3f61c92cb724d203da0116",
       "baselineLfSourceSha256": null,
       "behavior": "Inspect the nearest explicit Name setter through the current BasedOn chain; preserve all such values except the exact known Toolkit unresolved default URI. No string-prefix heuristic or app resource rewriting.",
@@ -310,7 +310,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "OnPropertyChanged",
       "kind": "method_declaration",
-      "line": 95,
+      "line": 102,
       "sourceSha256": "616d383c80f56370e5862a0b6b43a8dc239e86780a1d9ded8825341d49afab4e",
       "baselineLfSourceSha256": null,
       "behavior": "Reconcile the actual target after native Name/Style/LocalizedName changes; callbacks are target-local and detached on NameKey removal.",
@@ -322,7 +322,7 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
       "name": "OnLoaded",
       "kind": "method_declaration",
-      "line": 99,
+      "line": 106,
       "sourceSha256": "0c2e78b6d8354b8d207aa0683639f3442001b15df156725ce21002f8b18917be",
       "baselineLfSourceSha256": null,
       "behavior": "Reconcile after native initialization so the final applied style is considered. Retain existing target/control/content.",
@@ -334,7 +334,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "InspectNativeIdentity",
       "kind": "method_declaration",
-      "line": 832,
+      "line": 835,
       "sourceSha256": "5cde712e27a354aff6135f938ea769d9cae71d6e4b44719535185c95794fa744",
       "baselineLfSourceSha256": null,
       "behavior": "Probe-only canonical IUnknown comparison for two actual IWinRTObject projections. Borrow each projection NativeObject without disposing it; scoped As<IUnknownVftbl>(IID_IUnknown) obtains two owned canonical references, both disposed before returning pointer-text/equality. Managed values are not marshaled. Diagnostic errors remain unavailable evidence and never replace the original name oracle.",
@@ -359,11 +359,11 @@
       "name": "InspectDirectSplitterBindings",
       "kind": "method_declaration",
       "line": 806,
-      "sourceSha256": "c068cda61b5298b6ce2b6adba6efa41c5a42132b27c363a88600582f4a1720a5",
+      "sourceSha256": "158e8599bececea112f83bd05c54b7dd2accfd3ec4f700fe45a0f72c8661ded6",
       "baselineLfSourceSha256": null,
-      "behavior": "Two unmounted diagnostic controls compare simple TextBox.Text binding with the attached LocalizedName path. Both clear Name in finally; accepted target, source and application state untouched.",
-      "time": "O(1) bounded authored work plus external reflection, native property and binding costs.",
-      "auxiliarySpace": "O(1) bounded diagnostic objects/controls per observation; no input or payload buffering.",
+      "behavior": "Keep plain TextBox.Text and failing attached-path diagnostics on independent never-mounted native controls; add a third scalar-string Source with no Path. Each target clears its Name binding in finally. Failure observations never change the accepted target or satisfy its native oracle.",
+      "time": "O(1) exactly three diagnostic controls/bindings plus native creation/path/lookup costs.",
+      "auxiliarySpace": "O(1) three bounded result records; no control retained in the report.",
       "status": "Source reviewed; native diagnostics pending."
     },
     {
@@ -384,7 +384,7 @@
     "Layout.Splitter.ResizeColumns": "Resize panel widths",
     "Layout.Splitter.ResizeRows": "Resize panel heights"
   },
-  "precedence": "No Binding remains in Setter.Value. Existing shared styles supply attached NameKey and explicit LocalizedName metadata. A target-local native Binding with explicit Source=the actual styled FrameworkElement and fully qualified attached PropertyPath supplies Name only while no application local value/binding or meaningful nearest explicit style setter owns it. GetBindingExpression.ParentBinding identifies the installed binding without relying on text equality. Native local-value replacement, clear/reinstall and style-notification ordering require actual acceptance.",
+  "precedence": "Existing styles supply NameKey/LocalizedName metadata. Target-local state installs native Binding with Source=the already-localized string and no Path only for an unset or helper-owned Name; a changed LocalizedName refresh replaces only that owned scalar binding. Existing app local values/bindings and meaningful nearest explicit style names retain priority. No style Setter Binding, custom PropertyPath, source proxy or native-identity production helper is used.",
   "standalone": "NameKey publishes shared en-US fallback before existing deferred binding adopts a window controller. No owner is created for standalone style use. Empty key clears only default text/pending binding.",
   "lifecycle": "Existing BindShared/deferred LocalizationController remain the sole language owners. Each styled target owns one SplitterNameBinding containing its native Binding, target-local Name/Style/LocalizedName callbacks and Loaded handler; no global registry/window/controller. NameKey disable or style removal disposes observers and removes only the binding it installed. Source/media lifetimes are untouched. Constructor failure detaches new observers. Cross-window ownership transfer remains outside this slice.",
   "diagnosis": {
@@ -425,9 +425,9 @@
     "syntax": "Changed NativeSplitterName and InspectNativeIdentity subtrees parse without errors. Existing whole-probe grammar limitations on empty collection-expression identifiers remain; not an SDK compile result.",
     "sourceReviewCoverage": "Only listed changed/new callable spans reviewed; unchanged whole-method complexity review remains historical.",
     "acceptanceGaps": [
-      "Actual SDK compilation and native14-case probe of explicit target Binding remain pending.",
-      "Fully qualified attached PropertyPath, native equal-value override ownership, ClearValue callback ordering and derived-style changes require current-payload checks.",
-      "No application consumer, physical resizing regression, source/renderer parity, full localization or program-wide analyzer completion claimed."
+      "Current scalar-source binding candidate requires SDK build and the complete14-case native probe.",
+      "Application-local equal-value overrides, ClearValue reinstall, derived-style changes and callback retirement still require actual current-payload oracles.",
+      "No consumer GUI, physical resizing, source/renderer parity, global localization or analyzer completion claimed."
     ]
   },
   "diagnosticFollowup": {
@@ -457,6 +457,12 @@
       "result": "First unowned name still returned Toolkit URI while LocalizedName was correct and no native binding was installed. ReadLocalValue type was WinRT.IInspectable; direct managed unset-wrapper comparison is under investigation.",
       "intermediateCommit": "f5b2f4030eb5467f2da5649a27ae52c7cd8c6aa4",
       "nextProbe": "Probe-only canonical IUnknown equality added beside managed comparisons. No product change or cause established before runtime evidence."
+    },
+    "sixthAttempt": {
+      "sourceCommit": "bfb0898",
+      "receipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awt-post-gui-20260914/SplitterNamesProbe6/probe.json",
+      "result": "Retained NameBinding state was absent. Independent unmounted plain TextBox.Text binding succeeded; fully qualified attached PropertyPath binding threw ArgumentException 0x80070057. Constructor failure prevents retaining state; native style lookup did not surface that original construction error. No unset-identity production fix is justified.",
+      "correction": "Use scalar-source native Binding driven by the existing localized-default property callback, retaining actual native override/clear/style/retirement tests. Attached-path failure remains diagnostic historical evidence."
     }
   },
   "explicitAttachedMemberCandidate": {

@@ -801,25 +801,28 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         catch (Exception exception) { return new { error = DescribeResourceFailure(exception) }; }
     }
 
-    /// <summary>Compares plain and attached paths on separate, unmounted native controls; the accepted target is untouched.</summary>
-    /// <returns>Native property and expression observations for exactly two diagnostic bindings.</returns>
+    /// <summary>Compares plain, attached and scalar sources on separate, unmounted controls; the accepted target is untouched.</summary>
+    /// <returns>Native property and expression observations for exactly three diagnostic bindings.</returns>
     private object[] InspectDirectSplitterBindings()
     {
-        var observations = new List<object>(2);
-        foreach (var attached in new[] { false, true })
+        var observations = new List<object>(3);
+        foreach (var sourceKind in new[] { "plain", "attached", "scalar" })
         {
             var target = new GridSplitter();
             try
             {
                 SplitterPresentation.SetLocalizedName(target, "Direct attached default");
-                var binding = new Binding { Source = attached ? target : _inspector,
-                    Path = new PropertyPath(attached ? "(Slfx77.Multitool.WinUI.Layout.SplitterPresentation.LocalizedName)" : nameof(TextBox.Text)),
-                    Mode = BindingMode.OneWay };
+                var attached = sourceKind == "attached";
+                var binding = sourceKind == "scalar"
+                    ? new Binding { Source = "Direct scalar default", Mode = BindingMode.OneWay }
+                    : new Binding { Source = attached ? target : _inspector,
+                        Path = new PropertyPath(attached ? "(Slfx77.Multitool.WinUI.Layout.SplitterPresentation.LocalizedName)" : nameof(TextBox.Text)),
+                        Mode = BindingMode.OneWay };
                 target.SetBinding(AutomationProperties.NameProperty, binding);
-                observations.Add(new { attached, value = AutomationProperties.GetName(target),
+                observations.Add(new { sourceKind, attached, value = AutomationProperties.GetName(target),
                     expressionPresent = target.GetBindingExpression(AutomationProperties.NameProperty) is not null });
             }
-            catch (Exception exception) { observations.Add(new { attached, error = DescribeResourceFailure(exception) }); }
+            catch (Exception exception) { observations.Add(new { sourceKind, attached = sourceKind == "attached", error = DescribeResourceFailure(exception) }); }
             finally { target.ClearValue(AutomationProperties.NameProperty); }
         }
         return observations.ToArray();

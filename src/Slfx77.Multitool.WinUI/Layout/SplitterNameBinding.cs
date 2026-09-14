@@ -11,7 +11,7 @@ internal sealed class SplitterNameBinding : IDisposable
     private const string ToolkitDefaultName =
         "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName";
     private readonly FrameworkElement _target;
-    private readonly Binding _binding;
+    private Binding? _binding;
     private readonly long _nameCallback;
     private readonly long _styleCallback;
     private readonly long _textCallback;
@@ -23,12 +23,6 @@ internal sealed class SplitterNameBinding : IDisposable
     internal SplitterNameBinding(FrameworkElement target)
     {
         _target = target;
-        _binding = new Binding
-        {
-            Source = target,
-            Path = new PropertyPath("(Slfx77.Multitool.WinUI.Layout.SplitterPresentation.LocalizedName)"),
-            Mode = BindingMode.OneWay
-        };
         _nameCallback = target.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnPropertyChanged);
         _styleCallback = target.RegisterPropertyChangedCallback(FrameworkElement.StyleProperty, OnPropertyChanged);
         _textCallback = target.RegisterPropertyChangedCallback(SplitterPresentation.LocalizedNameProperty, OnPropertyChanged);
@@ -56,10 +50,14 @@ internal sealed class SplitterNameBinding : IDisposable
     /// <summary>Checks whether the actual native binding still belongs to this default-name helper.</summary>
     /// <returns>False after any application assignment or replacement binding, including an equal-value assignment.</returns>
     private bool OwnsCurrentBinding() =>
+        _binding is not null &&
         ReferenceEquals(_target.GetBindingExpression(AutomationProperties.NameProperty)?.ParentBinding, _binding);
 
     /// <summary>Reconciles native property ownership without replacing application values or bindings.</summary>
-    /// <remarks>Reentrant callbacks from installing or clearing the helper binding are ignored.</remarks>
+    /// <remarks>
+    /// The existing localized-text callback replaces only this helper's scalar-source binding when
+    /// its text changes. No custom property path is required. Reentrant native callbacks are ignored.
+    /// </remarks>
     private void Refresh()
     {
         if (_disposed || _updating) return;
@@ -72,8 +70,17 @@ internal sealed class SplitterNameBinding : IDisposable
                 if (owned) _target.ClearValue(AutomationProperties.NameProperty);
                 return;
             }
-            if (!owned && _target.ReadLocalValue(AutomationProperties.NameProperty) == DependencyProperty.UnsetValue)
-                _target.SetBinding(AutomationProperties.NameProperty, _binding);
+            if (!owned && _target.ReadLocalValue(AutomationProperties.NameProperty) != DependencyProperty.UnsetValue) return;
+            var text = SplitterPresentation.GetLocalizedName(_target);
+            if (owned && string.Equals(_binding!.Source as string, text, StringComparison.Ordinal)) return;
+            var previous = _binding;
+            _binding = new Binding { Source = text, Mode = BindingMode.OneWay };
+            try { _target.SetBinding(AutomationProperties.NameProperty, _binding); }
+            catch
+            {
+                if (!OwnsCurrentBinding()) _binding = previous;
+                throw;
+            }
         }
         finally { _updating = false; }
     }

@@ -6,7 +6,9 @@ the [application workflows](application-migration-workflows.md) and accepted
 [thumbnail/waveform additions](browser-thumbnail-waveform-scope.md) remain active.
 No earlier unfinished feature is removed by the handoff or this sequence.
 
-The latest source checkpoints are Shared `d73979f` and NMT `640c6cbe`, with
+Current commits and edited files are listed in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier process-extraction checkpoints were Shared `d73979f` and NMT `640c6cbe`, with
 that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
 process ownership and bounded diagnostics to Shared. Optional bounded binary
 stdout capture supports further media adapters; it does not complete FFmpeg video
@@ -1176,3 +1178,33 @@ reviews in both candidate repositories, the separate build requests, and
 prior unrun media tests, actual consumer GUI and platform publish checks remain
 open. All M1–M6 and TB1–TB6 requirements remain active. No pushes, packages or
 releases are included.
+
+
+## Video archive ownership and preview retirement
+
+NMT `6b790f9fcd52822e3bdb9c40d38a96e5a2ba634c` continues the complete video candidate,
+using unchanged Shared `e283a950bf815dab3d2ba297095da350cb2e01f1`. This is a local
+Git checkpoint; no publication or additional backup generation occurred.
+
+| State | Evidence and remaining boundary |
+| --- | --- |
+| Shared implementation | Existing BrowserSession leases and sequential operations are reused; no parallel ownership framework was introduced. |
+| Consumer integration | Video discovery borrows the archive filesystem owned by Explore. Original entry objects preserve duplicate paths. Previews link browsing cancellation; accepted conversion jobs keep independent cancellation and leases. |
+| Preview/shutdown implementation | Direct STR/VID preparation and fallback conversion share retained task retirement. Stale playback is rejected; pane cleanup attempts each owner drain. Workspace shutdown retires the session and drains scans. Persistent video keys exclude session generations. |
+| Source verification | Three scoped reviews bind ten C# files: 58 changed/new and 167 exactly preserved authored callables. Generated members are accounted separately. Existing CLI, converter and regression-test paths match `fa0c3c72`. |
+| Acceptance | Five new synthetic archive cases are unrun, as are the earlier ten Shared and six NMT operation cases. The build request at `fa0c3c72`/`e283a950` timed out before SDK execution at 0.473 GiB free memory. It does not verify this later source. Native lifecycle, decoder parity and platform publishes remain open. |
+
+Ownership is implemented but not runtime-accepted. Whole-payload archive staging
+and STR/VID materialization remain; archive posters still require occurrence-aware
+shared references. Companion-aware persistent invalidation, bounded streaming,
+shared job/localized status presentation and remaining consumer adoption remain
+unfinished. The current source review is in NMT's three
+`docs/complexity/video-*ownership*-v1.json` records; its combined receipt is in
+the NMT candidate at `TestOutput/video-archive-ownership-v1/source-verification.json`.
+Shared main retains the earlier `TestOutput/video-batch-v1/commit-verification-v2.json`
+as evidence for `fa0c3c72`, not this checkpoint.
+
+The [storage retention rules](storage-retention.md) override routine copying of
+complete backup generations. Current source stays in Git, with source-bound small
+receipts. M1–M6, TB1–TB6, licensing outside the already-reviewed image scopes, and
+all remaining native/domain/recovery/quality requirements retain their scope.

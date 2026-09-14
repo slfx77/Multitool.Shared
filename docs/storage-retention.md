@@ -16,8 +16,15 @@ copy is retired, but it must identify the retained replacement. Do not delete
 private corpora, original application work, or unique recovery snapshots as
 generated clutter.
 
-The replacement backup process must have bounded retention and avoid copying
-corpora, build outputs, caches and unchanged evidence. Keep compact manifests,
+For future milestone recovery checkpoints, retain one verified source-only
+recovery generation. Keep its predecessor only while verifying the replacement,
+then retire it after checking unique source and ref coverage. This permits at most
+two routine generations during replacement; the identified original/recovery
+exceptions below remain until their unique contents have a verified home. Ordinary
+implementation commits do not trigger that process.
+
+Use incremental storage and exclude corpora, build outputs, dependency caches and
+unchanged evidence. Keep compact manifests,
 source identities and useful results; retain large payloads only for a current
 reproduction or an identified comparison that needs the actual bytes. Restore
 verification should use temporary owned directories that are removed after
@@ -25,7 +32,8 @@ successful verification, rather than permanent copies of every generation.
 
 ## Measured locations
 
-The September 13 metadata inventory found these separate locations. Windows
+The initial September 13 metadata inventory, before duplicate cleanup, found
+these separate locations. Windows
 values are logical file lengths; the Linux cache uses allocated bytes from
 `du -x -B1`. Values are GiB (2^30 bytes), not decimal GB.
 
@@ -60,12 +68,12 @@ Keep their older bundles. A successful v20 verification does not establish
 coverage of every older ref or authorize discarding those generations.
 
 The attempted duplicate-removal review also stopped on a verification-mirror
-ref mismatch. No deletion manifest passed, and no backups or caches were deleted.
-The retained incomplete review records that result explicitly. Bash syntax
+ref mismatch. That first review produced no valid deletion manifest and deleted nothing.
+The retained incomplete review records that historical result explicitly. Bash syntax
 validation passed for the cache-path change; no SDK restore was run for it.
 
 The current metadata-only inventory is under
 `TestOutput/disk-usage-20260913`. It reports logical file lengths separately from
 drive free-space measurements. Its measured totals do not establish when the
-space was consumed. No cleanup or recovered-space amount is implied by an
-inventory alone.
+space was consumed. A completed cleanup receipt is required for any recovered-space claim; the
+inventory alone does not establish one.

@@ -1,16 +1,9 @@
 # Shared GUI and processing foundation
 
-The latest source checkpoints are Shared `e283a95` and NMT `fa0c3c72`, with
-the exact Shared commit pinned by the consumer. The Video GUI and existing `sfd`
-CLI execute one shared sequential operation through NMT adapters. GUI cancellation,
-task draining and stale progress handling are repaired in source; ten Shared and
-six NMT cases remain unrun. Archive ownership/streaming and native GUI acceptance
-remain open. Three additional bounded external game-video poster checks passed
-for SFD, Bink and PSMF; they are codec/dimension evidence, not visual or managed
-acceptance. The reviewed owned image-buffer and native image/thumbnail controls use 0BSD;
-other licensing scopes retain their review gates. The earlier portable NMT build
-passed with zero errors; the current analyzer corrections require fresh validation. See [active checkouts and files](../WORKING-STATE.md)
-and the [current implementation/integration/acceptance boundary](completion-program-2026-09-12.md#shared-video-jobs-and-owned-image-licensing).
+The [active-work record](../WORKING-STATE.md) identifies current Git commits,
+checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)
+separates implementation, consumer integration and acceptance. Historical build,
+codec and native results below retain their original source boundaries.
 
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported

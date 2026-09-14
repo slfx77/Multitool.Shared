@@ -79,8 +79,16 @@ now pass at `2a6e81e` / Shared `4a50477`: the three native folder, Audio replay
 and Archive segments complete, with 702 observations and eight separately reviewed
 captures. Build 2 passes with six matching assembly/PDB pairs and 23 emitted
 application warnings; only the new CA1861 is repaired, while 25 prior dependency
-warnings were not re-emitted. Global status can still show inactive-pane results;
-active-workflow status ownership is the next context task.
+warnings were not re-emitted. That run exposed inactive-pane footer results.
+[Workflow status ownership](workflow-status-ownership-20260914.md) is now implemented
+in Shared `64862fdd` and adopted by AWE `3e54e624`: shared Core passes 673/6 and the
+expanded native registration probe passes 15/107. AWE GUI Build 2 passes with
+20 emitted application warnings after 19 measured diagnostic repairs; 25 prior
+dependency warnings were not re-emitted. The exact payload now passes all three
+actual native segments, 786 observations and 43 exact footer readings, with eight
+separately reviewed captures and normal exit. Pseudo-localized Audio inspector
+clipping and remaining domain wording stay open; broad request races and complete
+application migration are not established.
 
 [Shared registration](explore-registration-native-20260914.md) passes 10/69 at
 `4a50477`, and [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass

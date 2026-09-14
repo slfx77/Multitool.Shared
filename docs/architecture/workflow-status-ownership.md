@@ -1,6 +1,6 @@
 # Workflow status ownership
 
-Design note, September 14, 2026. This is a bounded next change within the existing shared workflow-context requirement. It is not implemented or accepted by this note. Adoption is limited to AWE; other applications retain their current pins.
+Design note, September 14, 2026. The source findings and sequence below describe the original `2a6e81e` / `4a50477` starting point within the existing shared workflow-context requirement. [Implementation and acceptance](../workflow-status-ownership-20260914.md) are now recorded separately: Shared `64862fdd` passes Core 673/6 and native 15/107, and AWE `3e54e624` commits the analyzer-corrected adoption. The corrected Build 2 passes with 20 emitted application warnings; scoped AWE footer/routing interaction passes 786 observations / 43 exact readings and eight separately reviewed captures. Broader request races and visual gaps remain open. Other applications retain their current pins.
 
 ## Observed source and problem
 
@@ -39,4 +39,4 @@ The fix belongs in shared presentation services. Canceling catalog work whenever
 - Existing export cancellation, captured-source results, successful outputs, local progress and shutdown draining remain intact during navigation and source replacement.
 - Extend the existing actual AWE routing GUI verification with footer assertions alongside retained-pane assertions. Validate raw text, keyed arguments and pseudo-localization without changing the existing interaction or shutdown oracles.
 
-Shared implementation tests and actual consumer checks remain required. This review performed no SDK build, GUI operation or production-source edit.
+The design review itself performed no SDK build, GUI operation or production-source edit. Subsequent Shared implementation tests and native probe results belong to the linked exact-source report; scoped actual AWE footer/routing acceptance is recorded separately. Legacy unsolicited pose provenance and Models pre/post-load diagnostic-only failures remain explicit limits there.

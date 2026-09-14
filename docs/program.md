@@ -39,18 +39,21 @@ inventory and does not establish current per-game rendering acceptance.
 
 | Scope | Shared implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Workflow registration, injected context and shared layouts | Shared `e8ef7f1` implements retained pane/route registration using existing shell/lifetime owners | AWE `2a6e81e` / `4a50477` passes scoped route adoption; existing context/localization remain | Architecture gate passed at `7ff5a25`; [Shared registration](explore-registration-native-20260914.md) passes 10 native cases / 69 assertions at `4a50477`. [AWE native adoption](awt-explore-registration-20260914.md) passes all three segments and eight reviewed captures; active-workflow status ownership and publish gates remain |
+| Workflow registration, injected context and shared layouts | Shared `e8ef7f1` implements retained pane/route registration using existing shell/lifetime owners | AWE `2a6e81e` / `4a50477` passes scoped route adoption; existing context/localization remain | Architecture gate passed at `7ff5a25`; [Shared registration](explore-registration-native-20260914.md) passes 10 native cases / 69 assertions at `4a50477`. [AWE native adoption](awt-explore-registration-20260914.md) passes all three segments and eight reviewed captures; status adoption has separately recorded scoped consumer acceptance; broader context and publish gates remain open |
+| Workflow status and captured authority | Shared `64862fdd` retains bounded pane slots and publishes settled successful presentation | AWE `3e54e624` commits captured snapshot/request services and passes corrected GUI Build 2 | [Shared status checks](workflow-status-ownership-20260914.md) pass Core 673/6 and native 15/107; AWE Build 2 passes with 20 emitted application warnings; actual native footer/routing passes 786 observations / 43 exact readings and eight reviewed captures, with broader request races and visual gaps retained |
 | Exact-snapshot catalog loading | Shared `281c7ab` owns the extracted loader and stale-request guard | AWE `ef8e979` removes the local copy; seven folder bindings use Shared | Core647/AWE605 ordinary cases pass, scoped native Models source/inspection/navigation/shutdown passes; [current results](shared-catalog-load-20260914.md). Full migration/platform/release gates remain |
 | Custom decoded-media bridge | Existing native session and sample cursors; coordinated bridge outstanding | Existing game-specific playback paths retained | Codec/revision, seek/A-V, buffer lifetime and shutdown gates outstanding |
-| Collapsible panels | Shared native composition and responsive selector; `bc7a71e` adds readable splitter names, with corrected French 14/143 at `9322344`; production unload suspension remains `fe610d3` | AWE `b646235` / `fe610d3` passes Models integration and normal shutdown; historical Scenes remains `4404803` / `bc7a71e` | [Shared lifecycle Probes 12/13](splitter-lifecycle-native-20260914.md) pass 15/164 twice at `4a50477`, preserving original naming/ownership checks and all failed attempts. The [Models report](awt-direct-model-catalog-race-20260914.md) retains the earlier AV. AWE routing passes its separate scoped gate at `2a6e81e`; status ownership, other consumers, locale gaps and broader fidelity remain open |
+| Collapsible panels | Shared native composition and responsive selector; `bc7a71e` adds readable splitter names, with corrected French 14/143 at `9322344`; production unload suspension remains `fe610d3` | AWE `b646235` / `fe610d3` passes Models integration and normal shutdown; historical Scenes remains `4404803` / `bc7a71e` | [Shared lifecycle Probes 12/13](splitter-lifecycle-native-20260914.md) pass 15/164 twice at `4a50477`, preserving original naming/ownership checks and all failed attempts. The [Models report](awt-direct-model-catalog-race-20260914.md) retains the earlier AV. AWE routing passes its separate scoped gate at `2a6e81e`; status acceptance is recorded separately, while other consumers, locale gaps and broader fidelity remain open |
 
 The Models record retains portable 615 passed / 191 explicitly filtered at
 `1eccd0a` / `bc7a71e`; Windows-only changes and the `b646235` / `fe610d3` native
 rerun do not relabel that suite. Native Models integration does not force the
 catalog race; controlled portable tests establish request ordering. Shared
 `4a50477` closes the focused native lifecycle and routing gates; AWE `2a6e81e`
-passes [scoped route adoption](awt-explore-registration-20260914.md), with status
-ownership still open. Its 23 emitted warnings do not erase the 25 dependency
+passes [scoped route adoption](awt-explore-registration-20260914.md), where the
+status gap was observed. The [status increment](workflow-status-ownership-20260914.md)
+is now committed and passes separate Shared and AWE build/native checks. The
+earlier route build's 23 emitted warnings do not erase its 25 dependency
 warnings from the earlier build; only the new CA1861 is repaired.
 The [lifecycle report](splitter-lifecycle-native-20260914.md) preserves all failed
 attempts and qualified source observations. No original requirement or TB

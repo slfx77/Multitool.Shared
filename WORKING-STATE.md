@@ -3,51 +3,58 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: complete AWE's active-workflow status ownership through its context.**
-AWE is the only active consumer. Neversoft, Bethesda and Oregon Trail retain their
-recorded pins. All six milestones, original requirements, TB1-TB6 and unfinished
-acceptance remain open. The all-application architecture gate passed at `7ff5a25`,
-with 612 source hashes checked; this follows its
+**Current checkpoint: AWE's scoped workflow-status migration passes its build and actual GUI checks.**
+AWE remains the only active consumer. Neversoft, Bethesda and Oregon Trail retain
+their recorded pins. All six milestones, original IDs, TB1–TB6 and unfinished
+acceptance remain in scope. The all-application architecture gate passed at
+`7ff5a25`, with 612 source hashes checked against the
 [component map](docs/architecture/shared-workflow-design.md).
 
-| Active location | Files / state | Next check |
+| Active location | Files / committed state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `2a6e81e` / Shared `4a50477`: `src/AweMultitool/App/MainWindow.xaml.cs`, exact pin and focused review are committed. [Route integration](docs/awt-explore-registration-20260914.md) passes all three native segments, eight reviewed captures and normal exit 0 | Prevent inactive panes from replacing the active workflow's global status; preserve each pane's background results |
-| Shared implementation checkout | HEAD `4a50477`; production splitter helper unchanged from `fe610d3`. [Lifetime](docs/splitter-lifecycle-native-20260914.md) passes twice at 15/164; [routing](docs/explore-registration-native-20260914.md) passes 10/69 on the same payload | Shared gates retain their focused native scope; continue AWE context integration |
-| Shared main | This record, the three workflow/foundation/program ledgers, and linked native reports | Keep source integration, scoped consumer acceptance and release readiness separate |
+| AWE integration checkout | `3e54e624` pins Shared `64862fdd`: window/context/folder binding, seven folder panes, existing model viewer and two focused source reviews | Scoped footer/routing/media/Archive check passes; preserve remaining application acceptance work |
+| Shared implementation checkout | `64862fdd`: `Core/Workflows/WorkflowStatus*`, `WinUI/Workflows/ScopedWindowWorkflowServices.cs`, `Controls/ExploreShell.cs`, portable tests and the native registration probe are committed | Shared Core passes 673/6 and native registration passes 15/107; application acceptance remains separate |
+| Shared main | This record, the bounded workflow/foundation/program updates and [status evidence](docs/workflow-status-ownership-20260914.md) | Record this accepted component; keep historical route/splitter evidence and broader gaps separate |
 
-`ExploreRegistrationAwtGuiBuild2` passes at `2a6e81e` with 23 emitted application
-warnings and no errors in 50.02 SDK seconds / 52.397 seconds overall. Six
-assembly/PDB pairs and 641 runtime files / 249,011,631 bytes match. Only the new
-CA1861 was repaired: 25 dependency warnings from Build 1 were not re-emitted when
-unchanged projects were skipped. The 49-to-23 log difference is not quality credit.
-The exact 17 upstream SharpGLTF exception remains; other owned findings stay open.
+[Workflow status ownership](docs/workflow-status-ownership-20260914.md) now has a
+shared implementation and committed AWE adoption. Status carries its admitted
+source/request authority through asynchronous completion; only the shell's settled
+successful pane supplies the global footer. Inactive pane results are retained,
+Settings hides them, and the existing source, preview, job and disposal owners
+remain. Direct Models catalogs keep independent request authority; exports keep
+their captured inputs and local progress/results.
 
-The actual AWE run records 702 observations and passes folder routing, native
-Audio stop/reset/manual replay and Archive occurrence/preview retention. Root
-separately reviewed all eight images; the raw review flag remains unchanged.
-PID 56292 / HWND 1512486 exits 0 and the HWND disappears, with no cleanup failure,
-unchanged source/payload/fixtures and restored preferences. Global status can still
-show inactive-pane results such as `Found 0 images`; that ownership gap is open.
+Shared Core Build 2 passes with 37 existing warnings and no errors, followed by
+673 passed tests and six explicit Windows symbolic-link privilege skips. The
+31 omitted test cancellation tokens are repaired at `64862fdd`. Shared Gallery
+Build 1 passes with six emitted Gallery warnings; unchanged dependencies were not
+recompiled, so that log does not establish 24 additional warning repairs. The
+exact payload passes **15 native cases / 107 assertions**, including failed and
+reentrant effective-presentation notifications, and exits normally with code 0.
+Six assembly/PDB pairs and 605 runtime files / 240,876,323 bytes correspond.
 
-The [status-ownership review](docs/architecture/workflow-status-ownership.md) finds
-all eight panes share an unscoped `WindowWorkflowContext`
-writing `StatusElement`; admitted scans intentionally continue across navigation
-and must keep running. The next Shared arbitration must follow settled effective
-presentation (desired selection is insufficient after failure or in Settings),
-cache one message per pane and capture publishing authority at work start,
-preserving the independent direct-Models `_scanJob` catalog and Archive exports'
-captured-source progress/results; implementation has not started.
+AWE `WorkflowStatusAwtGuiBuild2` passes at `3e54e624` / `64862fdd` with 20 emitted
+application warnings and no errors in 55.09 SDK seconds / 58.057 seconds overall.
+Six assembly/PDB pairs and 641 runtime files / 249,089,705 bytes match. The 16 new
+application diagnostics and three existing cancellation-order diagnostics from
+Build 1 are repaired; 25 dependency warnings were not re-emitted and are not
+repairs. The earlier `d8219a0` / 64-warning Build 1 remains recorded separately.
+The exact payload passes **786 observations, 43 exact footer readings and all
+three native segments**. Eight captures were separately reviewed; PID 57040
+closes normally with code 0, unchanged source/payload and restored preferences.
+Pseudo-localized Audio inspector clipping and remaining domain/implementation
+wording stay open. Broader request races and full migration remain separate.
+Other authored findings remain actionable; only the exact documented 17 upstream
+SharpGLTF warnings retain their exception.
 
-[Shared Build 10 and Probes 12/13](docs/splitter-lifecycle-native-20260914.md)
-retain consecutive 15/164 passes at `4a50477`, six PDB pairs and 605 runtime
-files / 240,823,878 bytes. Routing Probe 3 passes 10/69. All earlier failed
-attempts and qualified native-source observations remain recorded.
-
-The earlier [Models/shutdown](docs/awt-direct-model-catalog-race-20260914.md) pass
-remains `b646235` / `fe610d3`; portable 615 passes / 191 explicit skips remain at
-`1eccd0a` / `bc7a71e`, and French 14/143 remains at `9322344`. This scoped route
-acceptance does not relabel those results or complete a migration milestone.
+The preceding [route adoption](docs/awt-explore-registration-20260914.md) remains
+accepted at `2a6e81e` / `4a50477`: three native segments, 702 observations, eight
+reviewed captures and normal exit. That run exposed the inactive-pane footer gap
+which this increment addresses; it does not accept the new payload. The
+[splitter lifecycle](docs/splitter-lifecycle-native-20260914.md) retains consecutive
+15/164 passes at `4a50477`, while the earlier Models/shutdown and portable results
+retain their own commits. No original requirement or TB completion state changes
+with this focused component gate.
 
 ## Historical scoped checks
 
@@ -141,10 +148,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | HEAD `4a50477`; native lifetime Probes 12/13 pass 15/164 twice and routing Probe 3 passes 10/69 on the same verified payload. Production splitter helper remains `fe610d3`. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | HEAD `64862fdd`; workflow status Core passes 673/6 and native registration passes 15/107. Earlier splitter lifecycle evidence remains `4a50477`; production helper remains `fe610d3`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `2a6e81e` / Shared `4a50477` passes scoped routing integration, three native segments, eight reviewed captures and normal shutdown. Active-workflow status ownership remains open; earlier Models acceptance stays `b646235` / `fe610d3`. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `3e54e624` / Shared `64862fdd` commits analyzer-corrected status adoption; Build 2 passes with 20 emitted application warnings. Scoped actual footer/routing acceptance passes 786 observations / 43 exact readings; historical Build 1 is separately recorded. Earlier routing and Models acceptance retain their original source. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
@@ -152,7 +159,7 @@ The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWE's existing integration checkout currently uses its
-Shared `fe610d3` pin. AWE and the Shared implementation candidate have the active
+Shared `64862fdd` pin. AWE and the Shared implementation candidate have the active
 committed panel changes listed above; the other application candidates,
 OTV and CorpusTool source are unchanged in this increment. No pushes or releases
 are included.

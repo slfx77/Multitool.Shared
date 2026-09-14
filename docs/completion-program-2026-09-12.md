@@ -1285,3 +1285,38 @@ test-only diagnostic corrections still need compilation and the selected NMT
 suite remains unrun. Shared's 26/26 result remains tied to `a00bf9d4`, and the NMT
 portable build remains tied to `5aa13424`/`a00bf9d4`. No public push or new backup
 generation was performed. The broader licensing and acceptance program remains open.
+
+
+## Archive occurrences and protected video posters
+
+Shared `08ea36977103196dd8c0589f8a35100c271543ed` and
+`d5072749a83f68d4b31947305f657153a77075ca`, adopted by NMT
+`f4e4b83021d17b1fc6f5c6a579ad84734df30ee9`, continue M3 and TB2/TB3/TB6.
+The recorded NMT submodule and its checked-out source match the final Shared pin.
+Existing candidate directories were reused; originals, staging and corpora remain
+preserved. No new backup generation or public publication was performed.
+
+| State | Evidence and remaining boundary |
+| --- | --- |
+| Shared implementation | Optional opaque occurrence identity extends the existing reference/selection contracts. Legacy null-occurrence JSON and cache-key layouts are preserved; exact overrides, overlap deduplication and checkbox captures retain distinct entries. Loose sources reject occurrence selectors. Generic companion matching retains ambiguity. |
+| Protected processing | Arbitrary source streams, including nonseekable input, use a private snapshot capped at 512 MiB with 64 KiB copying. Hashing, validation and decoding use the same captured bytes. Null-occurrence keys retain their prior layout; occurrence-bearing keys append separately framed identity. The Windows loose-file optimization remains. Copying does not promise an atomic view of external mutation. |
+| NMT adoption | Original unfiltered archive ordinals and actual entry/filesystem ownership drive enumeration and qualified reads. Unknown or mismatched selectors never fall back; legacy path reads retain first-match behavior. Video gallery workers retain complete references independently of sorting/filtering, and retire before source leases. VID1/STR persist through Shared; FFmpeg retains its existing bounded temporary input and memory-only poster caching. |
+| Source review | Four scoped source-hashed reviews cover Core identity, protected Media input, NMT occurrence routing and actual poster adapters/GUI call sites. Independent review, syntax/diff checks and staged source correspondence passed. A test gate now bounds startup and drains its decoder even on failure. Ordinary new test calls carry the test cancellation token. |
+| Acceptance | 18 new Core, 25 new Media and 21 new NMT cases are authored but unrun. New source requires locked compilation and execution; prior 26/26 Shared and NMT build results remain tied to their earlier hashes. Native replacement/recycling/selection, actual archive FFmpeg execution, corpus imagery and Windows/Linux/macOS publish evidence remain open. |
+
+Core's `docs/asset-occurrence-identity-v1.md`, Media's
+`docs/archive-poster-source-v1.md`, and NMT's
+`docs/explore-archive-occurrences.md` and `docs/shared-video-batch-candidate.md`
+record the implementation and its exact source reviews within their candidates.
+The focused `SharedTestsV6` request on September 14 at 03:03 UTC timed out at
+memory admission after two minutes, with 1.552 GiB free at request against the
+unchanged 4 GiB requirement. No SDK or tests started. Source revalidation passed,
+and the recorded output hashes were unchanged. Its immutable receipt is
+`TestOutput/archive-streaming-v1/SharedTestsV6/exit.json`; `sharedCommit` identifies
+the Shared source and the legacy `sourceCommit` field records the NMT consumer.
+Media and NMT V6 requests remain unrun. No admission bypass was used.
+Compressed archive opening and downstream legacy codecs can still materialize
+payloads; bounded poster copying does not establish end-to-end decoder memory.
+Nested archives remain separate source owners. Current original-name/provenance,
+CLI conventions, output planning and independent recovery workflows are preserved.
+M1–M6 and all TB1–TB6 acceptance requirements remain active.

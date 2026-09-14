@@ -23,20 +23,38 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared jobs, borrowed file-range streams and reviewed Core 0BSD scopes; committed at `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` |
-| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Archive ownership, bounded raw-entry staging and GUI/CLI adoption; committed at `9ff91cd470ef68191be979be54599f6bb67d8caa` |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Distinct asset occurrences and protected archive poster input; committed at `d5072749a83f68d4b31947305f657153a77075ca` |
+| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Original archive occurrence routing and video poster adoption; committed at `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Neutral skin-placement correction and production-shaped tests; committed at `69863e2cd33c13d38d86f4c0276be251ef695a8d` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned-image/inspection 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
-now checked out at `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2`. Application originals
+now checked out at `d5072749a83f68d4b31947305f657153a77075ca`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT, OTV and CorpusTool are not being edited
 in this increment. No pushes or releases are included.
 
 ## Files in the newest implementation checkpoint
 
-**Newest committed files:** Shared Core `IO/ReadOnlyFileRangeStream.cs`
+**Newest committed component:** Shared's `Core/Assets/AssetReference.cs`,
+`AssetReferenceComparer.cs`, `Core/Browsing/AssetSelection.cs` and
+`AssetCheckSelection.cs` now preserve distinct archive occurrences without
+changing their logical paths. `Media/Video/CachedVideoPoster.cs`,
+`VideoPosterContentHash.cs` and `VideoPosterCacheIdentity.cs` add bounded protected
+archive input and separately framed occurrence cache keys. Legacy loose-file
+identity bytes remain unchanged.
+
+The matching Neversoft files are `Core/Formats/ExploreArchiveSource.cs`,
+`ExploreArchiveEntryIndex.cs`, `Video/VideoPosterReference.cs`, the VID1, STR and
+FFmpeg poster adapters, `App/Tabs/VideoBrowserPresentation.cs` and the archive
+loader in `VideoConverterTab.xaml.cs`. The browser retains original entry
+references through sorting/filtering and drains workers before releasing leases.
+The Shared and Neversoft candidate checkouts are clean. Shared has 43 new cases
+and Neversoft has 21, all unrun. Independent source review and staged hash checks
+passed; compilation, native interaction and corpus acceptance remain pending.
+See the [occurrence/poster checkpoint](docs/completion-program-2026-09-12.md#archive-occurrences-and-protected-video-posters).
+
+**Previous streaming checkpoint:** Shared Core `IO/ReadOnlyFileRangeStream.cs`
 and its portable tests add borrowed-handle bounded reads. In the Neversoft
 candidate, `Core/Formats/ArchiveFs/` gains the streaming entry API and one shared
 main/companion range resolver. `AssetSource.cs`, `FileSystemAssetSource.cs`,
@@ -44,7 +62,7 @@ main/companion range resolver. `AssetSource.cs`, `FileSystemAssetSource.cs`,
 `ArchiveVideoTempFile.cs`, `VideoConversionOperation.cs` and
 `VideoConverterTabPreviewController.cs` adopt cancellable 64 KiB staging for
 existing path-based video routes. Six new archive/staging test files cover 22 cases.
-The Neversoft and Shared checkpoints are clean. Shared's focused tests passed
+The prior build evidence remains tied to its recorded source. Shared's focused tests passed
 26/26 again after its test-only analyzer cleanup. Neversoft's portable build
 passed at `5aa13424`; its three test-only diagnostic fixes are committed in
 `9f4e40e1` and still need compilation. No original application checkout is being edited.
@@ -89,8 +107,8 @@ The media candidate adopts that change and separately reviews seven Core table/
 sorting files and two original-export helpers. Its Core declaration is now 0BSD;
 the three provenance notices remain. The only C# changes in this license increment
 are two header lines in each export helper. Existing build outputs still describe
-their older terms; a clean publish/package check remains pending. NMT's latest
-commit adopts this exact Shared license checkpoint without changing application code.
+their older terms; a clean publish/package check remains pending. NMT's earlier `9ff91cd4`
+commit adopted that exact Shared license checkpoint without changing application code.
 
 ## What is verified
 
@@ -102,6 +120,8 @@ commit adopts this exact Shared license checkpoint without changing application 
 | Latest licensing adoption | Shared `3d6d4ce6` and NMT `9ff91cd4`: source-body preservation, callable hashes, project XML and diff checks passed. This metadata/comment change does not replace the earlier exact-source build/test evidence or establish publish readiness. |
 | Neversoft test execution | No selected cases ran. `dotnet test` stopped at MTP's unsupported VSTest route. The subsequent direct-executable request timed out at memory admission with 2.627 GiB free; the executable never started. |
 | Bethesda skin correction | `69863e2c` with Shared `2d498be3`: source parsing, independent code review, staged blob/hash correspondence and diff checks passed. Eleven new synthetic cases are authored but unrun. The earlier sixteen material cases also remain unrun. |
+| Occurrence/poster source | Shared `d507274` and NMT `f4e4b830`: scoped independent review, syntax/diff checks and staged source correspondence passed. The 64 new cases are unrun; GUI and codec acceptance remain pending. |
+| Latest verification request | `SharedTestsV6` at those exact checkpoints timed out after two minutes waiting for 4 GiB admission (1.552 GiB free at request). No SDK started; source revalidation passed and recorded output hashes were unchanged. The Media and NMT V6 requests remain unrun. |
 | Native GUI and releases | Neither these portable checks nor source review establishes GUI adoption, playback fidelity, private-corpus parity or platform publish readiness. |
 
 The successful runs followed the owner freeing memory. Receipts in Shared main's
@@ -129,8 +149,9 @@ new receipts remain local while the storage audit is active; `TestOutput` is not
 Archive discovery, previews and conversions now retain the actual Explore owner.
 Compressed/non-file archive fallbacks, SFD/Bink's byte-input conversion and
 STR/VID decoding still materialize payloads; raw disk entries and existing
-path-based staging now use bounded reads. Archive posters still need
-occurrence-aware shared asset references. Persistent converted-video keys exclude
+path-based staging now use bounded reads. Archive posters now use complete
+occurrence references and protected captured input; actual consumer acceptance
+remains pending. Nested child filesystems retain distinct ownership. Persistent converted-video keys exclude
 transient session generations to avoid a new cache entry on each reopening.
 
 This increment advances milestone 3. It does not complete the overall migration.

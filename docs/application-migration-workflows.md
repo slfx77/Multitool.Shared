@@ -34,23 +34,25 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `9ff91cd470ef68191be979be54599f6bb67d8caa` on
+NMT's latest continuation is `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` on
 `migration/video-batch-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` from `work/video-batch-v1`.
+Shared `d5072749a83f68d4b31947305f657153a77075ca` from `work/video-batch-v1`.
 The Shared branch reuses `.worktrees/media-process-v1`. Its registered video batch
-executor has GUI/CLI adapters; NMT's archive source and preview retirement now
-retain the actual Explore owner. Raw archive entries reuse Shared's bounded
-borrowed-handle stream, and existing path-based video routes stage through one
-64 KiB buffer. Compressed/non-file fallbacks and downstream video materialization
-remain open. Shared's corrected-source focused run passed 26/26; Neversoft's
-new ownership/streaming cases and native acceptance remain pending. Neversoft's
-portable build passed at `5aa13424` with zero errors and 746 warnings. `9f4e40e1`
-resolves three test-only diagnostics in source and awaits compilation;
-production files match the successful build. Existing CLI regression tests and
-naming policies remain preserved. The latest pin adopts reviewed owned Core 0BSD
-scopes without changing implementation bodies; its notice distribution still
-needs clean publish/package validation.
+executor has GUI/CLI adapters; NMT's archive source and preview retirement retain
+the actual Explore owner. Original archive-table occurrences now have separate
+shared identities, and the video gallery uses them for protected VID1/STR poster
+caching and existing FFmpeg poster processing. Shared adds 43 focused cases and
+NMT adds 21; all are unrun. Both candidate source checkouts are committed and clean.
+
+The earlier Shared focused run passed 26/26 at `a00bf9d4`; Neversoft's portable
+build passed at `5aa13424` with zero errors and 746 warnings. The test-only
+corrections in `9f4e40e1` and the new production changes still require compilation.
+Current native, corpus and platform-publish acceptance remains pending. Existing
+CLI regression tests and naming policies are preserved. Compressed/non-file
+source materialization, downstream video buffers, other browser adoption and
+full companion invalidation of converted-video caches remain open. Reviewed
+owned Core 0BSD scopes are retained; notice distribution needs clean publish checks.
 
 Bethesda's existing material checkout at
 `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` now contains
@@ -59,6 +61,15 @@ The neutral adapter preserves independent skinned occurrences and their exact
 source provenance. Eleven new synthetic cases and stronger corpus correspondence
 checks are committed but unrun. Production legacy dispatch remains until parity
 passes; this does not complete material or native-viewer adoption.
+
+AWT's current complete candidate is `54175f2fd7bc8ce723053ea2f778386dc31f951a`
+in `C:/dev/Multitool-validation/20260912-integration/AweMultitool`, with Shared
+`0aee56736c1b2d0c29dc0987b8bde43152d2c85e`. Source inspection confirms the
+`--viewer-parity` route and eligible ASE native presenter already exist. The next
+native step is enabling admitted scenes during normal launch and separating
+normalized loading from mandatory GLB generation. Current portable/native parity
+and lifecycle checks remain required before that default changes. This audit
+does not add AWT edits or a new acceptance result.
 
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).

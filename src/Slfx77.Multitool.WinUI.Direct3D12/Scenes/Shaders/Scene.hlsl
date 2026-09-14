@@ -82,6 +82,7 @@ float3 UnitNormalOrZero(float3 value)
 // green-channel inversion or specular-alpha interpretation is introduced here.
 float3 ApplyNormalMap(PixelInput input, float3 normal, bool frontFace, float3 mapped)
 {
+    float3 result = normal;
     float tLengthSquared = dot(input.Tangent, input.Tangent);
     float bLengthSquared = dot(input.Bitangent, input.Bitangent);
     if (tLengthSquared > 1e-6f && bLengthSquared > 1e-6f &&
@@ -91,10 +92,10 @@ float3 ApplyNormalMap(PixelInput input, float3 normal, bool frontFace, float3 ma
         float3 bitangent = input.Bitangent * rsqrt(bLengthSquared);
         if (!frontFace) bitangent = -bitangent;
         mapped.xy *= Maps.y;
-        float3 result = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
-        if (any(result != 0.0f)) return result;
+        float3 candidate = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
+        if (any(candidate != 0.0f)) result = candidate;
     }
-    return normal;
+    return result;
 }
 
 // Base RGB is decoded from sRGB; normal/occlusion samples use linear UNORM views.

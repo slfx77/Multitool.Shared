@@ -11,6 +11,7 @@ namespace Slfx77.Multitool.WinUI.Controls;
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class ExploreShell : UserControl
 {
+    private const int MaximumPresentationNotifications = 32;
     private readonly Dictionary<string, NavigationViewItem> _navigation = new(StringComparer.Ordinal);
     private readonly IReadOnlyList<NavigationViewItem> _navigationItems;
     private readonly Dictionary<string, ContentPresenter> _presenters = new(StringComparer.Ordinal);
@@ -41,6 +42,9 @@ public sealed partial class ExploreShell : UserControl
     private int _policyDepth;
     private long _policyRevision;
     private string? _policyPreviousView;
+    private ExplorePresentation? _effectivePresentation;
+    private ExplorePresentation? _notifiedPresentation;
+    private bool _notifyingPresentation;
 
     /// <summary>Creates a workspace using the shared localized labels.</summary>
     public ExploreShell() : this(SharedStrings.Create())
@@ -178,6 +182,14 @@ public sealed partial class ExploreShell : UserControl
     /// <summary>Raised after registered navigation changes; the application synchronizes global selection only while Explore is active.</summary>
     public event EventHandler? NavigationSelectionChanged;
 
+    /// <summary>Raised after the successfully applied pane and variant settle, including loss of presentation.</summary>
+    /// <remarks>Read <see cref="EffectivePresentation"/> in the callback; no requested or stale event snapshot is supplied.
+    /// Synchronous observers may navigate. Remaining observers then receive the newer settled state instead of the superseded one.
+    /// Observer failures do not roll back presentation or prevent other observers; they propagate together after notification.
+    /// At most 32 changed-state notifications run per dispatch to reject observers that continually change presentation.
+    /// No-op requests and localization alone do not notify. Observers retain ownership of their asynchronous work.</remarks>
+    public event EventHandler? EffectivePresentationChanged;
+
     /// <summary>Gets the selected visible child item, or the existing parent when no child represents the current presentation.</summary>
     public NavigationViewItem SelectedRouteNavigationItem
     {
@@ -189,8 +201,14 @@ public sealed partial class ExploreShell : UserControl
         }
     }
 
-    /// <summary>Gets the effective selected pane and variant, including source-specific overrides, independently of host activity.</summary>
+    /// <summary>Gets the requested pane and variant, including source-specific overrides, independently of successful presentation or host activity.</summary>
     public ExplorePresentation? SelectedPresentation => ResolvePresentation();
+
+    /// <summary>Gets the last settled, successfully active and visible registered pane with its successfully applied variant.</summary>
+    /// <remarks>Null while reconciling, applying policy, inactive, or unable to establish an unambiguous successful presentation.
+    /// This UI-thread observation borrows existing pane state; it does not select a route, acquire a source or own a pane lifetime.
+    /// Applications must continue mounting registered panes in WorkspaceContent and reporting host activity through SetHostActive.</remarks>
+    public ExplorePresentation? EffectivePresentation => _reconciling || _policyDepth != 0 ? null : _effectivePresentation;
 
     /// <summary>Gets whether the application currently presents Explore instead of another global workflow.</summary>
     public bool IsHostActive => _hostActive;
@@ -467,8 +485,64 @@ public sealed partial class ExploreShell : UserControl
                 if (target is not null && ready) ApplyActivity(target, true, failures);
             }
         }
+        catch (Exception exception) { failures.Add(exception); }
         finally { _reconciling = false; }
-        if (failures.Count > 0) throw new AggregateException("Explore presentation callbacks failed.", failures);
+        _effectivePresentation = null;
+        try { _effectivePresentation = ReadEffectivePresentation(); }
+        catch (Exception exception) { failures.Add(exception); }
+        NotifyEffectivePresentationChanged(failures);
+        if (failures.Count > 0) throw new AggregateException("Explore presentation or notification failed.", failures);
+    }
+
+    /// <summary>Observes successful activity, applied variants and native visibility without consulting the requested route.</summary>
+    /// <returns>The sole established presentation, or null when hidden, uncertain or inconsistent.</returns>
+    private ExplorePresentation? ReadEffectivePresentation()
+    {
+        if (!_hostActive || _reconcilePending || _workspace.Content is null || _workspace.Visibility != Visibility.Visible) return null;
+        ExplorePaneState? active = null;
+        foreach (var pane in _panes.Values)
+        {
+            if (pane.Active is null) return null;
+            if (pane.Active == false)
+            {
+                if (pane.Content.Visibility != Visibility.Collapsed) return null;
+                continue;
+            }
+            if (active is not null || !pane.HasVariant || pane.Content.Visibility != Visibility.Visible) return null;
+            active = pane;
+        }
+        return active is null ? null : new ExplorePresentation(active.Registration.Id, active.Variant);
+    }
+
+    /// <summary>Publishes changed settled observations while isolating failures and coalescing observer-driven navigation.</summary>
+    /// <param name="failures">Receives subscriber failures and a bounded-dispatch failure without undoing applied pane state.</param>
+    private void NotifyEffectivePresentationChanged(List<Exception> failures)
+    {
+        if (_notifyingPresentation) return;
+        _notifyingPresentation = true;
+        try
+        {
+            var notifications = 0;
+            while (_notifiedPresentation != _effectivePresentation)
+            {
+                if (notifications++ == MaximumPresentationNotifications)
+                {
+                    failures.Add(new InvalidOperationException("Explore presentation observers did not settle within 32 notifications."));
+                    break;
+                }
+                var notified = _effectivePresentation;
+                _notifiedPresentation = notified;
+                var observers = EffectivePresentationChanged?.GetInvocationList();
+                if (observers is null) continue;
+                foreach (EventHandler observer in observers)
+                {
+                    try { observer(this, EventArgs.Empty); }
+                    catch (Exception exception) { failures.Add(exception); }
+                    if (notified != _effectivePresentation) break;
+                }
+            }
+        }
+        finally { _notifyingPresentation = false; }
     }
 
     /// <summary>Attempts one changed activity command and retains unknown state if the application rejects it.</summary>

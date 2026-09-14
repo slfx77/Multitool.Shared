@@ -19,7 +19,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are loaded. The launcher owns timeout and payload correspondence.</remarks>
 internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 10;
+    private const int ExpectedCases = 15;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private static readonly string[] ProbeLimitations =
     [
@@ -39,6 +39,8 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
     private readonly List<string> _activity = new();
     private readonly List<string> _variants = new();
     private readonly List<string> _viewEvents = new();
+    private readonly List<ExplorePresentation?> _effectiveEvents = new();
+    private List<ExplorePresentation?>? _activityObservations;
     private readonly List<object> _cases = new();
     private readonly List<string> _errors = new();
     private readonly CancellationTokenSource _shutdown = new();
@@ -79,6 +81,7 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
         _frame.BindLocalization(_localization);
         _frame.Navigation.SelectionChanged += OnNavigationChanged;
         _shell.SelectedViewChanged += OnViewChanged;
+        _shell.EffectivePresentationChanged += OnEffectivePresentationChanged;
         _modelActivity = new PresentationActivity(_panes["Models"], OnModelDeactivated);
         _shell.SetHostActive(true);
         _frame.Navigation.SelectedItem = _shell.SelectedNavigationItem;
@@ -124,6 +127,7 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
     /// <param name="id">The pane identity.</param><param name="active">The requested activity.</param>
     private void TrackActivity(string id, bool active)
     {
+        _activityObservations?.Add(_shell.EffectivePresentation);
         _activity.Add(id + ":" + active);
         if (id == "Archive" && active && _failArchiveStart)
         {
@@ -173,6 +177,9 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
     /// <summary>Records actual parent notifications for stale-event checks.</summary>
     /// <param name="sender">The existing shell.</param><param name="view">Its reported parent.</param>
     private void OnViewChanged(object? sender, string view) => _viewEvents.Add(view);
+    /// <summary>Records only the shell's settled successful presentation at notification time.</summary>
+    /// <param name="sender">The existing shell.</param><param name="args">The snapshot-free notification.</param>
+    private void OnEffectivePresentationChanged(object? sender, EventArgs args) => _effectiveEvents.Add(_shell.EffectivePresentation);
     /// <summary>Counts native mounting.</summary><param name="sender">The pane.</param><param name="args">Its Loaded event.</param>
     private void OnPaneLoaded(object sender, RoutedEventArgs args) => _loads++;
     /// <summary>Counts native removal.</summary><param name="sender">The pane.</param><param name="args">Its Unloaded event.</param>
@@ -208,6 +215,11 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("failed-activity-retry", CheckActivityFailureAsync);
             await RunCaseAsync("failed-variant-retry", CheckVariantFailureAsync);
             await RunCaseAsync("failed-activation-before-variant", CheckFailedActivationVariantAsync);
+            await RunCaseAsync("effective-retention-settings-and-variants", CheckEffectiveRetentionAsync);
+            await RunCaseAsync("effective-failures-and-retry", CheckEffectiveFailuresAsync);
+            await RunCaseAsync("effective-reentrant-callback-and-policy", CheckEffectiveReentrancyAsync);
+            await RunCaseAsync("effective-observer-reentrancy-and-failure", CheckEffectiveObserversAsync);
+            await RunCaseAsync("effective-observer-oscillation-bound", CheckEffectiveOscillationAsync);
             _completed = true;
         }
         catch (Exception exception) { ReportFailure(exception); }
@@ -405,6 +417,187 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
         _shell.SetHostActive(false);
     }
 
+    /// <summary>Checks settled authority, quiet idempotent/localization updates, Settings and applied Archive variants.</summary>
+    private async Task CheckEffectiveRetentionAsync()
+    {
+        _shell.SetHostActive(false); _shell.ApplyAvailability(FolderPolicy()); _shell.SelectRoute("Models");
+        var start = _effectiveEvents.Count;
+        Require(_shell.EffectivePresentation is null && _shell.SelectedPresentation == new ExplorePresentation("Models"),
+            "An inactive request must not authorize pane status.");
+        _shell.SetHostActive(true); await AdvanceLayoutAsync();
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Models") && OnlyVisible("Models") &&
+            _effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Models")]), "Activation must publish the actual retained pane once.");
+        start = _effectiveEvents.Count;
+        var activity = _activity.Count;
+        _shell.SelectRoute("Models"); _shell.SelectedView = "assets"; _shell.SetHostActive(true);
+        _localization.Language.SetLanguage(DisplayLanguage.PseudoLanguage);
+        _shell.RefreshLocalization(SharedStrings.Create(_localization.Language.Culture, true));
+        _localization.Language.SetLanguage("en-US");
+        _shell.RefreshLocalization(SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"))); await AdvanceLayoutAsync();
+        Require(_effectiveEvents.Count == start && _activity.Count == activity && _shell.EffectivePresentation == new ExplorePresentation("Models"),
+            "Same-state requests and language changes must neither notify nor reactivate presentation.");
+        _frame.Navigation.SelectedItem = _frame.SettingsNavigationItem; await AdvanceLayoutAsync();
+        Require(_shell.EffectivePresentation is null && !_shell.IsHostActive && _effectiveEvents.Count == start + 1 && _effectiveEvents[^1] is null,
+            "Settings must publish the loss of pane authority exactly once.");
+        start = _effectiveEvents.Count;
+        _shell.ApplyAvailability(ArchivePolicy()); _shell.SelectedView = "data";
+        Require(_shell.EffectivePresentation is null && _effectiveEvents.Count == start,
+            "Inactive policy and requested variants must not publish an unpresented Archive pane.");
+        _frame.Navigation.SelectedItem = _shell.NavigationItems.Single(item => (string)item.Tag == "assets"); await AdvanceLayoutAsync();
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Archive", "assets") && OnlyVisible("Archive") &&
+            _effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Archive", "assets")]),
+            "Returning to Explore must publish only the applied Archive variant.");
+        start = _effectiveEvents.Count;
+        _shell.SelectedView = "data";
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Archive", "data") &&
+            _effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Archive", "data")]),
+            "A same-pane variant change must publish the successfully applied variant once.");
+        _shell.ApplyAvailability(FolderPolicy());
+    }
+
+    /// <summary>Rejects failed stop, variant and activation authority while proving successful retries restore it.</summary>
+    private async Task CheckEffectiveFailuresAsync()
+    {
+        _shell.ApplyAvailability(FolderPolicy()); _shell.SetHostActive(true); _shell.SelectRoute("Models");
+        var start = _effectiveEvents.Count;
+        _failModelsStop = true;
+        Reject<AggregateException>(() => _shell.SelectRoute("Audio"));
+        Require(_shell.EffectivePresentation is null && _shell.SelectedPresentation == new ExplorePresentation("Audio") &&
+            _effectiveEvents.Count == start + 1 && _effectiveEvents[^1] is null,
+            "Failed deactivation must revoke old authority without granting the desired incoming pane.");
+        _shell.SelectedView = "assets";
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Audio") && OnlyVisible("Audio") && _effectiveEvents.Count == start + 2,
+            "An unchanged parent retry must publish successfully activated Audio.");
+        _shell.ApplyAvailability(ArchivePolicy()); start = _effectiveEvents.Count;
+        _failArchiveVariant = true;
+        Reject<AggregateException>(() => _shell.SelectedView = "data");
+        Require(_shell.EffectivePresentation is null && _shell.SelectedPresentation == new ExplorePresentation("Archive", "data") &&
+            _effectiveEvents.Count == start + 1 && _effectiveEvents[^1] is null,
+            "A failed variant must publish neither its requested value nor the old successful value.");
+        _shell.SelectedView = "data";
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Archive", "data") && _effectiveEvents.Count == start + 2,
+            "Variant retry must publish the newly applied Archive value.");
+        _shell.SetHostActive(false); start = _effectiveEvents.Count; _failArchiveStart = true;
+        Reject<AggregateException>(() => _shell.SetHostActive(true));
+        Require(_shell.EffectivePresentation is null && _effectiveEvents.Count == start,
+            "A failed activation must not notify successful authority even when native visibility was prepared.");
+        _shell.SetHostActive(true);
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Archive", "data") && _effectiveEvents.Count == start + 1,
+            "A successful activation retry must restore the applied pane and variant.");
+        _shell.ApplyAvailability(FolderPolicy()); _shell.SelectRoute("Models"); start = _effectiveEvents.Count;
+        _failModelsStop = true;
+        Reject<AggregateException>(() => _shell.SetHostActive(false));
+        Require(_shell.EffectivePresentation is null && !_shell.IsHostActive && _effectiveEvents.Count == start + 1 && _effectiveEvents[^1] is null,
+            "Host deactivation must revoke authority even if an application stop fails.");
+        _shell.SetHostActive(false); await AdvanceLayoutAsync();
+        Require(_shell.EffectivePresentation is null && _effectiveEvents.Count == start + 1,
+            "Successful inactive cleanup must not emit another null notification.");
+    }
+
+    /// <summary>Observes final callback and native-policy outcomes without exposing intermediate requested panes.</summary>
+    private async Task CheckEffectiveReentrancyAsync()
+    {
+        _shell.ApplyAvailability(FolderPolicy()); _shell.SetHostActive(true); _shell.SelectRoute("Models"); _shell.SelectRoute("Scripts");
+        var start = _effectiveEvents.Count;
+        var observations = new List<ExplorePresentation?>();
+        _activityObservations = observations; _reenterModels = true;
+        try { _shell.SelectedView = "assets"; }
+        finally { _activityObservations = null; }
+        Require(observations.Count == 4 && observations.All(value => value is null),
+            "Reentrant activity callbacks must observe no settled authority during their four transitions.");
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Scenes") && OnlyVisible("Scenes") &&
+            _effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Scenes")]),
+            "Only the final Scenes activation may be published after callback-driven navigation.");
+        var parent = _shell.NavigationItems.Single(item => (string)item.Tag == "data");
+        var callbacks = 0;
+        ExplorePresentation? duringPolicy = new("unexpected");
+        start = _effectiveEvents.Count;
+        var token = parent.RegisterPropertyChangedCallback(UIElement.VisibilityProperty, (_, _) =>
+        {
+            if (parent.Visibility != Visibility.Collapsed) return;
+            callbacks++; duringPolicy = _shell.EffectivePresentation; _shell.SelectRoute("Audio");
+        });
+        try { _shell.ApplyAvailability(new(["data", "maps"], Array.Empty<string>(), new Dictionary<string, ExplorePresentation>())); }
+        finally { parent.UnregisterPropertyChangedCallback(UIElement.VisibilityProperty, token); }
+        Require(callbacks == 1 && duringPolicy is null, "Native visibility callbacks must not observe authority during partial policy publication.");
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Audio") && OnlyVisible("Audio") &&
+            _effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Audio")]),
+            "Atomic policy publication must notify only the final successfully active pane.");
+        _shell.ApplyAvailability(FolderPolicy()); await AdvanceLayoutAsync();
+    }
+
+    /// <summary>Checks observer navigation, unchanged requests, independent delivery and combined application/observer failures.</summary>
+    private async Task CheckEffectiveObserversAsync()
+    {
+        _shell.ApplyAvailability(FolderPolicy()); _shell.SetHostActive(true); _shell.SelectRoute("Scripts");
+        var first = new List<ExplorePresentation?>(); var second = new List<ExplorePresentation?>();
+        EventHandler navigate = (_, _) =>
+        {
+            var current = _shell.EffectivePresentation; first.Add(current);
+            if (current?.PaneId == "Audio") _shell.SelectRoute("Scenes");
+            else _shell.SetHostActive(true);
+        };
+        EventHandler observe = (_, _) => second.Add(_shell.EffectivePresentation);
+        _shell.EffectivePresentationChanged += navigate; _shell.EffectivePresentationChanged += observe;
+        try { _shell.SelectRoute("Audio"); }
+        finally { _shell.EffectivePresentationChanged -= navigate; _shell.EffectivePresentationChanged -= observe; }
+        Require(first.SequenceEqual([new ExplorePresentation("Audio"), new ExplorePresentation("Scenes")]),
+            "A navigating observer must receive each changed settled state without looping on an unchanged request.");
+        Require(second.SequenceEqual([new ExplorePresentation("Scenes")]) && _shell.EffectivePresentation == new ExplorePresentation("Scenes") && OnlyVisible("Scenes"),
+            "Later observers must read the newer settled pane instead of receiving stale Audio authority.");
+        _shell.SelectRoute("Models");
+        var throws = 0; second.Clear();
+        EventHandler reject = (_, _) => { throws++; throw new InvalidOperationException("Controlled effective observer failure."); };
+        _shell.EffectivePresentationChanged += reject; _shell.EffectivePresentationChanged += observe;
+        try
+        {
+            AggregateException? failure = null;
+            try { _shell.SelectRoute("Audio"); } catch (AggregateException exception) { failure = exception; }
+            Require(failure?.Flatten().InnerExceptions.Count == 1 && throws == 1 && second.SequenceEqual([new ExplorePresentation("Audio")]),
+                "An observer failure must propagate after later observers receive the successful presentation.");
+            Require(_shell.EffectivePresentation == new ExplorePresentation("Audio") && OnlyVisible("Audio"),
+                "A failed observer must not roll back successful presentation.");
+            _shell.SelectRoute("Audio");
+            Require(throws == 1 && second.Count == 1, "An unchanged request must not replay previously delivered notifications after an observer failure.");
+        }
+        finally { _shell.EffectivePresentationChanged -= reject; _shell.EffectivePresentationChanged -= observe; }
+        _shell.SelectRoute("Models"); throws = 0; second.Clear();
+        _shell.EffectivePresentationChanged += reject; _shell.EffectivePresentationChanged += observe;
+        try
+        {
+            AggregateException? failure = null; _failModelsStop = true;
+            try { _shell.SelectRoute("Audio"); } catch (AggregateException exception) { failure = exception; }
+            Require(failure?.Flatten().InnerExceptions.Count == 2 && throws == 1 && second.Count == 1 && second[0] is null &&
+                _shell.EffectivePresentation is null, "A failed stop and failed observer must both survive while later observers receive revoked authority.");
+        }
+        finally { _shell.EffectivePresentationChanged -= reject; _shell.EffectivePresentationChanged -= observe; }
+        _shell.SetHostActive(true); await AdvanceLayoutAsync();
+        Require(_shell.EffectivePresentation == new ExplorePresentation("Audio") && OnlyVisible("Audio"),
+            "An observer failure must not poison a later successful presentation retry.");
+    }
+
+    /// <summary>Rejects an endlessly navigating observer at the documented bound while retaining truthful pane state and retryability.</summary>
+    private async Task CheckEffectiveOscillationAsync()
+    {
+        _shell.ApplyAvailability(FolderPolicy()); _shell.SetHostActive(true); _shell.SelectRoute("Scripts");
+        var calls = 0;
+        EventHandler oscillate = (_, _) =>
+        {
+            calls++;
+            _shell.SelectRoute(_shell.EffectivePresentation?.PaneId == "Audio" ? "Models" : "Audio");
+        };
+        _shell.EffectivePresentationChanged += oscillate;
+        try { Reject<AggregateException>(() => _shell.SelectRoute("Audio")); }
+        finally { _shell.EffectivePresentationChanged -= oscillate; }
+        Require(calls == 32 && _shell.EffectivePresentation == new ExplorePresentation("Audio") && OnlyVisible("Audio"),
+            "Notification oscillation must stop at 32 without inventing or rolling back actual presentation.");
+        var start = _effectiveEvents.Count;
+        _shell.SetHostActive(true); await AdvanceLayoutAsync();
+        Require(_effectiveEvents.Skip(start).SequenceEqual([new ExplorePresentation("Audio")]) && _shell.EffectivePresentation == new ExplorePresentation("Audio"),
+            "Removing the oscillating observer must allow the undelivered final state to settle on retry.");
+        _shell.SetHostActive(false);
+    }
+
     /// <summary>Creates an ordinary fully available policy.</summary><returns>A caller-owned snapshot.</returns>
     private static ExploreAvailability FolderPolicy() => new(Array.Empty<string>(), Array.Empty<string>(), new Dictionary<string, ExplorePresentation>());
     /// <summary>Creates the AWE-shaped archive policy without another source or pane.</summary><returns>One complete source-policy snapshot.</returns>
@@ -447,7 +640,7 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
     private async Task ReleaseOwnersAsync()
     {
         _closing = true; _frame.Loaded -= OnLoaded; _frame.Navigation.SelectionChanged -= OnNavigationChanged;
-        _shell.SelectedViewChanged -= OnViewChanged; _shutdown.Cancel();
+        _shell.SelectedViewChanged -= OnViewChanged; _shell.EffectivePresentationChanged -= OnEffectivePresentationChanged; _shutdown.Cancel();
         try { if (_run is not null) await _run; } catch (Exception exception) { ReportFailure(exception); }
         if (!_completed) ReportFailure(new InvalidOperationException("Native closure preceded all registration cases."));
         try { _shell.SetHostActive(false); } catch (Exception exception) { ReportFailure(exception); }
@@ -478,6 +671,7 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
                 passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
                 assertions = _assertions, cases = _cases, errors = _errors, factories = _factories, activity = _activity, variants = _variants,
                 visibilityChanges = _visibilityChanges, modelDepartures = _modelDepartures, paneLoads = _loads, paneUnloads = _unloads, viewEvents = _viewEvents,
+                effectiveEvents = _effectiveEvents,
                 limitations = ProbeLimitations
             }, ReportOptions), new UTF8Encoding(false));
         }

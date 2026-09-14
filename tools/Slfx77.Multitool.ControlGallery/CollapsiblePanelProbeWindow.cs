@@ -667,6 +667,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <remarks>Binding/peer queries occur only while mounted. Detached checks use event counters, not disconnected native binding access.</remarks>
     private async Task CheckSplitterLifetimeAsync()
     {
+        RecordSplitterLifetimeState("before-initial-loaded-wait");
         await WaitForSplitterStateAsync(() => _splitter.IsLoaded, "The original splitter did not finish loading before its lifecycle case.");
         var index = _columns.Children.IndexOf(_splitter);
         Require(index >= 0 && _splitter.IsLoaded, "The lifecycle case requires the original mounted native splitter.");
@@ -838,7 +839,11 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         {
             _shutdown.Token.ThrowIfCancellationRequested();
             if (condition()) return;
-            if (elapsed.Elapsed >= TimeSpan.FromSeconds(5)) throw new InvalidOperationException(message);
+            if (elapsed.Elapsed >= TimeSpan.FromSeconds(5))
+            {
+                RecordSplitterLifetimeState("readiness-deadline: " + message);
+                throw new InvalidOperationException(message);
+            }
             await Task.Delay(16, _shutdown.Token);
             await AdvanceLayoutAsync();
         }

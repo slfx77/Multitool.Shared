@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "recordedDate": "2026-09-14",
   "baseline": "9322344f1114b307663044fcaf466ad6f96a1944",
-  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed. Two failed native attempts remain below. This candidate changes only probe scheduling: timer turns before actual layout work, exact names and real Loaded/Unloaded counters as oracles, and both scenario/restoration errors retained. Production SplitterNameBinding remains byte-identical to fe610d3. The third native attempt failed at the initial IsLoaded guard before observers or readiness ran. The exact loaded wait now precedes this guard. The case retains up to five independent scenario/restoration/detachment failures and throws its aggregate after finally, addressing Build4 CA2219 without removing assertions. Probe4 preserved the initial loaded guard but again read no native names for the full timer-based baseline wait; longer waiting did not resolve the state. This candidate adds only bounded state snapshots around each setup observer registration and mutation to locate the first false IsLoaded observation. No production or acceptance predicate changes.",
+  "scope": "Independent review of the loaded/unloaded native-query guard in SplitterNameBinding and the new actual removal/remount/queued-closure Gallery case. Existing fourteen native case method bodies are byte-identical. No SDK, GUI or AWE consumer execution is claimed. Two failed native attempts remain below. This candidate changes only probe scheduling: timer turns before actual layout work, exact names and real Loaded/Unloaded counters as oracles, and both scenario/restoration errors retained. Production SplitterNameBinding remains byte-identical to fe610d3. The third native attempt failed at the initial IsLoaded guard before observers or readiness ran. The exact loaded wait now precedes this guard. The case retains up to five independent scenario/restoration/detachment failures and throws its aggregate after finally, addressing Build4 CA2219 without removing assertions. Probe4 preserved the initial loaded guard but again read no native names for the full timer-based baseline wait; longer waiting did not resolve the state. This candidate adds only bounded state snapshots around each setup observer registration and mutation to locate the first false IsLoaded observation. No production or acceptance predicate changes. Probe5 failed before setup diagnostics because the initial IsLoaded wait never succeeded. Probe6 ended at the external foreground guard and supplies no GUI acceptance. This revision adds only state capture before that initial wait and at a readiness deadline; all native oracles and production behavior remain unchanged.",
   "hashDefinition": "Physical UTF-8 file bytes and exact tree-sitter declaration spans, with LF hashes. Whole-file hashes bind added documentation/fields and existing bodies. Existing parser gaps for empty collection expressions are recorded explicitly.",
   "invalidationPolicy": "Source/declaration hash changes invalidate the affected review; changes to SplitterNameBinding invalidate the native lifecycle claim until current committed payload validation.",
   "accounting": {
@@ -33,7 +33,8 @@
     "Re-enable preserves the application override; clearing it restores the current English default.",
     "Exactly three native unload/load pairs, original parent position and factory identity.",
     "Native queued-name work immediately before ordinary owned closure, with preparation/queue/unload observations reported separately.",
-    "Diagnostic-only: thread/dispatcher/context, IsLoaded, Visibility, root/parent presence, dimensions and panel collapse state before state capture, after capture, after each observer registration, and after each baseline property/style/layout mutation. No diagnostic GetBindingExpression or automation-peer call."
+    "Diagnostic-only: thread/dispatcher/context, IsLoaded, Visibility, root/parent presence, dimensions and panel collapse state before state capture, after capture, after each observer registration, and after each baseline property/style/layout mutation. No diagnostic GetBindingExpression or automation-peer call.",
+    "Diagnostic-only: initial mounted/tree/dispatcher state is now recorded before the first IsLoaded wait and again at any readiness deadline, including failures that never reach observer registration."
   ],
   "limits": [
     "Current revised probe compiler/native run pending. Timer yields permit event scheduling but never replace exact name, event-count or mounted-state assertions.",
@@ -139,9 +140,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "physicalSha256": "0922606307381ad2a20a85e28e625651d6fa997baef0279de071ac97eef2b7b8",
-      "lfSha256": "0922606307381ad2a20a85e28e625651d6fa997baef0279de071ac97eef2b7b8",
-      "bytes": 79312,
+      "physicalSha256": "e37058b2fbaf3b26644421a91c54d0ccaf52da13ea90d76351131f12185232f5",
+      "lfSha256": "e37058b2fbaf3b26644421a91c54d0ccaf52da13ea90d76351131f12185232f5",
+      "bytes": 79502,
       "parserRootHasError": true,
       "parserLimitations": [
         {
@@ -436,8 +437,8 @@
       "owner": null,
       "kind": "method_declaration",
       "line": 668,
-      "physicalDeclarationSha256": "6d43391fa6b9da02081fb73d5233709d2fbac7a17a38efc86a618e4d0fd9aa89",
-      "lfDeclarationSha256": "6d43391fa6b9da02081fb73d5233709d2fbac7a17a38efc86a618e4d0fd9aa89",
+      "physicalDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
+      "lfDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
       "inputVariables": [
         "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
         "L: native name length",
@@ -454,7 +455,7 @@
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 670,
+      "line": 671,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
@@ -473,7 +474,7 @@
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 763,
+      "line": 764,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
@@ -492,7 +493,7 @@
       "name": "RecordSplitterLifetimeState",
       "owner": null,
       "kind": "method_declaration",
-      "line": 788,
+      "line": 789,
       "physicalDeclarationSha256": "b2ee6296ee7046530fcda9bacd444d5d5229158815c0946226c6ab578a2d9a2c",
       "lfDeclarationSha256": "b2ee6296ee7046530fcda9bacd444d5d5229158815c0946226c6ab578a2d9a2c",
       "inputVariables": [
@@ -509,7 +510,7 @@
       "name": "WaitForSplitterNameAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 806,
+      "line": 807,
       "physicalDeclarationSha256": "1d02eb2ac0b812d65faaefd1484ffb48074de4bfb799f0abbe15a3ecab51cd0f",
       "lfDeclarationSha256": "1d02eb2ac0b812d65faaefd1484ffb48074de4bfb799f0abbe15a3ecab51cd0f",
       "inputVariables": [
@@ -528,7 +529,7 @@
       "name": "(anonymous)",
       "owner": "WaitForSplitterNameAsync",
       "kind": "lambda_expression",
-      "line": 813,
+      "line": 814,
       "physicalDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "lfDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "inputVariables": [
@@ -547,9 +548,9 @@
       "name": "WaitForSplitterStateAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 834,
-      "physicalDeclarationSha256": "a6f249dfd65d38df851504b319c697a2f6ee1089464e84c0fb845744728b9d6c",
-      "lfDeclarationSha256": "a6f249dfd65d38df851504b319c697a2f6ee1089464e84c0fb845744728b9d6c",
+      "line": 835,
+      "physicalDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
+      "lfDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
       "inputVariables": [
         "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
         "L: native name length",
@@ -566,7 +567,7 @@
       "name": "RemoveSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 848,
+      "line": 853,
       "physicalDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "lfDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "inputVariables": [
@@ -585,7 +586,7 @@
       "name": "(anonymous)",
       "owner": "RemoveSplitterAsync",
       "kind": "lambda_expression",
-      "line": 853,
+      "line": 858,
       "physicalDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "lfDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "inputVariables": [
@@ -604,7 +605,7 @@
       "name": "RestoreSplitterAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 860,
+      "line": 865,
       "physicalDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "lfDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "inputVariables": [
@@ -623,7 +624,7 @@
       "name": "(anonymous)",
       "owner": "RestoreSplitterAsync",
       "kind": "lambda_expression",
-      "line": 864,
+      "line": 869,
       "physicalDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "lfDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "inputVariables": [
@@ -642,7 +643,7 @@
       "name": "RestoreLocalProperty",
       "owner": null,
       "kind": "method_declaration",
-      "line": 873,
+      "line": 878,
       "physicalDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "lfDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "inputVariables": [
@@ -661,7 +662,7 @@
       "name": "OnSplitterLoaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 880,
+      "line": 885,
       "physicalDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "lfDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "inputVariables": [
@@ -680,7 +681,7 @@
       "name": "OnSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 883,
+      "line": 888,
       "physicalDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "lfDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "inputVariables": [
@@ -699,7 +700,7 @@
       "name": "OnSplitterNameChanged",
       "owner": null,
       "kind": "method_declaration",
-      "line": 890,
+      "line": 895,
       "physicalDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "lfDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "inputVariables": [
@@ -718,7 +719,7 @@
       "name": "ReleaseOwnersAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1150,
+      "line": 1155,
       "physicalDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "lfDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "inputVariables": [
@@ -737,7 +738,7 @@
       "name": "PrepareSplitterShutdownAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1189,
+      "line": 1194,
       "physicalDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
       "lfDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
       "inputVariables": [
@@ -756,7 +757,7 @@
       "name": "AdvanceShutdownLayoutAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1214,
+      "line": 1219,
       "physicalDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
       "lfDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
       "inputVariables": [
@@ -775,7 +776,7 @@
       "name": "(anonymous)",
       "owner": "AdvanceShutdownLayoutAsync",
       "kind": "lambda_expression",
-      "line": 1217,
+      "line": 1222,
       "physicalDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "lfDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
       "inputVariables": [
@@ -794,7 +795,7 @@
       "name": "OnShutdownSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1227,
+      "line": 1232,
       "physicalDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "lfDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "inputVariables": [
@@ -813,7 +814,7 @@
       "name": "WriteReport",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1262,
+      "line": 1267,
       "physicalDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
       "lfDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
       "inputVariables": [
@@ -946,6 +947,44 @@
       },
       "primaryAndRestorationFailuresPreserved": true,
       "conclusion": "Initial exact IsLoaded readiness passed, then baseline and restoration each exhausted their elapsed polling deadlines with zero native-name reads and zero recorded Loaded/Unloaded events. Timing alone did not resolve the false state. Diagnostic snapshots must locate the first transition before another behavioral change is justified."
+    },
+    {
+      "sourceCommit": "971b501719ac12ab07327d97e59038b55d0867e0",
+      "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe5\\probe.json",
+      "probeReceiptSha256": "478c526d9030aed5aa5a63f2c6841ca6f6ad8990724e01329fee672559bd3f22",
+      "acceptanceReceiptSha256": "36adffa1d46d96846de823503ab90241993564bf74bfa0652ebfceedca3c0831",
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "passed": false,
+      "cases": 15,
+      "assertions": 144,
+      "preservedCasesPassed": 14,
+      "newCaseAssertionsBeforeFailure": 1,
+      "observedLifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0,
+        "readiness": []
+      },
+      "conclusion": "The initial IsLoaded wait exhausted before setup diagnostics and observers ran. Fourteen preserved cases still passed 143 assertions; their success does not establish the splitter native loaded state after the preceding name-case cleanup. This run does not localize the false-state transition."
+    },
+    {
+      "sourceCommit": "971b501719ac12ab07327d97e59038b55d0867e0",
+      "acceptanceReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe6\\acceptance.json",
+      "acceptanceReceiptSha256": "0c0f3f5a66abb7832a547839d3fe0eb69f347de3266a4c3190fa2296feb0a960",
+      "exitCode": -1,
+      "forcedCleanup": true,
+      "failure": "Owned native probe could not establish foreground before guarded hover.",
+      "probeReportPresent": false,
+      "acceptance": false,
+      "conclusion": "The external launcher refused guarded pointer input because the owned application did not establish foreground, then stopped that owned process. No hover was performed and no probe result was accepted; this attempt provides no evidence for or against desktop-readiness or splitter-lifecycle behavior."
     }
   ],
   "consumerAttempt": {

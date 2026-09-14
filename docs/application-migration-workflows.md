@@ -96,7 +96,17 @@ with 628 portable passes / 191 explicit corpus skips and 608 native observations
 Four captures were separately reviewed and the application exits normally.
 Selected dialogue survives retained results; exclusion stops/resets playback;
 hidden same-file/cross-file references and Back navigation pass. Archive's GUI/CLI
-batch extraction is the next active operation increment; other pins remain fixed.
+batch extraction follows as the next operation increment; other pins remain fixed.
+
+[Archive batch execution](awt-archive-batch-20260914.md) is accepted at AWE
+`622d35aa` / Shared `64862fdd`: both entry points use the same shared sequential
+runner and cabinet failure adapter. The portable suite passes 636/191 and the
+actual GUI passes 149 observations, three reviewed captures and five exact
+original files. Collision failure preserves earlier outputs and the next success;
+focus/checks and completed-source replacement pass. The two earlier helper
+failures remain recorded. Native in-flight retirement and the clipped scope
+explanation after multiline errors remain open. OMT cache cancellation is the
+next bounded repair; shared serialized export ownership follows with Textures.
 
 [Shared registration](explore-registration-native-20260914.md) passes 10/69 at
 `4a50477`, and [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass

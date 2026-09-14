@@ -1,0 +1,1078 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "updatedUtc": "2026-09-14T20:35:14.789703+00:00",
+  "status": "AWE selected-original Archive batch implementation and GUI/CLI integration pass their scoped ordinary portable, Windows GUI build and actual native/output/visual gate at 622d35aa / Shared648. Two failed helper attempts remain recorded. Broader migration and release readiness remain open.",
+  "stages": {
+    "sharedImplementation": "Existing pinned SequentialOperation and OriginalAssetExportOperation reused without Shared source changes.",
+    "aweIntegration": "Committed production at 7a3ce615, followed only by test cancellation and review repair at 622d35aa; both callers use the same shared batch.",
+    "portableAcceptance": "passed on Windows at 622d35aa: 636 succeeded, 191 explicit corpus-filter skips, zero failures; all eight new cases executed.",
+    "guiBuild": "passed at 622d35aa / Shared648: 20 existing warnings, zero errors, six source-bound assembly/PDB pairs and 641 runtime files.",
+    "nativeAcceptance": "passed ArchiveBatchAwtGui3: three jobs, 149 observations, three independently reviewed screenshots, five exact output files totaling 581 bytes, normal exit and unchanged/restored ownership state.",
+    "releaseReadiness": "not established"
+  },
+  "aweSourceCommit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+  "sourceParent": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+  "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "scope": "Only AWE selected-original cabinet export batch orchestration. Existing status and Scripts acceptance stay attached to their original sources and payloads.",
+  "implementation": {
+    "operationId": "asset.export-original.batch",
+    "entryPoint": "AweOperations.ExportOriginalBatchAsync",
+    "sharedExecution": "SequentialOperation snapshots and executes original request occurrences in order; OriginalAssetExportOperation remains the one streaming, length-checking, hashing and non-overwriting publication implementation.",
+    "adapter": "CabinetExportItemOperation invokes the existing CabinetExportService and returns exactly one unchanged CabinetExportResult or original expected Exception through checked outcome factories.",
+    "removedCommonBehavior": "The GUI and CLI no longer implement separate per-item execution loops or duplicate the four-category item-failure catch policy. CLI keeps its serialization loop; native controls and command serialization remain caller-owned.",
+    "failurePolicy": [
+      "IOException",
+      "InvalidDataException",
+      "UnauthorizedAccessException",
+      "NotSupportedException"
+    ],
+    "ownership": "Immutable item inputs capture the original InstallShieldAssetSource, AssetReference and output root. GUI retains its pre-picker exact source lease; CLI retains its directly opened source. No ambient source reacquisition, deep payload copy or new lease owner is introduced.",
+    "pathsAndCompatibility": "Preserve catalog order, original duplicate-record identities, GUI captured checks, CLI selection prevalidation/deduplication, source-owned relative path/collision planning, no-overwrite behavior, original result fields and exit codes.",
+    "guiProgress": "Completed observers copy counts on the runner thread, then marshal to the captured dispatcher. Queued updates require the same live export work and an uncanceled token; final results are computed from the returned immutable list on the UI thread. Source changes do not cancel the captured job or give its progress another source.",
+    "cliOutput": "The command formats the completed ordered result list using existing JSON fields; cancellation retains committed files, returns 130 and emits no partial catalog/export JSON.",
+    "unchangedBroaderWork": "ExportRun, Audio/Textures/Scenes/Gen4 conversion orchestration, source-reload export policies, large-payload buffering and broader operation adoption remain outside this increment."
+  },
+  "cancellationAndLimits": [
+    "Pre-canceled admission invokes no handler/observer and creates no destination. Before File.Move, the existing original exporter checks cancellation during bounded copying, flush and the pre-publication boundary, cleaning its temporary file on failure.",
+    "File.Move publishes the destination without overwrite. Cancellation cannot undo an already committed output; the existing final temporary-file cleanup and any corresponding I/O fault remain unchanged.",
+    "Shared SequentialOperation checks cancellation after a handler returns and after each completion observer. Cancellation between publication and that first check may leave a committed output without a current completion observation; prior observations remain available and no partial result list is returned.",
+    "The new real-cabinet test cancels deterministically inside the first completion observer after checking its committed output. It proves prior output/observation retention and prevents the next record. It does not claim deterministic execution inside the narrower File.Move-to-post-handler-check interval.",
+    "This intentionally adopts the existing Shared boundary: a cancellation observed at the last post-handler/observer check remains cancellation. The old GUI loop could finish normally after its final write without another token check. Root preserves CLI cancellation exit 130 and no final JSON, and makes queued GUI progress unable to overwrite cancellation/final state.",
+    "Browsing/source replacement cancels the source snapshot token, but these requests execute under the independent export token while the caller retains the old lease. No ambient source is reacquired.",
+    "The prepared native helper uses tiny existing cabinets. Terminal success/failure counts and exact outputs are intended acceptance; every intermediate progress state cannot be assumed sampled.",
+    "Opening fixture B after fixture A finishes checks continuity and reused record identities, not native in-flight source replacement or cancellation. Retained old-source execution and deterministic cancellation are covered by the new portable cases when run.",
+    "No browser UI, media playback, large archive performance, full localization, DPI/theme, Linux/macOS execution or release acceptance is inferred from this bounded increment."
+  ],
+  "sourceReview": {
+    "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "checkpoint": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+    "portableAdapterReview": {
+      "gitPath": "docs/validation/archive-batch-operation-review-20260914.json",
+      "gitBlobBytes": 36897,
+      "gitBlobSha256": "395058ff3501aeba3ebc33b37228e9d0eb516e35fad7d4976737dc16f86e2092"
+    },
+    "portableAuthoredCallableSpans": 28,
+    "files": [
+      {
+        "path": "src/AweMultitool/Core/Operations/AweOperations.cs",
+        "bytes": 4044,
+        "sha256": "dd9eb29b21843413944ae34330544c9d9d53173e40e09c2b7d2a05fcc5ed9db6",
+        "lfSha256": "294c1e7d2769f28277bca6fd86db3a394b834a9f69f4fc11c418d37b19d6a1f3",
+        "baselineGitBlobLfSha256": "c84fdbe07e9f251d187cddbce91b3099f26bb8f3acdbb053bce4cb086fdf3d03"
+      },
+      {
+        "path": "src/AweMultitool/Core/Operations/CabinetExportItemRequest.cs",
+        "bytes": 936,
+        "sha256": "583c35c8062a24eb3aa3b32a81ac64e7caf862f8136de1d27574297efac89eb4",
+        "lfSha256": "419e3689e243acd3fb38783f8d5d1dad74340567f09c229991d8284582797c35",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/Core/Operations/CabinetExportItemResult.cs",
+        "bytes": 2183,
+        "sha256": "d30335342b7da8e3156120c49a3c206f6c16c3bc0047fd3c2eec4113fc1e4939",
+        "lfSha256": "fcb2893de29f14ba66890a9e7a353f098e7dadf29253fcc1f97898c60f9e2663",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/Core/Operations/CabinetExportItemOperation.cs",
+        "bytes": 2142,
+        "sha256": "f6c31b27562500e87d45ac80e1edd7c0e8af1da5f7bcec1963cfc262c540f28a",
+        "lfSha256": "e8c126261c3d3319e86eb26b6ecad22cbfc643da8c2f81d7e8af8c509f28d484",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "tests/AweMultitool.Tests/Core/Operations/CabinetExportBatchTests.cs",
+        "bytes": 14439,
+        "sha256": "e582188ae3f7e017836fbed8f53f6af3f55fffbb3714fe1b6a59d7de1abf0269",
+        "lfSha256": "d3ad6e741319048b2554b9afa2be053b167324df74eaa063a97efe4cf5a75f5d",
+        "baselineGitBlobLfSha256": null
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+        "bytes": 39833,
+        "sha256": "99d2dc83298972097a2846fa3747e9b9da5d7892056dd4e6335d41015633d951",
+        "lfSha256": "a8a0f3178731e7322ef1555242f0896c3b9922314e8d38fac82d774fc9b48a92"
+      },
+      {
+        "path": "src/AweMultitool/CLI/ArchiveBrowseCommand.cs",
+        "bytes": 7052,
+        "sha256": "cbf1132f1435682f5f5febcede5176d7002dc20e3aa610e3d8389220a89f83d4",
+        "lfSha256": "d4b3882d98b473acbc5773710ab674256c8f10447cb594b6c6597b1ba797886d"
+      }
+    ],
+    "independentReview": "Adapter, registry, all eight new real-cabinet cases and both caller integrations independently reviewed without a source blocker. Source hashes were checked against the committed checkpoint.",
+    "callerAdoptionReview": {
+      "gitPath": "docs/validation/archive-batch-adoption-review-20260914.json",
+      "gitBlobBytes": 17177,
+      "gitBlobSha256": "c59a8a6d29011d9e3a2e93547a5a6d818875e85d338fd8579597b54a8ca79afd",
+      "authoredMethods": 2,
+      "relevantLambdas": 8
+    }
+  },
+  "portableTests": {
+    "status": "passed on current committed 622d35aa; all eight new cases executed alongside unchanged original cabinet regression tests.",
+    "newCases": 8,
+    "path": "tests/AweMultitool.Tests/Core/Operations/CabinetExportBatchTests.cs",
+    "coverage": [
+      "Expected failure between real successful outputs with unchanged identity/path/length/hash and no temporary file.",
+      "Copied plan preserves duplicate-name records and repeated requests; a repeated destination produces the existing I/O failure rather than silent deduplication or overwrite.",
+      "Old source lease survives replacement with a new cabinet exposing the same record-relative identity and exports old bytes; source disposes only after the held lease releases.",
+      "Pre-canceled nonempty plan starts no work and creates no output.",
+      "Cancellation after the first real committed observation preserves that file and prevents the next record.",
+      "Foreign identity propagates the original argument-failure category after earlier output, without inventing an item result or running later work.",
+      "Premature source disposal remains an ownership failure and creates no output.",
+      "Missing-volume I/O failure remains one result before a following independently captured source succeeds."
+    ],
+    "existingRegressionUnchanged": {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetOriginalExportRegressionTests.cs",
+      "sha256": "f6bba7e10669d1530099e5163611cddcb5a0001e944efca4ed234e3e1319e027",
+      "baselineGitBlobLfSha256": "a86c28639d317ab0469890e8522c35384313759089c7c76042a7d6f95a1f86e6"
+    },
+    "priorSuites": "Earlier status/Scripts suites are historical baselines, not acceptance of this new adapter and caller integration."
+  },
+  "fixtures": {
+    "policy": "Reuse the existing tiny native fixtures in place; no fixture or payload copies. Portable tests generate their existing small owned IS5/IS7 fixture types in temporary test directories.",
+    "nativeRecords": {
+      "fixture-a": 7,
+      "fixture-b": 2
+    },
+    "files": [
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.hdr",
+        "bytes": 603,
+        "sha256": "363580551fc00678950d531ac6bdf7920a1749a022389c2038156b64e5f47d9c"
+      },
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.cab",
+        "bytes": 64591,
+        "sha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35"
+      },
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/expected.json",
+        "bytes": 3291,
+        "sha256": "a50fe3362d9c8ba52cee70c7f8781faf5453b47a525581d53e89466d81e78944"
+      },
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/data1.hdr",
+        "bytes": 264,
+        "sha256": "9212524cf67ff2b48920eae45c31d24a98c7e27c49ef1526b19bc1b09309ec2d"
+      },
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/data1.cab",
+        "bytes": 162,
+        "sha256": "27c6eab1390b1e8d459f3d384c8e80cdea7632d29780a825728daeaf19498f31"
+      },
+      {
+        "path": "TestOutput/archive-browser-acceptance-20260914/fixture-b/expected.json",
+        "bytes": 1162,
+        "sha256": "aa41b9874a2566ab5772c676fdcc84737af5c287c6d7ce5c429ba2c7f04dba49"
+      }
+    ],
+    "plannedNativeCases": [
+      "Fresh export of checked original occurrences while focus stays on an unchecked row.",
+      "Existing-output failure alongside a newly committed selected record; prior file bytes remain unchanged.",
+      "Source B after completion reuses records/00000000 with its own source/bytes and leaves source A outputs intact.",
+      "Normal shutdown, immutable fixtures/payload/source and restored preferences."
+    ],
+    "nativeCasesExecuted": "All planned cases execute in Gui3 using the original fixtures in place; prior attempted outputs are kept in their own small evidence directories without payload copies."
+  },
+  "builds": [
+    {
+      "name": "ArchiveBatchAwtBuild1",
+      "commit": "7a3ce615170aa1c875005a8560e74face18f7010",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "platform": "Windows portable net10.0",
+      "status": "passed with one new test analyzer warning",
+      "warnings": 26,
+      "errors": 0,
+      "sdkSeconds": 24.48,
+      "wallSeconds": 27.3307296,
+      "warningScope": "25 existing warnings plus new S6966 in the pre-admission cancellation test; no suppression, repaired separately.",
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild1/result.json",
+          "bytes": 596,
+          "sha256": "2212ef56c3110c959c9fc73d6a112f59db000a3cb01fef6200d588c39856cca0"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild1/stdout.txt",
+          "bytes": 22616,
+          "sha256": "f20d2ab781d2d40848f4e294b68f3390e9c9eca4c4a2e3b83eb9aa8bcdf3c19d"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "ArchiveBatchAwtBuild2",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "platform": "Windows portable net10.0",
+      "status": "passed",
+      "warnings": 25,
+      "errors": 0,
+      "sdkSeconds": 18.52,
+      "wallSeconds": 21.2962657,
+      "warningScope": "25 existing warnings remain; the only new S6966 from Build1 was repaired. Existing warnings are not new quality acceptance.",
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/result.json",
+          "bytes": 596,
+          "sha256": "ce49b4fdaaa5f8a5d77f7b166cd13fba09428e710280d164ccda051be5149426"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/stdout.txt",
+          "bytes": 22024,
+          "sha256": "144a9bb494d5c57ef8454679d8e40d111a9f2d74390a85bfa7a726e28982f789"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "ArchiveBatchAwtGuiBuild1",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "platform": "Windows GUI net10.0-windows10.0.26100.0 win-x64",
+      "status": "passed",
+      "warnings": 20,
+      "errors": 0,
+      "sdkSeconds": 56.86,
+      "wallSeconds": 59.2850844,
+      "warningScope": "20 emitted existing application warnings; no new Archive batch production diagnostic.",
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/result.json",
+          "bytes": 596,
+          "sha256": "5dded6e764c5f3bebe76a241bc07e76a80e5f99d06c20f9be683b478f00ebd58"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/stdout.txt",
+          "bytes": 19378,
+          "sha256": "c01cc3b8b2546ecfdfa5d09ad5272f54a540dfa18295e49cf98a96f558bd242f"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "testRuns": [
+    {
+      "name": "ArchiveBatchAwtTest1",
+      "commit": "7a3ce615170aa1c875005a8560e74face18f7010",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "passed",
+      "platform": "Windows net10.0 x64",
+      "total": 827,
+      "passed": 636,
+      "failed": 0,
+      "explicitCorpusFilterSkips": 191,
+      "testSeconds": 7.172,
+      "wallSeconds": 9.3319998,
+      "newCasesExecuted": 8,
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest1/result.json",
+          "bytes": 595,
+          "sha256": "62fdfbc04b6c550183b49a191a62688f92db6dad1a3bfd7f937fe3275838ce9d"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest1/stdout.txt",
+          "bytes": 36580,
+          "sha256": "479940b2feb074ac8b5dbf957822d983db7795abe34aa1d59851f55edbdcc710"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "name": "ArchiveBatchAwtTest2",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "passed",
+      "platform": "Windows net10.0 x64",
+      "total": 827,
+      "passed": 636,
+      "failed": 0,
+      "explicitCorpusFilterSkips": 191,
+      "testSeconds": 5.882,
+      "wallSeconds": 7.4556527,
+      "newCasesExecuted": 8,
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest2/result.json",
+          "bytes": 595,
+          "sha256": "296c9fb1931e911d9c4e88fcda1a3d39996f0c577ff427f64eb69804cd491605"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest2/stdout.txt",
+          "bytes": 36580,
+          "sha256": "f5270e6d778b54c48c0ee72a1b0ccf01322e327e5196a4ee019c56da2be926ac"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtTest2/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "nativeRuns": [
+    {
+      "name": "ArchiveBatchAwtGui1",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "failed helper attempt; native gate incomplete",
+      "passed": false,
+      "pid": 57176,
+      "hwnd": 21170056,
+      "normalExit": {
+        "processId": 57176,
+        "hwnd": 21170056,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "failure": "Successful batch terminal counts/source caption differ.",
+      "observations": 48,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "helper": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\archive-selected-batch-native-v1.ps1",
+        "sha256": "BB8DDF4DAD777D972DD1157EB583AD0765F4025839B707985A95AAB967533416"
+      },
+      "artifacts": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/acceptance.json",
+          "bytes": 25411,
+          "sha256": "0874bd81568a936d4b8a8cfc6c8718993d8f27d8d941b057d16c57d0ccac5618"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/stdout.txt",
+          "bytes": 40,
+          "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/visual-review.json",
+          "bytes": 1790,
+          "sha256": "7a8a25ab284613062fd03d8d668a51f9eb2a7a51fc0420a449630313f597e983"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/failure.png",
+          "bytes": 146450,
+          "sha256": "3d6e850360ede64ade379fa3f3788e88881798866cdf2e5e64691e4b511a801e"
+        }
+      ],
+      "interpretation": "Helper completion-read ordering failure: an earlier empty status read was paired with later terminal action states. Root separately viewed first-job 3/3 success and hashed three original outputs after normal exit. The raw failure is retained.",
+      "separateRootVisualReview": {
+        "artifact": {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/visual-review.json",
+          "bytes": 1790,
+          "sha256": "7a8a25ab284613062fd03d8d668a51f9eb2a7a51fc0420a449630313f597e983"
+        },
+        "images": [
+          {
+            "inspectedBy": "root using view_image",
+            "sha256": "3d6e850360ede64ade379fa3f3788e88881798866cdf2e5e64691e4b511a801e",
+            "bytes": 146450,
+            "observation": "The blue image remains focused and unchecked; both red duplicate occurrences and nested note are checked. The native local result visibly reads data1.hdr: exported 3 of 3 selected records / 0 failed. Three corresponding outputs were independently hashed after normal exit.",
+            "file": "failure.png"
+          }
+        ],
+        "rawVisualReviewFlagPreserved": {
+          "scope": "Root reviews actual captured pixels separately.",
+          "completed": false
+        }
+      },
+      "terminalJobs": [],
+      "exactOutputChecks": [],
+      "nativeInFlightSourceReplacementVerified": false,
+      "verifiedOutputsAfterNormalExit": [
+        {
+          "sha256": "033b6fd64d3de790d6c05ae9b5ade36a8ca0197dba82946e2c795d19b94bc951",
+          "bytes": 139,
+          "relativePath": "textures/red/same.entry-00000000.png",
+          "id": "records/00000000"
+        },
+        {
+          "sha256": "b5553192fc514c96b2fcc01a97ec0ea42ee7f5c86e9ab576df3c770ef3132bc9",
+          "bytes": 139,
+          "relativePath": "textures/red/same.entry-00000001.png",
+          "id": "records/00000001"
+        },
+        {
+          "sha256": "7b4574eb8c575d20e823b625153a82c0af189a608ba4e6473d2f6b4fd6b2be7a",
+          "bytes": 69,
+          "relativePath": "scripts/nested/note.txt",
+          "id": "records/00000004"
+        }
+      ],
+      "unreached": "Collision partial-success and source-B continuity."
+    },
+    {
+      "name": "ArchiveBatchAwtGui2",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "failed helper attempt; native gate incomplete",
+      "passed": false,
+      "pid": 9972,
+      "hwnd": 24777720,
+      "normalExit": {
+        "processId": 9972,
+        "hwnd": 24777720,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "failure": "Exact camera HWND is not foreground.",
+      "observations": 86,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "helper": {
+        "sha256": "1CDF898224E3007545B7B2EA4D188844BDD5589CF5128255C7747B2CCD315F6C",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\archive-selected-batch-native-v2.ps1"
+      },
+      "artifacts": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/acceptance.json",
+          "bytes": 44999,
+          "sha256": "bff4197eb96207d2f8fc9982b42310797f7142ea3f3564765585882c6af9bb8b"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/stdout.txt",
+          "bytes": 40,
+          "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/visual-review.json",
+          "bytes": 1513,
+          "sha256": "3fd253e91e313b5043c71859b39dbf5b04629e50edfdbd2c656f8a715c63676e"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/duplicate-original-export.png",
+          "bytes": 148658,
+          "sha256": "561e6aee0a79d1ce06c1828726572853a4a939160082bad31d3bf2a3d6df229b"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/failure.png",
+          "bytes": 88490,
+          "sha256": "0a54770e0bc08a759372a084c88739aa915d44d15a4f6735d4e7e2398aee5c44"
+        }
+      ],
+      "interpretation": "Owned foreground guard stopped before the second job when another window took focus. First-job terminal counts and exact outputs passed; no input was sent to the other window. The raw failure is retained.",
+      "separateRootVisualReview": {
+        "artifact": {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/visual-review.json",
+          "bytes": 1513,
+          "sha256": "3fd253e91e313b5043c71859b39dbf5b04629e50edfdbd2c656f8a715c63676e"
+        },
+        "images": [
+          {
+            "sha256": "561e6aee0a79d1ce06c1828726572853a4a939160082bad31d3bf2a3d6df229b",
+            "file": "duplicate-original-export.png",
+            "observation": "The blue original remains focused and unchecked; duplicate red occurrences and compressed note remain checked. The native result reads three of three exported with zero failures.",
+            "bytes": 148658,
+            "inspectedBy": "root using view_image"
+          },
+          {
+            "sha256": "0a54770e0bc08a759372a084c88739aa915d44d15a4f6735d4e7e2398aee5c44",
+            "file": "failure.png",
+            "observation": "AWE is visibly inactive after another window took focus. The next intended two checks are ready, with blue still focused; the previous three-of-three status remains. The second export was not invoked.",
+            "bytes": 88490,
+            "inspectedBy": "root using view_image"
+          }
+        ],
+        "rawVisualReviewFlagPreserved": {
+          "completed": false,
+          "scope": "Root reviews actual captured pixels separately."
+        }
+      },
+      "terminalJobs": [
+        {
+          "successful": 3,
+          "stage": "duplicate-and-compressed-originals",
+          "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-a\\data1.hdr",
+          "everyIntermediateProgressObserved": false,
+          "status": "data1.hdr: exported 3 of 3 selected records \u00b7 0 failed",
+          "failed": [],
+          "total": 3
+        }
+      ],
+      "exactOutputChecks": [
+        {
+          "bytes": 347,
+          "results": [
+            {
+              "bytes": 139,
+              "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+              "relativePath": "textures/red/same.entry-00000000.png",
+              "id": "records/00000000"
+            },
+            {
+              "bytes": 139,
+              "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+              "relativePath": "textures/red/same.entry-00000001.png",
+              "id": "records/00000001"
+            },
+            {
+              "bytes": 69,
+              "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+              "relativePath": "scripts/nested/note.txt",
+              "id": "records/00000004"
+            }
+          ],
+          "stage": "first-original-batch",
+          "noTemporaryOutputs": true,
+          "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui2\\original-exports"
+        }
+      ],
+      "nativeInFlightSourceReplacementVerified": false,
+      "unreached": "Second export, collision partial-success and source-B continuity."
+    },
+    {
+      "name": "ArchiveBatchAwtGui3",
+      "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "passed scoped native original-export gate",
+      "passed": true,
+      "pid": 40324,
+      "hwnd": 25170936,
+      "normalExit": {
+        "processId": 40324,
+        "hwnd": 25170936,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "failure": null,
+      "observations": 149,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "helper": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\archive-selected-batch-native-v2.ps1",
+        "sha256": "1CDF898224E3007545B7B2EA4D188844BDD5589CF5128255C7747B2CCD315F6C"
+      },
+      "artifacts": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/acceptance.json",
+          "bytes": 72942,
+          "sha256": "780f3fecb860318bb30057473cf93efe0cd37976177be79b8cf771e2fd58baca"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/stdout.txt",
+          "bytes": 40,
+          "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/visual-review.json",
+          "bytes": 2479,
+          "sha256": "059393881aa4c37d4de7d73d6dba9970331265d8f1e7d3e4dbfddb2488b845ec"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/duplicate-original-export.png",
+          "bytes": 147347,
+          "sha256": "2c78000e3111d8f31f1cb28cf33f163b69fd72d02d3aaf656e88d72cf0a9e0b5"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/collision-partial-success.png",
+          "bytes": 159973,
+          "sha256": "2ec9d3790e6cf484bbec0a7c3c58bea5a13ca0833505500b6014182ce57b25dc"
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/replacement-source-export.png",
+          "bytes": 120841,
+          "sha256": "1b47d59bf4f58a303347deef93d8793efdc81141a1cdc1cdb58be31d08a6adc9"
+        }
+      ],
+      "interpretation": "All three selected-export jobs completed with exact terminal counts, focus/check identities, original relative paths and output hashes. Root separately reviewed all three screenshots; original raw visualReview=false remains unchanged.",
+      "separateRootVisualReview": {
+        "artifact": {
+          "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/visual-review.json",
+          "bytes": 2479,
+          "sha256": "059393881aa4c37d4de7d73d6dba9970331265d8f1e7d3e4dbfddb2488b845ec"
+        },
+        "images": [
+          {
+            "inspectedBy": "root using view_image",
+            "sha256": "2c78000e3111d8f31f1cb28cf33f163b69fd72d02d3aaf656e88d72cf0a9e0b5",
+            "file": "duplicate-original-export.png",
+            "observation": "The unchecked blue image stays focused; duplicate red occurrences and the nested note remain checked. The local native result reports three of three exported with zero failures.",
+            "bytes": 147347
+          },
+          {
+            "inspectedBy": "root using view_image",
+            "sha256": "2ec9d3790e6cf484bbec0a7c3c58bea5a13ca0833505500b6014182ce57b25dc",
+            "file": "collision-partial-success.png",
+            "observation": "The same blue preview remains focused while red occurrence0 and blue occurrence2 are checked. The result shows one of two exported, one failed, and the exact existing-destination failure for records/00000000. The separate bottom scope explanation is partly clipped after the additional error text; full footer/layout acceptance remains open.",
+            "bytes": 159973
+          },
+          {
+            "inspectedBy": "root using view_image",
+            "sha256": "1b47d59bf4f58a303347deef93d8793efdc81141a1cdc1cdb58be31d08a6adc9",
+            "file": "replacement-source-export.png",
+            "observation": "The source toolbar points to fixture B. Its fresh.png occurrence is checked and focused, with a yellow24x24 preview and replacement/fresh.png metadata. The local result reports one of one exported with zero failures.",
+            "bytes": 120841
+          }
+        ],
+        "rawVisualReviewFlagPreserved": {
+          "completed": false,
+          "scope": "Root reviews actual captured pixels separately."
+        }
+      },
+      "terminalJobs": [
+        {
+          "everyIntermediateProgressObserved": false,
+          "total": 3,
+          "stage": "duplicate-and-compressed-originals",
+          "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-a\\data1.hdr",
+          "failed": [],
+          "successful": 3,
+          "status": "data1.hdr: exported 3 of 3 selected records \u00b7 0 failed"
+        },
+        {
+          "everyIntermediateProgressObserved": false,
+          "total": 2,
+          "stage": "existing-output-collision-partial-success",
+          "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-a\\data1.hdr",
+          "failed": [
+            "records/00000000"
+          ],
+          "successful": 1,
+          "status": "data1.hdr: exported 1 of 2 selected records \u00b7 1 failed\nrecords/00000000: Archive export destination already exists: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports\\textures\\red\\same.entry-00000000.png"
+        },
+        {
+          "everyIntermediateProgressObserved": false,
+          "total": 1,
+          "stage": "replacement-source-original",
+          "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-b\\data1.hdr",
+          "failed": [],
+          "successful": 1,
+          "status": "data1.hdr: exported 1 of 1 selected records \u00b7 0 failed"
+        }
+      ],
+      "exactOutputChecks": [
+        {
+          "bytes": 347,
+          "noTemporaryOutputs": true,
+          "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports",
+          "results": [
+            {
+              "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+              "bytes": 139,
+              "id": "records/00000000",
+              "relativePath": "textures/red/same.entry-00000000.png"
+            },
+            {
+              "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+              "bytes": 139,
+              "id": "records/00000001",
+              "relativePath": "textures/red/same.entry-00000001.png"
+            },
+            {
+              "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+              "bytes": 69,
+              "id": "records/00000004",
+              "relativePath": "scripts/nested/note.txt"
+            }
+          ],
+          "stage": "first-original-batch"
+        },
+        {
+          "bytes": 486,
+          "noTemporaryOutputs": true,
+          "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports",
+          "results": [
+            {
+              "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+              "bytes": 139,
+              "id": "records/00000000",
+              "relativePath": "textures/red/same.entry-00000000.png"
+            },
+            {
+              "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+              "bytes": 139,
+              "id": "records/00000001",
+              "relativePath": "textures/red/same.entry-00000001.png"
+            },
+            {
+              "sha256": "A6959306C916160DA69323DC8353536E3D7ED5DB41485A93253E0FD5AC44761C",
+              "bytes": 139,
+              "id": "records/00000002",
+              "relativePath": "textures/blue/same.png"
+            },
+            {
+              "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+              "bytes": 69,
+              "id": "records/00000004",
+              "relativePath": "scripts/nested/note.txt"
+            }
+          ],
+          "stage": "partial-keeps-success-and-prior-bytes"
+        },
+        {
+          "bytes": 95,
+          "noTemporaryOutputs": true,
+          "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\replacement-exports",
+          "results": [
+            {
+              "sha256": "A9C0CED770909334E1FC37C54C055CE14D9867BA75441485916BC7D2EB8CEC33",
+              "bytes": 95,
+              "id": "records/00000000",
+              "relativePath": "replacement/fresh.png"
+            }
+          ],
+          "stage": "replacement-original-bytes"
+        },
+        {
+          "bytes": 486,
+          "noTemporaryOutputs": true,
+          "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports",
+          "results": [
+            {
+              "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+              "bytes": 139,
+              "id": "records/00000000",
+              "relativePath": "textures/red/same.entry-00000000.png"
+            },
+            {
+              "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+              "bytes": 139,
+              "id": "records/00000001",
+              "relativePath": "textures/red/same.entry-00000001.png"
+            },
+            {
+              "sha256": "A6959306C916160DA69323DC8353536E3D7ED5DB41485A93253E0FD5AC44761C",
+              "bytes": 139,
+              "id": "records/00000002",
+              "relativePath": "textures/blue/same.png"
+            },
+            {
+              "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+              "bytes": 69,
+              "id": "records/00000004",
+              "relativePath": "scripts/nested/note.txt"
+            }
+          ],
+          "stage": "replacement-job-preserves-prior-source-outputs"
+        }
+      ],
+      "nativeInFlightSourceReplacementVerified": false,
+      "sourceABatchesCompleted": true,
+      "sourceBContinuityCompleted": true,
+      "distinctCommittedFiles": {
+        "count": 5,
+        "bytes": 581,
+        "files": [
+          {
+            "sha256": "033B6FD64D3DE790D6C05AE9B5ADE36A8CA0197DBA82946E2C795D19B94BC951",
+            "bytes": 139,
+            "id": "records/00000000",
+            "relativePath": "textures/red/same.entry-00000000.png",
+            "outputRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports"
+          },
+          {
+            "sha256": "B5553192FC514C96B2FCC01A97EC0EA42EE7F5C86E9AB576DF3C770EF3132BC9",
+            "bytes": 139,
+            "id": "records/00000001",
+            "relativePath": "textures/red/same.entry-00000001.png",
+            "outputRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports"
+          },
+          {
+            "sha256": "7B4574EB8C575D20E823B625153A82C0AF189A608BA4E6473D2F6B4FD6B2BE7A",
+            "bytes": 69,
+            "id": "records/00000004",
+            "relativePath": "scripts/nested/note.txt",
+            "outputRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports"
+          },
+          {
+            "sha256": "A6959306C916160DA69323DC8353536E3D7ED5DB41485A93253E0FD5AC44761C",
+            "bytes": 139,
+            "id": "records/00000002",
+            "relativePath": "textures/blue/same.png",
+            "outputRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\original-exports"
+          },
+          {
+            "sha256": "A9C0CED770909334E1FC37C54C055CE14D9867BA75441485916BC7D2EB8CEC33",
+            "bytes": 95,
+            "id": "records/00000000",
+            "relativePath": "replacement/fresh.png",
+            "outputRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ArchiveBatchAwtGui3\\replacement-exports"
+          }
+        ],
+        "verification": "Independent fixture expectations and repeated source-A preservation checks in the raw trace; current artifact bytes also match the recorded hashes."
+      },
+      "visualLimitations": [
+        "Source B is opened after completion; native in-flight replacement, cancel and every intermediate progress event are not established.",
+        "The bottom scope explanation clips after multiline failure text; broad resizing, localization and footer layout remain open.",
+        "These tiny original payloads do not establish large-workload, decoder fidelity, platform publish or complete application migration acceptance."
+      ]
+    }
+  ],
+  "visualReview": {
+    "status": "Root separately inspected all three successful-run captures, both Gui2 captures and the Gui1 failure capture. Their hashes are checked against the immutable reports.",
+    "rawReportsRemainImmutable": true,
+    "successfulRunReview": {
+      "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui3/visual-review.json",
+      "bytes": 2479,
+      "sha256": "059393881aa4c37d4de7d73d6dba9970331265d8f1e7d3e4dbfddb2488b845ec"
+    },
+    "failedAttemptReviews": [
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui1/visual-review.json",
+        "bytes": 1790,
+        "sha256": "7a8a25ab284613062fd03d8d668a51f9eb2a7a51fc0420a449630313f597e983"
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ArchiveBatchAwtGui2/visual-review.json",
+        "bytes": 1513,
+        "sha256": "3fd253e91e313b5043c71859b39dbf5b04629e50edfdbd2c656f8a715c63676e"
+      }
+    ]
+  },
+  "priorAcceptance": [
+    {
+      "path": "docs/workflow-status-ownership-20260914.md",
+      "scope": "Earlier actual workflow status ownership acceptance, independent source and payload."
+    },
+    {
+      "path": "docs/awt-scripts-filter-20260914.md",
+      "commit": "a94d15533c3d74fa924574548c7c0c3af1b1ea2d",
+      "scope": "Previous Scripts filtering acceptance; does not validate this batch increment."
+    }
+  ],
+  "programScope": "All six milestones, original requirement identifiers and TB1-TB6 remain. No broader component or release gate is closed by this draft.",
+  "testOnlyRepair": {
+    "commit": "622d35aa7fb0293928dd34c46126e3c1e3f62411",
+    "parent": "7a3ce615170aa1c875005a8560e74face18f7010",
+    "change": "Only the standalone pre-admission test cancellation is awaited with CancelAsync, resolving S6966. Assertions, synchronous Completed-observer cancellation, production source and caller review remain unchanged.",
+    "verification": "ArchiveBatchAwtBuild2/Test2 pass at 622d35aa; the new S6966 warning is removed without changing assertions or the synchronous completion observer."
+  },
+  "nativePreparation": {
+    "status": "v1 and v2 reviewed; v1 completion-read failure and v2 foreground interruption retained; unchanged v2 then completes the actual third run.",
+    "helper": {
+      "path": "TestOutput/awt-post-gui-20260914/archive-selected-batch-native-v1.ps1",
+      "bytes": 48924,
+      "sha256": "bb8ddf4dad777d972dd1157eb583ad0765f4025839b707985a95aab967533416"
+    },
+    "companion": {
+      "path": "TestOutput/awt-post-gui-20260914/archive-selected-batch-native-v1.md",
+      "bytes": 4209,
+      "sha256": "dbe15d3b81ae9ccc8aa52d0499a79186516820c24b353ca219c72b65b00b446b"
+    },
+    "rootReview": "PowerShell parser reports zero errors. Root checked 13 reused guard/lookup/picker functions byte-for-byte and reviewed new output, focus, terminal-state and cleanup checks. This is helper source review, not native product acceptance.",
+    "correctedHelper": {
+      "artifact": {
+        "path": "TestOutput/awt-post-gui-20260914/archive-selected-batch-native-v2.ps1",
+        "bytes": 49464,
+        "sha256": "1cdf898224e3007545b7b2ea4d188844bdd5589cf5128255c7747b2ccd315f6c"
+      },
+      "review": "Root and independent agent reviewed the exact schema/wait delta. Expected terminal text is computed before admission and required together with final action states. Subsequent success/failure counts, identities, output hashes, focus/source and cleanup assertions remain unchanged.",
+      "acceptance": "ArchiveBatchAwtGui3 passes on the same source/payload after Gui2 stops on owned-foreground guard. No product-source edit or guard weakening between attempts."
+    }
+  },
+  "portablePayloadCorrespondence": {
+    "status": "Root verified five actual portable runtime/test assembly-PDB pairs against current source.",
+    "manifest": {
+      "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/test-assembly-correspondence.json",
+      "bytes": 1856,
+      "sha256": "2e7b76e2706f465bdcaba2cf3e62ae9ee15966a79c75c05af3a0f10b2084ec6c"
+    },
+    "assemblies": [
+      {
+        "virtualGeneratedDocuments": 0,
+        "pdbSha256": "3DC161CFFA47F6E1DF7EF77704D4886968BBFCB66BC27BFF849C9D82D3CFB5D4",
+        "verifiedSourceFiles": 120,
+        "assemblySha256": "64A6FBF2EBECEE29CEB7069CB6BA8607CA0EBF03D0168440C8611712CC6B4BFD",
+        "name": "AweMultitool.Tests"
+      },
+      {
+        "virtualGeneratedDocuments": 26,
+        "pdbSha256": "BE1C936D58851C316D855126504B60AB7D14EEF0646953DE2C36E8C1D406E156",
+        "verifiedSourceFiles": 262,
+        "assemblySha256": "16C4BB1CD559401C3E27D863AA84530B94D78F77A96DBB5EA1696B9129290947",
+        "name": "AweMultitool"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "pdbSha256": "927EF4CAFE3B2CB96AF54F0CD60115CB28DED2D7C337961425B5C6A4D6837146",
+        "verifiedSourceFiles": 118,
+        "assemblySha256": "0E1213083350D65BFBC2D125C209723307388F91BDDAF6D4B1F855E9824D8481",
+        "name": "SharpGLTF.Core"
+      },
+      {
+        "virtualGeneratedDocuments": 17,
+        "pdbSha256": "223A5AF842802E534E6F95E889E94818BE24968B82DFDEE2E6FB695895B66050",
+        "verifiedSourceFiles": 148,
+        "assemblySha256": "03CD8526C0F46CB9B646C9EC8D38C5376413B5A8389B4756414CE51848B641BA",
+        "name": "Slfx77.Multitool.Core"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "pdbSha256": "44C07D15FF65D8154077897DEEA8A8A9E2B4BC893E93752A298D5938AB913C7D",
+        "verifiedSourceFiles": 47,
+        "assemblySha256": "F96A5A50F3705F26173C838BF2C751A72C76D85F9C0CA74369A2CA63485AA929",
+        "name": "Slfx77.Multitool.Media"
+      }
+    ],
+    "pdbReceipts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/pdb-AweMultitool.json",
+        "bytes": 93110,
+        "sha256": "bf82bf33b4b69090465ccf2f7f207f9f7031cf29df58dc2d9f65cfc3761d0c0f"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/pdb-AweMultitool.Tests.json",
+        "bytes": 39028,
+        "sha256": "70a4435d475a5ad47ec543e9cd199337af6c19e84b0a6864d32bde1a3dbd8357"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/pdb-SharpGLTF.Core.json",
+        "bytes": 43504,
+        "sha256": "87163bbe675b371254f74388213c77b6cd36a51f98983b749eb1f83032c9062e"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/pdb-Slfx77.Multitool.Core.json",
+        "bytes": 58208,
+        "sha256": "e452ce069a291835c797cf33d4ac6deb9000823306aa7bc63c49164a86005bed"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtBuild2/pdb-Slfx77.Multitool.Media.json",
+        "bytes": 16419,
+        "sha256": "65df244797971def6db9f858eff563c6bafbee204291ea4474c7ba6399df94c6"
+      }
+    ],
+    "scope": "Windows portable suite source/payload binding; no copied payload and no Linux/macOS acceptance."
+  },
+  "guiPayloadCorrespondence": {
+    "status": "Root verified six actual assembly/PDB pairs and the recorded runtime inventory against committed source.",
+    "manifest": {
+      "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "948e423b5368fb555f271836f1be8974805d7f750e543edf6d2d608f5b65308b"
+    },
+    "assemblyPdbPairs": [
+      {
+        "assemblySha256": "0CDC8352A6B843C40857528D401728F7B7D7903C8719D2B4933498150F351A7E",
+        "name": "AweMultitool",
+        "virtualGeneratedDocuments": 52,
+        "verifiedSourceFiles": 339,
+        "pdbSha256": "E44DE5B657D15FDAEBDB1BB2F11883AE461B56D960178F75C4CE09E19CF247D9"
+      },
+      {
+        "assemblySha256": "0E1213083350D65BFBC2D125C209723307388F91BDDAF6D4B1F855E9824D8481",
+        "name": "SharpGLTF.Core",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 118,
+        "pdbSha256": "927EF4CAFE3B2CB96AF54F0CD60115CB28DED2D7C337961425B5C6A4D6837146"
+      },
+      {
+        "assemblySha256": "03CD8526C0F46CB9B646C9EC8D38C5376413B5A8389B4756414CE51848B641BA",
+        "name": "Slfx77.Multitool.Core",
+        "virtualGeneratedDocuments": 17,
+        "verifiedSourceFiles": 148,
+        "pdbSha256": "223A5AF842802E534E6F95E889E94818BE24968B82DFDEE2E6FB695895B66050"
+      },
+      {
+        "assemblySha256": "F96A5A50F3705F26173C838BF2C751A72C76D85F9C0CA74369A2CA63485AA929",
+        "name": "Slfx77.Multitool.Media",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 47,
+        "pdbSha256": "44C07D15FF65D8154077897DEEA8A8A9E2B4BC893E93752A298D5938AB913C7D"
+      },
+      {
+        "assemblySha256": "AE3D404616FD450F3D8A99ED5B4B19698B565056E10BFAB8E1DFDEDB07FA3E65",
+        "name": "Slfx77.Multitool.WinUI",
+        "virtualGeneratedDocuments": 28,
+        "verifiedSourceFiles": 94,
+        "pdbSha256": "ED0CCCE1936FE0E1F78A696CCCC37C1D362F957EBEE8C68BDE32E1EF83DD06F6"
+      },
+      {
+        "assemblySha256": "5C9AE62A403369EEE912C0E873E78C5BD61DCB344D1FACD5103DF5E1EE6A9542",
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "virtualGeneratedDocuments": 2,
+        "verifiedSourceFiles": 53,
+        "pdbSha256": "F7FF2C21D89B3BD1475DCBB461C48063430E8516DD7A5D510D84CCA249E0E933"
+      }
+    ],
+    "runtimeFiles": 641,
+    "runtimeBytes": 249115061,
+    "pdbReceipts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-AweMultitool.json",
+        "bytes": 129589,
+        "sha256": "78bc41b31548ebd3df6cd55329b26972ddb273c194502c6e50b9fc62c3586e31"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+        "bytes": 43525,
+        "sha256": "6e1faf75825feb17977390780f77692c861025714df1a6c3507e0c28693b26fe"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+        "bytes": 58229,
+        "sha256": "07773488c5ba7c6e4783c156e7b315ff91315b094b4bfffe323913b01c747696"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+        "bytes": 16440,
+        "sha256": "084b77b70cdabbfab2500cf1a3cbafc8a57679ec7f3243fd5f4b76750d159dc8"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+        "bytes": 20129,
+        "sha256": "2fcbfade21f437ee947a946d741fbb2c68410607e750469f1b09f95ad0d63bbf"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/ArchiveBatchAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+        "bytes": 46869,
+        "sha256": "d3514ba30e4bc646160553fc3c15aad1cd865083b8025547f8832143cf6c4351"
+      }
+    ],
+    "excludedMutableDirectories": [
+      {
+        "path": "AweMultitool.exe.WebView2",
+        "filesAtInventory": 204,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14174164.0
+      }
+    ]
+  },
+  "openGaps": [
+    "The multiline existing-output failure pushes the separate bottom scope explanation partly below the window. Footer/layout, resizing and complete localization acceptance remain open.",
+    "Native in-flight source replacement and export cancellation are not exercised by tiny jobs. Portable cases separately prove retained old-source execution and deterministic cancellation boundaries.",
+    "Every intermediate progress event and the narrow publication-to-post-handler-cancellation interval are not forced by the native helper.",
+    "Existing whole-entry decode bounds remain; large archives, broader exports/conversion, Linux/macOS execution, platform publishes, quality and full migration/release acceptance remain outstanding."
+  ]
+}

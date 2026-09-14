@@ -3,8 +3,18 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: share AWE's Archive original-export batch between GUI and CLI.**
-The latest accepted checkpoint is AWE `a94d1553` / Shared `64862fdd`:
+**Current task: preserve cancellation and retryability when opening AWE's thumbnail cache.**
+The latest accepted checkpoint is AWE `622d35aa` / Shared `64862fdd`:
+[Archive's GUI/CLI batch](docs/awt-archive-batch-20260914.md) now uses Shared's
+ordered operation and one application item-failure adapter. The portable suite
+passes 636 cases with 191 explicit corpus skips; the GUI build passes with 20
+existing application warnings. Its matching payload passes 149 native observations,
+three reviewed captures and five exact original outputs, then exits normally.
+Duplicate identities, partial failure, retained focus/checks and completed-source
+replacement pass. In-flight native source replacement and full footer layout
+remain open; the two earlier failed helper attempts retain their own evidence.
+
+At the preceding AWE `a94d1553` / Shared `64862fdd` checkpoint,
 [Scripts filtering](docs/awt-scripts-filter-20260914.md) now uses the existing
 Shared controller. The portable suite passes 628 cases with 191 explicit corpus
 skips. The GUI build passes with 20 existing application warnings; its matching
@@ -14,13 +24,15 @@ exclusion stops and resets dialogue, and hidden same-file/cross-file links and
 Back navigation pass. The source-review reconciliation of a queued text change
 was not deliberately forced as a native interleaving.
 
-Active implementation now covers the Archive GUI/CLI batch callers, the existing
-`AweOperations` registry, a cabinet item adapter and focused portable tests.
-The next gate is unchanged CLI output/failure behavior and native partial export
-results with captured source ownership. Shared retains its current pin; its
-existing `SequentialOperation` supplies ordered execution. Other export lifetimes
-and counters remain separate work. Tiny existing cabinet fixtures are reused in
-place. No clone, worktree, backup generation or payload copy is part of this work.
+Active implementation covers `Core/Formats/Canvas/OmtThumbnailProducer.cs`, its
+cache-contention regression test and the affected callable review. Its existing
+parameterless `TryOpen` can outwait cancellation and permanently disable this
+window's cache after root-lease timeout. The repair forwards the admitted token;
+the next gate checks cancellation without poisoning the owner, then retrying that
+same owner. Shared retains its current pin. The subsequent export-lifetime
+extraction remains separate: Textures is the first planned consumer of shared
+serialized jobs with confirmed counts and asynchronous retirement. No clone,
+worktree, backup generation or payload copy is part of this work.
 
 AWE remains the only active consumer. Neversoft, Bethesda and Oregon Trail retain
 their recorded pins. All six milestones, original IDs, TB1–TB6 and unfinished
@@ -30,9 +42,9 @@ acceptance remain in scope. The all-application architecture gate passed at
 
 | Active location | Files / committed state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `a94d1553` pins Shared `64862fdd`: Scripts shared filtering and adapter tests are committed; Archive batch extraction is active | Scripts portable and native checks pass; next verify the shared Archive batch in both entry points |
+| AWE integration checkout | `622d35aa` pins Shared `64862fdd`: Archive shared batch and its eight additional tests are committed; OMT cache cancellation is active | Archive portable and native checks pass; next verify canceled cache initialization and same-owner retry |
 | Shared implementation checkout | `64862fdd`: `Core/Workflows/WorkflowStatus*`, `WinUI/Workflows/ScopedWindowWorkflowServices.cs`, `Controls/ExploreShell.cs`, portable tests and the native registration probe are committed | Shared Core passes 673/6 and native registration passes 15/107; application acceptance remains separate |
-| Shared main | This record, [Scripts evidence](docs/awt-scripts-filter-20260914.md) and historical [status evidence](docs/workflow-status-ownership-20260914.md) | Keep each result tied to its own committed source and payload; broader gaps remain separate |
+| Shared main | This record, [Archive batch evidence](docs/awt-archive-batch-20260914.md), [Scripts evidence](docs/awt-scripts-filter-20260914.md) and historical [status evidence](docs/workflow-status-ownership-20260914.md) | Keep each result tied to its own committed source and payload; broader gaps remain separate |
 
 [Workflow status ownership](docs/workflow-status-ownership-20260914.md) now has a
 shared implementation and committed AWE adoption. Status carries its admitted
@@ -169,7 +181,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | HEAD `64862fdd`; workflow status Core passes 673/6 and native registration passes 15/107. Earlier splitter lifecycle evidence remains `4a50477`; production helper remains `fe610d3`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `a94d1553` / Shared `64862fdd` commits shared Scripts filtering. Portable 628/191 and native 608 observations / four captures pass with normal exit. Archive batch extraction is active. Earlier status, routing and Models acceptance retain their original source. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `622d35aa` / Shared `64862fdd` commits shared Archive batch execution. Portable 636/191 and native 149 observations / three captures pass with normal exit. OMT cache cancellation is active. Earlier Scripts/status/routing/Models acceptance retain their original source. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

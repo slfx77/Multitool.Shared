@@ -525,6 +525,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <remarks>The existing window controller is borrowed; this creates no global language or additional controller.</remarks>
     private async Task CheckSplitterNamesAsync()
     {
+        Console.Error.WriteLine("PANEL_PROBE_CASE_START localized-splitter-names");
+        Console.Error.Flush();
         var oldStyle = _splitter.Style;
         Application.Current.DebugSettings.BindingFailed += OnSplitterBindingFailed;
         try
@@ -538,6 +540,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 ("MultitoolColumnSplitterStyle", "Resize panel widths")
             })
             {
+                Console.Error.WriteLine($"PANEL_PROBE_SPLITTER_STYLE_BEGIN {style}");
+                Console.Error.Flush();
                 try { _splitter.Style = (Style)Application.Current.Resources[style]; }
                 catch
                 {
@@ -608,8 +612,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             Require(NativeSplitterName() == pseudo, "Returning to the shared style must restore its current localized default.");
 
             SplitterPresentation.SetNameKey(_splitter, null);
+            await AdvanceLayoutAsync();
             Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
-                "Disabling the shared name must retire its native binding.");
+                "Disabling the shared name must retire its native binding after deferred style reconciliation.");
             AutomationProperties.SetName(_splitter, "Name after retirement");
             _localization.Language.SetLanguage("en-US");
             await AdvanceLayoutAsync();
@@ -620,6 +625,21 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
             await AdvanceLayoutAsync();
             Require(NativeSplitterName() == "Resize panel widths", "Re-enabling the style key must restore the current default.");
+
+            SplitterPresentation.SetNameKey(_splitter, null);
+            AutomationProperties.SetName(_splitter, "Application name before queued retirement");
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Application name before queued retirement",
+                "Deferred retirement must preserve an application name assigned before its queued clear.");
+            _splitter.ClearValue(AutomationProperties.NameProperty);
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            SplitterPresentation.SetNameKey(_splitter, null);
+            await AdvanceLayoutAsync();
+            Require(_splitter.GetBindingExpression(AutomationProperties.NameProperty) is null,
+                "A helper retired before its first queued reconciliation must not install a native binding.");
+            _splitter.ClearValue(SplitterPresentation.NameKeyProperty);
+            await AdvanceLayoutAsync();
+            Require(NativeSplitterName() == "Resize panel widths", "A later active helper must still restore its current default.");
         }
         finally
         {

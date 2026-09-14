@@ -133,7 +133,7 @@ internal sealed class TableState : IDisposable
         }
 
         _started = true;
-        _localization = Localization.GetContext(_host);
+        _localization = Slfx77.Multitool.WinUI.Localization.Localization.GetContext(_host);
         RefreshStringCatalog();
         RegisterHeaders();
         if (_localization is not null) _localization.Language.Changed += DisplayLanguage_Changed;

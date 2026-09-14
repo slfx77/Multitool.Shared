@@ -3,7 +3,7 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: finish AWE workflow ownership and shared registration after the scoped side-panel checks.**
+**Current task: repair shared splitter teardown after an actual AWE Models shutdown crash, then finish shared workflow registration.**
 AWE is the only active consumer. Neversoft, Bethesda and Oregon Trail retain their
 recorded pins. All six milestones, original requirements, TB1–TB6 and unfinished
 acceptance remain open. The all-application architecture gate passed at `7ff5a25`,
@@ -12,8 +12,8 @@ with 612 source hashes checked; this follows its
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `297d46e`, Shared `bc7a71e`: committed `LatestOnlyJob.cs`, `ModelsTab.xaml.cs` and ten catalog-race cases; portable build in progress | Verify stale direct-file operations cannot publish after a newer catalog or shutdown; the earlier Scenes acceptance remains tied to `4404803` |
-| Shared implementation checkout | `9322344` passes Gallery Build10/Probe10; current edits extend `ExploreShell.cs` with persistent pane/route registration and a native probe | Verify idempotent activation, archive variants, remembered child routes and display-only localization before AWE adoption |
+| AWE integration checkout | `bc047c5`, Shared `bc7a71e`: race repair and Release GUI build pass; 615 portable tests pass at `1eccd0a`, with 191 explicit corpus skips | Models interaction reaches its checks, but exit fails with native `GetBindingExpression` access violation in Shared splitter cleanup; no current native acceptance |
+| Shared implementation checkout | `9322344` passes historical Gallery Build10/Probe10; active `SplitterNameBinding.cs` patch suspends native queries while unloaded. Separate `ExploreShell.cs` registration/probe candidate is source reviewed | Test splitter unload/reload/retirement and rerun actual AWE shutdown before adopting routing; registration native cases remain pending |
 | Shared main | This active-work record and scoped Scenes/splitter acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
 
 The current AWE build `ScenesSplitterGuiBuild1` passes with 48 warnings and no

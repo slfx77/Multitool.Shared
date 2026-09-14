@@ -17,7 +17,8 @@
     "A same-pane variant change requires inactive state, including after an activation callback failed with unknown side effects.",
     "Callbacks can reenter selection, activity or availability. Factories/registration cannot reenter active registration/presentation/policy publication.",
     "Path-only source opening and AWE LatestOnlyJob are untouched. The latter is AWE-owned, not Shared.",
-    "Native probe is real retained XAML/visibility/event inspection, not a physical-input, media, game, async-renderer or AWE consumer acceptance test."
+    "Native probe is real retained XAML/visibility/event inspection, not a physical-input, media, game, async-renderer or AWE consumer acceptance test.",
+    "Probe report limitations now use one private static readonly string array to resolve CA1861; text, serialization fields, case paths and expected assertion counts are unchanged. Only probe file/declaration hashes were refreshed for this correction."
   ],
   "files": [
     {
@@ -64,9 +65,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
-      "physicalSha256": "2ca621b2dd2b965a4ca144a42136b308f2a5352809f9db60a3043ac6783a5f47",
-      "lfSha256": "2ca621b2dd2b965a4ca144a42136b308f2a5352809f9db60a3043ac6783a5f47",
-      "bytes": 33986,
+      "physicalSha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c",
+      "lfSha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c",
+      "bytes": 34046,
       "parserRootHasError": false
     },
     {
@@ -1186,7 +1187,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "ExploreRegistrationProbeWindow",
       "kind": "constructor_declaration",
-      "line": 60,
+      "line": 66,
       "physicalDeclarationSha256": "7113e80498a7e4ff9f2adbe5fbdd108e9da6f2aaad29d3fa1fcbd095a0633de9",
       "lfDeclarationSha256": "7113e80498a7e4ff9f2adbe5fbdd108e9da6f2aaad29d3fa1fcbd095a0633de9",
       "inputVariables": [
@@ -1210,7 +1211,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CreateCatalog",
       "kind": "method_declaration",
-      "line": 89,
+      "line": 95,
       "physicalDeclarationSha256": "bc90589e6e8469f58fbab83572f3551c7a36ccb0fcc5a23ec025ca3c037fa18e",
       "lfDeclarationSha256": "bc90589e6e8469f58fbab83572f3551c7a36ccb0fcc5a23ec025ca3c037fa18e",
       "inputVariables": [
@@ -1234,7 +1235,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AddPane",
       "kind": "method_declaration",
-      "line": 101,
+      "line": 107,
       "physicalDeclarationSha256": "86cd167fcf5350f03d1456e967022a6d5b0945f220caaa53ebb2ca78bd9ae385",
       "lfDeclarationSha256": "86cd167fcf5350f03d1456e967022a6d5b0945f220caaa53ebb2ca78bd9ae385",
       "inputVariables": [
@@ -1258,7 +1259,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AddPane.lambda_expression",
       "kind": "lambda_expression",
-      "line": 108,
+      "line": 114,
       "physicalDeclarationSha256": "b96e32a8528dd219702b547fb12b3852e2efa38dc77340afcce3556360e52d65",
       "lfDeclarationSha256": "b96e32a8528dd219702b547fb12b3852e2efa38dc77340afcce3556360e52d65",
       "inputVariables": [
@@ -1282,7 +1283,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AddPane.lambda_expression",
       "kind": "lambda_expression",
-      "line": 109,
+      "line": 115,
       "physicalDeclarationSha256": "6d66cf3a92d7a344da4bfbd4e64b15439517ab114385b758258bb087dc700f54",
       "lfDeclarationSha256": "6d66cf3a92d7a344da4bfbd4e64b15439517ab114385b758258bb087dc700f54",
       "inputVariables": [
@@ -1306,7 +1307,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AddPane.lambda_expression",
       "kind": "lambda_expression",
-      "line": 109,
+      "line": 115,
       "physicalDeclarationSha256": "3f04b616fbc9a9d3ca6719109ae28aae23d7316a4dba88cf2b412f4bd269283f",
       "lfDeclarationSha256": "3f04b616fbc9a9d3ca6719109ae28aae23d7316a4dba88cf2b412f4bd269283f",
       "inputVariables": [
@@ -1330,7 +1331,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AddRoute",
       "kind": "method_declaration",
-      "line": 114,
+      "line": 120,
       "physicalDeclarationSha256": "fff53acb4e93c766aae2bc4aad7b594a1cabff22da2b1c470ee3ac3dd27b6915",
       "lfDeclarationSha256": "fff53acb4e93c766aae2bc4aad7b594a1cabff22da2b1c470ee3ac3dd27b6915",
       "inputVariables": [
@@ -1354,7 +1355,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "TrackActivity",
       "kind": "method_declaration",
-      "line": 119,
+      "line": 125,
       "physicalDeclarationSha256": "8549a3c63b371d4ff92ec0258ab0f2560f484e841a723d395675549175cd52bb",
       "lfDeclarationSha256": "8549a3c63b371d4ff92ec0258ab0f2560f484e841a723d395675549175cd52bb",
       "inputVariables": [
@@ -1378,7 +1379,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "TrackVariant",
       "kind": "method_declaration",
-      "line": 137,
+      "line": 143,
       "physicalDeclarationSha256": "8bec0765a21c7b27460c433ead4b6082396af1c6eea9838d6208fcc498290f3c",
       "lfDeclarationSha256": "8bec0765a21c7b27460c433ead4b6082396af1c6eea9838d6208fcc498290f3c",
       "inputVariables": [
@@ -1402,7 +1403,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnNavigationChanged",
       "kind": "method_declaration",
-      "line": 154,
+      "line": 160,
       "physicalDeclarationSha256": "b969a94b031e4b0fe97e339a6dbbe7061d7649c62dd2790900e63a6cd0357d10",
       "lfDeclarationSha256": "b969a94b031e4b0fe97e339a6dbbe7061d7649c62dd2790900e63a6cd0357d10",
       "inputVariables": [
@@ -1426,7 +1427,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnViewChanged",
       "kind": "method_declaration",
-      "line": 169,
+      "line": 175,
       "physicalDeclarationSha256": "8952ceaf812f0fe13435406db5df64085e906b9c9bf12c05dad910bc09703eed",
       "lfDeclarationSha256": "8952ceaf812f0fe13435406db5df64085e906b9c9bf12c05dad910bc09703eed",
       "inputVariables": [
@@ -1450,7 +1451,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnPaneLoaded",
       "kind": "method_declaration",
-      "line": 171,
+      "line": 177,
       "physicalDeclarationSha256": "bbe5e5827713668733aee8b7d0db5dc277dd53afca7a11e78daafecf0dd32c11",
       "lfDeclarationSha256": "bbe5e5827713668733aee8b7d0db5dc277dd53afca7a11e78daafecf0dd32c11",
       "inputVariables": [
@@ -1474,7 +1475,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnPaneUnloaded",
       "kind": "method_declaration",
-      "line": 173,
+      "line": 179,
       "physicalDeclarationSha256": "30c0219a785116f5785ead30269a62ae16a42cefeec9e7103ae486f874be27a9",
       "lfDeclarationSha256": "30c0219a785116f5785ead30269a62ae16a42cefeec9e7103ae486f874be27a9",
       "inputVariables": [
@@ -1498,7 +1499,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnPaneVisibilityChanged",
       "kind": "method_declaration",
-      "line": 175,
+      "line": 181,
       "physicalDeclarationSha256": "31e8085a34b345ef3f8286405a6583d031084a10a040762bd862aa9929cf6eca",
       "lfDeclarationSha256": "31e8085a34b345ef3f8286405a6583d031084a10a040762bd862aa9929cf6eca",
       "inputVariables": [
@@ -1522,7 +1523,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnModelDeactivated",
       "kind": "method_declaration",
-      "line": 177,
+      "line": 183,
       "physicalDeclarationSha256": "27a899b5fe8bb314a0caff442b9b91f91794026f4913998023931a7345615547",
       "lfDeclarationSha256": "27a899b5fe8bb314a0caff442b9b91f91794026f4913998023931a7345615547",
       "inputVariables": [
@@ -1546,7 +1547,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnLoaded",
       "kind": "method_declaration",
-      "line": 181,
+      "line": 187,
       "physicalDeclarationSha256": "e83b86f1b8143c3920ba74460b54ba6b72118bf443c626c8c2f6432da363bcf4",
       "lfDeclarationSha256": "e83b86f1b8143c3920ba74460b54ba6b72118bf443c626c8c2f6432da363bcf4",
       "inputVariables": [
@@ -1570,7 +1571,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "RunAsync",
       "kind": "method_declaration",
-      "line": 190,
+      "line": 196,
       "physicalDeclarationSha256": "609ef785b7973ce14e7a659297d63df67869c08f3f208fc05e4c2de153332330",
       "lfDeclarationSha256": "609ef785b7973ce14e7a659297d63df67869c08f3f208fc05e4c2de153332330",
       "inputVariables": [
@@ -1594,7 +1595,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "RunCaseAsync",
       "kind": "method_declaration",
-      "line": 213,
+      "line": 219,
       "physicalDeclarationSha256": "6ee1f19705a2795eaa5050e0513de5dd739f8dc3ee27a88cf6a6c6c8459d1bc1",
       "lfDeclarationSha256": "6ee1f19705a2795eaa5050e0513de5dd739f8dc3ee27a88cf6a6c6c8459d1bc1",
       "inputVariables": [
@@ -1618,7 +1619,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckDefaultsAsync",
       "kind": "method_declaration",
-      "line": 229,
+      "line": 235,
       "physicalDeclarationSha256": "268a9a5de70e0db047dae7f803f932410ca9d3b9ae5d7e6b10cab7a3180a9881",
       "lfDeclarationSha256": "268a9a5de70e0db047dae7f803f932410ca9d3b9ae5d7e6b10cab7a3180a9881",
       "inputVariables": [
@@ -1642,7 +1643,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckDefaultsAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 231,
+      "line": 237,
       "physicalDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "lfDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "inputVariables": [
@@ -1666,7 +1667,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckDefaultsAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 234,
+      "line": 240,
       "physicalDeclarationSha256": "ef7d258461fd5c2b653c58ed424cc33e9b53a5cbce2e8fc6fe366ed78891b464",
       "lfDeclarationSha256": "ef7d258461fd5c2b653c58ed424cc33e9b53a5cbce2e8fc6fe366ed78891b464",
       "inputVariables": [
@@ -1690,7 +1691,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync",
       "kind": "method_declaration",
-      "line": 243,
+      "line": 249,
       "physicalDeclarationSha256": "ab8254280db48ceccb9ec9c1c84b0d6bb8789c9699ef6ad411efa9edcc2f3cb6",
       "lfDeclarationSha256": "ab8254280db48ceccb9ec9c1c84b0d6bb8789c9699ef6ad411efa9edcc2f3cb6",
       "inputVariables": [
@@ -1714,7 +1715,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 246,
+      "line": 252,
       "physicalDeclarationSha256": "90f006cd2aa16645fd3898b35ae0a67b56075db4904f10889bb4d893bf8e9f01",
       "lfDeclarationSha256": "90f006cd2aa16645fd3898b35ae0a67b56075db4904f10889bb4d893bf8e9f01",
       "inputVariables": [
@@ -1738,7 +1739,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 246,
+      "line": 252,
       "physicalDeclarationSha256": "a18e8f0ef716a153e5554e2346d4673b4e3856cf98cb3686f8214d108d9bcf0c",
       "lfDeclarationSha256": "a18e8f0ef716a153e5554e2346d4673b4e3856cf98cb3686f8214d108d9bcf0c",
       "inputVariables": [
@@ -1762,7 +1763,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 248,
+      "line": 254,
       "physicalDeclarationSha256": "e963cf4c0bf246a79e6c94236f1e8621e124e06be34f9418c3677dfa4efb612d",
       "lfDeclarationSha256": "e963cf4c0bf246a79e6c94236f1e8621e124e06be34f9418c3677dfa4efb612d",
       "inputVariables": [
@@ -1786,7 +1787,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 248,
+      "line": 254,
       "physicalDeclarationSha256": "24e6caefa1837115b34e6a33fd081f59874790745e2e607f870ff3c2378e4890",
       "lfDeclarationSha256": "24e6caefa1837115b34e6a33fd081f59874790745e2e607f870ff3c2378e4890",
       "inputVariables": [
@@ -1810,7 +1811,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 249,
+      "line": 255,
       "physicalDeclarationSha256": "f1fe3cea8d20c163136dd781ddc2f1e64336d37ffa0241ebe390198953181f41",
       "lfDeclarationSha256": "f1fe3cea8d20c163136dd781ddc2f1e64336d37ffa0241ebe390198953181f41",
       "inputVariables": [
@@ -1834,7 +1835,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 249,
+      "line": 255,
       "physicalDeclarationSha256": "9edd62040e11ee8e1364f213e1000aba6f911fe11b6cac6d4c5aa0f0f27d3cb4",
       "lfDeclarationSha256": "9edd62040e11ee8e1364f213e1000aba6f911fe11b6cac6d4c5aa0f0f27d3cb4",
       "inputVariables": [
@@ -1858,7 +1859,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 250,
+      "line": 256,
       "physicalDeclarationSha256": "216bb4889db22125efe95b1c8552e8ca0f831c5056379f041a42aee27fe91219",
       "lfDeclarationSha256": "216bb4889db22125efe95b1c8552e8ca0f831c5056379f041a42aee27fe91219",
       "inputVariables": [
@@ -1882,7 +1883,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 250,
+      "line": 256,
       "physicalDeclarationSha256": "1af1b3906cf7435453d8fa92bf322257a7bd3502d09fc5c55f76729a8cf88a5e",
       "lfDeclarationSha256": "1af1b3906cf7435453d8fa92bf322257a7bd3502d09fc5c55f76729a8cf88a5e",
       "inputVariables": [
@@ -1906,7 +1907,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 251,
+      "line": 257,
       "physicalDeclarationSha256": "a503b1ffe3df1658e212a51202b53adc9f75980afb1e9061facb4550307b831f",
       "lfDeclarationSha256": "a503b1ffe3df1658e212a51202b53adc9f75980afb1e9061facb4550307b831f",
       "inputVariables": [
@@ -1930,7 +1931,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 252,
+      "line": 258,
       "physicalDeclarationSha256": "6fee4228f5337942cae5734a2e6ed033c50d7b76d18e67d37a99f1b6dc6241f0",
       "lfDeclarationSha256": "6fee4228f5337942cae5734a2e6ed033c50d7b76d18e67d37a99f1b6dc6241f0",
       "inputVariables": [
@@ -1954,7 +1955,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 253,
+      "line": 259,
       "physicalDeclarationSha256": "19d1baa225a0d83fa0521189da6f2ea2768c21f4119bd6956ac7e4e9c973956f",
       "lfDeclarationSha256": "19d1baa225a0d83fa0521189da6f2ea2768c21f4119bd6956ac7e4e9c973956f",
       "inputVariables": [
@@ -1978,7 +1979,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 254,
+      "line": 260,
       "physicalDeclarationSha256": "b32297e7f66fa615f3290cfcb9dbe717d1ffad1a2bce2a221608d71411b07ecb",
       "lfDeclarationSha256": "b32297e7f66fa615f3290cfcb9dbe717d1ffad1a2bce2a221608d71411b07ecb",
       "inputVariables": [
@@ -2002,7 +2003,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 255,
+      "line": 261,
       "physicalDeclarationSha256": "539e4d5ea21d87d4ed251c241b825811da60574cbcc4969dc36ced419c834a5b",
       "lfDeclarationSha256": "539e4d5ea21d87d4ed251c241b825811da60574cbcc4969dc36ced419c834a5b",
       "inputVariables": [
@@ -2026,7 +2027,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckRegistrationAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 256,
+      "line": 262,
       "physicalDeclarationSha256": "b55044491504fb63d32bfd21ed62b6cc714ed4192dcc84fa48676ea69b550a5e",
       "lfDeclarationSha256": "b55044491504fb63d32bfd21ed62b6cc714ed4192dcc84fa48676ea69b550a5e",
       "inputVariables": [
@@ -2050,7 +2051,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckIdempotenceAsync",
       "kind": "method_declaration",
-      "line": 266,
+      "line": 272,
       "physicalDeclarationSha256": "bcb92ae584cb95791348c1e61a0ea33c0e095de1cfaa37c0faf8567a639c244d",
       "lfDeclarationSha256": "bcb92ae584cb95791348c1e61a0ea33c0e095de1cfaa37c0faf8567a639c244d",
       "inputVariables": [
@@ -2074,7 +2075,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckIdempotenceAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 286,
+      "line": 292,
       "physicalDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "lfDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "inputVariables": [
@@ -2098,7 +2099,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckSettingsAsync",
       "kind": "method_declaration",
-      "line": 290,
+      "line": 296,
       "physicalDeclarationSha256": "4e17c47f565494aa81bcc9087d026dbf12ef795689b9eea2194f58862232235f",
       "lfDeclarationSha256": "4e17c47f565494aa81bcc9087d026dbf12ef795689b9eea2194f58862232235f",
       "inputVariables": [
@@ -2122,7 +2123,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckSettingsAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 293,
+      "line": 299,
       "physicalDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "lfDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "inputVariables": [
@@ -2146,7 +2147,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckSettingsAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 294,
+      "line": 300,
       "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "inputVariables": [
@@ -2170,81 +2171,9 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckSettingsAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 297,
+      "line": 303,
       "physicalDeclarationSha256": "fe9fb261754fe4e09a7496a261315aabe0808188e24e72a73dd2e4ec391d21b8",
       "lfDeclarationSha256": "fe9fb261754fe4e09a7496a261315aabe0808188e24e72a73dd2e4ec391d21b8",
-      "inputVariables": [
-        "P: registered panes",
-        "R: registered routes",
-        "A: availability entries",
-        "L: relevant identifier/display-string length",
-        "Q: reconciliation passes caused by reentrant callbacks",
-        "D: nested native policy publications",
-        "T: accumulated fixture trace entries",
-        "E: diagnostic/report characters",
-        "C/F/B: synchronous callback, factory or binding costs",
-        "N: native XAML/dispatcher/layout/event costs"
-      ],
-      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
-      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
-      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
-      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
-    },
-    {
-      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
-      "name": "CheckSettingsAsync.lambda_expression",
-      "kind": "lambda_expression",
-      "line": 299,
-      "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
-      "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
-      "inputVariables": [
-        "P: registered panes",
-        "R: registered routes",
-        "A: availability entries",
-        "L: relevant identifier/display-string length",
-        "Q: reconciliation passes caused by reentrant callbacks",
-        "D: nested native policy publications",
-        "T: accumulated fixture trace entries",
-        "E: diagnostic/report characters",
-        "C/F/B: synchronous callback, factory or binding costs",
-        "N: native XAML/dispatcher/layout/event costs"
-      ],
-      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
-      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
-      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
-      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
-    },
-    {
-      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
-      "name": "CheckSettingsAsync.lambda_expression",
-      "kind": "lambda_expression",
-      "line": 301,
-      "physicalDeclarationSha256": "688822c4886b955cd7cc8d81024c09888fa73dd0743f38ea11d5de78a325ed2a",
-      "lfDeclarationSha256": "688822c4886b955cd7cc8d81024c09888fa73dd0743f38ea11d5de78a325ed2a",
-      "inputVariables": [
-        "P: registered panes",
-        "R: registered routes",
-        "A: availability entries",
-        "L: relevant identifier/display-string length",
-        "Q: reconciliation passes caused by reentrant callbacks",
-        "D: nested native policy publications",
-        "T: accumulated fixture trace entries",
-        "E: diagnostic/report characters",
-        "C/F/B: synchronous callback, factory or binding costs",
-        "N: native XAML/dispatcher/layout/event costs"
-      ],
-      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
-      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
-      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
-      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
-    },
-    {
-      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
-      "name": "CheckSettingsAsync.lambda_expression",
-      "kind": "lambda_expression",
-      "line": 304,
-      "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
-      "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "inputVariables": [
         "P: registered panes",
         "R: registered routes",
@@ -2288,9 +2217,81 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+      "name": "CheckSettingsAsync.lambda_expression",
+      "kind": "lambda_expression",
+      "line": 307,
+      "physicalDeclarationSha256": "688822c4886b955cd7cc8d81024c09888fa73dd0743f38ea11d5de78a325ed2a",
+      "lfDeclarationSha256": "688822c4886b955cd7cc8d81024c09888fa73dd0743f38ea11d5de78a325ed2a",
+      "inputVariables": [
+        "P: registered panes",
+        "R: registered routes",
+        "A: availability entries",
+        "L: relevant identifier/display-string length",
+        "Q: reconciliation passes caused by reentrant callbacks",
+        "D: nested native policy publications",
+        "T: accumulated fixture trace entries",
+        "E: diagnostic/report characters",
+        "C/F/B: synchronous callback, factory or binding costs",
+        "N: native XAML/dispatcher/layout/event costs"
+      ],
+      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
+      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
+      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
+      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+      "name": "CheckSettingsAsync.lambda_expression",
+      "kind": "lambda_expression",
+      "line": 310,
+      "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
+      "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
+      "inputVariables": [
+        "P: registered panes",
+        "R: registered routes",
+        "A: availability entries",
+        "L: relevant identifier/display-string length",
+        "Q: reconciliation passes caused by reentrant callbacks",
+        "D: nested native policy publications",
+        "T: accumulated fixture trace entries",
+        "E: diagnostic/report characters",
+        "C/F/B: synchronous callback, factory or binding costs",
+        "N: native XAML/dispatcher/layout/event costs"
+      ],
+      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
+      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
+      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
+      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+      "name": "CheckSettingsAsync.lambda_expression",
+      "kind": "lambda_expression",
+      "line": 311,
+      "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
+      "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
+      "inputVariables": [
+        "P: registered panes",
+        "R: registered routes",
+        "A: availability entries",
+        "L: relevant identifier/display-string length",
+        "Q: reconciliation passes caused by reentrant callbacks",
+        "D: nested native policy publications",
+        "T: accumulated fixture trace entries",
+        "E: diagnostic/report characters",
+        "C/F/B: synchronous callback, factory or binding costs",
+        "N: native XAML/dispatcher/layout/event costs"
+      ],
+      "timeBound": "O(T + P + R) expected local fixture scans/comparisons plus invoked production and native costs C + N. The authored scenario is bounded, with ten cases and eight retained panes; callback reentrancy flags are consumed once.",
+      "auxiliarySpaceBound": "O(T + E) diagnostic/captured state at most, excluding production/native allocations. No media/source payload is read.",
+      "assumptions": "UI-thread use; ordinal string dictionaries have expected constant bucket lookup but hashing/comparison depends on identifier length. Native and arbitrary application callback latency/allocation are external; end-to-end bounds are not inferred from local loops.",
+      "reviewStatus": "Source reviewed; runtime/compiler/native acceptance pending."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckArchiveAsync",
       "kind": "method_declaration",
-      "line": 309,
+      "line": 315,
       "physicalDeclarationSha256": "dfa1faf90ffb2b5fb2af06ed502aca2f63c09625ec29e2883fbda57387b08a51",
       "lfDeclarationSha256": "dfa1faf90ffb2b5fb2af06ed502aca2f63c09625ec29e2883fbda57387b08a51",
       "inputVariables": [
@@ -2314,7 +2315,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync",
       "kind": "method_declaration",
-      "line": 326,
+      "line": 332,
       "physicalDeclarationSha256": "b1e04f0c6663e8096582e956fc01e8a77d198d96c41033450d1b0303306c8077",
       "lfDeclarationSha256": "b1e04f0c6663e8096582e956fc01e8a77d198d96c41033450d1b0303306c8077",
       "inputVariables": [
@@ -2338,7 +2339,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 329,
+      "line": 335,
       "physicalDeclarationSha256": "6db1a1e04a5d088ad0fe031ec6b6f01cf1c19cb4719d83b894f07d8436621453",
       "lfDeclarationSha256": "6db1a1e04a5d088ad0fe031ec6b6f01cf1c19cb4719d83b894f07d8436621453",
       "inputVariables": [
@@ -2362,7 +2363,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 330,
+      "line": 336,
       "physicalDeclarationSha256": "fe9fb261754fe4e09a7496a261315aabe0808188e24e72a73dd2e4ec391d21b8",
       "lfDeclarationSha256": "fe9fb261754fe4e09a7496a261315aabe0808188e24e72a73dd2e4ec391d21b8",
       "inputVariables": [
@@ -2386,7 +2387,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 331,
+      "line": 337,
       "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "inputVariables": [
@@ -2410,7 +2411,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 334,
+      "line": 340,
       "physicalDeclarationSha256": "7cf08faeeb215c037ea0d309d81655919e699e8893818bc3015221a394b7241c",
       "lfDeclarationSha256": "7cf08faeeb215c037ea0d309d81655919e699e8893818bc3015221a394b7241c",
       "inputVariables": [
@@ -2434,7 +2435,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 338,
+      "line": 344,
       "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "inputVariables": [
@@ -2458,7 +2459,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckPolicyReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 345,
+      "line": 351,
       "physicalDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "lfDeclarationSha256": "e6050f8a0393d2e75555e4b2b91145a9085961f7a7ba5d8214138ae89eac3732",
       "inputVariables": [
@@ -2482,7 +2483,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckReentrancyAsync",
       "kind": "method_declaration",
-      "line": 350,
+      "line": 356,
       "physicalDeclarationSha256": "38b7af1328f53f7357065f1d37650af1c1854405d0a0e60cf2e36e6e3cc951bd",
       "lfDeclarationSha256": "38b7af1328f53f7357065f1d37650af1c1854405d0a0e60cf2e36e6e3cc951bd",
       "inputVariables": [
@@ -2506,7 +2507,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckReentrancyAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 359,
+      "line": 365,
       "physicalDeclarationSha256": "08cc251285569fbed67b2040c2b369083972f8b731f2b0064694007bf6e1be61",
       "lfDeclarationSha256": "08cc251285569fbed67b2040c2b369083972f8b731f2b0064694007bf6e1be61",
       "inputVariables": [
@@ -2530,7 +2531,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync",
       "kind": "method_declaration",
-      "line": 363,
+      "line": 369,
       "physicalDeclarationSha256": "1a46ac4bf2dc912280136909e1b5e9983ada2155049b1d0cc727a0751185da83",
       "lfDeclarationSha256": "1a46ac4bf2dc912280136909e1b5e9983ada2155049b1d0cc727a0751185da83",
       "inputVariables": [
@@ -2554,7 +2555,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 366,
+      "line": 372,
       "physicalDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "lfDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "inputVariables": [
@@ -2578,7 +2579,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 367,
+      "line": 373,
       "physicalDeclarationSha256": "e38377ac12ca3e0b6f7f6aa39035d7827c64a66e4b0650da2d88a5f977bdca4a",
       "lfDeclarationSha256": "e38377ac12ca3e0b6f7f6aa39035d7827c64a66e4b0650da2d88a5f977bdca4a",
       "inputVariables": [
@@ -2602,7 +2603,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 368,
+      "line": 374,
       "physicalDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "lfDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "inputVariables": [
@@ -2626,7 +2627,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 368,
+      "line": 374,
       "physicalDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "lfDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "inputVariables": [
@@ -2650,7 +2651,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckActivityFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 370,
+      "line": 376,
       "physicalDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "lfDeclarationSha256": "00af12eefebe87a0d7018bd6df198389e2ebe79b0c3c5fefca738c61d68aa538",
       "inputVariables": [
@@ -2674,7 +2675,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync",
       "kind": "method_declaration",
-      "line": 374,
+      "line": 380,
       "physicalDeclarationSha256": "c690e304f2c7c39de808c6f563d2797cb77093015bb923eb96da7208e3b04008",
       "lfDeclarationSha256": "c690e304f2c7c39de808c6f563d2797cb77093015bb923eb96da7208e3b04008",
       "inputVariables": [
@@ -2698,7 +2699,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 378,
+      "line": 384,
       "physicalDeclarationSha256": "958e225d4d41be280aaf58c2ca5f0159cf23880ad20f85af88849321890ba018",
       "lfDeclarationSha256": "958e225d4d41be280aaf58c2ca5f0159cf23880ad20f85af88849321890ba018",
       "inputVariables": [
@@ -2722,7 +2723,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 379,
+      "line": 385,
       "physicalDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "lfDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "inputVariables": [
@@ -2746,7 +2747,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 380,
+      "line": 386,
       "physicalDeclarationSha256": "fa5dd9e05e6177099e6fd3c8b0f2217df844ffd5ab893b71f7ace4df21c0c755",
       "lfDeclarationSha256": "fa5dd9e05e6177099e6fd3c8b0f2217df844ffd5ab893b71f7ace4df21c0c755",
       "inputVariables": [
@@ -2770,7 +2771,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 382,
+      "line": 388,
       "physicalDeclarationSha256": "fa5dd9e05e6177099e6fd3c8b0f2217df844ffd5ab893b71f7ace4df21c0c755",
       "lfDeclarationSha256": "fa5dd9e05e6177099e6fd3c8b0f2217df844ffd5ab893b71f7ace4df21c0c755",
       "inputVariables": [
@@ -2794,7 +2795,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 384,
+      "line": 390,
       "physicalDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "lfDeclarationSha256": "0dc92473f761b31346407031fad5291429a31eb41cbd232b673f338a149f8d27",
       "inputVariables": [
@@ -2818,7 +2819,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckVariantFailureAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 384,
+      "line": 390,
       "physicalDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "lfDeclarationSha256": "baab239a8bdbacc020079185c1664ed931dd204a326b2e78800eb1d3173c2e1c",
       "inputVariables": [
@@ -2842,7 +2843,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckFailedActivationVariantAsync",
       "kind": "method_declaration",
-      "line": 388,
+      "line": 394,
       "physicalDeclarationSha256": "b23a8a9f94a9f51bdc92cc65efabaa0f40e55e37f4869b9d5c4e70d93d7f7203",
       "lfDeclarationSha256": "b23a8a9f94a9f51bdc92cc65efabaa0f40e55e37f4869b9d5c4e70d93d7f7203",
       "inputVariables": [
@@ -2866,7 +2867,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "CheckFailedActivationVariantAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 392,
+      "line": 398,
       "physicalDeclarationSha256": "958e225d4d41be280aaf58c2ca5f0159cf23880ad20f85af88849321890ba018",
       "lfDeclarationSha256": "958e225d4d41be280aaf58c2ca5f0159cf23880ad20f85af88849321890ba018",
       "inputVariables": [
@@ -2890,7 +2891,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "FolderPolicy",
       "kind": "method_declaration",
-      "line": 403,
+      "line": 409,
       "physicalDeclarationSha256": "4df47fabab739f1e0e3a3da09fe78858cac6d06a67bd7a44be688606b744e25c",
       "lfDeclarationSha256": "4df47fabab739f1e0e3a3da09fe78858cac6d06a67bd7a44be688606b744e25c",
       "inputVariables": [
@@ -2914,7 +2915,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "ArchivePolicy",
       "kind": "method_declaration",
-      "line": 405,
+      "line": 411,
       "physicalDeclarationSha256": "d47178eb4666bfbd7c9e225258e9c528b32ec77b9716538cf7e57265815a62c8",
       "lfDeclarationSha256": "d47178eb4666bfbd7c9e225258e9c528b32ec77b9716538cf7e57265815a62c8",
       "inputVariables": [
@@ -2938,7 +2939,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "Child",
       "kind": "method_declaration",
-      "line": 408,
+      "line": 414,
       "physicalDeclarationSha256": "e9ef51e44f8c659fe0e989382e81bcfa47f555aa31b81e134bb67e6eb75ecf01",
       "lfDeclarationSha256": "e9ef51e44f8c659fe0e989382e81bcfa47f555aa31b81e134bb67e6eb75ecf01",
       "inputVariables": [
@@ -2962,7 +2963,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "Child.lambda_expression",
       "kind": "lambda_expression",
-      "line": 408,
+      "line": 414,
       "physicalDeclarationSha256": "6b27d30d42e10bef10a0de89f377fc4a3420461599f487f8b29a4d28842867cd",
       "lfDeclarationSha256": "6b27d30d42e10bef10a0de89f377fc4a3420461599f487f8b29a4d28842867cd",
       "inputVariables": [
@@ -2986,7 +2987,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "Child.lambda_expression",
       "kind": "lambda_expression",
-      "line": 409,
+      "line": 415,
       "physicalDeclarationSha256": "78b430c2f4789deb0bab18bce2635d22ce7ca66f80e7106ba1a87fcd09e06e31",
       "lfDeclarationSha256": "78b430c2f4789deb0bab18bce2635d22ce7ca66f80e7106ba1a87fcd09e06e31",
       "inputVariables": [
@@ -3010,7 +3011,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnlyVisible",
       "kind": "method_declaration",
-      "line": 411,
+      "line": 417,
       "physicalDeclarationSha256": "826e2015957f39373a68646c80ce1e97ae4839ddbeecdd35fcdd5b0ede2ad0e2",
       "lfDeclarationSha256": "826e2015957f39373a68646c80ce1e97ae4839ddbeecdd35fcdd5b0ede2ad0e2",
       "inputVariables": [
@@ -3034,7 +3035,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnlyVisible.lambda_expression",
       "kind": "lambda_expression",
-      "line": 411,
+      "line": 417,
       "physicalDeclarationSha256": "b14126c0032ae29a6984c829a5a6ea8fe00d86e6ae4cb9717e6cffed211f2c37",
       "lfDeclarationSha256": "b14126c0032ae29a6984c829a5a6ea8fe00d86e6ae4cb9717e6cffed211f2c37",
       "inputVariables": [
@@ -3058,7 +3059,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "Reject",
       "kind": "method_declaration",
-      "line": 415,
+      "line": 421,
       "physicalDeclarationSha256": "adfb1813121a67356690cd722a234ff1d121c052e7eab37210fdaab1f077b4d3",
       "lfDeclarationSha256": "adfb1813121a67356690cd722a234ff1d121c052e7eab37210fdaab1f077b4d3",
       "inputVariables": [
@@ -3082,7 +3083,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AdvanceLayoutAsync",
       "kind": "method_declaration",
-      "line": 423,
+      "line": 429,
       "physicalDeclarationSha256": "ba83f28a7ecf2fd1b20e1fc178e8857b31966ec7f8c23e391bff0c3d2c0ffe38",
       "lfDeclarationSha256": "ba83f28a7ecf2fd1b20e1fc178e8857b31966ec7f8c23e391bff0c3d2c0ffe38",
       "inputVariables": [
@@ -3106,7 +3107,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "AdvanceLayoutAsync.lambda_expression",
       "kind": "lambda_expression",
-      "line": 427,
+      "line": 433,
       "physicalDeclarationSha256": "de3b027789e7b9df0dbf776da3d3ab6925dbd28b777596a3ac68e0ca4cc54a9c",
       "lfDeclarationSha256": "de3b027789e7b9df0dbf776da3d3ab6925dbd28b777596a3ac68e0ca4cc54a9c",
       "inputVariables": [
@@ -3130,7 +3131,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "Require",
       "kind": "method_declaration",
-      "line": 437,
+      "line": 443,
       "physicalDeclarationSha256": "04ed1f69d9cdfa3e235aa4d95c016d6edf7379a9bc7206f2e7fe33123d58027f",
       "lfDeclarationSha256": "04ed1f69d9cdfa3e235aa4d95c016d6edf7379a9bc7206f2e7fe33123d58027f",
       "inputVariables": [
@@ -3154,7 +3155,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "ReleaseOwnersAsync",
       "kind": "method_declaration",
-      "line": 441,
+      "line": 447,
       "physicalDeclarationSha256": "18d6744c8bf4996ba02ba2c3c13cedb3669a9316c44a38c68f66416767fdfdce",
       "lfDeclarationSha256": "18d6744c8bf4996ba02ba2c3c13cedb3669a9316c44a38c68f66416767fdfdce",
       "inputVariables": [
@@ -3178,7 +3179,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "OnClosed",
       "kind": "method_declaration",
-      "line": 457,
+      "line": 463,
       "physicalDeclarationSha256": "c70b938e3ac838fea1f6747185033763379083b082f0c647b5bd780ec3400457",
       "lfDeclarationSha256": "c70b938e3ac838fea1f6747185033763379083b082f0c647b5bd780ec3400457",
       "inputVariables": [
@@ -3202,7 +3203,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "ReportFailure",
       "kind": "method_declaration",
-      "line": 459,
+      "line": 465,
       "physicalDeclarationSha256": "1b45a206ddb952e44eedf64a598131efa1b890c7a0ff1f6d74930701b15bb16d",
       "lfDeclarationSha256": "1b45a206ddb952e44eedf64a598131efa1b890c7a0ff1f6d74930701b15bb16d",
       "inputVariables": [
@@ -3226,9 +3227,9 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "WriteReport",
       "kind": "method_declaration",
-      "line": 465,
-      "physicalDeclarationSha256": "01e97c4d7e798f789e13f5ce77400830aff647d0d42e7827e75414ac81e7cfc0",
-      "lfDeclarationSha256": "01e97c4d7e798f789e13f5ce77400830aff647d0d42e7827e75414ac81e7cfc0",
+      "line": 471,
+      "physicalDeclarationSha256": "47015fc73e0b8cd547a9bb81e71522c8af92863314eadd00747c188f82c0adeb",
+      "lfDeclarationSha256": "47015fc73e0b8cd547a9bb81e71522c8af92863314eadd00747c188f82c0adeb",
       "inputVariables": [
         "P: registered panes",
         "R: registered routes",
@@ -3250,7 +3251,7 @@
       "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
       "name": "DisposeAsync",
       "kind": "method_declaration",
-      "line": 484,
+      "line": 488,
       "physicalDeclarationSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd",
       "lfDeclarationSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd",
       "inputVariables": [

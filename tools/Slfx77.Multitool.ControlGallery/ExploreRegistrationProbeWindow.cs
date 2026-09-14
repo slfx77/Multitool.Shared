@@ -21,6 +21,12 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
 {
     private const int ExpectedCases = 10;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
+    private static readonly string[] ProbeLimitations =
+    [
+        "API/native visibility checks do not exercise physical keyboard or pointer input.",
+        "No actual AWE sources, asynchronous renderers, playback, export or preferences are exercised.",
+        "Source and payload correspondence require the launcher's separate commit/PDB/hash receipt."
+    ];
     private readonly string _reportPath;
     private readonly ApplicationShell _frame = new() { Title = "Explore registration probe" };
     private readonly ExploreShell _shell = new();
@@ -472,9 +478,7 @@ internal sealed class ExploreRegistrationProbeWindow : Window, IAsyncDisposable
                 passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
                 assertions = _assertions, cases = _cases, errors = _errors, factories = _factories, activity = _activity, variants = _variants,
                 visibilityChanges = _visibilityChanges, modelDepartures = _modelDepartures, paneLoads = _loads, paneUnloads = _unloads, viewEvents = _viewEvents,
-                limitations = new[] { "API/native visibility checks do not exercise physical keyboard or pointer input.",
-                    "No actual AWE sources, asynchronous renderers, playback, export or preferences are exercised.",
-                    "Source and payload correspondence require the launcher's separate commit/PDB/hash receipt." }
+                limitations = ProbeLimitations
             }, ReportOptions), new UTF8Encoding(false));
         }
         catch (Exception exception) { ReportFailure(exception); }

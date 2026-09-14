@@ -153,9 +153,12 @@ ordinary mounted cleanup. It must use actual click/frame admission and preserve
 the geometric visibility qualifications. Deterministic mid-query cancellation
 has not been demonstrated by the portable provider tests or this source design.
 
-The existing Core implementation and MIT attribution remain in
-`docs/scene-triangle-inspection.md` and `Core/Inspection/NOTICE.md`. This bridge
-does not import another intersection algorithm or change those license terms.
+The existing Core implementation and source provenance remain in
+`docs/scene-triangle-inspection.md` and `Core/Inspection/NOTICE.md`. The owned
+inspection adaptations now use 0BSD under the scoped
+[ownership review](owned-source-licensing.md). This bridge imports no additional
+intersection algorithm; its historical evidence retains the terms of its recorded
+checkpoint.
 Local design/source evidence is retained under
 `TestOutput/pending-native-viewer/native-inspection-bridge-plan-v1/` in the parent
 workspace. No native/application adoption acceptance follows from this document.

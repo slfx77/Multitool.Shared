@@ -92,8 +92,9 @@ cost O(1), while Clear/domain replacement clears O(K) slots. No provider geometr
 texture sampling, source acquisition or user callback cost is hidden in those
 figures. Returned evidence owns only fixed scalar data and identity references.
 
-The source reuses Bethesda's ordered cycling and back-history transitions under
-the scoped [MIT notice](../src/Slfx77.Multitool.Core/Inspection/NOTICE.md). Its
+The source reuses Bethesda's owned ordered cycling and back-history transitions
+under the root 0BSD license, with scoped
+[source provenance](../src/Slfx77.Multitool.Core/Inspection/NOTICE.md). Its
 collision/terrain/visibility and 2D map policies remain in Bethesda. No app route,
 submodule pin, native bridge or inspection-provider implementation changes here.
 The later provider/native gates must preserve source generations, exact posed

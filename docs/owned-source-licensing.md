@@ -78,6 +78,64 @@ application decoders and native dependencies remain outside this scope. Existing
 MIT notices in historical acceptance artifacts describe those earlier payloads;
 this change does not rewrite their recorded evidence.
 
+## Completed scope: portable inspection selection and intersection
+
+The same owner authorization and a separate source review cover
+`src/Slfx77.Multitool.Core/Inspection/InspectionSelection.cs` and
+`SceneTriangleIntersection.cs`. These two owned Bethesda adaptations now use the
+root 0BSD license. The other eleven C# files in this directory are newly authored
+Shared contracts and orchestration, already covered by that license. All thirteen
+C# files remain byte-identical to the reviewed Shared checkpoint
+`493c93e3c8a01737636c69224fc7044f261291a6`.
+
+The donor source was inspected at Bethesda commit
+`1e319988f11a1fc47d15d304a0e27ddafae219ab`, together with the introduction patches
+and path histories:
+
+- Fresh ordered-hit cycling originated with `slfx77` in
+  `815c5175f96e008b8585a15e749c8a0af8432fd9`, in
+  `src/FalloutXbox360Utils/App/Controls/WorldView3DControl.xaml.cs` before the
+  product rename. The input code was split into its own file in
+  `6f5d3ae20d452e8a601d26b1497ad2aa1c4b5843`.
+- Prior-selection suppression, bounded history and back navigation were added by
+  `slfx77` in `ad9f40b4eeeb3651727cec34aa40bb898180581c`, in
+  `src/BethesdaMultitool/App/Controls/WorldView3DControl.Input.cs`.
+- The scalar Möller–Trumbore intersection implementation was introduced by
+  `slfx77` in `97b07e9ec6f3d6744862bf253f6fc3eb32a9e587`, in
+  `src/FalloutXbox360Utils/Core/Formats/Nif/Rendering/Camera/RayTriangleIntersector.cs`.
+  Its algorithm attribution remains in the source. The later donor path is
+  `src/BethesdaMultitool/Core/Formats/Nif/Rendering/Terrain/RayTriangleIntersector.cs`.
+
+The exact donor paths and preserved CRLF source hashes remain in the directory's
+[NOTICE.md](../src/Slfx77.Multitool.Core/Inspection/NOTICE.md). Both hashes match
+the inspected working files and the identified Git blobs after converting only
+LF line endings to CRLF. The copied `LICENSE.BMT.txt` was byte-identical to that
+donor's LF root license. The donor source, introduction patches and
+`THIRD_PARTY_LICENSES` contained no separate imported implementation or source
+attribution for these two adaptations. This finding and the owner authorization
+support this scope; author names alone do not establish ownership elsewhere.
+
+The copied Core inspection MIT license has been removed on the reviewed Shared
+main tree. Its Core package metadata now declares `0BSD` and continues to copy
+the provenance notice to build, publish and package output. At the identified
+main checkpoint, Core has no declared package or project dependencies, and this
+was its sole scoped MIT notice. Candidate branches can contain additional Core
+adaptations: the media candidate at
+`a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` retains
+`Presentation/LICENSE.NMT.md` and `Operations/LICENSE.AWT.txt`, together with its
+own package declaration and copy entries. Those scopes, candidate branches and
+consumer pins are unchanged by this main-tree update.
+
+No application decoder, renderer, game data or third-party dependency terms
+change. Other Shared projects keep their own declarations and distribution
+obligations.
+
+Historical inspection acceptance records still describe the MIT license and
+`0BSD AND MIT` package expression present in their tested checkpoints. Their
+source hashes and notice-byte comparisons are preserved. This change received
+static project-XML and source-preservation checks only; no SDK invocation, new
+package, application-wide relicense or publication is claimed.
+
 ## Remaining ownership and distribution work
 
 The other donor-derived Shared scopes, application source roots, imported

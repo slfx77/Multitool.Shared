@@ -96,9 +96,24 @@ reviews cover all nine affected C# files and preserve unrelated callables.
 Current portable/native parity and lifecycle checks remain required; these edits
 do not yet establish an accepted default-renderer migration. The subsequent
 `892810f` increment retains viewer activity and export lifetimes, isolates staged
-viewer payloads, and adds 19 regression cases that still need execution.
+viewer payloads, and adds 19 regression cases that subsequently passed (14 portable
+naming cases and five actual-page-function groups).
 `a9f363c` locks the native renderer dependencies and `2582e27` initializes the
 required parity model summary; the GUI pass compiles both corrections.
+
+AWT `a58997c` now pins Shared `38179c8`. The actual application joins its existing
+source scan before selecting an explicit model, reuses an existing catalog row,
+and rejects unsupported cabinet occurrence references. Shared exposes the native
+viewport through an automation peer. Locked Windows and portable builds pass;
+553 ordinary portable tests pass with 191 skips and no failures. The committed
+opaque/unlit two-placement fixture renders through the native pipeline; exact
+picking identifies both placements, an orbit drag adds no pick, Settings/return
+preserves the source, camera and captured UI, and native/window owners retire
+cleanly. Source hashes, payload correspondence, earlier failed/confounded harness
+attempts and the narrow acceptance boundary are in
+[the AWT validation record](validation/awt-native-source-20260914.json).
+This does not complete richer rendering, native capture, corpus parity or the
+other applications' native-viewer migrations.
 
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).

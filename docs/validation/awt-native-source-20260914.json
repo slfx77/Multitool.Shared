@@ -1,0 +1,1245 @@
+{
+  "schema": "awt-native-source-verification-v1",
+  "recordedUtc": "2026-09-14T05:27:04.097392+00:00",
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "sourceCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+  "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+  "guiBuild": {
+    "sourceCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "build-gui.ps1",
+    "startedUtc": "2026-09-14T05:08:09.5044549Z",
+    "finishedUtc": "2026-09-14T05:09:09.4571091Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "warnings": 25,
+    "errors": 0,
+    "sdkElapsed": "00:00:57.42"
+  },
+  "portableBuild": {
+    "sourceCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "build-tests-gui-check.ps1",
+    "startedUtc": "2026-09-14T05:12:24.1187440Z",
+    "finishedUtc": "2026-09-14T05:12:48.4445551Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "warnings": 26,
+    "errors": 0,
+    "sdkElapsed": "00:00:21.54"
+  },
+  "portableTests": {
+    "sourceCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+    "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "command": "run-tests-gui-check.ps1",
+    "startedUtc": "2026-09-14T05:14:34.5965021Z",
+    "finishedUtc": "2026-09-14T05:14:47.6361314Z",
+    "exitCode": 0,
+    "failure": null,
+    "statusBefore": [],
+    "statusAfter": [],
+    "minFreeGiB": 0,
+    "memoryOverride": "Owner requested actual GUI builds and verification regardless of RAM threshold.",
+    "total": 744,
+    "passed": 553,
+    "failed": 0,
+    "skipped": 191,
+    "elapsedSeconds": 7.666,
+    "newSourceLoadCases": 8,
+    "newOccurrenceCases": 1,
+    "commandArguments": [
+      "--explicit",
+      "off",
+      "--parallel",
+      "none"
+    ]
+  },
+  "previousPortableTests": {
+    "commit": "2582e27f859395ea05c3854829af21b6be9110ac",
+    "sharedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+    "passed": 544,
+    "skipped": 191,
+    "failed": 0,
+    "elapsedSeconds": 8.64,
+    "minFreeGiB": 4
+  },
+  "nodeCoverage": {
+    "schema": "awt-post-gui-viewer-regression-coverage-v1",
+    "recordedUtc": "2026-09-14T04:55:23.2381411Z",
+    "scope": "Existing Node harness execution and source/PDB/runner review of the already completed full portable suite. No SDK, GUI, WebView2 or GPU executed by this review.",
+    "sourceCommit": "2582e27f859395ea05c3854829af21b6be9110ac",
+    "sharedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+    "node": {
+      "cases": 5,
+      "exitCode": 0,
+      "result": {
+        "suite": "awt-model-viewer-activity-v1",
+        "cases": 5,
+        "status": "passed",
+        "pageSha256": "146a738baa274db91f3740a5961c70554a0bd9de41292c39e67a3ba97cbf6c97",
+        "node": "v26.8.2",
+        "nativeBrowserExecuted": false,
+        "limitation": "Actual page functions with input/mixer doubles; no WebView2, GPU, decoder or screenshot parity."
+      },
+      "initialAttempt": "Admission timed out before execution; initial receipt retained. Node-2 used the parent-authorized narrow minimum-free-memory override while retaining coordinator exclusion."
+    },
+    "portable": {
+      "command": [
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.exe",
+        "--explicit",
+        "off",
+        "--parallel",
+        "none"
+      ],
+      "exitCode": 0,
+      "total": 735,
+      "passed": 544,
+      "skipped": 191,
+      "failed": 0,
+      "reportedDuration": "8s 640ms",
+      "testAssemblySha256": "d25695fd888bb65e896af0e4dc0cf78c9d123c5883fb6ce1a3716312512c9890",
+      "requestedGroupCases": 26,
+      "additionalTracedLeaseCases": 1,
+      "conclusion": "The requested 26 cases, plus one additional traced lease case, are included in the successful full-suite result.",
+      "evidence": "The run invoked the entire compiled assembly without class/name filtering. Verified PDB documents match these plain Fact/Theory source files; every inline row is statically present, none uses explicit/skip attributes or conditional fixture skipping, and none occurs among the 191 named skipped cases. The standard generated xUnit entry point has no custom selection. Missing preparation fixture would fail instead of skip.",
+      "limitation": "Successful case names were not individually emitted by this runner invocation; this receipt derives group inclusion from the actual full-suite result, runner command, compiled-source correspondence and skip inventory rather than claiming a separate named-case report.",
+      "groups": [
+        {
+          "group": "Naming",
+          "path": "tests/AweMultitool.Tests/Core/Browsing/ModelViewerPayloadNamesTests.cs",
+          "sha256": "029e3a1fb778401722cf23498eb94395c1fcf008c67d25e599d8f1fd02fd0bb0",
+          "cases": 14,
+          "compiledPdbMatch": true,
+          "matchesSourceCommit": true,
+          "plainFactTheoryAttributes": true,
+          "explicitOrFixtureSkips": false,
+          "listedAmongSkippedTests": false
+        },
+        {
+          "group": "Preparation",
+          "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/ModelPreviewPreparationTests.cs",
+          "sha256": "299c7e31920c578b66be591680a66e3c721b72a967d686844b045163aa712659",
+          "cases": 9,
+          "compiledPdbMatch": true,
+          "matchesSourceCommit": true,
+          "plainFactTheoryAttributes": true,
+          "explicitOrFixtureSkips": false,
+          "listedAmongSkippedTests": false
+        },
+        {
+          "group": "Untraced source lease",
+          "path": "tests/AweMultitool.Tests/Core/Browsing/UntracedNativeSourceLeaseTests.cs",
+          "sha256": "a4ada7df8819aa10e424e5e74295065731ccc9d35edda79c199c2d22a7b31fda",
+          "cases": 3,
+          "compiledPdbMatch": true,
+          "matchesSourceCommit": true,
+          "plainFactTheoryAttributes": true,
+          "explicitOrFixtureSkips": false,
+          "listedAmongSkippedTests": false
+        },
+        {
+          "group": "Additional traced source lease",
+          "path": "tests/AweMultitool.Tests/Core/Browsing/ObservedNativeSourceLeaseTests.cs",
+          "sha256": "6f939805a8cd5a27b43186d671c221decfd6029f3cf6cdc66351087d5e25271b",
+          "cases": 1,
+          "compiledPdbMatch": true,
+          "matchesSourceCommit": true,
+          "plainFactTheoryAttributes": true,
+          "explicitOrFixtureSkips": false,
+          "listedAmongSkippedTests": false
+        }
+      ],
+      "fixture": {
+        "path": "tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+        "copiedOutput": "tests/AweMultitool.Tests/bin/Release/net10.0/Fixtures/native-unlit-placements.ase",
+        "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1",
+        "copyMatches": true,
+        "externalPrivateCorpusRequired": false
+      }
+    },
+    "artifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\run-tests.ps1",
+        "sha256": "9c97984b6f1b344dae90385092f44b986d3dbc3ac5577250624fbc5aac3300d7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-1\\build.json",
+        "sha256": "cfe95650fd3ae82089e7994248c68a9dee4168be87c1dd2eec0f8654a7636c0a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\tests.json",
+        "sha256": "8ae7dfe64b6a20d7acdd2d3726f13ad6743d4148248ab17bc896d2bbd862d458"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\tests-pdb.json",
+        "sha256": "46e4661d7b881fcd4001021d874bfcfb386fd2f8ffc194b429ea21ecaef96095"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\app-pdb.json",
+        "sha256": "c326a90f52eeee598d849b5cc49a1fa429dd246e33f80bf16091681fd31038ac"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\stdout.txt",
+        "sha256": "c048ba19d73fc6b67090fe6518eb269e9d8f4d7249963b05cf49a23b647ce0f6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\awt-post-gui-node-20260914\\receipt.json",
+        "sha256": "c43ec10a98622a43aa7d4c7c0176fffd64a76e154f0d2edcbe19da1bae0c79d5"
+      },
+      {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\awt-post-gui-node-20260914\\Node-2\\receipt.json",
+        "sha256": "da9ccf4679d0c72550a688ff232aa0859dc0d97af1796d312f327a05e7ee71bd"
+      },
+      {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\awt-post-gui-node-20260914\\Node-2\\stdout.txt",
+        "sha256": "1438ce8af19c7ece9fa0b624c36def5a98296b30cf7bef40412080c2d7149336"
+      },
+      {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\awt-post-gui-node-20260914\\Node-2\\stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "guiPayload": {
+    "receipt": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\payload-correspondence.json",
+      "bytes": 114497,
+      "sha256": "e6f23bdc7f6c24d11f522b5c3fef29b87154a8b0855cc5c622ec5337bbc6388a"
+    },
+    "fileCount": 638,
+    "bytes": 248755769.0,
+    "managedCorrespondence": [
+      {
+        "name": "AweMultitool.dll",
+        "assemblySha256": "1b83b47baea1cdf2e736b50aa893da0dd4d6fd56cb2aa8795aa7667062ecc818",
+        "pdbSha256": "6603032c4150c466421a49ec52d744ee4d459b78feb55b6a648e1fed23b682ce",
+        "verifiedSourceFiles": 330,
+        "virtualGeneratedDocuments": 52,
+        "receipt": "pdb.json"
+      },
+      {
+        "name": "SharpGLTF.Core.dll",
+        "assemblySha256": "1690febaaeef2ee6945d0fc77ed573fa169f12f9635d1a3b9cc02db2ad01efa8",
+        "pdbSha256": "5b004b5391b5d2c425948a0d47678a24a7f2fa87d4737d32606590aa0bf1b0c0",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "receipt": "pdb-SharpGLTF.Core.json"
+      },
+      {
+        "name": "Slfx77.Multitool.Core.dll",
+        "assemblySha256": "64ecbf56ad0780b49af838793f51585d9fa50df3c51f7b66b9321b9f15c6148a",
+        "pdbSha256": "672de77e985dfc5012c656007daf832987021212fbe7ee825d0be1b4caf872be",
+        "verifiedSourceFiles": 143,
+        "virtualGeneratedDocuments": 17,
+        "receipt": "pdb-Slfx77.Multitool.Core.json"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.dll",
+        "assemblySha256": "4ec7c8c426758a929c7f5e882fff00dea8a83832487b5e3aa726165cb55e0f10",
+        "pdbSha256": "67c57bbcacd2beb40b2720d89aea668bae16bc4219818527623c23e2968352c0",
+        "verifiedSourceFiles": 45,
+        "virtualGeneratedDocuments": 0,
+        "receipt": "pdb-Slfx77.Multitool.Media.json"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "assemblySha256": "fe7eb8e0dfc91583a8a1fa6c45eca0213d26c042146da59bc6f1adb90ac213a5",
+        "pdbSha256": "ef6cc780eeea2631d497b7efe8e78e9abe7fa4030ee153767d4a045c4be01da5",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "receipt": "pdb-Slfx77.Multitool.WinUI.Direct3D12.json"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.dll",
+        "assemblySha256": "132e7423ef458e07633588675798c121620394787f53bedfbf3ac2a0e4a78597",
+        "pdbSha256": "9b596bacbedb947f8b1084cb5da0aa7b0b6889c79c33a71fd155e0f18292143d",
+        "verifiedSourceFiles": 76,
+        "virtualGeneratedDocuments": 25,
+        "receipt": "pdb-Slfx77.Multitool.WinUI.json"
+      }
+    ],
+    "embeddedShader": {
+      "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\Shaders\\Scene.hlsl",
+      "sourceSha256": "75cbd7f6b02d47b8ce268ce338aff50914ecc0c1a882ee9de2e73a587107b135",
+      "bytes": 2926,
+      "assemblySha256": "fe7eb8e0dfc91583a8a1fa6c45eca0213d26c042146da59bc6f1adb90ac213a5",
+      "byteOffset": 215764,
+      "uniqueCompleteLengthPrefixedPayloadMatch": true,
+      "scope": "Exact embedded HLSL bytes; this does not inspect compiled GPU bytecode or establish richer material behavior."
+    }
+  },
+  "portablePdbChecks": [
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\tests-pdb.json",
+        "bytes": 37398,
+        "sha256": "d903e218accccbc244fc8344f7b906a046d39585b6fec5471e0f3eceda7ddbc0"
+      },
+      "physicalSources": 115,
+      "virtualGeneratedSources": 0
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\app-pdb.json",
+        "bytes": 91841,
+        "sha256": "243e06d78367921d635ffa5c92efd62506aa08c25c85e3c09f5539ca4fd05c40"
+      },
+      "physicalSources": 258,
+      "virtualGeneratedSources": 26
+    }
+  ],
+  "nativeChecks": [
+    {
+      "run": "Native-6",
+      "status": "passed",
+      "events": 80,
+      "inspectionTargets": [
+        0,
+        1
+      ],
+      "distinctCameraStates": 9,
+      "extraDragInspections": 0,
+      "retainedCamera": true,
+      "sourceGeneration": 1,
+      "requestIdentity": 1,
+      "presentedSampleRevision": 1,
+      "presentationGenerationAfterDrag": 9,
+      "sourceAcquisitions": 1,
+      "sourceReleases": 1,
+      "remainingGraphicsLeases": 0,
+      "exitCode": 0,
+      "viewportPeerExposed": true,
+      "navigation": [
+        {
+          "viewportPeerPresent": false,
+          "viewportOffscreen": true,
+          "kind": "navigation",
+          "id": "Navigation.Settings"
+        },
+        {
+          "viewportPeerPresent": true,
+          "viewportOffscreen": false,
+          "kind": "navigation",
+          "id": "Explore.assets"
+        }
+      ],
+      "retainedPixelsSha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\interaction.json",
+        "bytes": 983,
+        "sha256": "d2beb4259f18a172aa694d913ee521cec5971a9e0c4e13c29a8d16295f695e60"
+      },
+      "trace": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\trace.jsonl",
+        "bytes": 87648,
+        "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+      },
+      "initialCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\initial.png",
+        "bytes": 104876,
+        "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+      },
+      "afterOrbitCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\after-orbit.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      },
+      "returnedCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\returned.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      }
+    },
+    {
+      "run": "Native-7",
+      "status": "passed",
+      "events": 80,
+      "inspectionTargets": [
+        0,
+        1
+      ],
+      "distinctCameraStates": 9,
+      "extraDragInspections": 0,
+      "retainedCamera": true,
+      "sourceGeneration": 1,
+      "requestIdentity": 1,
+      "presentedSampleRevision": 1,
+      "presentationGenerationAfterDrag": 9,
+      "sourceAcquisitions": 1,
+      "sourceReleases": 1,
+      "remainingGraphicsLeases": 0,
+      "exitCode": 0,
+      "viewportPeerExposed": true,
+      "navigation": [
+        {
+          "kind": "navigation",
+          "id": "Navigation.Settings",
+          "viewportPeerPresent": false,
+          "viewportOffscreen": true
+        },
+        {
+          "kind": "navigation",
+          "id": "Explore.assets",
+          "viewportPeerPresent": true,
+          "viewportOffscreen": false
+        }
+      ],
+      "retainedPixelsSha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\interaction.json",
+        "bytes": 983,
+        "sha256": "c6a18a1cdffdc7ada33befd40234fc1ed4f6ded42a78c6ebca3ab540a15fe3a8"
+      },
+      "trace": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\trace.jsonl",
+        "bytes": 87648,
+        "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+      },
+      "initialCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\initial.png",
+        "bytes": 104876,
+        "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+      },
+      "afterOrbitCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\after-orbit.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      },
+      "returnedCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\returned.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      }
+    },
+    {
+      "run": "Native-8",
+      "status": "passed",
+      "events": 80,
+      "inspectionTargets": [
+        0,
+        1
+      ],
+      "distinctCameraStates": 9,
+      "extraDragInspections": 0,
+      "retainedCamera": true,
+      "sourceGeneration": 1,
+      "requestIdentity": 1,
+      "presentedSampleRevision": 1,
+      "presentationGenerationAfterDrag": 9,
+      "sourceAcquisitions": 1,
+      "sourceReleases": 1,
+      "remainingGraphicsLeases": 0,
+      "exitCode": 0,
+      "viewportPeerExposed": true,
+      "navigation": [
+        {
+          "id": "Navigation.Settings",
+          "kind": "navigation",
+          "viewportPeerPresent": false,
+          "viewportOffscreen": true
+        },
+        {
+          "id": "Explore.assets",
+          "kind": "navigation",
+          "viewportPeerPresent": true,
+          "viewportOffscreen": false
+        }
+      ],
+      "retainedPixelsSha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\interaction.json",
+        "bytes": 983,
+        "sha256": "a3631102ec3df14eba911c177efdb049d952a91864dddfba1eba289f19a4f347"
+      },
+      "trace": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\trace.jsonl",
+        "bytes": 87648,
+        "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+      },
+      "initialCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\initial.png",
+        "bytes": 104876,
+        "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+      },
+      "afterOrbitCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\after-orbit.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      },
+      "returnedCapture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\returned.png",
+        "bytes": 105883,
+        "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+      }
+    }
+  ],
+  "reviewRecords": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\awt-source-load-review-20260914.json",
+      "bytes": 27439,
+      "sha256": "c13fa8ee5fccab224871217d42a8f07830000c723403de7ff9232c2fad9da74a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\awt-source-selection-review-20260914.json",
+      "bytes": 7958,
+      "sha256": "7a5e3dd875c54d24966457b7513de32a0cf70908d17c41ee16d14b658e149a0b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\awt-cabinet-occurrence-review-20260914.json",
+      "bytes": 5713,
+      "sha256": "7c9aff80bb85dd4642cfd4f7797bba4998d9270b318120403faed6a73412a1f7"
+    }
+  ],
+  "earlierAttempts": [
+    {
+      "run": "Native-1",
+      "commit": "2582e27",
+      "status": "failed",
+      "reason": "Two scans could clear the explicit selection; no native admission occurred."
+    },
+    {
+      "run": "Native-2",
+      "commit": "958edbf",
+      "status": "partial",
+      "reason": "Native fixture visibly rendered with acknowledged presentation; harness could not find the missing viewport automation peer."
+    },
+    {
+      "run": "Native-3",
+      "commit": "a58997c",
+      "status": "mixed-input",
+      "reason": "A minute elapsed before harness input; six other inspection packets and additional camera movements preceded its two clicks. Both targets occurred, but picking isolation is not asserted. Origin was not recorded."
+    },
+    {
+      "run": "Native-4",
+      "commit": "a58997c",
+      "status": "harness-aborted",
+      "reason": "Owned window was not foreground. Input guard stopped before any controlled click."
+    },
+    {
+      "run": "Native-5",
+      "commit": "a58997c",
+      "status": "harness-aborted",
+      "reason": "Window automation element could not receive SetFocus. No controlled click."
+    }
+  ],
+  "imagePresentationCorrection": "Image previews in the assistant tools inconsistently displayed identical PNG files as blank. Native-6, Native-7 and Native-8 saved post-orbit/return images all have SHA256 d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556, 105883 bytes and 1380 RGB colors. No saved blank or application redraw defect was established.",
+  "traceIdentityCorrection": {
+    "field": "route-opened.data.sharedCommit",
+    "reportedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+    "status": "Stale hard-coded diagnostic label; not authoritative for the loaded dependency.",
+    "verifiedSharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+    "authority": "GUI-5 checkout and payload-correspondence receipts, executable hashes and compiled-source/PDB checks establish the actual dependency. Original traces are preserved."
+  },
+  "limitations": [
+    "Synthetic opaque unlit two-triangle fixture only; no private-corpus or richer renderer fidelity claim.",
+    "Geometric both-face picking only; material occlusion, highlight, cycling, history navigation, fly/walk/jump, maps, animation and capture parity remain outstanding.",
+    "GUI source replacement during native preparation, export lifetime stress and close during loading remain unverified. Portable coalescer tests do not replace those GUI checks.",
+    "No Windows publish, clean recursive checkout, Linux/macOS run, release or public push in this increment.",
+    "Build warning counts are invocation-specific and incremental; actionable diagnostics outside this scope remain.",
+    "Scoped source reviews preserve historical hashes and do not establish complete callable-review coverage."
+  ],
+  "artifacts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\build-gui.ps1",
+      "bytes": 538,
+      "sha256": "a1728b24ba34b075023a336d815297473dd17f1afd95731bcf1f5bdf2fe7e059"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\build-tests-gui-check.ps1",
+      "bytes": 626,
+      "sha256": "6ac29d66b70a33c472071d9f2227b46a8151d449065cf82a8e42540f4ff82717"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\build-tests.ps1",
+      "bytes": 526,
+      "sha256": "65f2459333454fccd44b364e7a95a64973cc22168e3bc9b197a1dca0f7c70926"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\capture-owned-passive.py",
+      "bytes": 1371,
+      "sha256": "be22f6e377cb1b40edf676ec65378efc0421fc75bbb0104107333ca841024000"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\fixture-pointer-actions.py",
+      "bytes": 2437,
+      "sha256": "80fc3bc0ba03e0181c762aff80ce9b2344db51cc185dd642ffecd76a8e30cc1b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v2.ps1",
+      "bytes": 6891,
+      "sha256": "d467fed543071c650b2ec4f43a0ffc25edf4bf27d3d1198879a39142870d39f7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v3.ps1",
+      "bytes": 7220,
+      "sha256": "2d3495bc4e4906e401af91b81ecb19d590ef88f417de7d2a85d9451f0730c639"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v4.ps1",
+      "bytes": 7017,
+      "sha256": "541678fdbe654735b8361afca9b9ddd2309a0b215a8dcd4a4b04cf57307a2f00"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v5.ps1",
+      "bytes": 7201,
+      "sha256": "8e70474dc91e814aa32d7aa599a41acdb83c8b5f3257f9dacc34ed4fc3578a93"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v6.ps1",
+      "bytes": 8814,
+      "sha256": "e95402c6759722d46784208451045c8911860b6210c3cc90a3c31dbc0eb082dd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v7.ps1",
+      "bytes": 9131,
+      "sha256": "1c47bc79c397985cf352f1aac57cdbd5c86a6811182faa80ad9ed2b6f4826481"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model-v8.ps1",
+      "bytes": 9041,
+      "sha256": "e0d3e6770cf7fcfbc427a55a955630717f94f0bf4cf0e127b987200250ec8f05"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\native-model.ps1",
+      "bytes": 5746,
+      "sha256": "4a34d1e097adbc7f2c893cb770719d5c408a8a611ccbef4d1d54818e09106cff"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\record-run.ps1",
+      "bytes": 1736,
+      "sha256": "ba47717efbbe3cc65dcc23eb94d0b1c38dee98bfe9026359cfd66696f8c46f76"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\run-tests-gui-check.ps1",
+      "bytes": 879,
+      "sha256": "5967c746341abd0ebd554d26bec261a9abcccc10b36ef0d3201365899195fa4c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\run-tests.ps1",
+      "bytes": 770,
+      "sha256": "9c97984b6f1b344dae90385092f44b986d3dbc3ac5577250624fbc5aac3300d7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-1\\build.json",
+      "bytes": 268,
+      "sha256": "cfe95650fd3ae82089e7994248c68a9dee4168be87c1dd2eec0f8654a7636c0a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-1\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-1\\stdout.txt",
+      "bytes": 20292,
+      "sha256": "7ea1709c12727b3ce6946467d8867b81af3323fe356c7fc3d85bab3508195c46"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-2\\result.json",
+      "bytes": 480,
+      "sha256": "b6b1bb24d326f8d60eb222d6e19b1acb4d137591c4510be6eec83b3065c64f89"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-2\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Build-2\\stdout.txt",
+      "bytes": 22610,
+      "sha256": "aa1a96849f67a294005e7498edca447f96793c5ac7252f1a72248f7dfcec25d7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\payload-correspondence.json",
+      "bytes": 114323,
+      "sha256": "44b47e292ffa03317fe006f1c5d3aef49c29fdd1ed87c668ee241a8c08efd2b4"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "eff2deafe88e384689350f9788f1ac71d26c5b443fc4ac3beeecfbbb00283cb2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb-Slfx77.Multitool.Core.json",
+      "bytes": 52100,
+      "sha256": "a8732de145a50c5ebc4428a9b3a88b1e76c58ab49f312df0c416e426f8d0ba0c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb-Slfx77.Multitool.Media.json",
+      "bytes": 9701,
+      "sha256": "9689df3a0fcb6fac3b26e51c322d49bd505507a623d293fe23b01f8108c6fc46"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 19771,
+      "sha256": "1ee1ac92cea790a725db9cb1c60291004a60701d1198e910e2bed37172727e53"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 38183,
+      "sha256": "3f745db6e499378922978c8d707d7b233ab6b3b9864def6dcd26e310ad98c880"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\pdb.json",
+      "bytes": 126808,
+      "sha256": "54753e24c7ba7d2397e8cd79688202e146accef8657f45dfcff64322791c3f1c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\result.json",
+      "bytes": 468,
+      "sha256": "666995d12e635e47a779fab06dd524cd89bca5869ad1a15757e2cae3d63550c5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-2\\stdout.txt",
+      "bytes": 24100,
+      "sha256": "d15e58e671d9e0d7e6a2d3a2386c749559cc6c21728a261812b07ea15bce000f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\payload-correspondence.json",
+      "bytes": 114323,
+      "sha256": "6416c9c265a9ca7c63c844dce14cb705c74e640b67587f2247114f75ca916860"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "8f80f38c6f2e612959be395f1fd300caa64dff7ae110255171290654a5ccd2b7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb-Slfx77.Multitool.Core.json",
+      "bytes": 52100,
+      "sha256": "29ef37e7c6b008f80c068562791aeefb0f616ad090de5873a7cc7c09910b9c08"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb-Slfx77.Multitool.Media.json",
+      "bytes": 9701,
+      "sha256": "c62d1c2865d896cdeaef3be35ca3b594b1aea37224a1bd877c6e46a417fe9b6a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 19771,
+      "sha256": "6f5d519e6cc6c12f87dbd6926ceba0ce6242ab8fcd13889d685757bc46b078b2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 38183,
+      "sha256": "41c3f5b430c70f5e3a968da268f029e3fc059115dc2ce101f9075b8c262b067b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\pdb.json",
+      "bytes": 126808,
+      "sha256": "ad4a66ff74039d57b86745702e77304b91db907e752e3abe14691050f6cc78d8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\result.json",
+      "bytes": 468,
+      "sha256": "3061819ce6ef8baa5c243dda672115c5209818a7313a2dfa678aa0c78504fff2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-3\\stdout.txt",
+      "bytes": 23886,
+      "sha256": "ce15fd1d2ed19e6c53db9fef3acefbd1335b0595cca687e8b1304483cf5f2761"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-4\\result.json",
+      "bytes": 468,
+      "sha256": "c938717eeec406456fb7dce7959620049b50c359fd20132725984c9a50f0053e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-4\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-4\\stdout.txt",
+      "bytes": 48764,
+      "sha256": "118fc2549291eaf5a707c056580d587ff685995593a4551dbf585a6b8ec65506"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\payload-correspondence.json",
+      "bytes": 114497,
+      "sha256": "e6f23bdc7f6c24d11f522b5c3fef29b87154a8b0855cc5c622ec5337bbc6388a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "1fb11d7531e3d257aa25ec98041b1e554708a8b5253619fa1686169869eb1f41"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb-Slfx77.Multitool.Core.json",
+      "bytes": 56527,
+      "sha256": "94687ad69ea7d83241c1717b62e4e52011430bd747c20ce29276ae00cdce2264"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb-Slfx77.Multitool.Media.json",
+      "bytes": 15782,
+      "sha256": "964f4e73820414f32aa34ebef689b7d65ba8d4dd4ab8c92ce20364c42db9e299"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "66fdead293ad1a2b510b612f5975a07b71ce407af360a7e06d8cc97a8f630fb9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 39182,
+      "sha256": "62a2b9be50f2014f23dacc561480324651ebc35a1eb9d189320d08a635415964"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\pdb.json",
+      "bytes": 126808,
+      "sha256": "1473dd90ebc9b8f5ccd39edce5f6393016cdceaa7fd6d862d8b1594bf21e1975"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\result.json",
+      "bytes": 468,
+      "sha256": "dba19b3e88522188261ab02f2db750be9c4911ac42d4c92955677edd20ce5966"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\GUI-5\\stdout.txt",
+      "bytes": 25208,
+      "sha256": "2823eda35098a001aa88bc16bcb7480912f2ebea61f84efd8a56cf7cc27c02ee"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-1\\interaction.json",
+      "bytes": 232,
+      "sha256": "ff664b712113f8e858c83ae36b85aea67a0cba140255bc755ba24fb3d0e2d394"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-1\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-1\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-1\\trace.jsonl",
+      "bytes": 4062,
+      "sha256": "ac887e17bcb3d1e655ec8f0c8bd14dc6e20f82f45a28b661f5e9d63a0722932e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\failure-peers.json",
+      "bytes": 5913,
+      "sha256": "4afb03309b3e10f3182581ee1830ffc827a9be9e8b55f162cbd09515c1b118dd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\failure.png",
+      "bytes": 54066,
+      "sha256": "da0a2335ecefaef18e5f121a3589f9fb21016881fdb864c8e03d3b17b12ebcc0"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\interaction.json",
+      "bytes": 232,
+      "sha256": "bbc8928846b3b23ea8ec5158fa9fbe3df9788f45d9348de43afc7d548d38001a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\startup.png",
+      "bytes": 56620,
+      "sha256": "92fce4860f9f301ea224914f9d886439bdea1cca7db1696c349641da3e02d7d8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-2\\trace.jsonl",
+      "bytes": 15527,
+      "sha256": "78495bb79e68809dfdb9d5d0426561648ce6fcc9b14eac1a2412814d26a0711e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\actions.json",
+      "bytes": 201,
+      "sha256": "ef7130d1aa8f7001ef8de69152cf52591e9e1a6aacdab18c40cdbca4716d32a5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\after-orbit.png",
+      "bytes": 98611,
+      "sha256": "e908b115fbc83311663e85580a275bb4d90a1a583be928d40e62b8bf75021a41"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\initial.png",
+      "bytes": 52594,
+      "sha256": "d35c2bb227b1655e0d4a32420dde1345d929f40719ead3d60e7b4f1382c2bb15"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\interaction.json",
+      "bytes": 875,
+      "sha256": "cc67c38aaeff38f45632565fe7d5248975e00ca50404d7d9cc4d74dc990e6136"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\ready.json",
+      "bytes": 441,
+      "sha256": "5fe4237c6c85a5e9e6340ddc7f2e987843c9a8f1e9b7fd2a3914fa2c56e79470"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\returned.png",
+      "bytes": 98611,
+      "sha256": "e908b115fbc83311663e85580a275bb4d90a1a583be928d40e62b8bf75021a41"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\startup.png",
+      "bytes": 104831,
+      "sha256": "fdc2b9bf09164dca44145f02f5d2e727ea0cb65571395df528a66cdab69a96c9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-3\\trace.jsonl",
+      "bytes": 3458108,
+      "sha256": "289b1e17de1fbdccd5331b2a416abfa5b2c7471c73e9c43e40ee7a4192246c1a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\actions.json",
+      "bytes": 431,
+      "sha256": "b0448961671a6603c563f1d9dda2b2953ef5fbc4c7b848b0da956d45baabc354"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\failure-peers.json",
+      "bytes": 5387,
+      "sha256": "76be2f30f1a477f7f5552dde0d84d50b2b72331517a0af118513ff7518ea218d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\failure.png",
+      "bytes": 52625,
+      "sha256": "3a8aa8e1a87a1af46b232a8d89bc8fad9eea604b7b66683da673949ee0b93aa8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\initial.png",
+      "bytes": 52625,
+      "sha256": "3a8aa8e1a87a1af46b232a8d89bc8fad9eea604b7b66683da673949ee0b93aa8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\interaction.json",
+      "bytes": 1763,
+      "sha256": "a90cbfba246ac76504d5167bba4e937faacb5006a0e359c3c3d029242f117649"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\ready.json",
+      "bytes": 441,
+      "sha256": "cd8f56873f79fce98a61d4bebabe5851464fe5199a9efa5c259eb76a0ddb749a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\startup.png",
+      "bytes": 53854,
+      "sha256": "1620d572756aa9d8e1082f158466a43c345bd00746fbab9eab8eb24768fbcb26"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-4\\trace.jsonl",
+      "bytes": 15527,
+      "sha256": "78495bb79e68809dfdb9d5d0426561648ce6fcc9b14eac1a2412814d26a0711e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\actions.json",
+      "bytes": 431,
+      "sha256": "4e033d4da3b88b73058396e8544688ca11949e1850ccb42ffc5e73a61496ddc3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\failure-peers.json",
+      "bytes": 5387,
+      "sha256": "76be2f30f1a477f7f5552dde0d84d50b2b72331517a0af118513ff7518ea218d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\failure.png",
+      "bytes": 104876,
+      "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\initial.png",
+      "bytes": 104876,
+      "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\interaction.json",
+      "bytes": 276,
+      "sha256": "a54933197bca5630f1b2099c73f321f8f8bafd9147acac174098e0d4f0e26098"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\ready.json",
+      "bytes": 441,
+      "sha256": "4da918567335ea36b7a20dfdc893d10cc4389f81dba007894546a3698f293b6c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\startup.png",
+      "bytes": 106023,
+      "sha256": "2e87d38b4ebb4528700911fd924f9648822fa96f1b08f5116f81013b3b73e387"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-5\\trace.jsonl",
+      "bytes": 15527,
+      "sha256": "78495bb79e68809dfdb9d5d0426561648ce6fcc9b14eac1a2412814d26a0711e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\actions.json",
+      "bytes": 431,
+      "sha256": "4e033d4da3b88b73058396e8544688ca11949e1850ccb42ffc5e73a61496ddc3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\after-orbit.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\initial.png",
+      "bytes": 104876,
+      "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\interaction.json",
+      "bytes": 983,
+      "sha256": "d2beb4259f18a172aa694d913ee521cec5971a9e0c4e13c29a8d16295f695e60"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\ready.json",
+      "bytes": 441,
+      "sha256": "727dfb1643b1381e31db7e05fad3beb054c00b954eb8a99559693e1fd315acb3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\returned.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\startup.png",
+      "bytes": 106178,
+      "sha256": "2917252999b6dfe604365b389d04da2b6af8fe21f203336d6ddb8fd0558af12f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-6\\trace.jsonl",
+      "bytes": 87648,
+      "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\actions.json",
+      "bytes": 431,
+      "sha256": "4e033d4da3b88b73058396e8544688ca11949e1850ccb42ffc5e73a61496ddc3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\after-orbit.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\initial.png",
+      "bytes": 104876,
+      "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\interaction.json",
+      "bytes": 983,
+      "sha256": "c6a18a1cdffdc7ada33befd40234fc1ed4f6ded42a78c6ebca3ab540a15fe3a8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\ready.json",
+      "bytes": 441,
+      "sha256": "b16211c0c429db95b9c57b3b54dbc7ea1e766a63e4faee234b3e1119cf6dd137"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\returned-stable.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\returned.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\startup.png",
+      "bytes": 105971,
+      "sha256": "905eee1587a8e51f62a1c5764a54576d72feda29c6d7b69bdea41b25cf0ebfad"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-7\\trace.jsonl",
+      "bytes": 87648,
+      "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\actions.json",
+      "bytes": 431,
+      "sha256": "4e033d4da3b88b73058396e8544688ca11949e1850ccb42ffc5e73a61496ddc3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\after-orbit.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\initial.png",
+      "bytes": 104876,
+      "sha256": "8a93ae9f0ce52e8afbe14afdf1d063b27813eeb0f30544234302069cdd463406"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\interaction.json",
+      "bytes": 983,
+      "sha256": "a3631102ec3df14eba911c177efdb049d952a91864dddfba1eba289f19a4f347"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\ready.json",
+      "bytes": 441,
+      "sha256": "1895f43e706fe07f03b7d60e1be62365ae6e7e15912747d371f8b6b5c6d094e3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\returned-stable.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\returned.png",
+      "bytes": 105883,
+      "sha256": "d1eaad48b19eae2f6a735d1f0ebe7fc4820fddf2aaf0a3c3097d554cc022e556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\startup.png",
+      "bytes": 106164,
+      "sha256": "0995d33c54b773be7d3d5ace6e239a49e51760615780af649adefab8aab7a7c6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Native-8\\trace.jsonl",
+      "bytes": 87648,
+      "sha256": "df3440d8d6c67780b96c3d44704fd090b75c6f9d0d15bc3a8671357173e3fd2e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\app-pdb.json",
+      "bytes": 91534,
+      "sha256": "c326a90f52eeee598d849b5cc49a1fa429dd246e33f80bf16091681fd31038ac"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\stdout.txt",
+      "bytes": 36678,
+      "sha256": "c048ba19d73fc6b67090fe6518eb269e9d8f4d7249963b05cf49a23b647ce0f6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\tests-pdb.json",
+      "bytes": 36753,
+      "sha256": "46e4661d7b881fcd4001021d874bfcfb386fd2f8ffc194b429ea21ecaef96095"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-1\\tests.json",
+      "bytes": 142,
+      "sha256": "8ae7dfe64b6a20d7acdd2d3726f13ad6743d4148248ab17bc896d2bbd862d458"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\app-pdb.json",
+      "bytes": 91841,
+      "sha256": "243e06d78367921d635ffa5c92efd62506aa08c25c85e3c09f5539ca4fd05c40"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\result.json",
+      "bytes": 478,
+      "sha256": "f7ab87064d908eda695788fe66ccba7432d168ba392d57928da987442af39711"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\stdout.txt",
+      "bytes": 36677,
+      "sha256": "aed0258536f81bbac3a9b7ae07c01613bf1e14f11fb47c11d59053ddbcb83c38"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\Tests-2\\tests-pdb.json",
+      "bytes": 37398,
+      "sha256": "d903e218accccbc244fc8344f7b906a046d39585b6fec5471e0f3eceda7ddbc0"
+    }
+  ]
+}

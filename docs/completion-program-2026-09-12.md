@@ -12,13 +12,27 @@ Earlier process-extraction checkpoints were Shared `d73979f` and NMT `640c6cbe`,
 that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
 process ownership and bounded diagnostics to Shared. Optional bounded binary
 stdout capture supports further media adapters; it does not complete FFmpeg video
-posters. The 27 new process cases, 42 earlier poster cases and current consumer
-acceptance remain unrun: both current validation requests timed out before SDK
-memory admission. See the [current implementation/integration/acceptance boundary](#shared-media-process-extraction).
+posters. At those checkpoints, process/poster and consumer acceptance were unrun:
+both validation requests timed out before SDK memory admission. Later exact-source
+results remain recorded below; these historical requests are not current verification. See the [current implementation/integration/acceptance boundary](#shared-media-process-extraction).
 
-AWT `54175f2` retains its exact Shared `0aee567` pin and earlier grouped Audio,
+The earlier AWT `54175f2` checkpoint retained its exact Shared `0aee567` pin and earlier grouped Audio,
 texture/filter, native and operation work. Each earlier build or runtime result
 retains its recorded source; these later candidates require current acceptance.
+
+## Current AWT native pilot evidence
+
+AWT `a58997c` / Shared `38179c8` passes locked Windows and portable builds,
+553 ordinary portable cases (191 skips), and the actual native opaque/unlit
+fixture route. Source-scan coalescing, native viewport automation, exact duplicate
+placement picking, orbit without selection, pane/source/camera retention and
+balanced shutdown now have consumer evidence. The same-snapshot load owner has
+eight new regression cases; cabinet occurrence rejection has one. The preceding
+27 naming/preparation/lease cases and five page-function groups also passed.
+See [results and limits](awt-source-load-20260914.md) and
+[the exact-source record](validation/awt-native-source-20260914.json).
+Richer renderer admission, private-corpus fidelity, native offscreen capture and
+all remaining M1–M6/TB1–TB6 work remain active. No publication is included.
 
 ## Foundation milestones
 

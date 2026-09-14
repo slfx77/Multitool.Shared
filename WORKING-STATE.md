@@ -10,7 +10,11 @@ Settings panels, remained responsive, and closed with exit code 0.
 See [the results and executable locations](docs/gui-startup-20260914.md).
 The compact evidence is in `TestOutput/gui-startup-20260914`; no payload
 copies or backup generations were made. The earlier portable results below
-remain evidence for their original commits.
+remain evidence for their original commits. AWT now also passes the committed
+source-scan fix and native fixture checks at `a58997c`, using Shared `38179c8`: two
+distinct picking targets, orbit without an extra pick, retained source/camera/UI
+through Settings, balanced retirement, and 553 portable tests passed with 191 skips.
+See [the AWT results](docs/awt-source-load-20260914.md).
 
 Routine full backup generations are suspended following the owner's disk-space
 report. The prepared v21 backup has not run.
@@ -32,30 +36,38 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared table localization compile fix; committed at `b089516208ea8e40c8d383f2c6929d5e592ecac0` |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared native viewport automation peer; committed at `38179c81a1430c5d2593fde9df5ab44a1b123e72` |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Viewer retirement, export lifetime, renderer lock and model initialization fixes; GUI build and startup passed at `2582e27f859395ea05c3854829af21b6be9110ac` |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Joined source scans, native automation adoption, stable catalog selection and cabinet reference validation; GUI/native fixture and portable checks passed at `a58997cfa5cb292c6b7c0a1561d8124bdad99a2c` |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned gallery/card-style 0BSD changes at `4666b1d` |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
-isolated material checkout above. AWT's existing integration checkout retains its
-Shared `0aee5673` pin. All application candidates are clean; OTV and CorpusTool
+isolated material checkout above. AWT's existing integration checkout now uses its
+Shared `38179c8` pin. All application candidates are clean; OTV and CorpusTool
 source are unchanged in this increment. No pushes or releases are included.
 
 ## Implementation history and remaining acceptance
+
+**Next AWT browser step:** the unapplied archive presentation patch remains at
+`C:/dev/Multitool-validation/20260912-integration/AweMultitool/TestOutput/archive-browser-next-v1`.
+It reuses the shared gallery/filter/check controls and requires adoption testing.
+The current Shared pin now supplies its APIs. Cabinet artwork/cache production
+remains unfinished; file glyphs are not claimed as decoded thumbnails.
 
 The latest AWT increment also changes `ModelViewerPayloadNames.cs`,
 `ModelViewerControl.xaml.cs`, `mesh-viewer.html`, `MainWindow.xaml.cs`,
 `ModelsTab.xaml.cs` and `LevelsTab.xaml.cs`. Hidden viewers stop rendering and
 animation, per-viewer payload names prevent cross-view collisions, and model
 exports stay tracked through source leases and window shutdown. These changes
-are compiled in the GUI check; scene-specific lifecycle and export checks remain
-outstanding. The 14 naming cases, five page-function cases and preceding 12
-preparation/lease cases still require execution.
+are compiled in the GUI checks. Fourteen naming cases, five page-function groups
+and the preceding twelve preparation/lease cases have now passed; one additional
+traced lease case passed too. Native synthetic pane retention passes. Source
+replacement during preparation, richer scenes and export lifecycle stress remain
+outstanding.
 
 The GUI pass fixed `Tables/TableState.cs` in Shared, which previously resolved a
 namespace instead of its localization class. AWT's `packages.lock.json` now
@@ -95,9 +107,12 @@ defer GLB until browser fallback or export. `MainWindow.xaml.cs`,
 capability-admitted native viewer during ordinary startup with optional tracing.
 Late failures retain exact request/source ownership and tracked fallback work.
 `ModelViewerControl.xaml.cs` invalidates pending loads before initialization and
-clears its recovery bytes when explicitly cleared. Nine preparation and three
-lease cases are authored but unrun. All nine affected C# files match their staged
-source reviews; no Windows build or native acceptance is asserted.
+clears its recovery bytes when explicitly cleared. The nine preparation and three
+untraced lease cases now pass in the ordinary portable suite. AWT
+`a58997c` joins same-snapshot scans before explicit model selection and adopts the
+shared viewport automation peer. The exact built payload renders the synthetic
+opaque/unlit fixture and passes picking, orbit, pane retention and normal disposal.
+This establishes the narrow pilot; full renderer/corpus adoption remains open.
 
 **Previous streaming checkpoint:** Shared Core `IO/ReadOnlyFileRangeStream.cs`
 and its portable tests add borrowed-handle bounded reads. In the Neversoft

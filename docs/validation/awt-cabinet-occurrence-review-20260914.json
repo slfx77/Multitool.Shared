@@ -1,0 +1,83 @@
+{
+  "schema": "awt-occurrence-rejection-callable-review-v1",
+  "recordedUtc": "2026-09-14T05:09:38.768157+00:00",
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "sourceCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+  "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+  "sourceStatus": "",
+  "scope": "Only GetEntry and the added occurrence regression; no full census, SDK build, GUI or tests executed by this reviewer.",
+  "hashConvention": "Raw SHA256 identifies the current source file; LF-normalized UTF-8 SHA256 identifies the source definition from its signature through the closing brace.",
+  "reviewedCallableCount": 2,
+  "callables": [
+    {
+      "path": "src/AweMultitool/Core/Browsing/InstallShieldAssetSource.cs",
+      "signature": "public CabinetCatalogEntry GetEntry(AssetReference reference)",
+      "sourceFileSha256": "1b07f787f5d598906b4358caffceb60d4ddb81791134bda66243a86822b31a17",
+      "sourceFileLfSha256": "2f5fea88f8919692f9949ccb3852eb90e8b6addc1768d0f9c257a1c32791e051",
+      "methodLfSha256": "de8e2556379adb3eb0bc0470bce1018675c943c075c911b693f1da137d472776",
+      "startLine": 87,
+      "endLine": 97,
+      "status": "reviewed-current-source; runtime execution belongs to root validation",
+      "inputSizeVariables": {
+        "S": "Compared source identity characters.",
+        "P": "Record path characters.",
+        "N": "Entries in the retained ordinal dictionary."
+      },
+      "time": "Unsupported non-null occurrence: O(1) local check before lookup. Null-occurrence identity: expected O(S+P); worst-case hash collision chain O(S+N*P).",
+      "auxiliarySpace": "O(1) local references, excluding external exception stack/diagnostic allocation.",
+      "assumptions": [
+        "The source dictionary remains fixed after construction.",
+        "String comparison and hashing are linear in the inspected character count.",
+        "Concurrent source disposal remains the enclosing source/read-gate responsibility."
+      ],
+      "externalCosts": [
+        "Exception construction/runtime stack capture on rejected references. No payload or output filesystem I/O."
+      ],
+      "behavior": "Disposed and null-argument guards remain first. Every non-null occurrence is rejected explicitly; none can fall back to an otherwise valid record path. Existing null-occurrence source/path validation, duplicate record identity and descriptor return are unchanged.",
+      "failures": [
+        "ObjectDisposedException for a retired source.",
+        "ArgumentNullException for a null reference.",
+        "NotSupportedException for any supplied occurrence token.",
+        "ArgumentException for a foreign source or absent legacy record identity."
+      ]
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetBrowsingTests.cs",
+      "signature": "public async Task OccurrenceQualifiedReferencesAreRejectedWithoutChangingLegacyRecords()",
+      "sourceFileSha256": "0ca14b1c55c702d9fdd9afa287983fd99b3f3d71b171a1fa992a2f1132ccfb7d",
+      "sourceFileLfSha256": "ec42f5f73f4344655f15797abcb3ce46980bb0e29f86f18d5cd53ffa9ba64474",
+      "methodLfSha256": "85823cd5aa2dfc04ee10d0122a89eb357ad63ee4f19157425510d7ef9ff01605",
+      "startLine": 87,
+      "endLine": 103,
+      "status": "reviewed-current-source; runtime execution belongs to root validation",
+      "inputSizeVariables": {
+        "B": "Bytes in the small synthetic two-record header/payload fixture.",
+        "D": "Temporary-directory path length."
+      },
+      "time": "Fixed two tiny records: O(1) local test/control work. Fixture construction, hashing and the two successful decodes contribute O(B+D) work for these bounded inputs; filesystem and scheduling wall-clock costs are external.",
+      "auxiliarySpace": "O(B+D) fixture/read buffers and paths, plus O(1) assertion/async state.",
+      "assumptions": [
+        "CabinetFixture writes independently authored records under its unique temporary directory.",
+        "The compressed fixture uses the existing bounded reader; there is no external corpus requirement.",
+        "All async reads/exports receive the current test cancellation token."
+      ],
+      "externalCosts": [
+        "Temporary header/volume creation, header parsing/hash, valid payload reads and fixture cleanup.",
+        "OpenReadAsync enters and releases the existing source semaphore; successful reads after rejection also exercise continued source usability."
+      ],
+      "behavior": "One ordinary Fact constructs two duplicate-name records, verifies emitted references have null occurrences, then appends the second record identity as an unsupported token to the first path. GetEntry, OpenReadAsync and CabinetExportService must reject it. The export destination must remain absent; both original references must still return their own exact text.",
+      "failureAndCleanup": "Assertions fail instead of skipping. await using source disposal precedes synchronous fixture cleanup. The source and test keep existing cancellation semantics.",
+      "fixtureSkips": false,
+      "explicit": false,
+      "testExecutedByThisReview": false
+    }
+  ],
+  "unchangedLegacyRegression": {
+    "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetBrowsingTests.cs",
+    "signature": "public async Task ForeignAndFilenameReferencesAreRejected()",
+    "comparedWithCommit": "eabe4e2b81ac07e9b7cf18c0ded3a63772a7ecb6",
+    "methodLfSha256": "f1e046603ef0c640bfb387f7e46558539c8e0aac515b0dc0e3a10939f3c2c249",
+    "unchanged": true
+  },
+  "validation": "Source is committed and clean at review time. Root owns actual GUI and portable build/test receipts; this source review does not claim those passes."
+}

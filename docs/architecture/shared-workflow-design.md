@@ -85,6 +85,11 @@ native requests, decoder work and preparation before releasing their source leas
 
 ## Session-only panels and persistent browser preferences
 
+The shared implementation and AWE Audio adoption now pass their scoped gate at
+Shared `c66326b` / AWE `76ea00b`, including native focus/disposal cases, physical
+resizing, keyboard disclosure and restart defaults. See [the acceptance record](../awt-collapsible-panels-20260914.md).
+Other pane/consumer adoptions remain open; the requirements below continue to apply.
+
 Extend `PanelCollapseController` with an optional splitter, configurable collapsed
 strip, observable state, deterministic event unsubscription and focus restoration.
 Retain expanded width/minimum and the original Pixel/Star/Auto meaning in memory.

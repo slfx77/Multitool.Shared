@@ -62,9 +62,12 @@ The final AWE `76ea00b` Release build passes with 23 application warnings and no
 errors. Shared dependencies were reused, so the lower warning emission count is
 not remediation. Six assembly/PDB pairs match source. See
 [the completed scoped checks and limits](docs/awt-collapsible-panels-20260914.md).
-Shared panel source is committed and clean. Active product files are now AWE
-`Gen4Tab.xaml` and `Gen4Tab.xaml.cs`, adopting the same native card/header/content
-composition and owned controller/clamp lifetime. Other panes, full workflow
+Shared panel source is committed and clean. AWE `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3` commits the next
+`Gen4Tab.xaml` / `Gen4Tab.xaml.cs` adoption of the same native card/header/content
+composition and owned controller/clamp lifetime. Its Release build passes with
+the same 23 application warnings and no errors; all six assembly/PDB pairs match
+source. Native fixture acceptance is next; the last completed boundary remains
+`76ea00b`. Other panes, full workflow
 registration and broader localization remain outstanding. No other consumer
 migration is active.
 The [implementation notes](docs/architecture/awt-workflow-context-next.md)
@@ -122,7 +125,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Native collapsible panels at `c66326b54a0dbda81417d4245fa8f2f02a200c01`; build and 62 native assertions pass. Earlier ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Models toolbar sizing at `76ea00b6af31f40b4618d2bcf81d4853cec2a534` / Shared `c66326b`, after Audio panel adoption `e70428a`; Windows build, 605 portable cases and Audio UIA checks pass. Audio visual/UIA/physical/restart and Granny 1 caption checks pass at this pin. Gen4 panel adoption is active; Levels/Granny 2 checks remain open. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels committed at `ca97ab9` / Shared `c66326b`; Release build/source correspondence pass, native acceptance pending. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

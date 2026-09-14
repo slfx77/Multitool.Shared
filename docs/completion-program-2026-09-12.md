@@ -1363,3 +1363,29 @@ source replacement, failure recovery, shutdown, corpus/material/animation parity
 and publish checks remain required. Native offscreen capture and replacement of
 the richer backends remain outstanding. No original checkout, corpus, backup
 generation or publication changed in this increment.
+
+## Windows GUI build and startup pass
+
+The owner requested actual GUI builds and startup checks regardless of available
+RAM. On September 14 (UTC), all four current candidates passed Release GUI builds,
+rendered their main windows and shared Settings panels, remained responsive, and
+closed with exit code 0. Exact sources are Bethesda `9f08c55d` / Shared `2d498be3`,
+Neversoft `c19f0923` / `b0895162`, AWT `2582e27` / `0aee5673`, and Oregon Trail
+`27b1e64e` / `2d498be3`. See [results and executable locations](gui-startup-20260914.md)
+and [tracked evidence](validation/gui-startup-20260914.json).
+
+The pass corrected a shared localization type lookup, AWT's required parity-row
+summary, and missing Windows/native-renderer dependency locks in Bethesda and
+AWT. The builds compile AWT's retained-viewer/export-lifetime increment `892810f`
+and Bethesda's material/skin candidate. Startup does not establish their scene,
+source-replacement or export acceptance; the previously authored focused tests
+still require execution.
+
+M2 receives current GUI build and startup evidence. M3/M4 receive compilation of
+their current integration paths; native rendering, media playback and corpus
+parity remain open. M6 gains exact compiled-source/payload correspondence but
+retains actionable warnings and platform publish requirements. M1–M6 and TB1–TB6
+remain the unchanged program scope. No release, public push, new checkout or
+backup generation was made. The sequential checks used the maintained build
+coordinator with the owner's explicit `MinFreeGB=0` override, one MSBuild node
+and isolated compilation.

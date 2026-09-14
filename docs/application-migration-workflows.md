@@ -34,7 +34,16 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` on
+The September 14 Windows GUI pass builds the current candidates directly and
+launches their real application windows. Neversoft `c19f0923`, AWT `2582e27`,
+Oregon Trail `27b1e64e` and Bethesda `9f08c55d` have passed startup, Settings
+navigation and normal close. The owner explicitly waived the 4 GiB
+admission threshold for this sequential pass. Exact commands, source/pin pairs,
+payload correspondence and screenshots are recorded in
+[the GUI validation record](validation/gui-startup-20260914.json).
+These checks do not complete scene/media parity or release acceptance.
+
+NMT's earlier portable verification checkpoint is `f4e4b83021d17b1fc6f5c6a579ad84734df30ee9` on
 `migration/video-batch-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
 Shared `d5072749a83f68d4b31947305f657153a77075ca` from `work/video-batch-v1`.
@@ -64,14 +73,14 @@ full companion invalidation of converted-video caches remain open. Reviewed
 owned Core 0BSD scopes are retained; notice distribution needs clean publish checks.
 
 Bethesda's existing material checkout at
-`C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` now contains
+`C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` preserves checkpoint
 `69863e2cd33c13d38d86f4c0276be251ef695a8d`, retaining Shared `2d498be3`.
 The neutral adapter preserves independent skinned occurrences and their exact
 source provenance. Eleven new synthetic cases and stronger corpus correspondence
 checks are committed but unrun. Production legacy dispatch remains until parity
 passes; this does not complete material or native-viewer adoption.
 
-AWT's current complete candidate is `78e68056773e475209d104412d23d14b663a0a68`
+AWT's native preparation checkpoint is `78e68056773e475209d104412d23d14b663a0a68`
 in `C:/dev/Multitool-validation/20260912-integration/AweMultitool`, with Shared
 `0aee56736c1b2d0c29dc0987b8bde43152d2c85e`. Source inspection confirms the
 `--viewer-parity` route and eligible ASE native presenter already exist. The next
@@ -85,7 +94,11 @@ invalidates its generation before initialization and clears cached recovery byte
 on explicit clearing, preventing stale content from reappearing. Source-hashed
 reviews cover all nine affected C# files and preserve unrelated callables.
 Current portable/native parity and lifecycle checks remain required; these edits
-do not yet establish an accepted default-renderer migration.
+do not yet establish an accepted default-renderer migration. The subsequent
+`892810f` increment retains viewer activity and export lifetimes, isolates staged
+viewer payloads, and adds 19 regression cases that still need execution.
+`a9f363c` locks the native renderer dependencies and `2582e27` initializes the
+required parity model summary; the GUI pass compiles both corrections.
 
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).

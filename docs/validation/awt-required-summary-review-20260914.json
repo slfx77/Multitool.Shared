@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-14T04:22:50.207159+00:00",
+  "sourceCommit": "2582e27f859395ea05c3854829af21b6be9110ac",
+  "priorCommit": "a9f363c1fb943fc505469b42ef21d951d67dca46",
+  "scope": "One GUI compiler-discovered required-member repair. Prior syntax/API reviews did not establish C# binding and did not catch CS9035.",
+  "source": {
+    "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+    "workingTreeSha256": "15561ed46ee80f358c36cdb02d95bc692237fa77dc9a037c26d6fa1e6f95db93",
+    "lfNormalizedSourceSha256": "2425bfe9d062cf71cfb78b67ca92b28b31c4fcb41295f20b191d30c9dfadc37c"
+  },
+  "callable": {
+    "name": "ModelsTab.OpenParitySourceAsync",
+    "line": 180,
+    "lfNormalizedCallableSha256": "98ef90739dd2088679e1b18991c78f383f2d980e35a6e98df588e17487d91f5c",
+    "priorLfNormalizedCallableSha256": "35b487111a0a94eb274fc995813f52d37fc7d6628c394745a6bbda8fadd0a631",
+    "change": "Initializes inherited required ListRow.Summary to the existing empty-summary value on the explicitly created parity fixture row.",
+    "time": "O(1) added work; existing folder scanning, filtering, preview preparation and rendering costs remain unchanged.",
+    "auxiliarySpace": "O(1) added reference to the shared empty string; existing row/catalog/preview storage remains unchanged.",
+    "assumptionsAndExternalCosts": "The inherited ListRow.Summary member is required (App/Tabs/ListRow.cs:27). No display fallback, output format, native renderer admission, source ownership or CLI semantics change. Existing async source scan and selected-preview work retain their cancellation and external IO/rendering costs.",
+    "reviewStatus": "Correction source reviewed and tied to committed bytes; actual rebuilt GUI acceptance belongs to the root build receipt."
+  },
+  "xamlCascadeEvidence": {
+    "path": "src/AweMultitool/App/Helpers/UiText.cs",
+    "workingTreeSha256": "dea775ee80cbb293883175118784d1518b298a94b575658f4b100ef3b2572011",
+    "lfNormalizedSourceSha256": "b3a4ec0beacfd56d2fa8241dff3696691a165c4231c083a89f46ebcf951b1419",
+    "facts": [
+      "Public UiText class is in namespace AweMultitool.",
+      "Public ResourcesProperty is registered as the Resources attached property.",
+      "Public GetResources and SetResources accessors are present.",
+      "Application GUI source is removed only for the non-Windows target."
+    ],
+    "assessment": "The declarations support a cascading XAML failure after the local C# assembly failed. A successful actual GUI rebuild is required to confirm the diagnosis; source presence alone does not prove it."
+  },
+  "priorEvidence": "All earlier callable/source reviews retain their recorded source hashes and execution limits. This correction neither overwrites them nor promotes them to successful build evidence."
+}

@@ -3,6 +3,15 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
+The owner requested real Windows GUI builds and startup checks on September 14
+(UTC), explicitly waiving the memory admission threshold for this pass. All four
+applications have now built in Release, rendered their application windows and
+Settings panels, remained responsive, and closed with exit code 0.
+See [the results and executable locations](docs/gui-startup-20260914.md).
+The compact evidence is in `TestOutput/gui-startup-20260914`; no payload
+copies or backup generations were made. The earlier portable results below
+remain evidence for their original commits.
+
 Routine full backup generations are suspended following the owner's disk-space
 report. The prepared v21 backup has not run.
 See [storage retention](docs/storage-retention.md) for the current constraints.
@@ -23,20 +32,36 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Protected poster cleanup diagnostic correction; committed at `8301d91b9ab9317a0e2b06a38a92da462107574c` |
-| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Poster branch diagnostic correction and matching Shared pin; committed at `5da97adf5b85d349900484e2e4bfe1c845396eb1` |
-| `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Neutral skin-placement correction and production-shaped tests; committed at `69863e2cd33c13d38d86f4c0276be251ef695a8d` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Deferred GLB preparation, ordinary native ASE admission and retained fallback; committed at `78e68056773e475209d104412d23d14b663a0a68` |
-| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned-image/inspection 0BSD changes |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared table localization compile fix; committed at `b089516208ea8e40c8d383f2c6929d5e592ecac0` |
+| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
+| `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Viewer retirement, export lifetime, renderer lock and model initialization fixes; GUI build and startup passed at `2582e27f859395ea05c3854829af21b6be9110ac` |
+| `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
+| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned gallery/card-style 0BSD changes at `4666b1d` |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
-now checked out at `8301d91b9ab9317a0e2b06a38a92da462107574c`. Application originals
+now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT's existing integration checkout retains its
-Shared `0aee5673` pin. All three newly committed candidates are clean; OTV and
-CorpusTool are unchanged in this increment. No pushes or releases are included.
+Shared `0aee5673` pin. All application candidates are clean; OTV and CorpusTool
+source are unchanged in this increment. No pushes or releases are included.
 
-## Files in the newest implementation checkpoint
+## Implementation history and remaining acceptance
+
+The latest AWT increment also changes `ModelViewerPayloadNames.cs`,
+`ModelViewerControl.xaml.cs`, `mesh-viewer.html`, `MainWindow.xaml.cs`,
+`ModelsTab.xaml.cs` and `LevelsTab.xaml.cs`. Hidden viewers stop rendering and
+animation, per-viewer payload names prevent cross-view collisions, and model
+exports stay tracked through source leases and window shutdown. These changes
+are compiled in the GUI check; scene-specific lifecycle and export checks remain
+outstanding. The 14 naming cases, five page-function cases and preceding 12
+preparation/lease cases still require execution.
+
+The GUI pass fixed `Tables/TableState.cs` in Shared, which previously resolved a
+namespace instead of its localization class. AWT's `packages.lock.json` now
+includes its native renderer, and the parity model row initializes its required
+summary. Bethesda's lock now includes the GUI target without changing existing
+CLI entries. Earlier source reviews remain tied to their recorded hashes.
 
 **Newest committed component:** Shared's `Core/Assets/AssetReference.cs`,
 `AssetReferenceComparer.cs`, `Core/Browsing/AssetSelection.cs` and
@@ -161,7 +186,9 @@ Its 22 streaming cases, six earlier operation cases and five ownership cases
 passed in V7. Existing CLI regression tests, including the worldzone
 empty-output-directory test, remain unchanged and passed in that selected run.
 Source parsing and source-hashed complexity reviews are separate from those
-runtime checks. Memory admission remains at 4 GiB; no build bypass is used.
+runtime checks. Those portable runs used the 4 GiB admission rule. The subsequent
+owner-requested GUI pass explicitly uses `MinFreeGB=0`, retaining checkout locks,
+isolated compilation and one MSBuild node, with builds run sequentially.
 
 Separate bounded external FFmpeg commands produced posters for existing SFD,
 Bink and PSMF game files. That verifies codec execution and output dimensions;

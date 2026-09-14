@@ -125,6 +125,16 @@ pass (585 passed, 191 explicit skips). See [the archive acceptance and limits](a
 This is M3 consumer integration and partial TB coverage; audio duration/artwork,
 video posters, large lists, recursive trees and cancellation stress remain open.
 
+AWT `8e0aadc8` / Shared `6c05e3c` adds the shared native waveform to Archive,
+using a file-backed PCM source retained by the existing native playback session.
+The exact Windows payload passes silent/stereo rendering, seeks against the
+stock transport clock, source replacement, stopped playback after navigation,
+selection retention and contextual image controls. Its ordinary suite passes
+613 cases with 191 explicit skips; Shared's full Media suite passes 421 with one
+platform skip after a test-fixture-only correction at `b9d869a`.
+See [the waveform acceptance and remaining TB5 work](archive-waveforms-20260914.md).
+This updates the AWT workflow; other consumers retain their separate adoption gates.
+
 See [active files and verification](../WORKING-STATE.md) and
 [the current boundary](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement).
 Other applications retain separate pins and acceptance records. M1–M6 and TB1–TB6

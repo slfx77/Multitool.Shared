@@ -1433,3 +1433,33 @@ adoption. M6 records current source hashes, compiled-payload correspondence and
 scoped callable reviews while retaining broader analyzer, licensing and platform
 publish requirements. Original application trees, corpora and prior receipts
 remain preserved; no publication or backup generation occurred.
+
+## Shared WAVE input and AWT Archive waveform adoption
+
+AWT `8e0aadc8` pins Shared `6c05e3c` and adopts the actual shared native waveform
+through its retained prepared-file input. Shared's new seekable RIFF/WAVE reader
+inspects metadata with bounded scratch space and supplies the existing PCM decoder
+without another full sample-payload allocation. The Archive adapter retains its
+prior validation fallback for unsupported waveform formats and hides image
+controls when no image is displayed. Original cabinet materialization and the
+legacy fallback can still buffer one record.
+
+The exact committed Windows GUI and portable builds pass. AWT's ordinary suite
+passes 613 cases, including 28 new adapter cases, with 191 explicit skips and no
+failures. Shared's full Media suite passes 421 cases, including 56 new reader
+cases, with one platform skip at `b9d869a`; that commit only repairs the process
+fixture after three failures in the initial run. Production source matches AWT's
+pin. The native pass verifies silent and separate stereo channel geometry,
+paused/playing seeks on the native clock, source replacement, selection continuity,
+contextual image controls, stopped playback after pane navigation, and normal
+shutdown. See [the implementation, evidence and limits](archive-waveforms-20260914.md)
+and [the current source-bound record](validation/awt-archive-waveform-20260914.json).
+
+M3 gains an integrated AWT Archive waveform and streaming prepared-file adapter.
+TB5 remains partial: persistent envelopes, the other consumer paths, long/unknown
+duration, physical scrubbing and in-flight retirement stress remain open. Audio
+artwork and unselected-row duration probing remain separate unfinished browser
+work. M6 receives current PDB/source correspondence and scoped callable reviews;
+broader diagnostics, singular waveform wording, platform acceptance and complete
+quality coverage remain open. Original trees, corpora, prior failures and all six
+milestones remain preserved. No backup generation or publication occurred.

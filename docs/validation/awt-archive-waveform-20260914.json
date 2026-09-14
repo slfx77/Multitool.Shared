@@ -1,0 +1,2515 @@
+{
+  "schema": "awt-archive-waveform-verification-v1",
+  "recordedUtc": "2026-09-14T07:08:09.008383+00:00",
+  "acceptance": true,
+  "draft": false,
+  "missingOrInvalidEvidence": [],
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+  "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+  "acceptanceScope": "This archive waveform checkpoint only; not overall application/migration or release readiness",
+  "sourceStateAtAggregation": {
+    "awtHead": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+    "sharedHead": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+    "awtStatus": [],
+    "sharedStatus": []
+  },
+  "selectedRuns": {
+    "guiBuild": "GUI-Build-1",
+    "portableBuild": "AWT-Build-3",
+    "portableTests": "AWT-Tests-3",
+    "sharedBuild": "Shared-Build-2",
+    "sharedTests": "Shared-Tests-2"
+  },
+  "selectedGates": {
+    "guiBuild": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildGui",
+      "startedUtc": "2026-09-14T07:00:04.1883069Z",
+      "finishedUtc": "2026-09-14T07:01:22.0789706Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/result.json",
+        "sha256": "682a06a7a0b83fdb91ebea7e767cb78b4e78e39e112ac773531a153a05009e63",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/stdout.txt",
+        "sha256": "39462c57ba5042ce6b1d5f898c7b366ac84e6d5552fb6d854a17e55368abfbfb",
+        "bytes": 26768
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 26,
+        "errors": 0,
+        "sdkElapsed": "00:01:13.75"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1068",
+        "CA1859",
+        "CA2012",
+        "CA2014",
+        "CA2016",
+        "S108",
+        "S2292",
+        "S2325",
+        "S3358",
+        "S6966",
+        "S8949"
+      ],
+      "uniqueDiagnosticCount": 26,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-AweMultitool.json",
+          "sha256": "d5dc1979e1a934bb9efd2dfbb7c20b41a7cf13bcef9e726ed7bb35defe487fd3",
+          "bytes": 127430
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-SharpGLTF.Core.json",
+          "sha256": "8dab9eca374beff6e99b981fef1557e635a990a5c177c8102d75ba1091fc0e6e",
+          "bytes": 43525
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Core.json",
+          "sha256": "8cbc2b218ccdcac8903f755ab8e5d0b8395c960086dc6625f96430e61ba9600a",
+          "bytes": 56527
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Media.json",
+          "sha256": "e906b29ed369472279bdf577770e0152be6f4644eb270455fe6c1aeca7593443",
+          "bytes": 16440
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "sha256": "df6a96a84f9fca6fca08972fea1a2830d07fb4db667898fe654c46b1d89c17f2",
+          "bytes": 20129
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.json",
+          "sha256": "8cac5f1806476daa5fc0e4e9dfad65c3993a579fe9119aea6f9e186b2196c39e",
+          "bytes": 39182
+        }
+      ]
+    },
+    "portableBuild": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T06:55:01.5951692Z",
+      "finishedUtc": "2026-09-14T06:55:23.4610611Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/result.json",
+        "sha256": "8fa31089e2b660b87db93807e5e67cba75d1dbdb99eab0963e3713f02bb74653",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/stdout.txt",
+        "sha256": "c982b72a268bbc00fba4f121ceda75fa04727a6c45054092743df52e7e91e066",
+        "bytes": 22610
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 26,
+        "errors": 0,
+        "sdkElapsed": "00:00:19.44"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1861",
+        "CA2014",
+        "CA2016",
+        "S108",
+        "S3877",
+        "S5034",
+        "S6966",
+        "S8949",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 26,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(108,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(111,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(112,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(113,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(87,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(95,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(96,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(97,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(98,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(99,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]"
+      ],
+      "additionalPdbReceipts": []
+    },
+    "portableTests": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T06:59:30.5904918Z",
+      "finishedUtc": "2026-09-14T06:59:43.0640142Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/result.json",
+        "sha256": "14767296f77ed956d2cda25f40e24cde5adb497dd2b4e77f573e7faa94c18f35",
+        "bytes": 595
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/stdout.txt",
+        "sha256": "edf8484ac6da694a66622ec8c651659edfd50a9109cb4d77cc06b6d1af2abc47",
+        "bytes": 36580
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 804,
+        "failed": 0,
+        "passed": 613,
+        "skipped": 191,
+        "duration": "7s 603ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-application.json",
+          "sha256": "6e2f12c2e47610afd8475eb48cc89cd2e808c472c119053f561866b44fe48677",
+          "bytes": 92160
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-tests.json",
+          "sha256": "43e3e3fc89280887f9e160b8253a9bb4924d39ac94a36ed2ec97867d274c8724",
+          "bytes": 39029
+        }
+      ]
+    },
+    "sharedBuild": {
+      "sourceCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "sharedCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "BuildShared",
+      "startedUtc": "2026-09-14T07:01:57.2659080Z",
+      "finishedUtc": "2026-09-14T07:02:10.7172353Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/result.json",
+        "sha256": "13a9bf43ff7dec3ec6769fa665ba43063d428c39b5e5196846624d2ac14f2757",
+        "bytes": 599
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/stdout.txt",
+        "sha256": "da5d55e4c454415e9ab0a9e4d0be7014d032ebb28f5908f15e0a39c86d45849d",
+        "bytes": 84244
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 88,
+        "errors": 0,
+        "sdkElapsed": "00:00:11.21"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1010",
+        "CA1305",
+        "CA1859",
+        "CA1861",
+        "CA2016",
+        "CS0649",
+        "CS1573",
+        "CS1584",
+        "CS1591",
+        "CS1658",
+        "CS1711",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 88,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": []
+    },
+    "sharedTests": {
+      "sourceCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "sharedCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "TestShared",
+      "startedUtc": "2026-09-14T07:02:40.2531393Z",
+      "finishedUtc": "2026-09-14T07:02:53.2858431Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/result.json",
+        "sha256": "2f09f27fd9fd86c748ec0878b75dc00230805cc574913737fe49db8eeb50928d",
+        "bytes": 598
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/stdout.txt",
+        "sha256": "632ca73eb661f7ca40bfb177bfbcd84e22d3e8c062bda83ba8301f2f764f464f",
+        "bytes": 1141
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 422,
+        "failed": 0,
+        "passed": 421,
+        "skipped": 1,
+        "duration": "11s 061ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-application.json",
+          "sha256": "504d66a8a3053577bedd4fa003cdd3081cdac5bd5e7570d99e9557504d782c42",
+          "bytes": 15255
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-tests.json",
+          "sha256": "ecb1a62bbc8e693c6e553d8a34f3f4ec79acd16848129392fbc4b5f56c9928b1",
+          "bytes": 16907
+        }
+      ]
+    }
+  },
+  "attemptHistory": {
+    "AWT-Build-1": {
+      "sourceCommit": "a010c57213b340ac1d1fa1536371242b4594730e",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T06:49:23.0045725Z",
+      "finishedUtc": "2026-09-14T06:50:01.3321236Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-1/result.json",
+        "sha256": "7c1ef80c8a59e429f15a11973e4e5c1ae36ecb6595b0a1662a0fd8f070770dae",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-1/stdout.txt",
+        "sha256": "aecf7b473a57a0cfd4a271fd45f552b9b29815d8083ff40dc79ed18977de8f56",
+        "bytes": 46288
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 52,
+        "errors": 0,
+        "sdkElapsed": "00:00:35.76"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1010",
+        "CA1305",
+        "CA1859",
+        "CA1861",
+        "CA2014",
+        "CA2016",
+        "CS0649",
+        "CS1573",
+        "CS1584",
+        "CS1591",
+        "CS1658",
+        "CS1711",
+        "S108",
+        "S3877",
+        "S5034",
+        "S6966",
+        "S8949",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 52,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmFileSourceAdapterTests.cs(139,13): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmFileSourceAdapterTests.cs(57,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(108,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(111,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(112,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(113,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(87,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(95,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(96,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(97,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(98,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(99,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]"
+      ],
+      "additionalPdbReceipts": []
+    },
+    "AWT-Build-2": {
+      "sourceCommit": "2fb0a537349cf1564eb6ca3b41407fa6eb1ea754",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T06:53:24.4461704Z",
+      "finishedUtc": "2026-09-14T06:53:46.2403499Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-2/result.json",
+        "sha256": "d7e7e4c820ae03917a7c9edc62674595c60483c9caac36971315cc8e8b8481dc",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-2/stdout.txt",
+        "sha256": "a759003074ae36ac6f2689344028197348b499c8375e24e4d36afbc03e299ebc",
+        "bytes": 23282
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 27,
+        "errors": 0,
+        "sdkElapsed": "00:00:18.98"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1861",
+        "CA2014",
+        "CA2016",
+        "S108",
+        "S3877",
+        "S5034",
+        "S6966",
+        "S8949",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 27,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmFileSourceAdapterTests.cs(142,13): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(108,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(111,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(112,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(113,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(87,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(95,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(96,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(97,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(98,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(99,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]"
+      ],
+      "additionalPdbReceipts": []
+    },
+    "AWT-Build-3": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T06:55:01.5951692Z",
+      "finishedUtc": "2026-09-14T06:55:23.4610611Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/result.json",
+        "sha256": "8fa31089e2b660b87db93807e5e67cba75d1dbdb99eab0963e3713f02bb74653",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/stdout.txt",
+        "sha256": "c982b72a268bbc00fba4f121ceda75fa04727a6c45054092743df52e7e91e066",
+        "bytes": 22610
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Build-3/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 26,
+        "errors": 0,
+        "sdkElapsed": "00:00:19.44"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1861",
+        "CA2014",
+        "CA2016",
+        "S108",
+        "S3877",
+        "S5034",
+        "S6966",
+        "S8949",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 26,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(108,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(111,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(112,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(113,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(87,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(95,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(96,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(97,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(98,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Audio\\WavePcmSourceAdapterTests.cs(99,21): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]"
+      ],
+      "additionalPdbReceipts": []
+    },
+    "AWT-Tests-1": {
+      "sourceCommit": "a010c57213b340ac1d1fa1536371242b4594730e",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T06:50:11.5874613Z",
+      "finishedUtc": "2026-09-14T06:50:22.3225922Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-1/result.json",
+        "sha256": "cb387a93e595ef395cafcdcd8e305ffeb0b524320d944af8a2c49b56c1429941",
+        "bytes": 595
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-1/stdout.txt",
+        "sha256": "001ec3219c9d4e99aa836c1836ed8c2fd24d0edd5863d34c41e7e11eea10ca94",
+        "bytes": 36580
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 803,
+        "failed": 0,
+        "passed": 612,
+        "skipped": 191,
+        "duration": "8s 400ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": []
+    },
+    "AWT-Tests-2": {
+      "sourceCommit": "2fb0a537349cf1564eb6ca3b41407fa6eb1ea754",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T06:54:07.1449987Z",
+      "finishedUtc": "2026-09-14T06:54:14.3751024Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-2/result.json",
+        "sha256": "bab4d4eaced0cd930cd3166a83e5ede69628af7fcb39b0294a3e67c241bb50cd",
+        "bytes": 595
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-2/stdout.txt",
+        "sha256": "819111391b724c4dbe90ed9a2ba5db086ea7039d3856302f42b9e6a66d629c59",
+        "bytes": 36580
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 803,
+        "failed": 0,
+        "passed": 612,
+        "skipped": 191,
+        "duration": "5s 657ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": []
+    },
+    "AWT-Tests-3": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T06:59:30.5904918Z",
+      "finishedUtc": "2026-09-14T06:59:43.0640142Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/result.json",
+        "sha256": "14767296f77ed956d2cda25f40e24cde5adb497dd2b4e77f573e7faa94c18f35",
+        "bytes": 595
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/stdout.txt",
+        "sha256": "edf8484ac6da694a66622ec8c651659edfd50a9109cb4d77cc06b6d1af2abc47",
+        "bytes": 36580
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 804,
+        "failed": 0,
+        "passed": 613,
+        "skipped": 191,
+        "duration": "7s 603ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-application.json",
+          "sha256": "6e2f12c2e47610afd8475eb48cc89cd2e808c472c119053f561866b44fe48677",
+          "bytes": 92160
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-tests.json",
+          "sha256": "43e3e3fc89280887f9e160b8253a9bb4924d39ac94a36ed2ec97867d274c8724",
+          "bytes": 39029
+        }
+      ]
+    },
+    "GUI-Build-1": {
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildGui",
+      "startedUtc": "2026-09-14T07:00:04.1883069Z",
+      "finishedUtc": "2026-09-14T07:01:22.0789706Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/result.json",
+        "sha256": "682a06a7a0b83fdb91ebea7e767cb78b4e78e39e112ac773531a153a05009e63",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/stdout.txt",
+        "sha256": "39462c57ba5042ce6b1d5f898c7b366ac84e6d5552fb6d854a17e55368abfbfb",
+        "bytes": 26768
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 26,
+        "errors": 0,
+        "sdkElapsed": "00:01:13.75"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1068",
+        "CA1859",
+        "CA2012",
+        "CA2014",
+        "CA2016",
+        "S108",
+        "S2292",
+        "S2325",
+        "S3358",
+        "S6966",
+        "S8949"
+      ],
+      "uniqueDiagnosticCount": 26,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-AweMultitool.json",
+          "sha256": "d5dc1979e1a934bb9efd2dfbb7c20b41a7cf13bcef9e726ed7bb35defe487fd3",
+          "bytes": 127430
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-SharpGLTF.Core.json",
+          "sha256": "8dab9eca374beff6e99b981fef1557e635a990a5c177c8102d75ba1091fc0e6e",
+          "bytes": 43525
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Core.json",
+          "sha256": "8cbc2b218ccdcac8903f755ab8e5d0b8395c960086dc6625f96430e61ba9600a",
+          "bytes": 56527
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Media.json",
+          "sha256": "e906b29ed369472279bdf577770e0152be6f4644eb270455fe6c1aeca7593443",
+          "bytes": 16440
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "sha256": "df6a96a84f9fca6fca08972fea1a2830d07fb4db667898fe654c46b1d89c17f2",
+          "bytes": 20129
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.json",
+          "sha256": "8cac5f1806476daa5fc0e4e9dfad65c3993a579fe9119aea6f9e186b2196c39e",
+          "bytes": 39182
+        }
+      ]
+    },
+    "Shared-Build-1": {
+      "sourceCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "BuildShared",
+      "startedUtc": "2026-09-14T06:47:00.1411361Z",
+      "finishedUtc": "2026-09-14T06:47:16.3252445Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-1/result.json",
+        "sha256": "531be38db3860e04314430e6795d5e9f4766b4912aa7d538939f4110cb282c38",
+        "bytes": 599
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-1/stdout.txt",
+        "sha256": "a4813e1801bb36de5159b48d88eca825c009baa2c9a12a6b126ef23895392efb",
+        "bytes": 84245
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 88,
+        "errors": 0,
+        "sdkElapsed": "00:00:13.94"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1010",
+        "CA1305",
+        "CA1859",
+        "CA1861",
+        "CA2016",
+        "CS0649",
+        "CS1573",
+        "CS1584",
+        "CS1591",
+        "CS1658",
+        "CS1711",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 88,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": []
+    },
+    "Shared-Build-2": {
+      "sourceCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "sharedCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "BuildShared",
+      "startedUtc": "2026-09-14T07:01:57.2659080Z",
+      "finishedUtc": "2026-09-14T07:02:10.7172353Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/result.json",
+        "sha256": "13a9bf43ff7dec3ec6769fa665ba43063d428c39b5e5196846624d2ac14f2757",
+        "bytes": 599
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/stdout.txt",
+        "sha256": "da5d55e4c454415e9ab0a9e4d0be7014d032ebb28f5908f15e0a39c86d45849d",
+        "bytes": 84244
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Build-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build": {
+        "warnings": 88,
+        "errors": 0,
+        "sdkElapsed": "00:00:11.21"
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [
+        "CA1010",
+        "CA1305",
+        "CA1859",
+        "CA1861",
+        "CA2016",
+        "CS0649",
+        "CS1573",
+        "CS1584",
+        "CS1591",
+        "CS1658",
+        "CS1711",
+        "xUnit1051"
+      ],
+      "uniqueDiagnosticCount": 88,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": []
+    },
+    "Shared-Tests-1": {
+      "sourceCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "TestShared",
+      "startedUtc": "2026-09-14T06:47:40.3078026Z",
+      "finishedUtc": "2026-09-14T06:48:09.5722287Z",
+      "exitCode": 2,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-1/result.json",
+        "sha256": "eb91e2fafa9f71f7ce38d80ff3d549aa25471de49a8c3ed7cf603bba338f4f1a",
+        "bytes": 598
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-1/stdout.txt",
+        "sha256": "734b2723164af43bb759424aa1a14d5c4a5b75928081772e1fec95abfa232e38",
+        "bytes": 4599
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Failed",
+        "total": 422,
+        "failed": 3,
+        "passed": 418,
+        "skipped": 1,
+        "duration": "27s 182ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessRunnerTests.LargeStdoutAndStderrDrainConcurrently",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessRunnerTests.StdoutEofBoundsCompletionAndReapsLiveParentTree",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessRunnerTests.StdoutEofFixtureClosesThePipeWithoutExitingItsProcesses"
+      ],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/Shared-Tests-1/pdb-tests.json",
+          "sha256": "34f882e4bb1a5a0e0835884657be8a1ee821a585ae9d5c5a9207a504f2cf0646",
+          "bytes": 16907
+        }
+      ]
+    },
+    "Shared-Tests-2": {
+      "sourceCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "sharedCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+      "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+      "mode": "TestShared",
+      "startedUtc": "2026-09-14T07:02:40.2531393Z",
+      "finishedUtc": "2026-09-14T07:02:53.2858431Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/result.json",
+        "sha256": "2f09f27fd9fd86c748ec0878b75dc00230805cc574913737fe49db8eeb50928d",
+        "bytes": 598
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/stdout.txt",
+        "sha256": "632ca73eb661f7ca40bfb177bfbcd84e22d3e8c062bda83ba8301f2f764f464f",
+        "bytes": 1141
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "tests": {
+        "status": "Passed",
+        "total": 422,
+        "failed": 0,
+        "passed": 421,
+        "skipped": 1,
+        "duration": "11s 061ms",
+        "arguments": [
+          "--explicit",
+          "off",
+          "--parallel",
+          "none"
+        ]
+      },
+      "failedTestNames": [],
+      "diagnosticCodes": [],
+      "uniqueDiagnosticCount": 0,
+      "scopedDiagnostics": [],
+      "additionalPdbReceipts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-application.json",
+          "sha256": "504d66a8a3053577bedd4fa003cdd3081cdac5bd5e7570d99e9557504d782c42",
+          "bytes": 15255
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-tests.json",
+          "sha256": "ecb1a62bbc8e693c6e553d8a34f3f4ec79acd16848129392fbc4b5f56c9928b1",
+          "bytes": 16907
+        }
+      ]
+    }
+  },
+  "sharedProductionIdentity": {
+    "awtPinnedSharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+    "testedSharedCommit": "b9d869a47cc92427018e24bcd7fef58d1fb4fe51",
+    "awtPinSrcTree": "76f9a7ab593c7b4d170ffb4f098697081f86b328",
+    "testedSrcTree": "76f9a7ab593c7b4d170ffb4f098697081f86b328",
+    "identicalProductionSrcTree": true,
+    "changedPaths": [
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs"
+    ],
+    "verification": "Read-only Git object comparison; no checkout or source mutation"
+  },
+  "reviews": {
+    "sharedPcm": {
+      "receipt": {
+        "path": ".worktrees/media-process-v1/TestOutput/pcm-wave-reader-20260914/review.json",
+        "sha256": "8b413c43ab31961f9ae616b05f1400e9bf352e366021a3956bebb879455b1fc2",
+        "bytes": 41315
+      },
+      "schema": "shared-pcm-wave-reader-scoped-review-v1",
+      "scope": "Only the two new portable metadata types and their three new test files. Existing PCM decoding/ownership implementation reused. No SDK, test executable, GUI or desktop run by this reviewer.",
+      "sourceBindings": [
+        {
+          "path": "src/Slfx77.Multitool.Media/Audio/PcmWaveInfo.cs",
+          "reviewedSha256": "f8b31fab8946fb11983840f978a51b0cb441227b4dfb379700cd12ac91eda6b7",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media/Audio/PcmWaveReader.cs",
+          "reviewedSha256": "8e4cb13ea362a2aa7ffc44cb89756fec4a524541a6bfea6e3a7795aea6b51c32",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/PcmWaveFixture.cs",
+          "reviewedSha256": "4b9a0afee3661ce26ecec1f059a9d97a44e7e411f182c65c23e6d0f630e1db90",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/PcmWaveTestStream.cs",
+          "reviewedSha256": "d787364bcdba0068c319ef78c4148cc951ecfbaab80a16d65c444b398b4cd8bd",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/PcmWaveReaderTests.cs",
+          "reviewedSha256": "85b0a3d3a6b4abfda93791140c3a8bd5c5be9bb1a9a2d21b143b56ed568173e2",
+          "matchesCurrentSource": true
+        }
+      ],
+      "reviewStatusIsHistorical": true,
+      "intendedTrackedPath": "docs/validation/pcm-wave-reader-review-20260914.json",
+      "lfNormalizedContentSha256": "3c1eda42740cda79eb40edba785aa0e6d9d3ba11625972b1529b875f25df5416",
+      "trackedCopyReceipt": {
+        "path": "docs/validation/pcm-wave-reader-review-20260914.json",
+        "sha256": "3c1eda42740cda79eb40edba785aa0e6d9d3ba11625972b1529b875f25df5416",
+        "bytes": 40718
+      }
+    },
+    "processFixture": {
+      "receipt": {
+        "path": ".worktrees/media-process-v1/TestOutput/media-process-fixture-diagnostic-20260914/review.json",
+        "sha256": "a38fd4b75fad4040ba0a79a7af9286fb4dfe3ce4fca46b702817f244e71d6fe2",
+        "bytes": 9271
+      },
+      "schema": "shared-process-fixture-correction-review-v1",
+      "scope": "One fixture source file only; production runner and test assertions unchanged. No SDK or GUI execution. Hidden non-SDK diagnostic shell probes use only owned parents/children and reap them.",
+      "sourceBindings": [
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+          "reviewedSha256": "e2d1d0a79f1a881216a7c41383c2f47803ae2b48b4c912c5cfd70852c7e9ce28",
+          "matchesCurrentSource": true
+        }
+      ],
+      "reviewStatusIsHistorical": true,
+      "intendedTrackedPath": "docs/validation/media-process-fixture-review-20260914.json",
+      "lfNormalizedContentSha256": "9bfe8e10594653c4b467d71416ab89fd6c2180217a4d8fdfe862bd1079404994",
+      "trackedCopyReceipt": {
+        "path": "docs/validation/media-process-fixture-review-20260914.json",
+        "sha256": "9bfe8e10594653c4b467d71416ab89fd6c2180217a4d8fdfe862bd1079404994",
+        "bytes": 9162
+      }
+    },
+    "awtIntegration": {
+      "receipt": {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\archive-waveform-integration-20260914\\review.json",
+        "sha256": "ea333ee68fe46152d3172d48a78b48482a67719b58ae2b4cdc5b3b2af3db4f88",
+        "bytes": 19506
+      },
+      "schema": "scoped-source-callable-review-v1",
+      "scope": "Only the Archive WAVE/file-PCM integration delta relative to 6e56786, including image contextual visibility; five named methods, three nested lambdas and two changed field initializers. No claim that entire classes or new tests were audited here.",
+      "sourceBindings": [
+        {
+          "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+          "reviewedSha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+          "reviewedSha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451",
+          "matchesCurrentSource": true
+        }
+      ],
+      "reviewStatusIsHistorical": true,
+      "intendedTrackedPath": "docs/validation/awt-archive-waveform-integration-review-20260914.json",
+      "lfNormalizedContentSha256": "ea333ee68fe46152d3172d48a78b48482a67719b58ae2b4cdc5b3b2af3db4f88",
+      "trackedCopyReceipt": {
+        "path": "docs/validation/awt-archive-waveform-integration-review-20260914.json",
+        "sha256": "ea333ee68fe46152d3172d48a78b48482a67719b58ae2b4cdc5b3b2af3db4f88",
+        "bytes": 19506
+      }
+    },
+    "awtTests": {
+      "receipt": {
+        "path": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\TestOutput\\wave-pcm-file-tests-20260914\\review-v3.json",
+        "sha256": "e192eef4be57a73126af687e881f59b2e7d2e4a8c7a093a8f2bf28f8f6e3d273",
+        "bytes": 41489
+      },
+      "schema": "awt-wave-pcm-file-tests-callable-review-v3",
+      "scope": "Only the two file-backed WAVE adapter test/fixture files:15 authored method/constructor bodies, with6 assertion lambdas accounted separately. Production integration and shared reader reviews belong to their owners.",
+      "sourceBindings": [
+        {
+          "path": "tests/AweMultitool.Tests/Core/Formats/Audio/WavePcmFileSourceAdapterTests.cs",
+          "reviewedSha256": "7940a6cea5fbfb6067789d38d70f18471b64df6b4f9d31ae172af105a2a12b26",
+          "matchesCurrentSource": true
+        },
+        {
+          "path": "tests/AweMultitool.Tests/Core/Formats/Audio/WavePcmFileFixture.cs",
+          "reviewedSha256": "74f2f173cda76786a0366485abc22a0c560235c89f246da404c0e9722028130e",
+          "matchesCurrentSource": true
+        }
+      ],
+      "reviewStatusIsHistorical": true,
+      "intendedTrackedPath": "docs/validation/awt-wave-pcm-file-tests-review-20260914.json",
+      "lfNormalizedContentSha256": "e192eef4be57a73126af687e881f59b2e7d2e4a8c7a093a8f2bf28f8f6e3d273",
+      "trackedCopyReceipt": {
+        "path": "docs/validation/awt-wave-pcm-file-tests-review-20260914.json",
+        "sha256": "e192eef4be57a73126af687e881f59b2e7d2e4a8c7a093a8f2bf28f8f6e3d273",
+        "bytes": 41489
+      }
+    }
+  },
+  "testPdbCorrespondence": {
+    "awtTests": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-tests.json",
+        "sha256": "43e3e3fc89280887f9e160b8253a9bb4924d39ac94a36ed2ec97867d274c8724",
+        "bytes": 39029
+      },
+      "AssemblySha256": "B2CA1A0EED7877227A10B05EC5624033E2E1E4D4B579CCB437051D0D85775248",
+      "PdbSha256": "DDB3BB6520B32483BFFD25663F46B5BD7B7C10A69BDC6EE7DC4289B79D1869D7",
+      "VerifiedSourceFiles": 120,
+      "VirtualGeneratedDocuments": 0
+    },
+    "awtApplication": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AWT-Tests-3/pdb-application.json",
+        "sha256": "6e2f12c2e47610afd8475eb48cc89cd2e808c472c119053f561866b44fe48677",
+        "bytes": 92160
+      },
+      "AssemblySha256": "D8F10BBDFA896A3E0BCDCFBE14759D076965DD4307CEC3C001F2359213734821",
+      "PdbSha256": "3B7B41BEFAA05A60664A281FFE3E8CB3FEC4F1BAE6CFC4CC449539F1C6162094",
+      "VerifiedSourceFiles": 259,
+      "VirtualGeneratedDocuments": 26
+    },
+    "sharedTests": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-tests.json",
+        "sha256": "ecb1a62bbc8e693c6e553d8a34f3f4ec79acd16848129392fbc4b5f56c9928b1",
+        "bytes": 16907
+      },
+      "AssemblySha256": "1BAD76E9CB6D5C54E81AFE7A38D36D12BFD201E5E00E0D461E8F661535509C44",
+      "PdbSha256": "5A5A5C98783C24D4A2809FE5B3DDBA30C80F14F54CBFA34F28F7CF9082AE3455",
+      "VerifiedSourceFiles": 51,
+      "VirtualGeneratedDocuments": 0
+    },
+    "sharedMedia": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Shared-Tests-2/pdb-application.json",
+        "sha256": "504d66a8a3053577bedd4fa003cdd3081cdac5bd5e7570d99e9557504d782c42",
+        "bytes": 15255
+      },
+      "AssemblySha256": "9D997DA1ACBA2B87D037A91D6A8C9A58BD64E841B3CADE58A10B8754F4CA1DFA",
+      "PdbSha256": "725C2472D61D62B18DDDBA055A13B845FACCE25CC94F08A11548261CB4915B4E",
+      "VerifiedSourceFiles": 47,
+      "VirtualGeneratedDocuments": 0
+    }
+  },
+  "guiPayload": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/payload-correspondence.json",
+      "sha256": "67d4abf812ea19de2fc1b438f29873ada20b1c3aa565eb3f8b4aecb9bc802ec8",
+      "bytes": 113802
+    },
+    "fileCount": 638,
+    "bytes": 248820445,
+    "pdbCorrespondence": [
+      {
+        "name": "AweMultitool",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-AweMultitool.json",
+            "sha256": "d5dc1979e1a934bb9efd2dfbb7c20b41a7cf13bcef9e726ed7bb35defe487fd3",
+            "bytes": 127430
+          },
+          "AssemblySha256": "3F49F69E0C396833F6C78460B7D95D205002ADEFF3E97FE2C5DD8E51D7A9B4AE",
+          "PdbSha256": "C501E367F0333C868EBB83928ED34DBA6EBCCE68615FC84B4E1523F1A33E4235",
+          "VerifiedSourceFiles": 332,
+          "VirtualGeneratedDocuments": 52
+        }
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-SharpGLTF.Core.json",
+            "sha256": "8dab9eca374beff6e99b981fef1557e635a990a5c177c8102d75ba1091fc0e6e",
+            "bytes": 43525
+          },
+          "AssemblySha256": "CB23BD6B62685980C24F90DB16BE3883341522673FDBA23E2C03673116746638",
+          "PdbSha256": "1A52B50CE8D8FE1686EF80C600D12393A0C92411992CF4D8FDCDE928F4C3B0DB",
+          "VerifiedSourceFiles": 118,
+          "VirtualGeneratedDocuments": 0
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Core.json",
+            "sha256": "8cbc2b218ccdcac8903f755ab8e5d0b8395c960086dc6625f96430e61ba9600a",
+            "bytes": 56527
+          },
+          "AssemblySha256": "91BFADF98A09C3B08F54EAC492A18259220D5D2B4B2AE3546026B82E3242B975",
+          "PdbSha256": "3595E34D6B368E2E37401E2A7F868AB2363F1002DDA69447A690104042C2B91A",
+          "VerifiedSourceFiles": 143,
+          "VirtualGeneratedDocuments": 17
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.Media.json",
+            "sha256": "e906b29ed369472279bdf577770e0152be6f4644eb270455fe6c1aeca7593443",
+            "bytes": 16440
+          },
+          "AssemblySha256": "1E7D5F2B6B1311C3732BDF8F6B2BE0614B0256D5F6AB0A6C92B49E2E55A8F0ED",
+          "PdbSha256": "0B4D0B1FF543A2C4CD75F356FE5579E068B9EE08453C6A7A3CE80196812927B2",
+          "VerifiedSourceFiles": 47,
+          "VirtualGeneratedDocuments": 0
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.json",
+            "sha256": "8cac5f1806476daa5fc0e4e9dfad65c3993a579fe9119aea6f9e186b2196c39e",
+            "bytes": 39182
+          },
+          "AssemblySha256": "904F77695C77C327B8993031608E582BA908B709F4DCAE4EFB119093709D646E",
+          "PdbSha256": "27509B46F03ADE9D8362DDEC5438251501FD7FFD94AF2D69F31F03C68C542B02",
+          "VerifiedSourceFiles": 76,
+          "VirtualGeneratedDocuments": 25
+        }
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "correspondence": {
+          "receipt": {
+            "path": "TestOutput/archive-waveform-20260914/GUI-Build-1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+            "sha256": "df6a96a84f9fca6fca08972fea1a2830d07fb4db667898fe654c46b1d89c17f2",
+            "bytes": 20129
+          },
+          "AssemblySha256": "AC70B0913E17A7B18A6FE44F018EC483FE196A6ACDA62E8A90B717B0305A04DA",
+          "PdbSha256": "76F82BB2E626106F1706E96C91D157B66CF97430A0F65A503770A795C164FB8F",
+          "VerifiedSourceFiles": 53,
+          "VirtualGeneratedDocuments": 2
+        }
+      }
+    ],
+    "verificationScope": "Existing build/PDB receipts and native pre/postflight hashes, not a fresh payload copy or launch by this aggregator"
+  },
+  "guiAcceptance": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/GUI-1/acceptance.json",
+      "sha256": "d6282f774fe2ab3204f1d04746cc5b33018c85f03325ed16ece0a9c92f96638f",
+      "bytes": 32184
+    },
+    "evidence": {
+      "schema": "awt-archive-waveform-native-v1",
+      "startedUtc": "2026-09-14T07:03:11.9401749Z",
+      "harnessPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\run-archive-waveform.ps1",
+      "harnessSha256": "FB60A8151858B674801BF3E4E3609AF8DA3AC561834B49D91CF395C14ADFC08D",
+      "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+      "executableSha256": "F2E86A5A9170A9B6568D9559BC4CAF79F6DC4E1881F0A6BB88F381D4AC55AC38",
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "sourceStatus": [],
+      "fixtureASha256": "363580551FC00678950D531AC6BDF7920A1749A022389C2038156B64E5F47D9C",
+      "fixtureBSha256": "7ED1E497248DA16A692B880534894202CA2211BDB1739DEE035002694F44DF6D",
+      "limitations": [
+        "No release-readiness claim. Exact payload files checked against separately recorded build/PDB receipt.",
+        "UIA RangeValue changes exercise actual waveform seeks and stock transport readback; physical pointer clicking/dragging/hover and keyboard seeking are not tested here.",
+        "Captured geometry requires image review. Independent input PCM peaks and channel count do not by themselves establish rendered peak geometry.",
+        "Small sources may finish before replacement; this does not prove in-flight decoder cancellation or long/unknown-duration behavior.",
+        "All fixtures are seekable PCM. Unsupported waveform formats and nonseekable native sources remain separate gates.",
+        "View runtime identity retention does not directly measure native player or envelope object identity.",
+        "No persistent waveform-envelope cache or streaming-memory benchmark is asserted."
+      ],
+      "payloadCorrespondence": {
+        "sha256": "67D4ABF812EA19DE2FC1B438F29873ADA20B1C3AA565EB3F8B4AECB9BC802EC8",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\GUI-Build-1\\payload-correspondence.json",
+        "verifiedFiles": 638
+      },
+      "fixtures": [
+        {
+          "record": {
+            "id": "records/00000003",
+            "name": "audio/voice.wav",
+            "exportPath": "audio/voice.wav",
+            "bytes": 64044,
+            "storedBytes": 64044,
+            "compressed": false,
+            "readable": true,
+            "sha256": "bff9ae2d1c0defb0f2b9070f43439fcb723621dbeb1cca5e2dbadcd9bfb13c68",
+            "audio": {
+              "sampleRate": 8000,
+              "channels": 1,
+              "durationSeconds": 4.0,
+              "silent": true
+            }
+          },
+          "manifestSha256": "A50FE3362D9C8BA52CEE70C7F8781FAF5453B47A525581D53E89466D81E78944",
+          "manifest": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-a\\expected.json",
+          "header": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\fixture-a\\data1.hdr",
+          "volumeSha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35"
+        },
+        {
+          "record": {
+            "id": "records/00000003",
+            "name": "audio/voice.wav",
+            "exportPath": "audio/voice.wav",
+            "bytes": 256044,
+            "storedBytes": 929,
+            "compressed": true,
+            "readable": true,
+            "sha256": "b6160101d1e7ed85c5c975e8d3cf7f26ed0c5000bb5d047581d89c9cb1146dcd",
+            "audio": {
+              "sampleRate": 8000,
+              "channels": 2,
+              "durationSeconds": 8.0,
+              "silent": false
+            }
+          },
+          "manifestSha256": "CD918AEF55D2A4BD03BA1E03B413A52A6F4A916A9246B8B991D2E4EB6F517BF3",
+          "manifest": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\fixture-stereo\\expected.json",
+          "header": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\fixture-stereo\\data1.hdr",
+          "volumeSha256": "87bd7e9fd1f9421f54206a65fe09db4d7033f4fd36cb70680d9dad01c1517001"
+        }
+      ],
+      "finishedUtc": "2026-09-14T07:03:25.1880206Z",
+      "failure": null,
+      "cleanupFailures": [],
+      "checks": [
+        {
+          "name": "owned-window-activation",
+          "utc": "2026-09-14T07:03:13.7856059Z",
+          "data": {
+            "stage": "already-foreground",
+            "expectedHwnd": 8328438,
+            "expectedPid": 50156,
+            "foregroundBefore": 8328438
+          }
+        },
+        {
+          "name": "navigation-ready",
+          "utc": "2026-09-14T07:03:14.0666970Z",
+          "data": {
+            "id": "Navigation.Settings",
+            "destination": "Settings.Theme",
+            "selected": true
+          }
+        },
+        {
+          "name": "language-choice",
+          "utc": "2026-09-14T07:03:14.1988813Z",
+          "data": {
+            "runtimeId": [
+              42,
+              32312582,
+              4,
+              120
+            ],
+            "id": "Settings.Language.en-US"
+          }
+        },
+        {
+          "name": "navigation-ready",
+          "utc": "2026-09-14T07:03:14.2717202Z",
+          "data": {
+            "id": "Explore.assets",
+            "destination": "Archive.Entries",
+            "selected": true
+          }
+        },
+        {
+          "name": "image-context-excludes-audio",
+          "utc": "2026-09-14T07:03:14.7143475Z",
+          "data": {
+            "index": 0,
+            "details": "textures/red/same.png\nIdentity: records/00000000\nVolume 1 · offset 0\nDecoded 139 bytes · stored 139 bytes\nExport path: textures/red/same.entry-00000000.png\nConflicting authored paths remain distinct; the export name includes the record index."
+          }
+        },
+        {
+          "name": "waveform-ready",
+          "utc": "2026-09-14T07:03:15.3127573Z",
+          "data": {
+            "status": "Waveform: 1 channels",
+            "caption": "0:00 / 0:04",
+            "waveformFraction": 0.0,
+            "stockFraction": 0.0,
+            "playName": "Play",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1420.0,
+              551.0,
+              561.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "capture-silence-waveform",
+          "utc": "2026-09-14T07:03:15.8987416Z",
+          "data": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\GUI-1\\silence-waveform.png",
+            "sha256": "0d4cbd1be9623b84960e0e7badd601dd63b80232d928c8885c794d6f417305d0",
+            "size": [
+              1484,
+              932
+            ],
+            "passiveCapture": true,
+            "samples": 1,
+            "galleryColorCounts": [],
+            "galleryPixelsReady": null
+          }
+        },
+        {
+          "name": "waveform-seek",
+          "utc": "2026-09-14T07:03:16.6581377Z",
+          "data": {
+            "requestedFraction": 0.5,
+            "playing": false,
+            "observed": {
+              "status": "Waveform: 1 channels",
+              "caption": "0:02 / 0:04",
+              "waveformFraction": 0.5,
+              "stockFraction": 0.5,
+              "playName": "Play",
+              "canSeek": true,
+              "previewRuntimeId": "42,32312582,4,148",
+              "waveformRuntimeId": "42,32312582,4,136",
+              "seekBounds": [
+                1422.0,
+                551.0,
+                559.0,
+                96.0
+              ],
+              "imageToolsVisible": false
+            }
+          }
+        },
+        {
+          "name": "native-clock-advances",
+          "utc": "2026-09-14T07:03:17.4095313Z",
+          "data": {
+            "status": "Waveform: 1 channels",
+            "caption": "0:00 / 0:04",
+            "waveformFraction": 0.062041675,
+            "stockFraction": 0.062140625,
+            "playName": "Pause",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1422.0,
+              551.0,
+              559.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "waveform-seek",
+          "utc": "2026-09-14T07:03:17.6803235Z",
+          "data": {
+            "requestedFraction": 0.25,
+            "playing": true,
+            "observed": {
+              "status": "Waveform: 1 channels",
+              "caption": "0:01 / 0:04",
+              "waveformFraction": 0.2781823,
+              "stockFraction": 0.279364575,
+              "playName": "Pause",
+              "canSeek": true,
+              "previewRuntimeId": "42,32312582,4,148",
+              "waveformRuntimeId": "42,32312582,4,136",
+              "seekBounds": [
+                1422.0,
+                551.0,
+                559.0,
+                96.0
+              ],
+              "imageToolsVisible": false
+            }
+          }
+        },
+        {
+          "name": "navigation-ready",
+          "utc": "2026-09-14T07:03:17.7506738Z",
+          "data": {
+            "id": "Navigation.Settings",
+            "destination": "Settings.Theme",
+            "selected": true
+          }
+        },
+        {
+          "name": "navigation-ready",
+          "utc": "2026-09-14T07:03:17.8470699Z",
+          "data": {
+            "id": "Explore.assets",
+            "destination": "Archive.Entries",
+            "selected": true
+          }
+        },
+        {
+          "name": "waveform-ready",
+          "utc": "2026-09-14T07:03:18.0585125Z",
+          "data": {
+            "status": "Waveform: 1 channels",
+            "caption": "0:00 / 0:04",
+            "waveformFraction": 0.0,
+            "stockFraction": 0.0,
+            "playName": "Play",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1420.0,
+              551.0,
+              561.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "pane-departure-and-return",
+          "utc": "2026-09-14T07:03:18.0786656Z",
+          "data": {
+            "status": "Waveform: 1 channels",
+            "caption": "0:00 / 0:04",
+            "waveformFraction": 0.0,
+            "stockFraction": 0.0,
+            "playName": "Play",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1420.0,
+              551.0,
+              561.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "native-clock-advances",
+          "utc": "2026-09-14T07:03:18.6312122Z",
+          "data": {
+            "status": "Waveform: 1 channels",
+            "caption": "0:00 / 0:04",
+            "waveformFraction": 0.06068230000000001,
+            "stockFraction": 0.06078125,
+            "playName": "Pause",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1422.0,
+              551.0,
+              559.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "picker",
+          "utc": "2026-09-14T07:03:19.7753820Z",
+          "data": {
+            "ownerChainMatches": true,
+            "folder": false,
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\fixture-stereo\\data1.hdr",
+            "pid": 56172
+          }
+        },
+        {
+          "name": "waveform-ready",
+          "utc": "2026-09-14T07:03:20.3595740Z",
+          "data": {
+            "status": "Waveform: 2 channels",
+            "caption": "0:00 / 0:08",
+            "waveformFraction": 0.0,
+            "stockFraction": 0.0,
+            "playName": "Play",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1420.0,
+              551.0,
+              561.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "capture-opposite-phase-stereo-waveform",
+          "utc": "2026-09-14T07:03:20.6862116Z",
+          "data": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\GUI-1\\opposite-phase-stereo-waveform.png",
+            "sha256": "266fdc32cd1b9620dc07c7976d92f50445c85da1b0a6512f627d97d81d58d37c",
+            "size": [
+              1484,
+              932
+            ],
+            "passiveCapture": true,
+            "samples": 1,
+            "galleryColorCounts": [],
+            "galleryPixelsReady": null
+          }
+        },
+        {
+          "name": "exact-source-replacement",
+          "utc": "2026-09-14T07:03:20.6862703Z",
+          "data": {
+            "expected": {
+              "record": "records/00000003",
+              "wavSha256": "b6160101d1e7ed85c5c975e8d3cf7f26ed0c5000bb5d047581d89c9cb1146dcd",
+              "pcmSha256": "80dffe9b97567a68dc3a7f2d72f84a8cb6a2bfff447bda0cb7d7ab48f29b7960",
+              "sampleRate": 8000,
+              "frames": 64000,
+              "durationSeconds": 8,
+              "channels": 2,
+              "encoding": "signed little-endian PCM16",
+              "exactStereoSumEveryFrame": 0,
+              "normalizedDivisor": 32768,
+              "silentFrameIntervals": [
+                [
+                  0,
+                  8000
+                ],
+                [
+                  56000,
+                  64000
+                ]
+              ],
+              "peaksPerQuarterSecond": [
+                {
+                  "startFrame": 0,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 2000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 4000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 6000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 8000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 10000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 12000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 14000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 16000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 18000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 20000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 22000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 24000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 26000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 28000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 30000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 32000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 34000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 36000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 38000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 40000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 42000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 44000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 46000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 48000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 50000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 52000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 54000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    },
+                    {
+                      "minimumInt16": -12000,
+                      "maximumInt16": 12000
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 56000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 58000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 60000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                },
+                {
+                  "startFrame": 62000,
+                  "frames": 2000,
+                  "channels": [
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    },
+                    {
+                      "minimumInt16": 0,
+                      "maximumInt16": 0
+                    }
+                  ]
+                }
+              ],
+              "generation": "Integer triangle period32; left/right exact opposites; no float/math-library waveform generation.",
+              "limits": "Peak manifest is an independent input oracle. UIA channel caption alone does not prove native geometry; review captured waveform screenshots."
+            },
+            "record": "records/00000003",
+            "observed": {
+              "status": "Waveform: 2 channels",
+              "caption": "0:00 / 0:08",
+              "waveformFraction": 0.0,
+              "stockFraction": 0.0,
+              "playName": "Play",
+              "canSeek": true,
+              "previewRuntimeId": "42,32312582,4,148",
+              "waveformRuntimeId": "42,32312582,4,136",
+              "seekBounds": [
+                1420.0,
+                551.0,
+                561.0,
+                96.0
+              ],
+              "imageToolsVisible": false
+            },
+            "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\fixture-stereo\\data1.hdr"
+          }
+        },
+        {
+          "name": "waveform-seek",
+          "utc": "2026-09-14T07:03:21.7960736Z",
+          "data": {
+            "requestedFraction": 0.5,
+            "playing": false,
+            "observed": {
+              "status": "Waveform: 2 channels",
+              "caption": "0:04 / 0:08",
+              "waveformFraction": 0.5,
+              "stockFraction": 0.5,
+              "playName": "Play",
+              "canSeek": true,
+              "previewRuntimeId": "42,32312582,4,148",
+              "waveformRuntimeId": "42,32312582,4,136",
+              "seekBounds": [
+                1422.0,
+                551.0,
+                559.0,
+                96.0
+              ],
+              "imageToolsVisible": false
+            }
+          }
+        },
+        {
+          "name": "native-clock-advances",
+          "utc": "2026-09-14T07:03:22.8453268Z",
+          "data": {
+            "status": "Waveform: 2 channels",
+            "caption": "0:00 / 0:08",
+            "waveformFraction": 0.031231775,
+            "stockFraction": 0.03240365,
+            "playName": "Pause",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1422.0,
+              551.0,
+              559.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "waveform-seek",
+          "utc": "2026-09-14T07:03:22.9915108Z",
+          "data": {
+            "requestedFraction": 0.25,
+            "playing": true,
+            "observed": {
+              "status": "Waveform: 2 channels",
+              "caption": "0:02 / 0:08",
+              "waveformFraction": 0.2517760375,
+              "stockFraction": 0.2532109375,
+              "playName": "Pause",
+              "canSeek": true,
+              "previewRuntimeId": "42,32312582,4,148",
+              "waveformRuntimeId": "42,32312582,4,136",
+              "seekBounds": [
+                1422.0,
+                551.0,
+                559.0,
+                96.0
+              ],
+              "imageToolsVisible": false
+            }
+          }
+        },
+        {
+          "name": "capture-stereo-after-native-seeks",
+          "utc": "2026-09-14T07:03:23.3681945Z",
+          "data": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\GUI-1\\stereo-after-native-seeks.png",
+            "sha256": "a757e6ea0e38b53c5a9e1faa06caa1322a029da3093555a221f930509b2ec785",
+            "size": [
+              1484,
+              932
+            ],
+            "passiveCapture": true,
+            "samples": 1,
+            "galleryColorCounts": [],
+            "galleryPixelsReady": null
+          }
+        },
+        {
+          "name": "image-context-excludes-audio",
+          "utc": "2026-09-14T07:03:23.5075804Z",
+          "data": {
+            "index": 2,
+            "details": "textures/blue/same.png\nIdentity: records/00000002\nVolume 1 · offset 257\nDecoded 139 bytes · stored 139 bytes\nExport path: textures/blue/same.png\n"
+          }
+        },
+        {
+          "name": "capture-image-after-waveform",
+          "utc": "2026-09-14T07:03:23.8174665Z",
+          "data": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\GUI-1\\image-after-waveform.png",
+            "sha256": "aa4c177336b9cc3006c6d6880afd8a701cecad9ba9eb9b18a7cc99a9e1fdf0ba",
+            "size": [
+              1484,
+              932
+            ],
+            "passiveCapture": true,
+            "samples": 1,
+            "galleryColorCounts": [],
+            "galleryPixelsReady": null
+          }
+        },
+        {
+          "name": "waveform-ready",
+          "utc": "2026-09-14T07:03:24.1659817Z",
+          "data": {
+            "status": "Waveform: 2 channels",
+            "caption": "0:00 / 0:08",
+            "waveformFraction": 0.0,
+            "stockFraction": 0.0,
+            "playName": "Play",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1420.0,
+              551.0,
+              561.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "native-clock-advances",
+          "utc": "2026-09-14T07:03:24.7505659Z",
+          "data": {
+            "status": "Waveform: 2 channels",
+            "caption": "0:00 / 0:08",
+            "waveformFraction": 0.0287291625,
+            "stockFraction": 0.0309921875,
+            "playName": "Pause",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1422.0,
+              551.0,
+              559.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "final-waveform-before-close",
+          "utc": "2026-09-14T07:03:24.8032796Z",
+          "data": {
+            "status": "Waveform: 2 channels",
+            "caption": "0:00 / 0:08",
+            "waveformFraction": 0.0287291625,
+            "stockFraction": 0.0309921875,
+            "playName": "Pause",
+            "canSeek": true,
+            "previewRuntimeId": "42,32312582,4,148",
+            "waveformRuntimeId": "42,32312582,4,136",
+            "seekBounds": [
+              1422.0,
+              551.0,
+              559.0,
+              96.0
+            ],
+            "imageToolsVisible": false
+          }
+        },
+        {
+          "name": "navigation-ready",
+          "utc": "2026-09-14T07:03:24.8698997Z",
+          "data": {
+            "id": "Navigation.Settings",
+            "destination": "Settings.Theme",
+            "selected": true
+          }
+        },
+        {
+          "name": "language-choice",
+          "utc": "2026-09-14T07:03:24.9003228Z",
+          "data": {
+            "runtimeId": [
+              42,
+              32312582,
+              4,
+              117
+            ],
+            "id": "Settings.Language.System"
+          }
+        }
+      ],
+      "close": {
+        "hwndGone": true,
+        "hwnd": 8328438,
+        "exit": 0,
+        "pid": 50156
+      },
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true
+    },
+    "captures": [
+      {
+        "check": "capture-silence-waveform",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/GUI-1/silence-waveform.png",
+          "sha256": "0d4cbd1be9623b84960e0e7badd601dd63b80232d928c8885c794d6f417305d0",
+          "bytes": 175706
+        }
+      },
+      {
+        "check": "capture-opposite-phase-stereo-waveform",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/GUI-1/opposite-phase-stereo-waveform.png",
+          "sha256": "266fdc32cd1b9620dc07c7976d92f50445c85da1b0a6512f627d97d81d58d37c",
+          "bytes": 158804
+        }
+      },
+      {
+        "check": "capture-stereo-after-native-seeks",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/GUI-1/stereo-after-native-seeks.png",
+          "sha256": "a757e6ea0e38b53c5a9e1faa06caa1322a029da3093555a221f930509b2ec785",
+          "bytes": 158100
+        }
+      },
+      {
+        "check": "capture-image-after-waveform",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/GUI-1/image-after-waveform.png",
+          "sha256": "aa4c177336b9cc3006c6d6880afd8a701cecad9ba9eb9b18a7cc99a9e1fdf0ba",
+          "bytes": 143155
+        }
+      }
+    ],
+    "harness": {
+      "path": "TestOutput/archive-waveform-20260914/run-archive-waveform.ps1",
+      "sha256": "fb60a8151858b674801bf3e4e3609af8da3ac561834b49d91cf395c14adfc08d",
+      "bytes": 42540
+    },
+    "visualAssessment": "Screenshots are hash-bound evidence; this generator does not inspect pixels or assert visible geometry quality",
+    "fixtureReceipts": [
+      {
+        "manifest": {
+          "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/expected.json",
+          "sha256": "a50fe3362d9c8ba52cee70c7f8781faf5453b47a525581d53e89466d81e78944",
+          "bytes": 3291
+        },
+        "header": {
+          "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.hdr",
+          "sha256": "363580551fc00678950d531ac6bdf7920a1749a022389c2038156b64e5f47d9c",
+          "bytes": 603
+        },
+        "volume": {
+          "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.cab",
+          "sha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35",
+          "bytes": 64591
+        }
+      },
+      {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/fixture-stereo/expected.json",
+          "sha256": "cd918aef55d2a4bd03ba1e03b413a52a6f4a916a9246b8b991d2e4eb6f517bf3",
+          "bytes": 13383
+        },
+        "header": {
+          "path": "TestOutput/archive-waveform-20260914/fixture-stereo/data1.hdr",
+          "sha256": "7ed1e497248da16a692b880534894202ca2211bdb1739dee035002694f44df6d",
+          "bytes": 603
+        },
+        "volume": {
+          "path": "TestOutput/archive-waveform-20260914/fixture-stereo/data1.cab",
+          "sha256": "87bd7e9fd1f9421f54206a65fe09db4d7033f4fd36cb70680d9dad01c1517001",
+          "bytes": 1438
+        }
+      }
+    ],
+    "rootVisualReview": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/GUI-1/visual-review.json",
+        "sha256": "5c23edc69e0e6255d904a3acfe2047c8766fbf2af129833a90eba28ef5064925",
+        "bytes": 2023
+      },
+      "evidence": {
+        "schema": "awt-waveform-visual-review-v1",
+        "reviewedUtc": "2026-09-14T07:04:35.8199845Z",
+        "reviewer": "root",
+        "method": "Direct inspection of each saved native window screenshot using view_image",
+        "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+        "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+        "screenshots": [
+          {
+            "file": "silence-waveform.png",
+            "observation": "One visible flat channel baseline for four seconds of PCM silence. A row tooltip is visible but does not obscure the waveform.",
+            "sha256": "0D4CBD1BE9623B84960E0E7BADD601DD63B80232D928C8885C794D6F417305D0"
+          },
+          {
+            "file": "opposite-phase-stereo-waveform.png",
+            "observation": "Two separate nonzero min/max bands with flat lead-in and lead-out; no stereo mixdown cancellation. Stock transport is below the waveform and image controls are absent.",
+            "sha256": "266FDC32CD1B9620DC07C7976D92F50445C85DA1B0A6512F627D97D81D58D37C"
+          },
+          {
+            "file": "stereo-after-native-seeks.png",
+            "observation": "Two bands remain after the scripted seek and stop checks; checkbox remains selected. Capture occurs after stop/reset, so the seek-position evidence is the UIA receipt.",
+            "sha256": "A757E6EA0E38B53C5A9E1FAA06CAA1322A029DA3093555A221F930509B2EC785"
+          },
+          {
+            "file": "image-after-waveform.png",
+            "observation": "The expected blue image and transparency grid render with image zoom/filter controls. Audio transport and waveform are hidden; the independent voice.wav export check remains selected.",
+            "sha256": "AA4C177336B9CC3006C6D6880AFD8A701CECAD9BA9EB9B18A7CC99A9E1FDF0BA"
+          }
+        ],
+        "limits": [
+          "Screenshots establish visible channel geometry and contextual controls; they do not measure PCM precision, internal object identity, memory, or in-flight cancellation.",
+          "The singular status reads Waveform: 1 channels; singular localization remains an actionable wording cleanup."
+        ],
+        "passed": true
+      }
+    }
+  },
+  "newCases": {
+    "awtFilePcmAdapter": {
+      "declared": 28,
+      "review": "awtTests",
+      "executionEvidence": "AWT-Tests-3"
+    },
+    "sharedPcmWaveReader": {
+      "declared": 56,
+      "review": "sharedPcm",
+      "executionEvidence": "Shared-Tests-2"
+    },
+    "meaning": "Source-reviewed declared cases included by the selected full ordinary suite, not individually rerun by this generator"
+  },
+  "fixtureArtifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/fixture-stereo/expected.json",
+      "sha256": "cd918aef55d2a4bd03ba1e03b413a52a6f4a916a9246b8b991d2e4eb6f517bf3",
+      "bytes": 13383
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/fixture-stereo/data1.hdr",
+      "sha256": "7ed1e497248da16a692b880534894202ca2211bdb1739dee035002694f44df6d",
+      "bytes": 603
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/fixture-stereo/data1.cab",
+      "sha256": "87bd7e9fd1f9421f54206a65fe09db4d7033f4fd36cb70680d9dad01c1517001",
+      "bytes": 1438
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/create-fixture.py",
+      "sha256": "e4e831de094113d0b7cf1ae3cadca530454e465f7c77b32b34f988a23ec7d47e",
+      "bytes": 3473
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/harness-provenance.json",
+      "sha256": "939e011a3c0295c938b91902826d2c18be6b4ca479a7befd9f4bdc30ad814e1c",
+      "bytes": 836
+    }
+  ],
+  "limitations": [
+    "This aggregator performs only read-only source/log/receipt hashing and Git object comparison; it invokes no SDK, test executable, native UI or decoder.",
+    "The initial Shared three failures remain in attemptHistory. The correction changes only the trusted Windows process fixture, not production runner or test assertions.",
+    "The corrected fixture uses private NT ProcessHandleInformation class51, bounded current-process snapshots and exact CompareObjectHandles identity. Evidence applies to the exercised Windows host only; no undocumented ABI portability claim.",
+    "Shared standard PCM/float admission seeks over sample bodies, uses a small metadata buffer, then opens the existing <=64KiB PCM decoder. Cabinet preview still materializes one record; legacy unsupported WAVE retains whole-file O(B) admission for native compatibility.",
+    "Existing full image-preview allocation and unsupported WAVE/other media limitations remain as documented by source reviews. Thumbnail first-frame bounds do not establish full image-preview bounds.",
+    "No persistent waveform cache, direct compressed-cabinet streaming, Linux/macOS native UI acceptance, public release or whole-program completion is asserted."
+  ],
+  "generator": {
+    "path": "TestOutput/archive-waveform-20260914/aggregate.py",
+    "sha256": "d181b7780ed59d6c7e917f77c7f6255801d81a9b719f44c83b3503a3ae620104",
+    "bytes": 23256
+  }
+}

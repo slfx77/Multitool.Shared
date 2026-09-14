@@ -22,6 +22,13 @@ Windows and portable builds pass, and the ordinary suite passes 585 cases with
 selection/filter retention, live labels, stopped playback after navigation,
 exact and partial exports, source replacement and normal shutdown.
 See [the archive verification](docs/awt-archive-browser-20260914.md).
+The latest AWT payload is `8e0aadc8` / Shared `6c05e3c`: Archive now uses the
+shared streaming WAVE reader and native waveform. Windows/portable builds pass,
+613 portable cases pass with 191 explicit skips, and actual waveform, clock,
+source-replacement and pane-lifecycle checks pass. Shared's full Media suite
+passes 421 cases with one platform skip at `b9d869a`, whose only change after the
+application pin repairs the process test fixture.
+See [the waveform results and limits](docs/archive-waveforms-20260914.md).
 
 Routine full backup generations are suspended following the owner's disk-space
 report. The prepared v21 backup has not run.
@@ -43,10 +50,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared native viewport automation peer; committed at `38179c81a1430c5d2593fde9df5ab44a1b123e72` |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared streaming WAVE reader and process fixture repair; committed at `b9d869a47cc92427018e24bcd7fef58d1fb4fe51`; Media suite 421 passed, one platform skip |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Shared archive presentation and cached image thumbnails at `6e56786d822344114372fbc28a87752dc0f46c17`; current Windows/portable builds and 585 ordinary tests pass. Earlier native geometry acceptance remains at `a58997c` |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Shared Archive waveform adoption at `8e0aadc8d4690b6257564651eedeb07504abeeb1`; current Windows/portable builds, 613 ordinary tests and native waveform checks pass. Earlier native geometry acceptance remains at `a58997c` |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 
@@ -54,10 +61,26 @@ The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
 now checked out at `b089516208ea8e40c8d383f2c6929d5e592ecac0`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT's existing integration checkout now uses its
-Shared `38179c8` pin. All application candidates are clean; OTV and CorpusTool
+Shared `6c05e3c` pin. All application candidates are clean; OTV and CorpusTool
 source are unchanged in this increment. No pushes or releases are included.
 
 ## Implementation history and remaining acceptance
+
+**Current audio checkpoint:** `ArchiveTab.cs` hides image controls except while
+showing a current image and adopts the shared native waveform. Shared
+`Media/Audio/PcmWaveReader.cs` and `PcmWaveInfo.cs` inspect seekable WAVE headers
+without reading sample bodies, then open the existing bounded PCM decoder.
+AWT's `WavePcmSourceAdapter.cs` retains the prepared file through the native
+playback session. All 56 new Shared and 28 new application cases pass within the
+full ordinary suites; the exact current AWT GUI payload passes silent/stereo
+rendering, native-clock seeking, source replacement, retained export selection,
+contextual image controls, stopped playback after navigation and normal close.
+Source-hashed reviews cover the new/changed callables. The initial Shared run's
+three fixture failures remain recorded alongside their correction and passing
+rerun. The implementation checkouts are committed and clean; current records are
+in [the waveform report](docs/archive-waveforms-20260914.md). Streaming original
+cabinet materialization, long/in-flight stress, persistent envelopes and the other
+consumer adapters remain open. No new checkout or backup was created.
 
 **Current AWT browser checkpoint:** archive presentation and bounded image
 thumbnails are committed in the existing AWT integration checkout. Its application

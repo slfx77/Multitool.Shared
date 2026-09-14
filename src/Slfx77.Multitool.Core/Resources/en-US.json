@@ -58,5 +58,7 @@
   "Table.Copy": "Copy",
   "Table.ResizeHint": "Drag to resize; double-click to fit contents",
   "Table.ResizeColumn": "Resize column {0}",
-  "Table.ResizeHelp": "Drag to resize the column, or double-click to fit its contents"
+  "Table.ResizeHelp": "Drag to resize the column, or double-click to fit its contents",
+  "Layout.Panel.Collapse": "Collapse {0}",
+  "Layout.Panel.Expand": "Expand {0}"
 }

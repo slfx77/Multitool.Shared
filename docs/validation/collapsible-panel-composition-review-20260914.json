@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-14",
+  "baselineCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+  "scope": "Concrete shared native side-panel composition, slots and live commands. Controller/clamp changes have their separate scoped review. No complete milestone, SDK or GUI acceptance inferred.",
+  "variables": {
+    "V": "Native visual/template objects created or laid out.",
+    "I": "Automation identity characters.",
+    "T": "Formatted caption characters.",
+    "K": "Resource key/title characters.",
+    "D": "Visual ancestor depth.",
+    "H": "Registered event delegates."
+  },
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
+      "sha256": "4c6d276994e8bf9f9d3b03194f8628701e5e7e2164efb9a08fae4096715cef5a",
+      "bytes": 8832
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml",
+      "sha256": "b394ab968912e157677f4d748c76bce4470ae0e2002656c1475d3c0fba150377",
+      "bytes": 2329
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "sha256": "6a315f477e33f16babab681fe0a08e8f5792465ca9901867244637db173be135",
+      "bytes": 3154
+    }
+  ],
+  "parserHasError": false,
+  "callables": [
+    {
+      "name": "CollapsiblePanel",
+      "kind": "constructor_declaration",
+      "line": 25,
+      "sourceSha256": "bd35aa8a8a39d5198f00a3a9b05a22475e4844e73ce3493c1bc2359abc668f20",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(V) native control/template construction",
+      "auxiliarySpace": "O(V) retained visual objects",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "HeaderContent.get",
+      "kind": "accessor_declaration",
+      "line": 30,
+      "sourceSha256": "43c1090bff158a44932561805e080fa7323a36ad54cfd8e2f34ebc3e19dd8c0a",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "HeaderContent.set",
+      "kind": "accessor_declaration",
+      "line": 31,
+      "sourceSha256": "69c525d4c8360c807d3e607f5ab85c956cb82ee70a177b5db68aec38f79fdf59",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "PanelContent.get",
+      "kind": "accessor_declaration",
+      "line": 37,
+      "sourceSha256": "7fc3ec7609b51837d12da12fbcaf23b429baefd9e09a97c79ab583f7b9e67232",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "PanelContent.set",
+      "kind": "accessor_declaration",
+      "line": 38,
+      "sourceSha256": "f19b76fffa2099b5453a692cf09f28a5311a03b07fd01d1f35b924161c6c6783",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "IsCollapsed",
+      "kind": "property_declaration",
+      "line": 42,
+      "sourceSha256": "e6abd1724afac8aac35e923346bef682658c0ca2a8727552d940ed486574317c",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "Initialize",
+      "kind": "method_declaration",
+      "line": 60,
+      "sourceSha256": "1f8a31da2b6df0c9e1711e3f14267d4eae400b8034c089315cca9ed686010281",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(I + T) local strings, plus shared binding lookup, formatting, native property notifications and controller focus subscription costs",
+      "auxiliarySpace": "O(I + T) strings plus fixed bindings, tooltips, controller and borrowed content graph",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "SetCollapsed",
+      "kind": "method_declaration",
+      "line": 91,
+      "sourceSha256": "c667b52de993d47127b9b2fd82a4ab462b3e234b6145e66bdfd5a94bbb8e3e3d",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(D) delegated focus/visibility validation plus native layout/focus/event-handler costs",
+      "auxiliarySpace": "O(1) local plus controller weak focus state and native layout work",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "Dispose",
+      "kind": "method_declaration",
+      "line": 99,
+      "sourceSha256": "32ac3524730c1b06f5725b9611ddab47945c5fe50571cda91fecd2c8a36a83db",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(H) possible delegate removal plus controller subscription retirement",
+      "auxiliarySpace": "O(1) local plus delegate replacement allocation",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "OnHeaderChanged",
+      "kind": "method_declaration",
+      "line": 114,
+      "sourceSha256": "0f77c786bcbdf91fde2b0f07a260a5112a33f46c9e90609448bffd2cddc0bab3",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(1) local plus native dependency-property/binding/layout notification costs",
+      "auxiliarySpace": "O(1) local; retained slot content belongs to application",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "OnCollapsedChanged",
+      "kind": "method_declaration",
+      "line": 124,
+      "sourceSha256": "a7672aedfe8722920eaf8f1602298b1916a4f49e82616b0d3364e47f06690294",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(H) handler dispatch plus arbitrary subscriber work",
+      "auxiliarySpace": "O(1) local; subscribers external",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "BindCommand",
+      "kind": "method_declaration",
+      "line": 131,
+      "sourceSha256": "171edb24c43f2dc36881c3d301b24d924075e3aab0bfbc971e7494d52d963b68",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
+      "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    },
+    {
+      "name": "Render",
+      "kind": "local_function_statement",
+      "line": 136,
+      "sourceSha256": "fcc1920db035fef102b3c9b6ef6000b7b193b125f3aedfcaaef6077b4d33adcc",
+      "reviewStatus": "reviewed source; runtime pending",
+      "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
+      "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
+    }
+  ],
+  "accounting": {
+    "namedAuthoredBodies": 13,
+    "generatedXamlMethods": "Excluded; XAML bound by full file hash.",
+    "autoEventAccessors": "Compiler generated; no authored event bodies."
+  },
+  "ownership": "Two shared cards and native presenters remain attached. Application owns PanelContent/HeaderContent and localization. Controller attachment is disposed at permanent retirement only. No source/player/settings owner or persistence is added.",
+  "xmlDocumentation": "All authored methods, explicit property wrappers and the local formatting function describe current behavior; native generated members excluded.",
+  "pending": [
+    "Actual native widths/focus/state/disposal and optional splitter probe.",
+    "Actual AWE player continuity during side collapse, navigation stop, localization and keyboard interaction.",
+    "Full application and shared quality inventories/analyzers remain open."
+  ]
+}

@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "baselineCommit": "448d82259b6570e501c8f890ccb73325b4c3ce64",
+  "scope": "Only existing Shared PanelCollapseController and PanelWidthClamp implementation/lifetime extension. Root owns CollapsiblePanel control, consumer adoption and native probe. No SDK, GUI, test or build execution performed for this source review.",
+  "hashDefinition": "SHA-256 of physical UTF-8 file bytes and exact tree-sitter callable declaration spans, with LF-normalized counterparts. Full-file hashes cover XML comments and initializers.",
+  "invalidationPolicy": "Source or declaration changes invalidate corresponding reviews; native evidence must identify the compiled source/payload.",
+  "accounting": {
+    "files": 2,
+    "namedMethodsAndConstructors": 20,
+    "explicitExpressionBodiedGetters": 1,
+    "reviewedExecutableBodies": 21,
+    "anonymousCallbacks": 0,
+    "localFunctions": 0,
+    "eventAccessors": "CollapsedChanged compiler-generated add/remove operations are not separately authored bodies."
+  },
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "physicalSha256": "7bd667baceae27927e39bc26b9a41e94efb5059ca267aa8f8f34c8811b28584c",
+      "lfSha256": "7bd667baceae27927e39bc26b9a41e94efb5059ca267aa8f8f34c8811b28584c",
+      "bytes": 12015,
+      "parserRootHasError": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "physicalSha256": "b412f27900682f90703f544024e2d9f86da5cc8a918aa8262a70732c3e0fdfd2",
+      "lfSha256": "b412f27900682f90703f544024e2d9f86da5cc8a918aa8262a70732c3e0fdfd2",
+      "bytes": 8868,
+      "parserRootHasError": false
+    }
+  ],
+  "costAndOwnershipProfiles": {
+    "constructCollapse": {
+      "variables": [
+        "H: native ancestor depth",
+        "N: borrowed layout/control graph",
+        "C: native event/focus interop cost"
+      ],
+      "time": "O(H) local ancestry work plus fixed field/argument setup and native C. The six-argument overload delegates once to the seven-argument overload.",
+      "auxiliarySpace": "O(1) controller fields and one weak focus reference; N is borrowed, not copied. Native event registration storage is external.",
+      "behavior": "Validates all required references and a finite positive strip width before attaching named click/GotFocus handlers. Keeps the exact six-argument metadata signature. Constructor does not collapse, resize, change selection or own disposal of the supplied controls."
+    },
+    "changeState": {
+      "variables": [
+        "R: finite reentrant state requests actually applied",
+        "H: native ancestor depth",
+        "C: native layout/focus/event callback cost"
+      ],
+      "time": "O(R*H) local transition/focus checks plus C. Same-state requests are O(1). No finite wall-clock bound exists if external callbacks keep requesting reverse transitions.",
+      "auxiliarySpace": "O(1) latest-request state and stored dimensions/visibility; reentrant requests are coalesced rather than queued in an unbounded collection. Native callbacks/layout allocate externally.",
+      "behavior": "Throws after disposal; publishes desired state and drains distinct transitions one at a time. Reentrant requests wait until the current transition finishes. Event is raised only for actual state transitions, not unchanged requests."
+    },
+    "applyState": {
+      "variables": [
+        "H: native ancestor depth",
+        "C: native dependency-property/layout/focus/event callback cost"
+      ],
+      "time": "O(H) local ancestry/visibility work and fixed property assignments, plus C.",
+      "auxiliarySpace": "O(1) focus/dimension snapshots and optional weak reference; borrowed descendants are not strongly retained by the focus cache.",
+      "behavior": "Captures current focus before hiding a region. Saves exact GridLength and MinWidth plus optional splitter Visibility on collapse; expansion restores those values. Only focus in the hidden content/command or strip/command is redirected. Language/selection/media/source state is untouched. Subscriber/native exceptions propagate; layout changes are not claimed transactionally reversible."
+    },
+    "focusRead": {
+      "variables": [
+        "C: owning XamlRoot/native focus lookup"
+      ],
+      "time": "O(1) managed work plus C.",
+      "auxiliarySpace": "O(1) temporary projected native object references.",
+      "behavior": "Queries only the content XamlRoot; returns null before mounting and for non-UIElement focus objects. No global focus subscription and no cross-window focus lookup."
+    },
+    "rememberFocus": {
+      "variables": [
+        "H: native ancestor depth",
+        "C: native ancestry lookup"
+      ],
+      "time": "O(H) for at most three ancestor walks, plus C.",
+      "auxiliarySpace": "O(1) new WeakReference; prior weak record is replaced.",
+      "behavior": "Remembers only an expanded-content UIElement outside either disclosure button subtree. Routed OriginalSource preserves the prior content target when the user subsequently focuses the collapse command. The target is revalidated at restoration."
+    },
+    "ancestry": {
+      "variables": [
+        "H: ancestor depth to root/target",
+        "C: VisualTreeHelper interop"
+      ],
+      "time": "O(H) local traversal plus C; stops on the requested ancestor.",
+      "auxiliarySpace": "O(1) current/ancestor references; no sibling enumeration or subtree snapshot.",
+      "behavior": "Uses reference identity along native visual parents. Null returns false. Assumes a normal acyclic visual tree on the owning UI thread."
+    },
+    "focusValidation": {
+      "variables": [
+        "H: native ancestor depth",
+        "C: native root/visibility/enabled reads"
+      ],
+      "time": "O(H) for descendant admission and all-ancestor checks plus C.",
+      "auxiliarySpace": "O(1) traversal state.",
+      "behavior": "Requires current XamlRoot identity, continued membership under expanded content, and every visual ancestor visible and every Control ancestor enabled. Does not infer future Focus success; native Focus result decides restoration versus fallback."
+    },
+    "focusRestore": {
+      "variables": [
+        "H: retained target ancestor depth",
+        "C: native Focus work"
+      ],
+      "time": "O(H) validation plus at most two Focus calls and C.",
+      "auxiliarySpace": "O(1) temporary weak-target reference; failed target is forgotten.",
+      "behavior": "Attempts the remembered live visible/enabled UIElement, otherwise the existing collapse command. Called only when expansion hides currently focused strip/expand content, avoiding focus theft from the central pane. No full subtree search."
+    },
+    "focusEvent": {
+      "variables": [
+        "H: routed OriginalSource ancestor depth",
+        "C: native event/ancestry work"
+      ],
+      "time": "O(H) after the disposed guard, through RememberContentFocus; native C external.",
+      "auxiliarySpace": "O(1) weak target record.",
+      "behavior": "Named handler uses actual OriginalSource because GotFocus can bubble asynchronously after focus has moved again. Collapsed/disposed guards prevent callbacks from updating retired presentation state."
+    },
+    "buttonEvent": {
+      "variables": [
+        "R: reentrant state requests",
+        "H: ancestor depth",
+        "C: native state/focus/event work"
+      ],
+      "time": "O(1) admission plus SetCollapsed O(R*H) local and C.",
+      "auxiliarySpace": "O(1) direct delegation; no separate job or lifecycle owner.",
+      "behavior": "Named click handler becomes inert after disposal and requests only its fixed collapse/expand state."
+    },
+    "disposeCollapse": {
+      "variables": [
+        "C: native event unregistration"
+      ],
+      "time": "O(1) fixed detach operations plus C; repeated disposal is O(1).",
+      "auxiliarySpace": "O(1); releases weak focus and event subscribers, does not dispose borrowed controls.",
+      "behavior": "Sets disposed before detaching both named click handlers and content GotFocus; clears CollapsedChanged subscribers. Keeps current column/layout state. Later SetCollapsed throws."
+    },
+    "readState": {
+      "variables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "behavior": "Returns the current presentation flag, including after disposal; it does not mutate or infer native layout."
+    },
+    "constructClamp": {
+      "variables": [
+        "N: borrowed grid/column graph",
+        "C: native event registration"
+      ],
+      "time": "O(1) fixed validation/assignment plus C.",
+      "auxiliarySpace": "O(1) borrowed references and native subscription; N is not copied.",
+      "behavior": "Preserves existing three- and four-argument constructors. Validates required arguments before one named LayoutUpdated subscription. No initial clamp, size change, ownership transfer or new layout owner."
+    },
+    "clampEvent": {
+      "variables": [
+        "K: grid column count",
+        "H: ancestor depth",
+        "C: native layout/interoperability cost"
+      ],
+      "time": "O(1) admission then existing Apply O(K+H) work plus C.",
+      "auxiliarySpace": "O(1) event delegation plus bounded iterator/closure state in Apply.",
+      "behavior": "Named LayoutUpdated handler ignores disposed owner. Keeps the original event choice; switching to SizeChanged would miss already-overflowed layout changes."
+    },
+    "disposeClamp": {
+      "variables": [
+        "C: native LayoutUpdated unregistration"
+      ],
+      "time": "O(1) fixed detach plus C; repeated disposal is O(1).",
+      "auxiliarySpace": "O(1); no cloned layout or teardown work.",
+      "behavior": "Sets disposed and removes exactly the registered LayoutUpdated handler, preserving all current widths/minima."
+    },
+    "applyClamp": {
+      "variables": [
+        "K: grid column count",
+        "H: ancestor depth for two-column visible-slot allocation",
+        "C: native transforms/layout/property callbacks"
+      ],
+      "time": "O(K+H) local arithmetic/iteration in two-column mode; O(K) in three-column mode, plus C.",
+      "auxiliarySpace": "O(1) scalar/traversal and fixed LINQ iterator/closure state; no column snapshot or growing cache.",
+      "behavior": "Original math is unchanged apart from the disposed early-return guard: reserves middle minimum, totals gap widths (and two-column spacing), restores two-column middle Star, shrinks left first then optional right to existing minima. Does not regrow side widths. _updating prevents recursive width writes during the shrink block."
+    },
+    "availableWidth": {
+      "variables": [
+        "H: native ancestor depth",
+        "C: layout-slot/transform interop"
+      ],
+      "time": "O(H) local traversal plus C.",
+      "auxiliarySpace": "O(1) edge/origin/traversal state.",
+      "behavior": "Unchanged baseline method: bounds the right edge by parent-assigned visible slots and public insets, then subtracts the grid content origin; does not trust inflated ActualWidth."
+    },
+    "rightInset": {
+      "variables": [
+        "C: native public padding/border reads"
+      ],
+      "time": "O(1) fixed type dispatch and property reads plus C.",
+      "auxiliarySpace": "O(1).",
+      "behavior": "Unchanged baseline method: Grid, Border, Control and ContentPresenter public right insets only; otherwise zero. No template inspection."
+    }
+  },
+  "callables": [
+    {
+      "id": "PanelCollapseController.PanelCollapseController(6 args)",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "constructor_declaration",
+      "line": 41,
+      "physicalDeclarationSha256": "d240e801ba70fe76da59d4cf360c7368e944c851669e3f69569039e855a1aaab",
+      "lfDeclarationSha256": "d240e801ba70fe76da59d4cf360c7368e944c851669e3f69569039e855a1aaab",
+      "costAndOwnershipProfile": "constructCollapse",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.PanelCollapseController(7 args)",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "constructor_declaration",
+      "line": 63,
+      "physicalDeclarationSha256": "47249afba5eaa101caf696950aa3600058c8fcb459a9decd0619ef618268df26",
+      "lfDeclarationSha256": "47249afba5eaa101caf696950aa3600058c8fcb459a9decd0619ef618268df26",
+      "costAndOwnershipProfile": "constructCollapse",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.IsCollapsed",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "expression-bodied getter",
+      "line": 93,
+      "physicalDeclarationSha256": "8682db9a574f9b125ff6f5e91dc93cdd683cc3f5f63fd8a97132f04c78829fca",
+      "lfDeclarationSha256": "8682db9a574f9b125ff6f5e91dc93cdd683cc3f5f63fd8a97132f04c78829fca",
+      "costAndOwnershipProfile": "readState",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.SetCollapsed",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 102,
+      "physicalDeclarationSha256": "3ddb01cdafc130bfdb65857bb9abe84f1a677ec9ead438ab337c4facb54916f9",
+      "lfDeclarationSha256": "3ddb01cdafc130bfdb65857bb9abe84f1a677ec9ead438ab337c4facb54916f9",
+      "costAndOwnershipProfile": "changeState",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.ApplyCollapsed",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 118,
+      "physicalDeclarationSha256": "3584ed0a265d884a5059f2c8608aedc177ed043d678b4a074ff69f8fb99657c7",
+      "lfDeclarationSha256": "3584ed0a265d884a5059f2c8608aedc177ed043d678b4a074ff69f8fb99657c7",
+      "costAndOwnershipProfile": "applyState",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.GetFocusedElement",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 155,
+      "physicalDeclarationSha256": "0f9ed8def1c89ceea0f84532349aea415fd71faa36e2e4077b0e0ca65a473936",
+      "lfDeclarationSha256": "0f9ed8def1c89ceea0f84532349aea415fd71faa36e2e4077b0e0ca65a473936",
+      "costAndOwnershipProfile": "focusRead",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.RememberContentFocus",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 160,
+      "physicalDeclarationSha256": "9fabde2858c59bd1f1f5ca37a339220c7d5bcfec074ba8db96341a4f731cf668",
+      "lfDeclarationSha256": "9fabde2858c59bd1f1f5ca37a339220c7d5bcfec074ba8db96341a4f731cf668",
+      "costAndOwnershipProfile": "rememberFocus",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.IsWithin",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 171,
+      "physicalDeclarationSha256": "6d7e9c1c4c998e77f886eb5a469e7f11bdc3e4b66d4563450fdf8054d8f03ca9",
+      "lfDeclarationSha256": "6d7e9c1c4c998e77f886eb5a469e7f11bdc3e4b66d4563450fdf8054d8f03ca9",
+      "costAndOwnershipProfile": "ancestry",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.CanRestoreFocus",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 181,
+      "physicalDeclarationSha256": "1479f57b0f287d4d0a86684aa436b60df92d40c15067b3e14af0a8e398a05c7e",
+      "lfDeclarationSha256": "1479f57b0f287d4d0a86684aa436b60df92d40c15067b3e14af0a8e398a05c7e",
+      "costAndOwnershipProfile": "focusValidation",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.RestoreContentFocus",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 194,
+      "physicalDeclarationSha256": "2cabe2042257a1d085eba65182e1b9397af19ecbcda5ce92191fe88049f2a3f2",
+      "lfDeclarationSha256": "2cabe2042257a1d085eba65182e1b9397af19ecbcda5ce92191fe88049f2a3f2",
+      "costAndOwnershipProfile": "focusRestore",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.OnContentGotFocus",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 205,
+      "physicalDeclarationSha256": "09633453a0ae368804e7abde76d2ce85c5d014ce8b49b85e8b0b28f84dc0e641",
+      "lfDeclarationSha256": "09633453a0ae368804e7abde76d2ce85c5d014ce8b49b85e8b0b28f84dc0e641",
+      "costAndOwnershipProfile": "focusEvent",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.OnCollapseClick",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 213,
+      "physicalDeclarationSha256": "422871544f29e24638620b2b0894ffd9cb8ed15202762a86cc14a97d4ac3f81c",
+      "lfDeclarationSha256": "422871544f29e24638620b2b0894ffd9cb8ed15202762a86cc14a97d4ac3f81c",
+      "costAndOwnershipProfile": "buttonEvent",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.OnExpandClick",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 221,
+      "physicalDeclarationSha256": "d7a87abc9802246c6e540e2876ab30cef2e8cf7628c936227e6c78b62740f7f1",
+      "lfDeclarationSha256": "d7a87abc9802246c6e540e2876ab30cef2e8cf7628c936227e6c78b62740f7f1",
+      "costAndOwnershipProfile": "buttonEvent",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelCollapseController.Dispose",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "kind": "method_declaration",
+      "line": 227,
+      "physicalDeclarationSha256": "4fdcfffb6babd223d77bd9172b754b280b6cee8f69b7b8779cbc114c82897d31",
+      "lfDeclarationSha256": "4fdcfffb6babd223d77bd9172b754b280b6cee8f69b7b8779cbc114c82897d31",
+      "costAndOwnershipProfile": "disposeCollapse",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.PanelWidthClamp(3 args)",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "constructor_declaration",
+      "line": 35,
+      "physicalDeclarationSha256": "934874d474e2a0ccf4f906cf15795cc14dda4458a18f6500e353e8ad0f92fbc9",
+      "lfDeclarationSha256": "934874d474e2a0ccf4f906cf15795cc14dda4458a18f6500e353e8ad0f92fbc9",
+      "costAndOwnershipProfile": "constructClamp",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.PanelWidthClamp(4 args)",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "constructor_declaration",
+      "line": 52,
+      "physicalDeclarationSha256": "fa05b6999f0b2555a2bfcf64ff92a187c7d6582da1da8696a7fab51734452ae9",
+      "lfDeclarationSha256": "fa05b6999f0b2555a2bfcf64ff92a187c7d6582da1da8696a7fab51734452ae9",
+      "costAndOwnershipProfile": "constructClamp",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.OnLayoutUpdated",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "method_declaration",
+      "line": 75,
+      "physicalDeclarationSha256": "2094458ed7449a693d2b3017fc6e3c8845270ed73916778f3903ce9482b36c1e",
+      "lfDeclarationSha256": "2094458ed7449a693d2b3017fc6e3c8845270ed73916778f3903ce9482b36c1e",
+      "costAndOwnershipProfile": "clampEvent",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.Dispose",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "method_declaration",
+      "line": 81,
+      "physicalDeclarationSha256": "6a46192104e28aca2e42bd3aede985d5890c359cfb36660e36c256030b1ae89a",
+      "lfDeclarationSha256": "6a46192104e28aca2e42bd3aede985d5890c359cfb36660e36c256030b1ae89a",
+      "costAndOwnershipProfile": "disposeClamp",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.Apply",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "method_declaration",
+      "line": 89,
+      "physicalDeclarationSha256": "553ec7f5994c67a1e9b48a5c02ee60398b662715d804b9ed0f8d627a4d978f85",
+      "lfDeclarationSha256": "553ec7f5994c67a1e9b48a5c02ee60398b662715d804b9ed0f8d627a4d978f85",
+      "costAndOwnershipProfile": "applyClamp",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.AvailableColumnWidth",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "method_declaration",
+      "line": 149,
+      "physicalDeclarationSha256": "aa0eb5cab2723313fc37c80acbb57496b6b34916cc3c8567d12eb79ee732c7c2",
+      "lfDeclarationSha256": "aa0eb5cab2723313fc37c80acbb57496b6b34916cc3c8567d12eb79ee732c7c2",
+      "costAndOwnershipProfile": "availableWidth",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    },
+    {
+      "id": "PanelWidthClamp.RightContentInset",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "kind": "method_declaration",
+      "line": 171,
+      "physicalDeclarationSha256": "21ed7e0d140da75b40601b4443d0ef1247aa4e896e92ee475d58476c2cc713fa",
+      "lfDeclarationSha256": "21ed7e0d140da75b40601b4443d0ef1247aa4e896e92ee475d58476c2cc713fa",
+      "costAndOwnershipProfile": "rightInset",
+      "reviewStatus": "source reviewed; compiler, analyzer and native interaction acceptance pending"
+    }
+  ],
+  "compatibility": {
+    "panelCollapseConstructor": "Original six-argument metadata overload retained and delegates to the new seven-argument overload. Nullable splitter annotation does not change its CLR type. stripWidth defaults to 36 and must be finite/positive.",
+    "panelCollapseState": "Exact original expanded GridLength unit/value, MinWidth and splitter Visibility captured per collapse. Optional splitter is skipped safely. Retained controls, data/selection, source ownership and media state are not replaced.",
+    "clampMath": "All three baseline math methods compared by LF-normalized declaration; Apply differs only by the additional disposed guard.",
+    "mathMethodsCompared": [
+      "Apply",
+      "AvailableColumnWidth",
+      "RightContentInset"
+    ],
+    "ownership": "Both controllers borrow layout elements and require UI-thread construction/use/disposal. They unregister only their own handlers, never dispose supplied controls, and do not restore layout on disposal."
+  },
+  "apiBasis": {
+    "path": "C:\\Users\\mmc99\\.nuget\\packages\\microsoft.windowsappsdk.winui\\2.3.6\\lib\\net6.0-windows10.0.17763.0\\Microsoft.WinUI.xml",
+    "sha256": "1dce32a99db7d7bd781e81bac265bb689ddf0e6f233086b56e80a96a622475c3",
+    "resolvedPackage": "Microsoft.WindowsAppSDK.WinUI/2.3.6 from existing project.assets.json",
+    "verifiedMembers": [
+      "UIElement.Focus(FocusState)",
+      "UIElement.GotFocus",
+      "FocusManager.GetFocusedElement(XamlRoot)",
+      "FrameworkElement.LayoutUpdated"
+    ],
+    "documentedCaveat": "Pinned metadata says GotFocus is asynchronous and can finish bubbling after focus changes; the tracker therefore uses routed OriginalSource and independently checks current focus for transitions."
+  },
+  "nativeAcceptancePending": [
+    "Real native button invocation, state-event counts and idempotence; rejection after disposal and detached events.",
+    "Exact Pixel/Star/Auto width and minima restoration, optional splitter and pre-hidden splitter state, two/three-column resizing with unchanged constraints.",
+    "Focused textbox/list/custom header tracking through user collapse-button focus, valid restore, removed/disabled/hidden target fallback, root consistency, and no programmatic focus theft from central media.",
+    "Runtime success of synchronous Focus and asynchronous GotFocus ordering; source parsing alone is not UI acceptance."
+  ],
+  "limits": [
+    "Current focus retention covers UIElement targets, not nonvisual document focus objects such as Hyperlink. Such objects return null from the current native focus helper and need separate verified logical-parent handling before any broader claim.",
+    "No focus-subtree scan, restoration across source replacement, cross-window reparenting support, memory benchmark, generalized layout framework, or whole-application migration acceptance is asserted.",
+    "Native/event exceptions propagate. External callbacks that endlessly reverse state have unbounded end-to-end latency; the controller retains only the latest requested state."
+  ],
+  "validation": {
+    "treeSitterSyntaxErrors": 0,
+    "baselineClampMathChecks": 3,
+    "xmlDocumentation": "Every authored named method/constructor and the IsCollapsed getter/event have current behavior documentation; applicable arguments/results/failures are documented.",
+    "runtime": "Unverified by this source-only review; independent native gallery and AWT acceptance belong to root."
+  }
+}

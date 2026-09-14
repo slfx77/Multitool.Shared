@@ -56,17 +56,15 @@ live language retention and actual native Models interaction. The subsequent
 at AWE `14257e3` / Shared `448d822` removes the remaining Archive/viewer globals,
 adopts shared deferred display bindings and corrects detached Texture choices.
 Actual seven-pane, Archive/export, waveform and native Models checks pass.
-The current panel candidate is Shared `c66326b` with AWE `e70428a`; the native
-panel probe and Audio interaction assertions pass. The final `76ea00b` run also
-passes scoped Audio visual checks after reactivating an idle display with guarded
-pointer input; physical panel/default checks are next. Retained story/animation captions at
-`a06dc5e` also need completed runtime checks. AWE `76ea00b` constrains the Models
-path toolbar after the first caption check could not reach the inspector.
-Its Release build and in-bounds visual/geometry checks pass. The caption check
-still cannot enumerate native inspector siblings after legacy WebView loading;
-that automation boundary is under investigation.
-Other AWE panels and full workflow registration remain outstanding. Other consumer
-pins are unchanged. [Active files and gates](../WORKING-STATE.md) identify this work.
+The [shared panel increment](awt-collapsible-panels-20260914.md) is accepted for
+AWE Audio at `76ea00b` / Shared `c66326b`: native probe, visible/UIA controls,
+physical resizing, keyboard disclosure, continued playback, stopped navigation
+and fresh-window defaults pass. The same consumer passes retained Granny 1
+animation captions before/after reopening localized choices, with the Models path
+toolbar constrained. Gen4 is the next panel adoption. Other AWE panes, Levels and
+Granny 2 option checks, full workflow registration and remaining locale/layout gaps
+stay open. Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
+identify current work.
 
 ## Current implementation checkouts
 

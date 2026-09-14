@@ -3,7 +3,7 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: verify AWE shared Audio panels and finish retained option captions.**
+**Current task: adopt the verified shared panels in AWE Gen4.**
 The architecture route/component gate is complete at `7ff5a25`, with 612 source
 hashes checked across all four consumers. AWE is the sole active consumer; NMT,
 Bethesda and OTV retain their listed pins. All six milestones, original IDs,
@@ -40,31 +40,32 @@ The final Audio interaction run (`AudioPanelsGui3`, AWE `76ea00b` / Shared
 `c66326b`) verifies retained native controls, selection, search, expanded widths,
 focus, playback through collapse, stopped/reset playback on navigation and
 localized collapsed commands. Its five captures now show the actual rendered
-cards, collapsed strips, waveform/player and localized controls. Physical splitter,
-keyboard and fresh-window defaults are the next scoped checks.
+cards, collapsed strips, waveform/player and localized controls. The follow-up
+`AudioPanelsPhysical5` also passes real pointer resizing, six Space-key transitions
+and fresh-window default widths/expanded state, with no preference restoration
+between launches.
 Earlier black-client captures are preserved. An unchanged gallery payload went
 from black to fully rendered after guarded pointer input, following 55.5 minutes
 of session inactivity. This establishes an idle/input correlation, not a proven
 monitor or compositor cause. No graphics policy or application rendering change
 was needed. Earlier helper failures remain recorded separately.
 
-Story/animation captions are committed at AWE `a06dc5e`. The first runtime attempt
-opens a real Granny model but cannot reach its animation selector through the
-outer UIA enumeration. The Models toolbar is now constrained, and current
-geometry/captures show the inspector and path within the window. Once the legacy
-WebView finishes loading, its following native siblings disappear from the
-helper's descendant enumeration despite remaining visible. Native filter focus
-re-entry does not recover traversal; a bounded native-tree diagnostic is next.
-The sizing correction is committed at `76ea00b6af31f40b4618d2bcf81d4853cec2a534`;
-its Release build passes with 23 application warnings and no errors. The six
-assembly/PDB pairs match current source. Shared dependencies were reused in this
-incremental build, so the lower warning emission count is not remediation.
-Active shared files are `Layout/CollapsiblePanel.xaml`, its code-behind and peer,
-`PanelCollapseController.cs`, `PanelWidthClamp.cs`, shared command strings and a
-native gallery probe. AWE `AudioTab.xaml` and its code-behind adopt the actual
-shared panel chrome around the existing browser and inspector; the center player
-stays mounted. AWE `ModelsTab.xaml` is the current sizing correction. Full workflow
-registration and the other pane adoptions remain outstanding. No other consumer
+Granny 1 animation captions at AWE `a06dc5e` now pass in the final `76ea00b`
+consumer: two retained choices update before reopening the menu, retaining the
+selected animation and model row. The long-path toolbar is constrained and the
+inspector remains in bounds. A bounded native raw-tree traversal recovers its
+actual peers after the legacy WebView interrupts outer descendant enumeration;
+this is a test retrieval correction, not an application accessibility repair.
+Levels story options and Granny 2 runtime checks remain outstanding.
+
+The final AWE `76ea00b` Release build passes with 23 application warnings and no
+errors. Shared dependencies were reused, so the lower warning emission count is
+not remediation. Six assembly/PDB pairs match source. See
+[the completed scoped checks and limits](docs/awt-collapsible-panels-20260914.md).
+Shared panel source is committed and clean. Active product files are now AWE
+`Gen4Tab.xaml` and `Gen4Tab.xaml.cs`, adopting the same native card/header/content
+composition and owned controller/clamp lifetime. Other panes, full workflow
+registration and broader localization remain outstanding. No other consumer
 migration is active.
 The [implementation notes](docs/architecture/awt-workflow-context-next.md)
 retain the earlier initialization and ownership design. The
@@ -121,7 +122,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Native collapsible panels at `c66326b54a0dbda81417d4245fa8f2f02a200c01`; build and 62 native assertions pass. Earlier ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Models toolbar sizing at `76ea00b6af31f40b4618d2bcf81d4853cec2a534` / Shared `c66326b`, after Audio panel adoption `e70428a`; Windows build, 605 portable cases and Audio UIA checks pass. Audio visual/UIA checks pass at this pin. Physical panel/default checks and story/animation runtime acceptance remain active. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Models toolbar sizing at `76ea00b6af31f40b4618d2bcf81d4853cec2a534` / Shared `c66326b`, after Audio panel adoption `e70428a`; Windows build, 605 portable cases and Audio UIA checks pass. Audio visual/UIA/physical/restart and Granny 1 caption checks pass at this pin. Gen4 panel adoption is active; Levels/Granny 2 checks remain open. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

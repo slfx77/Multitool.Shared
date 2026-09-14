@@ -46,6 +46,19 @@ shared component or mounting a shell alone does not complete an application pass
 Builds use the [shared checkout exclusion and two-slot pool](build-coordination.md),
 and native interaction runs have one desktop owner at a time.
 
+Following the owner's September 14 feedback on verification cost, implementation
+now advances in complete workflow slices. Run focused regressions and consumer
+build/interaction checks at meaningful integration boundaries. Do not repeat full
+builds, PDB/source inventories, GUI probes or detailed evidence reports for every
+small edit. Full analyzer, callable-review, cross-platform and release checks
+remain application gates; this changes cadence, not acceptance requirements.
+
+[Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
+scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,
+filtered-all and malformed exports retain expected pixels and browser state.
+Audio is the next complete workflow slice, including common GUI/CLI writing and
+awaited input retirement. Remaining applications retain their pins.
+
 The first component after the completed architecture gate is now accepted within
 its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979`.
 See [builds, tests and native interaction](shared-catalog-load-20260914.md).

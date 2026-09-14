@@ -1,0 +1,857 @@
+{
+  "schemaVersion": 1,
+  "scope": "Shared sequential job ownership and native progress, adopted only by AWE Textures selected/shown/all exports. Source review, portable processing acceptance and native consumer acceptance remain distinct, source-bound gates.",
+  "status": "Scoped pass: shared ownership/processing, AWE Textures adoption, portable suites, Windows source/payload correspondence and four native terminal/output/visual cases pass at their recorded commits. Broader application acceptance remains open.",
+  "sharedSourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+  "aweSourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+  "aweSharedPin": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+  "acceptedAweGuiCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+  "states": {
+    "sharedImplementation": "Implemented: OwnedSequentialJob delegates actual item ordering to existing SequentialOperation, with pre-postcheck return accounting and captured input ownership.",
+    "nativePresentation": "Implemented and exercised by the actual AWE Textures consumer; four terminal cases and root visual review pass. Native in-flight/queued-progress races remain outside this run.",
+    "aweIntegration": "Implemented in source: Textures selected, shown and all commands use the shared owner/presenter with one production TextureExportOperation adapter.",
+    "portableAcceptance": "Actual Shared Core suite at b5e4135 and AWE ordinary suite at 9b0e3fe pass with four and five assembly/PDB pairs respectively. The e3a6049 follow-up changes a Windows-only native caller guard and its review; portable production/tests are unchanged and were not redundantly rerun.",
+    "nativeAcceptance": "OwnedExportAwtGui3 passes at e3a6049/b5e4135, including four terminal cases, exact PNG pixels, preserved/restored state, normal exit and root review of all four captures.",
+    "programAcceptance": "Only this bounded Textures/job increment; no complete workflow/milestone or release claim."
+  },
+  "implementation": {
+    "sharedCore": [
+      "OwnedSequentialJob serializes one workflow through predecessor execution, cancellation-callback drain and input retirement; separate controllers remain independent.",
+      "Requests use the existing immutable SequentialOperationRequest and real SequentialOperation. AccountingOperation records each normal return before the original post-handler cancellation check; expected failure results remain opaque and ordered.",
+      "Terminal results retain confirmed returns, admitted identity, cancellation state and distinct execution/cancellation/cleanup/presentation errors. A throwing writer has no invented success; committed files are not rolled back.",
+      "An optional exclusive input owner transfers only after successful admission. Shutdown and canceled queued replacements drain it; failed release returns FailedInputOwner without retry. Duplicate-owner/rejected admission preserves prior ownership.",
+      "Cancel/dispose/replacement callbacks may reenter after job/current/tail markers are published. CancelAsync dispatch and its registration finish before token/input disposal. Own-token cancellation is distinguished from unrelated OCE."
+    ],
+    "sharedNative": [
+      "ExportJobPresenter uses existing ProgressBar/TextBlock/Button and shared localization; no browser, source, preview or application singleton owner is introduced.",
+      "Worker progress retains one replaceable immutable slot and one queued native dispatch. ConfirmedCount is processed returns, while terminal written count includes only true results.",
+      "FlushProgress rechecks exact JobId, current admission and terminal/disposed state when the native queue executes. Admission revisions are rechecked between native writes to reject reentrant replacement.",
+      "Terminal presentation occurs after complete portable retirement; queued progress cannot overwrite a terminal result. Dispose detaches progress, clears its pending slot and begins portable drain before borrowed window services can be released.",
+      "Presentation exceptions remain separate from portable results and returned failed input ownership. Rejected dispatch drops advisory progress; it does not mutate execution or confirmed output accounting."
+    ],
+    "awe": [
+      "Textures replaces its ExportRun field and direct selected-image writer with the shared presenter and production TextureExportOperation.",
+      "Selected pixels and source references are captured before the picker. After the picker, requests retain destination, original source-path/offset order, one batch-local managed TextureSourceCache and case-insensitive TakenNames state.",
+      "The adapter uses existing OmtAssetWriter and output layout: loose relative directories, container/recovered directories, and the later loose extension on a duplicate stem. Prepared pixels avoid source rereads.",
+      "Prepared-image failures preserve their exception path; existing batch decode/write failures return false through LooseImageFile.IsDecodeFailure. Unexpected failures stay faults.",
+      "Source navigation does not cancel admitted texture exports. New export admission supersedes the previous job only after its writer and cleanup retire. The selected/shown/all commands therefore share one serialization boundary.",
+      "Textures disposal starts export and toolbar-preference drain independently, then awaits both before localization/settings/window ownership is released."
+    ]
+  },
+  "sourceReviews": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "docs/validation/owned-sequential-job-review-20260914.json",
+      "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "bytes": 90023,
+      "physicalSha256": "97f8bfc6cd7c14f45625a80e4696b88e0fa7b1c7f3e2db2925a8113ae7b76eef",
+      "gitBlobSha256": "97f8bfc6cd7c14f45625a80e4696b88e0fa7b1c7f3e2db2925a8113ae7b76eef",
+      "authoredCallableSpans": 25,
+      "boundary": "Focused source and complexity review; actual execution receipts below establish only their stated scope."
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "docs/validation/owned-sequential-job-tests-review-20260914.json",
+      "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "bytes": 100787,
+      "physicalSha256": "6605776449b853c8ddb86fccb966b94719437d71c982392d93cc48f85592c64d",
+      "gitBlobSha256": "6605776449b853c8ddb86fccb966b94719437d71c982392d93cc48f85592c64d",
+      "authoredCallableSpans": 71,
+      "boundary": "Focused source and complexity review; actual execution receipts below establish only their stated scope."
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "docs/validation/export-job-presenter-review-20260914.json",
+      "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "bytes": 19126,
+      "physicalSha256": "af4d1ddc15a099957f1e2bbf281ffe3234e71c40f7ebaeac0c95ff80748b4bd0",
+      "gitBlobSha256": "70a2579d9e40c21c573d182a5799501fe01bde2162bf5d435ba3e4ad48a712ae",
+      "authoredCallableSpans": 16,
+      "boundary": "Focused source and complexity review; actual execution receipts below establish only their stated scope."
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/validation/textures-owned-export-review-20260914.json",
+      "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+      "bytes": 49060,
+      "physicalSha256": "fe80f9a6850662efafdfeac906ce04f11843200f95a89b4006a215d6ca485947",
+      "gitBlobSha256": "c9689cafce9bf3f93fce7d16b3cfb9fe524a75eeeccd0845750f79814b2de344",
+      "authoredCallableSpans": 25,
+      "boundary": "Focused source and complexity review; actual execution receipts below establish only their stated scope."
+    }
+  ],
+  "portableTests": {
+    "sharedNewCases": 19,
+    "sharedEvidence": [
+      "Real successful files retained around returned false values and unexpected faults.",
+      "Normal handler return retained when confirmed progress cancels before SequentialOperation.Completed.",
+      "Held writer and asynchronous owner cleanup block replacement; A -> B -> C skips queued B but retires all owners once.",
+      "Reentrant token cancellation, shutdown and replacement; throwing token/request/progress callbacks; failed owner return and pending shutdown aggregate.",
+      "Rejected/duplicate owner admission, unrelated cancellation exception, pre-canceled empty plan and two independent controllers."
+    ],
+    "aweNewCases": 6,
+    "aweExecution": "Six new adapter cases executed in OwnedExportAwtTest1; 643 passed, 191 explicit corpus skips.",
+    "aweCaseNames": [
+      "PreparedSelectionUsesCapturedPixelsWithoutReopeningSource",
+      "RecoveredSelectionPreservesItsOutputSubdirectory",
+      "LooseCollisionRetainsBothImagesInOriginalOrder",
+      "MalformedImageDoesNotDiscardFollowingSuccess",
+      "PreparedAndDecodedRequestsRetainTheirDifferentFailurePolicy",
+      "PreCanceledPreparedImageDoesNotCreateOutput"
+    ],
+    "awePixelOracle": "Production PNG outputs are decoded and all RGBA bytes are compared, including color under transparency; prepared captures, loose collision names and recovered/relative paths are distinct cases."
+  },
+  "runs": [
+    {
+      "name": "OwnedExportCoreBuild1",
+      "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "Shared portable Release build",
+      "exitCode": 0,
+      "warnings": 37,
+      "errors": 0,
+      "sdkSeconds": 26.2,
+      "wallSeconds": 31.0049138,
+      "warningScope": "37 emitted existing warnings; no newly introduced controller/test diagnostics reported. Existing actionable findings remain open."
+    },
+    {
+      "name": "OwnedExportCoreTest1",
+      "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "Shared Core suite",
+      "exitCode": 0,
+      "total": 698,
+      "passed": 692,
+      "skipped": 6,
+      "failed": 0,
+      "runnerSeconds": 9.744,
+      "wallSeconds": 12.7429279,
+      "skipReason": "Six existing tests require symbolic-link privilege unavailable to the Windows process.",
+      "newOwnedJobCasesExecuted": 19
+    },
+    {
+      "name": "OwnedExportAwtBuild1",
+      "sourceCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "AWE portable Release build",
+      "exitCode": 0,
+      "warnings": 47,
+      "errors": 0,
+      "sdkSeconds": 53.33,
+      "wallSeconds": 58.505859,
+      "warningScope": "23 unchanged AWE warnings plus 24 re-emitted Shared dependency warnings; no diagnostic in new TextureExport, OwnedSequentialJob or OperationJob files. Recompiled dependency warnings are not new application regressions."
+    },
+    {
+      "name": "OwnedExportAwtTest1",
+      "sourceCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "AWE ordinary portable suite",
+      "exitCode": 0,
+      "total": 834,
+      "passed": 643,
+      "skipped": 191,
+      "failed": 0,
+      "runnerSeconds": 11.691,
+      "wallSeconds": 14.7679195,
+      "skipReason": "Existing private-corpus cases excluded by explicit test filtering.",
+      "newTextureAdapterCasesExecuted": 6
+    },
+    {
+      "name": "OwnedExportAwtGuiBuild1",
+      "sourceCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "Historical Windows Release GUI build before caller guard repair",
+      "exitCode": 0,
+      "warnings": 20,
+      "errors": 0,
+      "sdkSeconds": 173.73,
+      "wallSeconds": 179.4960637,
+      "warningScope": "18 existing AWE warnings, one re-emitted existing Shared ThumbnailLoader CA2012, and one NEW S8969 at the null-forgiven _export caller. Not all 20 warnings were existing.",
+      "acceptance": "Historical successful build only; no native run or payload/source correspondence acceptance is attached to this invocation."
+    },
+    {
+      "name": "OwnedExportAwtGuiBuild2",
+      "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "kind": "Windows Release GUI build after bound-presenter check",
+      "exitCode": 0,
+      "warnings": 18,
+      "errors": 0,
+      "sdkSeconds": 94.42,
+      "wallSeconds": 99.2346681,
+      "warningScope": "18 emitted existing AWE warnings. New S8969 is repaired; the existing Shared ThumbnailLoader CA2012 from GUI Build1 was not re-emitted by the incremental dependency build, so the count reduction is not two fixed findings.",
+      "acceptance": "Passing current build with six assembly/PDB matches and 641-file runtime correspondence. Native interaction acceptance remains pending."
+    }
+  ],
+  "coreCorrespondence": {
+    "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/test-assembly-correspondence.json",
+    "sourceCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+    "assemblyPdbPairs": 4,
+    "assemblyNames": [
+      "Slfx77.Multitool.Core.Tests",
+      "Slfx77.Multitool.Core",
+      "Slfx77.Multitool.Media",
+      "SharpGLTF.Core"
+    ],
+    "sourceVerified": true,
+    "copiesCreated": false,
+    "verificationNote": "A root orchestration check initially treated null LASTEXITCODE after a PowerShell script as a failure. The first valid PDB receipt was preserved and the remaining three verified; no actual assembly/PDB/source mismatch was observed."
+  },
+  "nativePlan": {
+    "helper": "TestOutput/awt-post-gui-20260914/textures-owned-export-native-v2.ps1",
+    "helperExecution": "Gui3 passed all four terminal cases on unchanged product source/payload after the helper-only Python executable fix.",
+    "visualReview": "Root reviewed all four Gui3 captures; separate visual-review.json records the scoped pass while the raw visualReview.completed=false remains unchanged.",
+    "cases": [
+      {
+        "action": "Selected alpha",
+        "plannedCount": 1,
+        "expectedWritten": 1,
+        "expectedOutput": "selected-alpha/loose/000-alpha.png"
+      },
+      {
+        "action": "Shown alpha after literal filter",
+        "plannedCount": 1,
+        "expectedWritten": 1,
+        "expectedOutput": "shown-alpha/loose/000-alpha.png"
+      },
+      {
+        "action": "All while filter shows one of two source entries",
+        "plannedCount": 2,
+        "expectedWritten": 1,
+        "expectedOutput": "all-filtered/loose/000-alpha.png only"
+      },
+      {
+        "action": "Selected malformed after valid preview",
+        "plannedCount": 1,
+        "expectedWritten": 0,
+        "expectedOutput": "Empty selected-malformed destination"
+      }
+    ],
+    "pixelOracle": "All successful PNGs must decode through independent Pillow to 96x64 RGBA with full pixel hash 1e41f0923a473d6d01f24da1a1f30dd02abce492e901e23dfd8520800ebe9325.",
+    "fixturePolicy": "Reuse the unchanged two-file pending-image-extraction/stale-fixtures directory in place; validate original filenames, sizes and hashes before/after. No payload or fixture copies.",
+    "lifecycleScope": "Exact owned application/picker input, fresh destinations, source/payload/fixture preservation, restored preferences, terminal status plus idle controls and normal close.",
+    "timingLimits": "Four ordinary tiny jobs do not deterministically prove native in-flight cancellation, source replacement, superseding export, active-job shutdown or queued-progress races. Those remain portable/source evidence until separately exercised.",
+    "helperSourceReview": "Root independently verified 18 donor PowerShell AST function extents exactly and two additional donor functions after only CRLF-to-LF normalization. The companion corrects an earlier count of 20 exact matches; helper code is unchanged.",
+    "helperRepair": "V2 selects the first Get-Command python application, converts Source to a single string and checks an absolute existing executable path. Restoring the original one-line command selection reproduces v1 byte-for-byte; all oracles/guards and receipt schema are unchanged."
+  },
+  "preservedAndOutstanding": [
+    "Root visual review found the global malformed-image decoder list overly verbose and expanding the footer; keep this diagnostic/layout issue open.",
+    "CanvasCommand CLI is untouched. It still uses its existing processing/output path; no GUI/CLI executable-operation unification is claimed by this Textures ownership increment.",
+    "Recovery tools and their algorithms, options, provenance and independent jobs are unchanged.",
+    "AudioTab, Gen4Tab and ScenesTab still instantiate the legacy ExportRun helper. Models/Scripts retain their separate export implementations, and Archive retains its previously accepted shared batch plus existing native owner.",
+    "Progress coalescing, dispatcher admission/terminal guards and language bindings are source-reviewed implementation at this stage; no native race or full localization/theme/DPI acceptance is inferred from Core tests.",
+    "Synchronous texture decoding/writing retain their existing noninterruptible item boundaries. Cancellation stops later admission; a writer already running can finish and its confirmed result is retained.",
+    "Existing 512 MiB thumbnail caching and the OMT token-forwarding repair are preserved; this increment adds no cache redesign or memory/performance benchmark.",
+    "Linux/macOS, private corpora, native container/recovered export, broader GUI interaction, remaining actionable warnings and release readiness remain explicit separate gates."
+  ],
+  "pending": [],
+  "artifactManifest": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 40564,
+      "sha256": "1bba4f339ed850328aa980f3083e6e854963179bb11542f03fbf50b6c744b28c"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 55986,
+      "sha256": "a70d7be6b4f20d656320e12128db20ff37e4ca10599061b2e873473571ff0e3d"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/pdb-Slfx77.Multitool.Core.Tests.json",
+      "bytes": 34523,
+      "sha256": "136895dd9f410486e26a8ab560b9fa198870af7aa294132901c6057d801ecc9b"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 15254,
+      "sha256": "27fa2229eeb33ee70bf5e59c52925d5691fa3bd87a1938bd02a99fbd71176df8"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/result.json",
+      "bytes": 597,
+      "sha256": "243becf0419371f256e69d03ec6bfc7d53e8202259f4cfd78828c0412181bc5f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/stdout.txt",
+      "bytes": 33878,
+      "sha256": "2add01ca335f814e99cb1a69ce6ecca4faacf4438eee78a98dd2231682348c7e"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreBuild1/test-assembly-correspondence.json",
+      "bytes": 2794,
+      "sha256": "8a2817a3d993d4c4aa84ef5b07cd532e673fa4e91898f0649d0d3650990a0fdc"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreTest1/result.json",
+      "bytes": 596,
+      "sha256": "80146c1bb8c7b8230a3f1dbfedc6cb2fa10a027b7358363b0998441100e48cdc"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreTest1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportCoreTest1/stdout.txt",
+      "bytes": 1995,
+      "sha256": "5c181cce58e2819fa0f7e618bfe5ea4781fbb1235e5973bcbc85669475a75fd3"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/pdb-AweMultitool.json",
+      "bytes": 93736,
+      "sha256": "d02d0c3d7c906b834694e6b0e5c74f5eb6506916944bf91daeb683c6ba6e7ec9"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/pdb-AweMultitool.Tests.json",
+      "bytes": 39355,
+      "sha256": "6830788148a31e4105be2623a6eb562771ae38369d8a77c69b6b72b2e068eaee"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43504,
+      "sha256": "997d207d23ff5f73b8d8b0269eee051673901e992116ecc3ff911a225d298df8"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 60251,
+      "sha256": "fc9a6168b9627fd2d382623e253bc5d6c908e79a751856481477f557b52014ca"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16419,
+      "sha256": "48c0cb97490a317c92f13c9763cf992b09b6cf9a72b54c8d8d82de7afad34228"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/result.json",
+      "bytes": 596,
+      "sha256": "bc16b8630fb19e94161e0cad696f0f7868e91c0e7e0e997a9487f64eaeded3a0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/stdout.txt",
+      "bytes": 42148,
+      "sha256": "41b776d3b80d209cf2b13693c160b66897b1a3eca966381cfc40e31b0688bbee"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/test-assembly-correspondence.json",
+      "bytes": 3389,
+      "sha256": "aee4e079659429b08cdf4d6216649d13530d59aba81def8c16208170cc4fdd87"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/textures-owned-export-native-v1.ps1",
+      "bytes": 54111,
+      "sha256": "222749a08573defe69ce694e6019b60954921e75eca687db38519744338321a8"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/textures-owned-export-native-v1.md",
+      "bytes": 5088,
+      "sha256": "52860ea3202224c00d288e980b618bff1c28c35fa1abb186cc557aaceb73460b"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtTest1/result.json",
+      "bytes": 595,
+      "sha256": "3053557d7a8bcbcb294be215a4bc4dc674489d95861bad21ddad6f7bb51b0aca"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtTest1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtTest1/stdout.txt",
+      "bytes": 36581,
+      "sha256": "f5a38880c43c588bcc9cca0b51c0cf489a7d6d8e5740a804725c86dec6cfc4d6"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "cca4c2d05e965b10114c37e6cb8429fb6aae541ae6804a07da3a80e832cc2458"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild1/stdout.txt",
+      "bytes": 19744,
+      "sha256": "5a734be6ae5abeb878e3337eb9486fc3212992fe643530fd6b37af8027de30ed"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/result.json",
+      "bytes": 596,
+      "sha256": "cfc1b3fd0baf5709a19064658901744a115232d316702cbde62d42be640bcbf0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/stdout.txt",
+      "bytes": 17426,
+      "sha256": "6c81b998602caeebe9b3579d95d020827a17aa2b61ef1b68f7f6a7fc2dd4f58e"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/payload-runtime-correspondence.json",
+      "bytes": 114665,
+      "sha256": "ad9be216401263a717321d145e2746d4bf21d8c5ef25cf0e4a15a807fe885919"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-AweMultitool.json",
+      "bytes": 130215,
+      "sha256": "f3fe75ccc731d334596e3c13cc5ec23b7a5b7f456b926dbda8cb1a46e67410e5"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "485336e9deb1cab7d1e8a3222f703fcf4151c0eff5fc4cc7256677dcbb105645"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 60272,
+      "sha256": "b5a17857f4ea3133fba384523dbd7f10f618b261862ec0f62a4af83d6b0dd515"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "d647e0f08fc3522c18f0f5452e5da000ab6e4b7cf897f01772bf8a1e63569a4f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "fb1dc5fcd2e68d0379c8d09a8fd7c259521f5797bccb8a30f0ebbfdaa6de0dc7"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 47555,
+      "sha256": "49b84c88d13c5acf53789f671531ae2fd5eda2d1bf1aecda45bf9e320a4b6039"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui1/acceptance.json",
+      "bytes": 5546,
+      "sha256": "0c5b905b77f4835ed4eb2cb115868ccd9ca69a126654fc94c6e07f3506d38d1b"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui1/failure.png",
+      "bytes": 79783,
+      "sha256": "b07594f6c3785855d635a0b1f78349914581f281fba7b0c5b283871b4f5a0c6b"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui1/stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui2/acceptance.json",
+      "bytes": 39477,
+      "sha256": "7817623398696fa7d81c4dabf61cd929752666cb50c332860690c39701e6521a"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui2/failure.png",
+      "bytes": 101926,
+      "sha256": "f2071625888051d3db5fe70d720e7667ed841d1580100dac9f8464fdd2aaa34d"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui2/stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/acceptance.json",
+      "bytes": 159397,
+      "sha256": "23ab39fad158ba302fb2a2da0e64b4f69e81a2d3847191a8ca1c0c46255952b3"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/all-filtered-one-unwritten.png",
+      "bytes": 102046,
+      "sha256": "f5755e1081585cdfe61e5fcd8619421cdc11b3f1b738f690f9205b94b91f6a6d"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-decoded-alpha.png",
+      "bytes": 101930,
+      "sha256": "a7918e99734d9043a74766dc0ed9c7a563899c94d33ddb2ab9e1947b3dc58c21"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-malformed-empty-output.png",
+      "bytes": 117162,
+      "sha256": "9221f71793ffe86d0d79f2a62937b4c77437052a003c15dd33c6a3b1c958e5e8"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/shown-filtered-alpha.png",
+      "bytes": 101930,
+      "sha256": "a7918e99734d9043a74766dc0ed9c7a563899c94d33ddb2ab9e1947b3dc58c21"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/stdout.txt",
+      "bytes": 3539,
+      "sha256": "300228e50235b14a78b8276815736ce629058cfea0d3ce3ff890b045b3209b59"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/visual-review.json",
+      "bytes": 3131,
+      "sha256": "2554be8f9f7d944902901fae7113c5d1ece3b52985753034670646d6bf21897f"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/textures-owned-export-native-v2.ps1",
+      "bytes": 54372,
+      "sha256": "099c85c6725f59e6ae3976ba1872098e1f8528efcdab33b2bebd8f3ca9f3aeb5"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/textures-owned-export-native-v2.md",
+      "bytes": 2001,
+      "sha256": "67fe21e98b083b200c3d5c0203e6dbfc52a9b69fe99fe63810dc0420adb5b62c"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-alpha/loose/000-alpha.png",
+      "bytes": 248,
+      "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/shown-alpha/loose/000-alpha.png",
+      "bytes": 248,
+      "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/all-filtered/loose/000-alpha.png",
+      "bytes": 248,
+      "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/visual-review.json",
+      "bytes": 3131,
+      "sha256": "2554be8f9f7d944902901fae7113c5d1ece3b52985753034670646d6bf21897f"
+    }
+  ],
+  "artifactPolicy": "Exact SHA-256 values identify immutable raw receipts/helper candidates. Source reviews remain tied to their recorded repository commits and are not rewritten to manufacture runtime acceptance.",
+  "awePortableCorrespondence": {
+    "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtBuild1/test-assembly-correspondence.json",
+    "sourceCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+    "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+    "assemblyPdbPairs": 5,
+    "assemblyNames": [
+      "AweMultitool.Tests",
+      "AweMultitool",
+      "Slfx77.Multitool.Core",
+      "Slfx77.Multitool.Media",
+      "SharpGLTF.Core"
+    ],
+    "sourceVerified": true,
+    "copiesCreated": false
+  },
+  "aweSourceIntroducedCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+  "awePortableAcceptedCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+  "historicalSourceReviews": [
+    {
+      "repository": "AweMultitool",
+      "path": "docs/validation/textures-owned-export-review-20260914.json",
+      "sourceCommit": "9b0e3fe085cebe0a82ec6186d171d764529551a8",
+      "bytes": 49060,
+      "physicalSha256": "a6577a527eb8f940663d68adaab95535800b066403d7dc9e59af52f2b999da5c",
+      "gitBlobSha256": "b45dcbba1e027d9bd4909569623c4fa2b3c3fbec426c6c69c1d4714e5c426b3f",
+      "authoredCallableSpans": 25,
+      "boundary": "Focused source and complexity review; actual execution receipts below establish only their stated scope."
+    }
+  ],
+  "windowsOnlyFollowup": {
+    "commit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+    "productionFile": "src/AweMultitool/App/Tabs/TexturesTab.Export.cs",
+    "change": "Replace _export! invocation with an explicit bound-presenter check and descriptive InvalidOperationException; then call the captured presenter.",
+    "reviewUpdated": "docs/validation/textures-owned-export-review-20260914.json",
+    "portableSourcesAndTestsUnchanged": true,
+    "portableSuiteRerun": false,
+    "acceptance": "Windows GUI Build2, source/payload correspondence and scoped native Gui3 verification pass."
+  },
+  "windowsCorrespondence": {
+    "path": "TestOutput/archive-waveform-20260914/OwnedExportAwtGuiBuild2/payload-runtime-correspondence.json",
+    "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+    "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+    "recordedUtc": "2026-09-14T21:31:27.6171677Z",
+    "assemblyPdbPairs": 6,
+    "assemblyNames": [
+      "AweMultitool",
+      "SharpGLTF.Core",
+      "Slfx77.Multitool.Core",
+      "Slfx77.Multitool.Media",
+      "Slfx77.Multitool.WinUI",
+      "Slfx77.Multitool.WinUI.Direct3D12"
+    ],
+    "runtimeFiles": 641,
+    "runtimeBytes": 249205322,
+    "sourceVerified": true,
+    "copiesCreated": false,
+    "mutableDataPolicy": "Existing WebView2 runtime user data is preserved in place and excluded; compiled/distributed viewer assets remain in the runtime manifest."
+  },
+  "nativeAttempts": [
+    {
+      "name": "OwnedExportAwtGui1",
+      "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "passed": false,
+      "failure": "Unowned held input: 1",
+      "classification": "External-input guard before workflow interaction; the helper observed an unowned held left mouse button. No Textures/export case was reached.",
+      "pid": 49000,
+      "hwnd": 35063358,
+      "exitCode": 0,
+      "hwndGone": true,
+      "observationCount": 3,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "exportsUnchangedAfterClose": true,
+      "workflowCasesCompleted": 0,
+      "visualReview": {
+        "reviewer": "root",
+        "method": "Root inspected failure.png and communicated the interpretation to the record author.",
+        "finding": "Initial Data pane only; no texture or export acceptance.",
+        "rawVisualReviewCompleted": false
+      },
+      "acceptance": "Failed attempt retained; normal shutdown and preservation do not turn it into a workflow pass.",
+      "helperSha256": "222749a08573defe69ce694e6019b60954921e75eca687db38519744338321a8"
+    },
+    {
+      "name": "OwnedExportAwtGui2",
+      "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "helperSha256": "222749a08573defe69ce694e6019b60954921e75eca687db38519744338321a8",
+      "passed": false,
+      "failure": "Exception calling \"Start\" with \"1\" argument(s): \"An error occurred trying to start process 'c:\\python314\\python.exe c:\\python313\\python.exe c:\\python312\\python.exe c:\\program files\\libreoffice\\program\\python.exe' with working directory 'C:\\dev\\Multitool\\Multitool.Shared'. The system cannot find the file specified.\"",
+      "classification": "Helper could not start its independent pixel oracle: Get-Command python returned four application paths and they were concatenated into one ProcessStartInfo filename.",
+      "pid": 44904,
+      "hwnd": 47584138,
+      "exitCode": 0,
+      "hwndGone": true,
+      "observationCount": 44,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "exportsUnchangedAfterClose": true,
+      "workflowCasesCompleted": 0,
+      "selectedExportActionReached": true,
+      "selectedExportVisibleTerminal": "Exported 1 of 1 item(s).",
+      "independentPixelOracleExecuted": false,
+      "visualReview": {
+        "reviewer": "root",
+        "method": "Root inspected failure.png and communicated the interpretation to the record author.",
+        "finding": "Correct alpha preview and 1-of-1 terminal footer are visible. This does not replace the independent output-pixel check that failed to launch.",
+        "rawVisualReviewCompleted": false
+      },
+      "acceptance": "Failed helper attempt retained. Full selected/output case and the other three cases are not accepted from this run."
+    },
+    {
+      "name": "OwnedExportAwtGui3",
+      "sourceCommit": "e3a6049c79f1e1e939b55edbd2684199288d7d53",
+      "sharedCommit": "b5e41356621bfac3a92b6a1ec4215e6233e607ec",
+      "helperSha256": "099c85c6725f59e6ae3976ba1872098e1f8528efcdab33b2bebd8f3ca9f3aeb5",
+      "passed": true,
+      "failure": null,
+      "pid": 24784,
+      "hwnd": 4788886,
+      "exitCode": 0,
+      "hwndGone": true,
+      "observationCount": 165,
+      "cleanupFailures": [],
+      "preferencesRestored": true,
+      "sourceAndPayloadUnchanged": true,
+      "fixturesUnchanged": true,
+      "exportsUnchangedAfterClose": true,
+      "workflowCasesCompleted": 4,
+      "expectedExportedFiles": 3,
+      "terminalCases": [
+        {
+          "progressAbsence": "complete native absence",
+          "planned": 1,
+          "action": "ExportSelectedButton",
+          "cancelAbsence": "complete native absence",
+          "everyIntermediateProgressObserved": false,
+          "status": "Exported 1 of 1 item(s).",
+          "stage": "selected-decoded-alpha",
+          "written": 1,
+          "unwritten": 0
+        },
+        {
+          "progressAbsence": "complete native absence",
+          "planned": 1,
+          "action": "ExportContainerButton",
+          "cancelAbsence": "complete native absence",
+          "everyIntermediateProgressObserved": false,
+          "status": "Exported 1 of 1 item(s).",
+          "stage": "shown-filtered-alpha",
+          "written": 1,
+          "unwritten": 0
+        },
+        {
+          "progressAbsence": "complete native absence",
+          "planned": 2,
+          "action": "ExportAllButton",
+          "cancelAbsence": "complete native absence",
+          "everyIntermediateProgressObserved": false,
+          "status": "Exported 1 of 2 item(s).",
+          "stage": "all-ignores-visibility-filter",
+          "written": 1,
+          "unwritten": 1
+        },
+        {
+          "progressAbsence": "complete native absence",
+          "planned": 1,
+          "action": "ExportSelectedButton",
+          "cancelAbsence": "complete native absence",
+          "everyIntermediateProgressObserved": false,
+          "status": "Exported 0 of 1 item(s).",
+          "stage": "selected-malformed-has-no-stale-pixels",
+          "written": 0,
+          "unwritten": 1
+        }
+      ],
+      "decodedOutputs": [
+        {
+          "root": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-alpha",
+          "stage": "selected-decoded-alpha",
+          "noTemporaryOutputs": true,
+          "decoder": "Pillow",
+          "decoderVersion": "12.1.0",
+          "expectedFiles": 1,
+          "files": [
+            {
+              "relativePath": "loose/000-alpha.png",
+              "bytes": 248,
+              "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f",
+              "width": 96,
+              "height": 64,
+              "rgbaSha256": "1e41f0923a473d6d01f24da1a1f30dd02abce492e901e23dfd8520800ebe9325"
+            }
+          ]
+        },
+        {
+          "root": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/shown-alpha",
+          "stage": "shown-filtered-alpha",
+          "noTemporaryOutputs": true,
+          "decoder": "Pillow",
+          "decoderVersion": "12.1.0",
+          "expectedFiles": 1,
+          "files": [
+            {
+              "relativePath": "loose/000-alpha.png",
+              "bytes": 248,
+              "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f",
+              "width": 96,
+              "height": 64,
+              "rgbaSha256": "1e41f0923a473d6d01f24da1a1f30dd02abce492e901e23dfd8520800ebe9325"
+            }
+          ]
+        },
+        {
+          "root": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/all-filtered",
+          "stage": "all-ignores-visibility-filter",
+          "noTemporaryOutputs": true,
+          "decoder": "Pillow",
+          "decoderVersion": "12.1.0",
+          "expectedFiles": 1,
+          "files": [
+            {
+              "relativePath": "loose/000-alpha.png",
+              "bytes": 248,
+              "sha256": "33e48624448d905a1d727682ab7cba415ca5f611b57697fd602aa7693e66e07f",
+              "width": 96,
+              "height": 64,
+              "rgbaSha256": "1e41f0923a473d6d01f24da1a1f30dd02abce492e901e23dfd8520800ebe9325"
+            }
+          ]
+        },
+        {
+          "root": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-malformed",
+          "stage": "selected-malformed-has-no-stale-pixels",
+          "noTemporaryOutputs": true,
+          "decoder": "Pillow",
+          "decoderVersion": "12.1.0",
+          "expectedFiles": 0,
+          "files": []
+        }
+      ],
+      "captures": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-decoded-alpha.png",
+          "sha256": "a7918e99734d9043a74766dc0ed9c7a563899c94d33ddb2ab9e1947b3dc58c21",
+          "size": [
+            1484,
+            932
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/shown-filtered-alpha.png",
+          "sha256": "a7918e99734d9043a74766dc0ed9c7a563899c94d33ddb2ab9e1947b3dc58c21",
+          "size": [
+            1484,
+            932
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/all-filtered-one-unwritten.png",
+          "sha256": "f5755e1081585cdfe61e5fcd8619421cdc11b3f1b738f690f9205b94b91f6a6d",
+          "size": [
+            1484,
+            932
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/selected-malformed-empty-output.png",
+          "sha256": "9221f71793ffe86d0d79f2a62937b4c77437052a003c15dd33c6a3b1c958e5e8",
+          "size": [
+            1484,
+            932
+          ]
+        }
+      ],
+      "visualReview": {
+        "reviewer": "root",
+        "status": "Scoped pass after direct inspection of all four captures",
+        "path": "TestOutput/awt-post-gui-20260914/OwnedExportAwtGui3/visual-review.json",
+        "bytes": 3131,
+        "sha256": "2554be8f9f7d944902901fae7113c5d1ece3b52985753034670646d6bf21897f",
+        "rawVisualReviewCompleted": false,
+        "openIssue": "The malformed-image global decoder list is overly verbose and expands the footer. This remains a diagnostic/layout issue rather than completed full GUI acceptance."
+      },
+      "acceptance": "Scoped native automation/output/lifecycle/visual pass; no in-flight or full GUI matrix claim.",
+      "limits": {
+        "everyIntermediateProgressObserved": false,
+        "cancellationVerified": false,
+        "inFlightSourceReplacementVerified": false,
+        "activeJobShutdownVerified": false,
+        "supersedingExportVerified": false,
+        "queuedProgressRaceVerified": false
+      }
+    }
+  ],
+  "remainingWork": [
+    "Reduce the verbose global malformed-image decoder list and its footer expansion.",
+    "Native in-flight cancellation/replacement/active-job shutdown and queued-progress timing remain unverified by these tiny jobs.",
+    "Adopt the shared job/presentation in remaining applicable panes and complete GUI/CLI processing reuse; full application/platform/quality acceptance remains separate."
+  ],
+  "sourceReadPolicy": "All acceptance refers to Git b5e4135 and AWE e3a6049/portable 9b0e3fe, with the recorded clean pinned consumer and compiled payload. Uncommitted next-increment implementation-worktree ClearPresentation and later Audio changes are excluded."
+}

@@ -66,10 +66,12 @@ its committed Release build and native raster/panel/state/localization check;
 Shared `18e7115` supplies the responsive native inspector selector; AWE `8b8791a`
 adopts it and passes scoped [Scripts](awt-scripts-panels-20260914.md),
 [Models](awt-models-panels-20260914.md), [Textures](awt-textures-panels-20260914.md)
-and [Levels](awt-levels-panels-20260914.md) interaction checks. Scenes retains its
-layer selection, scroll offset and readable header; its separate count/action row
-is repaired at `37650cd` but awaits build and narrow-layout acceptance. Shared
-splitter accessibility names are being corrected. Granny 2 option checks, full
+and [Levels](awt-levels-panels-20260914.md) interaction checks. The current
+[Scenes check](awt-scenes-panels-20260914.md) at `4404803` / Shared `bc7a71e`
+passes retained layer selection, readable inspector headers, the repaired count/action
+row at 300 DIP and localized native splitter names. The separate
+[Shared probe](splitter-native-names-20260914.md) at `9322344` passes 14 cases and
+143 assertions, including the restored French test text. Granny 2 option checks, full
 workflow registration, remaining locale/layout gaps and renderer parity stay open.
 Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
 identify current work.

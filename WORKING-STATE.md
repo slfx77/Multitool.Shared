@@ -3,7 +3,7 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: complete AWE side-panel workflow checks and repair the remaining narrow-layout issues.**
+**Current task: finish AWE workflow ownership and shared registration after the scoped side-panel checks.**
 AWE is the only active consumer. Neversoft, Bethesda and Oregon Trail retain their
 recorded pins. All six milestones, original requirements, TB1–TB6 and unfinished
 acceptance remain open. The all-application architecture gate passed at `7ff5a25`,
@@ -12,9 +12,19 @@ with 612 source hashes checked; this follows its
 
 | Active location | Files / state | Next check |
 | --- | --- | --- |
-| AWE integration checkout | `37650cd`, Shared `18e7115`: `ScenesTab.xaml` places the layer count above its existing action buttons; scoped XML review committed | Prior `8b8791a` build and Scripts/Models/Textures/Levels panel checks pass. Build and 300-DIP English/pseudo acceptance for the new Scenes row are pending |
-| Shared implementation checkout | `f5b2f40`: `SplitterPresentation.cs`, `SplitterNameBinding.cs`, `PlatformStyles.xaml` and the native gallery probe; property-ownership diagnostics active | `ad42c0e` Release gallery build passes (30 warnings, zero errors; 605 runtime files verified). All 13 prior native cases pass. The new case still exposes the Toolkit resource URI: localized text is correct, but the native name binding is absent. XAML metadata/style loading is fixed; native unset-value comparison remains under investigation. AWE retains accepted pin `18e7115` |
-| Shared main | This active-work record and the new responsive-selector native acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
+| AWE integration checkout | `297d46e`, Shared `bc7a71e`: committed `LatestOnlyJob.cs`, `ModelsTab.xaml.cs` and ten catalog-race cases; portable build in progress | Verify stale direct-file operations cannot publish after a newer catalog or shutdown; the earlier Scenes acceptance remains tied to `4404803` |
+| Shared implementation checkout | `9322344` passes Gallery Build10/Probe10; current edits extend `ExploreShell.cs` with persistent pane/route registration and a native probe | Verify idempotent activation, archive variants, remembered child routes and display-only localization before AWE adoption |
+| Shared main | This active-work record and scoped Scenes/splitter acceptance documents | Record exact implementation, integration and acceptance boundaries separately |
+
+The current AWE build `ScenesSplitterGuiBuild1` passes with 48 warnings and no
+errors in 83.05 SDK seconds. Six assembly/PDB pairs and 641 runtime files match
+`4404803` / `bc7a71e`. Scenes run 8 exits normally with 636 observations, retained
+source/payload/fixtures and restored preferences. All 11 captures were inspected:
+the layer count and both action captions fit at 300 DIP in English and pseudo-
+localization; the actual splitter names update without replacing their peers.
+The older pseudo-localized Layers explanation still has a visible clipping gap.
+The three latest failed helper attempts remain recorded; full locale, rendering
+and migration acceptance is not inferred from this scoped pass.
 
 AWE `ResponsiveInspectorGuiBuild1` passes with 48 warnings and no errors in
 66.76 SDK seconds. Six assembly/PDB pairs match source; its runtime manifest has
@@ -34,8 +44,8 @@ separate existing layer-count/action row is cramped at 300 DIP with translated
 text; it is not accepted as a completed layout. [Scripts' corrected native check](docs/awt-scripts-panels-20260914.md)
 passes eight Space-key transitions, effective and blocked physical splitter drags,
 retained playback through panel changes, and stopped/reset playback on Settings.
-Its earlier decorative-Border lookup failure remains recorded. Toolkit splitter
-accessible names still need repair. [Models' native check](docs/awt-models-panels-20260914.md)
+Its earlier decorative-Border lookup failure remains recorded. Shared splitter
+names now pass their native probe and the current Scenes consumer check. [Models' native check](docs/awt-models-panels-20260914.md)
 passes retained ASE camera state and Granny catalog/animation-option presentation;
 legacy toolbar clipping and English detail values remain open. Its earlier helper
 failure on an unfinished JSONL record remains recorded. Textures now passes retained
@@ -43,8 +53,9 @@ image, search, thumbnail selection, settings and panel/language checks. Its thre
 earlier helper failures remain recorded. Levels passes retained Story 108, keyboard
 panel transitions, language changes and normal close with no post-baseline reload;
 its first helper incorrectly used a live-process waiter during post-exit log draining.
-These results remain tied to `8b8791a` / `18e7115`; the new Scenes row at `37650cd`
-and active Shared splitter correction require their own acceptance.
+These earlier results remain tied to `8b8791a` / `18e7115`; the new Scenes row at
+`37650cd` and Shared splitter correction are accepted only within the current
+`4404803` / `bc7a71e` Scenes scope described above.
 
 The earlier scoped Grids consumer acceptance is AWE
 `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3`, pinning Shared `c66326b`.
@@ -95,10 +106,10 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Accepted responsive selector at `18e7115`; splitter accessibility candidate at `f5b2f40` remains under native investigation and is not adopted. Earlier accepted bounds, ownership/localization and Core/WAVE evidence retained. |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | `9322344` passes the corrected 14-case / 143-assertion native probe. Persistent pane/route registration is the active extraction; AWE retains accepted splitter pin `bc7a71e`. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels at `ca97ab9` / Shared `c66326b` pass scoped Release/native acceptance; Remaining folder-panel compositions are at `c38f542`; responsive inspectors at `8b8791a` / Shared `18e7115` build and pass scoped Scenes checks, with a separate body-row repair and other per-pane native acceptance active. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | `4404803` / Shared `bc7a71e` passes the current Scenes check. Earlier source-bound Gen4, Audio, Scripts, Models, Textures and Levels checks remain recorded above. Direct-model race repair is active; workflow registration, Granny 2 and broader parity remain open. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

@@ -1,5 +1,11 @@
 # Shared Explore registration native acceptance
 
+**Current repeat acceptance: Shared `4a50477cf84aa1ea19525591adcfec8f1bccbb10` passes the same 10 native routing cases and 69 assertions.** `ExploreRegistrationProbe3` (PID 21228) closes normally with exit 0, no failure or forced cleanup, and unchanged source/payload. Build 10 passes with 30 warnings and zero errors in 59.81 SDK seconds / 62.356 seconds overall; six assembly/PDB pairs and 605 runtime files / 240,823,878 bytes match. The exact 17 upstream SharpGLTF warnings retain their documented exception; remaining authored-code findings stay actionable.
+
+`ExploreRegistrationProbe2` also passed 69 assertions at `3d87026` (PID 34888, normal exit 0). The eight focused source files are unchanged from `27ac416` and match Build 10's PDB hashes. The [splitter lifecycle report](splitter-lifecycle-native-20260914.md) separately records two consecutive 15-case/164-assertion passes on the same latest payload and preserves all failed earlier attempts. AWE now passes [scoped route integration and normal shutdown](awt-explore-registration-20260914.md) at `2a6e81e` / Shared `4a50477`, with all three native segments and eight separately reviewed captures. Active-workflow status ownership remains open. The older Models checkpoint remains `b646235` / `fe610d3`.
+
+The initial acceptance below retains its original source, counts and payload; the evidence JSON records both later repetitions separately.
+
 **The actual native Gallery passes 10 routing cases and 69 assertions at Shared `27ac4168b311d6d2eda7dbe70d1b9bb681c13da1`.** PID 55852 completed, released its owners and closed normally with exit 0, without forced cleanup or reported errors. The launcher verified unchanged source and all 605 payload files before and after the run. **AWE adoption remains unapplied at this checkpoint; this is shared implementation acceptance, not consumer acceptance.**
 
 The implementation commit is `e8ef7f16bd828fa5dc38b0b4a60338c80553738c`. Follow-up `27ac416` moves the probe's unchanged limitation strings into a static readonly array to resolve its new CA1861 warning. Product routing remains unchanged from `e8ef7f1`.

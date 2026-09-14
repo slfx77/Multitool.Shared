@@ -66,15 +66,32 @@ its committed Release build and native raster/panel/state/localization check;
 Shared `18e7115` supplies the responsive native inspector selector; AWE `8b8791a`
 adopts it and passes scoped [Scripts](awt-scripts-panels-20260914.md),
 [Models](awt-models-panels-20260914.md), [Textures](awt-textures-panels-20260914.md)
-and [Levels](awt-levels-panels-20260914.md) interaction checks. The current
+and [Levels](awt-levels-panels-20260914.md) interaction checks. The source-bound
 [Scenes check](awt-scenes-panels-20260914.md) at `4404803` / Shared `bc7a71e`
 passes retained layer selection, readable inspector headers, the repaired count/action
 row at 300 DIP and localized native splitter names. The separate
 [Shared probe](splitter-native-names-20260914.md) at `9322344` passes 14 cases and
-143 assertions, including the restored French test text. Granny 2 option checks, full
-workflow registration, remaining locale/layout gaps and renderer parity stay open.
-Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
-identify current work.
+143 assertions, including the restored French test text. Those Scenes and French
+results retain their original source boundaries.
+
+AWE [Shared route integration and normal shutdown](awt-explore-registration-20260914.md)
+now pass at `2a6e81e` / Shared `4a50477`: the three native folder, Audio replay
+and Archive segments complete, with 702 observations and eight separately reviewed
+captures. Build 2 passes with six matching assembly/PDB pairs and 23 emitted
+application warnings; only the new CA1861 is repaired, while 25 prior dependency
+warnings were not re-emitted. Global status can still show inactive-pane results;
+active-workflow status ownership is the next context task.
+
+[Shared registration](explore-registration-native-20260914.md) passes 10/69 at
+`4a50477`, and [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass
+15/164 consecutively on that same payload. The production splitter helper remains
+`fe610d3`. All failed attempts and qualified native-source observations are retained.
+The earlier [Models/shutdown](awt-direct-model-catalog-race-20260914.md) result stays
+`b646235` / `fe610d3`; portable 615 passes / 191 explicit skips stay `1eccd0a` /
+`bc7a71e`. These scoped gates do not establish full game-format, renderer, metadata
+localization or release parity. Granny 2 options, remaining layout/context gaps and
+other consumer migrations remain open; other pins are unchanged.
+[Active files and gates](../WORKING-STATE.md) identify current work.
 
 ## Current implementation checkouts
 

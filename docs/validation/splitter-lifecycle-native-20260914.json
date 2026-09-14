@@ -1,0 +1,1550 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "status": "accepted scoped native splitter-lifecycle regression: two consecutive 15-case/164-assertion passes at 4a50477; separate AWE route adoption passes at 2a6e81e / 4a50477, with status ownership and broader migration open",
+  "scope": "Shared native splitter binding unload/remount/queued-close regression; separate from application adoption, full migration, release or general WinUI teardown guarantees.",
+  "productionRepairCommit": "fe610d38c2518c9fa0c555d008391bab3ecbf305",
+  "latestBuiltSource": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+  "currentAcceptance": {
+    "fullPassRuns": [
+      "SplitterLifetimeProbe7",
+      "SplitterLifetimeProbe9",
+      "SplitterLifetimeProbe12",
+      "SplitterLifetimeProbe13"
+    ],
+    "stableRepeatAcceptance": true,
+    "warningScope": "The total 30 build warnings include the exact 17 documented upstream SharpGLTF warnings with their retained exception. Remaining authored-code warnings stay actionable; this is not completed quality acceptance. Build 1 includes new routing CA1861; Build 4 includes new lifecycle CA2219, both corrected in following test-only checkpoints.",
+    "latestConsecutiveRuns": [
+      "SplitterLifetimeProbe12",
+      "SplitterLifetimeProbe13"
+    ],
+    "requiredConsecutiveRuns": 2,
+    "historicalLastFailedRun": "SplitterLifetimeProbe11",
+    "testRepair": "Attach the probe Loaded/Unloaded observers before constructor first mount and retain them through drained close. Original three removal/remount scenarios, 24 old name assertions and 21 lifecycle assertions remain unchanged. Rendering waits remain bounded, and actual observations are required. Production binding helper remains unchanged from fe610d3."
+  },
+  "builds": [
+    {
+      "name": "SplitterLifetimeGalleryBuild1",
+      "sourceCommit": "e8ef7f16bd828fa5dc38b0b4a60338c80553738c",
+      "exitCode": 0,
+      "warnings": 31,
+      "errors": 0,
+      "sdkSeconds": 58.42,
+      "wallSeconds": 61.36,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stderr.txt"
+      ],
+      "payload": {
+        "status": "No separate correspondence receipt retained for this build; do not infer it from Build 2."
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild2",
+      "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 78.15,
+      "wallSeconds": 80.46,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240803189
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild3",
+      "sourceCommit": "10712fc2492db7ef16c9ab69ce30b1fa467fd5dd",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 93.73,
+      "wallSeconds": 96.19,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240809958
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild4",
+      "sourceCommit": "8a1a6ffb86ccacb459c3ce7b1aa6a3af091c8050",
+      "exitCode": 0,
+      "warnings": 31,
+      "errors": 0,
+      "sdkSeconds": 53.47,
+      "wallSeconds": 56.06,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240812625
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild5",
+      "sourceCommit": "423dc48634d4157bef68afac485fc741173febcc",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 65.53,
+      "wallSeconds": 67.75,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240813377
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild6",
+      "sourceCommit": "971b501719ac12ab07327d97e59038b55d0867e0",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 98.84,
+      "wallSeconds": 102.25,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240819072
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild7",
+      "sourceCommit": "989a45372b700d93e5531c61b07fbc8e3ed9acd6",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 50.52,
+      "wallSeconds": 52.91,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240818952
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild8",
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 50.75,
+      "wallSeconds": 53.47,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240822560
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild9",
+      "sourceCommit": "cd0691f6f44c8ac0cc6fff7f0133feaa170274a3",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 59.13,
+      "wallSeconds": 62.04,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240823462
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild10",
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 59.81,
+      "wallSeconds": 62.356,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/result.json",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stdout.txt",
+        "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stderr.txt"
+      ],
+      "payload": {
+        "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json",
+        "assemblyPdbPairs": 6,
+        "files": 605,
+        "bytes": 240823878
+      }
+    }
+  ],
+  "latestPayloadPdbChecks": [
+    {
+      "name": "Slfx77.Multitool.ControlGallery",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.ControlGallery.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 73,
+      "virtualGeneratedDocuments": 10
+    },
+    {
+      "name": "SharpGLTF.Core",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-SharpGLTF.Core.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 118,
+      "virtualGeneratedDocuments": 0
+    },
+    {
+      "name": "Slfx77.Multitool.Core",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Core.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 144,
+      "virtualGeneratedDocuments": 17
+    },
+    {
+      "name": "Slfx77.Multitool.Media",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Media.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 47,
+      "virtualGeneratedDocuments": 0
+    },
+    {
+      "name": "Slfx77.Multitool.WinUI",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 93,
+      "virtualGeneratedDocuments": 28
+    },
+    {
+      "name": "Slfx77.Multitool.WinUI.Direct3D12",
+      "receipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "assemblyAndPdbMatchManifest": true,
+      "verifiedSourceFiles": 53,
+      "virtualGeneratedDocuments": 2
+    }
+  ],
+  "focusedCommittedSource": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "gitBlobSha256": "1be3f3ee646cb81df44c35c743bdfcf3234a20b7f37c08414916486ddcd1ff24",
+      "bytes": 8804,
+      "unchangedFromProductionRepair": true,
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "matchesLatestBuildPdb": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs",
+      "gitBlobSha256": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+      "bytes": 4554,
+      "unchangedFromProductionRepair": true,
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "matchesLatestBuildPdb": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobSha256": "e0c28362be3eff7201f11ac75ac7afdcc7de661d9f9469cb16348a861f6b589f",
+      "bytes": 82056,
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "matchesLatestBuildPdb": true
+    }
+  ],
+  "nativeAttempts": [
+    {
+      "name": "SplitterLifetimeProbe1",
+      "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+      "pid": 33100,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 146,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 3
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 1,
+        "unloads": 0,
+        "nameChanges": 2,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false
+      },
+      "conclusion": "All 14 prior cases pass; the new lifecycle case fails its mounted English-name baseline. No removal/remount or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 3,
+          "error": "System.InvalidOperationException: The mounted lifecycle baseline must expose its English native name."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe2",
+      "sourceCommit": "10712fc2492db7ef16c9ab69ce30b1fa467fd5dd",
+      "pid": 50576,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 145,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 2
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "All 14 prior cases pass; lifecycle cleanup cannot observe the original splitter loaded. No removal/remount or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 2,
+          "error": "System.InvalidOperationException: Restoring the original splitter parent never loaded it."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe3",
+      "sourceCommit": "8a1a6ffb86ccacb459c3ce7b1aa6a3af091c8050",
+      "pid": 12752,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 145,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 2
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "All 14 prior cases pass; lifecycle case fails the mounted original-splitter precondition. No removal/remount or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 2,
+          "error": "System.InvalidOperationException: The lifecycle case requires the original mounted native splitter."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe4",
+      "sourceCommit": "423dc48634d4157bef68afac485fc741173febcc",
+      "pid": 31340,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 145,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 2
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "All 14 prior cases pass; lifecycle baseline name and cleanup loaded-state waits fail. No removal/remount or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 2,
+          "error": "System.AggregateException: The splitter lifecycle case or its cleanup failed. (The native splitter name did not become ready for mounted-baseline; expected: Resize panel widths) (Restoring the original splitter parent never loaded it.)"
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe5",
+      "sourceCommit": "971b501719ac12ab07327d97e59038b55d0867e0",
+      "pid": 37968,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 144,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 1
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "All 14 prior cases pass; lifecycle initial loaded-state wait fails. No removal/remount or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 1,
+          "error": "System.InvalidOperationException: The original splitter did not finish loading before its lifecycle case."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe6",
+      "sourceCommit": "971b501719ac12ab07327d97e59038b55d0867e0",
+      "pid": 52968,
+      "exitCode": -1,
+      "forcedCleanup": true,
+      "passed": null,
+      "cases": 0,
+      "passedCases": 0,
+      "assertions": null,
+      "lifecycleCase": null,
+      "completed": null,
+      "released": null,
+      "closed": null,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "2fd4b672f7fbe5c386d1cdec8305730b5b83ca09f430ddff9d705f2f8e131cc8",
+      "lifecycle": {},
+      "conclusion": "Launcher foreground acquisition is denied before guarded hover; owned process is cleaned up. No native probe report or acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/stderr.txt"
+      ],
+      "launcherFailure": "Owned native probe could not establish foreground before guarded hover."
+    },
+    {
+      "name": "SplitterLifetimeProbe7",
+      "sourceCommit": "989a45372b700d93e5531c61b07fbc8e3ed9acd6",
+      "pid": 46944,
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "cases": 15,
+      "passedCases": 15,
+      "assertions": 164,
+      "lifecycleCase": {
+        "passed": true,
+        "assertions": 21
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 1
+      },
+      "conclusion": "All 15 cases pass with 164 assertions, three actual removal/remount cycles and queued-close preparation/unloading; normal exit 0.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/stderr.txt"
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe8",
+      "sourceCommit": "989a45372b700d93e5531c61b07fbc8e3ed9acd6",
+      "pid": 54064,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 143,
+      "lifecycleCase": {
+        "passed": true,
+        "assertions": 21
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "The 21-assertion lifecycle case and 13 other prior cases pass, but the prior localized-name case fails its first unowned-style assertion. Close preparation is not reached; normal exit 1.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "localized-splitter-names",
+          "assertions": 3,
+          "error": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe9",
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "pid": 50732,
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "cases": 15,
+      "passedCases": 15,
+      "assertions": 164,
+      "lifecycleCase": {
+        "passed": true,
+        "assertions": 21
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 1
+      },
+      "conclusion": "All 15 cases pass with 164 assertions, including the revised 24-assertion name case, three actual removal/remount cycles and queued-close work; normal exit 0.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/stderr.txt"
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe10",
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "pid": 30428,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 144,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 1
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "conclusion": "All 14 prior cases pass, including 24 name assertions; the initial lifecycle loaded-state wait fails again. Mounted visible state persists at initial/deadline diagnostics. Normal exit 1; no lifecycle-removal or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 1,
+          "error": "System.InvalidOperationException: The original splitter did not finish loading before its lifecycle case."
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe11",
+      "sourceCommit": "cd0691f6f44c8ac0cc6fff7f0133feaa170274a3",
+      "pid": 35948,
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "cases": 15,
+      "passedCases": 14,
+      "assertions": 145,
+      "lifecycleCase": {
+        "passed": false,
+        "assertions": 2
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0,
+        "observedRenderFrames": 1203
+      },
+      "conclusion": "All 14 prior cases pass with 143 assertions; lifecycle mounted-name baseline and restoration waits fail after adding observers to the mounted splitter. The probe records 1,203 Rendering callbacks but zero Loaded/Unloaded observations. Normal exit 1, total 145 assertions, no lifecycle-removal or queued-close acceptance.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/stderr.txt"
+      ],
+      "launcherFailure": "Native collapsible-panel probe did not pass in the owned process.",
+      "failedCases": [
+        {
+          "case": "splitter-unloaded-binding-lifetime",
+          "assertions": 2,
+          "error": "System.AggregateException: The splitter lifecycle case or its cleanup failed. (The native splitter name did not become ready for mounted-baseline; expected: Resize panel widths) (Restoring the original splitter parent never loaded it.)"
+        }
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe12",
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "pid": 16812,
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "cases": 15,
+      "passedCases": 15,
+      "assertions": 164,
+      "lifecycleCase": {
+        "passed": true,
+        "assertions": 21
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 3,
+        "observedRenderFrames": 10
+      },
+      "conclusion": "All 15 cases and 164 assertions pass with pre-first-mount probe observers, three original removal/remount scenarios, exact naming/ownership checks and actual queued-close/unload observations. Normal exit 0; no failure or forced cleanup.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/stderr.txt"
+      ]
+    },
+    {
+      "name": "SplitterLifetimeProbe13",
+      "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "pid": 51964,
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "cases": 15,
+      "passedCases": 15,
+      "assertions": 164,
+      "lifecycleCase": {
+        "passed": true,
+        "assertions": 21
+      },
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "sourceCleanAfter": true,
+      "payloadReceipt": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json",
+      "verifiedPayloadFiles": 605,
+      "harnessSha256": "3a9fe1974d8ad5f1470a001c98d5e244762a8bca6734d3103d2ff4e8ba3b0905",
+      "lifecycle": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 3,
+        "observedRenderFrames": 9
+      },
+      "conclusion": "All 15 cases and 164 assertions pass with pre-first-mount probe observers, three original removal/remount scenarios, exact naming/ownership checks and actual queued-close/unload observations. Normal exit 0; no failure or forced cleanup.",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/probe.json",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/stderr.txt"
+      ]
+    }
+  ],
+  "diagnosticObservations": {
+    "probe7LoadedObserver": {
+      "before": {
+        "phase": "before-loaded-observer",
+        "uiThread": true,
+        "threadId": 2,
+        "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+        "loaded": true,
+        "visible": "Visible",
+        "rootLoaded": true,
+        "columnsLoaded": true,
+        "inOriginalParent": true,
+        "hasRoot": true,
+        "width": 8,
+        "height": 582,
+        "panelCollapsed": false,
+        "loads": 0,
+        "unloads": 0
+      },
+      "after": {
+        "phase": "after-loaded-observer",
+        "uiThread": true,
+        "threadId": 2,
+        "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+        "loaded": false,
+        "visible": "Visible",
+        "rootLoaded": true,
+        "columnsLoaded": true,
+        "inOriginalParent": true,
+        "hasRoot": true,
+        "width": 8,
+        "height": 582,
+        "panelCollapsed": false,
+        "loads": 0,
+        "unloads": 0
+      },
+      "conclusion": "Adding the Loaded observer is followed immediately by true-to-false IsLoaded while original parent, visible state, size, XamlRoot and root/column loaded states stay unchanged. This does not prove the cause of earlier five-second readiness failures."
+    },
+    "probe10InitialAndDeadline": {
+      "initial": {
+        "phase": "before-initial-loaded-wait",
+        "uiThread": true,
+        "threadId": 2,
+        "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+        "loaded": false,
+        "visible": "Visible",
+        "rootLoaded": true,
+        "columnsLoaded": true,
+        "inOriginalParent": true,
+        "hasRoot": true,
+        "width": 8,
+        "height": 582,
+        "panelCollapsed": false,
+        "loads": 0,
+        "unloads": 0
+      },
+      "deadline": {
+        "phase": "readiness-deadline: The original splitter did not finish loading before its lifecycle case.",
+        "uiThread": true,
+        "threadId": 2,
+        "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+        "loaded": false,
+        "visible": "Visible",
+        "rootLoaded": true,
+        "columnsLoaded": true,
+        "inOriginalParent": true,
+        "hasRoot": true,
+        "width": 8,
+        "height": 582,
+        "panelCollapsed": false,
+        "loads": 0,
+        "unloads": 0
+      },
+      "conclusion": "The splitter remains visibly mounted with no observed lifecycle callbacks at both samples. The five-second timeout is preserved; it is not reclassified as a successful removal/remount or merely an early sample."
+    },
+    "primarySourceNote": {
+      "path": "TestOutput/awt-post-gui-20260914/splitter-isloaded-source-note.md",
+      "publicCommit": "5a1af81c64ea80452ff8620f19b1aa677e1315ad",
+      "deployedDllEmbeddedRevision": "aa188bfdf74608810e8e57228db6dd137f4e74e4",
+      "exactPublicCorrespondence": false,
+      "qualification": "The shipped revision was unavailable from the public raw-source endpoints. Public pending-Loaded bookkeeping explains the bounded observation but is not asserted byte-correspondent to the deployed DLL or an API guarantee.",
+      "followup": "The public registration chain queues pending membership on the first handler, while actual Loaded dispatch also requires a separate scheduling flag. Rendering subscription alone does not establish that flag. Exact correspondence to the deployed DLL remains unproven."
+    },
+    "probe11RenderingWithoutLoaded": {
+      "observedRenderFrames": 1203,
+      "loads": 0,
+      "unloads": 0,
+      "deadlines": [
+        {
+          "phase": "readiness-deadline: The native splitter name did not become ready for mounted-baseline; expected: Resize panel widths",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "readiness-deadline: Restoring the original splitter parent never loaded it.",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        }
+      ],
+      "conclusion": "An actual Rendering callback is not proof that a pending Loaded event has been scheduled for dispatch. Both baseline and cleanup remain failed; the same mounted visible state is preserved at deadlines."
+    }
+  },
+  "separateRoutingRegression": {
+    "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+    "pid": 21228,
+    "exitCode": 0,
+    "cases": 10,
+    "assertions": 69,
+    "passed": true,
+    "consumerAdoption": "Scoped AWE route integration and normal shutdown accepted at 2a6e81e3894457350ed16ce4bd41595fdeb05c06 / Shared 4a50477; docs/awt-explore-registration-20260914.md retains exact build/native/image evidence and the inactive-pane status gap.",
+    "report": "docs/explore-registration-native-20260914.md",
+    "receipts": [
+      "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/acceptance.json",
+      "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/probe.json",
+      "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stdout.txt",
+      "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stderr.txt"
+    ],
+    "historicalProbe2": {
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "pid": 34888,
+      "exitCode": 0,
+      "cases": 10,
+      "assertions": 69,
+      "passed": true,
+      "consumerAdoption": "AWE registration adoption remains unapplied.",
+      "report": "docs/explore-registration-native-20260914.md",
+      "receipts": [
+        "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/acceptance.json",
+        "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/probe.json",
+        "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stdout.txt",
+        "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stderr.txt"
+      ]
+    }
+  },
+  "separateAweConsumer": {
+    "report": "docs/awt-direct-model-catalog-race-20260914.md",
+    "evidence": "docs/validation/awt-direct-model-catalog-race-20260914.json",
+    "consumerCommit": "b64623562a60ee66038696e9fb9d2c350d8fb8c6",
+    "sharedPin": "fe610d38c2518c9fa0c555d008391bab3ecbf305",
+    "run": "SplitterLifetimeAwtGui1",
+    "pid": 30260,
+    "exitCode": 0,
+    "reviewedCaptures": 15,
+    "conclusion": "Ordinary Models integration and normal shutdown pass at this exact consumer/pin. The earlier DirectModelRaceGui1 access violation remains preserved. Neither this consumer run nor Gallery proves all native close-event orderings."
+  },
+  "limits": [
+    "No physical pointer/keyboard or assistive-technology acceptance is established by native automation invocation.",
+    "No Gallery assets, playback, exports, source replacement, cross-window behavior, preferences or consumer parity are exercised.",
+    "The source note is a qualified implementation explanation, not a cause established for every prior failure.",
+    "The accepted French fixture 14-case/143-assertion result at 9322344 and earlier consumer Scenes results remain at their recorded sources; later Gallery attempts do not replace those receipts.",
+    "No component migration, TB requirement, analyzer completion, Linux/macOS, publish or release gate is completed by this report.",
+    "Build/probe receipts identify historical outputs even when a build directory is reused. No payload copies or new SDK/GUI execution were performed to write this report."
+  ],
+  "receiptVerification": {
+    "embeddedReportsMatchStandalone": true,
+    "probeAssertionSumsMatch": true,
+    "allReferencedPayloadReceiptHashesMatch": true,
+    "latestSixAssemblyPdbPairsMatchManifest": true,
+    "focusedSourceHashesMatchLatestPdb": true,
+    "manifestCount": 124
+  },
+  "receiptManifest": {
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/result.json": {
+      "bytes": 600,
+      "sha256": "43e89af8b38c466134b959ae7a509c01eca84feba99c20a9d03d7b44ad455711"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stdout.txt": {
+      "bytes": 30483,
+      "sha256": "87f4fe228018408c50d4c6405ca915a19b17563b65e93999ce80ae2822402ff5"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/result.json": {
+      "bytes": 600,
+      "sha256": "2fb10dd2ae43fe7d9881cb0408aff44e81be32a65ac456d94a21764eb6f5c60c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "ac1e070acb5a2c42fe8776d456bfd45a0043b919efd6d31b008045cf8538dc47"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "23e6a059adf05e19909b08bfa89e134abc1ab37753f24af5420ae9d1049c974c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/result.json": {
+      "bytes": 600,
+      "sha256": "3ee16541bfda034b2f191e93b8b970877ac521a585e31c12fa6e61ce68d804ac"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "9a7ca1315f84df52bca50f12144cdfe573a4cc74d9a8644f3d72723d31076e8c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild3/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "b5f61209b861e93d3706ba8db6785d2f7254941156817fb5691571c53fb81224"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/result.json": {
+      "bytes": 600,
+      "sha256": "242b408227b2e77633a998e45e790b003e6e450a26d735803f132fe69ba97561"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/stdout.txt": {
+      "bytes": 30305,
+      "sha256": "f78d602f33df90b27b0f9a7a906a26cc8ad5b123bc83f1d19d7da3d9cc67499c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild4/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "391d63a5e8c205c308e57d18de969eaa5f5b2b4ee43dbf8a277383b40232c085"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/result.json": {
+      "bytes": 600,
+      "sha256": "fc43079c15a5ef14397cb7a5766f91f33aad8fc1b5485eb1162788379cd6e764"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "fd110f2cb66e95a75ba555ca94851a83bd53ca9b94bf9204e97635e7f5e5ad93"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild5/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "bec6998301da2bc3cebf47c66e834fab0af7acc077d94ad9ac3f4c96dfa607a0"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/result.json": {
+      "bytes": 600,
+      "sha256": "1015d55e91d43d1a43e8a71ead707f662b4de2017ebba3f9f6664ec4612bf0de"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "281434b59de822a5115f8b1b5e44cf84c10ee7c4aa80ee3520ed2a0eaf1e84df"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild6/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "bc4f3f9ce2c7589ba29f14dda3b969d186ab3b935b7bfbb9aa71087a7f7f0348"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/result.json": {
+      "bytes": 600,
+      "sha256": "b476e0907a5d68693e5b829eed9c85f64f58b40436fff1c0f63dedac35f25ca0"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "ec03744331e892df76d33da4f9d62e0302e1cc894b72e7cefbdade71011b9b99"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild7/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "d76cbf45d04ef30ce72ba4d169032e1d4efb0ec4f94c8db74560bf933092d4a9"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/result.json": {
+      "bytes": 600,
+      "sha256": "2eae5aeba0c044bc09c7eeaa16e0a94e415a758658760e9d8e65822b6008537f"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "0aec8d23fd684368360f087d479178dd45e0adc26685d7f9897e75a2823bed16"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "ae23a799e04d98c73de703dd2f1c7040bed8165e4a8a354e3238bb53d9d3aa82"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-Slfx77.Multitool.ControlGallery.json": {
+      "bytes": 29312,
+      "sha256": "b7a5da0d670adc8bd149cf6d7a1f3814fd46b1edcaf252a6991964fd5dd9761d"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-SharpGLTF.Core.json": {
+      "bytes": 40597,
+      "sha256": "559f4762e1daac039aaf06d7f6cf8cf1265c93146f8983f809b0065d087288bf"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-Slfx77.Multitool.Core.json": {
+      "bytes": 52860,
+      "sha256": "d395cd8cc8174385af346b0ab546d490842cf2b86a0bcf54d6d5eb5bd2eb993c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-Slfx77.Multitool.Media.json": {
+      "bytes": 15287,
+      "sha256": "1c462be95669afdaec0c19a4a402c1f371d5c61b31983cbbec51ad10c5b53385"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-Slfx77.Multitool.WinUI.json": {
+      "bytes": 43517,
+      "sha256": "dc62ce84f69bf19bb4301e2a2e0ced3a0683deadcb101dd1730508429acff846"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/pdb-Slfx77.Multitool.WinUI.Direct3D12.json": {
+      "bytes": 18776,
+      "sha256": "fb72e17c5199b364327a87d2f2ff6ff8e99528c08e09a11444754399076b277a"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/acceptance.json": {
+      "bytes": 27979,
+      "sha256": "ac5671463d49abdb3a533542ccf0abc150b97d73b2efa36d1dd76a188247d384"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/probe.json": {
+      "bytes": 25515,
+      "sha256": "14c19e63a527ddf58afcc9b10c9a12fe9b36d065a73c88f5427b9442092e4b28"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe1/stderr.txt": {
+      "bytes": 1464,
+      "sha256": "3896149b60e4835ca943da2571f33b7ac0ebfec1e6b8fb89ad41a909bfb849df"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/acceptance.json": {
+      "bytes": 27261,
+      "sha256": "3410daab8df582db19fc4490d14dc4d6a95288c1cf16caabb46e6100886e0e6b"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/probe.json": {
+      "bytes": 24807,
+      "sha256": "b9fd8391b8fa3474d13688a61d610c7b0c23c52c83e1859477e8f52f40076ea5"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe2/stderr.txt": {
+      "bytes": 1217,
+      "sha256": "da7922ea838e5fd649590a75c9d20171b5a92aac657f932eead51724ee819065"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/acceptance.json": {
+      "bytes": 27033,
+      "sha256": "0d547c7bed5da33dfa6569e758068f1f1e64830d07961042f7c8ebbd77ea647c"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/probe.json": {
+      "bytes": 24589,
+      "sha256": "c9892617d6c55e4efe96654209ddd8a72111769873c7b99fc7c981e64e9d7d81"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe3/stderr.txt": {
+      "bytes": 1223,
+      "sha256": "a3f3af28210520f7eb41562733e13a789008ae862c199040bdb5923b416e1b7f"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/acceptance.json": {
+      "bytes": 30321,
+      "sha256": "ddedacae2fd2499c4e7cc9b44a8f608ed191ccb722a1538c46da05e685b6f801"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/probe.json": {
+      "bytes": 27907,
+      "sha256": "6dcb52f1c998dec753dbb892c09d8e89e02990bcc0f63b963c9195b54c27d902"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe4/stderr.txt": {
+      "bytes": 2699,
+      "sha256": "ead38405775bfddb336cc3c1835fc7636e9f17e41af89b8e8213b8f21d1fec5c"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/acceptance.json": {
+      "bytes": 27077,
+      "sha256": "36adffa1d46d96846de823503ab90241993564bf74bfa0652ebfceedca3c0831"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/probe.json": {
+      "bytes": 24643,
+      "sha256": "478c526d9030aed5aa5a63f2c6841ca6f6ad8990724e01329fee672559bd3f22"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe5/stderr.txt": {
+      "bytes": 1245,
+      "sha256": "1c2790da4debc8c20e56d642fd45164a9ab8b7009d5b54e4458d0bf97adc9577"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/acceptance.json": {
+      "bytes": 767,
+      "sha256": "0c0f3f5a66abb7832a547839d3fe0eb69f347de3266a4c3190fa2296feb0a960"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/probe.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe6/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/acceptance.json": {
+      "bytes": 38783,
+      "sha256": "9dadd29ce6cb7f5accfae057d59d676444dbd461a2208260b81247bb3cef7326"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/probe.json": {
+      "bytes": 35553,
+      "sha256": "364fbdf209f59df4e0a0b7bb31fa034efd19ffbfa7eede25018d2eb38d27be7d"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe7/stderr.txt": {
+      "bytes": 229,
+      "sha256": "27d160b7946f48b2d00d6594722aa5ee652fcd0b7529c5d2bf2382c4dfd25ae4"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/acceptance.json": {
+      "bytes": 34055,
+      "sha256": "9af7c3b9a51bbb7cbd25c028f76d155e02a5532ed9bd995e9837b89774539cdb"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/probe.json": {
+      "bytes": 31179,
+      "sha256": "22e49a78e1a5753f58a34377bedd5e110eef5484875f47398f785f3ff1a964c7"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe8/stderr.txt": {
+      "bytes": 1357,
+      "sha256": "d62ea96798a8ae7e616f73a61bf478193ff09d58a0bd6a12b82b5cb6ec2c012a"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/acceptance.json": {
+      "bytes": 51326,
+      "sha256": "e78a455549d44e96467882be2e20409fce44c81ae4a25fe517988e69dfe5f1f4"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/probe.json": {
+      "bytes": 47340,
+      "sha256": "4ff7897baeac0150982a718adb1139e1bd5f6598d51cc6736fa4e0369778cd51"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe9/stderr.txt": {
+      "bytes": 229,
+      "sha256": "27d160b7946f48b2d00d6594722aa5ee652fcd0b7529c5d2bf2382c4dfd25ae4"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/acceptance.json": {
+      "bytes": 40770,
+      "sha256": "dbf4238dabb154e77ca375e781f1a2a8080177ffdfa2e5ed4bde7964fdae13f2"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/probe.json": {
+      "bytes": 37510,
+      "sha256": "aac5de67c3452f76a0fbd3e8559ac739111e1a943556211b9d87c4da2ab1494e"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe10/stderr.txt": {
+      "bytes": 1245,
+      "sha256": "4da8b736b069696efeab71e17d24f49d30a879e518c42584d64db8adcdcf9a83"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/acceptance.json": {
+      "bytes": 4530,
+      "sha256": "a5b087e35a634b3e598fa359949a59a398196597f7c5174729cebc809c83af12"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/probe.json": {
+      "bytes": 3548,
+      "sha256": "25ee1dfa4cbea28e083f3c6188905a8ab18b1067fc27d04ecdb814b730921785"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/run-collapsible-panel-v1.ps1": {
+      "bytes": 4280,
+      "sha256": "bf4518496a9a40c08d5424e5adf8d8544b92d97b8e4904ccd4923911148c0fd5"
+    },
+    "TestOutput/awt-post-gui-20260914/run-explore-registration-v1.ps1": {
+      "bytes": 5322,
+      "sha256": "bc02f2c56ca5dcb56ae5c866389d86ba6e6f50047095c22625d55ab6dc1ae68c"
+    },
+    "TestOutput/awt-post-gui-20260914/splitter-isloaded-source-note.md": {
+      "bytes": 11179,
+      "sha256": "3c2db57df2594ee5a48865208cc9f791180d682b713fdd4b6af3b093b3b4c4b0"
+    },
+    "docs/awt-direct-model-catalog-race-20260914.md": {
+      "bytes": 5133,
+      "sha256": "3641d2e34cab35d51344e6fc557310e7ca7eeef042b927789e444d606c426353"
+    },
+    "docs/validation/awt-direct-model-catalog-race-20260914.json": {
+      "bytes": 47612,
+      "sha256": "3bbe30ab2b0041f4f2b7e7c2b0c835da1eea40b55390cf1ecff1526f3f461066"
+    },
+    "docs/explore-registration-native-20260914.md": {
+      "bytes": 6797,
+      "sha256": "add13a87f7418eae5ee93a4b767f561c5ef5da30e161fe30ac996d0a868e28f9"
+    },
+    "docs/validation/explore-registration-native-20260914.json": {
+      "bytes": 30843,
+      "sha256": "90a7a1a0999ff0b479ec3bcd1a6c4dcbdb907e876e12d9769b1106e960d5d401"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/result.json": {
+      "bytes": 600,
+      "sha256": "97fc820c688050113c46013d9dab8323b799f0b862b91be4976559636782edb4"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "e0608e95759f0b44687d0429720c25106058b907accd72122443011f3cdb0624"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "d1ad286184911ad43523817f1dc0be16ecce6cc95cb649018981f612813f2730"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-Slfx77.Multitool.ControlGallery.json": {
+      "bytes": 29312,
+      "sha256": "275bb3791d3c91845ea7ed1c27a0620f033a9c439ed33af747829d8d06131931"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-SharpGLTF.Core.json": {
+      "bytes": 40597,
+      "sha256": "c7b1551f6f6224e8cdb90145358e2b0dfec7eb2662384edfced509569ce2099c"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-Slfx77.Multitool.Core.json": {
+      "bytes": 52860,
+      "sha256": "21a07893d8f3c6f94e221d50d9864c900fc96edc55f89cbff40c5a56364a3476"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-Slfx77.Multitool.Media.json": {
+      "bytes": 15287,
+      "sha256": "e94d3cdb8042af1d0852246ae0578156382b4729be1fb45e39fbafd560f15253"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-Slfx77.Multitool.WinUI.json": {
+      "bytes": 43517,
+      "sha256": "c33693473f1a9eb608297b0f99cc1c05d21e7ebcef0e569debaa5d04a0342a4b"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild9/pdb-Slfx77.Multitool.WinUI.Direct3D12.json": {
+      "bytes": 18776,
+      "sha256": "2a0930873f7d1b48adfcbd6e95b573629745ec32fa28bb4173a4f1a4ee2592f7"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/acceptance.json": {
+      "bytes": 51019,
+      "sha256": "2c6f761726517760ce1d37d33e8b3d078a4264bbb61a3afe30d2d2a2b600a0a9"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/probe.json": {
+      "bytes": 47337,
+      "sha256": "46daa1a089a59d129b5f10ea8a73b43280d761e48801ee7f4ecc7a2a2c5e8d8a"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe11/stderr.txt": {
+      "bytes": 2699,
+      "sha256": "b640c2fa958494159b76faa0d9aa0cf70a0fdd7c02d0927ea7e38542ff8463a9"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/result.json": {
+      "bytes": 600,
+      "sha256": "92dbcf73043de0f0bb85cb3a16be2ef2db247b5c2f3f4604f8d7d987e862b9d7"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stdout.txt": {
+      "bytes": 29429,
+      "sha256": "b55fe1c51bbbb27cb2afdca11352bea74df26eaa7d1ea5009e2e09cb445a4385"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json": {
+      "bytes": 108543,
+      "sha256": "f754e7869c9fcef8d94e3ed94f15b6611b9704936188c6492d593b62a552becd"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.ControlGallery.json": {
+      "bytes": 29312,
+      "sha256": "0a7c317323c9b421e17309a32b8bb9d84b364e8af7b7ab187bbea7cd64c951d4"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-SharpGLTF.Core.json": {
+      "bytes": 40597,
+      "sha256": "4297509de9963f08a6ae4b8f39d3d33baf4dfdd7f32906d90cd22ef16bba3785"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Core.json": {
+      "bytes": 52860,
+      "sha256": "cfc6bfe96ba0a55afb921f5b7fef9b99f87e3bf9d210168d48aea720699af418"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Media.json": {
+      "bytes": 15287,
+      "sha256": "e3b9d625687a58744923ff951292e06c8653e18bd56c3ffe12c07160678cf76a"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.json": {
+      "bytes": 43517,
+      "sha256": "9e74b1726231b1eb5c7221fb96b072071628e7512bdad5f58ec593d94a50b3ac"
+    },
+    "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.Direct3D12.json": {
+      "bytes": 18776,
+      "sha256": "42b9e510754b32fb26627a894e97152ad367c7ac5e7527f81c574f6e4ea68e0a"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/acceptance.json": {
+      "bytes": 50288,
+      "sha256": "b13c067d81ba79f2b71d5788a6216d55a2356d5e21eb1c844e4109a01022e444"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/probe.json": {
+      "bytes": 46367,
+      "sha256": "c859e0c788a3767c2f22114f8df027b37e99f4072960f1e4a22472e2448c5656"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe12/stderr.txt": {
+      "bytes": 229,
+      "sha256": "27d160b7946f48b2d00d6594722aa5ee652fcd0b7529c5d2bf2382c4dfd25ae4"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/acceptance.json": {
+      "bytes": 50287,
+      "sha256": "348a0cd6a25da0422bbf59cb279ce046f3a31101287abafeb473f657596f4ee1"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/probe.json": {
+      "bytes": 46366,
+      "sha256": "207b4b57449887e5469c893a7bde8e93000958d8dec733266c2cf72c1a38484b"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/SplitterLifetimeProbe13/stderr.txt": {
+      "bytes": 229,
+      "sha256": "27d160b7946f48b2d00d6594722aa5ee652fcd0b7529c5d2bf2382c4dfd25ae4"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/acceptance.json": {
+      "bytes": 4531,
+      "sha256": "d790e1ed48f6b5ac4cafd19960e97d041333f7cf868b2d2317f17b1d66474c1d"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/probe.json": {
+      "bytes": 3548,
+      "sha256": "c6b53e959816a42e11517e70b37fabf800ea0cca998f40630cbfbbaa6769f0e8"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "currentAweRoutingConsumer": {
+    "report": "docs/awt-explore-registration-20260914.md",
+    "evidence": "docs/validation/awt-explore-registration-20260914.json",
+    "consumerCommit": "2a6e81e3894457350ed16ce4bd41595fdeb05c06",
+    "sharedPin": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+    "run": "ExploreRegistrationAwtGui1",
+    "pid": 56292,
+    "exitCode": 0,
+    "nativeSegmentsPassed": 3,
+    "separatelyReviewedCaptures": 8,
+    "outstanding": "Active-workflow status ownership, complete migration and release gates."
+  }
+}

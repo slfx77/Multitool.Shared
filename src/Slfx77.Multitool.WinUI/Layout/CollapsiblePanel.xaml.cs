@@ -130,14 +130,12 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     /// <param name="localization">The borrowed display controller.</param>
     private static void BindCommand(Button button, string commandKey, string titleKey, LocalizationController localization)
     {
-        /// <summary>Formats the shared command using the current display culture and domain title.</summary>
-        /// <param name="catalog">The current window catalog.</param>
-        /// <returns>The live accessible command caption.</returns>
-        string Render(IStringCatalog catalog) => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
+        // Resolve the domain title and shared command again for each display-language update.
+        Func<IStringCatalog, string> render = catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
             .Format(commandKey, catalog.GetString(titleKey));
-        localization.Bind(button, AutomationProperties.NameProperty, Render);
+        localization.Bind(button, AutomationProperties.NameProperty, render);
         var tooltip = new ToolTip();
-        localization.Bind(tooltip, ContentControl.ContentProperty, Render);
+        localization.Bind(tooltip, ContentControl.ContentProperty, render);
         ToolTipService.SetToolTip(button, tooltip);
     }
 }

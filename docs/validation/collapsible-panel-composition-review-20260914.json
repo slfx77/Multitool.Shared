@@ -14,8 +14,8 @@
   "files": [
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
-      "sha256": "4c6d276994e8bf9f9d3b03194f8628701e5e7e2164efb9a08fae4096715cef5a",
-      "bytes": 8832
+      "sha256": "d64d453a1e10dae7caa88f6f2023d3a80d10cb47909a2893646c590fec19d8c1",
+      "bytes": 8687
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml",
@@ -144,17 +144,7 @@
       "name": "BindCommand",
       "kind": "method_declaration",
       "line": 131,
-      "sourceSha256": "171edb24c43f2dc36881c3d301b24d924075e3aab0bfbc971e7494d52d963b68",
-      "reviewStatus": "reviewed source; runtime pending",
-      "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
-      "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
-      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee."
-    },
-    {
-      "name": "Render",
-      "kind": "local_function_statement",
-      "line": 136,
-      "sourceSha256": "fcc1920db035fef102b3c9b6ef6000b7b193b125f3aedfcaaef6077b4d33adcc",
+      "sourceSha256": "f2195fa34d76e15e82f4dbfac999056a2adfaf6b1e20ae691e3f85aaca409689",
       "reviewStatus": "reviewed source; runtime pending",
       "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
       "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
@@ -162,15 +152,34 @@
     }
   ],
   "accounting": {
-    "namedAuthoredBodies": 13,
+    "namedAuthoredBodies": 12,
     "generatedXamlMethods": "Excluded; XAML bound by full file hash.",
-    "autoEventAccessors": "Compiler generated; no authored event bodies."
+    "autoEventAccessors": "Compiler generated; no authored event bodies.",
+    "anonymousCallbacks": 1
   },
   "ownership": "Two shared cards and native presenters remain attached. Application owns PanelContent/HeaderContent and localization. Controller attachment is disposed at permanent retirement only. No source/player/settings owner or persistence is added.",
-  "xmlDocumentation": "All authored methods, explicit property wrappers and the local formatting function describe current behavior; native generated members excluded.",
+  "xmlDocumentation": "All authored methods and explicit property wrappers describe current behavior. The display formatter is an anonymous callback documented by BindCommand and a body comment; native generated members excluded.",
   "pending": [
     "Actual native widths/focus/state/disposal and optional splitter probe.",
     "Actual AWE player continuity during side collapse, navigation stop, localization and keyboard interaction.",
     "Full application and shared quality inventories/analyzers remain open."
+  ],
+  "anonymousCallbacks": [
+    {
+      "owner": "BindCommand",
+      "line": 134,
+      "sourceSha256": "1ded59bca38f5010c6aa5aca2e12ff7e247d714a1b47f9afb671f029baf60adb",
+      "time": "O(T + K) formatting/copying plus shared catalog initialization on first use, native notifications and existing display binding registration",
+      "auxiliarySpace": "O(T + K) output/closure plus fixed binding registrations",
+      "assumptions": "Owning UI thread. Shared dictionaries use ordinary expected/amortized bounds; arbitrary native callbacks/reentrancy are external, not a constant wall-clock guarantee.",
+      "behavior": "Reformat the same shared command and domain title at each display update. No immediate captured translated string."
+    }
+  ],
+  "corrections": [
+    {
+      "reason": "First actual AWE build at c894959/f1b69c5 emitted CS1587 for an XML comment on a local function, which C# does not support as a documented declaration. The equivalent deferred Func lambda removes that invalid placement without changing caption evaluation.",
+      "originalFileSha256": "4c6d276994e8bf9f9d3b03194f8628701e5e7e2164efb9a08fae4096715cef5a",
+      "originalHashNote": "Use the f1b69c5 committed file/review for authoritative original hashes; originalFileSha256 is filled below."
+    }
   ]
 }

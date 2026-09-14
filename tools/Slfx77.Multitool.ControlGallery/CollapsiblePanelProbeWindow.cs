@@ -1,0 +1,548 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using CommunityToolkit.WinUI.Controls;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.WinUI.Layout;
+using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Shell;
+using Windows.Graphics;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Exercises the actual shared panel's native slots, buttons, layout and focus in one owned window.</summary>
+/// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
+internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
+{
+    private const int ExpectedCases = 11;
+    private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
+    private readonly string _reportPath;
+    private readonly ContentControl _root = new();
+    private readonly Grid _columns = new();
+    private readonly ColumnDefinition _leftColumn = new() { Width = new GridLength(260), MinWidth = 120 };
+    private readonly ColumnDefinition _centerColumn = new() { MinWidth = 160 };
+    private readonly ColumnDefinition _rightColumn = new() { Width = new GridLength(260), MinWidth = 120 };
+    private readonly CollapsiblePanel _left = new();
+    private readonly CollapsiblePanel _right = new();
+    private readonly GridSplitter _splitter = new() { Width = 8, ResizeDirection = GridResizeDirection.Columns };
+    private readonly TextBox _editor = new() { Text = "Retained input", Margin = new Thickness(8) };
+    private readonly ListView _list = new() { ItemsSource = Enumerable.Range(0, 80).Select(index => $"Item {index:00}").ToArray() };
+    private readonly Grid _body = new();
+    private readonly SelectorBar _header = new();
+    private readonly SelectorBarItem _details = new() { Text = "Details" };
+    private readonly SelectorBarItem _export = new() { Text = "Export" };
+    private readonly TextBox _inspector = new() { Text = "Inspector data", Margin = new Thickness(8) };
+    private readonly TextBox _outside = new() { Text = "Independent center focus", Margin = new Thickness(12) };
+    private readonly TextBlock _state = new() { Text = "Running native collapsible panel probe." };
+    private readonly LocalizationController _localization = new(new DisplayLanguage(CreateCatalog, language: "en-US"));
+    private readonly CancellationTokenSource _shutdown = new();
+    private readonly TaskCompletionSource _activated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly List<object> _cases = [];
+    private readonly List<string> _errors = [];
+    private readonly WindowLifetime _lifetime;
+    private PanelWidthClamp? _clamp;
+    private Task? _run;
+    private int _assertions;
+    private int _changes;
+    private int _bodyLoads;
+    private int _bodyUnloads;
+    private bool _completed;
+    private bool _closing;
+    private bool _released;
+    private bool _closed;
+
+    /// <summary>Reserves new evidence and composes two production panels around existing native content.</summary>
+    /// <param name="reportPath">A new report in an existing directory; an existing file is never reused.</param>
+    public CollapsiblePanelProbeWindow(string reportPath)
+    {
+        _reportPath = Path.GetFullPath(reportPath);
+        using var reservation = File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _body.RowDefinitions.Add(new RowDefinition());
+        _body.Children.Add(_editor);
+        Grid.SetRow(_list, 1);
+        _body.Children.Add(_list);
+        _body.Loaded += OnBodyLoaded;
+        _body.Unloaded += OnBodyUnloaded;
+        _left.PanelContent = _body;
+        _header.Items.Add(_details);
+        _header.Items.Add(_export);
+        _header.SelectedItem = _export;
+        _right.HeaderContent = _header;
+        _right.PanelContent = _inspector;
+        _columns.ColumnDefinitions.Add(_leftColumn);
+        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        _columns.ColumnDefinitions.Add(_centerColumn);
+        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        _columns.ColumnDefinitions.Add(_rightColumn);
+        _columns.Children.Add(_left);
+        Grid.SetColumn(_splitter, 1); _columns.Children.Add(_splitter);
+        Grid.SetColumn(_outside, 2); _outside.VerticalAlignment = VerticalAlignment.Top; _columns.Children.Add(_outside);
+        Grid.SetColumn(_right, 4); _columns.Children.Add(_right);
+        _left.Initialize(_leftColumn, _splitter, _localization, "Library", "PanelProbe.Left");
+        _right.Initialize(_rightColumn, null, _localization, "Inspector", "PanelProbe.Right", collapseToRight: true, stripWidth: 44);
+        _left.CollapsedChanged += OnCollapsedChanged;
+        var layout = new Grid { Padding = new Thickness(24), RowSpacing = 12 };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition());
+        layout.Children.Add(_state);
+        Grid.SetRow(_columns, 1); layout.Children.Add(_columns);
+        _root.Content = layout;
+        Content = _root;
+        Title = "Collapsible panel probe";
+        AutomationProperties.SetAutomationId(_state, "PanelProbe.State");
+        AppWindow.Resize(new SizeInt32(1120, 700));
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _root.Loaded += OnLoaded;
+        Activated += OnActivated;
+        Closed += OnClosed;
+    }
+
+    /// <summary>Returns deterministic titles without touching application settings or process culture.</summary>
+    /// <param name="culture">The window's requested display culture.</param>
+    /// <param name="pseudo">Whether shared pseudo-localization is requested.</param>
+    /// <returns>The two small immutable fixture-language views.</returns>
+    private static StringCatalog CreateCatalog(CultureInfo culture, bool pseudo) => new(
+        new Dictionary<string, IReadOnlyDictionary<string, string>>
+        {
+            ["en-US"] = new Dictionary<string, string> { ["Library"] = "Library", ["Inspector"] = "Inspector" },
+            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "Bibliothèque", ["Inspector"] = "Inspecteur" }
+        }, culture, pseudo);
+
+    /// <summary>Observes real native activation before any focus assertion can run.</summary>
+    /// <param name="sender">This owned window.</param><param name="args">Actual native activation state.</param>
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (args.WindowActivationState != WindowActivationState.Deactivated) _activated.TrySetResult();
+    }
+
+    /// <summary>Counts actual body mounting instead of assuming visibility toggles preserve its visual lifetime.</summary>
+    /// <param name="sender">The retained body.</param><param name="args">Native Loaded notification.</param>
+    private void OnBodyLoaded(object sender, RoutedEventArgs args) => _bodyLoads++;
+
+    /// <summary>Counts any body removal so a remount cannot masquerade as retained content.</summary>
+    /// <param name="sender">The retained body.</param><param name="args">Native Unloaded notification.</param>
+    private void OnBodyUnloaded(object sender, RoutedEventArgs args) => _bodyUnloads++;
+
+    /// <summary>Counts completed transitions independently of the reported collapse state.</summary>
+    /// <param name="sender">The shared panel.</param><param name="args">Completed transition notification.</param>
+    private void OnCollapsedChanged(object? sender, EventArgs args) => _changes++;
+
+    /// <summary>Starts once after actual loading and closes through the existing lifetime after the run drains.</summary>
+    /// <param name="sender">The mounted root.</param><param name="args">Native Loaded notification.</param>
+    private async void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _root.Loaded -= OnLoaded;
+        if (_closing) return;
+        _run = RunAsync();
+        await _run;
+        await _lifetime.CloseAsync();
+    }
+
+    /// <summary>Runs eleven independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <returns>Completion of the bounded assertions, not window destruction.</returns>
+    private async Task RunAsync()
+    {
+        try
+        {
+            await _activated.Task.WaitAsync(TimeSpan.FromSeconds(5), _shutdown.Token);
+            await WaitForAsync(() => _body.IsLoaded && _header.IsLoaded && _columns.ActualWidth > 0, "Native slots never loaded.");
+            await RunCaseAsync("mounted-slots", CheckSlotsAsync);
+            await RunCaseAsync("pixel-native-buttons", CheckPixelAsync);
+            await RunCaseAsync("star-auto-native-buttons", CheckRelativeWidthsAsync);
+            await RunCaseAsync("optional-splitter", CheckOptionalSplitterAsync);
+            await RunCaseAsync("original-splitter-visibility", CheckSplitterVisibilityAsync);
+            await RunCaseAsync("focus-restoration", CheckFocusAsync);
+            await RunCaseAsync("focus-fallback", CheckFocusFallbackAsync);
+            await RunCaseAsync("center-focus-not-stolen", CheckNoFocusStealAsync);
+            await RunCaseAsync("language-retains-collapsed-content", CheckLanguageAsync);
+            await RunCaseAsync("clamp-disposal", CheckClampAsync);
+            await RunCaseAsync("panel-disposal", CheckDisposalAsync);
+            _completed = true;
+            _state.Text = _errors.Count == 0 ? "Collapsible panel probe passed." : "Collapsible panel probe failed.";
+        }
+        catch (Exception exception) { ReportFailure(exception); }
+        WriteReport();
+    }
+
+    /// <summary>Captures each scenario's native assertion count and failure without suppressing later cleanup.</summary>
+    /// <param name="name">Invariant case identifier.</param><param name="check">The UI-thread native scenario.</param>
+    /// <returns>Completion after recording the actual outcome.</returns>
+    private async Task RunCaseAsync(string name, Func<Task> check)
+    {
+        var start = _assertions;
+        try
+        {
+            Require(DispatcherQueue.HasThreadAccess && !_closing, "The case requires its live owning UI thread.");
+            await check();
+            _cases.Add(new { name, passed = true, assertions = _assertions - start });
+        }
+        catch (Exception exception)
+        {
+            _cases.Add(new { name, passed = false, assertions = _assertions - start, error = exception.ToString() });
+            ReportFailure(new InvalidOperationException($"Native panel case failed: {name}.", exception));
+        }
+    }
+
+    /// <summary>Verifies actual presenters, default/custom headers and retained native list selection.</summary>
+    private async Task CheckSlotsAsync()
+    {
+        _list.SelectedIndex = 23;
+        await AdvanceLayoutAsync();
+        Require(ReferenceEquals(_left.PanelContent, _body) && ReferenceEquals(_right.PanelContent, _inspector), "Panels must retain supplied bodies.");
+        Require(ReferenceEquals(Part<ContentPresenter>(_right, "HeaderPresenter").Content, _header), "The actual custom-header presenter must host the supplied SelectorBar.");
+        Require(Part<TextBlock>(_left, "TitleText").Text == "Library" && Part<TextBlock>(_left, "TitleText").Visibility == Visibility.Visible,
+            "The default title must be localized and visible.");
+        Require(Part<TextBlock>(_right, "TitleText").Visibility == Visibility.Collapsed && ReferenceEquals(_header.SelectedItem, _export),
+            "A custom header must replace the default title without changing its selection.");
+        Require(_bodyLoads == 1 && _bodyUnloads == 0 && _list.SelectedIndex == 23, "The body must be mounted once with native selection.");
+    }
+
+    /// <summary>Uses native button peers to restore a user-sized Pixel column and its original body parent.</summary>
+    private async Task CheckPixelAsync()
+    {
+        var parent = VisualTreeHelper.GetParent(_body);
+        _leftColumn.Width = new GridLength(287);
+        _leftColumn.MinWidth = 137;
+        var before = _changes;
+        await ClickAsync(_left, "Collapse", true);
+        Require(_leftColumn.Width.IsAbsolute && _leftColumn.Width.Value == 36 && _leftColumn.MinWidth == 36,
+            "Collapse must reserve a reachable strip independent of the expanded minimum.");
+        Require(Part<Border>(_left, "CollapsedStrip").ActualWidth >= 36 && _splitter.Visibility == Visibility.Collapsed,
+            "The native strip must have real width and hide its adjacent splitter.");
+        _left.SetCollapsed(true);
+        Require(_changes == before + 1, "A repeated state request must not recapture strip geometry or emit another event.");
+        await ClickAsync(_left, "Expand", false);
+        Require(_leftColumn.Width == new GridLength(287) && _leftColumn.MinWidth == 137 && _splitter.Visibility == Visibility.Visible,
+            "Expand must restore the captured Pixel width, minimum and splitter.");
+        Require(_changes == before + 2 && ReferenceEquals(VisualTreeHelper.GetParent(_body), parent) && _bodyLoads == 1 && _bodyUnloads == 0 && _list.SelectedIndex == 23,
+            "Native clicks must retain the same mounted body, list selection and transition count.");
+    }
+
+    /// <summary>Checks unit-preserving native button round trips instead of comparing only pixel measurements.</summary>
+    private async Task CheckRelativeWidthsAsync()
+    {
+        foreach (var width in new[] { new GridLength(2.5, GridUnitType.Star), GridLength.Auto })
+        {
+            _leftColumn.Width = width;
+            _leftColumn.MinWidth = 151;
+            await AdvanceLayoutAsync();
+            await ClickAsync(_left, "Collapse", true);
+            await ClickAsync(_left, "Expand", false);
+            Require(_leftColumn.Width.GridUnitType == width.GridUnitType && _leftColumn.Width.Value == width.Value && _leftColumn.MinWidth == 151,
+                $"Native expansion must restore {width.GridUnitType} value {width.Value} and its minimum.");
+        }
+        _leftColumn.Width = new GridLength(260);
+        _leftColumn.MinWidth = 120;
+    }
+
+    /// <summary>Exercises the actual right-facing strip with no adjacent splitter object.</summary>
+    private async Task CheckOptionalSplitterAsync()
+    {
+        var headerParent = VisualTreeHelper.GetParent(_header);
+        await ClickAsync(_right, "Collapse", true);
+        Require(_rightColumn.Width.Value == 44 && _rightColumn.MinWidth == 44 && Part<Border>(_right, "CollapsedStrip").ActualWidth >= 44,
+            "A null splitter must still produce the configured native strip.");
+        await ClickAsync(_right, "Expand", false);
+        Require(_rightColumn.Width == new GridLength(260) && _rightColumn.MinWidth == 120 &&
+            ReferenceEquals(VisualTreeHelper.GetParent(_header), headerParent) && ReferenceEquals(_header.SelectedItem, _export),
+            "The optional-splitter round trip must retain custom-header identity and state.");
+    }
+
+    /// <summary>Requires expansion to preserve an already hidden splitter instead of revealing it.</summary>
+    private async Task CheckSplitterVisibilityAsync()
+    {
+        _splitter.Visibility = Visibility.Collapsed;
+        try
+        {
+            await ClickAsync(_left, "Collapse", true);
+            await ClickAsync(_left, "Expand", false);
+            Require(_splitter.Visibility == Visibility.Collapsed, "An originally hidden splitter must remain hidden after expansion.");
+        }
+        finally { _splitter.Visibility = Visibility.Visible; }
+    }
+
+    /// <summary>Moves real focus out of hidden content and restores the same editable native descendant.</summary>
+    private async Task CheckFocusAsync()
+    {
+        await FocusAsync(_editor);
+        await ClickAsync(_left, "Collapse", true);
+        Require(ReferenceEquals(Focused(), Part<Button>(_left, "ExpandButton")), "Collapsed content must transfer keyboard focus to its expand button.");
+        await ClickAsync(_left, "Expand", false);
+        await WaitForAsync(() => ReferenceEquals(Focused(), _editor), "Expansion did not restore the retained editor focus.");
+        Require(_editor.Text == "Retained input", "Focus restoration must preserve the editor's authored data.");
+    }
+
+    /// <summary>Disables a remembered target while collapsed and requires the existing collapse command as fallback.</summary>
+    private async Task CheckFocusFallbackAsync()
+    {
+        await FocusAsync(_editor);
+        await ClickAsync(_left, "Collapse", true);
+        _editor.IsEnabled = false;
+        try
+        {
+            await ClickAsync(_left, "Expand", false);
+            await WaitForAsync(() => ReferenceEquals(Focused(), Part<Button>(_left, "CollapseButton")), "An unusable saved target did not fall back to the collapse command.");
+            Require(!_editor.IsEnabled && _body.IsLoaded, "Fallback must not enable or recreate the invalid target.");
+        }
+        finally { _editor.IsEnabled = true; }
+    }
+
+    /// <summary>Changes both panel states while focus belongs to the unaffected central workflow.</summary>
+    private async Task CheckNoFocusStealAsync()
+    {
+        await FocusAsync(_outside);
+        _left.SetCollapsed(true);
+        _right.SetCollapsed(true);
+        await AdvanceLayoutAsync();
+        Require(ReferenceEquals(Focused(), _outside), "Programmatic side collapse must not steal central focus.");
+        _left.SetCollapsed(false);
+        _right.SetCollapsed(false);
+        await AdvanceLayoutAsync();
+        Require(ReferenceEquals(Focused(), _outside), "Programmatic expansion must not steal central focus.");
+    }
+
+    /// <summary>Refreshes actual hidden titles, accessible commands and unopened tooltips without remounting slots.</summary>
+    private async Task CheckLanguageAsync()
+    {
+        await ClickAsync(_left, "Collapse", true);
+        var bodyParent = VisualTreeHelper.GetParent(_body);
+        _localization.Language.SetLanguage("fr-FR");
+        await AdvanceLayoutAsync();
+        var expand = Part<Button>(_left, "ExpandButton");
+        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "Bibliothèque",
+            "Language change must retain collapse state while refreshing the hidden default title.");
+        Require(AutomationProperties.GetName(expand).Contains("Bibliothèque", StringComparison.Ordinal) &&
+            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("Bibliothèque", StringComparison.Ordinal),
+            "The real expand command and never-opened tooltip must use the current domain title.");
+        Require(ReferenceEquals(VisualTreeHelper.GetParent(_body), bodyParent) && _bodyLoads == 1 && _bodyUnloads == 0 &&
+            ReferenceEquals(_right.HeaderContent, _header) && ReferenceEquals(_header.SelectedItem, _export),
+            "Language refresh must preserve native slots, mount count and custom-header selection.");
+        _localization.Language.SetLanguage("en-US");
+        await ClickAsync(_left, "Expand", false);
+    }
+
+    /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>
+    private async Task CheckClampAsync()
+    {
+        _clamp = new PanelWidthClamp(_columns, _leftColumn, _centerColumn, _rightColumn);
+        try
+        {
+            _leftColumn.Width = new GridLength(5000);
+            await WaitForAsync(() => _leftColumn.Width.Value < 5000, "The mounted clamp never reduced an overflowing native column.");
+            Require(_leftColumn.Width.Value >= _leftColumn.MinWidth && _centerColumn.ActualWidth >= _centerColumn.MinWidth,
+                "Clamping must preserve usable side and central minima.");
+            _clamp.Dispose();
+            _leftColumn.Width = new GridLength(5000);
+            await AdvanceLayoutAsync();
+            await AdvanceLayoutAsync();
+            Require(_leftColumn.Width.Value == 5000, "A disposed clamp must not change width during later native layout passes.");
+        }
+        finally
+        {
+            _clamp.Dispose();
+            _leftColumn.Width = new GridLength(260);
+            _rightColumn.Width = new GridLength(260);
+            await AdvanceLayoutAsync();
+        }
+    }
+
+    /// <summary>Invokes a surviving native button after panel disposal and checks borrowed content remains usable.</summary>
+    private async Task CheckDisposalAsync()
+    {
+        var collapse = Part<Button>(_left, "CollapseButton");
+        var width = _leftColumn.Width;
+        var changes = _changes;
+        _left.Dispose();
+        _left.Dispose();
+        Invoke(collapse);
+        await AdvanceLayoutAsync();
+        Require(_leftColumn.Width == width && _changes == changes && Part<Border>(_left, "ExpandedCard").Visibility == Visibility.Visible,
+            "Disposed button handlers must not mutate the mounted layout or publish a transition.");
+        var rejected = false;
+        try { _left.SetCollapsed(true); }
+        catch (ObjectDisposedException) { rejected = true; }
+        Require(rejected, "SetCollapsed must reject a permanently disposed panel.");
+        await FocusAsync(_editor);
+        _editor.Text = "Borrowed content still usable";
+        Require(ReferenceEquals(_left.PanelContent, _body) && _editor.Text == "Borrowed content still usable",
+            "Panel disposal must not dispose or clear the application's borrowed body.");
+    }
+
+    /// <summary>Invokes the production button through its actual native automation provider and awaits layout.</summary>
+    /// <param name="panel">The mounted production panel.</param><param name="action">Collapse or Expand.</param>
+    /// <param name="collapsed">The state the real click must eventually publish.</param>
+    private async Task ClickAsync(CollapsiblePanel panel, string action, bool collapsed)
+    {
+        var button = Part<Button>(panel, action + "Button");
+        Require(button.IsLoaded && button.IsEnabled && IsPresented(button), "The native action must be loaded, enabled and visible through its actual ancestry.");
+        Invoke(button);
+        await WaitForAsync(() => panel.IsCollapsed == collapsed, $"The native {action} action did not change panel state.");
+        await AdvanceLayoutAsync();
+    }
+
+    /// <summary>Uses the SDK button peer's Invoke provider instead of directly calling a controller or raising a fake event.</summary>
+    /// <param name="button">The existing mounted native button.</param>
+    private static void Invoke(Button button)
+    {
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button)
+            ?? throw new InvalidOperationException("The native button has no automation peer.");
+        if (peer.GetPattern(PatternInterface.Invoke) is not IInvokeProvider invoke)
+            throw new InvalidOperationException("The native button has no Invoke provider.");
+        invoke.Invoke();
+    }
+
+    /// <summary>Reads an actual named part from the production control's own XAML namescope.</summary>
+    /// <typeparam name="T">The expected native part type.</typeparam>
+    /// <param name="panel">The production control.</param><param name="name">An authored part name.</param>
+    /// <returns>The same native element constructed by its XAML.</returns>
+    private static T Part<T>(CollapsiblePanel panel, string name) where T : FrameworkElement =>
+        panel.FindName(name) as T ?? throw new InvalidOperationException($"Missing native panel part: {name}.");
+
+    /// <summary>Checks actual visible ancestry so a hidden strip's button cannot substitute for a native action.</summary>
+    /// <param name="element">The mounted native button or content being inspected.</param>
+    /// <returns>Whether every visual ancestor is currently visible.</returns>
+    private static bool IsPresented(UIElement element)
+    {
+        for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+            if (current is UIElement { Visibility: not Visibility.Visible }) return false;
+        return true;
+    }
+
+    /// <summary>Reads focus only from this window's actual XAML root.</summary>
+    /// <returns>The native focus target, or null when this root has none.</returns>
+    private object? Focused() => FocusManager.GetFocusedElement(_root.XamlRoot);
+
+    /// <summary>Requires a real successful focus transition before testing a panel's focus policy.</summary>
+    /// <param name="control">An existing enabled native control in this window.</param>
+    private async Task FocusAsync(Control control)
+    {
+        Require(control.Focus(FocusState.Programmatic), "The native control rejected initial focus.");
+        await WaitForAsync(() => ReferenceEquals(Focused(), control), "The actual native focus target did not settle.");
+    }
+
+    /// <summary>Observes a condition over bounded actual dispatcher/layout passes rather than assuming a delay loaded a view.</summary>
+    /// <param name="condition">The native state that must become true.</param><param name="message">Failure invariant.</param>
+    private async Task WaitForAsync(Func<bool> condition, string message)
+    {
+        for (var pass = 0; pass < 128; pass++)
+        {
+            _shutdown.Token.ThrowIfCancellationRequested();
+            if (condition()) return;
+            await AdvanceLayoutAsync();
+        }
+        throw new InvalidOperationException(message);
+    }
+
+    /// <summary>Awaits a lower-priority UI callback and performs native layout on the still-mounted root.</summary>
+    /// <returns>One observed layout pass, canceled by window shutdown or failed if the dispatcher cannot run it.</returns>
+    private async Task AdvanceLayoutAsync()
+    {
+        var token = _shutdown.Token;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                _root.UpdateLayout();
+                completion.TrySetResult();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { completion.TrySetCanceled(token); }
+            catch (Exception exception) { completion.TrySetException(exception); }
+        })) throw new InvalidOperationException("The native dispatcher rejected the layout observation.");
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+    }
+
+    /// <summary>Counts an observed invariant and fails the current native scenario precisely.</summary>
+    /// <param name="condition">Actual native/state observation.</param><param name="message">Required invariant.</param>
+    private void Require(bool condition, string message)
+    {
+        _assertions++;
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    /// <summary>Cancels pending observations and attempts every owned attachment before native window destruction.</summary>
+    /// <returns>Completion after run draining, panel/clamp disposal and language unsubscription.</returns>
+    private async Task ReleaseOwnersAsync()
+    {
+        _closing = true;
+        _root.Loaded -= OnLoaded;
+        Activated -= OnActivated;
+        _shutdown.Cancel();
+        _activated.TrySetCanceled();
+        try { if (_run is not null) await _run; }
+        catch (Exception exception) { ReportFailure(exception); }
+        if (!_completed) ReportFailure(new InvalidOperationException("Native closure preceded all panel scenarios."));
+        _left.CollapsedChanged -= OnCollapsedChanged;
+        _body.Loaded -= OnBodyLoaded;
+        _body.Unloaded -= OnBodyUnloaded;
+        var released = Release(_clamp);
+        released &= Release(_left);
+        released &= Release(_right);
+        released &= Release(_localization);
+        _released = released;
+        _shutdown.Dispose();
+    }
+
+    /// <summary>Attempts one independent owner so its failure cannot skip later resources.</summary>
+    /// <param name="owner">The optional attachment owned by this probe.</param>
+    /// <returns>Whether this disposal completed without failure.</returns>
+    private bool Release(IDisposable? owner)
+    {
+        try { owner?.Dispose(); return true; }
+        catch (Exception exception) { ReportFailure(exception); return false; }
+    }
+
+    /// <summary>Records real closure after the existing window lifetime has drained its owners.</summary>
+    /// <param name="sender">This destroyed native window.</param><param name="args">Actual Closed notification.</param>
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        _closed = true;
+        WriteReport();
+    }
+
+    /// <summary>Retains bounded failure evidence and marks this process unsuccessful.</summary>
+    /// <param name="exception">The actual assertion, dispatch or cleanup failure.</param>
+    private void ReportFailure(Exception exception)
+    {
+        Environment.ExitCode = 1;
+        if (_errors.Count < 16) _errors.Add(exception.ToString());
+        Console.Error.WriteLine(exception);
+    }
+
+    /// <summary>Writes observations to the new reserved report without claiming external payload correspondence.</summary>
+    private void WriteReport()
+    {
+        try
+        {
+            var report = new
+            {
+                probe = "collapsible-panel", processId = Environment.ProcessId, uiThread = DispatcherQueue.HasThreadAccess,
+                galleryAssembly = typeof(CollapsiblePanelProbeWindow).Assembly.FullName,
+                sharedAssembly = typeof(CollapsiblePanel).Assembly.FullName,
+                completed = _completed, released = _released, closed = _closed,
+                passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == ExpectedCases,
+                assertions = _assertions, cases = _cases, errors = _errors,
+                limitations = new[] { "Native automation invocation is not a physical pointer/keyboard-input test.",
+                    "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",
+                    "Source and binary correspondence require the launcher's separate commit/PDB/hash receipt." }
+            };
+            File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions), new UTF8Encoding(false));
+        }
+        catch (Exception exception) { ReportFailure(exception); }
+    }
+
+    /// <summary>Uses the same retained cleanup task when explicitly retired by the gallery application.</summary>
+    /// <returns>The existing window lifetime's cleanup operation.</returns>
+    public ValueTask DisposeAsync() => _lifetime.DisposeAsync();
+}

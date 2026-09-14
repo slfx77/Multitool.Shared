@@ -103,6 +103,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new ThumbnailFailureProbe(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--deferred-localization-probe"
                 ? new DeferredLocalizationProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--collapsible-panel-probe"
+                ? new CollapsiblePanelProbeWindow(arguments[2])
                 : new GalleryWindow();
             _window.Activate();
         }

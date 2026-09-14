@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.WinUI.Layout;
 /// WinUI 2.3.6 package. Only the existing ItemsView layout and available-width constraint change;
 /// item objects, fonts, selection and selection events remain native. The owned Content must not
 /// be replaced. A host must accommodate the widest individual
-/// item and allow the selector's desired height. The native layout derives its line height from
-/// the first item's measured height, including native text scaling; no fixed font or row size is set.
+/// item and allow the selector's desired height. The shared native layout measures complete item
+/// widths and each row's maximum height, including text scaling; no fixed font or row size is set.
 /// </remarks>
 [ContentProperty(Name = nameof(Items))]
 [WinRT.GeneratedWinRTExposedType]
@@ -74,11 +74,7 @@ public sealed partial class ResponsiveSelectorBar : UserControl
         if (host is null)
             throw new InvalidOperationException(
                 "ResponsiveSelectorBar requires the native SelectorBar template's PART_ItemsView (WinUI 2.3.6 contract).");
-        host.Layout = new LinedFlowLayout
-        {
-            ItemsJustification = LinedFlowLayoutItemsJustification.Start,
-            ItemsStretch = LinedFlowLayoutItemsStretch.None
-        };
+        host.Layout = new NativeSectionWrapLayout();
         _templateRoot = root;
         _itemsView = host;
     }

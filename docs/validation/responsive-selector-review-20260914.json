@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T12:01:22.131197+00:00",
+  "reviewedUtc": "2026-09-14T12:08:21.630232+00:00",
   "baselineCommit": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
   "scope": "Shared retained-native responsive section selector and one additional actual-native gallery scenario. No application edits, SDK runs, desktop interaction or acceptance claims by this review.",
   "variables": {
@@ -16,15 +16,21 @@
   "files": [
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
-      "sha256": "36aafb015775fcea3be33da1beab507f90483f1a22fa74510413bdf2599aa1db",
-      "bytes": 5051,
-      "baselineGitBlobLfSha256": "063324b73c710483d83541db0120b7815c6738910e1746b38fcd7232db3a33c0"
+      "sha256": "ca7dcf8bd9825727afc9d3f4ee865abddbc7187ddabaf688f30fc880b75609e8",
+      "bytes": 4905,
+      "baselineGitBlobLfSha256": "36aafb015775fcea3be33da1beab507f90483f1a22fa74510413bdf2599aa1db"
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "sha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa",
       "bytes": 44479,
       "baselineGitBlobLfSha256": "2967ed6510e41187197c3e62c7cdfafcf57e6a17ec4c6958f8090863dd1242b6"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/NativeSectionWrapLayout.cs",
+      "sha256": "c0736176dbb93408eb3c4a7ac49ac51da9c4bf7d48527b6336d366e0cf15f52f",
+      "bytes": 4210,
+      "baselineGitBlobLfSha256": null
     }
   ],
   "callables": [
@@ -297,9 +303,9 @@
       "name": "EnsureItemsLayout",
       "kind": "method_declaration",
       "line": 66,
-      "sourceSha256": "ffe9cf90c25eec51bb9837bf7e56a704d9a8f8c2e189da3acc68ed8950da5d7b",
-      "baselineLfSourceSha256": null,
-      "behavior": "Applies literal native template, compares its actual visual root before cached-host reuse, clears stale refs, requires original PART_ItemsView, configures one natural-height/width LinedFlowLayout, then caches host. No load/resize/language handler.",
+      "sourceSha256": "a8037fd1aea90915dd2508d94afec1c6fd446aa4960b4ab66e4536699d061b0b",
+      "baselineLfSourceSha256": "ffe9cf90c25eec51bb9837bf7e56a704d9a8f8c2e189da3acc68ed8950da5d7b",
+      "behavior": "Applies literal native template, checks actual root before host cache reuse, clears stale references, requires original PART_ItemsView, installs one NativeSectionWrapLayout, and caches host. No event subscription, child recreation or source ownership.",
       "time": "O(1) unchanged-root work; O(V) template-node search on replacement, plus native ApplyTemplate/property/layout costs.",
       "auxiliarySpace": "O(H) temporary search stack; O(1) retained references/layout.",
       "status": "source reviewed; composition SDK build and native execution pending"
@@ -308,13 +314,37 @@
       "file": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveSelectorBar.cs",
       "name": "FindItemsView",
       "kind": "method_declaration",
-      "line": 89,
+      "line": 85,
       "sourceSha256": "e04e439e137c9091c54f9087eab1481ae4272d116846a2712147637084b66241",
       "baselineLfSourceSha256": null,
       "behavior": "Finds current template PART_ItemsView by exact name/type without creating/reparenting elements or searching other windows.",
       "time": "O(V) current-template nodes, short-circuiting first match.",
       "auxiliarySpace": "O(H) visual-tree recursion stack.",
       "status": "source reviewed; composition SDK build and native execution pending"
+    },
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/NativeSectionWrapLayout.cs",
+      "name": "MeasureOverride",
+      "kind": "method_declaration",
+      "line": 22,
+      "sourceSha256": "bea5b146f5955828f37479dac74a1a21ca952c5f062fddf8cd13caed23becfb9",
+      "baselineLfSourceSha256": null,
+      "behavior": "Measures each retained native child with unconstrained width/height, wraps only between whole items under finite host width, and sums maximum row heights. Zero-width and zero-sized children progress; infinite width permits one natural row.",
+      "time": "O(N) authored work, assuming native context index access is constant time, plus each native child Measure/Arrange and any external layout/text shaping work. Nonvirtualizing context realizes all children.",
+      "auxiliarySpace": "O(1) authored locals; host/native realization and child layout allocations are external. No persistent per-child or per-row state.",
+      "status": "source reviewed; corrected SDK build and native gallery run pending"
+    },
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/NativeSectionWrapLayout.cs",
+      "name": "ArrangeOverride",
+      "kind": "method_declaration",
+      "line": 54,
+      "sourceSha256": "157c6b805de2468bc99bb0dcc5b71d6e48881dac9f987d595a9d4fe377f6b2d1",
+      "baselineLfSourceSha256": null,
+      "behavior": "Scans each row to determine its maximum native desired height, then arranges retained children in ordered natural-width slots with that row height, respecting native VerticalAlignment. Each child visited at most twice; no cache, item creation, font mutation or selection ownership.",
+      "time": "O(N) authored work, assuming native context index access is constant time, plus each native child Measure/Arrange and any external layout/text shaping work. Nonvirtualizing context realizes all children.",
+      "auxiliarySpace": "O(1) authored locals; host/native realization and child layout allocations are external. No persistent per-child or per-row state.",
+      "status": "source reviewed; corrected SDK build and native gallery run pending"
     }
   ],
   "sdkContract": {
@@ -334,16 +364,18 @@
         "sha256": "697c9eb1426a33613982a5bbcc2d383a563206239c3efdd2aae8234377e29c30"
       }
     ],
-    "evidence": "Actual generic.xaml uses PART_ItemsView with horizontal StackLayout, native item collection binding, padding and Auto-column root. Composition uses a literal stock native SelectorBar, changing its existing host Layout/MaxWidth. Installed composability did not prove managed subclass styling: Probe1/2 both failed before assertions and remain explicit historical failures.",
+    "evidence": "Actual generic.xaml uses PART_ItemsView with horizontal StackLayout, native item collection binding, padding and Auto-column root. Composition uses a literal stock native SelectorBar, changing its existing host Layout/MaxWidth. Installed composability did not prove managed subclass styling: Probe1/2 both failed before assertions and remain explicit historical failures. Installed SDK XML confirms NonVirtualizingLayout.MeasureOverride/ArrangeOverride(NonVirtualizingLayoutContext, Size), with Children exposed as IReadOnlyList<UIElement>; the wrapper keeps the same narrow pinned PART_ItemsView dependency.",
     "narrowException": "PART_ItemsView is a pinned stock-template detail, not a public SelectorBar layout property. Missing native ItemsView throws InvalidOperationException. Any SDK/template update must repeat this contract inspection and native probe before adoption.",
-    "lineHeight": "LinedFlowLayout default NaN derives line height from first native item desired height; no fixed row height/font or application-specific template. Current adopted headers use uniform native text items.",
+    "lineHeight": "NativeSectionWrapLayout derives each row height from the maximum measured height of all native children in that row, supporting mixed heights and text scaling without a fixed font or line height.",
     "officialSources": [
       "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/selector-bar",
       "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.itemsview.layout?view=windows-app-sdk-1.8",
-      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.linedflowlayout.lineheight?view=windows-app-sdk-1.8"
+      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.linedflowlayout.lineheight?view=windows-app-sdk-1.8",
+      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.nonvirtualizinglayout?view=windows-app-sdk-1.8",
+      "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.nonvirtualizinglayoutcontext.children?view=windows-app-sdk-1.8"
     ]
   },
-  "ownership": "Production UserControl owns one literal native SelectorBar as Content and caches only its current template root/ItemsView. Native SelectorBar owns original item/selection/event lifecycle. Caller subscriptions forward directly to native events without wrapper handlers. Content replacement is unsupported. No singleton, source, decoder, player, job, new localization owner or async/global lifecycle handler is added. Existing probe and its ownership are unchanged.",
+  "ownership": "Production UserControl owns one literal native SelectorBar as Content and caches only its current template root/ItemsView. Native SelectorBar owns original item/selection/event lifecycle. Caller subscriptions forward directly to native events without wrapper handlers. Content replacement is unsupported. No singleton, source, decoder, player, job, new localization owner or async/global lifecycle handler is added. Existing probe and its ownership are unchanged. NativeSectionWrapLayout borrows only the current native context during measure/arrange and retains no child/context/cache or subscriptions.",
   "acceptance": {
     "executed": false,
     "expectedCaseCount": 13,
@@ -360,14 +392,14 @@
       "SDK compilation and actual gallery run remain root-owned pending work.",
       "Actual consumer 300-DIP pseudo Scenes header and visible rendered output still require its own source/payload-bound native evidence.",
       "Larger test fonts do not alter or validate every operating-system text-scale setting.",
-      "Caller must allow desired multirow height and enough width for its widest individual native item; mixed arbitrary-height custom item templates are not validated.",
       "Native provider invocation is not physical keyboard/pointer input.",
-      "This does not complete global localization, UI or callable-complexity review coverage."
+      "This does not complete global localization, UI or callable-complexity review coverage.",
+      "Caller must allow desired multirow height and enough width for its widest native item. Zero/infinite widths and mixed row heights are source-reviewed; the existing native probe exercises uniform normal/larger fonts, not every arbitrary custom template."
     ]
   },
   "validation": {
     "diffCheck": "git diff --check produced no diagnostics for current product composition.",
-    "syntaxInspection": "Tree-sitter parses composition control without errors; unchanged probe retains its previously recorded grammar limitations. No SDK or native run by reviewer.",
+    "syntaxInspection": "Tree-sitter parses both current production controls without errors; unchanged native probe retains earlier documented grammar limitations. No SDK, desktop or native test execution by reviewer.",
     "unchangedCallableScope": "Only listed new or changed spans are reviewed; previous unchanged method bodies remain historical. Whole-file hashes are refreshed without claiming a complete global complexity re-audit."
   },
   "projectionCorrection": {
@@ -481,5 +513,32 @@
     },
     "assessment": "First independent pseudo measurement differs by 0.515625 DIP from rendered width; rounding crosses the existing 0.5-DIP threshold. Complete native item remains within its wide header. Correcting the oracle requires a fresh native run; narrow, larger-font and later selection steps were not reached in Probe3.",
     "status": "Corrected measurement source reviewed; root-owned fresh build/native probe pending."
+  },
+  "wholeItemLayoutCorrection": {
+    "baselineCommit": "e33f517ad2f944e0ede399ac1531264c20345225",
+    "change": "Replaces native LinedFlowLayout with original shared NativeSectionWrapLayout deriving from supported NonVirtualizingLayout; keeps native SelectorBar items and every probe assertion unchanged.",
+    "priorActualRun": {
+      "id": "ResponsiveSelectorProbe4",
+      "receiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ResponsiveSelectorProbe4\\probe.json",
+      "receiptSha256": "fb3362451ca811bdc4120b3b81cd4d391e65c911a4e96c4f4c78f052f419d657",
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "passed": false,
+      "assertions": 90,
+      "existingCasesPassed": 12,
+      "failedPhase": "narrow-pseudo-light",
+      "nativeTextWidth": 88.484375,
+      "unroundedMeasuredTextWidth": 88.484375,
+      "itemWidth": 87,
+      "headerWidth": 258,
+      "headerHeight": 47,
+      "trimmed": false
+    },
+    "assessment": "Wide intrinsic checks now passed; at narrow width LinedFlowLayout squeezed native section slot below its text-plus-padding width and retained one row. Existing containment assertion correctly rejected product layout. No tolerance relaxation or acceptance suppression.",
+    "currentStatus": "Source-reviewed natural-width native layout is pending root SDK/native execution. Prior four attempts remain historical; none is a passed responsive gate.",
+    "bounds": "Intended for a handful of section items only. It eagerly measures all native children and is not suitable for thumbnail galleries/catalog virtualization. Single oversize item remains a documented caller minimum-width requirement. Native desired sizes are assumed finite and nonnegative; UI layout runs on its existing owning thread.",
+    "measurementConsistency": "Measure rowHasItems and arrange end>start use the same whole-item boundary rule, including zero-sized/collapsed items; every arrange loop advances at least one item. No rounding is changed on production items.",
+    "licensing": "Original authored layout; no Microsoft control template or source copied."
   }
 }

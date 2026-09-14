@@ -3,18 +3,25 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Current batch: AWE Grids, Scenes and Canvas exports.** Implementation is
-committed; all 668 portable tests and the Windows GUI build passed.
-Grids and Scenes now use Shared's owned jobs and progress controls. GUI and CLI
-use the same game-specific composition and export operations. The obsolete local
-export runner has been removed, and window shutdown awaits admitted exports.
+**Completed coding batch: bounded audio processing and shared script exports.**
+WAVE metadata and OMT directory readers now skip sample payloads. AWE catalog
+scans and CLI extraction use those readers. Raw audio exports use Shared's staged
+64 KiB copy, preserving existing output until publication succeeds. Scripts/GAM
+GUI and CLI exports share operations and serialization; the GUI uses shared
+progress, cancellation and awaited retirement.
+
+**Next coding batch: native Models/Maps material support and AWE adoption.**
+The native renderer currently admits base-color textures and Lambert/unlit
+lighting. Normal, metallic/roughness, specular and occlusion maps remain unsupported.
+Extend rendering before admitting affected models; preserve the existing fallback
+until its replacement passes parity.
 
 ## Active checkouts
 
-| Location | Current checkpoint | Work |
+| Location | Current checkpoint | Current component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `37487e2`, branch `work/video-batch-v1` | Shared export failure reporting; capped status footer with full tooltip |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `2234aee`, branch `migration/foundation-integration-v1`, Shared pin `37487e2` | Grids/Scenes presenters and shutdown; Core export/composition operations; Canvas/Entity/Scene CLI adapters; regression tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `e57047c`, branch `work/video-batch-v1` | `Core/Operations/StagedStreamExport*`, `OriginalAssetExportOperation.cs`; next: `WinUI.Direct3D12/Scenes` |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `49b9ae2`, branch `migration/foundation-integration-v1`, Shared pin `e57047c` | AudioCatalog, WaveFile, OmtFile, BorrowedBinaryReader, AudioExport operations/CLI, ScriptsTab and Script/GAM operations; next: Models adapters |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 These are tracked repositories and existing Git-linked implementation checkouts.
@@ -24,46 +31,43 @@ backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
 
-- AWE `56e6a4e` / Shared `37487e2`: portable build passed with 23 existing warnings;
-  668 tests passed, 191 explicit corpus skips. Nineteen new cases check actual PNG
-  pixels, paths, scene layers, preview reuse, CLI defaults, partial failures and
-  cancellation. The first run exposed a grid fixture rejected by the existing
-  CLI detector; the fixture was corrected without changing production detection.
-- AWE `5ad263a` / Shared `37487e2`: Windows GUI build passed, 19 warnings and
-  zero errors. This includes removal of the now-unused local export runner.
-  At `2234aee`, the unused synchronous Grids disposal wrapper was removed to fix
-  its new CA2012 warning; the window already awaits `DisposeAsync`. This small
-  follow-up is committed but has not triggered another full GUI build. The next
-  normal application build will verify it; the previous 18 GUI warnings remain.
-- Logs remain in `TestOutput/archive-waveform-20260914/ImageWorkflowBatch*`.
-  No new source/PDB inventories, detailed review JSON or native harness was added.
-- Native export/reset, replacement and active-shutdown interaction for this batch
-  remain application-gate work. A build does not establish those behaviors.
+- Shared `e57047c`: Core build passed (37 existing warnings); 702 tests passed,
+  six explicit platform skips. Original-asset exports retain their source identity,
+  hash and no-overwrite policy while using the same bounded copy implementation.
+- AWE `72bbf6a` / Shared `e57047c`: portable build passed (46 existing/re-emitted
+  warnings); 691 tests passed, 191 explicit corpus skips. Windows GUI build passed
+  with 20 warnings and zero errors. The three new GUI findings were corrected in
+  `49b9ae2` using explicit existing cancellation defaults and the original concrete
+  list parameter; that small follow-up awaits the next normal build. Seventeen
+  previous GUI warnings remain.
+- Real 8 MiB catalog/list/export tests stay below a 4 MiB managed allocation ceiling.
+  A generated large WAVE rejects sample/unused-body reads. OMT v1/v2/v3 fixtures
+  verify identities, metadata, cancellation and exact CLI output.
+- Existing-file publication uses `File.Replace`: Windows `File.Move` failed while
+  the retained source reader was open. The application regression now passes
+  without releasing its source early. Script JSON preserves platform newlines;
+  plain text/TSV output retains its previous byte conventions.
+- Logs: `TestOutput/archive-waveform-20260914/BoundedAudioScripts*`. No new source/PDB
+  inventory, detailed review JSON or native harness was added. Native workflow
+  interaction and broader corpus/platform checks remain application-gate work.
 
-Audio's preceding integration at `7a620f1` / Shared `c4f1378` passed 649 portable
-tests and its Windows build. Two unsupported local XML comments were corrected
-at `72fc18a`. Audio still buffers complete export payloads; streaming is unfinished.
-
-Earlier accepted component checks retain their original source and evidence:
+The preceding image-export batch (`56e6a4e` / `5ad263a`) passed 668 tests and its
+GUI build. It shared Grids/Scenes/Canvas processing and removed the local export
+runner. Earlier component checks retain their own source and evidence:
 [Textures exports](docs/owned-export-jobs-20260914.md),
 [OMT cancellation](docs/awt-omt-cache-cancellation-20260914.md),
-[Archive export](docs/awt-archive-batch-20260914.md),
-[Scripts filtering](docs/awt-scripts-filter-20260914.md), and
-[workflow status ownership](docs/workflow-status-ownership-20260914.md).
-These are scoped component results, not completed AWE migration or release readiness.
+[Archive export](docs/awt-archive-batch-20260914.md), and
+[Scripts filtering](docs/awt-scripts-filter-20260914.md).
 
-## Coding cadence and remaining work
+## Remaining program and cadence
 
-Implement complete workflow batches, then run focused regressions and a combined
-consumer build. Repeat checks when a failure or behavior change justifies it.
-Defer exhaustive analysis, source/PDB inventories, callable reviews and broader
-platform/native acceptance to application gates. Preserve existing evidence;
-do not create another long report for each small edit.
+Implement complete coding batches, then run focused regressions and combined
+consumer builds. Repeat checks for failures or material changes. Defer exhaustive
+analysis, callable reviews and broader platform/native acceptance to application
+gates; preserve historical evidence without another long report for each edit.
 
-Next: continue AWE's remaining shared operations and native scene/map adoption.
-Richer materials, animation, picking, capture, structured presentation, bounded
-media processing and the application acceptance gates remain unfinished.
-
+Richer native materials/animation, picking, capture, structured presentation,
+remaining preview/recovery buffering and application acceptance remain unfinished.
 The [completion plan](docs/completion-program-2026-09-12.md),
 [component map](docs/architecture/shared-workflow-design.md),
 [application workflows](docs/application-migration-workflows.md), and

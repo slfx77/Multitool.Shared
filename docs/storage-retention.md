@@ -24,8 +24,7 @@ exceptions below remain until their unique contents have a verified home. Ordina
 implementation commits do not trigger that process.
 
 Use incremental storage and exclude corpora, build outputs, dependency caches and
-unchanged evidence. Keep compact manifests,
-source identities and useful results; retain large payloads only for a current
+unchanged evidence. Keep compact manifests, source identities and useful results; retain large payloads only for a current
 reproduction or an identified comparison that needs the actual bytes. Restore
 verification should use temporary owned directories that are removed after
 successful verification, rather than permanent copies of every generation.
@@ -33,8 +32,7 @@ successful verification, rather than permanent copies of every generation.
 ## Measured locations
 
 The initial September 13 metadata inventory, before duplicate cleanup, found
-these separate locations. Windows
-values are logical file lengths; the Linux cache uses allocated bytes from
+these separate locations. Windows values are logical file lengths; the Linux cache uses allocated bytes from
 `du -x -B1`. Values are GiB (2^30 bytes), not decimal GB.
 
 | Location | GiB | Current handling |
@@ -67,7 +65,7 @@ older Bethesda bundle-head objects are absent from its verified mirror:
 Keep their older bundles. A successful v20 verification does not establish
 coverage of every older ref or authorize discarding those generations.
 
-The attempted duplicate-removal review also stopped on a verification-mirror
+The initial duplicate-removal review stopped on a verification-mirror
 ref mismatch. That first review produced no valid deletion manifest and deleted nothing.
 The retained incomplete review records that historical result explicitly. Bash syntax
 validation passed for the cache-path change; no SDK restore was run for it.
@@ -77,3 +75,58 @@ The current metadata-only inventory is under
 drive free-space measurements. Its measured totals do not establish when the
 space was consumed. A completed cleanup receipt is required for any recovered-space claim; the
 inventory alone does not establish one.
+
+
+## Completed duplicate cleanup
+
+The September 13 local-time cleanup completed successfully. Both deletion passes
+rehash their exact targets and retained replacements, refuse redirected paths,
+and record individual outcomes. No source backup generation or payload copy was
+created.
+
+| Location and targets | Removed data | Retained data |
+| --- | ---: | --- |
+| D: backup generations v4–v18: 105 verification mirrors and 15 repeated evidence directories | 3,699,452,357 logical bytes (3.445 GiB); observed drive free space increased by 3,720,966,144 bytes (3.465 GiB) | Every standalone bundle and generation receipt/log; all of 20260911, v19 and v20; identical evidence in v20 |
+| Ubuntu task-local NuGet caches: 1,496 duplicate package/version directories in 104 groups | 41,681,550,499 logical bytes; 42,006,216,704 allocated bytes (39.121 GiB) | 164 distinct complete package trees, including metadata and historical same-version Shared variants; source checkouts and all unlisted cache paths |
+
+The mirror comparison was corrected to distinguish ordinary Git refs from
+`worktrees/*/HEAD` pseudo-refs. Exact pack/bundle equality, original receipt hashes
+and complete evidence correspondence passed. Older BMT bundles continue to retain
+the three objects missing from v20. The deleted paths were checked absent and all
+retained replacements present after execution.
+
+The package pass hashed each candidate immediately before deletion and one retained
+copy per group. A held directory descriptor and complete metadata fingerprints
+protected the retained identity between checks. Symlinks, hardlinks and active or
+uninspectable cache users were refused. The first normal-user request stopped at
+process inspection without deleting anything; the unchanged helper then ran as
+Ubuntu root so it could inspect root-owned system processes. It did not stop any
+process. Six tiny synthetic helper checks and independent source review preceded
+the production pass. An append-only journal records started/completed/failed
+removals; the final summary is written once.
+
+Execution records under Shared main's `TestOutput/disk-usage-20260913`:
+
+- `backup-cleanup-review-v2.json`: SHA-256
+  `12e724166aaacb56f242c4e8cfc84902d2d7bcf48ef296335ecee6db9f266dbb`.
+- `backup-cleanup-execution-v1.json`: SHA-256
+  `f515d142478e7608d90269e1bde27782e03ea9c94dd29ba9efe5929679f76209`.
+- `linux-task-nuget-duplicates-v1.json`: SHA-256
+  `61ad47d52404af035d4a3857415e462d97060fcbfa56c97772c55ca21911aa34`.
+- `linux-task-nuget-cleanup-execution-v1.json`: SHA-256
+  `acdc23be6aa498c89c60ae86d32476677c9338ed12e7b70adc93e0d1994cd805`.
+- `linux-task-nuget-cleanup-execution-v1.jsonl`: SHA-256
+  `82a17f56a84edbe48a12543d9bf6c95088c0884f8e392d6d8fcb3fd95aeb1615`.
+
+A 35,996-byte retirement correspondence record also lives beside the retained
+backup at `D:/MultitoolBackup/20260912/completion-candidates-v20-221939-428438/retired-copies-20260913.json`
+(SHA-256 `fb3a35db30e2d11c35fb184f5388c2adaba5dd7ee7a54ac2566de751b8128ace`).
+It maps retired paths to retained replacements without altering original receipts.
+
+Ubuntu's `ext4.vhdx` still measures 107,367,890,944 bytes on C: and is not sparse.
+The Linux cleanup makes guest filesystem space reusable; it does not establish
+Windows host-space recovery. The current Windows session is not elevated, and no
+WSL shutdown, VHD compaction, sparse-mode change, global NuGet cleanup or unrelated
+process termination was performed. Windows compaction remains a separate step
+requiring administrator access and interruption of Ubuntu. The full reported
+400 GB change remains unattributed without the drive and comparison baseline.

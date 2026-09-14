@@ -8,8 +8,10 @@ report. The prepared v21 backup has not run. The corrected-source build request 
 at memory admission before SDK execution.
 See [storage retention](docs/storage-retention.md) for the current constraints.
 Shared `main` also reuses one Linux NuGet cache for source-only validation runs;
-historical package checks retain their existing isolation. Existing data has not
-been deleted. The active media candidate below has not yet adopted this tooling change.
+historical package checks retain their existing isolation. Verified duplicate backup mirrors and repeated evidence have been retired;
+all standalone bundles and originals remain. Linux duplicate package-cache
+cleanup also completed. See the retention record for exact amounts and the
+remaining Windows virtual-disk compaction boundary. The active media candidate below has not yet adopted this tooling change.
 
 ## Where the code is
 

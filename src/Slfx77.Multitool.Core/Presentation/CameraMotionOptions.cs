@@ -64,7 +64,7 @@ public sealed class CameraMotionOptions
         StepRiseThreshold = Scaled(stepRiseThreshold, nameof(stepRiseThreshold), allowZero: true);
         StepSettleTolerance = Scaled(stepSettleTolerance, nameof(stepSettleTolerance));
         MaximumFallDrop = Scaled(maximumFallDrop, nameof(maximumFallDrop));
-        if (maximumGroundlessFallSteps <= 0) throw new ArgumentOutOfRangeException(nameof(maximumGroundlessFallSteps));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumGroundlessFallSteps);
         MaximumGroundlessFallSteps = maximumGroundlessFallSteps;
         MaximumDeltaSeconds = Positive(maximumDeltaSeconds, nameof(maximumDeltaSeconds));
         if (!float.IsFinite(pitchPoleMargin) || pitchPoleMargin <= 0 || pitchPoleMargin >= Math.PI / 2)

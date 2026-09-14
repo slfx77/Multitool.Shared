@@ -667,6 +667,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     /// <remarks>Binding/peer queries occur only while mounted. Detached checks use event counters, not disconnected native binding access.</remarks>
     private async Task CheckSplitterLifetimeAsync()
     {
+        await WaitForSplitterStateAsync(() => _splitter.IsLoaded, "The original splitter did not finish loading before its lifecycle case.");
         var index = _columns.Children.IndexOf(_splitter);
         Require(index >= 0 && _splitter.IsLoaded, "The lifecycle case requires the original mounted native splitter.");
         var oldStyle = _splitter.Style;
@@ -678,7 +679,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _splitter.Loaded += OnSplitterLoaded;
         _splitter.Unloaded += OnSplitterUnloaded;
         var nameToken = _splitter.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, OnSplitterNameChanged);
-        Exception? scenarioFailure = null;
+        List<Exception> failures = new();
         try
         {
             _splitter.ClearValue(AutomationProperties.NameProperty);
@@ -741,11 +742,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             Require(_splitterLoads == loads + 3 && _splitterUnloads == unloads + 3,
                 "All three scenarios must remove and reload the actual retained splitter, not merely hide it.");
         }
-        catch (Exception exception)
-        {
-            scenarioFailure = exception;
-            throw;
-        }
+        catch (Exception exception) { failures.Add(exception); }
         finally
         {
             try
@@ -760,17 +757,18 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 _localization.Language.SetLanguage(oldLanguage);
                 await AdvanceLayoutAsync();
             }
-            catch (Exception cleanupFailure) when (scenarioFailure is not null)
-            {
-                throw new AggregateException("The splitter lifecycle case and parent restoration both failed.", scenarioFailure, cleanupFailure);
-            }
+            catch (Exception cleanupFailure) { failures.Add(cleanupFailure); }
             finally
             {
-                _splitter.Loaded -= OnSplitterLoaded;
-                _splitter.Unloaded -= OnSplitterUnloaded;
-                _splitter.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken);
+                try { _splitter.Loaded -= OnSplitterLoaded; }
+                catch (Exception exception) { failures.Add(exception); }
+                try { _splitter.Unloaded -= OnSplitterUnloaded; }
+                catch (Exception exception) { failures.Add(exception); }
+                try { _splitter.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken); }
+                catch (Exception exception) { failures.Add(exception); }
             }
         }
+        if (failures.Count != 0) throw new AggregateException("The splitter lifecycle case or its cleanup failed.", failures);
     }
 
     /// <summary>Waits for the exact expected native name after asynchronous style/loading reconciliation and records the actual observations.</summary>

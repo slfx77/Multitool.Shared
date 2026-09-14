@@ -113,6 +113,54 @@ public sealed class ExportJobPresenter<TInput> : IAsyncDisposable
         if (!_disposed) _job.Cancel();
     }
 
+    /// <summary>Clears borrowed export controls and invalidates old display updates without canceling or retiring processing.</summary>
+    /// <remarks>
+    /// Call on the UI thread when a workflow replaces its displayed catalog. Cancellation remains a separate
+    /// choice; call <see cref="Cancel"/> first when both actions are required. Existing jobs still return their
+    /// original results and input ownership. Queued progress and terminal updates from the cleared admission
+    /// cannot restore its controls, including after language changes. A later or reentrant admission owns its
+    /// own display normally. Calls after disposal do nothing. Native failures leave invalidation in effect and
+    /// do not prevent attempts to clear the other controls while this revision still owns them.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The call occurs outside the controls' UI thread.</exception>
+    /// <exception cref="OverflowException">The presentation revision is exhausted before any state changes.</exception>
+    /// <exception cref="AggregateException">At least one native clear operation failed; original failures are retained.</exception>
+    public void ClearPresentation()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        var revision = checked(_admissionRevision + 1);
+        _admissionRevision = revision;
+        _terminal = true;
+        _displayJobId = null;
+        lock (_gate) _pending = null;
+        // An already queued callback still owns its dispatch marker and can service a later admission.
+        List<Exception> failures = [];
+        try { _progress.Visibility = Visibility.Collapsed; }
+        catch (Exception exception) { failures.Add(exception); }
+        if (CanPresent(revision))
+        {
+            try { _cancel.Visibility = Visibility.Collapsed; }
+            catch (Exception exception) { failures.Add(exception); }
+        }
+        if (CanPresent(revision))
+        {
+            try { _progress.Value = 0; }
+            catch (Exception exception) { failures.Add(exception); }
+        }
+        if (CanPresent(revision))
+        {
+            try { _progress.Maximum = 1; }
+            catch (Exception exception) { failures.Add(exception); }
+        }
+        if (CanPresent(revision))
+        {
+            try { _localization.SetRaw(_status, TextBlock.TextProperty, ""); }
+            catch (Exception exception) { failures.Add(exception); }
+        }
+        if (failures.Count != 0) throw new AggregateException("Export presentation could not be cleared.", failures);
+    }
+
     /// <summary>Stops native updates immediately, then drains all admitted writes and input cleanup.</summary>
     /// <returns>The same retirement task on repeated calls.</returns>
     /// <exception cref="InvalidOperationException">Shutdown starts outside the UI thread.</exception>

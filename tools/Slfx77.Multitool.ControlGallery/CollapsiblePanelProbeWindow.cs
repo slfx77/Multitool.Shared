@@ -74,6 +74,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     private bool _shutdownSplitterUnloaded;
     private readonly List<object> _splitterLifecycleReadiness = new();
     private int _shutdownPreparationPasses;
+    private int _splitterRenderFrames;
 
     /// <summary>Reserves new evidence and composes two production panels around existing native content.</summary>
     /// <param name="reportPath">A new report in an existing directory; an existing file is never reused.</param>
@@ -825,7 +826,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Waits for the exact expected native name after asynchronous style/loading reconciliation and records the actual observations.</summary>
     /// <param name="expected">The complete required name; no substring or fallback is accepted.</param><param name="phase">The invariant lifecycle observation identity.</param>
-    /// <returns>Completion only after exact native readiness; the five-second polling deadline and separate layout timeout bound waiting.</returns>
+    /// <returns>Completion only after exact native readiness; the five-second polling deadline and separate frame timeout bound waiting.</returns>
     private async Task WaitForSplitterNameAsync(string expected, string phase)
     {
         var reads = 0;
@@ -850,10 +851,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Waits for a specific native lifecycle observation while allowing frame-driven loading events to run.</summary>
+    /// <summary>Waits for a specific native lifecycle observation after actual composition frames and native layout.</summary>
     /// <param name="condition">The exact required event, mounted state or native name observation.</param>
     /// <param name="message">The invariant reported when the five-second readiness bound expires.</param>
-    /// <returns>Completion only after the condition succeeds; timer turns provide scheduling, not acceptance evidence.</returns>
+    /// <returns>Completion only after the condition succeeds; an observed frame never substitutes for the required state.</returns>
     private async Task WaitForSplitterStateAsync(Func<bool> condition, string message)
     {
         var elapsed = Stopwatch.StartNew();
@@ -866,8 +867,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 RecordSplitterLifetimeState("readiness-deadline: " + message);
                 throw new InvalidOperationException(message);
             }
-            await Task.Delay(16, _shutdown.Token);
-            await AdvanceLayoutAsync();
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
         }
     }
 
@@ -1211,7 +1211,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>Establishes an owned binding on the still-mounted splitter before deliberately queuing final name work at closure.</summary>
-    /// <remarks>The ordinary probe run has already drained. This separate bounded dispatcher pass does not await that run or reuse its canceled token.</remarks>
+    /// <remarks>The ordinary probe run has already drained. Bounded actual frame observations do not await that run or reuse its canceled token.</remarks>
     /// <returns>Completion after verifying the actual mounted binding; failure prevents a successful release claim.</returns>
     private async Task PrepareSplitterShutdownAsync()
     {
@@ -1223,12 +1223,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         while (elapsed.Elapsed < TimeSpan.FromSeconds(5))
         {
             _shutdownPreparationPasses++;
-            await AdvanceShutdownLayoutAsync();
+            await AdvanceSplitterFrameAsync(CancellationToken.None);
             if (!_splitter.IsLoaded || _splitter.GetBindingExpression(AutomationProperties.NameProperty) is null)
-            {
-                await Task.Delay(16, CancellationToken.None);
                 continue;
-            }
             _splitter.Unloaded += OnShutdownSplitterUnloaded;
             _shutdownNamePrepared = true;
             return;
@@ -1236,17 +1233,26 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         throw new InvalidOperationException("Queued closure work requires a still-mounted splitter with an actual native binding.");
     }
 
-    /// <summary>Observes one bounded native layout pass while the existing lifetime still retains its mounted window.</summary>
-    /// <returns>Completion within five seconds, independently of the already-canceled case token.</returns>
-    private async Task AdvanceShutdownLayoutAsync()
+    /// <summary>Observes one actual native composition frame, then lays out the retained root on its UI thread.</summary>
+    /// <param name="token">The existing case cancellation, or no cancellation while the drained window prepares closure.</param>
+    /// <returns>Completion after a Rendering event within five seconds and native layout; neither proves a name or loaded state.</returns>
+    /// <remarks>The temporary static event handler is removed in finally on the captured UI context. No window, source or playback owner is added.</remarks>
+    private async Task AdvanceSplitterFrameAsync(CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+
+        // Count only the first actual frame for this observation; do not query native bindings from the callback.
+        EventHandler<object> onRendering = (_, _) =>
         {
-            try { _root.UpdateLayout(); completion.TrySetResult(); }
-            catch (Exception exception) { completion.TrySetException(exception); }
-        })) throw new InvalidOperationException("The native dispatcher rejected mounted closure preparation.");
-        await completion.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (completion.TrySetResult()) _splitterRenderFrames++;
+        };
+
+        CompositionTarget.Rendering += onRendering;
+        try { await completion.Task.WaitAsync(TimeSpan.FromSeconds(5), token); }
+        finally { CompositionTarget.Rendering -= onRendering; }
+        token.ThrowIfCancellationRequested();
+        _root.UpdateLayout();
     }
 
     /// <summary>Records native unloading during closure without touching the disconnected binding or peer.</summary>
@@ -1303,6 +1309,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 splitterLifecycle = new { loads = _splitterLoads, unloads = _splitterUnloads, nameChanges = _splitterNameChanges,
                     shutdownBindingPrepared = _shutdownNamePrepared, shutdownNameQueued = _shutdownNameQueued,
                     shutdownUnloadedObserved = _shutdownSplitterUnloaded, shutdownPreparationPasses = _shutdownPreparationPasses,
+                    observedRenderFrames = _splitterRenderFrames,
                     readiness = _splitterLifecycleReadiness },
                 limitations = new[] { "Native automation invocation is not a physical pointer/keyboard-input test.",
                     "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",

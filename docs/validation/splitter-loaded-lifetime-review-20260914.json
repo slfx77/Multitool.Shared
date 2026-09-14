@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "recordedDate": "2026-09-14",
   "baseline": "9322344f1114b307663044fcaf466ad6f96a1944",
-  "scope": "Current focused source review: unchanged production SplitterNameBinding native-query guard; 13 original case declarations byte-identical; explicitly reviewed original CheckSplitterNamesAsync readiness correction; new removal/remount/queued-close case and bounded diagnostics. Historical attempts below retain their actual source and results. Current candidate has no new native acceptance yet.",
+  "scope": "Current focused review of unchanged production SplitterNameBinding and the retained native probe. Thirteen original case declarations remain byte-identical; the original name case retains all 24 assertions with exact readiness. This candidate replaces timer/Low-priority-layout readiness with actual one-shot CompositionTarget.Rendering events followed by root layout, including closure preparation. Exact loaded/name/binding predicates and the 15-case/164-assertion target remain unchanged. Historical successes and failures are source-scoped below; candidate runtime acceptance remains pending.",
   "hashDefinition": "Physical UTF-8 file bytes and exact tree-sitter declaration spans, with LF hashes. Whole-file hashes bind added documentation/fields and existing bodies. Existing parser gaps for empty collection expressions are recorded explicitly.",
   "invalidationPolicy": "Source/declaration hash changes invalidate the affected review; changes to SplitterNameBinding invalidate the native lifecycle claim until current committed payload validation.",
   "accounting": {
@@ -26,7 +26,7 @@
     "The control owns event subscriptions; helper-to-target reference remains weak, no new window/source/lifecycle owner is introduced.",
     "The probe uses the same native GridSplitter removed from and reinserted into its original Grid. Detached checks observe events/counters and never call GetBindingExpression or the automation peer.",
     "The case waits for the original splitter to load before its initial native guard or binding reads. Finally restores original parent/style/local values/language and independently attempts all three observer detachments. Up to five failures are retained and reported after finally, preserving all errors without throwing from finally.",
-    "Successful closure establishes a still-mounted binding through a five-second polling deadline with timer/layout progress after the completed run drains, then queues localized-name work before original owner releases and Window.Close. Closure preparation uses no canceled case token and never awaits its own run."
+    "Successful closure establishes the actual mounted binding using the same bounded real-frame helper after the existing run drains. Closure uses CancellationToken.None without reusing the canceled case token or awaiting its own run. A one-shot Rendering handler is always detached in finally on the captured UI context; then root layout runs before exact predicates are retried."
   ],
   "coverage": [
     "Queued locale update immediately followed by actual element removal and observed Unloaded.",
@@ -38,14 +38,15 @@
     "Native queued-name work immediately before ordinary owned closure, with preparation/queue/unload observations reported separately.",
     "Diagnostic-only: thread/dispatcher/context, IsLoaded, Visibility, root/parent presence, dimensions and panel collapse state before state capture, after capture, after each observer registration, and after each baseline property/style/layout mutation. No diagnostic GetBindingExpression or automation-peer call.",
     "Diagnostic-only: initial mounted/tree/dispatcher state is now recorded before the first IsLoaded wait and again at any readiness deadline, including failures that never reach observer registration.",
-    "Exact native readiness in the pre-existing localized-splitter-names case, retaining all 24 original assertions. Readiness diagnostics are bounded to 64 entries to retain this case and later actual removal/remount observations."
+    "Exact native readiness in the pre-existing localized-splitter-names case, retaining all 24 original assertions. Readiness diagnostics are bounded to 64 entries to retain this case and later actual removal/remount observations.",
+    "Readiness requests one actual native Rendering event at a time, removes its temporary static handler in finally, and then updates retained-root layout before retrying unchanged predicates. An aggregate frame count is reported. The superseded shutdown-only Low-priority dispatcher helper and 16 ms delays are removed."
   ],
   "limits": [
-    "Current revised probe compiler/native run pending. Timer yields permit event scheduling but never replace exact name, event-count or mounted-state assertions.",
+    "The current actual-frame candidate still needs compiler/native validation. A Rendering event is scheduling evidence only; exact native predicates remain required.",
     "Window Closed versus Unloaded event order is recorded, not guaranteed. The queued-close setup does not prove the callback ran after disconnection.",
     "Actual AWE Models consumer rerun passed normal closure with the unchanged fe610d3 helper. Gallery removal/remount acceptance remains pending.",
     "No complete repository-wide method review or general toolkit/native resource teardown claim.",
-    "Polling checks its five-second deadline between observations. An already-entered layout pass has a separate five-second await; timer/dispatcher latency and synchronous native calls are external. This is not a strict five-second total wall-clock guarantee."
+    "The readiness polling deadline is checked between observations, and each already-started frame await has a separate five-second timeout. Native synchronous event subscription, callbacks and UpdateLayout costs remain external; there is no strict five-second total wall-clock guarantee."
   ],
   "preservedCaseDeclarations": [
     {
@@ -138,9 +139,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "physicalSha256": "59b1fc515ceb7e9744288776a6fed322bd1c2c21d733bab9c0ea51664a055ea5",
-      "lfSha256": "59b1fc515ceb7e9744288776a6fed322bd1c2c21d733bab9c0ea51664a055ea5",
-      "bytes": 81521,
+      "physicalSha256": "fe6e0e263dfab89eeab9a0c7de50957e000a78e944b5319f8937dace34dc9511",
+      "lfSha256": "fe6e0e263dfab89eeab9a0c7de50957e000a78e944b5319f8937dace34dc9511",
+      "bytes": 82022,
       "parserRootHasError": true,
       "parserLimitations": [
         {
@@ -189,7 +190,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -209,7 +210,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -229,7 +230,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -249,7 +250,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -269,7 +270,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -289,7 +290,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -309,7 +310,7 @@
       "timeBound": "O(S + L) local worst case across a finite style BasedOn/setter chain and localized string comparison, plus native interop/callback work N. The detached RunQueuedRefresh branch is O(1) managed state and performs no native target query.",
       "auxiliarySpaceBound": "O(1) helper state per pass plus a replacement native Binding and O(L) borrowed/localized string reference; native binding allocations are external.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -329,7 +330,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -349,7 +350,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -369,7 +370,7 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
@@ -389,166 +390,166 @@
       "timeBound": "O(1) local guards, flag/reference updates and fixed event/property subscriptions plus N where native calls occur. OwnsCurrentBinding short-circuits on the managed loaded flag before any native binding query.",
       "auxiliarySpaceBound": "O(1) helper state. One queued callback per helper lifetime at a time; R retired/re-enabled helper lifetimes can retain O(R) callbacks/old scalar bindings until eligible cleanup.",
       "assumptions": "UI-thread access; native latency and arbitrary synchronous reentrant callbacks are not assumed bounded. The target remains application-owned; this helper holds it weakly. Actual native Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RunAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 177,
+      "line": 178,
       "physicalDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
       "lfDeclarationSha256": "b697f207ea2ff9e80a77fade1449e23d9f2d35f77510e37b43610d7a6ad0ff02",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "RunAsync",
       "kind": "lambda_expression",
-      "line": 182,
+      "line": 183,
       "physicalDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
       "lfDeclarationSha256": "5111dc6693b8e37d33c0fa020346955ca03441a57d426e757685f7b4ad4a2a84",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "CheckSplitterNamesAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 537,
+      "line": 538,
       "physicalDeclarationSha256": "59f93da7e01201917e35be7be41d593834ac2f59ebb7a3e577648dd609f75906",
       "lfDeclarationSha256": "59f93da7e01201917e35be7be41d593834ac2f59ebb7a3e577648dd609f75906",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
-      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterNamesAsync",
       "kind": "lambda_expression",
-      "line": 639,
+      "line": 640,
       "physicalDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
       "lfDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
-      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterNamesAsync",
       "kind": "lambda_expression",
-      "line": 667,
+      "line": 668,
       "physicalDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
       "lfDeclarationSha256": "a60010c800062a8a0b1dd3245b42e7da2ba758548e745b1ed0a3650c881c80f1",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "Fixed fixture/style/binding/closure state plus O(T) readiness diagnostics in the shared 64-entry list. This case borrows the existing splitter, inspector and window localizer; no new lifetime/source owner.",
-      "assumptions": "All original assertions and cleanup remain byte-identical. A single layout pass is not treated as native style/name readiness. Exact positive names and the two asynchronously retired binding-null states use existing bounded UI-thread waits. Equal-value assignment and immediate ClearValue ownership assertions remain immediate. No whole-case pass is inferred from a historical payload.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "CheckSplitterLifetimeAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 690,
+      "line": 691,
       "physicalDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
       "lfDeclarationSha256": "f50086f6823347534e4169809bd057169f2cc966f77696f44bd4927140dbb17d",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied. Error retention is bounded to one scenario, one restoration and three observer-detachment exceptions; all are preserved in an aggregate thrown after finally.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 693,
+      "line": 694,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "CheckSplitterLifetimeAsync",
       "kind": "lambda_expression",
-      "line": 786,
+      "line": 787,
       "physicalDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "lfDeclarationSha256": "d255de76533c7fac51de67312ac21dd3661e541cd6d2c6bdff01da5c0659262d",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "RecordSplitterLifetimeState",
       "owner": null,
       "kind": "method_declaration",
-      "line": 811,
+      "line": 812,
       "physicalDeclarationSha256": "42f4feaf06eb95a66cb00ba2a0f930274367be7998449064aeb314a6497cd921",
       "lfDeclarationSha256": "42f4feaf06eb95a66cb00ba2a0f930274367be7998449064aeb314a6497cd921",
       "inputVariables": [
@@ -558,64 +559,64 @@
       "timeBound": "O(1) managed checks and fixed native scalar/tree-parent queries plus N. No native binding or automation-peer query; one immediate parent comparison, no tree traversal.",
       "auxiliarySpaceBound": "O(T) diagnostic string content within the now-authorized maximum 64-entry readiness list, plus fixed local counters/references. Other diagnostic caps remain unchanged.",
       "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WaitForSplitterNameAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 829,
+      "line": 830,
       "physicalDeclarationSha256": "6b77eaee518d0510e09c2b2d93785399fb531a982a8c620f0cdc1f2d52117617",
       "lfDeclarationSha256": "6b77eaee518d0510e09c2b2d93785399fb531a982a8c620f0cdc1f2d52117617",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(T) diagnostic string content within the now-authorized maximum 64-entry readiness list, plus fixed local counters/references. Other diagnostic caps remain unchanged.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
       "owner": "WaitForSplitterNameAsync",
       "kind": "lambda_expression",
-      "line": 836,
+      "line": 837,
       "physicalDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "lfDeclarationSha256": "7ca4e0e0ad31fe55229136ab047f2bc92d586a0a895d1515b94ae207c38b909d",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WaitForSplitterStateAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 857,
-      "physicalDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
-      "lfDeclarationSha256": "f14b3e5071a1813ac3287b146cb55e8dc2da8ac17b92d140093acd094797eb25",
+      "line": 858,
+      "physicalDeclarationSha256": "f1bc0067dcabe674e674bb22731f4f4190710b4098122fdb0515b84d156aa293",
+      "lfDeclarationSha256": "f1bc0067dcabe674e674bb22731f4f4190710b4098122fdb0515b84d156aa293",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -626,15 +627,15 @@
       "physicalDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "lfDeclarationSha256": "8da7d841359e83cfd401b85f54ea687761b7dc5e4203b29409ecf117b47306a6",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -645,15 +646,15 @@
       "physicalDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "lfDeclarationSha256": "5caccc2de6f850b7a8c380f1549b94f1a2745947096aa2a7923608cd075fb2e7",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -664,15 +665,15 @@
       "physicalDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "lfDeclarationSha256": "8bdb84db2ab064dfd595c1c4b59a34a86b1e561f6fcc7018ca4ac37462ba4c0b",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -683,15 +684,15 @@
       "physicalDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "lfDeclarationSha256": "2c8dd7966750fcd38ce1659086293812180cd0e805fad0a79e74e63f219b4d13",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -702,15 +703,15 @@
       "physicalDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "lfDeclarationSha256": "1c5aa29f0b5c8099c493886aa29fdf9823e29cf4e0b1782ff0522fe630525c6f",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -721,15 +722,15 @@
       "physicalDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "lfDeclarationSha256": "422cf702a82603b07bb1fb7e9c19b53f7e8941a1fbf45f1c1d0a7b328d6a34c2",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -740,15 +741,15 @@
       "physicalDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "lfDeclarationSha256": "a89e17ec6ddbc48148932b4b66b0989fa78f11882e36b7630c03715b1280d9fd",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -759,15 +760,15 @@
       "physicalDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "lfDeclarationSha256": "19cca55d0a1a197ff744f42bc9f07b07efeef481f4810239543d8f2ec40d83ba",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -778,15 +779,15 @@
       "physicalDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "lfDeclarationSha256": "e06fd763dfa58e599bc7c03ca238bdf5cedb7f80c6909273898bfb87c747dce1",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
@@ -794,98 +795,98 @@
       "owner": null,
       "kind": "method_declaration",
       "line": 1216,
-      "physicalDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
-      "lfDeclarationSha256": "1d906cf3d59557802e0d4999bc8393654ee41344872b18ef16902a223879cdf4",
+      "physicalDeclarationSha256": "6a663dcb6de2e0bae88453be8d0011ebb21f1d36b19ce4f95eb47a55aa22439b",
+      "lfDeclarationSha256": "6a663dcb6de2e0bae88453be8d0011ebb21f1d36b19ce4f95eb47a55aa22439b",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
-      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
+      "auxiliarySpaceBound": "O(1) sequential frame-helper state. Uses CancellationToken.None only after the existing run has drained; it never awaits that run or uses the canceled case token.",
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "name": "AdvanceShutdownLayoutAsync",
+      "name": "AdvanceSplitterFrameAsync",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1241,
-      "physicalDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
-      "lfDeclarationSha256": "f5459886ed42afe76e1c5bb476e6627e7106a744321b1de15f2fd80d90d552b1",
+      "line": 1240,
+      "physicalDeclarationSha256": "9f8c4baf15ab92123336c5dc2cf8c6eb361f4f4b816932966723a39aeb5be942",
+      "lfDeclarationSha256": "9f8c4baf15ab92123336c5dc2cf8c6eb361f4f4b816932966723a39aeb5be942",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
-      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "timeBound": "O(1) managed subscription/completion/counter operations plus one real composition event and synchronous native root layout N. The frame task has a five-second asynchronous timeout; native synchronous event access and UpdateLayout costs are external.",
+      "auxiliarySpaceBound": "O(1) TaskCompletionSource, wait operation and one temporary event delegate. The static subscription temporarily retains the existing test window only until finally unsubscribes on its captured UI context after success, cancellation or timeout. No permanent owner or payload is added.",
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "(anonymous)",
-      "owner": "AdvanceShutdownLayoutAsync",
+      "owner": "AdvanceSplitterFrameAsync",
       "kind": "lambda_expression",
-      "line": 1244,
-      "physicalDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
-      "lfDeclarationSha256": "984c773a17cd6a3cd38b1b758af635ce0c7a1c620ffcec4a8c453dd35a27c734",
+      "line": 1246,
+      "physicalDeclarationSha256": "a9b308f51f9968bff91104f6a82f6f051598f9da3056d8b2bab3518893f8c22f",
+      "lfDeclarationSha256": "a9b308f51f9968bff91104f6a82f6f051598f9da3056d8b2bab3518893f8c22f",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
-      "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "timeBound": "O(1) managed subscription/completion/counter operations plus one real composition event and synchronous native root layout N. The frame task has a five-second asynchronous timeout; native synchronous event access and UpdateLayout costs are external.",
+      "auxiliarySpaceBound": "O(1) TaskCompletionSource, wait operation and one temporary event delegate. The static subscription temporarily retains the existing test window only until finally unsubscribes on its captured UI context after success, cancellation or timeout. No permanent owner or payload is added.",
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "OnShutdownSplitterUnloaded",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1254,
+      "line": 1260,
       "physicalDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "lfDeclarationSha256": "a530feae5ce085b339af47bea402b0000f16213bbd4b83fcda113af5433c69db",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WriteReport",
       "owner": null,
       "kind": "method_declaration",
-      "line": 1289,
-      "physicalDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
-      "lfDeclarationSha256": "e167cbc369ffc0d42e5af1c6ded57efa02c3bd03b480d64cf6c2e07f1f91c3e0",
+      "line": 1295,
+      "physicalDeclarationSha256": "6995d0cdbafc407d3f8f13169c460cb06b9cd108ff558a396e46308c9376bb31",
+      "lfDeclarationSha256": "6995d0cdbafc407d3f8f13169c460cb06b9cd108ff558a396e46308c9376bb31",
       "inputVariables": [
-        "P: polls admitted before five-second deadline with requested 16 ms timer yield after each unsuccessful observation",
-        "L: native name length",
-        "N: native XAML/dispatcher/layout/events and arbitrary callback costs",
-        "T: diagnostic/report characters"
+        "P: actual composition frames requested before the five-second readiness polling deadline",
+        "L: exact native-name length",
+        "N: native XAML/layout/event/dispatcher and arbitrary callback costs",
+        "T: bounded accumulated diagnostic/report characters"
       ],
-      "timeBound": "O(P * (L + N)) for exact-name readiness and O(P * (1 + N)) for event/state/shutdown readiness. Counters and fixed mutations are O(1) plus N; serialization is O(T). Polling checks a five-second deadline between observations; each already-entered native layout await has a separate five-second bound. Preserved cases retain their original loops.",
+      "timeBound": "Exact-name readiness is O(P * (L + N)); event/state/closure readiness is O(P * (1 + N)). Fixed case mutations and counters are O(1) plus N; report serialization is O(T). The polling deadline is checked between observations; each awaited frame has its own five-second timeout. Synchronous native layout/callback costs remain external.",
       "auxiliarySpaceBound": "O(1) new fixture state/delegates plus existing bounded report collections O(T). No source, waveform, image, archive or corpus payload is copied.",
-      "assumptions": "UI-thread access. Timer yielding permits frame-driven event progress but is not acceptance evidence. Exact names, actual native event counters, and mounted-state checks remain required. Native latency and synchronous callbacks are external; Window.Close event ordering is not assumed.",
-      "reviewStatus": "Source-derived focused review; revised exact-name case compiler/native run pending. Prior Probe7 passed 15/164; repeat Probe8 failed an unchanged earlier name readiness assertion. Production source unchanged."
+      "assumptions": "UI-thread entry and captured DispatcherQueueSynchronizationContext. Observing Rendering proves an actual frame event, not Loaded, name/binding state, pixels or presentation. Existing exact predicates remain the oracle. Native synchronous costs and Window.Close ordering are not assumed bounded or guaranteed.",
+      "reviewStatus": "Source-derived focused review; actual-frame candidate compiler/native run pending. Historical Probe9 passed 15/164, but same-payload Probe10 again failed initial native loaded readiness. Production unchanged."
     }
   ],
   "acceptance": {
-    "gallery": "Historical Probe7 at 989a453 passed 15/164 and normal closure; same-payload Probe8 failed earlier name readiness. Current revised source build and native acceptance pending.",
+    "gallery": "Historical Probe9 passed 15/164 and normal closure; same-payload Probe10 failed initial lifecycle readiness. Current actual-frame candidate build/native acceptance pending.",
     "aweActualShutdown": "Passed normal exit 0 for AWE b646235 / Shared fe610d3 as recorded in consumerAttempt; production source unchanged."
   },
   "historicalAttempts": [
@@ -1111,6 +1112,714 @@
         "shutdownPreparationPasses": 0
       },
       "conclusion": "The same payload passed the new lifetime case with 21 assertions but failed the previous name case at its first unowned-style assertion after one layout pass. Whole probe failed with 143 assertions. The current source awaits exact positive native names before retaining the original assertion."
+    },
+    {
+      "attempt": 9,
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe9\\probe.json",
+      "probeReceiptSha256": "4ff7897baeac0150982a718adb1139e1bd5f6598d51cc6736fa4e0369778cd51",
+      "acceptanceReceiptSha256": "e78a455549d44e96467882be2e20409fce44c81ae4a25fe517988e69dfe5f1f4",
+      "exitCode": 0,
+      "forcedCleanup": false,
+      "passed": true,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "cases": 15,
+      "assertions": 164,
+      "nameCase": {
+        "name": "localized-splitter-names",
+        "passed": true,
+        "assertions": 24
+      },
+      "lifetimeCase": {
+        "name": "splitter-unloaded-binding-lifetime",
+        "passed": true,
+        "assertions": 21
+      },
+      "lifecycleCounters": {
+        "loads": 4,
+        "unloads": 3,
+        "nameChanges": 8,
+        "shutdownBindingPrepared": true,
+        "shutdownNameQueued": true,
+        "shutdownUnloadedObserved": true,
+        "shutdownPreparationPasses": 1
+      },
+      "readiness": [
+        {
+          "phase": "names-unowned-MultitoolSplitterStyle",
+          "expected": "Resize panels",
+          "actual": "Resize panels",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-unowned-MultitoolRowSplitterStyle",
+          "expected": "Resize panel heights",
+          "actual": "Resize panel heights",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-unowned-MultitoolColumnSplitterStyle",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-local-override",
+          "expected": "Application override",
+          "actual": "Application override",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-local-override",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-equal-text-override",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-equal-override",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-application-binding",
+          "expected": "Inspector data",
+          "actual": "Inspector data",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-application-binding",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-local-key",
+          "expected": "Resize panels",
+          "actual": "Resize panels",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-local-key",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-application-style",
+          "expected": "Application style name",
+          "actual": "Application style name",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-localized-application-style",
+          "expected": "Application style name",
+          "actual": "Application style name",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-restored-shared-style",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-override-after-retirement",
+          "expected": "Name after retirement",
+          "actual": "Name after retirement",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-reenabled-key",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-override-before-retirement",
+          "expected": "Application name before queued retirement",
+          "actual": "Application name before queued retirement",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-later-active-helper",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "before-initial-loaded-wait",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "before-state-capture",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": true,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "before-loaded-observer",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": true,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-loaded-observer",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-unloaded-observer",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-name-observer",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "before-baseline-reset",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-name-reset",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-key-reset",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-context",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-language",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-style",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "after-layout",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "mounted-baseline",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 1,
+          "unloads": 0
+        },
+        {
+          "phase": "localized-remount",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 2,
+          "unloads": 1
+        },
+        {
+          "phase": "retired-binding-reenabled",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 3,
+          "unloads": 2
+        },
+        {
+          "phase": "application-override-remount",
+          "expected": "Application name while detached",
+          "actual": "Application name while detached",
+          "reads": 1,
+          "ready": true,
+          "loads": 4,
+          "unloads": 3
+        },
+        {
+          "phase": "reenabled-application-override",
+          "expected": "Application name while detached",
+          "actual": "Application name while detached",
+          "reads": 1,
+          "ready": true,
+          "loads": 4,
+          "unloads": 3
+        },
+        {
+          "phase": "cleared-override-default",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 4,
+          "unloads": 3
+        }
+      ],
+      "conclusion": "Scoped native pass at the exact-name polling revision: 15 cases/164 assertions and normal exit 0. The subsequent same-payload run failed, so this does not establish stable loaded-event scheduling."
+    },
+    {
+      "attempt": 10,
+      "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+      "probeReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\SplitterLifetimeProbe10\\probe.json",
+      "probeReceiptSha256": "aac5de67c3452f76a0fbd3e8559ac739111e1a943556211b9d87c4da2ab1494e",
+      "acceptanceReceiptSha256": "dbf4238dabb154e77ca375e781f1a2a8080177ffdfa2e5ed4bde7964fdae13f2",
+      "exitCode": 1,
+      "forcedCleanup": false,
+      "passed": false,
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "cases": 15,
+      "assertions": 144,
+      "nameCase": {
+        "name": "localized-splitter-names",
+        "passed": true,
+        "assertions": 24
+      },
+      "lifetimeCase": {
+        "name": "splitter-unloaded-binding-lifetime",
+        "passed": false,
+        "assertions": 1,
+        "error": "System.InvalidOperationException: The original splitter did not finish loading before its lifecycle case.\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.WaitForSplitterStateAsync(Func`1 condition, String message) in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 867\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.CheckSplitterLifetimeAsync() in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 693\r\n   at Slfx77.Multitool.ControlGallery.CollapsiblePanelProbeWindow.RunCaseAsync(String name, Func`1 check) in C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\CollapsiblePanelProbeWindow.cs:line 214"
+      },
+      "lifecycleCounters": {
+        "loads": 0,
+        "unloads": 0,
+        "nameChanges": 0,
+        "shutdownBindingPrepared": false,
+        "shutdownNameQueued": false,
+        "shutdownUnloadedObserved": false,
+        "shutdownPreparationPasses": 0
+      },
+      "readiness": [
+        {
+          "phase": "names-unowned-MultitoolSplitterStyle",
+          "expected": "Resize panels",
+          "actual": "Resize panels",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-unowned-MultitoolRowSplitterStyle",
+          "expected": "Resize panel heights",
+          "actual": "Resize panel heights",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-unowned-MultitoolColumnSplitterStyle",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-local-override",
+          "expected": "Application override",
+          "actual": "Application override",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-local-override",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-equal-text-override",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-equal-override",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-application-binding",
+          "expected": "Inspector data",
+          "actual": "Inspector data",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-application-binding",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-local-key",
+          "expected": "Resize panels",
+          "actual": "Resize panels",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-cleared-local-key",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-application-style",
+          "expected": "Application style name",
+          "actual": "Application style name",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-localized-application-style",
+          "expected": "Application style name",
+          "actual": "Application style name",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-restored-shared-style",
+          "expected": "[Resize panel widths~~~~~~]",
+          "actual": "[Resize panel widths~~~~~~]",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-override-after-retirement",
+          "expected": "Name after retirement",
+          "actual": "Name after retirement",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-reenabled-key",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-override-before-retirement",
+          "expected": "Application name before queued retirement",
+          "actual": "Application name before queued retirement",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "names-later-active-helper",
+          "expected": "Resize panel widths",
+          "actual": "Resize panel widths",
+          "reads": 1,
+          "ready": true,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "before-initial-loaded-wait",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        },
+        {
+          "phase": "readiness-deadline: The original splitter did not finish loading before its lifecycle case.",
+          "uiThread": true,
+          "threadId": 2,
+          "context": "Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext",
+          "loaded": false,
+          "visible": "Visible",
+          "rootLoaded": true,
+          "columnsLoaded": true,
+          "inOriginalParent": true,
+          "hasRoot": true,
+          "width": 8,
+          "height": 582,
+          "panelCollapsed": false,
+          "loads": 0,
+          "unloads": 0
+        }
+      ],
+      "conclusion": "The name case passed all 24 assertions, but the lifetime case exhausted initial IsLoaded readiness. Diagnostics show the retained visible splitter in its original loaded parent/root with 8x582 dimensions and IsLoaded false. Timer/Low-priority UpdateLayout polling did not observe actual composition frames; the current candidate changes that scheduling boundary without changing the oracle."
     }
   ],
   "consumerAttempt": {
@@ -1143,5 +1852,14 @@
     "successfulAssertionsIncludingThreeStyleIterationsAndCaseGuard": 24,
     "change": "After existing layout drains, wait for exact native positive name values. Two deferred retirement checks wait for IsLoaded and actual binding-null before their unchanged assertions; equal-local-value and direct ClearValue assertions remain immediate. Existing style/context/language/override/retirement scenarios and finally cleanup are preserved.",
     "sourceEvidence": "Probe8 on the same payload as passing Probe7 failed the first unowned-style native name after one layout pass; it read the Toolkit fallback. This correction targets that demonstrated readiness gap, not production behavior."
-  }
+  },
+  "sourceReferences": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.media.compositiontarget.rendering?view=windows-app-sdk-1.8",
+      "title": "Microsoft CompositionTarget.Rendering documentation",
+      "accessed": "2026-09-14",
+      "supports": "Rendering occurs during native frame rendering on the UI thread. Registering a handler forces per-frame UI-thread processing, so temporary handlers should be removed when no longer needed.",
+      "limit": "Documentation supports the test scheduling boundary; it does not prove the installed payload delivers a particular Loaded/name ordering or guarantee rendered pixels."
+    }
+  ]
 }

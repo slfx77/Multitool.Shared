@@ -1,0 +1,138 @@
+// Owned AWE window-helper adaptation under 0BSD; donor provenance is in NOTICE.md.
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Slfx77.Multitool.WinUI.Localization;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
+
+namespace Slfx77.Multitool.WinUI.Workflows;
+
+/// <summary>Binds native pickers and application callbacks to one existing window.</summary>
+/// <remarks>
+/// Construct on the window's UI thread after its native handle exists. The handle and dispatcher
+/// are captured once; no later active-window lookup, event subscription or source ownership is added.
+/// The application owns window, localization and callback lifetimes, prevents requests during
+/// shutdown and handles pending picker completion before using or retiring its workflow owners.
+/// This service neither closes the window nor disposes any borrowed owner.
+/// </remarks>
+public sealed class WindowWorkflowServices : IWindowWorkflowServices
+{
+    private readonly DispatcherQueue _dispatcher;
+    private readonly nint _windowHandle;
+    private readonly Action<string> _setStatus;
+    private readonly Action<string, object?[]> _setStatusResource;
+    private readonly Action<string, Exception> _reportFailure;
+
+    /// <summary>Captures one native picker owner and borrows its existing application services.</summary>
+    /// <param name="window">The live window whose native handle will own every picker.</param>
+    /// <param name="localization">The existing controller owned by that window.</param>
+    /// <param name="setStatus">Receives raw status text synchronously on the calling thread.</param>
+    /// <param name="setStatusResource">Receives the original resource key and values without translation.</param>
+    /// <param name="reportFailure">Receives the workflow identifier and original failure.</param>
+    /// <exception cref="ArgumentNullException">Any borrowed owner or callback is null.</exception>
+    /// <exception cref="InvalidOperationException">Construction is off the window's UI thread or its native handle is unavailable.</exception>
+    public WindowWorkflowServices(Window window, LocalizationController localization,
+        Action<string> setStatus, Action<string, object?[]> setStatusResource,
+        Action<string, Exception> reportFailure)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(localization);
+        ArgumentNullException.ThrowIfNull(setStatus);
+        ArgumentNullException.ThrowIfNull(setStatusResource);
+        ArgumentNullException.ThrowIfNull(reportFailure);
+
+        _dispatcher = window.DispatcherQueue;
+        VerifyPickerThread();
+        _windowHandle = WindowNative.GetWindowHandle(window);
+        if (_windowHandle == 0)
+            throw new InvalidOperationException("Window workflow services require an existing native window handle.");
+
+        Localization = localization;
+        _setStatus = setStatus;
+        _setStatusResource = setStatusResource;
+        _reportFailure = reportFailure;
+    }
+
+    /// <summary>Gets the borrowed localization controller without transferring its ownership.</summary>
+    public LocalizationController Localization { get; }
+
+    /// <summary>Shows a stock folder picker using the captured HWND and the existing wildcard filter.</summary>
+    /// <returns>The selected folder path, or null when the picker is dismissed.</returns>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public async Task<string?> PickFolderAsync()
+    {
+        VerifyPickerThread();
+        var picker = new FolderPicker();
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, _windowHandle);
+        var folder = await picker.PickSingleFolderAsync();
+        return folder?.Path;
+    }
+
+    /// <summary>Shows a stock file picker without changing the caller's extension filters.</summary>
+    /// <param name="extensions">A nonempty list of nonblank native file filters.</param>
+    /// <returns>The selected file path, or null when the picker is dismissed.</returns>
+    /// <remarks>WinRT validates extension syntax. The caller retains source-opening and format-admission policy.</remarks>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public async Task<string?> PickFileAsync(IReadOnlyList<string> extensions)
+    {
+        ArgumentNullException.ThrowIfNull(extensions);
+        if (extensions.Count == 0)
+            throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
+
+        VerifyPickerThread();
+        var picker = new FileOpenPicker();
+        foreach (var extension in extensions)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
+            picker.FileTypeFilter.Add(extension);
+        }
+        InitializeWithWindow.Initialize(picker, _windowHandle);
+        var file = await picker.PickSingleFileAsync();
+        return file?.Path;
+    }
+
+    /// <summary>Passes raw status text to the borrowed callback without dispatching or translating it.</summary>
+    /// <param name="text">The status text; an empty string can clear the status.</param>
+    /// <exception cref="ArgumentNullException">The text is null.</exception>
+    public void SetStatus(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        _setStatus(text);
+    }
+
+    /// <summary>Preserves the application's live resource status and original argument values.</summary>
+    /// <param name="key">The nonblank invariant resource key.</param>
+    /// <param name="arguments">Values forwarded unchanged; the application captures any values it retains.</param>
+    /// <exception cref="ArgumentNullException">The key or argument array is null.</exception>
+    /// <exception cref="ArgumentException">The resource key is blank.</exception>
+    public void SetStatusResource(string key, params object?[] arguments)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentNullException.ThrowIfNull(arguments);
+        _setStatusResource(key, arguments);
+    }
+
+    /// <summary>Calls the application's diagnostic sink inline, preserving the original exception.</summary>
+    /// <param name="workflow">The nonblank workflow identifier.</param>
+    /// <param name="exception">The observed failure.</param>
+    /// <remarks>A throwing diagnostic sink propagates its failure; this service supplies no fallback policy.</remarks>
+    /// <exception cref="ArgumentNullException">The workflow or exception is null.</exception>
+    /// <exception cref="ArgumentException">The workflow identifier is blank.</exception>
+    public void ReportFailure(string workflow, Exception exception)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workflow);
+        ArgumentNullException.ThrowIfNull(exception);
+        _reportFailure(workflow, exception);
+    }
+
+    /// <summary>Rejects cross-thread native picker construction and invocation.</summary>
+    /// <exception cref="InvalidOperationException">The caller does not own the captured UI dispatcher.</exception>
+    private void VerifyPickerThread()
+    {
+        if (!_dispatcher.HasThreadAccess)
+            throw new InvalidOperationException("Window workflow pickers must be created and invoked on their owning UI thread.");
+    }
+}

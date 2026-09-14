@@ -8,6 +8,12 @@ No earlier unfinished feature is removed by the handoff or this sequence.
 
 Current commits and edited files are listed in [WORKING-STATE.md](../WORKING-STATE.md).
 
+The September 14 [architecture review and serial application sequence](serial-application-migration.md)
+refines execution without replacing this plan: determine all four consumers'
+shared layout, behavior and adapter needs first; then finish AWE, Neversoft,
+Bethesda and Oregon Trail in order. The milestones below remain the coverage axes
+for each application pass. All original IDs and TB1–TB6 remain unchanged.
+
 Earlier process-extraction checkpoints were Shared `d73979f` and NMT `640c6cbe`, with
 that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
 process ownership and bounded diagnostics to Shared. Optional bounded binary
@@ -45,10 +51,11 @@ all remaining M1–M6/TB1–TB6 work remain active. No publication is included.
 | 5. Domain presentation | Share records/text/scripts/characters/dialogue; preserve Bethesda's domain workflows and inventory rules; integrate immersive FO3/FNV playback, Skyrim FUZ/audio/lip and DialogueViews sidecars; finish applicable OTV and other dialogue paths. |
 | 6. Quality and rollout | Remove superseded copies after parity, fix actionable diagnostics/layering, refresh graphs and source-hashed callable reviews, complete documentation/provenance/licensing and measured performance work, and validate final platform publishes. Apply these checks throughout earlier milestones. |
 
-The first implementation wave addresses build correctness and durable application
-checkpoints. Browser/cache work can proceed independently in an isolated checkout
-while native readiness runs. Shared components are adopted in AWT, NMT, Bethesda,
-then applicable OTV views; each consumer retains an independent acceptance record.
+Build correctness and durable source checkpoints remain prerequisites. The current
+execution gate is the all-application architecture/layout review. After that,
+Shared implementation and fixture work support one active consumer migration,
+starting with AWT, then NMT, Bethesda and applicable OTV workflows. Other
+checkpoints remain pinned; each consumer retains an independent acceptance record.
 
 ## Fixed implementation boundaries
 

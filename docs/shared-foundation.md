@@ -5,6 +5,11 @@ checkouts and changed files. The [video archive continuation](completion-program
 separates implementation, consumer integration and acceptance. Historical build,
 codec and native results below retain their original source boundaries.
 
+Execution now follows the [all-application architecture review and serial migration](serial-application-migration.md):
+map reusable native layouts, shared behavior and adapter requirements across all
+four tools, then complete AWE, Neversoft, Bethesda and Oregon Trail in order.
+This changes sequencing only; the existing feature and quality scope remains.
+
 The approved architecture uses one maintained implementation of common controls,
 controllers, viewer assets and processing. Applications register supported
 capabilities and supply game-specific readers, interpretation and rendering

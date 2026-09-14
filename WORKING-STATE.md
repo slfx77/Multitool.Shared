@@ -3,6 +3,16 @@
 Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
+**Current task: architecture planning before further consumer migration.** The
+owner requested an all-application requirements/layout/interface review followed
+by one application migration at a time. The order is AWE, Neversoft, Bethesda,
+then Oregon Trail; all six milestones and TB1–TB6 remain. The current planning
+files are `docs/serial-application-migration.md`, the application workflows and
+the completion/coverage ledgers. Application source is unchanged during this
+review. The last completed implementation/acceptance checkpoint is the Archive
+waveform work below, recorded in Shared `main` commit `7431de4`.
+See [the sequencing refinement](docs/serial-application-migration.md).
+
 The owner requested real Windows GUI builds and startup checks on September 14
 (UTC), explicitly waiving the memory admission threshold for this pass. All four
 applications have now built in Release, rendered their application windows and

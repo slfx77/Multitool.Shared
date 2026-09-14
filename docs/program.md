@@ -16,6 +16,12 @@ The accepted [September 12 completion sequence](completion-program-2026-09-12.md
 updates execution order after the handoff while retaining these requirements and
 the thumbnail/waveform additions.
 
+The September 14 [architecture review and serial application migration](serial-application-migration.md)
+further refines sequencing: plan shared layouts, behavior and adapter contracts
+against all four applications, then complete consumer passes one application at a
+time. This preserves the requirements and separate implementation, integration and
+acceptance states below.
+
 The [active-work record](../WORKING-STATE.md) identifies current Git commits,
 checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)
 separates implementation, consumer integration and acceptance. Historical build,

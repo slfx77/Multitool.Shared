@@ -84,6 +84,9 @@ Source parsing is a limited syntax observation, not compiler or runtime proof.
 The source-hashed callable review in
 `complexity/original-asset-export-v1.json` records the new contracts, production
 methods and maintained test helpers separately from generated record/accessor
-code. The adaptation's exact donor hashes and unchanged MIT terms are retained
-in `src/Slfx77.Multitool.Core/Operations/NOTICE.md`; package/build/publish copy
-metadata is present but has not been exercised by this source-only checkpoint.
+code. The adaptation's exact donor hashes and historical MIT provenance are
+retained in `src/Slfx77.Multitool.Core/Operations/NOTICE.md`. The reviewed owned
+adaptations now use the root 0BSD license; only their two-line licensing headers
+changed. This licensing update does not rerun or replace the historical
+validation evidence. Package/build/publish notice-copy metadata is present but
+has not been exercised by this source-only checkpoint.

@@ -146,13 +146,19 @@ picking fidelity follows from these cost bounds.
 
 ## Provenance and retained evidence
 
-`SceneTriangleIntersection.cs` retains the B07 MIT adaptation from Bethesda's
+At the reviewed B07 checkpoint, `SceneTriangleIntersection.cs` retained the MIT
+adaptation from Bethesda's
 `RayTriangleIntersector.cs` at donor commit
 `1e319988f11a1fc47d15d304a0e27ddafae219ab`, raw source SHA256
 `8c177841b14a1aaa7e6b45e8c8dc109e5f071dbcbafd47519fb3da25a2b0bfa6`.
-The adjacent Core Inspection notice/license and existing `0BSD AND MIT` package
-metadata remain unchanged. This review imports no additional algorithm and does
-not repeat the separate accepted build/publish/pack notice-byte checks.
+The adjacent Core Inspection notice/license and `0BSD AND MIT` package metadata
+remained unchanged at that checkpoint. This review imports no additional algorithm
+and does not repeat the separate accepted build/publish/pack notice-byte checks.
+
+The later scoped [ownership review](owned-source-licensing.md) applies 0BSD to the
+owned inspection adaptations and removes the copied application MIT license.
+The C# implementation and the historical review evidence above remain unchanged;
+those earlier notice-byte checks do not validate the later package metadata.
 
 Local artifacts are retained under
 `TestOutput/pending-triangle-inspection-quality-v1/` in the parent workspace.

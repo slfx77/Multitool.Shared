@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT
-// Adapted from AWE Multitool; see NOTICE.md and LICENSE.AWT.txt in this directory.
+// SPDX-License-Identifier: 0BSD
+// Adapted from AWE Multitool; see NOTICE.md for source provenance.
 using Slfx77.Multitool.Core.Assets;
 
 namespace Slfx77.Multitool.Core.Operations;

@@ -4,6 +4,27 @@
   "status": "source-reviewed; not compiled or executed",
   "scope": "All modified/new C# files in this candidate; includes the three preserved descriptor methods in modified CapabilityRegistry.cs.",
   "hashDefinition": "SHA-256 of UTF-8 source bytes with CRLF normalized to LF, matching Git blob contents after ordinary text clean filtering. Separate physical working-tree hashes appear in the verification receipt. Source changes invalidate the affected callable review.",
+  "licensingReview": {
+    "sourceCommit": "a00bf9d4a156ca1aed9d607ece57634a1ba1cd47",
+    "scope": "Only the two licensing header lines in the two reviewed Operations adaptations changed from MIT to the owner-authorized 0BSD scope. All remaining source bytes and all callable hashes are unchanged; the four affected source-hash rows are refreshed.",
+    "validation": "Source comparison only. No SDK or runtime execution for this licensing update; earlier validation status and historical receipts remain unchanged.",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportOperation.cs",
+        "priorLfNormalizedSourceSha256": "99b38347823780bfb74719b01e9559ce2a872c85b08dae96c30e3be184e95878",
+        "currentLfNormalizedSourceSha256": "59166ba0e825e62c470a1e95b773cef6103a5aa7f005386bb753bb84f21663e1",
+        "unchangedAfterTwoHeaderLinesLfSha256": "d891714c4196d11ed6d9e3eb47524763a9870e679da1727721e3ce8782420997",
+        "preservedCallableCount": 1
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportPath.cs",
+        "priorLfNormalizedSourceSha256": "476e5e8ca06b7b4803220f8402436134b13e7a1fb8fe46445d94d65ee2aa6d8f",
+        "currentLfNormalizedSourceSha256": "2f581f1f8a6915660cb1894e0c98f61706ee5a8eb19b65e3b931e80b6397ada2",
+        "unchangedAfterTwoHeaderLinesLfSha256": "79bb334748745cf0c3c90e26e327f9a557ee735d1aa04b753cfe34b06b71e0a4",
+        "preservedCallableCount": 3
+      }
+    ]
+  },
   "variables": {
     "B": "Total payload bytes read/copied or constructed by the reviewed callable.",
     "b": "One stream read count.",
@@ -126,7 +147,7 @@
       "line": 22,
       "name": "ExecuteAsync",
       "kind": "method_declaration",
-      "lfNormalizedSourceSha256": "99b38347823780bfb74719b01e9559ce2a872c85b08dae96c30e3be184e95878",
+      "lfNormalizedSourceSha256": "59166ba0e825e62c470a1e95b773cef6103a5aa7f005386bb753bb84f21663e1",
       "lfNormalizedCallableSha256": "413656895bc9601f7bcf5debb593e8e7e4006f0af569c40fb9e2487f1349d6db",
       "time": "O(B + D*P + Q + I + P) plus source, filesystem, progress and retirement costs.",
       "auxiliarySpace": "O(65536 + P + K) live auxiliary managed space, plus fixed stream buffers and adapter/callback space.",
@@ -138,7 +159,7 @@
       "line": 16,
       "name": "Resolve",
       "kind": "method_declaration",
-      "lfNormalizedSourceSha256": "476e5e8ca06b7b4803220f8402436134b13e7a1fb8fe46445d94d65ee2aa6d8f",
+      "lfNormalizedSourceSha256": "2f581f1f8a6915660cb1894e0c98f61706ee5a8eb19b65e3b931e80b6397ada2",
       "lfNormalizedCallableSha256": "41946a9d532ef643d9b8201f66b7a32ca4dbf4e282eb8d4ec8b9d023299eeaf7",
       "time": "O(P).",
       "auxiliarySpace": "O(P).",
@@ -150,7 +171,7 @@
       "line": 35,
       "name": "EnsureDirectory",
       "kind": "method_declaration",
-      "lfNormalizedSourceSha256": "476e5e8ca06b7b4803220f8402436134b13e7a1fb8fe46445d94d65ee2aa6d8f",
+      "lfNormalizedSourceSha256": "2f581f1f8a6915660cb1894e0c98f61706ee5a8eb19b65e3b931e80b6397ada2",
       "lfNormalizedCallableSha256": "7318bf836d4b7a236ebe9933dde460ec82b9af90b28e4fa4b6b0ad5c75f46f7a",
       "time": "O(D*P + Q).",
       "auxiliarySpace": "O(P + K).",
@@ -162,7 +183,7 @@
       "line": 59,
       "name": "RefuseExisting",
       "kind": "method_declaration",
-      "lfNormalizedSourceSha256": "476e5e8ca06b7b4803220f8402436134b13e7a1fb8fe46445d94d65ee2aa6d8f",
+      "lfNormalizedSourceSha256": "2f581f1f8a6915660cb1894e0c98f61706ee5a8eb19b65e3b931e80b6397ada2",
       "lfNormalizedCallableSha256": "303039fca4b3ccafd3b99babfe54546ac51b9372aaa20e6fe3ba373f8f5c4443",
       "time": "O(P + Q) worst case; stops at first alias.",
       "auxiliarySpace": "O(P) current enumerated path/name.",

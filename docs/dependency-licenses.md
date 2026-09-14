@@ -30,6 +30,15 @@ The shared repository's 0BSD declaration applies to its original authored code
 and owned adaptations explicitly recorded in [the ownership ledger](owned-source-licensing.md).
 The reviewed `Media/Images/PixelBuffers.cs` adaptation is now under 0BSD;
 its copied AWT/NMT MIT notices have been removed while source provenance remains.
+The separately reviewed owned `Core/Inspection` adaptations on Shared main also
+use 0BSD; its Core project now declares that expression and retains their
+provenance notice while removing only its copied Bethesda MIT license. Candidate
+branches require explicit adoption. This media candidate also applies separate
+ownership reviews to the seven portable table/sorting adaptations and the two
+original-export helpers. Its Core declaration is now `0BSD`; all three provenance
+notices remain distributed. Historical MIT package evidence remains tied to the
+earlier source checkpoints. The ownership ledger records the exact scope and
+preserved implementation hashes; other project and dependency terms are unchanged.
 Dependency licenses and genuine imported-code notices retain their own terms.
 Other extracted scopes and application roots still require their recorded
 ownership/distribution reviews before changing their existing terms. An absence

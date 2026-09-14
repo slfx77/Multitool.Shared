@@ -66,4 +66,7 @@ that checks preserve preview focus. Required execution also includes:
 This increment introduces no video poster decoder, actor capture, audio artwork
 producer or new disk cache. TB1–TB6 remain open where their implementations and
 consumer gates are unfinished. Existing AWT-derived MIT notices remain in force;
-the table extraction carries its own NMT MIT notices and distribution metadata.
+the [WinUI table extraction](../src/Slfx77.Multitool.WinUI/Tables/NOTICE.md) also
+retains its NMT MIT terms. The seven reviewed owned Core table/comparer adaptations
+now use 0BSD under the [Presentation notice](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md).
+Historical extraction and distribution evidence keeps its original MIT scope.

@@ -23,9 +23,13 @@ not restart an already mounted owner. Independent table,
 header and sort-group types have matching files. Core imports no WinUI or
 application types. Shared owns the three moved table sort strings and the Copy
 and resize accessibility strings; application header strings remain with NMT.
-The extracted MIT notices and exact committed NMT license text are included in
-Core and WinUI build/publish output. This does not change the licenses of other
-Shared code.
+The recorded extraction included MIT notices and the exact committed NMT license
+text in Core and WinUI outputs. The seven reviewed owned Core adaptations now
+use 0BSD; their [Presentation notice](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md)
+retains source provenance. The separate
+[WinUI table scope](../src/Slfx77.Multitool.WinUI/Tables/NOTICE.md) retains its MIT
+notice and license. Historical source manifests and distribution evidence retain
+their original identities and terms.
 
 The frozen review compares 55 method bodies after declared mechanical type,
 property-helper and dispatcher mappings. Seven native bodies deliberately

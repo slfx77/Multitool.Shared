@@ -16,8 +16,11 @@ NeversoftMultitool donor: `b342410992723f10ca98211ba2d4188ae729adfb`.
 
 The existing donor comparer tests were inspected at blob
 `dccaa7df3757306dc2cde0bc489f3b11f7377901`. New portable tests use synthetic
-labels and expected outcomes. Donor licensing and distribution notices are
-recorded by the coordinating extraction change.
+labels and expected outcomes. The original extraction recorded the donor's MIT
+licensing and distribution notices. The reviewed owned comparer and grouping
+adaptations now use 0BSD, as recorded in the
+[Presentation notice](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md).
+The original source hashes and historical extraction evidence remain unchanged.
 
 ## Resulting contract
 

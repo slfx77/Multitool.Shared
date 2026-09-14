@@ -2,21 +2,21 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Description>Portable source sessions, media contracts, and operations for Multitool applications.</Description>
-    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="Presentation/NOTICE.md;Presentation/LICENSE.NMT.md" Pack="true"
+    <None Update="Presentation/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Presentation/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Presentation/%(Filename)%(Extension)" />
-    <None Update="Inspection/NOTICE.md;Inspection/LICENSE.BMT.txt" Pack="true"
+    <None Update="Inspection/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)" />
-    <None Update="Operations/NOTICE.md;Operations/LICENSE.AWT.txt" Pack="true"
+    <None Update="Operations/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)" />

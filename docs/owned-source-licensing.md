@@ -78,6 +78,126 @@ application decoders and native dependencies remain outside this scope. Existing
 MIT notices in historical acceptance artifacts describe those earlier payloads;
 this change does not rewrite their recorded evidence.
 
+## Completed scope: portable inspection selection and intersection
+
+The same owner authorization and a separate source review cover
+`src/Slfx77.Multitool.Core/Inspection/InspectionSelection.cs` and
+`SceneTriangleIntersection.cs`. These two owned Bethesda adaptations now use the
+root 0BSD license. The other eleven C# files in this directory are newly authored
+Shared contracts and orchestration, already covered by that license. All thirteen
+C# files remain byte-identical to the reviewed Shared checkpoint
+`493c93e3c8a01737636c69224fc7044f261291a6`.
+
+The donor source was inspected at Bethesda commit
+`1e319988f11a1fc47d15d304a0e27ddafae219ab`, together with the introduction patches
+and path histories:
+
+- Fresh ordered-hit cycling originated with `slfx77` in
+  `815c5175f96e008b8585a15e749c8a0af8432fd9`, in
+  `src/FalloutXbox360Utils/App/Controls/WorldView3DControl.xaml.cs` before the
+  product rename. The input code was split into its own file in
+  `6f5d3ae20d452e8a601d26b1497ad2aa1c4b5843`.
+- Prior-selection suppression, bounded history and back navigation were added by
+  `slfx77` in `ad9f40b4eeeb3651727cec34aa40bb898180581c`, in
+  `src/BethesdaMultitool/App/Controls/WorldView3DControl.Input.cs`.
+- The scalar Möller–Trumbore intersection implementation was introduced by
+  `slfx77` in `97b07e9ec6f3d6744862bf253f6fc3eb32a9e587`, in
+  `src/FalloutXbox360Utils/Core/Formats/Nif/Rendering/Camera/RayTriangleIntersector.cs`.
+  Its algorithm attribution remains in the source. The later donor path is
+  `src/BethesdaMultitool/Core/Formats/Nif/Rendering/Terrain/RayTriangleIntersector.cs`.
+
+The exact donor paths and preserved CRLF source hashes remain in the directory's
+[NOTICE.md](../src/Slfx77.Multitool.Core/Inspection/NOTICE.md). Both hashes match
+the inspected working files and the identified Git blobs after converting only
+LF line endings to CRLF. The copied `LICENSE.BMT.txt` was byte-identical to that
+donor's LF root license. The donor source, introduction patches and
+`THIRD_PARTY_LICENSES` contained no separate imported implementation or source
+attribution for these two adaptations. This finding and the owner authorization
+support this scope; author names alone do not establish ownership elsewhere.
+
+The copied Core inspection MIT license has been removed on the reviewed Shared
+main tree and in this candidate. Core package metadata declares `0BSD` and continues to copy
+the provenance notice to build, publish and package output. At the identified
+main checkpoint, Core has no declared package or project dependencies, and this
+was its sole scoped MIT notice. The media candidate also contains Presentation
+and Operations adaptations; their separate ownership reviews and 0BSD dispositions
+are recorded below. The three scoped provenance notices remain distributed.
+Other candidate branches and consumer pins require explicit adoption of these
+changes; the disposition does not modify them automatically.
+
+No application decoder, renderer, game data or third-party dependency terms
+change. Other Shared projects keep their own declarations and distribution
+obligations.
+
+Historical inspection acceptance records still describe the MIT license and
+`0BSD AND MIT` package expression present in their tested checkpoints. Their
+source hashes and notice-byte comparisons are preserved. This change received
+static project-XML and source-preservation checks only; no SDK invocation, new
+package, application-wide relicense or publication is claimed.
+
+## Completed scope: portable table projection and sorting
+
+The owner authorization and a separate review cover seven NMT adaptations in
+`Core/Presentation`: `SortedTableView.cs`, `SortGroup.cs`, `KeyedSortGroup.cs`,
+`DisplayValueComparer.cs`, `TablePropertyValue.cs`, `NaturalStringComparer.cs`
+and `IGroupedListEntry.cs`. All seven source files remain byte-identical to the
+media candidate at `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47`.
+
+The review used the exact NMT donor `b342410992723f10ca98211ba2d4188ae729adfb`
+and sixteen historical snapshots across its three source paths:
+
+- `App/Helpers/FileTableBehavior.cs` originated with `slfx77` in
+  `8dcfedf494018c2787935c89318a1205b388d694`. Its five extracted types implement
+  collection projection, ordering, property lookup and display-value parsing.
+- `Core/NaturalStringComparer.cs` originated with `slfx77` in
+  `b33bdcc83b70e8987e267c621254249e6b38db71`; ASCII-digit and prefix-order fixes
+  followed in `e6a11bc39c75b39cc6adcf246dc0469ad3bedc48`. Shared's constructor,
+  comparison and digit-classification bodies match the recorded donor after LF
+  normalization. The implementation uses managed character and span comparisons.
+- `App/Tabs/Models/IListEntry.cs` originated with `slfx77` in
+  `2a25d8689bebcc8cf26b34f33d697285f6205e33`. The extraction preserves its
+  single-property grouping contract.
+
+No separate imported implementation or third-party attribution was identified
+in those sources, introduction patches or histories. The exact donor paths and
+hashes remain in [Presentation/NOTICE.md](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md).
+Existing CRLF working-snapshot hashes in extraction records remain unchanged.
+The reviewed owned code uses 0BSD; its copied NMT license is removed and its
+provenance notice remains in build, publish and package items. The donor's
+Blender distribution paragraph does not describe source in these seven files.
+Blender, `WinUI/Tables`, application sources and dependency terms remain outside
+this review. Historical MIT artifact records retain their original disposition.
+
+## Completed scope: portable original-asset export
+
+The same authorization and a separate source review cover
+`Core/Operations/OriginalAssetExportOperation.cs` and `OriginalAssetExportPath.cs`.
+They adapt AWT's `Core/Browsing/CabinetExportService.cs` and the containment check
+in `Core/Formats/Archives/ArchiveExtractionPath.cs` at exact donor
+`c08963cf985219653bd3ef3f82bbd8160db5b4d3`.
+
+`CabinetExportService` was introduced by `slfx77` in
+`2cf7118eb64c173697bf0d9f890ef83b2b1a50e0`. The path helper originated under
+JimmyPCTool in `5f25952a4535ce7d761c2b0247eac5c0c7c10ecb`, was renamed in
+`224f5484caf72372dd60c83a2b360de437f0296a`, and received portable-path handling
+in `2d8978ab123f05cc275e00abe61706e2b5636a0b`. The source and introduction
+patches contain owned stream copying, hashing and filesystem checks. The donor's
+third-party notices identify other media implementations, with no separate
+override or imported implementation in these two helpers. This extraction does
+not contain their decoders, archive parsers, game assets or sanitizer.
+
+The exact donor source hashes and historical license hashes remain in
+[Operations/NOTICE.md](../src/Slfx77.Multitool.Core/Operations/NOTICE.md).
+The two source headers now identify 0BSD and retained provenance. Every byte after
+those two header lines remains unchanged after LF normalization; its SHA-256 is
+`d891714c4196d11ed6d9e3eb47524763a9870e679da1727721e3ce8782420997`
+for the operation and
+`79bb334748745cf0c3c90e26e327f9a557ee735d1aa04b753cfe34b06b71e0a4`
+for the path helper. Callable hashes remain unchanged; file hashes in the scoped
+review are refreshed for the license comments. The copied AWT license is removed,
+and the provenance notice remains distributed. No behavior test is required for
+this header-only change; existing runtime and consumer acceptance gaps remain.
+
 ## Remaining ownership and distribution work
 
 The other donor-derived Shared scopes, application source roots, imported
@@ -90,3 +210,8 @@ generic notice-copy rules because other MIT scopes and the patched SharpGLTF
 dependency remain. Final published artifacts still need their own distribution
 checks. No public publication, package release or application-wide relicense is
 claimed by these scoped changes.
+
+Existing build directories still contain the license copies from their earlier
+checkpoints. They were preserved as historical outputs. The current 0BSD Core
+notice layout still needs a clean publish/package validation; source and project
+XML checks do not supply that evidence.

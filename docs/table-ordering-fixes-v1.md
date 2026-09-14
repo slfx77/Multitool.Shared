@@ -55,5 +55,9 @@ observations are recorded in [the manifest](table-ordering-fixes-v1.json) and
 [callable review](complexity/table-ordering-fixes-v1.json). No SDK, native application
 or authored test runner was launched; memory remains below the coordinator's 4 GiB
 build threshold. Native sort/filter/check behavior and consumer adoption remain
-separate gates. Existing NMT-derived MIT notices and distribution terms remain in
-force; no license scope changes are made.
+separate gates. This recorded ordering increment did not change licensing. The
+subsequent owner-authorized review applies 0BSD to the seven owned Core
+table/comparer adaptations listed in the
+[Presentation notice](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md).
+The [WinUI table scope](../src/Slfx77.Multitool.WinUI/Tables/NOTICE.md) retains MIT
+terms, and historical source and distribution manifests remain unchanged.

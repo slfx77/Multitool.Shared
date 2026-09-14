@@ -456,6 +456,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 FontStyle = text.FontStyle, FontStretch = text.FontStretch, CharacterSpacing = text.CharacterSpacing,
                 IsTextScaleFactorEnabled = text.IsTextScaleFactorEnabled, TextLineBounds = text.TextLineBounds,
                 Language = text.Language, FlowDirection = text.FlowDirection,
+                UseLayoutRounding = false,
                 TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.None
             };
             _textMeasurements.Children.Add(measure);

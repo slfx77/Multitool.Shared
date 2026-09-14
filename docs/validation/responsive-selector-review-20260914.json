@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T11:57:47.717609+00:00",
+  "reviewedUtc": "2026-09-14T12:01:22.131197+00:00",
   "baselineCommit": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
   "scope": "Shared retained-native responsive section selector and one additional actual-native gallery scenario. No application edits, SDK runs, desktop interaction or acceptance claims by this review.",
   "variables": {
@@ -22,9 +22,9 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "2967ed6510e41187197c3e62c7cdfafcf57e6a17ec4c6958f8090863dd1242b6",
-      "bytes": 44436,
-      "baselineGitBlobLfSha256": "31570db03b4e6302e9fbfa24dde04404c0151090f73f9e6f18e003057b84992e"
+      "sha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa",
+      "bytes": 44479,
+      "baselineGitBlobLfSha256": "2967ed6510e41187197c3e62c7cdfafcf57e6a17ec4c6958f8090863dd1242b6"
     }
   ],
   "callables": [
@@ -165,9 +165,9 @@
       "name": "MeasureSelector",
       "kind": "method_declaration",
       "line": 446,
-      "sourceSha256": "28212e0d14ba0e357539b116b212092dbd927fae8736100543a222f0dd164a17",
-      "baselineLfSourceSha256": null,
-      "behavior": "Reads actual PART_TextVisual via native tree; measures an independent matching-font unwrapped TextBlock in the same XAML root, comparing full intrinsic width/height and native item/header containment. Records numeric dimensions, verifies expected row count and that wrapped header ends before retained body. Temporary measurement child removed in finally. Does not rely on clipped UIA bounds.",
+      "sourceSha256": "b250687ba09950f4fac280336a4a121d42ae0d722b3e8ec67b06a5491a91c911",
+      "baselineLfSourceSha256": "28212e0d14ba0e357539b116b212092dbd927fae8736100543a222f0dd164a17",
+      "behavior": "Reads actual PART_TextVisual via native tree; measures an independent matching-font unwrapped TextBlock in the same XAML root, comparing full intrinsic width/height and native item/header containment. Records numeric dimensions, verifies expected row count and that wrapped header ends before retained body. Temporary measurement child removed in finally. Does not rely on clipped UIA bounds. Independent measurement disables UseLayoutRounding so fractional rendered text is compared with its unrounded desired extent; the 0.5-DIP tolerance and every containment/trimming/row/selection assertion are unchanged.",
       "time": "O(N*(V+T)) plus native transform/text layout and measurement costs; V bounded native template nodes per item, T native text shaping complexity. Row min/max and list additions O(N).",
       "auxiliarySpace": "O(N) row positions plus O(P*N) retained compact measurements; one temporary native TextBlock at a time; native shaping allocation external.",
       "status": "source reviewed; SDK build and native execution pending"
@@ -176,7 +176,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "FindNativePart",
       "kind": "method_declaration",
-      "line": 500,
+      "line": 501,
       "sourceSha256": "0eba88050eb8372afa6687b8e433badf5644ef86f0cf0c1c7fd0f978f32f157f",
       "baselineLfSourceSha256": null,
       "behavior": "Searches actual native visual tree for pinned template part by name/type and returns retained instance, or null for explicit caller failure.",
@@ -188,7 +188,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "SelectNativeSection",
       "kind": "method_declaration",
-      "line": 511,
+      "line": 512,
       "sourceSha256": "847df7a4aadcab965020bdbce63f479d827cefff775f86ae934f92322c35ceb5",
       "baselineLfSourceSha256": null,
       "behavior": "Uses actual native SelectorBarItem SelectionItem provider; missing provider throws instead of substituting direct selection.",
@@ -200,7 +200,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "WriteReport",
       "kind": "method_declaration",
-      "line": 710,
+      "line": 711,
       "sourceSha256": "a45e4b319065220a3adffc91888542d7a9d5c9023a3618c01c6beca137b813ec",
       "baselineLfSourceSha256": "163f96e52dab918669895cadf0e8319a01da1d120053e695ffd30ed525047982",
       "behavior": "Includes bounded intrinsic/rendered selector measurements and explicit larger-font-versus-OS-text-scale limit in existing compact native report. Existing report success still requires all cases, release and close.",
@@ -456,5 +456,30 @@
       "OnApplyTemplate",
       "ConstrainItemsWidth"
     ]
+  },
+  "measurementCorrection": {
+    "baselineCommit": "6b5bbc179e13315065ebd31e3ffeff39c8b876d1",
+    "change": "Only independent probe TextBlock.UseLayoutRounding=false. No production change, tolerance expansion, assertion removal or fixture modification.",
+    "priorActualRun": {
+      "id": "ResponsiveSelectorProbe3",
+      "receiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\ResponsiveSelectorProbe3\\probe.json",
+      "receiptSha256": "a28228843601a89b4303bf29d189c178e769b2fd4067c4c5ba11713d6ad6307f",
+      "completed": true,
+      "released": true,
+      "closed": true,
+      "passed": false,
+      "existingCasesPassed": 12,
+      "failedCase": "responsive-section-selector",
+      "failedPhase": "wide-pseudo",
+      "actualWidth": 88.484375,
+      "roundedDesiredWidth": 89,
+      "actualHeight": 18.62109375,
+      "roundedDesiredHeight": 19,
+      "itemWidth": 113,
+      "headerWidth": 458,
+      "trimmed": false
+    },
+    "assessment": "First independent pseudo measurement differs by 0.515625 DIP from rendered width; rounding crosses the existing 0.5-DIP threshold. Complete native item remains within its wide header. Correcting the oracle requires a fresh native run; narrow, larger-font and later selection steps were not reached in Probe3.",
+    "status": "Corrected measurement source reviewed; root-owned fresh build/native probe pending."
   }
 }

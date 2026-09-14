@@ -129,7 +129,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 ["Library"] = "Library", ["Inspector"] = "Inspector",
                 ["Section.Details"] = "Details", ["Section.Layers"] = "Layers", ["Section.Export"] = "Export"
             },
-            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "BibliothÃ¨que", ["Inspector"] = "Inspecteur" }
+            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "BibliothÃƒÂ¨que", ["Inspector"] = "Inspecteur" }
         }, culture, pseudo);
 
     /// <summary>Observes real native activation before any focus assertion can run.</summary>
@@ -371,10 +371,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         _localization.Language.SetLanguage("fr-FR");
         await AdvanceLayoutAsync();
         var expand = Part<Button>(_left, "ExpandButton");
-        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "BibliothÃ¨que",
+        Require(_left.IsCollapsed && _leftColumn.Width.Value == 36 && Part<TextBlock>(_left, "TitleText").Text == "BibliothÃƒÂ¨que",
             "Language change must retain collapse state while refreshing the hidden default title.");
-        Require(AutomationProperties.GetName(expand).Contains("BibliothÃ¨que", StringComparison.Ordinal) &&
-            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("BibliothÃ¨que", StringComparison.Ordinal),
+        Require(AutomationProperties.GetName(expand).Contains("BibliothÃƒÂ¨que", StringComparison.Ordinal) &&
+            ToolTipService.GetToolTip(expand) is ToolTip { Content: string tooltip } && tooltip.Contains("BibliothÃƒÂ¨que", StringComparison.Ordinal),
             "The real expand command and never-opened tooltip must use the current domain title.");
         Require(ReferenceEquals(VisualTreeHelper.GetParent(_body), bodyParent) && _bodyLoads == 1 && _bodyUnloads == 0 &&
             ReferenceEquals(_right.HeaderContent, _header) && ReferenceEquals(_header.SelectedItem, _export),
@@ -746,7 +746,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 localReferenceEqualsUnset = ReferenceEquals(local, DependencyProperty.UnsetValue),
                 localNativeIdentity = InspectNativeIdentity(local, DependencyProperty.UnsetValue),
                 bindingPath = binding?.Path?.Path, bindingSourceIsSplitter = ReferenceEquals(binding?.Source, _splitter),
-                retainedState = InspectSplitterNameState(), directBindings = InspectDirectSplitterBindings() });
+                retainedState = InspectSplitterNameState(), directBindings = InspectDirectSplitterBindings(),
+                postFailureRefresh = binding is null && name.StartsWith("ms-resource://", StringComparison.Ordinal)
+                    ? InspectPostFailureRefresh() : null });
             var depth = 0;
             for (var style = _splitter.Style; style is not null && depth < 4; style = style.BasedOn, depth++)
                 foreach (var setter in style.Setters.OfType<Setter>().Take(32))
@@ -777,6 +779,24 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 disposed = type.GetField("_disposed", flags)?.GetValue(state),
                 updating = type.GetField("_updating", flags)?.GetValue(state), hasStyleName = styleName,
                 path = retained?.Path?.Path, sourceIsTarget = ReferenceEquals(retained?.Source, _splitter) };
+        }
+        catch (Exception exception) { return new { error = DescribeResourceFailure(exception) }; }
+    }
+
+    /// <summary>Reconciles only after capturing a failed URI name; the caller still returns that failure to its unchanged oracle.</summary>
+    /// <returns>The existing helper's post-style behavior, never used to pass the native name assertion.</returns>
+    /// <remarks>Diagnostic mutation is confined to the already-failed owned probe target and retired by the case's finally.</remarks>
+    private object InspectPostFailureRefresh()
+    {
+        try
+        {
+            var property = (DependencyProperty)typeof(SplitterPresentation)
+                .GetField("NameBindingProperty", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+            var state = _splitter.GetValue(property);
+            if (state is null) return new { present = false };
+            state.GetType().GetMethod("Refresh", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(state, null);
+            return new { present = true, value = AutomationProperties.GetName(_splitter),
+                expressionPresent = _splitter.GetBindingExpression(AutomationProperties.NameProperty) is not null };
         }
         catch (Exception exception) { return new { error = DescribeResourceFailure(exception) }; }
     }

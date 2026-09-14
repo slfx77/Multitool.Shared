@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedUtc": "2026-09-14T13:24:17.883458+00:00",
+  "reviewedUtc": "2026-09-14T13:25:16.754438+00:00",
   "baselineCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
   "scope": "One shared style/localization correction for readable Toolkit splitter names, with native override/default probes. No application, splitter manipulation, template, source, media or navigation implementation changes.",
   "files": [
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
-      "sha256": "1dd673733c2e675f7611f022b3f962e287dc70c1a0bb411c98a15cda2aa932c9",
-      "bytes": 63891,
+      "sha256": "ba98a37d28726e314ee52bf2e5bfb5bdb4364b801fa044f09f0e21cb4142bcf9",
+      "bytes": 65368,
       "baselineGitBlobLfSha256": "a440176f518871d7cfb10c50684c9d2e851d70472c3134dfad0ea20a47670afa"
     },
     {
@@ -179,7 +179,7 @@
       "name": "NativeSplitterName",
       "kind": "method_declaration",
       "line": 734,
-      "sourceSha256": "a57cd79a678a088aed84bc58be09571fb29f97476eecd638c2333b66d8b12655",
+      "sourceSha256": "7489c149f63d5975c68afa3447feb9466dcf5b1f733d93b33728d0c03c09ccbe",
       "baselineLfSourceSha256": null,
       "behavior": "Read actual native Name and record Name/default/key/local type/text, managed Equals/ReferenceEquals versus UnsetValue and new canonical native IUnknown comparison before assertions. Existing bounded four-level/32-setter-per-level style observations retain setter-property identity/value evidence. Production name binding and all oracles remain unchanged.",
       "time": "O(D*S) bounded style observations, D<=4,S<=32, plus native peer/property/identity calls; native costs external.",
@@ -239,7 +239,7 @@
       "name": "WriteReport",
       "kind": "method_declaration",
       "baselineLfSourceSha256": null,
-      "line": 1021,
+      "line": 1041,
       "sourceSha256": "8ed7cedd219572e9ac008068faf131b9a01dcfebbfce2b6043550561ebdafa96",
       "behavior": "Add only splitterResourceDiagnostics to existing report; all existing pass/closure/error conditions unchanged.",
       "time": "Existing O(report serialized length); file I/O external.",
@@ -334,7 +334,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "InspectNativeIdentity",
       "kind": "method_declaration",
-      "line": 812,
+      "line": 832,
       "sourceSha256": "5cde712e27a354aff6135f938ea769d9cae71d6e4b44719535185c95794fa744",
       "baselineLfSourceSha256": null,
       "behavior": "Probe-only canonical IUnknown comparison for two actual IWinRTObject projections. Borrow each projection NativeObject without disposing it; scoped As<IUnknownVftbl>(IID_IUnknown) obtains two owned canonical references, both disposed before returning pointer-text/equality. Managed values are not marshaled. Diagnostic errors remain unavailable evidence and never replace the original name oracle.",
@@ -346,7 +346,7 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "InspectSplitterNameState",
       "kind": "method_declaration",
-      "line": 763,
+      "line": 765,
       "sourceSha256": "8218b763e00377d99f9272006b5b921b5681a441b4af7502e6c7ef7b9ec7367e",
       "baselineLfSourceSha256": null,
       "behavior": "Read-only reflection over this maintained helper: attached retained state, flags, Binding path/source and pure HasStyleName. No Refresh invocation or property mutation.",
@@ -358,13 +358,25 @@
       "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
       "name": "InspectDirectSplitterBindings",
       "kind": "method_declaration",
-      "line": 786,
+      "line": 806,
       "sourceSha256": "c068cda61b5298b6ce2b6adba6efa41c5a42132b27c363a88600582f4a1720a5",
       "baselineLfSourceSha256": null,
       "behavior": "Two unmounted diagnostic controls compare simple TextBox.Text binding with the attached LocalizedName path. Both clear Name in finally; accepted target, source and application state untouched.",
       "time": "O(1) bounded authored work plus external reflection, native property and binding costs.",
       "auxiliarySpace": "O(1) bounded diagnostic objects/controls per observation; no input or payload buffering.",
       "status": "Source reviewed; native diagnostics pending."
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "InspectPostFailureRefresh",
+      "kind": "method_declaration",
+      "line": 789,
+      "sourceSha256": "1c2c971bac5abe8b426a38529cdbe0f8414052263d4943b717345b01edcb3a6b",
+      "baselineLfSourceSha256": null,
+      "behavior": "Invokes existing retained helper Refresh only after the native name was captured as an unresolved URI with absent binding. NativeSplitterName always returns its original failed name to unchanged Require, so this diagnostic cannot pass the case. Case finally restores original style; no consumer adoption.",
+      "time": "O(1) reflection and native observations plus existing Refresh style traversal/native costs.",
+      "auxiliarySpace": "O(1) bounded diagnostic result; no retained pointer/resource.",
+      "status": "Source reviewed; diagnostic native execution pending."
     }
   ],
   "catalogAdditions": {
@@ -461,8 +473,10 @@
     "dynamicEdges": [
       "SplitterPresentation.NameBindingProperty",
       "SplitterNameBinding._binding/_disposed/_updating",
-      "SplitterNameBinding.HasStyleName (pure predicate)"
+      "SplitterNameBinding.HasStyleName (pure predicate)",
+      "SplitterNameBinding.Refresh (diagnostic mutation only after first native-name failure captured; never changes oracle return value)"
     ],
-    "limits": "Only maintained reflection targets listed here; not an application reflection framework. Existing parser errors at four empty collection initializers predate this change; changed method subtrees parse without errors."
+    "limits": "Only maintained reflection targets listed here; not an application reflection framework. Existing parser errors at four empty collection initializers predate this change; changed method subtrees parse without errors.",
+    "postFailureReconciliation": "Distinguishes style-application ordering from binding/path failure. Target may change only after capturing the name that will fail the case; the original failing assertion remains authoritative and cleanup is unchanged."
   }
 }

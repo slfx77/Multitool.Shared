@@ -1,5 +1,11 @@
 # AWE workflow context: next implementation boundary
 
+The scoped seven-pane service injection described below is now implemented and
+verified at AWE `0f63980` / Shared `02ef900`. See
+[the current consumer evidence](../awt-window-workflow-context-20260914.md).
+The remaining bootstrap, detached-label and viewer-global boundaries below still
+apply; these historical design notes do not imply they are complete.
+
 These are implementation notes for the existing
 [shared workflow design](shared-workflow-design.md), not a replacement plan.
 They cover window service injection into AWE's seven folder bindings. They do not

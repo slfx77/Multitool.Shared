@@ -49,8 +49,12 @@ and native interaction runs have one desktop owner at a time.
 The first component after the completed architecture gate is now accepted within
 its recorded scope: Shared catalog loading at `281c7ab`, adopted by AWE `ef8e979`.
 See [builds, tests and native interaction](shared-catalog-load-20260914.md).
-AWE remains active; [workflow context injection](architecture/awt-workflow-context-next.md)
-is next. Other application checkpoints are unchanged.
+AWE also passes scoped [window context adoption](awt-window-workflow-context-20260914.md)
+at `0f63980` / Shared `02ef900`: seven retained folder panes, native picker ownership,
+live language retention and actual native Models interaction. The remaining
+Archive/viewer globals and initial/detached localization bindings are active next;
+full workflow and panel migration remain outstanding. Other consumer pins are
+unchanged.
 
 ## Current implementation checkouts
 

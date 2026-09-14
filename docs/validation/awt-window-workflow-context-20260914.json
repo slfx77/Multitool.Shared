@@ -1,0 +1,536 @@
+{
+  "schema": "awt-window-workflow-context-acceptance-v1",
+  "sourceCommit": "0f6398035a5c1a5a5e4a6b31f565b09aa567e869",
+  "sharedCommit": "02ef90079c259f7d82b842757795b906e1ade311",
+  "scope": "Window service injection and retained folder-pane composition; not full AWE migration or release readiness.",
+  "builds": [
+    {
+      "sourceCommit": "0f6398035a5c1a5a5e4a6b31f565b09aa567e869",
+      "sharedCommit": "02ef90079c259f7d82b842757795b906e1ade311",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildGui",
+      "startedUtc": "2026-09-14T08:33:21.2269774Z",
+      "finishedUtc": "2026-09-14T08:34:31.2080227Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+    },
+    {
+      "sourceCommit": "0f6398035a5c1a5a5e4a6b31f565b09aa567e869",
+      "sharedCommit": "02ef90079c259f7d82b842757795b906e1ade311",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "BuildAwt",
+      "startedUtc": "2026-09-14T08:37:25.8805839Z",
+      "finishedUtc": "2026-09-14T08:37:48.0652353Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+    },
+    {
+      "sourceCommit": "0f6398035a5c1a5a5e4a6b31f565b09aa567e869",
+      "sharedCommit": "02ef90079c259f7d82b842757795b906e1ade311",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "mode": "TestAwt",
+      "startedUtc": "2026-09-14T08:38:25.7829992Z",
+      "finishedUtc": "2026-09-14T08:38:35.2225784Z",
+      "exitCode": 0,
+      "failure": null,
+      "statusBefore": [],
+      "statusAfter": [],
+      "minFreeGiB": 0,
+      "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+    }
+  ],
+  "portableTests": {
+    "passed": 605,
+    "skippedExplicit": 191,
+    "failed": 0,
+    "total": 796,
+    "duration": "7s 371ms"
+  },
+  "payload": {
+    "assemblies": [
+      {
+        "pdbSha256": "019EE9E689917F36D9E69910518A79BB1430C65305036BB267E6CBE8DD61E60E",
+        "verifiedSourceFiles": 332,
+        "virtualGeneratedDocuments": 52,
+        "assemblySha256": "59D7FC57C3EC9478A062603D76BA0768ABB6814A450D011D4F043A0113B08F2D",
+        "name": "AweMultitool"
+      },
+      {
+        "pdbSha256": "FB84DF32BFA68DE3BFB3FB2F999C0ED42355ECA9F56B0DFAECF58AD74C5E41A0",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "assemblySha256": "3E12AB155FECAB2A06AE56D9DED671B6B0849769F6CCC26F9D8D710E2385BA4A",
+        "name": "SharpGLTF.Core"
+      },
+      {
+        "pdbSha256": "92B41EAB7CA13B00FCED3D29C170A2294467EDED75A10E1298018934510780AB",
+        "verifiedSourceFiles": 144,
+        "virtualGeneratedDocuments": 17,
+        "assemblySha256": "04C4C4E1356A5F8BC03896C22E69772BA5C54EB7E073CF41FEBD5E6DDC97E4E4",
+        "name": "Slfx77.Multitool.Core"
+      },
+      {
+        "pdbSha256": "CD8786341016F490B602EBAA687552A28864A47280CEF05A6F28921ADA8BFA88",
+        "verifiedSourceFiles": 47,
+        "virtualGeneratedDocuments": 0,
+        "assemblySha256": "F7CD61857608F0B7471D6451C5866CB4025B608025A25AE184A4F248E2DEAED5",
+        "name": "Slfx77.Multitool.Media"
+      },
+      {
+        "pdbSha256": "B0B33B819E8B7EDE712C51347673B8B484CC98D7E91384A61142128D289033A8",
+        "verifiedSourceFiles": 78,
+        "virtualGeneratedDocuments": 25,
+        "assemblySha256": "BC2E521C31BFA661A1EEAAA9E70DF30AC216B1754B072E452468D8075011286F",
+        "name": "Slfx77.Multitool.WinUI"
+      },
+      {
+        "pdbSha256": "F9A87879976E28A41B2337A95C963667132EC8E00C970AD809E7FFB2B3EA147B",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "assemblySha256": "D0B92DB6F95D6FCCACF5D5E07458CA3B8CEF8EA923CF4DADF336CDFD4A2451A2",
+        "name": "Slfx77.Multitool.WinUI.Direct3D12"
+      }
+    ],
+    "files": 640,
+    "bytes": 248857715,
+    "newNotice": {
+      "bytes": 1937,
+      "path": "notices\\Slfx77.Multitool.WinUI\\Workflows\\NOTICE.md",
+      "sha256": "B697667CFBD66CAE0B73D98EB7EFFE89CDAA772E1DB36E6BC32A6CA5F38E599C"
+    }
+  },
+  "nativeModels": {
+    "close": {
+      "processId": 44056,
+      "hwnd": 1837330,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "inspections": [
+      {
+        "sourceGeneration": 1,
+        "occurrence": 0,
+        "SelectedNodeIndex": 0,
+        "PrimitiveIndex": 0,
+        "TriangleIndex": 0,
+        "accepted": true,
+        "visibilityPolicy": "geometric-both-faces; no material-visibility or pixel-parity assertion"
+      },
+      {
+        "sourceGeneration": 1,
+        "occurrence": 1,
+        "SelectedNodeIndex": 1,
+        "PrimitiveIndex": 0,
+        "TriangleIndex": 0,
+        "accepted": true,
+        "visibilityPolicy": "geometric-both-faces; no material-visibility or pixel-parity assertion"
+      }
+    ],
+    "traceKinds": {
+      "route-opened": 1,
+      "presentation-active": 8,
+      "native-cleared": 2,
+      "native-state": 43,
+      "camera-input": 16,
+      "admission": 1,
+      "native-source-acquired": 1,
+      "native-adopted": 1,
+      "inspection": 2,
+      "native-source-released": 1,
+      "native-disposed": 1,
+      "native-graphics-released": 1,
+      "window-owners-released": 1,
+      "trace-closed": 1
+    }
+  },
+  "workflowInteraction": {
+    "close": {
+      "processId": 57792,
+      "hwnd": 1902474,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "retainedAnchors": [
+      {
+        "sameElement": true,
+        "route": "Explore.data",
+        "anchor": "FileList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          99
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.maps.Levels",
+        "anchor": "LevelList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          127
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.maps.Scenes",
+        "anchor": "FileList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          152
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.maps.Gen4",
+        "anchor": "FileList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          176
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.assets.Models",
+        "anchor": "ModelList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          47
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.assets.Textures",
+        "anchor": "SourceList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          210
+        ]
+      },
+      {
+        "sameElement": true,
+        "route": "Explore.assets.Audio",
+        "anchor": "SoundList",
+        "source": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+        "runtimeId": [
+          42,
+          26219430,
+          4,
+          251
+        ]
+      }
+    ],
+    "pickers": [
+      {
+        "combos": [],
+        "ownerChain": [
+          14551102,
+          1902474
+        ],
+        "hwnd": 14551102,
+        "pid": 28160,
+        "ownerMatches": true
+      },
+      {
+        "combos": [],
+        "ownerChain": [
+          14616638,
+          1902474
+        ],
+        "hwnd": 14616638,
+        "pid": 26536,
+        "ownerMatches": true
+      },
+      {
+        "combos": [],
+        "ownerChain": [
+          5968876,
+          1902474
+        ],
+        "hwnd": 5968876,
+        "pid": 46588,
+        "ownerMatches": true
+      },
+      {
+        "combos": [],
+        "ownerChain": [
+          6034412,
+          1902474
+        ],
+        "hwnd": 6034412,
+        "pid": 26356,
+        "ownerMatches": true
+      }
+    ],
+    "dismissed": [
+      {
+        "editId": 1152,
+        "purpose": "Explore input folder",
+        "sourceUnchanged": true,
+        "folder": true
+      },
+      {
+        "editId": 1148,
+        "purpose": "direct GLB/Granny input",
+        "sourceUnchanged": true,
+        "folder": false
+      },
+      {
+        "editId": 1152,
+        "purpose": "model export destination",
+        "sourceUnchanged": true,
+        "folder": true
+      }
+    ],
+    "directModel": {
+      "displayedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-neutral\\windows-portable-smoke-v10-native-policy\\nmt\\neutral-static.glb",
+      "selectedRuntimeId": [
+        42,
+        26219430,
+        4,
+        293
+      ],
+      "selectedName": "neutral-static",
+      "exploreSource": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\tests\\AweMultitool.Tests\\Fixtures",
+      "backend": "existing WebView fallback; not native fidelity acceptance"
+    },
+    "preferencesRestored": [
+      {
+        "originallyExisted": true,
+        "path": "C:\\Users\\mmc99\\AppData\\Local\\AweMultitool\\preferences.json",
+        "sha256": "747587B39CA905749CCCF34C05D6CD4FB53F56FAF41A5F30DE1C2D9ED067517C"
+      },
+      {
+        "originallyExisted": true,
+        "path": "C:\\Users\\mmc99\\AppData\\Local\\AweMultitool\\workflow.json",
+        "sha256": "E9EF68C2BCFD63CC7E679AC20F7180EFF3B3F6B35C873E4EE6F49984E9E21B50"
+      }
+    ],
+    "traceKinds": {
+      "route-opened": 1,
+      "presentation-active": 79,
+      "native-cleared": 5,
+      "native-state": 70,
+      "camera-input": 42,
+      "admission": 1,
+      "native-source-acquired": 1,
+      "native-adopted": 1,
+      "native-source-released": 1,
+      "browser-fallback": 1,
+      "native-disposed": 1,
+      "native-graphics-released": 1,
+      "window-owners-released": 1,
+      "trace-closed": 1
+    }
+  },
+  "warnings": {
+    "gui": 48,
+    "portableBuild": 25,
+    "newDiagnostics": 0,
+    "guiBreakdown": {
+      "application": 23,
+      "core": 5,
+      "media": 2,
+      "winui": 1,
+      "upstreamSharpGltf": 17
+    },
+    "comparison": "GUI SourceLoadGuiBuild1 had 26 warnings from incremental compilation. All 25 current dependency diagnostics match the earlier GUI-4 full graph at eabe4e2/38179c8, whose ten implicated dependency Git blobs remain unchanged. Two AWE S2325 diagnostics disappeared because Audio/Textures handlers now use their instance context. Existing 23 AWE and eight owned Shared diagnostics remain outstanding; the exact 17 upstream exception is unchanged."
+  },
+  "interruptedHarnessRuns": [
+    {
+      "receipt": {
+        "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui1\\acceptance.json",
+        "sha256": "12f27232ff305f3536382cd1e660966a5fed47163368e7122430b335d4f250c7",
+        "bytes": 6477
+      },
+      "failure": "Timed out: visible owned peer Explore.maps.Levels",
+      "close": {
+        "processId": 57200,
+        "hwnd": 6690006,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": []
+    },
+    {
+      "receipt": {
+        "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui2\\acceptance.json",
+        "sha256": "0fe5e06a9e427a7c592cec41c1cd162cfaa57b04ad17b139af01e3ecdbe623af",
+        "bytes": 10553
+      },
+      "failure": "Method invocation failed because [System.Windows.Automation.AutomationElement] does not contain a method named 'Compare'.",
+      "close": {
+        "processId": 7864,
+        "hwnd": 9375022,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": []
+    },
+    {
+      "receipt": {
+        "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui3\\acceptance.json",
+        "sha256": "a3a32383826356ed5529dc121b1f0ddff59ae4948a9acc1160991bc516556e22",
+        "bytes": 5090
+      },
+      "failure": "Passive owned screenshot failed: startup",
+      "close": {
+        "processId": 36888,
+        "hwnd": 25562150,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [
+        "Failure capture: Passive owned screenshot failed: failure"
+      ]
+    }
+  ],
+  "limits": [
+    "One tiny ASE source leaves the other six catalogs empty; pane activation is not format/preview parity.",
+    "Matching retained UIA element identities covers the recorded anchors, not every managed view or decoder owner.",
+    "Picker dismissal proves owner routing and preserves input/output state; it does not validate an export write.",
+    "Native file-type ComboBox text is recorded when exposed; opaque picker filter state is not inferred from source.",
+    "Direct GLB opening uses the existing WebView fallback; no native GLB fidelity or offscreen capture claim.",
+    "No pending-scan replacement, picker-versus-shutdown race, large gallery, audio playback, private corpus or release gate is covered.",
+    "Native picker filter ComboBox metadata was not exposed in this run; exact filters were reviewed in source only.",
+    "No current Linux/macOS execution, clean recursive checkout or publish gate is claimed.",
+    "Constructor/detached-label localization, Archive picker, retained viewer globals and full workflow registration remain subsequent extraction work.",
+    "Scoped callable reviews cover new/changed ownership logic; affected broader whole-method reviews remain invalidated until refreshed."
+  ],
+  "artifacts": [
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextGuiBuild1\\result.json",
+      "sha256": "d733591a8c668a52d5fc35e1ddc38a5a259b40649c7dc8c25d5dd8fb110bf0d6",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextGuiBuild1\\stdout.txt",
+      "sha256": "b527c8696451ea862f4b4715df3f6893af977eed046037f453020ce4f84410c8",
+      "bytes": 47474
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextGuiBuild1\\stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtBuild1\\result.json",
+      "sha256": "014a12d7c9ce92d68d0e95f4ba567384c7b93204c0273d5bf12ac8a7c2c974c0",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtBuild1\\stdout.txt",
+      "sha256": "85fcffb3a6c0635716019368d579e97614a6bdbf0732030ef70eaa39372ec188",
+      "bytes": 22024
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtBuild1\\stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtTests1\\result.json",
+      "sha256": "de98af87e8cd49d0120030b2ee653755a854df194c5b7d93567763d10be124f1",
+      "bytes": 595
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtTests1\\stdout.txt",
+      "sha256": "d4515f5180e545679010303e1cc34de3d9e7997837994d4d3d8f27607b82bda1",
+      "bytes": 36580
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextAwtTests1\\stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput\\archive-waveform-20260914\\WorkflowContextGuiBuild1\\payload-correspondence.json",
+      "sha256": "457b5e2f63fff87cc937147c76f907073f20dce6b9981aa36339e974bb09f466",
+      "bytes": 114186
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextNative1\\interaction.json",
+      "sha256": "a5e303363caf7b0ceb89cdcc50e7ed09927a69517a75545bf78a065538e04f56",
+      "bytes": 1084
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextNative1\\trace.jsonl",
+      "sha256": "04877cf5bc11d2e5f63a5befc347a3cd437c1b2762bdfb51742f638ca69bafa5",
+      "bytes": 87648
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextNative1\\initial.png",
+      "sha256": "03cfaf1486a8bab587b3eb247760d175efe1be3392a6f8f5a56a751ef60e23ca",
+      "bytes": 104951
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextNative1\\after-orbit.png",
+      "sha256": "74d84ac011ffc719a5f3b8299626922a7a98ae06aee48602a948070a1acb40dc",
+      "bytes": 96443
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextNative1\\returned-stable.png",
+      "sha256": "2ec4a297fb2f625dd310e9fdf7db78941404df2790f41d8fbc0c426e7c4dcfd2",
+      "bytes": 54878
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\acceptance.json",
+      "sha256": "a47d67ef0db91802309de97417805f0f4808bf3044f3c0e50b8fcf0c575b386b",
+      "bytes": 18909
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\trace.jsonl",
+      "sha256": "bc58e32e016171b00b603a8af1fea8d4184b7f1e121fa717e4953a8ee8c15c64",
+      "bytes": 173668
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\startup.png",
+      "sha256": "49d0ad9ba4722c4b81063bd76d7b5db4b2668473a948c5811b4dc401a9d6bbd6",
+      "bytes": 104830
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\retained-after-language.png",
+      "sha256": "df35e4d2300e8312529e316a147d0c3a0d1b21aa6fd8b6e46bf57b945c87c1b0",
+      "bytes": 118018
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\direct-model.png",
+      "sha256": "e3d5fa8ac088eb0a24ca79b903f5a09df17adb2cc157ef05c1022123bd6d0631",
+      "bytes": 111995
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    {
+      "path": "TestOutput\\awt-post-gui-20260914\\WorkflowContextGui4\\stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

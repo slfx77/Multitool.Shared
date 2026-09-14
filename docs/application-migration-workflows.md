@@ -34,10 +34,10 @@ and native interaction runs have one desktop owner at a time.
 
 ## Current implementation checkouts
 
-NMT's latest continuation is `9f4e40e1d5bb85f06f845138eb42060c89e50b38` on
+NMT's latest continuation is `9ff91cd470ef68191be979be54599f6bb67d8caa` on
 `migration/video-batch-v1` in
 `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool`, pinning
-Shared `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` from `work/video-batch-v1`.
+Shared `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` from `work/video-batch-v1`.
 The Shared branch reuses `.worktrees/media-process-v1`. Its registered video batch
 executor has GUI/CLI adapters; NMT's archive source and preview retirement now
 retain the actual Explore owner. Raw archive entries reuse Shared's bounded
@@ -45,10 +45,12 @@ borrowed-handle stream, and existing path-based video routes stage through one
 64 KiB buffer. Compressed/non-file fallbacks and downstream video materialization
 remain open. Shared's corrected-source focused run passed 26/26; Neversoft's
 new ownership/streaming cases and native acceptance remain pending. Neversoft's
-portable build passed at `5aa13424` with zero errors and 746 warnings. The latest
-commit resolves three test-only diagnostics in source and awaits compilation;
+portable build passed at `5aa13424` with zero errors and 746 warnings. `9f4e40e1`
+resolves three test-only diagnostics in source and awaits compilation;
 production files match the successful build. Existing CLI regression tests and
-naming policies remain preserved.
+naming policies remain preserved. The latest pin adopts reviewed owned Core 0BSD
+scopes without changing implementation bodies; its notice distribution still
+needs clean publish/package validation.
 
 Bethesda's existing material checkout at
 `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` now contains

@@ -23,13 +23,13 @@ Their commits are real Git commits; they are not untracked copies.
 
 | Active checkout | Branch | Current work |
 | --- | --- | --- |
-| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared sequential jobs and borrowed file-range streams; committed at `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` |
-| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Archive ownership, bounded raw-entry staging and GUI/CLI adoption; committed at `9f4e40e1d5bb85f06f845138eb42060c89e50b38` |
+| `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Shared jobs, borrowed file-range streams and reviewed Core 0BSD scopes; committed at `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` |
+| `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Archive ownership, bounded raw-entry staging and GUI/CLI adoption; committed at `9ff91cd470ef68191be979be54599f6bb67d8caa` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Neutral skin-placement correction and production-shaped tests; committed at `69863e2cd33c13d38d86f4c0276be251ef695a8d` |
-| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and the scoped owned-image 0BSD changes |
+| `C:\dev\Multitool\Multitool.Shared` | `main` | Program records and scoped owned-image/inspection 0BSD changes |
 
 The Neversoft candidate uses its actual `shared/Multitool.Shared` Git submodule,
-now checked out at `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47`. Application originals
+now checked out at `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2`. Application originals
 and their staged changes remain preserved. Bethesda work uses the existing
 isolated material checkout above. AWT, OTV and CorpusTool are not being edited
 in this increment. No pushes or releases are included.
@@ -84,6 +84,14 @@ adaptations use 0BSD; method bodies and source-history references are preserved.
 Other source scopes and third-party dependencies retain their current terms
 pending their individual reviews.
 
+Shared main also applies 0BSD to the two reviewed owned inspection adaptations.
+The media candidate adopts that change and separately reviews seven Core table/
+sorting files and two original-export helpers. Its Core declaration is now 0BSD;
+the three provenance notices remain. The only C# changes in this license increment
+are two header lines in each export helper. Existing build outputs still describe
+their older terms; a clean publish/package check remains pending. NMT's latest
+commit adopts this exact Shared license checkpoint without changing application code.
+
 ## What is verified
 
 | Check | Exact source and result |
@@ -91,6 +99,7 @@ pending their individual reviews.
 | Shared portable tests | `a00bf9d4`: **26 passed**, zero failures/skips (16 range cases and ten sequential-operation cases). No diagnostics in the new range/sequential test files; 37 warning lines elsewhere remain quality work. |
 | Neversoft portable build | `5aa13424` with Shared `a00bf9d4`: **zero errors, 746 warnings**, 4:02.37. Application and test projects compiled; the GUI is excluded from this target. Source identity and 44 top-level portable output hashes are recorded. |
 | Latest Neversoft correction | `9f4e40e1` changes only the new archive tests and their review/documentation. It resolves three reported test diagnostics in source; compilation remains pending. Production files are identical to the successful build. |
+| Latest licensing adoption | Shared `3d6d4ce6` and NMT `9ff91cd4`: source-body preservation, callable hashes, project XML and diff checks passed. This metadata/comment change does not replace the earlier exact-source build/test evidence or establish publish readiness. |
 | Neversoft test execution | No selected cases ran. `dotnet test` stopped at MTP's unsupported VSTest route. The subsequent direct-executable request timed out at memory admission with 2.627 GiB free; the executable never started. |
 | Bethesda skin correction | `69863e2c` with Shared `2d498be3`: source parsing, independent code review, staged blob/hash correspondence and diff checks passed. Eleven new synthetic cases are authored but unrun. The earlier sixteen material cases also remain unrun. |
 | Native GUI and releases | Neither these portable checks nor source review establishes GUI adoption, playback fidelity, private-corpus parity or platform publish readiness. |

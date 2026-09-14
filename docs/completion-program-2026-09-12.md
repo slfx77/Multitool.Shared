@@ -1260,3 +1260,28 @@ This checkpoint advances the existing M3/M4 material and scene work. It does not
 change the recorded SpeedTree measurement, enable unsupported material or
 vegetation semantics, or close NIF/SpeedTree/Shadowkey/Granny/Oblivion PSP parity.
 No private fixture or backup generation was copied.
+
+## Reviewed Core licensing and exact consumer adoption
+
+Shared main `f2fdd39081d5ec1e05acff1e7152cba80b35d628` applies the accepted 0BSD
+authorization to its two owned inspection adaptations, retaining their donor
+history. Media candidate `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` adopts that
+disposition and separately reviews its seven NMT-derived table/sorting files and
+two AWT-derived original-export helpers. All three copied application licenses
+are retired from these Core source scopes; their provenance notices remain in
+build/publish/package metadata. Core declares 0BSD. Other Shared project,
+application and third-party terms remain outside this change.
+
+Source validation compared 31 Inspection/Presentation C# files unchanged and
+verified that only two header lines changed in each export helper. All 76 entries
+in the export callable review preserve their method-level fields; four file-hash
+rows were refreshed. Project XML and diff checks passed. Generated historical
+build directories retain their original MIT outputs; no clean publish/package
+check or SDK execution accompanied this license-only increment.
+
+NMT `9ff91cd470ef68191be979be54599f6bb67d8caa` adopts that exact Shared commit.
+Its application implementation and tests are unchanged from `9f4e40e1`; the
+test-only diagnostic corrections still need compilation and the selected NMT
+suite remains unrun. Shared's 26/26 result remains tied to `a00bf9d4`, and the NMT
+portable build remains tied to `5aa13424`/`a00bf9d4`. No public push or new backup
+generation was performed. The broader licensing and acceptance program remains open.

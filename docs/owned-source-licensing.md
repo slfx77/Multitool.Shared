@@ -126,6 +126,14 @@ adaptations: the media candidate at
 own package declaration and copy entries. Those scopes, candidate branches and
 consumer pins are unchanged by this main-tree update.
 
+The later media candidate `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` explicitly
+adopts the inspection disposition and separately completes the table/sorting and
+original-export reviews. Its own `docs/owned-source-licensing.md` records those
+donor histories, scopes and preserved implementation hashes. NMT adopts that
+exact candidate in `9ff91cd470ef68191be979be54599f6bb67d8caa`. See the current
+checkout paths in [WORKING-STATE.md](../WORKING-STATE.md). The extra source scopes
+exist on that candidate branch; they are not application-wide relicenses.
+
 No application decoder, renderer, game data or third-party dependency terms
 change. Other Shared projects keep their own declarations and distribution
 obligations.

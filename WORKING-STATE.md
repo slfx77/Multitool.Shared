@@ -1,115 +1,57 @@
 # Current implementation work
 
-Updated September 14, 2026 (UTC). This is the short entry point for finding active work.
+Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current task: adopt the verified shared panels in AWE Gen4.**
-The architecture route/component gate is complete at `7ff5a25`, with 612 source
-hashes checked across all four consumers. AWE is the sole active consumer; NMT,
-Bethesda and OTV retain their listed pins. All six milestones, original IDs,
-TB1–TB6 and unfinished acceptance work remain active.
+**Current task: finish AWE side-panel composition, starting native acceptance with 2D Scenes.** AWE is the only active
+consumer. Neversoft, Bethesda and Oregon Trail keep the exact pins below. All six
+milestones, original requirements, TB1–TB6 and unfinished acceptance remain open.
+The all-application architecture gate passed at `7ff5a25`, with 612 source hashes
+checked; this work follows its [component map](docs/architecture/shared-workflow-design.md).
 
-The preceding completed component is catalog-load extraction: Shared `281c7ab` and
-AWE `ef8e979`. The actual shared loader replaces AWE's local copy across seven
-folder panes. Core passes 647 cases with six skips; AWE passes 605 with 191 skips
-(the eight original load cases moved to Shared). Portable/GUI builds pass and the
-actual native Models source/pick/orbit/navigation/shutdown check passes. See
-[the source-bound results](docs/shared-catalog-load-20260914.md).
+| Active location | Files / state | Next check |
+| --- | --- | --- |
+| AWE integration checkout | `App/Tabs/{Scenes,Models,Textures,Scripts,Levels}Tab.xaml/.cs`, `ScriptsTab.Audio.cs`, one `Scripts.Items` resource and scoped source reviews; adapting existing Shared panel slots | One reviewed consumer commit/build, followed by per-pane native checks; Scenes starts with background and independent repeated layers |
+| Shared implementation checkout | Based on `c66326b54a0dbda81417d4245fa8f2f02a200c01`; `PanelCollapseController.cs` and its native gallery probe now preserve expanded MaxWidth and bound the collapsed strip against a second adjacent splitter | Review/commit the correction, verify native bounds, then adopt its exact pin in AWE |
+| Shared main | This active-work record, workflow/component ledgers and Gen4 acceptance report | Record exact implementation, integration and acceptance boundaries separately |
 
-The last checkpoint with completed visual checks is Shared
-`448d82259b6570e501c8f890ccb73325b4c3ce64` and AWE
-`14257e317e769aa0770b6520040b9e58b611bb93`. It changes Shared
-`WinUI/Localization` and its native gallery probe, plus AWE `UiText`, Archive,
-ModelViewerControl, AseNativeModelPresenter, TabChrome, MainWindow and pane
-composition and Texture filter ownership. The borrowed context is now `WindowWorkflowContext`; remaining
-`MainWindow.Instance` and `UiText.Language` references are removed. Both candidates
-were clean at build time. The gallery passes ten native cases and 43 assertions;
-the final AWE Windows build and actual seven-pane language/picker, Archive
-selection/export, native waveform and native Models interaction checks pass.
-The first GUI check found an empty accessible label on a Texture filter; explicit
-ownership corrected it and the same assertions now pass. Portable tests pass
-605 cases with 191 skips at `60b4737`; the subsequent delta is Windows-only.
-See [the current evidence and limits](docs/awt-window-localization-20260914.md).
+The latest scoped consumer acceptance is AWE
+`ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3`, pinning Shared `c66326b`.
+The Grids pane uses the shared browser and inspector panels. Its locked Release
+build passes with 23 application warnings and no errors; all six assembly/PDB
+pairs correspond to source. The actual `sbhappy` grid renders and passes eight
+Space-key collapse/expand transitions, retained list/preview/zoom/filter/marker
+and inspector state, localized commands and navigation retention. All six captures
+show native content; normal exit is 0, source/payload unchanged, preferences restored.
+This does not establish new splitter-drag, restart, export, parser or broader map
+fidelity acceptance. See [the scoped Gen4 result](docs/awt-gen4-panels-20260914.md).
 
-The Audio implementation is AWE `e70428ae1be623bf3b70f13998b452ad0549fdd2`
-with Shared `c66326b54a0dbda81417d4245fa8f2f02a200c01`. Windows builds pass with
-48 warnings (the unchanged multiset: 23 application, eight Shared-owned and the
-17 documented upstream warnings); portable tests pass 605 cases with 191 explicit
-corpus skips. Shared's native panel probe passes 11 cases and 62 assertions.
-The final Audio interaction run (`AudioPanelsGui3`, AWE `76ea00b` / Shared
-`c66326b`) verifies retained native controls, selection, search, expanded widths,
-focus, playback through collapse, stopped/reset playback on navigation and
-localized collapsed commands. Its five captures now show the actual rendered
-cards, collapsed strips, waveform/player and localized controls. The follow-up
-`AudioPanelsPhysical5` also passes real pointer resizing, six Space-key transitions
-and fresh-window default widths/expanded state, with no preference restoration
-between launches.
-Earlier black-client captures are preserved. An unchanged gallery payload went
-from black to fully rendered after guarded pointer input, following 55.5 minutes
-of session inactivity. This establishes an idle/input correlation, not a proven
-monitor or compositor cause. No graphics policy or application rendering change
-was needed. Earlier helper failures remain recorded separately.
+Earlier completed increments remain tied to their original source:
 
-Granny 1 animation captions at AWE `a06dc5e` now pass in the final `76ea00b`
-consumer: two retained choices update before reopening the menu, retaining the
-selected animation and model row. The long-path toolbar is constrained and the
-inspector remains in bounds. A bounded native raw-tree traversal recovers its
-actual peers after the legacy WebView interrupts outer descendant enumeration;
-this is a test retrieval correction, not an application accessibility repair.
-Levels story options and Granny 2 runtime checks remain outstanding.
+- [Shared panels and captions](docs/awt-collapsible-panels-20260914.md): Shared native
+  probe passes 11 cases / 62 assertions. AWE `76ea00b` passes Audio visual and
+  keyboard checks, physical resizing, playback through collapse, stopped/reset
+  playback on navigation and fresh-window panel defaults. Granny 1 choices update
+  while their menu stays closed. Portable tests pass 605 cases with 191 explicit
+  corpus skips at `e70428a`; subsequent changes in this slice are Windows-only.
+- [Window ownership/localization](docs/awt-window-localization-20260914.md): AWE
+  `14257e3` / Shared `448d822` removes remaining window/language globals and passes
+  seven-pane, Archive/export, waveform and native Models interaction checks.
+- [Catalog loading](docs/shared-catalog-load-20260914.md): Shared `281c7ab`, AWE
+  `ef8e979`, seven folder panes using one actual loader implementation.
+- [All four GUI startups](docs/gui-startup-20260914.md): each recorded Release
+  payload rendered its window and Settings, remained responsive and exited 0.
+  These are historical startup checks, not full migration or release acceptance.
 
-The final AWE `76ea00b` Release build passes with 23 application warnings and no
-errors. Shared dependencies were reused, so the lower warning emission count is
-not remediation. Six assembly/PDB pairs match source. See
-[the completed scoped checks and limits](docs/awt-collapsible-panels-20260914.md).
-Shared panel source is committed and clean. AWE `ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3` commits the next
-`Gen4Tab.xaml` / `Gen4Tab.xaml.cs` adoption of the same native card/header/content
-composition and owned controller/clamp lifetime. Its Release build passes with
-the same 23 application warnings and no errors; all six assembly/PDB pairs match
-source. Native fixture acceptance is next; the last completed boundary remains
-`76ea00b`. Other panes, full workflow
-registration and broader localization remain outstanding. No other consumer
-migration is active.
-The [implementation notes](docs/architecture/awt-workflow-context-next.md)
-retain the earlier initialization and ownership design. The
-[component map](docs/architecture/shared-workflow-design.md)
-includes custom codecs and session-only panel state.
+Remaining AWE work includes other side-panel compositions, workflow registration,
+Levels/Granny 2 locale checks, common browser and operation adoption, native scene
+fidelity and the rest of the applicable program. Owned warnings remain actionable;
+the exact 17 documented upstream warnings are the only inherited exception.
+Read [native GUI verification notes](docs/validation/native-gui-acceptance-notes-20260914.md)
+before repeating desktop checks.
 
-The owner requested real Windows GUI builds and startup checks on September 14
-(UTC), explicitly waiving the memory admission threshold for this pass. All four
-applications have now built in Release, rendered their application windows and
-Settings panels, remained responsive, and closed with exit code 0.
-See [the results and executable locations](docs/gui-startup-20260914.md).
-The compact evidence is in `TestOutput/gui-startup-20260914`; no payload
-copies or backup generations were made. The earlier portable results below
-remain evidence for their original commits. AWT now also passes the committed
-source-scan fix and native fixture checks at `a58997c`, using Shared `38179c8`: two
-distinct picking targets, orbit without an extra pick, retained source/camera/UI
-through Settings, balanced retirement, and 553 portable tests passed with 191 skips.
-See [the AWT results](docs/awt-source-load-20260914.md). Its subsequent archive
-browser checkpoint is `6e56786`, retaining Shared `38179c8`: the actual shared
-gallery/filter toolbar and bounded cached cabinet image producer are adopted.
-Windows and portable builds pass, and the ordinary suite passes 585 cases with
-191 explicit skips and no failures. The actual desktop pass verifies thumbnails,
-selection/filter retention, live labels, stopped playback after navigation,
-exact and partial exports, source replacement and normal shutdown.
-See [the archive verification](docs/awt-archive-browser-20260914.md).
-The earlier waveform payload is `8e0aadc8` / Shared `6c05e3c`: Archive now uses the
-shared streaming WAVE reader and native waveform. Windows/portable builds pass,
-613 portable cases pass with 191 explicit skips, and actual waveform, clock,
-source-replacement and pane-lifecycle checks pass. Shared's full Media suite
-passes 421 cases with one platform skip at `b9d869a`, whose only change after the
-application pin repairs the process test fixture.
-See [the waveform results and limits](docs/archive-waveforms-20260914.md).
-
-Routine full backup generations are suspended following the owner's disk-space
-report. The prepared v21 backup has not run.
-See [storage retention](docs/storage-retention.md) for the current constraints.
-Shared `main` also reuses one Linux NuGet cache for source-only validation runs;
-historical package checks retain their existing isolation. Verified duplicate backup mirrors and repeated evidence have been retired;
-all standalone bundles and originals remain. Linux duplicate package-cache
-cleanup also completed. See the retention record for exact amounts and the
-remaining Windows virtual-disk compaction boundary. The active media candidate below has not yet adopted this tooling change.
+Routine full backups, new clones/worktrees and payload copies remain suspended.
+Local Git checkpoints preserve source; no pushes or publication are part of this work.
 
 ## Where the code is
 
@@ -125,7 +67,7 @@ Their commits are real Git commits; they are not untracked copies.
 | `C:\dev\Multitool\Multitool.Shared\.worktrees\media-process-v1` | `work/video-batch-v1` | Native collapsible panels at `c66326b54a0dbda81417d4245fa8f2f02a200c01`; build and 62 native assertions pass. Earlier ownership/localization and Core/WAVE evidence retained. |
 | `C:\dev\Multitool-validation\20260913-poster-options\NeversoftMultitool` | `migration/video-batch-v1` | Matching Shared fix adopted; GUI build and startup passed at `c19f092306ba0df29f63f4cca182c3a81a8863ab` |
 | `C:\dev\Multitool-worktrees\bmt-material-preparation-20260912` | `work/bmt-material-preparation-20260912` | Windows GUI dependencies locked alongside existing CLI entries; GUI build and startup passed at `9f08c55d2631803a5e39f691e0ad71dc93c250cc` |
-| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels committed at `ca97ab9` / Shared `c66326b`; Release build/source correspondence pass, native acceptance pending. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
+| `C:\dev\Multitool-validation\20260912-integration\AweMultitool` | `migration/foundation-integration-v1` | Gen4 panels at `ca97ab9` / Shared `c66326b` pass scoped Release/native acceptance; Remaining Scenes/Models/Textures/Scripts/Levels compositions are now active. Prior `76ea00b` passes Audio visual/UIA/physical/restart and Granny 1 captions; 605 portable cases pass at `e70428a`. Levels/Granny 2 checks remain open. |
 | `C:\dev\Multitool-validation\20260912-build-v1\OTWINRe` | detached checkpoint | GUI build and startup passed at `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c` |
 | `C:\dev\Multitool\Multitool.Shared` | `main` | Program records, exact-source GUI/portable acceptance and scoped owned gallery/card-style 0BSD changes |
 

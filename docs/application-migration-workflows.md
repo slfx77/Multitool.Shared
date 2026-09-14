@@ -61,7 +61,9 @@ AWE Audio at `76ea00b` / Shared `c66326b`: native probe, visible/UIA controls,
 physical resizing, keyboard disclosure, continued playback, stopped navigation
 and fresh-window defaults pass. The same consumer passes retained Granny 1
 animation captions before/after reopening localized choices, with the Models path
-toolbar constrained. Gen4 is the next panel adoption. Other AWE panes, Levels and
+toolbar constrained. [Gen4 at `ca97ab9`](awt-gen4-panels-20260914.md) now passes
+its committed Release build and native raster/panel/state/localization check;
+Scenes is the next panel adoption. Other AWE panes, Levels and
 Granny 2 option checks, full workflow registration and remaining locale/layout gaps
 stay open. Other consumer pins are unchanged. [Active files and gates](../WORKING-STATE.md)
 identify current work.

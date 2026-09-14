@@ -3,7 +3,18 @@
 Updated September 14, 2026 (UTC). This is the short entry point for active files and verification.
 The full accepted program remains in [the completion plan](docs/completion-program-2026-09-12.md).
 
-**Current checkpoint: AWE's scoped workflow-status migration passes its build and actual GUI checks.**
+**Current task: adopt Shared filtering in AWE's Scripts Objects/Lines browser.**
+The last accepted checkpoint is AWE `3e54e624` / Shared `64862fdd`, with the
+workflow-status results below. Active source work is confined to
+`ScriptsTab.xaml.cs`, its existing `ScriptsTab.Audio.cs` disposal path, the
+script-row types, the application `Core/Browsing/ScriptSearchFields.cs` adapter
+and focused adapter tests. Shared retains its current pin and controller.
+The next gate is selection/dialogue continuity through filtering, followed by
+hidden-target reference navigation and source replacement in the actual GUI.
+Two new synthetic GAM fixtures total 491 bytes; existing dialogue/PCM fixtures
+are reused in place. No new clone, worktree, backup generation or payload copy
+is part of this increment.
+
 AWE remains the only active consumer. Neversoft, Bethesda and Oregon Trail retain
 their recorded pins. All six milestones, original IDs, TB1–TB6 and unfinished
 acceptance remain in scope. The all-application architecture gate passed at

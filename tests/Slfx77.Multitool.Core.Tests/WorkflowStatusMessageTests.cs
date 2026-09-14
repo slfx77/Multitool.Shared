@@ -41,7 +41,7 @@ public sealed class WorkflowStatusMessageTests
     {
         var host = new WorkflowStatusTestHost();
         object?[] arguments = [3, "bank.sbv"];
-        var reporter = host.Controller.CreateReporter("Audio", static () => true);
+        var reporter = host.Controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Audio");
         reporter.SetStatusResource("Audio.Catalog", arguments);
         arguments[0] = 100;
@@ -59,7 +59,7 @@ public sealed class WorkflowStatusMessageTests
         Assert.Throws<ArgumentException>(() => WorkflowStatusMessage.Resource(" "));
         Assert.Throws<ArgumentNullException>(() => WorkflowStatusMessage.Resource("Key", null!));
         var host = new WorkflowStatusTestHost();
-        var reporter = host.Controller.CreateReporter("Models", static () => true);
+        var reporter = host.Controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken);
         Assert.Throws<ArgumentNullException>(() => reporter.SetMessage(null!));
         host.Drain();
         Assert.Empty(host.Published);

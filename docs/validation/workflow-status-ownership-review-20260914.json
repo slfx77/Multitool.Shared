@@ -28,7 +28,8 @@
     "New-source listener ordering uses validity pruning, not unconditional global clearing. Independent direct-file authority is tested with a real unrelated Explore replacement.",
     "Display callback reentry and outer/inner failure ordering are covered by authored deterministic cases. Diagnostic propagation/narrowing-provider preservation were source reviewed; native decorator execution remains pending.",
     "Independent export/job controls are not supplied to the controller. Actual consumer checks must verify their continued progress/results and owned source leases.",
-    "Queued old-source test also asserts original source disposal completes before queued status delivery; the reporter does not acquire an extra lease."
+    "Queued old-source test also asserts original source disposal completes before queued status delivery; the reporter does not acquire an extra lease.",
+    "Historical CoreBuild1/CoreTest1 at 0dcdd159 are retained with artifact hashes. Current test files only add TestContext.Current.CancellationToken to 31 omitted optional arguments across 30 source lines; no intentional lifetime oracle changed and no diagnostic suppression was added."
   ],
   "files": [
     {
@@ -68,23 +69,23 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
-      "physicalSha256": "1baa57ea1b293d9cce26c187ed746a8384964faec2145a3306f946bef869deb0",
-      "lfSha256": "1baa57ea1b293d9cce26c187ed746a8384964faec2145a3306f946bef869deb0",
-      "bytes": 4627,
+      "physicalSha256": "6162a7046ee8501a7bbea6c2e2b5a6abe55dee80f71287022bdaa56b437a0a59",
+      "lfSha256": "6162a7046ee8501a7bbea6c2e2b5a6abe55dee80f71287022bdaa56b437a0a59",
+      "bytes": 5056,
       "parserRootHasError": false
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
-      "physicalSha256": "d7957df420aa2b1cdec5ed2865ad8719663a6ceef5d7ebcb62e50d22a9edd4e9",
-      "lfSha256": "d7957df420aa2b1cdec5ed2865ad8719663a6ceef5d7ebcb62e50d22a9edd4e9",
-      "bytes": 15835,
+      "physicalSha256": "622ad4532a02c04324c158d22214f2c4096457d374093ee7f9872724510c47aa",
+      "lfSha256": "622ad4532a02c04324c158d22214f2c4096457d374093ee7f9872724510c47aa",
+      "bytes": 16537,
       "parserRootHasError": false
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
-      "physicalSha256": "35009273af0cd228a92f0d5a1657efe91a5f07e43a51db0981f82a6ba8457790",
-      "lfSha256": "35009273af0cd228a92f0d5a1657efe91a5f07e43a51db0981f82a6ba8457790",
-      "bytes": 2982,
+      "physicalSha256": "9523d023b63d072e7265392e541e89a4a9bfb1e35cb41914fa7aa951447770b1",
+      "lfSha256": "9523d023b63d072e7265392e541e89a4a9bfb1e35cb41914fa7aa951447770b1",
+      "bytes": 3060,
       "parserRootHasError": false
     },
     {
@@ -497,12 +498,12 @@
       "name": "NarrowedRequestCannotOverwriteNewerRequestWithinSameSource",
       "kind": "method_declaration",
       "line": 10,
-      "physicalDeclarationSha256": "b97d097c423024840d89fc1004808bb7e422d482ce9b2d82e71ff6fcce6658ce",
-      "lfDeclarationSha256": "b97d097c423024840d89fc1004808bb7e422d482ce9b2d82e71ff6fcce6658ce",
+      "physicalDeclarationSha256": "c33f9cd56ca5ffb7806ca5ed65302750b01d8bedc4fdbcf2fd44464254a9481a",
+      "lfDeclarationSha256": "c33f9cd56ca5ffb7806ca5ed65302750b01d8bedc4fdbcf2fd44464254a9481a",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -514,7 +515,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -526,7 +527,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -538,7 +539,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -550,19 +551,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
       "name": "ParentExpirationCannotBeBypassedByValidChild",
       "kind": "method_declaration",
       "line": 36,
-      "physicalDeclarationSha256": "08009492f6356f43380a63b52f848ec58ed5ab53ef2894a5f42547ace9b40d51",
-      "lfDeclarationSha256": "08009492f6356f43380a63b52f848ec58ed5ab53ef2894a5f42547ace9b40d51",
+      "physicalDeclarationSha256": "9fcaf8ca271271eb7fbd13e70f2813124f184b49ba9661ddc8440d177f37a0ca",
+      "lfDeclarationSha256": "9fcaf8ca271271eb7fbd13e70f2813124f184b49ba9661ddc8440d177f37a0ca",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -574,7 +575,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -586,19 +587,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
       "name": "ChildCancellationDoesNotMutateParentOrSiblingAuthority",
       "kind": "method_declaration",
       "line": 52,
-      "physicalDeclarationSha256": "7945e2f30245947f26bd97e66932526f69e94d99c1457e5448fd6e3e1bf39534",
-      "lfDeclarationSha256": "7945e2f30245947f26bd97e66932526f69e94d99c1457e5448fd6e3e1bf39534",
+      "physicalDeclarationSha256": "2798f111a063c904e39c8a9a9ac5e09c00f42f46f00f4400f109957c88db4c7f",
+      "lfDeclarationSha256": "2798f111a063c904e39c8a9a9ac5e09c00f42f46f00f4400f109957c88db4c7f",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -610,7 +611,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -622,7 +623,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -634,7 +635,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -646,19 +647,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
       "name": "ParentCancellationInvalidatesDescendantAuthority",
       "kind": "method_declaration",
       "line": 73,
-      "physicalDeclarationSha256": "dfbc69b28df9b3de2bb00712208e4af3d988a1f31ce54720885b205a30c49f03",
-      "lfDeclarationSha256": "dfbc69b28df9b3de2bb00712208e4af3d988a1f31ce54720885b205a30c49f03",
+      "physicalDeclarationSha256": "b458a2dbfdfb417b2c3b2dce8187a8fd922f2c86dc1ed11fb0d92af4842eb169",
+      "lfDeclarationSha256": "b458a2dbfdfb417b2c3b2dce8187a8fd922f2c86dc1ed11fb0d92af4842eb169",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -670,7 +671,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -682,7 +683,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -694,19 +695,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
       "name": "InvalidNarrowingDoesNotChangeOriginalReporter",
       "kind": "method_declaration",
       "line": 92,
-      "physicalDeclarationSha256": "2aac8497b342018ac1c2cd2fc9e6d48d66837d48fc8f43f522e29d757c76a92f",
-      "lfDeclarationSha256": "2aac8497b342018ac1c2cd2fc9e6d48d66837d48fc8f43f522e29d757c76a92f",
+      "physicalDeclarationSha256": "5586e9f83b928b2093c25428d0aa9bb7be74ab9db3b2c789a736fe854084f101",
+      "lfDeclarationSha256": "5586e9f83b928b2093c25428d0aa9bb7be74ab9db3b2c789a736fe854084f101",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
@@ -718,31 +719,31 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
       "name": "InvalidNarrowingDoesNotChangeOriginalReporter.lambda_expression",
       "kind": "lambda_expression",
       "line": 97,
-      "physicalDeclarationSha256": "6cae5576b6342eedd7978e28354bb9e52572223df64307432a5dac01e142fb8b",
-      "lfDeclarationSha256": "6cae5576b6342eedd7978e28354bb9e52572223df64307432a5dac01e142fb8b",
+      "physicalDeclarationSha256": "7df543d9939044e4769fd64310e13aa41519ce3780c61dddc60a9e3a9ee0bfd9",
+      "lfDeclarationSha256": "7df543d9939044e4769fd64310e13aa41519ce3780c61dddc60a9e3a9ee0bfd9",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "InactiveCompletionIsRetainedWithoutReplacingActiveStatus",
       "kind": "method_declaration",
       "line": 16,
-      "physicalDeclarationSha256": "63ef5a35f07b6eba2a6d593d38a0d4f21a50f4c7efeea15c7809b8b21836fcb1",
-      "lfDeclarationSha256": "63ef5a35f07b6eba2a6d593d38a0d4f21a50f4c7efeea15c7809b8b21836fcb1",
+      "physicalDeclarationSha256": "3d44578c80b98ffc486996085908b5847970d8d1c4b8d92109ad7afabe523475",
+      "lfDeclarationSha256": "3d44578c80b98ffc486996085908b5847970d8d1c4b8d92109ad7afabe523475",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -754,7 +755,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -766,19 +767,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "InactiveHostRetainsKeyedMessageAndRepeatedSelectionIsIdempotent",
       "kind": "method_declaration",
       "line": 39,
-      "physicalDeclarationSha256": "1469b7e195bd0443f03d7ea0827465d79df42d69260400074eb37c14f71f67f0",
-      "lfDeclarationSha256": "1469b7e195bd0443f03d7ea0827465d79df42d69260400074eb37c14f71f67f0",
+      "physicalDeclarationSha256": "3cc9df98237de92121715cd478d83c686692b8eb382549a52f76eb15b3ebc2bf",
+      "lfDeclarationSha256": "3cc9df98237de92121715cd478d83c686692b8eb382549a52f76eb15b3ebc2bf",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -790,7 +791,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -802,7 +803,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -814,7 +815,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -826,19 +827,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "NewSourceListenerMessageSurvivesRefreshOrdering",
       "kind": "method_declaration",
       "line": 81,
-      "physicalDeclarationSha256": "3afda791eef63148aaf2dc4bd3321bedae7760dd2c87267d98476367084909aa",
-      "lfDeclarationSha256": "3afda791eef63148aaf2dc4bd3321bedae7760dd2c87267d98476367084909aa",
+      "physicalDeclarationSha256": "1023f302862f7cfda826b45461496e135c61514ce0fbe3b41449c3b138ae57cd",
+      "lfDeclarationSha256": "1023f302862f7cfda826b45461496e135c61514ce0fbe3b41449c3b138ae57cd",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -850,7 +851,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -862,19 +863,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "CapturedSessionIdentityRejectsEqualForeignGeneration",
       "kind": "method_declaration",
       "line": 109,
-      "physicalDeclarationSha256": "97b25056d52c9d44cb347d0f12373c0806ed4a0a69b46191e5109bb0f8050b07",
-      "lfDeclarationSha256": "97b25056d52c9d44cb347d0f12373c0806ed4a0a69b46191e5109bb0f8050b07",
+      "physicalDeclarationSha256": "3d6c26ce5d3ac4ebab709eb556427790d95b637488fc3202639123a79f656b25",
+      "lfDeclarationSha256": "3d6c26ce5d3ac4ebab709eb556427790d95b637488fc3202639123a79f656b25",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -886,7 +887,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -898,19 +899,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "DirectRequestAuthorityIsIndependentOfExploreSource",
       "kind": "method_declaration",
       "line": 126,
-      "physicalDeclarationSha256": "527d6a768026b8aa04512b0e366651c348803945d28cdd9886fbc2f039599cb9",
-      "lfDeclarationSha256": "527d6a768026b8aa04512b0e366651c348803945d28cdd9886fbc2f039599cb9",
+      "physicalDeclarationSha256": "629fd8e3c91337231e71460163b1b27441c6153b201801386ad50ea52a23563d",
+      "lfDeclarationSha256": "629fd8e3c91337231e71460163b1b27441c6153b201801386ad50ea52a23563d",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -922,7 +923,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -934,19 +935,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "NavigationPrunesExpiredInactiveStatus",
       "kind": "method_declaration",
       "line": 151,
-      "physicalDeclarationSha256": "fb55b692e1e5489ba347bafa30652dcd8b75585437c7ed90748329a8c67cb6a3",
-      "lfDeclarationSha256": "fb55b692e1e5489ba347bafa30652dcd8b75585437c7ed90748329a8c67cb6a3",
+      "physicalDeclarationSha256": "19d4a5e3de4210609e6a0fa24b3adcfa2e2be89bccc64a6e1a9ce618889f6069",
+      "lfDeclarationSha256": "19d4a5e3de4210609e6a0fa24b3adcfa2e2be89bccc64a6e1a9ce618889f6069",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -958,7 +959,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -970,7 +971,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -982,7 +983,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -994,7 +995,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1006,7 +1007,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1018,7 +1019,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1030,7 +1031,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1042,19 +1043,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "ClosureSuppressesQueuedPublicationAndAuthorityAccess",
       "kind": "method_declaration",
       "line": 216,
-      "physicalDeclarationSha256": "9e180d0916f31ca651895c4aabd018d57ffb56f19a521cfc3ef487ee685547f8",
-      "lfDeclarationSha256": "9e180d0916f31ca651895c4aabd018d57ffb56f19a521cfc3ef487ee685547f8",
+      "physicalDeclarationSha256": "b704289c6443e276340868085ec588c2a189d7ad2d2bfeaabbdb0a16e9da6652",
+      "lfDeclarationSha256": "b704289c6443e276340868085ec588c2a189d7ad2d2bfeaabbdb0a16e9da6652",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1066,19 +1067,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "WindowMessageHasExplicitLifetimeAndDoesNotErasePaneStatus",
       "kind": "method_declaration",
       "line": 231,
-      "physicalDeclarationSha256": "fb63a6958ecf5a2e5dcd366357cff7ba5fda5c0c5877d41ebc77dcd6cebb6fe3",
-      "lfDeclarationSha256": "fb63a6958ecf5a2e5dcd366357cff7ba5fda5c0c5877d41ebc77dcd6cebb6fe3",
+      "physicalDeclarationSha256": "b28a884c8768bfd8edb71dff5dc838447d59198caa91c1300a1ee0a273eeaed5",
+      "lfDeclarationSha256": "b28a884c8768bfd8edb71dff5dc838447d59198caa91c1300a1ee0a273eeaed5",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1090,19 +1091,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "ReentrantPublisherPreservesFinalProjection",
       "kind": "method_declaration",
       "line": 252,
-      "physicalDeclarationSha256": "53f333629850fbd8e243ba0c116ca842ca10fc931713bb2225f7ce46df0055b1",
-      "lfDeclarationSha256": "53f333629850fbd8e243ba0c116ca842ca10fc931713bb2225f7ce46df0055b1",
+      "physicalDeclarationSha256": "c903c4b9851b573cb6c071e6ccfa19ad719749276bb9e59f263a5fb67b391318",
+      "lfDeclarationSha256": "c903c4b9851b573cb6c071e6ccfa19ad719749276bb9e59f263a5fb67b391318",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1114,7 +1115,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1126,7 +1127,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1138,7 +1139,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1150,7 +1151,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1162,19 +1163,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "PublicationFailureCanRetryRetainedMessage",
       "kind": "method_declaration",
       "line": 272,
-      "physicalDeclarationSha256": "aba49e7aa9a40dcc3fb79cbec428beb127b03b127d012ac1194c225110e7418f",
-      "lfDeclarationSha256": "aba49e7aa9a40dcc3fb79cbec428beb127b03b127d012ac1194c225110e7418f",
+      "physicalDeclarationSha256": "814f301c4144831093af538ebad32317769a18d0fd56eb1cabfc554ab8bbdc1e",
+      "lfDeclarationSha256": "814f301c4144831093af538ebad32317769a18d0fd56eb1cabfc554ab8bbdc1e",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1186,7 +1187,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1198,7 +1199,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1210,7 +1211,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1222,7 +1223,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1234,19 +1235,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "FailingOuterPublisherDoesNotInvalidateNewerNestedProjection",
       "kind": "method_declaration",
       "line": 291,
-      "physicalDeclarationSha256": "99e560a34b782d351b84c5637f930cb6e654250014d5b99fa58d4769c356d280",
-      "lfDeclarationSha256": "99e560a34b782d351b84c5637f930cb6e654250014d5b99fa58d4769c356d280",
+      "physicalDeclarationSha256": "7faf3ba44f7cf304030da1caf725555e93b33956e77158f919bf457286b13e76",
+      "lfDeclarationSha256": "7faf3ba44f7cf304030da1caf725555e93b33956e77158f919bf457286b13e76",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1258,7 +1259,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1270,7 +1271,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1282,7 +1283,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1294,7 +1295,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1306,7 +1307,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1318,19 +1319,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "RegistrationIsCopiedAndUnknownPaneCannotReport",
       "kind": "method_declaration",
       "line": 313,
-      "physicalDeclarationSha256": "acca775125749e28fbd0a32c715bf8acc04fde0d82e80e3f9395ef1bf0f33d05",
-      "lfDeclarationSha256": "acca775125749e28fbd0a32c715bf8acc04fde0d82e80e3f9395ef1bf0f33d05",
+      "physicalDeclarationSha256": "0272b53f97245215c9e066fa19929e4863fd0cb884b2e221d4bb412b67f2d64c",
+      "lfDeclarationSha256": "0272b53f97245215c9e066fa19929e4863fd0cb884b2e221d4bb412b67f2d64c",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1342,7 +1343,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1354,7 +1355,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1366,19 +1367,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "RegistrationIsCopiedAndUnknownPaneCannotReport.lambda_expression",
       "kind": "lambda_expression",
       "line": 319,
-      "physicalDeclarationSha256": "93826d043f9e50fea7cc61e878ec01ae255b3d775735da18929b3a8e7336ad72",
-      "lfDeclarationSha256": "93826d043f9e50fea7cc61e878ec01ae255b3d775735da18929b3a8e7336ad72",
+      "physicalDeclarationSha256": "bb679285b315555c42de45965750587ac9f1e92f4927b9d785e2aab9af20901b",
+      "lfDeclarationSha256": "bb679285b315555c42de45965750587ac9f1e92f4927b9d785e2aab9af20901b",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1390,7 +1391,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1402,7 +1403,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1414,7 +1415,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1426,7 +1427,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1438,7 +1439,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1450,19 +1451,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "RegistrationIsCopiedAndUnknownPaneCannotReport.lambda_expression",
       "kind": "lambda_expression",
       "line": 323,
-      "physicalDeclarationSha256": "a28ca86398f0d9e3a4d15481b52b77b34367226ac2103161b7d048ed8dd905de",
-      "lfDeclarationSha256": "a28ca86398f0d9e3a4d15481b52b77b34367226ac2103161b7d048ed8dd905de",
+      "physicalDeclarationSha256": "eb2c5a069325f0473dcc94eb71a2e42904da3ff4a8ace0cee230a10d2965ed30",
+      "lfDeclarationSha256": "eb2c5a069325f0473dcc94eb71a2e42904da3ff4a8ace0cee230a10d2965ed30",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
@@ -1474,19 +1475,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
       "name": "RegistrationIsCopiedAndUnknownPaneCannotReport.lambda_expression",
       "kind": "lambda_expression",
       "line": 324,
-      "physicalDeclarationSha256": "c6b85e36deb4ce046e3e87bb3573a1fcad3cd6cc38089bd9c7d195c75694614a",
-      "lfDeclarationSha256": "c6b85e36deb4ce046e3e87bb3573a1fcad3cd6cc38089bd9c7d195c75694614a",
+      "physicalDeclarationSha256": "f2262701bf5ad60d2ba6cdacc36c46f05fe2ebde005baea98683cfc2702feecd",
+      "lfDeclarationSha256": "f2262701bf5ad60d2ba6cdacc36c46f05fe2ebde005baea98683cfc2702feecd",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1498,7 +1499,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1510,7 +1511,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1522,19 +1523,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
       "name": "ReporterCapturesArgumentsBeforeQueuedPublication",
       "kind": "method_declaration",
       "line": 39,
-      "physicalDeclarationSha256": "44470af3e7550d089006b4d247af3f8c41079632ebdb8805d2adc5d7224220fd",
-      "lfDeclarationSha256": "44470af3e7550d089006b4d247af3f8c41079632ebdb8805d2adc5d7224220fd",
+      "physicalDeclarationSha256": "3e403f23910ad58efbbaae5e8e6d6ab4ee1327b3974e76cbaefb44560f752175",
+      "lfDeclarationSha256": "3e403f23910ad58efbbaae5e8e6d6ab4ee1327b3974e76cbaefb44560f752175",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1546,19 +1547,19 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
       "name": "InvalidMessageInputsAreRejected",
       "kind": "method_declaration",
       "line": 54,
-      "physicalDeclarationSha256": "d35b4e06e03af2694a69298fb2a3edbaf1ddb659253731574f7d6e2926272745",
-      "lfDeclarationSha256": "d35b4e06e03af2694a69298fb2a3edbaf1ddb659253731574f7d6e2926272745",
+      "physicalDeclarationSha256": "283cd1c019e83a44bca8ce2287d7ac566c7c0729b2cb9e1d63e1f0a714f9465b",
+      "lfDeclarationSha256": "283cd1c019e83a44bca8ce2287d7ac566c7c0729b2cb9e1d63e1f0a714f9465b",
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1570,7 +1571,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1582,7 +1583,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1594,7 +1595,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1606,7 +1607,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1618,7 +1619,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
@@ -1630,7 +1631,7 @@
       "timeBound": "O(Q * (P * D * C + L + R)) across fixed test queues, plus real BrowserSession retirement/test-framework costs. Each test uses at most four panes and three authority layers; host drains at most 1,000 commands.",
       "auxiliarySpaceBound": "O(P + Q + A + D + U) fixture/message/delegate state and fixed source objects; asynchronous disposal and assertion diagnostics are external.",
       "assumptionsAndExternalCosts": "Deterministic queues and real BrowserSession identities where applicable; no native substitutes, sleeps, SDK or GUI execution. Tests are authored and source-reviewed, not yet executed.",
-      "reviewStatus": "Source reviewed; compilation and test execution pending."
+      "reviewStatus": "Source reviewed after explicit xUnit test-token correction; prior 0dcdd159 execution remains historical and corrected-source rerun is pending."
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusTestHost.cs",
@@ -1888,9 +1889,80 @@
     "portableTestCases": 26
   },
   "acceptance": {
-    "compiler": "Not run by this task.",
-    "portableTests": "Authored and source-reviewed; execution pending.",
+    "compiler": "CoreBuild1 at 0dcdd159 passed with 68 emitted warnings, including 30 distinct new xUnit1051 locations; corrected-source build pending.",
+    "portableTests": "CoreTest1 at 0dcdd159 passed 673, skipped six existing link-privilege cases, failed zero (679 total); corrected test-source rerun pending.",
     "nativeDecorator": "Source-reviewed; execution pending.",
     "AweIntegration": "Owned by root; separate committed consumer/build/native evidence required."
+  },
+  "historicalVerification": [
+    {
+      "run": "WorkflowStatusCoreBuild1",
+      "sourceCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+      "exitCode": 0,
+      "sourceCleanBeforeAndAfter": true,
+      "wallSeconds": 25.593,
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/result.json",
+          "bytes": 597,
+          "sha256": "b21f3ceb5e6333b9fb6d48442e0ed5f9492a7df776181d1b85e64ebd6b68b7d2"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stdout.txt",
+          "bytes": 64176,
+          "sha256": "a809f37089e249b4c36c878bbc1be14311800f711d15c3881c11ad1372684a58"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "sdkSeconds": 20.81,
+      "emittedWarnings": 68,
+      "errors": 0,
+      "uniqueNewWorkflowStatusXunit1051": 30,
+      "warningCountScope": "68 is the emitted build summary and includes duplicated diagnostic output; 30 distinct new test source diagnostics were identified separately."
+    },
+    {
+      "run": "WorkflowStatusCoreTest1",
+      "sourceCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+      "exitCode": 0,
+      "sourceCleanBeforeAndAfter": true,
+      "wallSeconds": 14.8176,
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/result.json",
+          "bytes": 596,
+          "sha256": "d9d27e44d917a578dab40747a3cb2298f6fb5efe5d6dfafc736933af814f0113"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stdout.txt",
+          "bytes": 2032,
+          "sha256": "40033f0356eca9dd32b4c4dce198c2b9dd9561e2661fa5f0d8209cf268db1d65"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "total": 679,
+      "succeeded": 673,
+      "failed": 0,
+      "skipped": 6,
+      "testDurationSeconds": 11.222,
+      "skipReason": "Six existing filesystem-link cases lacked Windows symbolic-link privilege."
+    }
+  ],
+  "testTokenCorrection": {
+    "baseCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+    "reason": "CoreBuild1 exposed xUnit1051 on omitted optional reporter/narrowing tokens.",
+    "uniqueDiagnosticLocations": 30,
+    "explicitTestContextTokenArgumentsAdded": 31,
+    "filesChanged": 3,
+    "oraclePreservation": "Inverse AST-targeted removal of the 31 added arguments exactly reconstructs each file at 0dcdd159; every existing assertion and source/local cancellation token remains unchanged.",
+    "intentionalTokens": "Existing source-snapshot tokens and explicitly controlled local/parent/child cancellation tokens were not replaced. They did not produce xUnit1051 in Build1; no suppression was added.",
+    "currentVerification": "All nine reviewed files parse and their current source hashes match; corrected-source compiler/test rerun pending."
   }
 }

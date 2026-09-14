@@ -13,9 +13,9 @@ public sealed class WorkflowStatusAuthorityTests
         var host = new WorkflowStatusTestHost();
         var sourceCurrent = true;
         var request = 1;
-        var source = host.Controller.CreateReporter("Models", () => sourceCurrent);
-        var old = source.WithAuthority(() => request == 1);
-        var current = source.WithAuthority(() => request == 2);
+        var source = host.Controller.CreateReporter("Models", () => sourceCurrent, TestContext.Current.CancellationToken);
+        var old = source.WithAuthority(() => request == 1, TestContext.Current.CancellationToken);
+        var current = source.WithAuthority(() => request == 2, TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Models");
         old.SetStatus("Old catalog");
         request = 2;
@@ -39,8 +39,8 @@ public sealed class WorkflowStatusAuthorityTests
         var host = new WorkflowStatusTestHost();
         var parentCurrent = true;
         var reads = 0;
-        var parent = host.Controller.CreateReporter("Audio", () => parentCurrent);
-        var child = parent.WithAuthority(() => { reads++; return true; });
+        var parent = host.Controller.CreateReporter("Audio", () => parentCurrent, TestContext.Current.CancellationToken);
+        var child = parent.WithAuthority(() => { reads++; return true; }, TestContext.Current.CancellationToken);
         child.SetStatus("Expired parent");
         parentCurrent = false;
         host.Drain();
@@ -54,9 +54,9 @@ public sealed class WorkflowStatusAuthorityTests
     {
         using var childCancellation = new CancellationTokenSource();
         var host = new WorkflowStatusTestHost();
-        var parent = host.Controller.CreateReporter("Models", static () => true);
+        var parent = host.Controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken);
         var child = parent.WithAuthority(static () => true, childCancellation.Token);
-        var sibling = parent.WithAuthority(static () => true);
+        var sibling = parent.WithAuthority(static () => true, TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Models");
         child.SetStatus("Canceled child");
         childCancellation.Cancel();
@@ -76,7 +76,7 @@ public sealed class WorkflowStatusAuthorityTests
         using var parentCancellation = new CancellationTokenSource();
         var host = new WorkflowStatusTestHost();
         var parent = host.Controller.CreateReporter("Models", static () => true, parentCancellation.Token);
-        var descendant = parent.WithAuthority(static () => true).WithAuthority(static () => true);
+        var descendant = parent.WithAuthority(static () => true, TestContext.Current.CancellationToken).WithAuthority(static () => true, TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Models");
         descendant.SetStatus("Deep request complete");
         host.Drain();
@@ -93,8 +93,8 @@ public sealed class WorkflowStatusAuthorityTests
     public void InvalidNarrowingDoesNotChangeOriginalReporter()
     {
         var host = new WorkflowStatusTestHost();
-        var reporter = host.Controller.CreateReporter("Audio", static () => true);
-        Assert.Throws<ArgumentNullException>(() => reporter.WithAuthority(null!));
+        var reporter = host.Controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentNullException>(() => reporter.WithAuthority(null!, TestContext.Current.CancellationToken));
         host.Controller.SetActivePane("Audio");
         reporter.SetStatus("Original authority");
         host.Drain();

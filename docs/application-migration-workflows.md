@@ -116,7 +116,14 @@ Release portable/GUI builds pass (46/19 warnings, zero errors), and the actual
 Jimmy native playback/seek/navigation/closure check passes on the built consumer.
 This shared capability does not complete additional game material adapters,
 metallic/specular lighting or game-specific skin-normal and DQS policies.
-Richer lighting, deformed normal bases, other animation families, Maps and broader
+Shared `a1aa1cb` additionally owns the actual native presenter and four-row preview
+composition; AWE's controller is now a thin admission adapter. AWE `c0f80d3` uses
+the shared composition and admits OMT shapes through the same normalized path.
+Its 733 portable tests and Release GUI build pass; the actual textured OMT door
+passes inspection/source retirement, and Jimmy retains animation/seek/navigation
+behavior. Current `eb1ebd9` changes only test expectations. The next application
+component is Levels source/task lifetime and native presenter adoption.
+Richer lighting, other animation families, Maps and broader
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications
 retain their pins.

@@ -3,7 +3,33 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Latest completed batch: deformed native material bases.**
+**Latest completed batch: shared native presenter and AWE OMT models.**
+Shared `a1aa1cb` owns the reusable `NativeScenePresenter`, `NativeScenePreview`,
+observed source-lease retirement and inspection localization. AWE `c0f80d3` adopts
+that exact pin; its former presenter is a thin format adapter. Models uses the
+shared layout and now admits OMT shapes with their existing texture, winding and
+collision rules. The diagnostic route requires an explicit `--shape-id` for OMT.
+BMT remains the rendering/interaction reference; AWE remains the visual reference.
+
+The portable build and 733 tests pass (191 unavailable corpus cases skipped).
+The Release GUI build passes with 14 warnings and zero errors. At `c0f80d3`,
+the actual OMT door presents its texture, accepts a posed-triangle inspection,
+retains its source across navigation and releases it on normal close. Animated
+Jimmy passes playback, seek/reseek, navigation stop/reset and graphics retirement.
+The first two OMT automation attempts did not deliver a stationary inspection
+click; the third uses a focused atomic pointer sequence and passes. Application
+code is unchanged between these runs. AWE's current `eb1ebd9` only reuses constant
+test expectations to remove three newly emitted analyzer warnings; its portable
+rebuild passes with those warnings gone.
+Current files: Shared `Scenes/NativeScenePresenter`, `NativeScenePreview`,
+`NativeSceneCameraInput`, Core `Browsing/ObservedBrowserLease`; AWE
+`NativeModelPresenter`, `ModelsTab`, `OmSceneBuilder`, `ModelNeutralSceneAdapter`,
+`NativeModelPreviewAdmission` and `ViewerParityOptions`.
+Next implementation: Levels source/task lifetime and shared native presenter
+adoption. Sky, billboard, flipbook and richer lighting remain explicit capabilities
+to implement before replacing their existing previews.
+
+**Previous completed batch: deformed native material bases.**
 Shared `1337518` now retains authored morph normal/tangent deltas and complete
 skin-deformed tangents/bitangents in its existing sample owner. Native uploads
 consume those same published vectors; shared glTF export retains authored direction
@@ -91,8 +117,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `1337518`, branch `work/video-batch-v1` | Core authored morph directions, Media evaluated bases/export, native upload/admission |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d68fc84`, branch `migration/foundation-integration-v1`, Shared pin `1337518` | Common model adapter, native presenter, Granny builders, Models opening/clip selection |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a1aa1cb`, branch `work/video-batch-v1` | Shared native presenter, preview composition, source retention and camera rebinding |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `eb1ebd9`, branch `migration/foundation-integration-v1`, Shared pin `a1aa1cb` | Shared preview adoption, OMT builder/adapter and explicit shape selection; test-only follow-up to GUI-tested `c0f80d3` |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -101,6 +127,16 @@ branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- Presenter/OMT: AWE runtime `c0f80d3`, Shared `a1aa1cb`; portable suite 733
+  passes and 191 corpus skips. `NativePresenterAweBuild1`, `NativePresenterAweTests1`
+  and `NativePresenterAweGui1` pass. Actual `AweSharedPresenterOmt3` and
+  `AweSharedPresenterGranny1` pass with no remaining graphics ownership. Logs and
+  captures are under `TestOutput/archive-waveform-20260914`. `eb1ebd9` changes only
+  the new test's constant expectations and passes `NativePresenterAweBuild2`;
+  it does not change the verified GUI code.
+  Full material visibility, game extensions, Levels adoption and other consumers
+  remain open. No shader or skinning changes were made in this batch.
 
 - Deformed bases: Shared runtime `5cb2a45`, final fixture/docs `1337518`; AWE
   `d68fc84` / Shared `1337518`. Core/Media/native suites pass, actual

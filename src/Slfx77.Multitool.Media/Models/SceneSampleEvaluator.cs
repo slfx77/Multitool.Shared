@@ -81,7 +81,7 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
     public void EvaluateRest(SceneSampleWorkspace workspace, CancellationToken cancellationToken = default) =>
-        Evaluate(workspace, null, 0, cancellationToken);
+        Evaluate(workspace, null, 0, 0, cancellationToken);
 
     /// <summary>Stages one exact clip at an absolute time without looping or authored-duration clamping.</summary>
     /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
@@ -95,19 +95,38 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
     public void EvaluateClip(SceneSampleWorkspace workspace, int clipIndex, float absoluteSeconds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        EvaluateClip(workspace, clipIndex, absoluteSeconds, absoluteSeconds, cancellationToken);
+
+    /// <summary>Publishes clip-local geometry, its normals and an independent presentation clock as one complete sample.</summary>
+    /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
+    /// <param name="clipIndex">Original source animation index, independent of its display name.</param>
+    /// <param name="absoluteSeconds">Finite nonnegative clip-local time interpreted by existing channel policies.</param>
+    /// <param name="presentationSeconds">Finite nonnegative presentation time retained without looping or clamping.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout both evaluations and before joint publication.</param>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The clip index or either time is invalid.</exception>
+    /// <exception cref="InvalidOperationException">A concurrent or reentrant evaluation is active.</exception>
+    /// <exception cref="ArithmeticException">Position sampling or deformation produces an undefined numeric result.</exception>
+    /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
+    /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair and both times remain unchanged.</exception>
+    public void EvaluateClip(SceneSampleWorkspace workspace, int clipIndex, float absoluteSeconds,
+        double presentationSeconds, CancellationToken cancellationToken = default)
     {
         if ((uint)clipIndex >= (uint)Document.Animations.Count) throw new ArgumentOutOfRangeException(nameof(clipIndex));
         if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0) throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
-        Evaluate(workspace, clipIndex, absoluteSeconds, cancellationToken);
+        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0) throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
     /// <summary>Fills the inactive pair under one admission guard and publishes only after all fallible work succeeds.</summary>
     /// <param name="workspace">Exact owner-bound destination.</param>
     /// <param name="clipIndex">An already validated clip index or null for rest.</param>
     /// <param name="seconds">An already validated absolute time or zero for rest.</param>
+    /// <param name="presentationSeconds">The already validated presentation time or zero for rest.</param>
     /// <param name="cancellationToken">Cancellation shared by both stages and the final publication check.</param>
-    private void Evaluate(SceneSampleWorkspace workspace, int? clipIndex, float seconds, CancellationToken cancellationToken)
+    private void Evaluate(SceneSampleWorkspace workspace, int? clipIndex, float seconds, double presentationSeconds,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         if (!ReferenceEquals(workspace.Owner, this))
@@ -116,7 +135,7 @@ public sealed class SceneSampleEvaluator
         var working = workspace.BeginEvaluation();
         try
         {
-            if (clipIndex is { } index) _poses.EvaluateClip(working.Pose, index, seconds, cancellationToken);
+            if (clipIndex is { } index) _poses.EvaluateClip(working.Pose, index, seconds, presentationSeconds, cancellationToken);
             else _poses.EvaluateRest(working.Pose, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             _normals.Evaluate(working.Pose, working.Normals, cancellationToken);

@@ -124,7 +124,7 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArithmeticException">Composition or deformation produces a non-finite result.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the previous pose is unchanged.</exception>
     public void EvaluateRest(ScenePoseWorkspace workspace, CancellationToken cancellationToken = default) =>
-        Evaluate(workspace, null, 0, cancellationToken);
+        Evaluate(workspace, null, 0, 0, cancellationToken);
 
     /// <summary>Samples one exact clip at a finite nonnegative absolute time, without implicit looping or duration clamping.</summary>
     /// <param name="workspace">Workspace created by this exact evaluator.</param>
@@ -137,11 +137,27 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArithmeticException">A sampled rotation is undefined or composition/deformation is non-finite.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the previous pose is unchanged.</exception>
     public void EvaluateClip(ScenePoseWorkspace workspace, int clipIndex, float absoluteSeconds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        EvaluateClip(workspace, clipIndex, absoluteSeconds, absoluteSeconds, cancellationToken);
+
+    /// <summary>Samples clip channels at one time while atomically retaining an independent presentation clock.</summary>
+    /// <param name="workspace">Workspace created by this exact evaluator.</param>
+    /// <param name="clipIndex">Original animation index, independent of display names.</param>
+    /// <param name="absoluteSeconds">Finite nonnegative clip-local time; channel endpoint policies remain unchanged.</param>
+    /// <param name="presentationSeconds">Finite nonnegative absolute presentation time, without implicit looping or clamping.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout sampling and immediately before publication.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The clip index or either time is invalid.</exception>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="InvalidOperationException">The workspace is already being evaluated.</exception>
+    /// <exception cref="ArithmeticException">A sampled rotation is undefined or composition/deformation is non-finite.</exception>
+    /// <exception cref="OperationCanceledException">Sampling was canceled; both times and the previous vectors remain unchanged.</exception>
+    public void EvaluateClip(ScenePoseWorkspace workspace, int clipIndex, float absoluteSeconds,
+        double presentationSeconds, CancellationToken cancellationToken = default)
     {
         if ((uint)clipIndex >= (uint)Document.Animations.Count) throw new ArgumentOutOfRangeException(nameof(clipIndex));
         if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0) throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
-        Evaluate(workspace, clipIndex, absoluteSeconds, cancellationToken);
+        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0) throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
     /// <summary>Counts both banks' node, morph and joint numeric arrays using checked arithmetic.</summary>
@@ -176,8 +192,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="workspace">Exact owner-associated workspace.</param>
     /// <param name="clipIndex">A validated source clip index, or null for rest.</param>
     /// <param name="seconds">Validated absolute time.</param>
+    /// <param name="presentationSeconds">Validated independent presentation time, or zero for rest.</param>
     /// <param name="cancellationToken">Cancellation throughout evaluation.</param>
-    private void Evaluate(ScenePoseWorkspace workspace, int? clipIndex, float seconds, CancellationToken cancellationToken)
+    private void Evaluate(ScenePoseWorkspace workspace, int? clipIndex, float seconds, double presentationSeconds,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         if (!ReferenceEquals(workspace.Owner, this)) throw new ArgumentException("The pose workspace belongs to another evaluator.", nameof(workspace));
@@ -191,6 +209,7 @@ public sealed class ScenePoseEvaluator
             Deform(state, workspace.Instances, cancellationToken);
             state.ClipIndex = clipIndex;
             state.SampleTimeSeconds = seconds;
+            state.PresentationTimeSeconds = presentationSeconds;
             state.AuthoredDurationSeconds = clipIndex is { } index ? Document.Animations[index].DurationSeconds : null;
             cancellationToken.ThrowIfCancellationRequested();
             workspace.Publish();

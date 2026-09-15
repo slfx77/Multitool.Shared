@@ -153,7 +153,7 @@ public sealed class ScenePresentationWorkspace
         try
         {
             var poseVersion = pose.Version;
-            var sampleTime = pose.SampleTimeSeconds;
+            var sampleTime = pose.PresentationTimeSeconds;
             var nextVersion = checked(Version + 1);
             foreach (var index in _order)
             {

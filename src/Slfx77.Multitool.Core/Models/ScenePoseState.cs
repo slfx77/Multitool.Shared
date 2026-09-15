@@ -53,8 +53,10 @@ internal sealed class ScenePoseState
     internal Vector3[][] Positions { get; }
     /// <summary>Index of the fully sampled clip, or null for rest.</summary>
     internal int? ClipIndex { get; set; }
-    /// <summary>Absolute sample time; zero for rest.</summary>
+    /// <summary>Absolute clip-local sample time; zero for rest.</summary>
     internal float SampleTimeSeconds { get; set; }
+    /// <summary>Independent absolute presentation time published with this bank; zero for rest.</summary>
+    internal double PresentationTimeSeconds { get; set; }
     /// <summary>Unmodified authored clip duration, which does not clamp sample time.</summary>
     internal float? AuthoredDurationSeconds { get; set; }
     /// <summary>Successful publication number assigned immediately before publication.</summary>

@@ -48,8 +48,10 @@ public sealed class ScenePoseWorkspace
     public long Version => _published?.Version ?? 0;
     /// <summary>The exact clip index, or null before publication or for the rest pose.</summary>
     public int? ClipIndex => _published?.ClipIndex;
-    /// <summary>The absolute sampled time, or zero before publication or for rest.</summary>
+    /// <summary>The absolute clip-local sampled time, or zero before publication or for rest.</summary>
     public float SampleTimeSeconds => _published?.SampleTimeSeconds ?? 0;
+    /// <summary>The independent absolute presentation time, published with all pose vectors; zero before publication or for rest.</summary>
+    public double PresentationTimeSeconds => _published?.PresentationTimeSeconds ?? 0;
     /// <summary>The unmodified authored duration, or null when absent, before publication, or for rest.</summary>
     public float? AuthoredDurationSeconds => _published?.AuthoredDurationSeconds;
     /// <summary>Borrowed exact-node local matrices for the entire document, or empty before publication.</summary>

@@ -2,7 +2,8 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>One exact member of an authored flipbook group, retaining its original double-precision period.</summary>
 /// <remarks>Group identity is ordinal and is never trimmed or inferred from a display name. Native
-/// sampling uses the period rounded once to the existing Float32 scene clock; metadata is unchanged.
+/// sampling uses the period rounded once to the Float32 clip-clock convention, with an independent
+/// double-precision presentation time; metadata is unchanged.
 /// Group consistency, completeness and clock representability are checked by ScenePresentationWorkspace.</remarks>
 public sealed class SceneFlipbookFrame
 {
@@ -35,11 +36,11 @@ public sealed class SceneFlipbookFrame
     public double PeriodSeconds { get; }
 
     /// <summary>Selects one frame from an absolute time using the admitted Float32 native-clock period.</summary>
-    /// <param name="absoluteSeconds">The existing nonnegative finite pose sample time; rest is zero.</param>
+    /// <param name="absoluteSeconds">The nonnegative finite absolute presentation time; rest is zero.</param>
     /// <returns>The frame for the half-open cycle; an exact representable period endpoint wraps to zero.</returns>
     /// <remarks>The workspace has already checked the period's positive finite Float32 representation.
     /// No epsilon shifts boundaries. A sample below a frame boundary remains in the preceding frame.</remarks>
-    internal int Sample(float absoluteSeconds)
+    internal int Sample(double absoluteSeconds)
     {
         var period = (double)(float)PeriodSeconds;
         var remainder = absoluteSeconds % period;

@@ -3,6 +3,34 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
+**Completed batch: native sky and billboard presentation.**
+Shared `a1f1100` adds typed node presentation, bounded camera-dependent transforms,
+matching triangle inspection, and sky/billboard exclusions from presentation bounds
+and walk surfaces. The native renderer adds a separate sky pass using BMT's depth
+and orthographic-background policy while preserving AWE's authored sky shape and
+billboard conventions. Shared glTF export retains explicit presentation metadata.
+AWE runtime `9545c53` adopts that pin and enables native sky/billboard admission. Unsupported
+flipbooks, affected skins, and unsupported billboard transforms retain fallback.
+Focused checks pass: 174 Core scene, 52 shared glTF and 159 native-policy tests;
+AWE passes 108 selected model/parity tests with eight explicit cases not run.
+The Release GUI builds with 12 warnings and zero errors. `AweNativeSkyBillboard2`
+renders Jimmy's Level1 with default sky/entities through the native backend,
+preserves the exact Top camera across collision recomposition, picks geometry,
+refreshes the source and closes with both source leases and all graphics retired.
+The capture confirms populated textured world/sky presentation; it does not establish
+complete engine visual parity. `AweNativeSkyBillboard1` stopped its pointer action
+because a physical mouse button was held; no application code changed for the retry.
+Current AWE `d672f77` only removes a constant-array allocation in the new test;
+its diff check passes, and it awaits the next ordinary build. The rendering code
+and Shared pin are unchanged from the verified application.
+Current files: Core `SceneNodePresentation`, `ScenePresentationWorkspace`,
+`SceneBillboardFacing`, bounds/surface/inspection queries; Native `SceneRenderer`,
+`SceneDrawOrder`, `SceneSkyProjection`, pipeline and inspection/collision adapters;
+Media `SceneGltfBuilder`; AWE neutral-scene adapter and native admission.
+Next implementation: flipbook playback on the existing native scene clock,
+remaining billboard/deformation policies, and richer BMT material behavior.
+Earlier static-level checks remain scoped to their recorded commits below.
+
 **Completed batch: Levels native adoption and recomposition.**
 Shared `7d254e0` adds explicit camera snapshots so source cancellation cannot erase
 the camera that a layer change must preserve. AWE `6c06d16` connects Levels to the
@@ -142,8 +170,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7d254e0`, branch `work/video-batch-v1` | Shared native presenter, camera snapshots and preview composition |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `f81cfd1`, branch `migration/foundation-integration-v1`, Shared pin `7d254e0` | Levels native/source lifetime adoption; GUI verified at `5e8dcff`, subsequent label-only correction |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a1f1100`, branch `work/video-batch-v1` | Native sky/billboard presentation and shared export metadata; focused checks pass |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d672f77`, branch `migration/foundation-integration-v1`, Shared pin `a1f1100` | Native v6 sky/billboard admission; GUI verified at `9545c53`, subsequent test-only warning cleanup |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -152,6 +180,20 @@ branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- Sky/billboards: Shared `a1f1100`, AWE runtime `9545c53`. The `SceneViews*`
+  build/test logs and `AweNativeSkyBillboard2` capture/trace are under
+  `TestOutput/archive-waveform-20260914`. Core filter `*Scene*` passes 174;
+  Media filter `*SceneGltf*` passes 52; native policies pass 159. AWE filters
+  `*Model*;*ViewerParity*` pass 108 with eight explicit cases skipped. GUI passes
+  with 12 warnings and zero errors. The initial Core test build exposed two calls
+  to an internal ray constructor; the test-only repair uses the public camera API.
+  Presentation matrices are bounded at 64 MiB per workspace by default; source
+  scale/geometry stays in the original pose, and corrections are rigid. Skinned
+  presentation subtrees/joints, animated billboard ancestry, sheared/reflected or
+  singular billboard bases, effect-only previews and flipbooks remain explicit
+  unsupported cases. Generic glTF retains namespaced metadata; existing AWE CLI
+  export routing is unchanged. `d672f77` only changes the new test assertion.
 
 - Levels: `NativeLevelsAweBuild1` / `NativeLevelsAweTests1` pass at `6c06d16` /
   `ee20343` (755 passes, 191 skips). Final runtime `5e8dcff` / `7d254e0` passes

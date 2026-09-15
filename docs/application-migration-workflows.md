@@ -128,8 +128,17 @@ camera retention, navigation, refresh and retirement. The portable implementatio
 passes 755 tests with 191 corpus skips. Default sky/entity scenes retain the
 populated legacy fallback; existing native Jimmy animation still passes. Current
 `f81cfd1` corrects label encoding and comments only and awaits the next build.
-Next rendering work reuses BMT sky/billboard and richer material machinery.
-Richer lighting, other animation families, full default Levels native rendering and broader
+The following batch, Shared `a1f1100` / AWE runtime `9545c53`, adds bounded typed
+sky/billboard presentation, matched geometric picking and framing/collision
+exclusions. The native sky pass uses BMT's depth and orthographic-background policy
+while AWE's authored sky shape, billboard axes and camera roll remain explicit.
+Shared glTF retains namespaced metadata; AWE CLI export routing remains unchanged.
+Focused Core/Media/native checks pass, as do 108 selected AWE tests (eight explicit
+cases not run) and the Release GUI build. Actual Level1 with default sky/entities
+passes native presentation, camera retention, picking, refresh and retirement.
+Current AWE `d672f77` changes only one test assertion after that verified build.
+Next are flipbooks on the existing native clock, remaining deformation policies,
+richer lighting, other animation families, broader Levels coverage and complete
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications
 retain their pins.

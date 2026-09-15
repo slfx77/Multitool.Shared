@@ -11,7 +11,11 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Builds an indexed glTF graph with exact skin, morph, transform and matrix-channel source identities.</summary>
-/// <remarks>No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.</remarks>
+/// <remarks>
+/// No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.
+/// Sky and billboard presentation is retained in versioned node extras; ordinary glTF viewers do not
+/// implement these effects without interpreting that metadata.
+/// </remarks>
 public static class SceneGltfBuilder
 {
     /// <summary>Validates and builds a graph while preserving exact node and mesh index identities.</summary>
@@ -93,7 +97,7 @@ public static class SceneGltfBuilder
             }
             if (node.SkinIndex is { } skin) item["skin"] = skin;
             if (node.Children.Count > 0) item["children"] = IntArray(node.Children);
-            if (node.ExtrasJson is not null) item["extras"] = CloneExtras(node.ExtrasJson);
+            if (CreateNodeExtras(node) is { } nodeExtras) item["extras"] = nodeExtras;
             nodes.Add(item);
         }
         if (nodes.Count > 0) root["nodes"] = nodes;
@@ -415,6 +419,37 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Linear => TextureInterpolationFilter.LINEAR,
         _ => throw new InvalidDataException("Unsupported magnification filter.")
     };
+
+    /// <summary>Preserves source extras and records camera-dependent effects that standard glTF cannot express.</summary>
+    /// <param name="node">The indexed source node whose metadata and presentation are retained independently.</param>
+    /// <returns>Owned metadata, or null when the source has neither extras nor nondefault presentation.</returns>
+    /// <remarks>
+    /// The reserved multitoolNodePresentation object uses version 1, an isSky Boolean and invariant
+    /// billboard values none, axial-y or camera-plane. It describes rendering behavior rather than
+    /// baking a particular camera's orientation into the authored node transform.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">An authored effect collides with the reserved metadata key or uses an unknown mode.</exception>
+    private static JsonObject? CreateNodeExtras(SceneNode node)
+    {
+        if (node.Presentation is not { } presentation ||
+            (!presentation.IsSky && presentation.Billboard == SceneBillboardMode.None))
+            return node.ExtrasJson is null ? null : CloneExtras(node.ExtrasJson);
+
+        var extras = CloneExtras(node.ExtrasJson);
+        AddReserved(extras, "multitoolNodePresentation", new JsonObject
+        {
+            ["version"] = 1,
+            ["isSky"] = presentation.IsSky,
+            ["billboard"] = presentation.Billboard switch
+            {
+                SceneBillboardMode.None => "none",
+                SceneBillboardMode.AxialY => "axial-y",
+                SceneBillboardMode.CameraPlane => "camera-plane",
+                _ => throw new InvalidDataException("Unsupported node billboard mode.")
+            }
+        });
+        return extras;
+    }
 
     /// <summary>Creates independent mutable output metadata from the immutable source representation.</summary>
     /// <param name="json">Validated object JSON, or null for empty metadata.</param>

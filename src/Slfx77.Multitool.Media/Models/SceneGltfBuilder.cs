@@ -230,10 +230,18 @@ public static class SceneGltfBuilder
                 SceneGltfSkinBuilder.AddInfluences(model, output, primitive, cancellationToken);
                 AddIndices(model, output, primitive, cancellationToken);
                 for (var target = 0; target < primitive.MorphTargets.Count; target++)
-                    output.SetMorphTargetAccessors(target, new Dictionary<string, Accessor>
+                {
+                    var sourceTarget = primitive.MorphTargets[target];
+                    var accessors = new Dictionary<string, Accessor>
                     {
-                        ["POSITION"] = CreateMorphAccessor(model, primitive.MorphTargets[target], cancellationToken)
-                    });
+                        ["POSITION"] = CreateMorphAccessor(model, sourceTarget.PositionDeltas, cancellationToken)
+                    };
+                    if (sourceTarget.NormalDeltas is { } normalDeltas)
+                        accessors["NORMAL"] = CreateMorphAccessor(model, normalDeltas, cancellationToken);
+                    if (sourceTarget.TangentDeltas is { } tangentDeltas)
+                        accessors["TANGENT"] = CreateMorphAccessor(model, tangentDeltas, cancellationToken);
+                    output.SetMorphTargetAccessors(target, accessors);
+                }
             }
             if (source.Primitives[0].MorphTargets.Count > 0)
                 mesh.SetMorphWeights(new float[source.Primitives[0].MorphTargets.Count]);
@@ -353,23 +361,23 @@ public static class SceneGltfBuilder
         return true;
     }
 
-    /// <summary>Copies position deltas in the same vertex order as the rest geometry.</summary>
+    /// <summary>Copies an authored position, normal or tangent delta domain in the same order as the rest geometry.</summary>
     /// <param name="model">The graph that owns the output buffer.</param>
-    /// <param name="target">The validated vertex-parallel position deltas.</param>
+    /// <param name="deltas">The validated vertex-parallel source deltas.</param>
     /// <param name="cancellationToken">Cancellation checked every 1024 deltas.</param>
     /// <returns>A three-component floating-point accessor retaining every delta.</returns>
     /// <exception cref="OverflowException">The encoded delta buffer exceeds the managed array length domain.</exception>
-    private static Accessor CreateMorphAccessor(ModelRoot model, SceneMorphTarget target,
+    private static Accessor CreateMorphAccessor(ModelRoot model, IReadOnlyList<Vector3> deltas,
         CancellationToken cancellationToken)
     {
-        var bytes = new byte[checked(target.PositionDeltas.Count * 12)];
-        for (var index = 0; index < target.PositionDeltas.Count; index++)
+        var bytes = new byte[checked(deltas.Count * 12)];
+        for (var index = 0; index < deltas.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            WriteVector3(bytes.AsSpan(index * 12), target.PositionDeltas[index]);
+            WriteVector3(bytes.AsSpan(index * 12), deltas[index]);
         }
         return VertexAccessor(model, model.UseBufferView(bytes, target: BufferMode.ARRAY_BUFFER),
-            0, target.PositionDeltas.Count, DimensionType.VEC3);
+            0, deltas.Count, DimensionType.VEC3);
     }
 
     /// <summary>Converts an explicit wrapping policy without a platform-dependent default.</summary>

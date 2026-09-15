@@ -202,13 +202,28 @@ public static class SceneValidation
         }
         foreach (var target in primitive.MorphTargets)
         {
-            if (target.PositionDeltas.Count != primitive.Vertices.Count)
-                Fail("Morph deltas must match the exact primitive vertex domain.");
-            for (var index = 0; index < target.PositionDeltas.Count; index++)
+            ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
+            if (target.NormalDeltas is { } normalDeltas)
+                ValidateMorphDeltas(normalDeltas, primitive.Vertices.Count, cancellationToken);
+            if (target.TangentDeltas is { } tangentDeltas)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                if (!IsFinite(target.PositionDeltas[index])) Fail("Morph deltas must be finite.");
+                if (primitive.Tangents is null) Fail("Tangent morph deltas require an authored base tangent domain.");
+                ValidateMorphDeltas(tangentDeltas, primitive.Vertices.Count, cancellationToken);
             }
+        }
+    }
+
+    /// <summary>Validates one optional or required morph direction domain without inventing missing values.</summary>
+    /// <param name="deltas">The copied source position, normal or tangent deltas.</param>
+    /// <param name="vertexCount">The exact primitive vertex count.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout validation.</param>
+    private static void ValidateMorphDeltas(IReadOnlyList<Vector3> deltas, int vertexCount, CancellationToken cancellationToken)
+    {
+        if (deltas.Count != vertexCount) Fail("Morph deltas must match the exact primitive vertex domain.");
+        for (var index = 0; index < deltas.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!IsFinite(deltas[index])) Fail("Morph deltas must be finite.");
         }
     }
 

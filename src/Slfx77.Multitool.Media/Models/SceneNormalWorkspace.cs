@@ -48,8 +48,10 @@ public sealed class SceneNormalWorkspace
             cancellationToken.ThrowIfCancellationRequested();
             Palettes[skin] = new Matrix4x4[Document.Skins[skin].JointNodeIndices.Count];
         }
-        _working = new SceneNormalState(pose, cancellationToken);
-        _spare = new SceneNormalState(pose, cancellationToken);
+        var hasTangents = Instances.Any(instance =>
+            Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Tangents is not null);
+        _working = new SceneNormalState(pose, hasTangents, cancellationToken);
+        _spare = new SceneNormalState(pose, hasTangents, cancellationToken);
     }
 
     /// <summary>The exact immutable document retained by the bound pose workspace.</summary>
@@ -84,6 +86,30 @@ public sealed class SceneNormalWorkspace
     {
         RequireInstance(instanceIndex);
         return RequirePublished().Normals[instanceIndex];
+    }
+
+    /// <summary>Returns raw world tangents from the same absolute pose as the normal result.</summary>
+    /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
+    /// <returns>Empty memory without authored tangents; otherwise original-order borrowed vectors, valid until next publication.</returns>
+    /// <remarks>No normalization or Gram-Schmidt is applied. Unused vertices and unavailable nonfinite
+    /// tangent bases are zero; tangent-only arithmetic failure leaves valid geometric normals intact.</remarks>
+    public ReadOnlyMemory<Vector3> GetWorldTangents(int instanceIndex)
+    {
+        RequireInstance(instanceIndex);
+        var state = RequirePublished();
+        return state.Tangents.Length == 0 ? ReadOnlyMemory<Vector3>.Empty : state.Tangents[instanceIndex];
+    }
+
+    /// <summary>Returns raw world bitangents computed from the morphed local cross(normal,tangent) and authored sign.</summary>
+    /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
+    /// <returns>Empty memory without authored tangents; otherwise borrowed vectors paired with GetWorldTangents.</returns>
+    /// <remarks>Consumers independently normalize and guard their basis. Nonfinite tangent arithmetic
+    /// zeros both basis vectors at that vertex; absent morph directions never trigger reconstruction from positions.</remarks>
+    public ReadOnlyMemory<Vector3> GetWorldBitangents(int instanceIndex)
+    {
+        RequireInstance(instanceIndex);
+        var state = RequirePublished();
+        return state.Bitangents.Length == 0 ? ReadOnlyMemory<Vector3>.Empty : state.Bitangents[instanceIndex];
     }
 
     /// <summary>Returns the draw outcome paired with the current workspace pose metadata and exact source instance.</summary>

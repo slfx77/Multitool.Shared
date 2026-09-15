@@ -26,9 +26,49 @@ internal static class SceneNormalTransform
         map[6] += weight * matrix.M31; map[7] += weight * matrix.M32; map[8] += weight * matrix.M33;
     }
 
+    /// <summary>Transforms the morphed authored tangent and signed local cross product through the complete forward map.</summary>
+    /// <param name="map">The exact rigid or all-slot weighted row-vector linear map.</param>
+    /// <param name="normal">Unnormalized local morphed normal.</param>
+    /// <param name="tangent">Unnormalized local morphed tangent direction.</param>
+    /// <param name="handedness">Unchanged authored positive or negative one.</param>
+    /// <param name="worldTangent">Raw forward-transformed tangent, or zero when either basis result is nonfinite.</param>
+    /// <param name="worldBitangent">Raw forward-transformed cross(normal,tangent) times handedness, with the same fallback.</param>
+    /// <remarks>Finite zero or parallel vectors remain for the renderer's existing guarded basis policy.
+    /// No normalization, Gram-Schmidt, top-four reduction or geometric-normal diagnostic is introduced.</remarks>
+    internal static void TransformBasis(ReadOnlySpan<double> map, Vector3 normal, Vector3 tangent, float handedness,
+        out Vector3 worldTangent, out Vector3 worldBitangent)
+    {
+        var bx = ((double)normal.Y * tangent.Z - (double)normal.Z * tangent.Y) * handedness;
+        var by = ((double)normal.Z * tangent.X - (double)normal.X * tangent.Z) * handedness;
+        var bz = ((double)normal.X * tangent.Y - (double)normal.Y * tangent.X) * handedness;
+        worldTangent = Forward(map, tangent.X, tangent.Y, tangent.Z);
+        worldBitangent = Forward(map, bx, by, bz);
+        if (!Finite(worldTangent) || !Finite(worldBitangent))
+        {
+            worldTangent = Vector3.Zero;
+            worldBitangent = Vector3.Zero;
+        }
+    }
+
+    /// <summary>Applies one complete forward linear map using double intermediates and Float32 output.</summary>
+    /// <param name="map">Nine row-major linear components.</param>
+    /// <param name="x">Local direction X.</param>
+    /// <param name="y">Local direction Y.</param>
+    /// <param name="z">Local direction Z.</param>
+    /// <returns>The unnormalized world direction, possibly nonfinite before the caller's paired fallback.</returns>
+    private static Vector3 Forward(ReadOnlySpan<double> map, double x, double y, double z) => new(
+        (float)(x * map[0] + y * map[3] + z * map[6]),
+        (float)(x * map[1] + y * map[4] + z * map[7]),
+        (float)(x * map[2] + y * map[5] + z * map[8]));
+
+    /// <summary>Checks a produced basis vector without changing finite zero vectors or lengths.</summary>
+    /// <param name="value">Raw forward-transformed direction.</param>
+    /// <returns>Whether all components remain finite in the public Float32 output domain.</returns>
+    private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+
     /// <summary>Applies the inverse transpose of the complete map, preserving reflection sign and scaling before normalization.</summary>
     /// <param name="map">Nine row-major components of the complete rigid or all-slot blended linear map.</param>
-    /// <param name="normal">The authored normal, unchanged by position-only morphing.</param>
+    /// <param name="normal">The authored normal plus any explicit normal deltas, unchanged by position-only morphing.</param>
     /// <param name="minimumReciprocalCondition">Maps at or below this explicit infinity-norm threshold are diagnostic.</param>
     /// <param name="result">The normalized Float32 world direction, or zero on a diagnostic result.</param>
     /// <returns>Defined or a concrete map/vector failure; never substitutes an identity or invented direction.</returns>

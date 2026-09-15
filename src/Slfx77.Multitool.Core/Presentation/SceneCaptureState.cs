@@ -47,7 +47,7 @@ public sealed class SceneCaptureState
         if (background.X < 0 || background.Y < 0 || background.Z < 0 || background.X > 1 || background.Y > 1 || background.Z > 1)
             throw new ArgumentOutOfRangeException(nameof(background));
         CameraMath.RequireFinite(lightDirection, nameof(lightDirection));
-        if (lightDirection == Vector3.Zero) throw new ArgumentOutOfRangeException(nameof(lightDirection));
+        ArgumentOutOfRangeException.ThrowIfEqual(lightDirection, Vector3.Zero);
         CameraMath.RequireFinite(ambient, nameof(ambient));
         if (ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0) throw new ArgumentOutOfRangeException(nameof(ambient));
         if (!float.IsFinite(lightIntensity) || lightIntensity < 0) throw new ArgumentOutOfRangeException(nameof(lightIntensity));

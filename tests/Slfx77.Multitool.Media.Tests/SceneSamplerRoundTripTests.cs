@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models.Import;
+using Slfx77.Multitool.Media.Images;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -143,8 +144,7 @@ public sealed class SceneSamplerRoundTripTests
         ];
         var primitives = samplers.Select((_, index) => new ScenePrimitive("surface", vertices, [0, 1, 2], materialIndex: index));
         var materials = samplers.Select((_, index) => new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, index)));
-        var image = new SceneImage("pixel", Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=="));
+        var image = new SceneImage("pixel", PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]));
         return new SceneDocument("fixture", "samplers", [new("scene", [0])],
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", primitives)],
             materials: materials, images: [image], samplers: samplers);

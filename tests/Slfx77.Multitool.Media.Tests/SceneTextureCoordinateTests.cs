@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks actual GLB storage, independent material UV choices and malformed coordinate domains.</summary>
 public sealed class SceneTextureCoordinateTests
 {
+    private static readonly int[] ExpectedCoordinateSets = [0, 1, 2, 3, 4, 5];
     /// <summary>All six material slots retain distinct coordinate indices, exact values and the authored normal basis.</summary>
     [Fact]
     public void SixMaterialSlotsKeepTheirOwnCoordinatesThroughEncodedGlb()
@@ -32,7 +33,7 @@ public sealed class SceneTextureCoordinateTests
         for (var set = 1; set <= 5; set++)
             Assert.Equal(Values(set), primitive.AdditionalTextureCoordinates[set - 1].Values);
         Assert.Equal(source.Meshes[0].Primitives[0].Tangents!.Values, primitive.Tangents!.Values);
-        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5 }, Bindings(restored.Materials[0]).Select(binding => binding.TextureCoordinateSet));
+        Assert.Equal(ExpectedCoordinateSets, Bindings(restored.Materials[0]).Select(binding => binding.TextureCoordinateSet));
         var reencoded = ModelRoot.ParseGLB(GlbImportFixture.Encode(restored));
         for (var index = 0; index < channels.Length; index++)
             Assert.Equal(index, reencoded.LogicalMaterials[0].FindChannel(channels[index])!.Value.TextureCoordinate);

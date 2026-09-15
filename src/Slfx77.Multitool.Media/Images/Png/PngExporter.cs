@@ -9,9 +9,10 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Shares ImageSharp PNG encoding and the applications' image normalization helpers.</summary>
 /// <remarks>Normalized inputs remain borrowed until encoding completes. Encoding never mutates or
-/// disposes their pixel memory, and does not copy the complete RGBA buffer. ImageSharp owns its bounded
-/// scanline/compression workspaces. File output streams directly to a sibling temporary file; only the
-/// explicit memory-returning APIs retain a complete encoded PNG.</remarks>
+/// disposes their pixel memory, and does not copy the complete RGBA buffer. File output writes to a
+/// sibling temporary file without allocating another complete PNG in this wrapper. ImageSharp 3.1.12
+/// still buffers compressed IDAT data internally, so total encoder memory is not bounded by row width.
+/// The explicit memory-returning APIs additionally retain a complete encoded PNG.</remarks>
 public static class PngExporter
 {
     /// <summary>Encodes away from the calling UI thread and commits a complete PNG beside its destination.</summary>

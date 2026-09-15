@@ -165,6 +165,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         if (_disposed || _active == active) return;
         _active = active; _input?.Reset(); _layerFlyout.Hide(); InvalidateInspection();
         if (_canvas is { } canvas) canvas.IsEnabled = active;
+        _inspection.SetPresentationActive(active);
         UpdateVisibility();
         if (active) Invalidate();
     }
@@ -323,9 +324,9 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     }
 
     /// <summary>Restores the previous source occurrence using the existing bounded history.</summary>
-    private void Back() { if (!IsCurrent) return; _selection.Back(); RefreshSelection(); Invalidate(); }
+    private void Back() { if (!IsCurrent || !_active) return; _selection.Back(); RefreshSelection(); Invalidate(); }
     /// <summary>Clears source selection and history without changing camera or export checks.</summary>
-    private void ClearSelection() { if (_disposed) return; _selection.Clear(); RefreshSelection(); Invalidate(); }
+    private void ClearSelection() { if (_disposed || !_active) return; _selection.Clear(); RefreshSelection(); Invalidate(); }
 
     /// <summary>Refreshes copied property presentation and optional highlight bounds without decoding source data.</summary>
     private void RefreshSelection()
@@ -342,7 +343,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             if (generation != _generation) return;
             _details = null; _inspectionError = exception.Message;
         }
-        _inspection.Present(_details, _selection.CurrentResult, _selection.HistoryCount > 0, _strings);
+        _inspection.Present(_details, IsCurrent ? _selection.SelectedTarget : null,
+            _selection.CurrentResult, _selection.HistoryCount > 0, _strings, _sourceCancellation);
     }
 
     /// <summary>Revokes current geometric evidence while retaining copied properties, history and target identity.</summary>
@@ -427,7 +429,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        Clear(); Unmount(); _disposed = true;
+        Clear(); Unmount(); _inspection.Dispose(); _disposed = true;
         Loaded -= OnLoaded; Unloaded -= OnUnloaded; _surface.SizeChanged -= SurfaceSizeChanged;
         if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
         _localization = null;

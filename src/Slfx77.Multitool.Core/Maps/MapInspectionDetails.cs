@@ -1,3 +1,6 @@
+using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Inspection;
+
 namespace Slfx77.Multitool.Core.Maps;
 
 /// <summary>Copied descriptive properties and an optional highlight extent for a selected map occurrence.</summary>
@@ -24,4 +27,19 @@ public sealed class MapInspectionDetails
     public IReadOnlyList<KeyValuePair<string, string>> Properties { get; }
     /// <summary>Gets optional map bounds for highlighting or framing.</summary>
     public MapRectangle? Bounds { get; }
+
+    /// <summary>Adapts copied map properties to native structured presentation for the caller's exact occurrence.</summary>
+    /// <param name="target">The current map selection already authorized by its provider and source owner.</param>
+    /// <returns>A bounded immutable document borrowing the same target and domain, without navigation links.</returns>
+    /// <exception cref="ArgumentNullException">The target is null.</exception>
+    /// <remarks>Legacy captions and values are already resolved display text and remain raw expressions.
+    /// The caller refreshes them after a language change. This method does not authorize selection,
+    /// acquire a source, infer references, or change the map's separate highlight bounds.</remarks>
+    public StructuredDocument ToDocument(InspectionTarget target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return new StructuredDocument(target.Domain, DocumentText.Raw(DisplayName), target,
+            properties: Properties.Select(static property => new DocumentProperty(
+                DocumentText.Raw(property.Key), DocumentText.Raw(property.Value))));
+    }
 }

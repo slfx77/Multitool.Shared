@@ -15,6 +15,7 @@ namespace Slfx77.Multitool.WinUI.Documents;
 public sealed partial class StructuredDetailsView : UserControl, IDisposable
 {
     private readonly HashSet<StructuredDetailsRowView> _realized = [];
+    private List<StructuredDetailRow> _rows = [];
     private StructuredDetailsRowView? _workflowHost;
     private StructuredDocument? _document;
     private Action<InspectionTarget>? _navigate;
@@ -25,6 +26,9 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private bool _active = true;
     private bool _disposed;
     private long _binding;
+
+    /// <summary>Whether to include the title row; embedded inspectors may supply a fixed external title before binding.</summary>
+    internal bool ShowTitle { get; set; } = true;
 
     /// <summary>Retained native application content, such as a dialogue player, within the details flow.</summary>
     public static readonly DependencyProperty WorkflowContentProperty = DependencyProperty.Register(
@@ -54,15 +58,28 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <exception cref="ObjectDisposedException">The control has retired.</exception>
     /// <exception cref="OperationCanceledException">The source has already retired.</exception>
     public void SetDocument(StructuredDocument document, Action<InspectionTarget>? navigate = null,
+        CancellationToken sourceCancellation = default) => SetDocument(document, false, navigate, sourceCancellation);
+
+    /// <summary>Installs a description with optional retention of the same occurrence's native presentation state.</summary>
+    /// <param name="document">Copied values and exact source/catalog identity.</param>
+    /// <param name="preserveView">Whether to retain rows and native view state for the same exact domain and nonnull target
+    /// when row kinds and reference-target topology are unchanged.</param>
+    /// <param name="navigate">The application's existing reference-navigation command.</param>
+    /// <param name="sourceCancellation">The existing source lifetime, not a new source owner.</param>
+    /// <exception cref="ObjectDisposedException">The control has retired.</exception>
+    /// <exception cref="OperationCanceledException">The source has already retired.</exception>
+    public void SetDocument(StructuredDocument document, bool preserveView, Action<InspectionTarget>? navigate = null,
         CancellationToken sourceCancellation = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(document);
         sourceCancellation.ThrowIfCancellationRequested();
+        var retain = preserveView && _document is { Target: { } previousTarget } previous &&
+            ReferenceEquals(previous.Domain, document.Domain) && previousTarget.Equals(document.Target);
         _sourceRetired.Dispose();
         var binding = ++_binding;
         _document = document; _navigate = navigate; _sourceCancellation = sourceCancellation;
-        RebuildRows();
+        RebuildRows(retain);
         _sourceRetired = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
             if (!_disposed && _binding == binding && sourceCancellation.IsCancellationRequested) Clear();
@@ -132,19 +149,46 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         if (ReferenceEquals(_workflowHost, host)) _workflowHost = null;
     }
 
-    /// <summary>Flattens bounded copied data into virtualized rows; no native element is created per source row.</summary>
-    private void RebuildRows()
+    /// <summary>Publishes bounded rows, retaining native containers only for an admitted unchanged topology.</summary>
+    /// <param name="preserveView">Whether the caller has already admitted the same exact domain and nonnull target.</param>
+    private void RebuildRows(bool preserveView = false)
     {
+        var rows = CreateRows();
+        if (preserveView && HasSameTopology(rows))
+        {
+            for (var index = 0; index < rows.Count; index++) _rows[index].UpdatePresentation(rows[index]);
+            foreach (var realized in _realized.ToArray()) realized.RefreshText();
+            return;
+        }
         _workflowHost?.ReleaseWorkflowContent();
+        _rows = rows;
+        Rows.ItemsSource = _rows;
+        if (_document is not null) Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
+    }
+
+    /// <summary>Checks every row before changing any retained presentation or reference authorization.</summary>
+    /// <param name="rows">The complete replacement presentation in flattened source order.</param>
+    /// <returns>Whether existing containers have the same roles and exact optional navigation targets.</returns>
+    private bool HasSameTopology(IReadOnlyList<StructuredDetailRow> rows)
+    {
+        if (_rows.Count != rows.Count) return false;
+        for (var index = 0; index < rows.Count; index++)
+            if (_rows[index].Kind != rows[index].Kind || !Equals(_rows[index].Target, rows[index].Target)) return false;
+        return true;
+    }
+
+    /// <summary>Flattens bounded copied data without creating native elements or modifying the currently displayed rows.</summary>
+    /// <returns>The complete candidate row presentation for the current immutable document.</returns>
+    private List<StructuredDetailRow> CreateRows()
+    {
         List<StructuredDetailRow> rows = [];
         if (_document is not { } document)
         {
             rows.Add(new(this, null, StructuredDetailRowKind.Title,
                 DocumentText.Resource("StructuredDetails.NothingSelected"), 0, sharedText: true));
-            Rows.ItemsSource = rows;
-            return;
+            return rows;
         }
-        AddRow(rows, StructuredDetailRowKind.Title, document.Title);
+        if (ShowTitle) AddRow(rows, StructuredDetailRowKind.Title, document.Title);
         if (document.Caption is { } caption) AddRow(rows, StructuredDetailRowKind.Caption, caption);
         foreach (var property in document.Facts) AddProperty(rows, property);
         if (WorkflowContent is not null) AddRow(rows, StructuredDetailRowKind.Workflow, DocumentText.Raw(""));
@@ -161,8 +205,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             AddRow(rows, StructuredDetailRowKind.Text, text);
         }
         if (document.Note is { } note) AddRow(rows, StructuredDetailRowKind.Note, note);
-        Rows.ItemsSource = rows;
-        Rows.ScrollIntoView(rows[0], ScrollIntoViewAlignment.Leading);
+        return rows;
     }
 
     /// <summary>Appends one copied display row in source order.</summary>

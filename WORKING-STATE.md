@@ -1,9 +1,34 @@
 # Current implementation work
 
-Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
-and Oregon Trail retain their pinned checkpoints.
+Updated September 15, 2026. AWE is the active application; Neversoft, Bethesda
+and Oregon Trail retain their pinned checkpoints. Claude continues the Codex thread's
+approved plan; do not run both agents against these checkouts at once.
 
-**Current batch: independent native animation and sprite timing.**
+**Current batch: native offscreen capture and the AWE `capture` CLI.** (Claude, taking over from Codex)
+Shared `af8e2c5` and AWE `5fa7300` are committed; AWE pins that exact Shared revision.
+Sourcing: BMT's `GpuOffscreenSceneTarget12`/`NifHeadlessRenderer` offscreen flow; NMT has no
+capture and OTV no 3D. Codex's uncommitted target/readback work was completed rather than
+replaced. Shared adds public `NativeSceneCapture` and `NativeSceneCaptureRequest`: a dedicated
+render thread with a reusable device renders a prepared scene into an owned target created as
+B8G8R8A8_UNorm_SRgb (matching the scene RTV), proves fence completion, reads back and returns
+straight-alpha RGBA. Requests carry size, an optional post-sampling camera policy, clip time with
+authored-duration looping, budgets and background alpha (premultiplied clear, linear unpremultiply).
+AWE `capture` renders admitted scenes natively. `--renderer auto` (default) falls back to the
+web viewer with the admission or failure reason on stderr; `native`/`web` require one renderer.
+`CaptureCameraPolicy` reproduces the web viewer's automatic framing, copied YXZ poses and clipping.
+`HeadlessCapture`, `mesh-viewer.html` and their guard tests stay until the fallback retires.
+
+Checks: 87 portable native tests, gallery and AWE portable builds, 44 focused AWE tests and the
+Release GUI build (37 warnings, none in changed files) pass. `CaptureAweCli2` runs the built CLI
+with both renderers on doors.omt shape 2, jimmyscratch.grn animated at 0.15 s, a copied pose and
+Level1. All exit 0 and native captures match the web captures' composition, apart from the web
+page's help overlay; requiring native for a .glb is rejected. `CaptureAweCli1` exposed a real
+defect: sampling a clip before constructing the renderer broke the image/pose domain check; fixed
+in `af8e2c5`. Not run: a D3D12 debug-layer pass (target and view formats now match by
+construction), and the auto fallback, for which no current corpus input is inadmissible.
+Next: close the native admission gaps that keep Models/Levels on the web fallback.
+
+**Previous batch: independent native animation and sprite timing.**
 Shared `e20f47c` and AWE `12990f3` are committed; AWE pins that exact Shared
 revision. The existing native clock now publishes clip-local position and
 double-precision absolute presentation time together. Automatic clip loops keep
@@ -319,8 +344,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `e20f47c`, branch `work/video-batch-v1` | One native clock with independently sampled effect time, atomically published with pose/normal results; affected portable tests pass |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `12990f3`, branch `migration/foundation-integration-v1`, Shared pin `e20f47c` | Native v9 preserves additive materials and independent sprite cycles; Release GUI build, focused tests and actual Level1 loop/seek/navigation/source-retirement interaction pass |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `af8e2c5`, branch `work/video-batch-v1` | Native offscreen capture (`NativeSceneCapture`) on the shared renderer; portable native tests and gallery build pass |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5fa7300`, branch `migration/foundation-integration-v1`, Shared pin `af8e2c5` | `capture` renders admitted scenes natively with web fallback; Release GUI build, focused tests and native-versus-web CLI captures pass |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,

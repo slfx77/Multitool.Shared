@@ -58,6 +58,10 @@ builds, PDB/source inventories, GUI probes or detailed evidence reports for ever
 small edit. Full analyzer, callable-review, cross-platform and release checks
 remain application gates; this changes cadence, not acceptance requirements.
 
+Native offscreen capture (Shared `af8e2c5`, AWE `5fa7300`) replaces the WebView renderer for
+admitted AWE `capture` inputs, with `--renderer auto` fallback. `CaptureAweCli2` matches the
+web captures on a door, animated and posed Granny model and Level1; see WORKING-STATE.md.
+
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
 scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,
 filtered-all and malformed exports retain expected pixels and browser state.

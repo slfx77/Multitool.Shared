@@ -55,3 +55,20 @@ contain the application's own movement/recovery implementations, without importe
 code or third-party attribution; their path history names the owner, slfx77. This
 scoped adaptation therefore uses the root 0BSD license, consistently with Core.
 This review does not change unrelated imported dependencies or application terms.
+
+## Camera-dependent scene presentation
+
+`Models/SceneNodePresentation.cs`, `SceneBillboardFacing.cs` and
+`ScenePresentationWorkspace.cs` retain AWE's normalized +Y-up, +Z-front behavior from
+`src/AweMultitool/Assets/mesh-viewer.html` (`collectBillboards`, `updateBillboards`,
+`collectSky`, `updateSky`), inspected at application checkpoint
+`6c06d164571630efa31a418bd02de292509cb229`. Axial yaw and full camera-plane orientation
+remain distinct. Sky retains authored offsets and follows the camera once per
+subtree. The extraction uses the existing portable pose without a browser engine.
+
+The comparison with BethesdaMultitool's `NifBillboardFacing.cs`, reference draw
+matrices and native sky shaders preserves an explicit boundary: NIF winding-based
+front detection, +Z-up erection, bounds-center pivots, minimum-arc modes and radial
+sky normalization are not substituted for AWE's different authored convention.
+This addition records implementation provenance; it does not change imported
+dependency licenses or expand the preceding scoped ownership decisions.

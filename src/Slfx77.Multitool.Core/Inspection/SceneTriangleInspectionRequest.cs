@@ -15,10 +15,12 @@ public sealed class SceneTriangleInspectionRequest
     /// <param name="expectedPoseVersion">Positive local version expected throughout the synchronous read.</param>
     /// <param name="ray">Immutable ray from an actual portable CameraFrame, including clipping distances.</param>
     /// <param name="faces">Explicit ordered world-winding face policy.</param>
+    /// <param name="presentation">Optional borrowed camera presentation, with its exact publication captured for this query.</param>
     /// <exception cref="ArgumentNullException">The domain, pose or ray is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The version or face policy is invalid.</exception>
     public SceneTriangleInspectionRequest(InspectionDomain domain, ScenePoseWorkspace pose,
-        long expectedPoseVersion, CameraRay ray, InspectionTriangleFaces faces)
+        long expectedPoseVersion, CameraRay ray, InspectionTriangleFaces faces,
+        ScenePresentationWorkspace? presentation = null)
     {
         ArgumentNullException.ThrowIfNull(domain);
         ArgumentNullException.ThrowIfNull(pose);
@@ -31,6 +33,8 @@ public sealed class SceneTriangleInspectionRequest
         ExpectedPoseVersion = expectedPoseVersion;
         Ray = ray;
         Faces = faces;
+        Presentation = presentation;
+        ExpectedPresentationVersion = presentation?.Version ?? 0;
     }
 
     /// <summary>Gets the exact stable query domain.</summary>
@@ -43,4 +47,8 @@ public sealed class SceneTriangleInspectionRequest
     public CameraRay Ray { get; }
     /// <summary>Gets the explicit geometric world-winding policy.</summary>
     public InspectionTriangleFaces Faces { get; }
+    /// <summary>The optional borrowed camera presentation used for both displayed geometry and this query.</summary>
+    public ScenePresentationWorkspace? Presentation { get; }
+    /// <summary>The exact presentation revision, including camera-only changes, captured when the request was created.</summary>
+    public long ExpectedPresentationVersion { get; }
 }

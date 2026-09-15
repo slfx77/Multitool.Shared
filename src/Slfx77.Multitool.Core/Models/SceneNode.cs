@@ -12,12 +12,14 @@ public sealed class SceneNode
     /// <param name="meshIndex">An optional reusable mesh index.</param>
     /// <param name="extrasJson">Optional object-shaped source metadata copied independently.</param>
     /// <param name="skinIndex">An optional skin palette bound to this mesh instance.</param>
+    /// <param name="presentation">Optional camera-dependent presentation; null preserves ordinary geometry.</param>
     /// <remarks>Numeric values and document-relative references are checked by <see cref="SceneValidation.Validate"/>.</remarks>
     /// <exception cref="ArgumentNullException">The label is null.</exception>
     /// <exception cref="ArgumentException">Metadata is valid JSON but is not an object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public SceneNode(string name, Matrix4x4 localTransform, IEnumerable<int>? children = null,
-        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null)
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
+        SceneNodePresentation? presentation = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -25,6 +27,7 @@ public sealed class SceneNode
         Children = SceneCollections.Copy(children ?? []);
         MeshIndex = meshIndex;
         SkinIndex = skinIndex;
+        Presentation = presentation;
         ExtrasJson = SceneCollections.Extras(extrasJson);
     }
 
@@ -35,10 +38,12 @@ public sealed class SceneNode
     /// <param name="meshIndex">An optional reusable mesh index.</param>
     /// <param name="extrasJson">Optional object-shaped source metadata.</param>
     /// <param name="skinIndex">An optional skin index bound to this mesh instance.</param>
+    /// <param name="presentation">Optional camera-dependent presentation inherited by descendants.</param>
     /// <remarks>The hierarchy uses these components for child transforms even when the node itself contains a skinned mesh.</remarks>
     public SceneNode(string name, SceneTrs transform, IEnumerable<int>? children = null,
-        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null)
-        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex)
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
+        SceneNodePresentation? presentation = null)
+        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex, presentation)
     {
         LocalTrs = transform;
     }
@@ -55,6 +60,8 @@ public sealed class SceneNode
     public int? MeshIndex { get; }
     /// <summary>The exact skin palette used by this mesh instance, or no skin.</summary>
     public int? SkinIndex { get; }
+    /// <summary>Optional explicit camera-facing and camera-centered presentation, independent of source metadata.</summary>
+    public SceneNodePresentation? Presentation { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

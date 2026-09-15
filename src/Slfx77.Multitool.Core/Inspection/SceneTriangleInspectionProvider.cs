@@ -6,7 +6,8 @@ namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Queries complete posed world triangles with one selectable target per original node placement.</summary>
 /// <remarks>This geometric provider ignores material/vertex/texture alpha, application visibility,
-/// renderer DoubleSided/reflection policy and object occlusion. It adds no collision/bounds fallback.
+/// renderer DoubleSided/reflection policy and object occlusion. Optional presentation applies the
+/// exact camera correction and excludes sky. It adds no collision/bounds fallback.
 /// Callers serialize pose reads with sampling and retirement; local versions are not lifetime locks.
 /// Preparation costs O(instances); querying costs O(instances + triangles + hits log hits), with
 /// O(hits) temporary/result storage. All counts are bounded by explicit limits; no vertex copy is made.</remarks>
@@ -119,14 +120,25 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var instance = _instances[instanceIndex];
+                if (context.Presentation?.IsSky(instance.NodeIndex) == true) { instanceIndex++; continue; }
+                var correction = context.Presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
+                var corrected = correction != Matrix4x4.Identity;
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
                 var positions = context.Pose.GetWorldPositions(instanceIndex).Span;
                 if (positions.Length != primitive.Vertices.Count) throw new ArgumentException("Inspection position domain differs from its source.", nameof(context));
                 for (var offset = 0; offset < primitive.Indices.Count; offset += 3)
                 {
                     if ((offset / 3 & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    if (!SceneTriangleIntersection.TryIntersect(context.Ray, positions[primitive.Indices[offset]],
-                        positions[primitive.Indices[offset + 1]], positions[primitive.Indices[offset + 2]], context.Faces,
+                    var a = positions[primitive.Indices[offset]];
+                    var b = positions[primitive.Indices[offset + 1]];
+                    var c = positions[primitive.Indices[offset + 2]];
+                    if (corrected)
+                    {
+                        a = Vector3.Transform(a, correction);
+                        b = Vector3.Transform(b, correction);
+                        c = Vector3.Transform(c, correction);
+                    }
+                    if (!SceneTriangleIntersection.TryIntersect(context.Ray, a, b, c, context.Faces,
                         out var distance, out var position) || distance >= bestDistance) continue;
                     bestDistance = distance;
                     bestPosition = position;
@@ -147,6 +159,7 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         cancellationToken.ThrowIfCancellationRequested();
         var owned = Array.AsReadOnly(results.ToArray());
         if (context.Pose.Version != context.ExpectedPoseVersion) throw new InvalidOperationException("Inspection pose changed during the query.");
+        RequirePresentation(context);
         cancellationToken.ThrowIfCancellationRequested();
         return owned;
     }
@@ -162,11 +175,25 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         if (!ReferenceEquals(pose.Document, Document) || pose.SceneIndex != SceneIndex || pose.Instances.Count != _instances.Length)
             throw new ArgumentException("Inspection pose belongs to another document or scene layout.", nameof(context));
         if (!pose.HasPose || pose.Version != context.ExpectedPoseVersion) throw new InvalidOperationException("Inspection requires the expected complete pose.");
+        RequirePresentation(context);
         for (var index = 0; index < _instances.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (pose.Instances[index] != _instances[index]) throw new ArgumentException("Inspection instance identity differs.", nameof(context));
         }
+    }
+
+    /// <summary>Rejects stale camera corrections and alternate pose banks even when their local versions happen to match.</summary>
+    /// <param name="context">The exact borrowed pose and optional presentation captured together.</param>
+    /// <exception cref="InvalidOperationException">The presentation changed, is unpublished or belongs to another pose.</exception>
+    private static void RequirePresentation(SceneTriangleInspectionRequest context)
+    {
+        if (context.Presentation is not { } presentation) return;
+        presentation.RequireCurrent();
+        if (!ReferenceEquals(presentation.Pose, context.Pose) ||
+            presentation.PoseVersion != context.ExpectedPoseVersion ||
+            presentation.Version != context.ExpectedPresentationVersion)
+            throw new InvalidOperationException("Inspection requires the exact pose and camera presentation captured by its request.");
     }
 
     /// <summary>Defends the existing camera-ray contract without changing its direction or clipping interval.</summary>

@@ -14,6 +14,7 @@ public sealed class SceneSurfaceQuery
     private readonly SceneDocument _document;
     private readonly int _scene;
     private readonly ScenePoseInstance[] _instances;
+    private readonly bool[] _included;
     private readonly Vector3[] _minimum;
     private readonly Vector3[] _maximum;
     private ScenePoseWorkspace? _cachedPose;
@@ -25,6 +26,16 @@ public sealed class SceneSurfaceQuery
     /// <param name="cancellationToken">Cancellation observed during preflight and copying.</param>
     /// <exception cref="InvalidOperationException">The selected scene exceeds its triangle budget.</exception>
     public SceneSurfaceQuery(ScenePoseWorkspace layout, int maximumTriangles,
+        CancellationToken cancellationToken = default) : this(layout, maximumTriangles, null, cancellationToken) { }
+
+    /// <summary>Preflights collision geometry and snapshots one admission decision per original source instance.</summary>
+    /// <param name="layout">Validated selected scene layout; a published pose is not yet required.</param>
+    /// <param name="maximumTriangles">Positive scan limit applied to the unchanged original triangle domain.</param>
+    /// <param name="includeNode">Optional source-node policy evaluated once per instance; null includes every instance.
+    /// Decisions remain fixed independently of subsequent callback state. Callback failures propagate.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout preflight, copying and policy evaluation.</param>
+    /// <exception cref="InvalidOperationException">The original selected domain exceeds its triangle budget.</exception>
+    public SceneSurfaceQuery(ScenePoseWorkspace layout, int maximumTriangles, Func<int, bool>? includeNode,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(layout);
@@ -41,6 +52,12 @@ public sealed class SceneSurfaceQuery
                 throw new InvalidOperationException("The selected collision geometry exceeds its triangle budget.");
         }
         _instances = layout.Instances.ToArray();
+        _included = new bool[_instances.Length];
+        for (var index = 0; index < _instances.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            _included[index] = includeNode?.Invoke(_instances[index].NodeIndex) ?? true;
+        }
         _minimum = new Vector3[_instances.Length];
         _maximum = new Vector3[_instances.Length];
         cancellationToken.ThrowIfCancellationRequested();
@@ -78,6 +95,7 @@ public sealed class SceneSurfaceQuery
         for (var instanceIndex = 0; instanceIndex < _instances.Length; instanceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (!_included[instanceIndex]) continue;
             if (!IntersectsBounds(origin, direction, nearest, _minimum[instanceIndex], _maximum[instanceIndex])) continue;
             var instance = _instances[instanceIndex];
             var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
@@ -122,6 +140,7 @@ public sealed class SceneSurfaceQuery
         {
             token.ThrowIfCancellationRequested();
             var instance = _instances[index];
+            if (!_included[index]) continue;
             var positions = pose.GetWorldPositions(index).Span;
             var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var min = new Vector3(float.PositiveInfinity);

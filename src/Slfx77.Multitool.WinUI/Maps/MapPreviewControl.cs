@@ -402,6 +402,6 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         Clear(); Unmount(); _disposed = true;
         Loaded -= OnLoaded; Unloaded -= OnUnloaded; _surface.SizeChanged -= SurfaceSizeChanged;
         if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
-        _localization = null; _inspection.IsEnabled = false;
+        _localization = null;
     }
 }

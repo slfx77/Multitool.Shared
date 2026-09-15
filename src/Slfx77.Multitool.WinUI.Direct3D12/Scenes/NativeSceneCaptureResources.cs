@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -6,6 +7,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>The capture gate serializes access. Native release runs on the render thread; source release
 /// is asynchronous. Native owners support partial-disposal retry; arbitrary source disposal runs once.</remarks>
 /// <param name="source">The prepared input retained until all native readers have been released.</param>
+[SuppressMessage("Design", "CA1001", Justification = "ReleaseNative requires render-thread retirement proof before ReleaseSourceAsync; a generic Dispose cannot safely perform these two stages.")]
 internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
 {
     private readonly RetiredResourceDisposal _native = new();

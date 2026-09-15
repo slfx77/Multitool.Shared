@@ -6,6 +6,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Exercises capture ownership when retirement or staged disposal cannot finish immediately.</summary>
 public sealed class NativeSceneCaptureResourcesTests
 {
+    private static readonly string[] RetiredOrder = ["proof", "readback", "renderer", "source"];
+    private static readonly string[] PartialOrder = ["proof", "readback", "sibling"];
+    private static readonly string[] RetriedOrder = ["proof", "readback", "sibling", "readback", "target", "renderer", "source"];
+
     /// <summary>An uncertain fence retains both native readers and source until a later proof succeeds.</summary>
     [Fact]
     public async Task UncertainRetirementReleasesNothingAndCanBeRetried()
@@ -30,7 +34,7 @@ public sealed class NativeSceneCaptureResourcesTests
         resources.ReleaseNative(() => releases.Add("proof"));
         await resources.ReleaseSourceAsync();
 
-        Assert.Equal(new[] { "proof", "readback", "renderer", "source" }, releases.ToArray());
+        Assert.Equal(RetiredOrder, releases.ToArray());
         Assert.Equal(1, source.AsyncReleaseCount);
     }
 
@@ -57,7 +61,7 @@ public sealed class NativeSceneCaptureResourcesTests
 
         Assert.Throws<AggregateException>(() => resources.ReleaseNative(() => releases.Add("proof")));
         Assert.Throws<InvalidOperationException>(() => { _ = resources.ReleaseSourceAsync(); });
-        Assert.Equal(new[] { "proof", "readback", "sibling" }, releases.ToArray());
+        Assert.Equal(PartialOrder, releases.ToArray());
         Assert.Equal(0, target.ReleaseCount);
         Assert.Equal(0, renderer.ReleaseCount);
         Assert.Equal(0, source.AsyncReleaseCount);
@@ -68,7 +72,7 @@ public sealed class NativeSceneCaptureResourcesTests
         resources.ReleaseNative(() => throw new InvalidOperationException("Retirement was already proven."));
         await resources.ReleaseSourceAsync();
 
-        Assert.Equal(new[] { "proof", "readback", "sibling", "readback", "target", "renderer", "source" }, releases.ToArray());
+        Assert.Equal(RetriedOrder, releases.ToArray());
         Assert.Equal(2, readback.ReleaseCount);
         Assert.Equal(1, sibling.ReleaseCount);
         Assert.Equal(1, target.ReleaseCount);

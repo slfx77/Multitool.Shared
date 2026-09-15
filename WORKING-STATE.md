@@ -9,7 +9,48 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: reproducible native capture commands.**
+**Latest completed batch: shared native 2D maps and AWE Scenes/Gen4 adoption.**
+Implementation is in the existing `media-process-v1` Shared checkout and AWE's
+`migration/foundation-integration-v1` checkout listed below. Shared `7edec01` and
+AWE `dc37e2b` are committed; AWE pins that Shared revision. Current files are
+`Core/Maps`, `WinUI/Maps`, the shared dependency/lock files and map tests; AWE changes
+are `Core/Presentation/Maps`, Scenes/Gen4 panes and their adapter tests. This adds
+native raster/vector presentation, Bethesda-style navigation, source-bound
+inspection/history, explicit coordinates and retained view state. Existing AWE
+compositors/exporters remain the game-specific adapters. Scene picking reports
+bounds, without claiming alpha/occlusion fidelity. Gen4 reads original cell values
+even beneath displayed object markers. AWE remains the only migrating application.
+
+The scoped checks pass 21 portable map contract/navigation tests, six AWE adapter
+tests and 11 pixel-conversion tests. The final AWE Windows Release build passes
+with 41 warnings; new map diagnostics are resolved. Actual AWE `dc37e2b` / Shared
+`7edec01` opens the synthetic two-layer room and an existing Nighty Nightmare level.
+Both panes pass click inspection, wheel zoom, drag suppression, camera/selection
+retention through Settings navigation, fit restoration and normal exit. Gen4 also
+retains camera and cell selection through object-marker recomposition. The four
+retained before/after captures were inspected. Both implementation checkouts and
+the adopted submodule are clean.
+
+Initial compilation exposed missing test imports and two WinUI type errors, now
+corrected. Actual rendering then exposed unsupported straight-alpha bitmap upload.
+The renderer now uses Shared's existing premultiplied BGRA conversion with bounded
+cancellation, without another application conversion loop. One subsequent GUI
+helper stopped after another window took foreground focus; a fresh bounded run
+passed. Small receipts/captures are under `TestOutput/archive-waveform-20260914/`
+`Maps*`, `MapScenesGui*` and `MapGen4Gui01`. Core tests were built at `acee5a3`, AWE
+adapter tests at `626f2fc` / `369f528`, and pixel tests at final Shared `7edec01`;
+later changes to their consumers do not constitute reruns of those earlier tests.
+
+This completes the two raster-map consumer integrations for this batch. Richer
+shared layer/vector fixtures, full keyboard/localization/DPI and source-replacement
+GUI checks, exact scene alpha/occlusion picking, 2D-to-3D consumer focus and actor
+portraits remain open. The next implementation follows AWE's retained native
+workflow checklist; other applications remain pinned. Win2D 1.4.0 is pinned;
+its binary EULA link no longer resolves to the terms, so distribution evidence is
+explicitly incomplete in `WinUI/Maps/NOTICE.md`. No backups or corpus/payload copies
+were created; the generated scene fixture occupies about 7 KB.
+
+**Previous batch: reproducible native capture commands.**
 Shared `827bd1f` and AWE `45fde23` are committed; AWE pins that exact Shared revision.
 The native Save image dropdown adds **Copy capture command**, also bound to P when
 the viewport has keyboard focus. Shared owns the source-independent camera basis,

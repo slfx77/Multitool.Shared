@@ -47,6 +47,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly RetiredResourceDisposal _resources = new();
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private ID3D12RootSignature? _rootSignature;
+    private ID3D12PipelineState? _selectionPipeline;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _stopping;
@@ -63,6 +64,7 @@ internal sealed class ScenePipelineResources : IDisposable
             var slot = index;
             _resources.Add(() => ReleasePipeline(slot), "native scene pipeline");
         }
+        _resources.Add(ReleaseSelectionPipeline, "native selection pipeline");
         _resources.Add(ReleaseRootSignature, "native scene root signature", 1);
     }
 
@@ -75,6 +77,16 @@ internal sealed class ScenePipelineResources : IDisposable
         {
             VerifyReady();
             return _rootSignature!;
+        }
+    }
+
+    /// <summary>Gets the borrowed final-pass selection pipeline with depth testing and writing disabled.</summary>
+    internal ID3D12PipelineState SelectionPipeline
+    {
+        get
+        {
+            VerifyReady();
+            return _selectionPipeline!;
         }
     }
 
@@ -110,6 +122,9 @@ internal sealed class ScenePipelineResources : IDisposable
                 }
             }
         }
+        _selectionPipeline = _device.Device.CreateGraphicsPipelineState(CreateSelectionDescription(
+            SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
+            SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
         _initialized = true;
     }
 
@@ -232,6 +247,25 @@ internal sealed class ScenePipelineResources : IDisposable
         };
     }
 
+    /// <summary>Applies Bethesda's final, depth-independent line policy using the existing root-constant layout.</summary>
+    /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
+    /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
+    /// <returns>A single-sample line pipeline using the scene's sRGB output and depth attachment formats.</returns>
+    private GraphicsPipelineStateDescription CreateSelectionDescription(byte[] vertexShader, byte[] pixelShader)
+    {
+        var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true);
+        var blend = description.BlendState;
+        blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
+        description.BlendState = blend;
+        var rasterizer = description.RasterizerState;
+        rasterizer.AntialiasedLineEnable = true;
+        description.RasterizerState = rasterizer;
+        description.InputLayout = new InputLayoutDescription(
+            new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, 0, 0));
+        description.PrimitiveTopologyType = PrimitiveTopologyType.Line;
+        return description;
+    }
+
     /// <summary>Configures straight-alpha blending only for Blend; opaque and mask fragments replace destination values.</summary>
     /// <param name="alphaMode">Validated source material alpha behavior.</param>
     /// <returns>One target with RGB source-alpha blending and source-one alpha accumulation when blending is enabled.</returns>
@@ -268,6 +302,13 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         _pipelines[index]?.Dispose();
         _pipelines[index] = null;
+    }
+
+    /// <summary>Releases the retired selection PSO, retaining its handle when native release fails.</summary>
+    private void ReleaseSelectionPipeline()
+    {
+        _selectionPipeline?.Dispose();
+        _selectionPipeline = null;
     }
 
     /// <summary>Releases the root signature only after every dependent pipeline has retired successfully.</summary>

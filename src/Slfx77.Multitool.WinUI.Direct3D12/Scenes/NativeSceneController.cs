@@ -678,6 +678,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         _notificationQueued = true;
         if (!_host.DispatcherQueue.TryEnqueue(() =>
             {
+                SynchronizeInspectionOutline();
                 _notificationQueued = false;
                 if (StateChanged is not { } handlers) return;
                 foreach (EventHandler handler in handlers.GetInvocationList())
@@ -686,6 +687,17 @@ internal sealed class NativeSceneController : IAsyncDisposable
                     catch (Exception) { /* Observers cannot change resource-release permission. */ }
                 }
             })) _notificationQueued = false;
+    }
+
+    /// <summary>Copies the live source's existing selection to its renderer after native callbacks finish.</summary>
+    /// <remarks>Source retirement never touches an old renderer. Coalescing keeps this update outside
+    /// sampling and frame recording; selection changes invalidate a frame without restarting playback.</remarks>
+    private void SynchronizeInspectionOutline()
+    {
+        if (_current is not { } request || !IsInspectionSourceCurrent(request) ||
+            request.Playback is not { State: NativeViewportRenderState.Ready } playback) return;
+        try { playback.SetSelection(_inspection?.Snapshot().SelectedNodeIndex); }
+        catch (Exception failure) { _failure = failure; }
     }
 
     /// <summary>Publishes shutdown before callbacks, retires all requests and drains outstanding operations.</summary>

@@ -31,6 +31,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private SceneTextureResources? _textures;
     private ScenePipelineResources? _pipeline;
     private SceneFrameTargets? _targets;
+    private SceneSelectionOverlay? _selectionOverlay;
+    private int? _selectedNodeIndex;
+    private bool _selectionDirty = true;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _operating;
@@ -122,6 +125,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Changes only the outline's original node index within this renderer's exact source document.</summary>
+    /// <param name="nodeIndex">Selected placement, or null to remove the outline.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The index is outside this source's nodes.</exception>
+    /// <exception cref="InvalidOperationException">The renderer is operating, faulted or accessed from another thread.</exception>
+    internal void SetSelection(int? nodeIndex)
+    {
+        VerifyIdle();
+        if (nodeIndex is { } node && (uint)node >= (uint)_pose.Document.Nodes.Count)
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if (_selectedNodeIndex == nodeIndex) return;
+        _selectedNodeIndex = nodeIndex;
+        _selectionDirty = true;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Publishes each native owner before allocating its resources under the borrowed graphics lease.</summary>
     /// <param name="graphics">The actual Direct3D12 lease retained by the containing viewport session.</param>
     /// <exception cref="ArgumentException">The lease is not the required native backend.</exception>
@@ -140,9 +158,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             CaptureSample();
             VerifySamples();
             var device = _graphics.Device;
+            var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
+            if (selectionBytes > _budget.GeometryBytes)
+                throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
             _geometry = new SceneGeometryBuffers(device, _pose);
             _resources.Add(_geometry, "scene geometry");
-            _geometry.Initialize(_budget.GeometryBytes, default);
+            _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
+            _selectionOverlay = new SceneSelectionOverlay(device);
+            _resources.Add(_selectionOverlay, "scene selection outline");
+            _selectionOverlay.Initialize();
             _textures = new SceneTextureResources(device, _pixels);
             _resources.Add(_textures, "scene textures");
             _textures.Initialize(_budget.TextureBytes, default);
@@ -198,6 +222,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 }
                 _order.Update(_parameters, _presentation);
                 _orderDirty = false;
+                _selectionDirty = true;
+            }
+            if (_selectionDirty)
+            {
+                _selectionOverlay!.Prepare(_pose, _selectedNodeIndex, _presentation);
+                _selectionDirty = false;
             }
             _targets!.Prepare(native, _budget.DepthBytes);
             var device = _graphics.Device;
@@ -213,6 +243,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
             commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
             foreach (var instance in _order.Indices) Draw(commands, instance);
+            _selectionOverlay!.Draw(commands, _pipeline, _parameters.ViewProjection);
             device.Present(native);
             _textures.CompleteUploads();
             PresentedPoseVersion = version;

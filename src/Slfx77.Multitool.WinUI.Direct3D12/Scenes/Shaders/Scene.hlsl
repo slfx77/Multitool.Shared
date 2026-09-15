@@ -22,6 +22,18 @@ SamplerState NormalSampler : register(s1);
 Texture2D<float4> OcclusionTexture : register(t2);
 SamplerState OcclusionSampler : register(s2);
 
+// Selection uses the scene's matrix/color constants, without material or texture sampling.
+float4 VSSelection(float3 position : POSITION0) : SV_POSITION
+{
+    return mul(float4(position, 1.0f), ViewProjection);
+}
+
+// Drawn last with Bethesda's depth-independent line policy.
+float4 PSSelection() : SV_TARGET
+{
+    return BaseColor;
+}
+
 struct VertexInput
 {
     float3 Position : POSITION0;

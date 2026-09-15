@@ -94,7 +94,7 @@ internal sealed class NativeSceneInspectionState
         }
         _presentation?.Update(pose, camera, cancellationToken);
         var query = new SceneTriangleInspectionRequest(_provider.Domain, pose, poseVersion,
-            camera.CreateRay(position), faces, _presentation);
+            camera.CreateRay(position), faces, _presentation, preferExternalHits: true);
         return _provider.Query(query, cancellationToken);
     }
 

@@ -93,6 +93,14 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         NotifyState();
     }
 
+    /// <summary>Forwards the existing inspection selection without changing pose, camera or playback position.</summary>
+    /// <param name="nodeIndex">Original node in the exact retained source, or null to clear its outline.</param>
+    internal void SetSelection(int? nodeIndex)
+    {
+        VerifyIdle();
+        if (!_sourceCancellation.IsCancellationRequested) _renderer.SetSelection(nodeIndex);
+    }
+
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>
     /// <param name="cancellationToken">Additional cancellation for this synchronous UI-thread sample.</param>
     /// <returns>True only after both position and normal preparation publish successfully.</returns>

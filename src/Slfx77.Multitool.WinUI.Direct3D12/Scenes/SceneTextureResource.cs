@@ -43,13 +43,14 @@ internal sealed class SceneTextureResource(Direct3D12Device device, SceneTexture
         }
     }
 
-    /// <summary>Records one upload and transition on the containing graph's already-admitted current recorder.</summary>
+    /// <summary>Records every admitted mip upload and one transition on the containing graph's current recorder.</summary>
     /// <param name="commands">The exact shared recorder verified by the containing texture graph.</param>
     /// <remarks>The containing owner prevents retries after partial recording; no queue or submission is created here.</remarks>
     internal void RecordUpload(ID3D12GraphicsCommandList commands)
     {
-        commands.CopyTextureRegion(new TextureCopyLocation(Resource, 0), 0, 0, 0,
-            new TextureCopyLocation(upload.Resource, allocation.Footprint));
+        for (var mip = 0; mip < allocation.Mips.Count; mip++)
+            commands.CopyTextureRegion(new TextureCopyLocation(Resource, checked((uint)mip)), 0, 0, 0,
+                new TextureCopyLocation(upload.Resource, allocation.Mips[mip].Footprint));
         commands.ResourceBarrierTransition(Resource, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
     }
 

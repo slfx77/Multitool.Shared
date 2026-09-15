@@ -15,7 +15,7 @@ internal static class GlbMaterialReader
         {
             context.Check();
             result.Add(new SceneSampler(Wrap(GlbJson.Int(sampler, "wrapS", 10497)), Wrap(GlbJson.Int(sampler, "wrapT", 10497)),
-                Filter(GlbJson.Int(sampler, "minFilter", 0)), Filter(GlbJson.Int(sampler, "magFilter", 0))));
+                MinFilter(sampler), MagFilter(sampler)));
         }
         result.Add(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat));
         return result;
@@ -103,11 +103,29 @@ internal static class GlbMaterialReader
         _ => throw new InvalidDataException("Unknown glTF texture wrapping mode.")
     };
 
-    /// <summary>Preserves represented filters; explicit mip filtering requires a richer sampler contract.</summary>
-    private static SceneTextureFilter Filter(int value) => value switch
+    /// <summary>Preserves each minification policy, including independent texel and mip-level interpolation.</summary>
+    private static SceneTextureFilter MinFilter(JsonElement sampler)
     {
-        0 => SceneTextureFilter.Automatic, 9728 => SceneTextureFilter.Nearest, 9729 => SceneTextureFilter.Linear,
-        9984 or 9985 or 9986 or 9987 => throw new NotSupportedException("Explicit glTF mip filtering is not represented by SceneSampler yet."),
-        _ => throw new InvalidDataException("Unknown glTF texture filtering mode.")
-    };
+        if (!sampler.TryGetProperty("minFilter", out var value)) return SceneTextureFilter.Automatic;
+        return value.GetInt32() switch
+        {
+            9728 => SceneTextureFilter.Nearest, 9729 => SceneTextureFilter.Linear,
+            9984 => SceneTextureFilter.NearestMipmapNearest,
+            9985 => SceneTextureFilter.LinearMipmapNearest,
+            9986 => SceneTextureFilter.NearestMipmapLinear,
+            9987 => SceneTextureFilter.LinearMipmapLinear,
+            _ => throw new InvalidDataException("Unknown glTF texture minification mode.")
+        };
+    }
+
+    /// <summary>Rejects mip-level selection in magnification, where glTF permits only nearest or linear interpolation.</summary>
+    private static SceneTextureFilter MagFilter(JsonElement sampler)
+    {
+        if (!sampler.TryGetProperty("magFilter", out var value)) return SceneTextureFilter.Automatic;
+        return value.GetInt32() switch
+        {
+            9728 => SceneTextureFilter.Nearest, 9729 => SceneTextureFilter.Linear,
+            _ => throw new InvalidDataException("Invalid glTF texture magnification mode.")
+        };
+    }
 }

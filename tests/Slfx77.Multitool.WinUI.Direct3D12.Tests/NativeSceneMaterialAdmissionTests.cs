@@ -206,7 +206,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         foreach (var wrapU in Enum.GetValues<SceneTextureWrap>())
         foreach (var wrapV in Enum.GetValues<SceneTextureWrap>())
         foreach (var min in Enum.GetValues<SceneTextureFilter>())
-        foreach (var mag in Enum.GetValues<SceneTextureFilter>())
+        foreach (var mag in new[] { SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear })
         {
             var sampler = new SceneSampler(wrapU, wrapV, min, mag);
             NativeSceneMaterialAdmission.Validate(Workspace(Document(material, sampler: sampler)),

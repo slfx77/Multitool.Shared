@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images;
 using Windows.Graphics.Imaging;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -10,18 +11,23 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>PNG metadata does not alter texture colors or orientation. RGB bytes are interpreted as
 /// sRGB for base color/emission and linear UNORM for normal/occlusion/metallic-roughness/specular maps; alpha remains linear.
 /// Each selected image identity is decoded once even when several map roles reference it. The first
-/// PNG frame is used without resizing, atlas padding, mip generation or deduplication by label or contents.</remarks>
+/// PNG frame retains its original dimensions. Explicit mip samplers prepare complete lower levels;
+/// color and data roles use separate filtering interpretations while sharing the original level zero.</remarks>
 internal sealed class SceneTexturePixels
 {
+    private readonly IReadOnlyDictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>> _mipChains;
     /// <summary>Retains only privately produced images and their exact document identity.</summary>
     /// <param name="pose">The validated pose workspace defining the selected material/image domain.</param>
     /// <param name="images">Private images indexed by original source image index.</param>
     /// <param name="pixelBytes">Checked retained RGBA8 payload bytes, excluding object headers and native decoder storage.</param>
-    private SceneTexturePixels(ScenePoseWorkspace pose, Dictionary<int, DecodedImage> images, long pixelBytes)
+    /// <param name="mipChains">Private requested color/data chains, each borrowing its already owned level zero.</param>
+    private SceneTexturePixels(ScenePoseWorkspace pose, Dictionary<int, DecodedImage> images, long pixelBytes,
+        Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>> mipChains)
     {
         Pose = pose;
         Images = new ReadOnlyDictionary<int, DecodedImage>(images);
         PixelBytes = pixelBytes;
+        _mipChains = mipChains;
     }
 
     /// <summary>Gets the exact selected pose domain used to prepare these immutable image bindings.</summary>
@@ -30,6 +36,14 @@ internal sealed class SceneTexturePixels
     internal IReadOnlyDictionary<int, DecodedImage> Images { get; }
     /// <summary>Gets retained decoded pixel payload, excluding headers, borrowed document images and decoder intermediates.</summary>
     internal long PixelBytes { get; }
+
+    /// <summary>Returns the exact prepared interpretation, or the original single level when that role needs no mips.</summary>
+    /// <param name="imageIndex">A selected original image identity.</param>
+    /// <param name="linear">True for data channels; false for sRGB color and emission.</param>
+    /// <returns>Borrowed immutable level descriptions in descending size, including original level zero.</returns>
+    /// <exception cref="KeyNotFoundException">The image was not selected for preparation.</exception>
+    internal IReadOnlyList<DecodedImage> GetMipLevels(int imageIndex, bool linear) =>
+        _mipChains.TryGetValue((imageIndex, linear), out var levels) ? levels : [Images[imageIndex]];
 
     /// <summary>Admits selected native materials and referenced PNG data before Windows reconstructs image pixels.</summary>
     /// <param name="pose">An already validated scene/instance domain; sampling an animation is not required.</param>
@@ -56,23 +70,24 @@ internal sealed class SceneTexturePixels
         ArgumentOutOfRangeException.ThrowIfNegative(maximumPixelBytes);
         cancellationToken.ThrowIfCancellationRequested();
         NativeSceneMaterialAdmission.Validate(pose, cancellationToken);
-        var selected = new SortedSet<int>();
+        var selected = new SortedDictionary<int, SceneTextureMipUsage>();
         foreach (var instance in pose.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             var material = pose.Document.Materials[materialIndex];
-            if (material.Texture is { } color) selected.Add(color.ImageIndex);
-            if (material.NormalTexture is { } normal) selected.Add(normal.ImageIndex);
-            if (material.OcclusionTexture is { } occlusion) selected.Add(occlusion.ImageIndex);
-            if (material.MetallicRoughnessTexture is { } metalRough) selected.Add(metalRough.ImageIndex);
-            if (material.SpecularTexture is { } specular) selected.Add(specular.ImageIndex);
-            if (material.EmissiveTexture is { } emissive) selected.Add(emissive.ImageIndex);
+            AddImage(pose.Document, selected, material.Texture, SceneTextureMipUsage.Color);
+            AddImage(pose.Document, selected, material.NormalTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.OcclusionTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.MetallicRoughnessTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.SpecularTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.EmissiveTexture, SceneTextureMipUsage.Color);
         }
         var images = new Dictionary<int, DecodedImage>();
+        var chains = new Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>>();
         long pixelBytes = 0;
-        foreach (var imageIndex in selected)
+        foreach (var (imageIndex, mipUsage) in selected)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var image = pose.Document.Images[imageIndex];
@@ -80,6 +95,12 @@ internal sealed class SceneTexturePixels
                 throw new InvalidDataException($"Scene image {imageIndex} exceeds the encoded-image limit.");
             var encoded = image.CopyContent();
             var (expectedWidth, expectedHeight, bytes) = ScenePngAdmission.Validate(encoded, maximumPixelBytes - pixelBytes, cancellationToken);
+            var extraBytes = RgbaMipChain.GetAdditionalByteCount(checked((int)expectedWidth), checked((int)expectedHeight));
+            var variants = ((mipUsage & SceneTextureMipUsage.Color) != 0 ? 1 : 0) +
+                ((mipUsage & SceneTextureMipUsage.Data) != 0 ? 1 : 0);
+            var retainedBytes = checked(bytes + extraBytes * variants);
+            if (retainedBytes > maximumPixelBytes - pixelBytes)
+                throw new InvalidDataException($"Scene image {imageIndex} and its required mip chains exceed the decoded-pixel limit.");
             using var stream = new MemoryStream(encoded, writable: false);
             using var nativeStream = stream.AsRandomAccessStream();
             var decoder = await BitmapDecoder.CreateAsync(BitmapDecoder.PngDecoderId, nativeStream)
@@ -96,10 +117,28 @@ internal sealed class SceneTexturePixels
             var rgba = pixels.DetachPixelData();
             if (rgba.LongLength != bytes)
                 throw new InvalidDataException($"Scene image {imageIndex} has unexpected decoded dimensions.");
-            images.Add(imageIndex, new DecodedImage(checked((int)width), checked((int)height), rgba));
-            pixelBytes = checked(pixelBytes + bytes);
+            var decoded = new DecodedImage(checked((int)width), checked((int)height), rgba);
+            images.Add(imageIndex, decoded);
+            if ((mipUsage & SceneTextureMipUsage.Color) != 0)
+                chains.Add((imageIndex, false), RgbaMipChain.Create(decoded, srgb: true, extraBytes, cancellationToken));
+            if ((mipUsage & SceneTextureMipUsage.Data) != 0)
+                chains.Add((imageIndex, true), RgbaMipChain.Create(decoded, srgb: false, extraBytes, cancellationToken));
+            pixelBytes = checked(pixelBytes + retainedBytes);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneTexturePixels(pose, images, pixelBytes);
+        return new SceneTexturePixels(pose, images, pixelBytes, chains);
+    }
+
+    /// <summary>Retains a selected image and accumulates only explicitly requested mip interpretations.</summary>
+    /// <param name="document">Validated source sampler domain.</param>
+    /// <param name="selected">Original image identities and their color/data mip requirements.</param>
+    /// <param name="binding">The optional source map.</param>
+    /// <param name="role">Its filtering interpretation, independent of equal image or sampler values.</param>
+    private static void AddImage(SceneDocument document, SortedDictionary<int, SceneTextureMipUsage> selected,
+        SceneTextureBinding? binding, SceneTextureMipUsage role)
+    {
+        if (binding is not { } source) return;
+        selected.TryGetValue(source.ImageIndex, out var previous);
+        selected[source.ImageIndex] = previous | (document.Samplers[source.SamplerIndex].UsesMipmaps ? role : SceneTextureMipUsage.None);
     }
 }

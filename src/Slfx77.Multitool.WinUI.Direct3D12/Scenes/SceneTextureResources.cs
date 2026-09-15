@@ -1,11 +1,12 @@
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Media;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns exact-index scene textures, retained uploads, paired sRGB/linear views and explicit single-mip samplers.</summary>
+/// <summary>Owns exact-index scene textures, retained uploads, sRGB/linear views, complete mip uploads and explicit min/mag/mip samplers.</summary>
 /// <remarks>Register this owner before Initialize. RecordUploads runs once on the caller's current shared BeginFrame;
 /// Bind and draws follow it, and CompleteUploads follows a successful Present. Any recording or Present failure
 /// requires retiring this owner; partially transitioned textures are never retried. Upload staging remains allocated
@@ -62,36 +63,47 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         var samplerCount = checked(samplers.Count + 1);
         if (textureDescriptorCount > MaximumTextureDescriptors || samplerCount > MaximumSamplerDescriptors)
             throw new InvalidOperationException("The scene exceeds the shader-visible texture or sampler descriptor cap.");
-        var allocations = new List<SceneTextureAllocation>(textureCount) { Preflight(-1, 1, 1) };
-        ulong total = allocations[0].AllocationBytes;
-        foreach (var entry in pixels.Images)
+        var plans = new List<SceneTexturePlan>(textureCount)
+        {
+            new(Preflight(-1, [new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 })]), null)
+        };
+        ulong total = plans[0].Primary.AllocationBytes;
+        var resourceCount = 1;
+        foreach (var imageIndex in pixels.Images.Keys)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var allocation = Preflight(entry.Key, entry.Value.Width, entry.Value.Height);
-            allocations.Add(allocation);
-            total = checked(total + allocation.AllocationBytes);
+            var colorLevels = pixels.GetMipLevels(imageIndex, linear: false);
+            var dataLevels = pixels.GetMipLevels(imageIndex, linear: true);
+            var primary = Preflight(imageIndex, colorLevels.Count > 1 ? colorLevels : dataLevels);
+            SceneTextureAllocation? data = colorLevels.Count > 1 && dataLevels.Count > 1
+                ? Preflight(imageIndex, dataLevels) : null;
+            plans.Add(new SceneTexturePlan(primary, data));
+            total = checked(total + primary.AllocationBytes + (data?.AllocationBytes ?? 0));
+            resourceCount = checked(resourceCount + (data.HasValue ? 2 : 1));
         }
         if (total > maximumAllocationBytes)
             throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes), "The complete texture/upload graph exceeds its aligned resource budget.");
         cancellationToken.ThrowIfCancellationRequested();
         AllocationBytes = total;
         InitializeHeaps(textureDescriptorCount, samplerCount);
-        _textures = new SceneTextureResource[textureCount];
-        for (var index = 0; index < allocations.Count; index++)
+        _textures = new SceneTextureResource[resourceCount];
+        var resourceIndex = 0;
+        for (var index = 0; index < plans.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var allocation = allocations[index];
-            var upload = new SceneUploadBuffer(device);
-            _resources.Add(upload, "retained texture staging");
-            var texture = new SceneTextureResource(device, allocation, upload);
-            _resources.Add(texture, "scene default texture");
-            _textures[index] = texture;
-            texture.Initialize();
-            upload.Initialize(allocation.UploadBytes);
-            WriteRows(allocation, upload, cancellationToken);
+            var plan = plans[index];
+            var primaryTexture = CreateTexture(plan.Primary, cancellationToken);
+            _textures[resourceIndex++] = primaryTexture;
+            var dataTexture = primaryTexture;
+            if (plan.Data is { } data)
+            {
+                dataTexture = CreateTexture(data, cancellationToken);
+                _textures[resourceIndex++] = dataTexture;
+            }
             var firstDescriptor = checked(index * 2);
-            CreateTextureViews(texture.Resource, firstDescriptor);
-            _imageDescriptors.Add(allocation.ImageIndex, firstDescriptor);
+            CreateTextureViews(primaryTexture.Resource, dataTexture.Resource, firstDescriptor,
+                plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count);
+            _imageDescriptors.Add(plan.Primary.ImageIndex, firstDescriptor);
         }
         var defaultSampler = CreateSampler(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat));
         device.Device.CreateSampler(ref defaultSampler,
@@ -197,51 +209,90 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         samplers.Add(source.SamplerIndex);
     }
 
-    /// <summary>Creates color and data interpretations of one shared resource without copying or re-encoding its pixels.</summary>
-    /// <param name="resource">The initialized typeless RGBA8 source, retained through GPU retirement.</param>
-    /// <param name="firstDescriptor">The admitted sRGB slot; its following slot is linear UNORM.</param>
-    private void CreateTextureViews(ID3D12Resource resource, int firstDescriptor)
+    /// <summary>Registers a texture and its retained staging before allocating or copying any native bytes.</summary>
+    /// <param name="allocation">The fully admitted source levels and native placements.</param>
+    /// <param name="cancellationToken">Cancellation checked while copying each level and row.</param>
+    /// <returns>An initialized resource retained by this owner even if a later operation fails.</returns>
+    private SceneTextureResource CreateTexture(SceneTextureAllocation allocation, CancellationToken cancellationToken)
+    {
+        var upload = new SceneUploadBuffer(device);
+        _resources.Add(upload, "retained texture staging");
+        var texture = new SceneTextureResource(device, allocation, upload);
+        _resources.Add(texture, "scene default texture");
+        texture.Initialize();
+        upload.Initialize(allocation.UploadBytes);
+        WriteRows(allocation, upload, cancellationToken);
+        return texture;
+    }
+
+    /// <summary>Creates exact color/data views, sharing level zero where their lower filtering interpretations permit it.</summary>
+    /// <param name="color">The resource supplying the color view.</param>
+    /// <param name="data">The resource supplying the linear-data view, possibly the same resource.</param>
+    /// <param name="firstDescriptor">The color slot; its following slot is linear UNORM.</param>
+    /// <param name="colorMips">Complete levels available to the sRGB view.</param>
+    /// <param name="dataMips">Complete levels available to the linear view.</param>
+    private void CreateTextureViews(ID3D12Resource color, ID3D12Resource data, int firstDescriptor,
+        int colorMips, int dataMips)
     {
         for (var view = 0; view < 2; view++)
         {
-            device.Device.CreateShaderResourceView(resource, new ShaderResourceViewDescription
+            device.Device.CreateShaderResourceView(view == 0 ? color : data, new ShaderResourceViewDescription
             {
                 Format = view == 0 ? Format.R8G8B8A8_UNorm_SRgb : Format.R8G8B8A8_UNorm,
                 ViewDimension = ShaderResourceViewDimension.Texture2D,
                 Shader4ComponentMapping = DefaultShaderComponentMapping,
-                Texture2D = new Texture2DShaderResourceView { MostDetailedMip = 0, MipLevels = 1, PlaneSlice = 0, ResourceMinLODClamp = 0 }
+                Texture2D = new Texture2DShaderResourceView
+                {
+                    MostDetailedMip = 0, MipLevels = checked((uint)(view == 0 ? colorMips : dataMips)),
+                    PlaneSlice = 0, ResourceMinLODClamp = 0
+                }
             }, new CpuDescriptorHandle(_textureHeap!.GetCPUDescriptorHandleForHeapStart(),
                 checked(firstDescriptor + view), _textureIncrement));
         }
     }
 
-    /// <summary>Queries the real single-subresource footprint and both aligned resource allocations without allocating either resource.</summary>
-    /// <param name="imageIndex">The exact source identity or private fallback sentinel.</param>
-    /// <param name="width">Positive admitted RGBA8 width.</param>
-    /// <param name="height">Positive admitted RGBA8 height.</param>
-    /// <returns>The checked original-size description, row layout and complete allocation cost.</returns>
-    /// <exception cref="InvalidOperationException">The adapter's layout or allocation is incompatible with the admitted image.</exception>
-    /// <exception cref="OverflowException">Mapped footprint or row arithmetic exceeds the managed domain.</exception>
-    private SceneTextureAllocation Preflight(int imageIndex, int width, int height)
+    /// <summary>Queries every mip footprint and both aligned allocations before creating any resource.</summary>
+    /// <param name="imageIndex">The original image identity or private fallback sentinel.</param>
+    /// <param name="levels">Privately prepared complete RGBA8 levels, including their original dimensions.</param>
+    /// <returns>Checked source levels, all padded row placements and total allocation cost.</returns>
+    /// <exception cref="InvalidOperationException">Native dimensions, placements or allocation information are incompatible.</exception>
+    /// <exception cref="OverflowException">A native or mapped byte domain is exceeded.</exception>
+    private SceneTextureAllocation Preflight(int imageIndex, IReadOnlyList<DecodedImage> levels)
     {
-        var description = ResourceDescription.Texture2D(Format.R8G8B8A8_Typeless, checked((uint)width), checked((uint)height), 1, 1);
-        PlacedSubresourceFootPrint footprint = default;
-        uint rows = 0;
-        ulong rowBytes = 0;
-        device.Device.GetCopyableFootprints(description, 0, 1, 0, &footprint, &rows, &rowBytes, out var totalBytes);
-        var expectedRowBytes = checked(width * 4);
-        var lastByte = checked(footprint.Offset + (rows == 0 ? 0 : (ulong)(rows - 1) * footprint.Footprint.RowPitch) + rowBytes);
-        if (rows != (uint)height || rowBytes != (ulong)expectedRowBytes || footprint.Footprint.Width != (uint)width ||
-            footprint.Footprint.Height != (uint)height || footprint.Footprint.Depth != 1 ||
-            footprint.Footprint.RowPitch < rowBytes || footprint.Footprint.Format != description.Format ||
-            totalBytes == 0 || totalBytes == ulong.MaxValue || lastByte > totalBytes)
-            throw new InvalidOperationException("The native texture footprint differs from its admitted RGBA8 source.");
+        var first = levels[0];
+        var count = checked((ushort)levels.Count);
+        var description = ResourceDescription.Texture2D(Format.R8G8B8A8_Typeless,
+            checked((uint)first.Width), checked((uint)first.Height), 1, count);
+        var footprints = new PlacedSubresourceFootPrint[count];
+        var rows = new uint[count];
+        var rowBytes = new ulong[count];
+        device.Device.GetCopyableFootprints(description, 0, count, 0, footprints, rows, rowBytes, out var totalBytes);
+        if (totalBytes == 0 || totalBytes == ulong.MaxValue)
+            throw new InvalidOperationException("The adapter rejected the scene mip footprint.");
+        var mips = new SceneTextureMipAllocation[count];
+        ulong previousEnd = 0;
+        for (var mip = 0; mip < count; mip++)
+        {
+            var level = levels[mip];
+            var footprint = footprints[mip];
+            var expectedRowBytes = checked(level.Width * 4);
+            var lastByte = checked(footprint.Offset + (rows[mip] == 0 ? 0 : (ulong)(rows[mip] - 1) * footprint.Footprint.RowPitch) + rowBytes[mip]);
+            if (level.Width != Math.Max(first.Width >> mip, 1) || level.Height != Math.Max(first.Height >> mip, 1) ||
+                rows[mip] != (uint)level.Height || rowBytes[mip] != (ulong)expectedRowBytes ||
+                footprint.Footprint.Width != (uint)level.Width || footprint.Footprint.Height != (uint)level.Height ||
+                footprint.Footprint.Depth != 1 || footprint.Footprint.RowPitch < rowBytes[mip] ||
+                footprint.Footprint.RowPitch % 256 != 0 || footprint.Offset % 512 != 0 ||
+                footprint.Footprint.Format != description.Format || footprint.Offset < previousEnd || lastByte > totalBytes)
+                throw new InvalidOperationException("A native mip footprint differs from its admitted RGBA8 source.");
+            mips[mip] = new SceneTextureMipAllocation(footprint, rows[mip], expectedRowBytes);
+            previousEnd = lastByte;
+        }
         var uploadBytes = checked((int)totalBytes);
         var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (allocation == 0 || allocation == ulong.MaxValue)
             throw new InvalidOperationException("The adapter rejected the scene texture allocation.");
         allocation = checked(allocation + SceneUploadBuffer.GetAllocationSize(device, uploadBytes));
-        return new SceneTextureAllocation(imageIndex, description, footprint, rows, expectedRowBytes, uploadBytes, allocation);
+        return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, allocation);
     }
 
     /// <summary>Creates both descriptor owners before populating any individual view or sampler.</summary>
@@ -280,48 +331,60 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <param name="cancellationToken">Cancellation observed for every source row.</param>
     private void WriteRows(SceneTextureAllocation allocation, SceneUploadBuffer upload, CancellationToken cancellationToken)
     {
-        ReadOnlySpan<byte> data = allocation.ImageIndex < 0 ? [255, 255, 255, 255] : pixels.Images[allocation.ImageIndex].Pixels.Span;
-        for (uint row = 0; row < allocation.RowCount; row++)
+        for (var mip = 0; mip < allocation.Mips.Count; mip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var sourceOffset = checked((int)row * allocation.RowBytes);
-            var destinationOffset = checked((int)(allocation.Footprint.Offset + (ulong)row * allocation.Footprint.Footprint.RowPitch));
-            upload.Write<byte>(data.Slice(sourceOffset, allocation.RowBytes), destinationOffset);
+            var layout = allocation.Mips[mip];
+            var data = allocation.Levels[mip].Pixels.Span;
+            for (uint row = 0; row < layout.RowCount; row++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var sourceOffset = checked((int)row * layout.RowBytes);
+                var destinationOffset = checked((int)(layout.Footprint.Offset + (ulong)row * layout.Footprint.Footprint.RowPitch));
+                upload.Write<byte>(data.Slice(sourceOffset, layout.RowBytes), destinationOffset);
+            }
         }
     }
 
-    /// <summary>Maps the explicit limited native profile: Automatic uses linear, min/mag remain independent, and no mip level is synthesized.</summary>
-    /// <param name="source">The exact original sampler values.</param>
-    /// <returns>A color sampler restricted to the one retained source mip.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">A source enum is outside the validated contract.</exception>
+    /// <summary>Preserves independent texel and mip interpolation, clamping nonmip samplers to their original level.</summary>
+    /// <param name="source">The exact validated source filter and wrap values.</param>
+    /// <returns>A native sampler admitting the complete chain only for explicit mip filters.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A filter or wrap value is invalid.</exception>
     private static SamplerDescription CreateSampler(SceneSampler source)
     {
-        var minLinear = IsLinear(source.MinFilter);
-        var magLinear = IsLinear(source.MagFilter);
-        var filter = (minLinear, magLinear) switch
+        var minLinear = source.MinFilter switch
         {
-            (false, false) => Filter.MinMagMipPoint,
-            (false, true) => Filter.MinPointMagLinearMipPoint,
-            (true, false) => Filter.MinLinearMagMipPoint,
-            (true, true) => Filter.MinMagLinearMipPoint,
+            SceneTextureFilter.Automatic or SceneTextureFilter.Linear or
+                SceneTextureFilter.LinearMipmapNearest or SceneTextureFilter.LinearMipmapLinear => true,
+            SceneTextureFilter.Nearest or SceneTextureFilter.NearestMipmapNearest or
+                SceneTextureFilter.NearestMipmapLinear => false,
+            _ => throw new ArgumentOutOfRangeException(nameof(source))
+        };
+        var magLinear = source.MagFilter switch
+        {
+            SceneTextureFilter.Automatic or SceneTextureFilter.Linear => true,
+            SceneTextureFilter.Nearest => false,
+            _ => throw new ArgumentOutOfRangeException(nameof(source))
+        };
+        var mipLinear = source.MinFilter is SceneTextureFilter.NearestMipmapLinear or SceneTextureFilter.LinearMipmapLinear;
+        var filter = (minLinear, magLinear, mipLinear) switch
+        {
+            (false, false, false) => Filter.MinMagMipPoint,
+            (false, false, true) => Filter.MinMagPointMipLinear,
+            (false, true, false) => Filter.MinPointMagLinearMipPoint,
+            (false, true, true) => Filter.MinPointMagMipLinear,
+            (true, false, false) => Filter.MinLinearMagMipPoint,
+            (true, false, true) => Filter.MinLinearMagPointMipLinear,
+            (true, true, false) => Filter.MinMagLinearMipPoint,
+            (true, true, true) => Filter.MinMagMipLinear
         };
         return new SamplerDescription
         {
             Filter = filter, AddressU = AddressMode(source.WrapU), AddressV = AddressMode(source.WrapV),
             AddressW = TextureAddressMode.Clamp, MipLODBias = 0, MaxAnisotropy = 1,
-            ComparisonFunction = ComparisonFunction.Never, MinLOD = 0, MaxLOD = 0
+            ComparisonFunction = ComparisonFunction.Never, MinLOD = 0, MaxLOD = source.UsesMipmaps ? float.MaxValue : 0
         };
     }
-
-    /// <summary>Resolves only the current documented native Automatic/linear/nearest filtering profile.</summary>
-    /// <param name="filter">Original source minification or magnification filter.</param>
-    /// <returns>Whether that independent axis of filtering uses linear interpolation.</returns>
-    private static bool IsLinear(SceneTextureFilter filter) => filter switch
-    {
-        SceneTextureFilter.Automatic or SceneTextureFilter.Linear => true,
-        SceneTextureFilter.Nearest => false,
-        _ => throw new ArgumentOutOfRangeException(nameof(filter)),
-    };
 
     /// <summary>Preserves each authored texture-coordinate wrap axis independently.</summary>
     /// <param name="wrap">The original U or V wrapping mode.</param>

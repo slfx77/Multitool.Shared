@@ -21,6 +21,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly string _output;
     private readonly bool _additiveOnly;
     private readonly bool _textureCoordinatesOnly;
+    private readonly bool _mipmapsOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -47,13 +48,15 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="output">Fresh owned evidence directory.</param>
     /// <param name="additiveOnly">Runs the bounded additive and wireframe cases; existing frozen suites are unchanged.</param>
     /// <param name="textureCoordinatesOnly">Runs the focused six-slot coordinate suite without replaying the frozen suites.</param>
+    /// <param name="mipmapsOnly">Runs the focused native mip-filter and color/data chain suite.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
-        bool textureCoordinatesOnly = false)
+        bool textureCoordinatesOnly = false, bool mipmapsOnly = false)
     {
         _trace = trace;
         _output = output;
         _additiveOnly = additiveOnly;
         _textureCoordinatesOnly = textureCoordinatesOnly;
+        _mipmapsOnly = mipmapsOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -63,6 +66,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     {
         ["device"] = _graphics.Device?.Identity ?? 0, ["adapter"] = _graphics.Device?.Adapter, ["additiveOnly"] = _additiveOnly,
         ["textureCoordinatesOnly"] = _textureCoordinatesOnly,
+        ["mipmapsOnly"] = _mipmapsOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -117,6 +121,21 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             return;
         }
         _inputs = new ScenePipelineProbeInputs();
+        if (_mipmapsOnly)
+        {
+            await VerifyMipBudgetAsync(token);
+            _left = CreateSurface(left, "mip-left", out var mipLease);
+            _lease = mipLease;
+            _right = CreateSurface(right, "mip-right", out _);
+            await CaptureMipmapsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var mipDevice = _graphics.Device!;
+            Require(mipDevice.Device.DeviceRemovedReason.Success &&
+                mipDevice.LastCompletedFence >= mipDevice.LastSignaledFence &&
+                mipDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after mip readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_textureCoordinatesOnly)
         {
             _left = CreateSurface(left, "uv-left", out var uvLease);
@@ -185,6 +204,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         });
         await CaptureMaterialsAsync(token);
         await CaptureTextureCoordinatesAsync(token);
+        await CaptureMipmapsAsync(token);
         await CaptureDeformedMaterialsAsync(token);
         await CaptureWireframeAsync(token);
         WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
@@ -621,6 +641,70 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         });
     }
 
+    /// <summary>Rejects a complete mip chain exceeding its pixel budget before acquiring any native surface or device.</summary>
+    /// <param name="token">The existing probe lifetime.</param>
+    private async Task VerifyMipBudgetAsync(CancellationToken token)
+    {
+        var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+        var source = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+        var item = ScenePipelineProbeMipInputs.Create(source).Single(item => item.Id == "mip-color-terminal");
+        var evaluator = new ScenePoseEvaluator(ScenePipelineProbeMipInputs.Document(item), token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        var rejected = false;
+        try { await SceneTexturePixels.PrepareAsync(pose, 1024 * 1024, 339, token); }
+        catch (InvalidDataException) { rejected = true; }
+        Require(rejected && _graphics.LeaseCount == 0 && _graphics.Device is null,
+            "340-byte native mip preparation rejects a 339-byte budget before device or lease acquisition");
+    }
+
+    /// <summary>Captures independent filter and color/data expectations through actual generated-mip uploads and shaders.</summary>
+    /// <param name="token">The probe lifetime retained through native capture and fixture export.</param>
+    private async Task CaptureMipmapsAsync(CancellationToken token)
+    {
+        var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+        var source = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+        var cases = ScenePipelineProbeMipInputs.Create(source);
+        var captures = new JsonArray();
+        foreach (var item in cases)
+        {
+            var capture = await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
+                item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers, item.Variants, item.Levels);
+            captures.Add(capture.DeepClone());
+        }
+        var color = captures.Single(item => item!["caseId"]!.GetValue<string>() == "mip-color-terminal")!;
+        var data = captures.Single(item => item!["caseId"]!.GetValue<string>() == "mip-data-terminal")!;
+        var mixed = captures.Single(item => item!["caseId"]!.GetValue<string>() == "mip-shared-color-data-terminal")!;
+        Require(color["colorMipLevels"]![3]!["firstRgba"]![0]!.GetValue<int>() == 188 &&
+            data["dataMipLevels"]![3]!["firstRgba"]![0]!.GetValue<int>() == 128 &&
+            mixed["colorMipLevels"]![3]!["firstRgba"]![0]!.GetValue<int>() == 188 &&
+            mixed["dataMipLevels"]![3]!["firstRgba"]![0]!.GetValue<int>() == 128,
+            "shared source retains distinct gamma-correct color and linear-data terminal mip bytes");
+        foreach (var filter in new[] { SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear })
+        {
+            var control = captures.Single(item => item!["caseId"]!.GetValue<string>() == "mip-level-zero-" + filter)!;
+            Require(control["pixelSha256"]!.GetValue<string>() != color["pixelSha256"]!.GetValue<string>() &&
+                control["colorMipLevels"]!.AsArray().Count == 4,
+                filter + " remains at level zero while its image owns an uploaded mip chain");
+        }
+        var fixtureCase = cases.Single(item => item.Id == "mip-shared-color-data-terminal");
+        var document = ScenePipelineProbeMipInputs.Document(fixtureCase);
+        var fixture = GltfExporter.Save(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token),
+            _output, "mipped-native", cancellationToken: token);
+        using var stream = File.OpenRead(fixture);
+        WriteJson("mip-captures.json", new JsonObject
+        {
+            ["captures"] = captures,
+            ["fixture"] = new JsonObject
+            {
+                ["path"] = fixture, ["sourceIdentity"] = document.SourceIdentity,
+                ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(stream)), ["length"] = stream.Length,
+                ["imageSize"] = new JsonArray(8, 8), ["minFilter"] = "LinearMipmapLinear", ["magFilter"] = "Linear",
+                ["sourceImages"] = 1, ["materialRoles"] = new JsonArray("base-color", "occlusion")
+            }
+        });
+    }
+
     /// <summary>Renders a rigid authored basis through the actual renderer and copies its submitted swap buffer.</summary>
     /// <param name="identifier">The independent material case/file identity.</param>
     /// <param name="material">Explicit map roles, sampler identities and strengths.</param>
@@ -631,11 +715,15 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="image">An explicit bounded image, or null for the original frozen gray128 image.</param>
     /// <param name="expectedRgb">Optional independently calculated RGB bytes for center and orthographic interior checks.</param>
     /// <param name="geometry">Explicit coordinate-set geometry, or null for the original frozen triangle and authored basis.</param>
-    /// <param name="expectedPixelBytes">Exact decoded image size: four for retained fixtures, eight for two-texel coordinate cases.</param>
+    /// <param name="expectedPixelBytes">Exact retained pixel bytes, including requested mip chains but excluding fallback.</param>
+    /// <param name="sourceSamplers">Explicit mip-test samplers, or null for the retained nearest/clamp defaults.</param>
+    /// <param name="expectedImageResources">Source-image GPU variants, excluding the private fallback.</param>
+    /// <param name="expectedMipLevels">Exact mip count for every source-image GPU variant.</param>
     /// <returns>The recorded fenced capture, including a hash of actual pixel rows without native padding.</returns>
     private async Task<JsonObject> CaptureMaterialAsync(string identifier, SceneMaterial material, bool back,
         SceneRenderParameters parameters, int? expected, CancellationToken token, SceneImage? image = null,
-        Vector3? expectedRgb = null, ScenePrimitive? geometry = null, int expectedPixelBytes = 4)
+        Vector3? expectedRgb = null, ScenePrimitive? geometry = null, int expectedPixelBytes = 4,
+        IReadOnlyList<SceneSampler>? sourceSamplers = null, int expectedImageResources = 1, int expectedMipLevels = 1)
     {
         var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
         var sourcePrimitive = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
@@ -646,7 +734,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
         var document = new SceneDocument("native-material-probe", identifier, [new SceneDefinition("one", [0])],
             [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("one", [primitive])],
-            [material], [image ?? _inputs.Document.Images[0]], [sampler, sampler, sampler]);
+            [material], [image ?? _inputs.Document.Images[0]], sourceSamplers ?? [sampler, sampler, sampler]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
@@ -678,8 +766,9 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0.05f, 0.1f, 0.3f, 1));
         device.Present(_right);
         _frames++;
-        Require(pixels.Images.Count == 1 && pixels.PixelBytes == expectedPixelBytes && resources.Length == 2 &&
-            resources.Count(item => item.ImageIndex == 0) == 1 && colorView.Texture.Ptr != dataView.Texture.Ptr &&
+        Require(pixels.Images.Count == 1 && pixels.PixelBytes == expectedPixelBytes && resources.Length == expectedImageResources + 1 &&
+            resources.Count(item => item.ImageIndex == 0) == expectedImageResources && colorView.Texture.Ptr != dataView.Texture.Ptr &&
+            resources.Where(item => item.ImageIndex == 0).Select(item => item.Resource.NativePointer).Distinct().Count() == expectedImageResources &&
             colorView.Sampler.Ptr == dataView.Sampler.Ptr && renderer.PresentedFrames == 1 &&
             renderer.PresentedPoseVersion == pose.Version && renderer.PresentedGeneration == 8,
             identifier + " exact image, paired views and presentation");
@@ -688,8 +777,72 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         var capture = SaveReadback(identifier, readback, expected, includePixelHash: true, inspectPixels: inspect);
         capture["coordinateSetCount"] = primitive.AdditionalTextureCoordinates.Count + 1;
         capture["decodedImageBytes"] = pixels.PixelBytes;
+        if (expectedMipLevels > 1)
+        {
+            capture["samplers"] = new JsonArray(document.Samplers.Select(value => (JsonNode)new JsonObject
+            {
+                ["minFilter"] = value.MinFilter.ToString(), ["magFilter"] = value.MagFilter.ToString(),
+                ["wrapU"] = value.WrapU.ToString(), ["wrapV"] = value.WrapV.ToString()
+            }).ToArray());
+            capture["colorMipLevels"] = MipLevelEvidence(pixels, linear: false);
+            capture["dataMipLevels"] = MipLevelEvidence(pixels, linear: true);
+            var gpuImages = new JsonArray();
+            foreach (var resource in resources.Where(item => item.ImageIndex == 0))
+                gpuImages.Add(VerifyMipResource(identifier, resource, pixels.Images[0].Width, pixels.Images[0].Height, expectedMipLevels));
+            capture["gpuImages"] = gpuImages;
+        }
         _materialCaptures.Add(capture);
         return capture;
+    }
+
+    /// <summary>Snapshots dimensions and one actual texel per privately prepared level for interpretation checks.</summary>
+    /// <param name="pixels">The image owner used by this actual renderer.</param>
+    /// <param name="linear">Whether to observe the linear-data or sRGB-color chain.</param>
+    /// <returns>Bounded evidence including level zero; no expected mip values are generated here.</returns>
+    private static JsonArray MipLevelEvidence(SceneTexturePixels pixels, bool linear)
+    {
+        var result = new JsonArray();
+        foreach (var level in pixels.GetMipLevels(0, linear))
+        {
+            var rgba = level.Pixels.Span;
+            result.Add(new JsonObject
+            {
+                ["size"] = new JsonArray(level.Width, level.Height),
+                ["firstRgba"] = new JsonArray((int)rgba[0], (int)rgba[1], (int)rgba[2], (int)rgba[3])
+            });
+        }
+        return result;
+    }
+
+    /// <summary>Checks native mip resource dimensions and each actual D3D12 subresource copy footprint.</summary>
+    /// <param name="identifier">The current analytic capture identity.</param><param name="resource">The exact uploaded source resource.</param>
+    /// <param name="width">Expected source width.</param><param name="height">Expected source height.</param>
+    /// <param name="levels">Complete expected mip count.</param><returns>Native resource identity and measured per-level footprints.</returns>
+    private unsafe JsonObject VerifyMipResource(string identifier, SceneTextureResource resource, int width, int height, int levels)
+    {
+        var description = resource.Resource.Description;
+        Require(description.Width == (ulong)width && description.Height == (uint)height && description.MipLevels == levels,
+            identifier + " actual native resource dimensions and mip count");
+        var footprints = new JsonArray();
+        for (var level = 0; level < levels; level++)
+        {
+            PlacedSubresourceFootPrint footprint = default;
+            uint rows = 0;
+            ulong rowBytes = 0;
+            _graphics.Device!.Device.GetCopyableFootprints(description, (uint)level, 1, 0, &footprint, &rows, &rowBytes, out var total);
+            var mipWidth = Math.Max(1, width >> level);
+            var mipHeight = Math.Max(1, height >> level);
+            Require(footprint.Footprint.Width == mipWidth && footprint.Footprint.Height == mipHeight &&
+                rows == mipHeight && rowBytes == (ulong)mipWidth * 4 && footprint.Footprint.RowPitch >= rowBytes,
+                identifier + " native mip " + level + " footprint");
+            footprints.Add(new JsonObject
+            {
+                ["level"] = level, ["size"] = new JsonArray(mipWidth, mipHeight),
+                ["rows"] = rows, ["rowBytes"] = rowBytes, ["rowPitch"] = footprint.Footprint.RowPitch, ["bytes"] = total
+            });
+        }
+        return new JsonObject { ["resource"] = resource.Resource.NativePointer.ToInt64(), ["imageIndex"] = resource.ImageIndex,
+            ["levels"] = levels, ["footprints"] = footprints };
     }
 
     /// <summary>Checks independent RGB expectations at the center and separated interior points under a constant orthographic view.</summary>

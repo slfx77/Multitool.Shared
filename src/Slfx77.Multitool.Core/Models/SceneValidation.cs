@@ -137,6 +137,8 @@ public static class SceneValidation
             if (!Enum.IsDefined(sampler.WrapU) || !Enum.IsDefined(sampler.WrapV) ||
                 !Enum.IsDefined(sampler.MinFilter) || !Enum.IsDefined(sampler.MagFilter))
                 Fail("Unknown texture sampling policy.");
+            if (sampler.MagFilter is not (SceneTextureFilter.Automatic or SceneTextureFilter.Nearest or SceneTextureFilter.Linear))
+                Fail("Magnification cannot use mip-level filtering.");
         }
         foreach (var material in document.Materials)
         {

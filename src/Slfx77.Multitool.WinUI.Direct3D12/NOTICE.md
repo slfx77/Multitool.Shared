@@ -31,8 +31,9 @@ This is an independent equation implementation; the existing Lambert path remain
 separate. Metallic-roughness G/B and specular alpha are linear samples; base color
 and emission use sRGB views. The roughness-squared term is floored at 0.0001 for
 finite raster highlights. Ambient is the caller's diffuse light, without specular
-environment lighting. Colored specular, transmission, clearcoat, additional UV
-sets and other unsupported extensions require explicit admission failure.
+environment lighting. Colored specular, transmission, clearcoat and other unsupported extensions
+require explicit admission failure. Independent authored UV selections are retained
+for each supported material map.
 
 The sky pass in `ScenePipelineResources` and the separate projection in
 `SceneSkyProjection` adapt Bethesda's `SkyGeometryRenderer12` and
@@ -81,6 +82,17 @@ copyright: (c) 2010–2017 Alexandre Mutel, 2017–2023 Jeremy Koritzinsky,
 2023–2024 Amer Koleci. License texts are copied unchanged from the accepted
 gallery. They and this notice accompany library build, publish and package
 output under `notices/Slfx77.Multitool.WinUI.Direct3D12`.
+
+`SceneTextureResources` and `SceneTextureResource` extend the existing retained
+upload owner using the per-mip footprint, row-copy and subresource upload pattern
+in Bethesda's `GpuSolidTextureFactory12` at `c94ac2f1`. Shared keeps its
+own bounded allocation preflight, single recorder and retirement lifecycle.
+Explicit mip samplers use complete generated RGBA8 chains; color RGB is filtered
+in linear light and stored as sRGB, while data maps use linear UNORM. Separate
+lower chains are retained when the same source is used in both interpretations.
+The portable area filter is independently implemented in Media; it includes odd
+source edges. Imported DDS/compressed or authored source mip payloads still need
+their application adapters.
 
 The project also uses the existing Windows App SDK and shared WinUI graph.
 Those projects retain their own licenses and notices. This notice does not

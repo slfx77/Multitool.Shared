@@ -451,6 +451,10 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Automatic => TextureMipMapFilter.DEFAULT,
         SceneTextureFilter.Nearest => TextureMipMapFilter.NEAREST,
         SceneTextureFilter.Linear => TextureMipMapFilter.LINEAR,
+        SceneTextureFilter.NearestMipmapNearest => TextureMipMapFilter.NEAREST_MIPMAP_NEAREST,
+        SceneTextureFilter.LinearMipmapNearest => TextureMipMapFilter.LINEAR_MIPMAP_NEAREST,
+        SceneTextureFilter.NearestMipmapLinear => TextureMipMapFilter.NEAREST_MIPMAP_LINEAR,
+        SceneTextureFilter.LinearMipmapLinear => TextureMipMapFilter.LINEAR_MIPMAP_LINEAR,
         _ => throw new InvalidDataException("Unsupported minification filter.")
     };
 

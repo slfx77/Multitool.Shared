@@ -52,6 +52,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     internal int? ClipIndex { get; private set; }
     /// <summary>Gets the last completely sampled time, independent of a failed proposed frame.</summary>
     internal float Position => _clock.Position;
+    /// <summary>Gets the successfully sampled scene time, independent of automatic clip wrapping.</summary>
+    internal double PresentationTimeSeconds => _clock.PresentationTimeSeconds;
     /// <summary>Gets explicit play intent.</summary>
     internal bool IsPlaying => _clock.IsPlaying;
     /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused seek.</summary>
@@ -108,7 +110,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         _clock.Pause();
-        var succeeded = TrySample(null, 0, cancellationToken);
+        var succeeded = TrySample(null, 0, 0, cancellationToken);
         if (succeeded) { ClipIndex = null; _clock.Seek(0); }
         NotifyState();
         return succeeded;
@@ -124,7 +126,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         ValidateClip(clipIndex, seconds);
         _clock.Pause();
-        var succeeded = TrySample(clipIndex, seconds, cancellationToken);
+        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken);
         if (succeeded) { ClipIndex = clipIndex; _clock.Seek(seconds); }
         NotifyState();
         return succeeded;
@@ -147,7 +149,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         cancellationToken.ThrowIfCancellationRequested();
         _sourceCancellation.ThrowIfCancellationRequested();
         var playing = ClipIndex == clipIndex && _clock.IsPlaying;
-        var succeeded = TrySample(clipIndex, seconds, cancellationToken);
+        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken);
         if (succeeded)
         {
             ClipIndex = clipIndex;
@@ -174,7 +176,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         if (ClipIndex != clipIndex || Position >= durationSeconds)
         {
             _clock.Pause();
-            if (!TrySample(clipIndex, 0, CancellationToken.None))
+            if (!TrySample(clipIndex, 0, 0, CancellationToken.None))
             {
                 NotifyState();
                 return false;
@@ -218,8 +220,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 try
                 {
                     var proposed = _clock.Propose(frame.Timestamp);
-                    if (TrySample(clip, proposed.Seconds, CancellationToken.None))
-                        _clock.Commit(proposed.Seconds, proposed.Ended);
+                    if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds, CancellationToken.None))
+                        _clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
                 }
                 catch (Exception failure) { SamplingFailure = failure; _clock.Pause(); }
             }
@@ -241,10 +243,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 
     /// <summary>Attempts a complete CPU sample without disturbing the active pair on cancellation or invalid input.</summary>
     /// <param name="clipIndex">Exact clip index, or null for rest.</param>
-    /// <param name="seconds">Absolute time for a clip sample.</param>
+    /// <param name="seconds">Clip-local time for a pose sample.</param>
+    /// <param name="presentationSeconds">Continuous scene time for effects, reset only by explicit repositioning.</param>
     /// <param name="cancellationToken">Additional sample cancellation.</param>
     /// <returns>Whether the paired sample was successfully published.</returns>
-    private bool TrySample(int? clipIndex, float seconds, CancellationToken cancellationToken)
+    private bool TrySample(int? clipIndex, float seconds, double presentationSeconds, CancellationToken cancellationToken)
     {
         CancellationTokenSource? linked = null;
         try
@@ -255,7 +258,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 linked = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation, cancellationToken);
                 token = linked.Token;
             }
-            if (clipIndex is { } clip) _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, token);
+            if (clipIndex is { } clip) _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
             else _prepared.Evaluator.EvaluateRest(_prepared.Samples, token);
             SamplingFailure = null;
             return true;

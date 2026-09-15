@@ -30,6 +30,8 @@ public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long Re
     public float? PlaybackIntervalEndSeconds { get; init; }
     /// <summary>Gets the actual configured loop policy, or null when no playback interval is configured.</summary>
     public bool? PlaybackLoop { get; init; }
+    /// <summary>Gets successful absolute presentation time; automatic clip loops retain effect phases.</summary>
+    public double PresentationTimeSeconds { get; init; }
     /// <summary>Gets whether this exact source request remains current and uncanceled before queued notifications run.</summary>
     public bool IsSourceCurrent { get; init; }
 }

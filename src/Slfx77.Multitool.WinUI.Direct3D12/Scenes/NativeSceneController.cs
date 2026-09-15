@@ -86,6 +86,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 CanPlay = CanPlay(request),
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
                 PlaybackLoop = playback?.PlaybackLoop,
+                PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
                 IsSourceCurrent = request is not null && IsCurrent(request)
             };
         }

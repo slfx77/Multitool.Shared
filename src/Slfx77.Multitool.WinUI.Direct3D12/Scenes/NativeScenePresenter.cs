@@ -498,7 +498,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             state = state.State.ToString(), state.RequestIdentity, state.SceneIndex, state.SampleRevision,
             state.PresentedRevision, state.PresentationGeneration, state.PresentedCamera,
             state.IsSourceCurrent, state.IsPlaying, state.RetainedCleanupFailures,
-            state.ClipIndex, state.Position, state.PlaybackIntervalEndSeconds, state.PlaybackLoop,
+            state.ClipIndex, state.Position, state.PresentationTimeSeconds, state.PlaybackIntervalEndSeconds, state.PlaybackLoop,
             exactNormalizedDocument = _expectedDocument is not null && ReferenceEquals(state.Document, _expectedDocument),
             failure = state.Failure?.ToString()
         });

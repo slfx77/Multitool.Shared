@@ -13,16 +13,19 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `339bfeb`, branch `work/video-batch-v1`; committed and clean | `Core/Documents/CharacterLabel`, common strings, `WinUI/Images/ThumbnailTile` and focused label tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d2282be`, branch `migration/foundation-integration-v1`, Shared pin `339bfeb`; committed and clean | `ModelDetailsPresentation`, `ModelsTab`, `ModelEntry`, `ContainerEntry`, `ModelThumbnailTile`, app resources and detail tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `99ec7ec`, branch `work/video-batch-v1`; committed and clean | `Core/Maps/MapInspectionDetails`, `WinUI/Maps/MapInspectionPanel`, `MapPreviewControl`, shared structured detail rows/view and focused map tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `7cd6d83`, branch `migration/foundation-integration-v1`, Shared pin `99ec7ec`; committed and clean | Adopted shared map inspector through the existing Levels, Scenes and Gen4 map controls |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active model-details/label batch is committed at AWE `d2282be` / Shared
-`339bfeb`. Fourteen shared label/document tests and 27 application checks pass.
-The final Windows Release build and actual native detail/localization interaction
-pass at `d2282be` / `339bfeb` (`ModelDetailsGuiBuild02`, `ModelDetailsFinalGui01`).
-The build reports 13 existing warnings, zero errors and no new warning from this
-batch. Direct-file metadata explicitly retains its independent cancellation scope. The previous portrait correction
+The active map-inspector batch is committed at AWE `7cd6d83` / Shared `99ec7ec`.
+Twenty-six map detail, scene-plan and camera-focus checks pass at `0372418`;
+subsequent changes are an embedded-empty-state guard and private collection type
+cleanup. Final Windows Release build `MapDetailsGuiBuild02` passes at
+`7cd6d83` / `99ec7ec` with 39 existing warnings, zero errors and no new diagnostic
+in the changed files. Actual Levels interaction `MapDetailsLevelsGui03` passes. The preceding Models details batch at `d2282be` / `339bfeb` passes
+14 Shared and 27 AWE checks, the Windows Release build and actual localized
+native detail/lifecycle interaction.
+The previous portrait correction
 at `c361318` / `c333181` passes 28 Shared and seven AWE checks, the Windows build,
 and both actual gallery/cached-pixel checks.
 The previous `fc21418` / `90c7028` passes actual Cindy playback/lifecycle interaction
@@ -44,7 +47,29 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: shared native model details and character labels.** AWE replaces
+**Active batch: shared native map inspection details.** `MapInspectionPanel` now
+mounts the existing virtualized `StructuredDetailsView` instead of building one
+TextBlock per property. Its fixed 160-DIP card retains the selection title and
+Back/Clear commands above independently expiring hit evidence and scrollable
+properties. `MapPreviewControl` retains the only selection/history/source owner,
+revokes inactive actions and disposes the borrowed details before source retirement.
+The portable adapter keeps the exact occurrence/domain and copied raw values;
+game providers and map geometry are unchanged. Same-target caption updates reuse
+row containers and preserve native scroll/focus, with normal rebuilding on a
+changed target, source or row topology. The actual language probe retained both
+row identity and a 34-pixel scroll offset; its initial percentage-only assertion
+was invalid because pseudo text changed content height. The corrected final run
+passes scrolling, live localized properties, 2D/3D selection/focus/zoom continuity
+and stale-target clearing after layer recomposition. Exit is zero; graphics leases
+return to zero and window owners report no failures. Original language is restored.
+The actual owned-window screenshot was inspected: the native plan map, highlight,
+rounded inspector and scrollable localized properties are visible. This is an
+untextured plan-map/inspector presentation check, not complete material/3D parity.
+The screenshot also exposes a retained 2D/3D mode caption that stays English after
+the language switch; resolving that closed-selector caption is the next concrete
+localization fix. No broader map/rendering or release gate is inferred.
+
+**Previous batch: shared native model details and character labels.** AWE replaces
 its manual Models fact/note controls with the existing `StructuredDetailsView`.
 A portable adapter snapshots actual prepared facts, captured animation options and
 source diagnostics into `StructuredDocument`; animation/collision controls remain

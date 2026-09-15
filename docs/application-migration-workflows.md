@@ -66,7 +66,25 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active Models details increment is AWE `d2282be` / Shared `339bfeb`.
+The active map-inspector increment is AWE `7cd6d83` / Shared `99ec7ec`.
+`MapInspectionPanel` now uses one retained `StructuredDetailsView` with virtualized
+property rows inside a fixed 160-DIP inspector. `MapPreviewControl` retains source
+cancellation, activation and disposal; game providers and selection ownership are
+unchanged. The portable adapter preserves exact target/domain identity and copied
+raw properties. Caption refresh for the same occurrence retains native containers
+and scrolling. Twenty-six focused `MapInspectionDetails`,
+`ScenePlanMapPresentation` and `MapFocusCamera` checks pass at Shared `0372418`;
+The final pin adds an empty-state guard and private collection-type cleanup.
+Windows Release build `MapDetailsGuiBuild02` and actual Levels interaction
+`MapDetailsLevelsGui03` pass at the final commits: localized properties retain
+native rows and a 34-pixel scroll offset, 2D/3D selection/focus survive navigation,
+and recomposition clears stale targets. The inspected window screenshot shows the
+native untextured map, highlight and bounded rounded inspector. Clean shutdown
+releases graphics/window owners and the original language is restored. The closed
+2D/3D mode caption still displays English after a language change; this observed
+localization gap remains open. Complete maps, rendering fidelity and TB4 remain open.
+
+The preceding Models details increment is AWE `d2282be` / Shared `339bfeb`.
 AWE adopts the native `StructuredDetailsView` through the portable
 `ModelDetailsPresentation` adapter, retaining model facts, selected animation and
 verified registration evidence. Animation and collision options remain beside the
@@ -797,7 +815,7 @@ not automatically duplication to remove.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts and Models; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
+| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its Windows final Windows build and scoped Levels interaction pass. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
@@ -810,7 +828,7 @@ not automatically duplication to remove.
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
-| Domain presentation | Scripts and Models adopt native shared details through portable adapters; finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
+| Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; finish map-inspector GUI acceptance and remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
 | Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and

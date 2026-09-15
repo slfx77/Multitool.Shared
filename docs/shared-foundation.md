@@ -89,7 +89,25 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-The active Models details increment is AWE `d2282be` / Shared `339bfeb`.
+The active map-inspector increment is AWE `7cd6d83` / Shared `99ec7ec`.
+`MapInspectionPanel` now uses one retained `StructuredDetailsView` with virtualized
+property rows inside a fixed 160-DIP inspector. `MapPreviewControl` retains source
+cancellation, activation and disposal; game providers and selection ownership are
+unchanged. The portable adapter preserves exact target/domain identity and copied
+raw properties. Caption refresh for the same occurrence retains native containers
+and scrolling. Twenty-six focused `MapInspectionDetails`,
+`ScenePlanMapPresentation` and `MapFocusCamera` checks pass at Shared `0372418`;
+The final pin adds an empty-state guard and private collection-type cleanup.
+Windows Release build `MapDetailsGuiBuild02` and actual Levels interaction
+`MapDetailsLevelsGui03` pass at the final commits: localized properties retain
+native rows and a 34-pixel scroll offset, 2D/3D selection/focus survive navigation,
+and recomposition clears stale targets. The inspected window screenshot shows the
+native untextured map, highlight and bounded rounded inspector. Clean shutdown
+releases graphics/window owners and the original language is restored. The closed
+2D/3D mode caption still displays English after a language change; this observed
+localization gap remains open. Complete maps, rendering fidelity and TB4 remain open.
+
+The preceding Models details increment is AWE `d2282be` / Shared `339bfeb`.
 AWE adopts the native `StructuredDetailsView` through the portable
 `ModelDetailsPresentation` adapter, retaining model facts, selected animation and
 verified registration evidence. Animation and collision options remain beside the
@@ -182,6 +200,7 @@ into the original working repository.
 | Inspection selection | Shared [portable selection](inspection-selection.md) owns exact source/domain/occurrence identity, query invalidation, ordered cycling and bounded back history; 39 new cases pass on Windows and Linux; native actual-frame integration is merged | Source-bound native payload validation, highlights and source navigation; portable tests alone do not establish application adoption |
 | Posed-triangle inspection | Shared [geometric provider](scene-triangle-inspection.md) preserves posed positions and original identities; 35 new cases pass on Windows/Linux, and the unchanged scalar oracle now passes 40/40 retained native observations | Alpha/occlusion policy, collision/bounds providers and application adapters; the retained geometry check does not independently re-audit lifecycle authority |
 | Native inspection bridge | Merged at `cf2156f`; four retained native runs report 29/29 outcomes each. The missing independent geometry check now passes 40/40 retained observations ([reconciliation](handoff-reconciliation-2026-09-12.md)) | Reconcile historical source/payload correspondence and refresh readiness; rendered visibility, highlighting, navigation and application adoption remain open |
+| Map inspection properties | AWE `7cd6d83` / Shared `99ec7ec` replaces rebuilt map property controls with retained `StructuredDetailsView` rows in a fixed 160-DIP inspector. Existing source/selection ownership and game providers remain; the portable adapter retains exact identity and copied raw properties. Same-occurrence caption refresh retains containers/scroll. Twenty-six focused portable checks pass at `0372418`; the later commit adds the empty-state UI guard | Windows GUI build and actual runtime acceptance remain pending; broader maps, domain presentation and TB4 remain open |
 | Records/scripts/characters | Shared `StructuredDocument` and native `StructuredDetailsView` now own flat properties, references and selectable text; AWE Scripts supplies the catalog/occurrence adapter and existing dialogue slot. AWE `d2282be` / Shared `339bfeb` adopts the same view for Models through portable `ModelDetailsPresentation`, preserving animation/collision workflow controls, source facts and verified registration evidence. Fourteen Shared and 27 AWE checks and the exact-commit Windows Release build (`ModelDetailsGuiBuild02`) pass | Actual Models details/pseudo-localization interaction passes. Remaining record/property-tree/hex/character presentation, other consumer adoption and full domain acceptance; schemas, grammar, resolution and navigation remain application-owned |
 | Jobs/conversion | Selected shared exporters plus a committed original-asset handler in the existing typed operation registry; AWT's candidate Archive GUI and CLI share it through a cabinet adapter. [Source and acceptance limits](completion-program-2026-09-12.md#original-export-and-native-startup-candidates) | Run unchanged consumer and new shared/application cases; complete other operations, jobs and bounded source decoding, preserving per-item failures/provenance |
 | Reader layering | `multitool-dev layering` enforces an ordered per-repository layering on the inventory/graph substrate; `dependencies check` cannot express one. Shared `Core`/`Media` is clean at 497 judged dependencies, mutation-checked by reversing the declared order. BMT is measured at **2,209** classified files and **46,009** judged dependencies with **15** recorded crossings; its tree needed the taxonomy corrected from three tiers to five, not a file move. An earlier run reported 7 of 21,203 and was an undercount, caused by a resolver blind spot found and fixed afterwards ([reader-layering.md](reader-layering.md)) | Repair the 15 recorded BMT crossings under unchanged parser/export behavior; every consumer now has a policy (AWT 2 crossings, OTV 1, NMT 474 over 120 dispositioned pairs of which 14 are provably unrankable); extend the shared policy to `WinUI` and `WinUI.Direct3D12` once that project has tests. Only resolved first-party call and type-signature dependencies are judged, so a clean run is not a runtime claim |

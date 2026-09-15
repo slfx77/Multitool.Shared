@@ -36,9 +36,9 @@ internal sealed class SceneDrawOrder : IComparer<int>
             _passes[index] = primitive.MaterialIndex is { } material
                 ? pose.Document.Materials[material].AlphaMode switch
                 {
-                    SceneAlphaMode.Blend => 1,
-                    SceneAlphaMode.Additive => 2,
-                    _ => 0
+                    SceneAlphaMode.Blend => (byte)1,
+                    SceneAlphaMode.Additive => (byte)2,
+                    _ => (byte)0
                 } : (byte)0;
             _sky[index] = presentation?.IsSky(instance.NodeIndex) == true;
         }

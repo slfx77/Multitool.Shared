@@ -13,14 +13,18 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9376195`, branch `work/video-batch-v1`; committed and clean | Shared staged stream verification and prepared media ownership |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6c41fc1`, branch `migration/foundation-integration-v1`, Shared pin `9376195`; committed and clean | OMT metadata streaming in `ModelsTab` and `OmtCommand`, with focused CLI regression tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9ede5ed`, branch `work/video-batch-v1`; committed and clean | Scene texture-coordinate contracts, GLB import/export, native vertex staging/shader and focused fixtures |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `895b227`, branch `migration/foundation-integration-v1`, Shared pin `9ede5ed`; committed and clean | Adoption of shared independent material UV sets |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active OMT metadata batch is committed at AWE `6c41fc1` / Shared `9376195`.
-Ten focused checks, portable and Windows GUI builds, exact built-CLI output
-comparison and scoped actual Models interaction pass. Continue the remaining
-AWE native-viewer fidelity and operation checklist. The
+The active material-coordinate batch is committed at AWE `895b227` / Shared
+`9ede5ed`. Focused Core, Media and native checks, both Windows Release builds and
+GPU pixel checks pass. Actual AWE mixed-UV Models interaction and scoped visual
+inspection pass. Continue the remaining AWE native-viewer fidelity and operation
+checklist; the overall six-milestone goal remains active.
+The preceding OMT metadata batch at `6c41fc1` / `9376195` passes ten
+focused checks, both builds, exact built-CLI output comparison and scoped Models
+interaction. The
 preceding dialogue batch is AWE `59d7bfa` / Shared `9376195`: focused tests, the
 Windows build, CLI export/refusal and Scripts lifecycle/visual checks pass.
 Waking the idle display restored normal captures on the unchanged application
@@ -59,7 +63,39 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: OMT metadata streaming.** Models discovery and container
+**Active batch: independent material texture coordinates.** Normalized scenes,
+GLB import/export and native rendering preserve consecutive authored UV1 and
+higher sets, with independent selections for all six material texture bindings.
+Current files are `Core/Models/SceneTextureCoordinates.cs`, scene validation,
+`Media/Models/Import/GlbGeometryReader.cs`, `GlbMaterialReader.cs`,
+`SceneGltfBuilder.cs`, and Direct3D12 scene vertex/staging/pipeline/shader files,
+plus focused tests and Gallery GPU fixtures. AWE now pins the committed batch.
+Missing selected UVs are rejected, not synthesized; authored tangents are retained
+without adding tangent generation. Native vertices increase from 72 to 112 bytes
+in each pose bank, charged to the existing bounded budgets. BMT's reference has
+one UV stream; this batch imports no BMT implementation or new license terms.
+
+Twenty-five Core checks pass at `84b6694`; 63 Media and 39 native checks pass at
+`9ede5ed`. The first Media run passed 56 of 63: seven new cases used an invalid
+PNG CRC. Replacing that fixture with `PngExporter` output made all 63 pass.
+`MaterialUvGalleryBuild01` passes with five existing warnings and zero errors.
+Actual GPU `MaterialUvPixels01` passes all 19
+capture expectations, including six left/selected/right comparisons and mixed
+base-UV0/emissive-UV2 sampling; cleanup leaves zero leases and exits zero.
+`MaterialUvGuiBuild01` passes at `895b227` / `9ede5ed` with 39 existing warnings,
+zero errors and no changed-file diagnostic. `MaterialUvAweBuild01` passes with
+26 existing warnings and zero errors; all five `NativeGlbPreparationTests` pass.
+`MaterialUvModelsGui02` passes actual Models presentation, cached-thumbnail
+creation, List/Thumbnail and visibility-only search retention, Settings
+stop/reset and return. Mode/query preferences are restored, the process exits zero,
+and graphics leases return to zero with no owner-cleanup failures. The inspected
+window shows the mixed-UV surface and native controls. GUI01 passed interaction
+but the default camera viewed the back of this one-sided triangle; GUI02 uses the
+existing Back view to see its front, on the unchanged source and application.
+This is scoped surface/consumer acceptance. Broader game adapters, authored mip
+filtering, colored specular, renderer fidelity and release gates remain open.
+
+**Previous batch: OMT metadata streaming.** Models discovery and container
 expansion now use the existing stream directory reader instead of reading the
 whole archive. The `omt` CLI uses that same reader and an eight-byte version
 header, retaining output ordering, duplicate entries, counts and error behavior.

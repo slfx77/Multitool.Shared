@@ -66,7 +66,28 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active OMT metadata batch is AWE `6c41fc1` / Shared `9376195`.
+The active material-coordinate batch is AWE `895b227` / Shared `9ede5ed`.
+Shared preserves consecutive additional UV sets and each of the six material
+bindings through GLB import/export and native rendering. Missing selected sets
+are rejected; authored tangents remain intact without new tangent generation.
+Twenty-five Core checks pass at `84b6694`; 63 Media and 39 native checks pass at
+`9ede5ed`. The Gallery Release build and 19 GPU capture expectations pass,
+including independent slot selection and mixed base-UV0/emissive-UV2 sampling,
+with zero retained leases and exit zero. The first Media run's seven failures
+were a malformed new PNG fixture, corrected using `PngExporter`. Native vertex
+storage increases from 72 to 112 bytes per vertex in each pose bank within existing budgets.
+The Gallery and actual AWE Windows Release builds pass with five and 39 existing
+warnings respectively, zero errors and no changed-file diagnostic. The portable
+AWE build passes with 26 existing warnings and zero errors, and its five GLB
+preparation tests pass. `MaterialUvModelsGui02` passes actual Models presentation,
+thumbnail generation, mode/search and camera retention, Settings stop/reset,
+preference restoration and zero-exit shutdown with no graphics leases or cleanup
+failures remaining. Its inspected capture shows the mixed-UV surface. GUI01's
+default camera viewed the back of the single-sided fixture; GUI02 selects the
+existing Back view on the same source and binary. Broader game adapters, rendering
+and release acceptance remain open.
+
+The preceding OMT metadata batch is AWE `6c41fc1` / Shared `9376195`.
 Models discovery/container expansion and the `omt` CLI now reuse the existing
 stream directory reader; the CLI reads only eight additional bytes for the
 version. Ten focused checks pass without skips. Portable and GUI builds pass
@@ -261,8 +282,9 @@ animation playback/loop/seek and stop-on-navigation with exact camera retention.
 An importer duration omission found in that check is fixed and regression-tested.
 Window visual acceptance remains open: even Settings captures contain only a black
 initial WGC frame, including across a two-second pane transition. WORKING-STATE.md
-records the exact commits and the pending environment/visual check. Additional UVs,
-authored mip filtering, colored specular and unsupported extensions remain explicit
+records the exact commits and the pending environment/visual check. Additional
+UVs were a gap at that checkpoint; the current batch above adds shared support.
+Authored mip filtering, colored specular and unsupported extensions remain explicit
 gaps; this does not finish native rendering or AWE's migration.
 
 The preceding structured-details batch moves AWE Scripts properties, references and

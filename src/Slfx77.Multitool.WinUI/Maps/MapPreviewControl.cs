@@ -161,7 +161,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     {
         if (_disposed || _active == active) return;
         _active = active; _input?.Reset(); _layerFlyout.Hide(); InvalidateInspection();
-        if (_canvas is { } canvas) canvas.IsHitTestVisible = active;
+        if (_canvas is { } canvas) canvas.IsEnabled = active;
+        UpdateVisibility();
         if (active) Invalidate();
     }
 
@@ -193,7 +194,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
         if (_canvas is null)
         {
-            _canvas = new CanvasControl { IsTabStop = true, IsHitTestVisible = _active };
+            _canvas = new CanvasControl { IsTabStop = true, IsEnabled = _active };
             AutomationProperties.SetAutomationId(_canvas, "Map.Viewport");
             _canvas.CreateResources += CreateResources; _canvas.Draw += Draw;
             _input = new MapInputController(_canvas, Pan, ZoomAt, Inspect, Hover, Fit);
@@ -252,7 +253,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void SurfaceSizeChanged(object sender, SizeChangedEventArgs args) { UpdateSize(); Invalidate(); }
 
     /// <summary>Centers all document bounds without changing the inspected source occurrence.</summary>
-    private void Fit() { if (!IsCurrent) return; _fitToView = true; UpdateSize(); Invalidate(); }
+    private void Fit() { if (!IsCurrent || !_active) return; _fitToView = true; UpdateSize(); Invalidate(); }
     /// <summary>Dispatches the fit button to the shared viewport math.</summary>
     private void FitClicked(object sender, RoutedEventArgs args) => Fit();
     /// <summary>Selects one DIP per map unit while retaining the current center.</summary>
@@ -279,7 +280,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     }
 
     /// <summary>Shows current map and optional world coordinates without issuing a geometry query.</summary>
-    private void Hover(MapPoint screen) { if (IsCurrent && _view is { } view) { _cursor = view.ToMap(screen); UpdateStatus(); } }
+    private void Hover(MapPoint screen) { if (IsCurrent) { _cursor = screen; UpdateStatus(); } }
 
     /// <summary>Applies a bounded provider query through existing source-bound cycling and history.</summary>
     private void Inspect(MapPoint screen)
@@ -376,7 +377,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _zoom.Text = _view is { } view ? (view.Scale * 100).ToString("0.#", _strings.Culture) + "%" : "";
         if (_inspectionError is { } error) { _status.Text = _strings.Format("Map.InspectionFailed", error); return; }
         if (_document is null || _view is null) { _status.Text = ""; return; }
-        var point = _cursor ?? _view.Center;
+        var point = _cursor is { } cursor ? _view.ToMap(cursor) : _view.Center;
         _status.Text = _strings.Format("Map.Coordinates", point.X, point.Y, _document.Coordinates.Units);
         if (_document.Coordinates.TryToWorld(point, out var world))
             _status.Text += "  ·  " + _strings.Format("Map.WorldCoordinates", world.X, world.Y, world.Z);
@@ -389,8 +390,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         var usable = IsCurrent && _error is null;
         if (_canvas is { } canvas) canvas.Visibility = usable ? Visibility.Visible : Visibility.Collapsed;
         _placeholder.Visibility = _error is not null || (!usable && !_loading.IsActive) ? Visibility.Visible : Visibility.Collapsed;
-        _fit.IsEnabled = _actualSize.IsEnabled = _zoomIn.IsEnabled = _zoomOut.IsEnabled = _filtering.IsEnabled = usable;
-        _layers.IsEnabled = usable;
+        _fit.IsEnabled = _actualSize.IsEnabled = _zoomIn.IsEnabled = _zoomOut.IsEnabled = _filtering.IsEnabled = usable && _active;
+        _layers.IsEnabled = usable && _active;
         if (_document is null) _layers.Visibility = Visibility.Collapsed;
     }
 

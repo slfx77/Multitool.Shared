@@ -32,7 +32,22 @@ public sealed class DocumentText
         _arguments = arguments;
         _depth = depth;
         _nodes = nodes;
+        RetainedCharacterCount = value.Length;
+        foreach (var argument in arguments)
+            RetainedCharacterCount += argument switch
+            {
+                string text => text.Length,
+                DocumentText text => text.RetainedCharacterCount,
+                _ => 0
+            };
     }
+
+    /// <summary>Gets retained UTF-16 code units in raw text, resource keys, string arguments, and nested expressions.</summary>
+    /// <remarks>Repeated references are counted each time for conservative payload admission; catalog output is external.</remarks>
+    public long RetainedCharacterCount { get; }
+
+    /// <summary>Gets expression nodes including repeated nested occurrences, for bounded resolution and cache accounting.</summary>
+    public int TextNodeCount => _nodes;
 
     /// <summary>Retains source text exactly, including whitespace, braces, and line endings.</summary>
     /// <param name="text">An immutable source string; an empty string is valid.</param>

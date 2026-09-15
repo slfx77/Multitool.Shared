@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
@@ -15,6 +17,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
+    private IReadOnlyList<DocumentText> _diagnostics = Array.Empty<DocumentText>();
+    private IStringCatalog _diagnosticCatalog = SharedStrings.Create();
 
     /// <summary>The source's display label, retained independently of export selection.</summary>
     public required string DisplayName { get; init; }
@@ -47,6 +51,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
     public virtual string Metadata => string.Join(Environment.NewLine,
         new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
+    /// <summary>Full adapter metadata followed by current-language diagnostics for native tooltips and assistive technology.</summary>
+    public string PresentationMetadata => _diagnostics.Count == 0 ? Metadata : string.Join(Environment.NewLine,
+        new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_diagnosticCatalog))).Where(value => value.Length > 0));
+    /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
+    public IReadOnlyList<DocumentText> Diagnostics => _diagnostics;
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
     /// <summary>Whether the provenance marker occupies space.</summary>
@@ -71,6 +80,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
                 OnPropertyChanged(nameof(Thumbnail));
                 OnPropertyChanged(nameof(PlaceholderVisibility));
             }
+            if (!value) ClearDiagnostics();
         }
     }
     /// <summary>An identity-only marker that does not retain the session's decoder or cache.</summary>
@@ -102,13 +112,24 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(CheckVisibility));
     }
 
+    /// <summary>Refreshes existing bindings and retained diagnostic expressions using the window's current catalog.</summary>
+    /// <param name="catalog">The current shared or composed display catalog; no decoder, selection, or bitmap is replaced.</param>
+    /// <remarks>Call on the owning UI thread when a tile is created and after the window changes language.</remarks>
+    public void RefreshMetadata(IStringCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        _diagnosticCatalog = catalog;
+        RefreshMetadata();
+    }
+
     /// <summary>Refreshes native check bindings after the existing operation owner changes its state.</summary>
     /// <remarks>Call on the owning UI thread. This does not change source, gallery selection, artwork or playback.</remarks>
     protected void NotifyCheckStateChanged() => OnPropertyChanged(nameof(IsChecked));
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
-    internal void SetThumbnail(WriteableBitmap? source, double deviceScale)
+    internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null)
     {
+        _diagnostics = diagnostics ?? Array.Empty<DocumentText>();
         _broken = source is null;
         if (source is not null && deviceScale > 0)
         {
@@ -121,6 +142,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        OnPropertyChanged(nameof(Diagnostics));
+        OnPropertyChanged(nameof(PresentationMetadata));
     }
 
     /// <summary>Drops the decoded visual without changing source identity or display metadata.</summary>
@@ -129,6 +152,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         _broken = false;
         Interlocked.Exchange(ref _requestIdentity, null);
         _thumbnail = null;
+        ClearDiagnostics();
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
@@ -140,8 +164,22 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Retires only the matching generation's request, leaving a replacement request intact.</summary>
     internal void EndRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, null, identity);
 
+    /// <summary>Releases published message graphs while the bounded session cache remains their only reusable owner.</summary>
+    private void ClearDiagnostics()
+    {
+        if (_diagnostics.Count == 0) return;
+        _diagnostics = Array.Empty<DocumentText>();
+        OnPropertyChanged(nameof(Diagnostics));
+        OnPropertyChanged(nameof(PresentationMetadata));
+    }
+
     /// <summary>Raises a display-property notification on the caller's presentation thread.</summary>
     /// <param name="name">The adapter or shared property that changed, or null to refresh all bindings.</param>
     /// <remarks>Adapters use this same event when forwarding an existing record's metadata; no second binding owner is created.</remarks>
-    protected void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    protected void OnPropertyChanged([CallerMemberName] string? name = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (name == nameof(Metadata))
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PresentationMetadata)));
+    }
 }

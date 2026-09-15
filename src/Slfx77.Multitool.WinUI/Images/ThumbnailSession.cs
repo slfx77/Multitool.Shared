@@ -1,6 +1,5 @@
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Caching;
-using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
@@ -10,7 +9,7 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     private readonly CancellationTokenRegistration _sourceCancellation;
 
     /// <summary>Creates one cache and worker for a decoder captured from an exact source snapshot.</summary>
-    public ThumbnailSession(Func<TReference, int, CancellationToken, DecodedImage?> decode,
+    public ThumbnailSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken)
     {
         Decode = decode;
@@ -19,15 +18,15 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 
-    /// <summary>The adapter's decode-and-fit operation; null is an explicit unsupported or malformed image.</summary>
-    public Func<TReference, int, CancellationToken, DecodedImage?> Decode { get; }
+    /// <summary>The adapter's decode-and-fit operation, including immutable diagnostics; null is an unsupported or malformed result.</summary>
+    public Func<TReference, int, CancellationToken, ThumbnailContent?> Decode { get; }
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
     public object Identity { get; } = new();
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
-    /// <summary>The session's byte-bounded positive and negative image cache.</summary>
-    public BoundedLruCache<TReference, DecodedImage?> Cache { get; } = new(1024, 32L * 1024 * 1024,
-        static image => image?.Pixels.Length ?? 1);
+    /// <summary>The session's byte-bounded image and diagnostic cache, including negative results.</summary>
+    public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; } = new(1024, 32L * 1024 * 1024,
+        static content => content?.EstimatedCacheBytes ?? 1);
     /// <summary>The token retired with this source snapshot.</summary>
     public CancellationToken Token => Worker.CancellationToken;
 

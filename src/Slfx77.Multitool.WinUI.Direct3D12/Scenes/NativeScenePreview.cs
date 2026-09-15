@@ -19,6 +19,7 @@ public sealed class NativeScenePreview : UserControl
     {
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -38,15 +39,18 @@ public sealed class NativeScenePreview : UserControl
         AnimationControls.Margin = new Thickness(0, 8, 0, 0);
         AnimationControls.Visibility = Visibility.Collapsed;
         InspectionControls.Margin = new Thickness(0, 8, 0, 0);
-        Grid.SetRow(View, 1);
-        Grid.SetRow(Map, 1);
-        Grid.SetRow(AnimationControls, 2);
-        Grid.SetRow(InspectionControls, 3);
-        Grid.SetRow(Map.InspectionPanel, 3);
+        DiagnosticControls.Margin = new Thickness(0, 0, 0, 8);
+        Grid.SetRow(commands, 1);
+        Grid.SetRow(View, 2);
+        Grid.SetRow(Map, 2);
+        Grid.SetRow(AnimationControls, 3);
+        Grid.SetRow(InspectionControls, 4);
+        Grid.SetRow(Map.InspectionPanel, 4);
         Map.InspectionPanel.Visibility = Visibility.Collapsed;
         Map.InspectionPanel.Margin = new Thickness(0, 8, 0, 0);
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(MapMessage, 4);
+        Grid.SetRow(MapMessage, 5);
+        layout.Children.Add(DiagnosticControls);
         layout.Children.Add(commands);
         layout.Children.Add(View);
         layout.Children.Add(Map);
@@ -68,6 +72,8 @@ public sealed class NativeScenePreview : UserControl
     public NativeSceneAnimationControls AnimationControls { get; } = new();
     /// <summary>The retained shared inspection panel borrowing the view's selection and history.</summary>
     public NativeSceneInspectionControls InspectionControls { get; } = new();
+    /// <summary>The retained shared warning panel for incomplete scenes, with presenter-owned binding and disposal.</summary>
+    public NativeSceneDiagnosticControls DiagnosticControls { get; } = new();
     /// <summary>The persistent summary text retained for text-only constructor compatibility.</summary>
     public TextBlock InspectionText => InspectionControls.SummaryText;
 

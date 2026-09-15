@@ -38,8 +38,8 @@
         </ItemsPanelTemplate>
             <DataTemplate x:Key="ThumbnailTemplate" x:DataType="images:ThumbnailTile">
                 <Grid AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                      AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
-                      ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}">
+                      AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                      ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -63,8 +63,8 @@
                                   HorizontalAlignment="Left" VerticalAlignment="Top"
                                   AutomationProperties.AutomationId="Gallery.Check"
                                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                                  AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
-                                  ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}" />
+                                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}" />
                         <Border Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
                                 Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                                 CornerRadius="3" Padding="4,0"
@@ -88,8 +88,8 @@
         <DataTemplate x:Key="ListTemplate" x:DataType="images:ThumbnailTile">
             <Grid Padding="8,6" MinHeight="48" ColumnSpacing="12"
                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                  AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
-                  ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}">
+                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -105,8 +105,8 @@
                               VerticalAlignment="Center"
                               AutomationProperties.AutomationId="Gallery.Check"
                               AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                              AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
-                              ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}" />
+                              AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                              ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{x:Bind ListCaption, Mode=OneWay}" TextTrimming="CharacterEllipsis"

@@ -25,6 +25,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly NativeSceneCameraControls _cameraControls;
     private readonly NativeSceneRenderControls? _renderControls;
     private readonly NativeSceneMapCoordinator? _mapCoordinator;
+    private readonly NativeSceneDiagnosticControls? _diagnosticControls;
     private readonly Action<string, object>? _trace;
     private readonly IWindowWorkflowServices _window;
     private SceneDocument? _expectedDocument;
@@ -103,6 +104,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _animationControls = animationControls;
         _cameraControls = cameraControls;
         _renderControls = renderControls;
+        _diagnosticControls = preview?.DiagnosticControls;
         _trace = trace;
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
@@ -112,6 +114,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _animationControls.SetLocalization(_window.Localization);
         _cameraControls.SetLocalization(_window.Localization);
         _renderControls?.SetLocalization(_window.Localization);
+        _diagnosticControls?.SetLocalization(_window.Localization);
         _renderControls?.SetWindowServices(_window);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, namedViewFront: -Vector3.UnitZ));
@@ -154,6 +157,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(eyeHeight));
         var operation = ++_operation;
         ResetFailureObservation();
+        _diagnosticControls?.ClearBinding();
         _mapCoordinator?.ClearBinding();
         _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
@@ -211,6 +215,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
         BindAnimations(sceneDocument, operation, cancellationToken);
         _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        _diagnosticControls?.Bind(sceneDocument, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         RefreshLegacyInspection();
         try { RecordState("native-adopted"); }
@@ -351,6 +357,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var operation = ++_operation;
         ResetFailureObservation();
         _layoutCompletion?.TrySetCanceled();
+        _diagnosticControls?.ClearBinding();
         _mapCoordinator?.ClearBinding();
         _input.ClearBinding();
         _inspectionControls?.ClearBinding();
@@ -421,6 +428,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="args">The committed native state notification.</param>
     private void OnStateChanged(object? sender, EventArgs args)
     {
+        if (!_disposed && !_view.Snapshot.IsSourceCurrent) _diagnosticControls?.ClearBinding();
         try { RefreshLegacyInspection(); RecordState("native-state"); }
         finally { ObservePresentationFailure(); }
     }
@@ -548,6 +556,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             _input.StateChanged -= OnCameraChanged;
             _view.StateChanged -= OnStateChanged;
             List<Exception> failures = [];
+            try { _diagnosticControls?.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
             try { _mapCoordinator?.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _inspectionControls?.Dispose(); }

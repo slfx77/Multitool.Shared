@@ -271,8 +271,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             if (_realizedContainers.TryGetValue(args.ItemContainer, out var previous) && !ReferenceEquals(previous, item))
                 RetireContainer(args.ItemContainer, previous);
             BindMetadata(args.ItemContainer, item, AutomationProperties.NameProperty, nameof(ThumbnailTile.DisplayName));
-            BindMetadata(args.ItemContainer, item, AutomationProperties.HelpTextProperty, nameof(ThumbnailTile.Metadata));
-            BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty, nameof(ThumbnailTile.Metadata));
+            BindMetadata(args.ItemContainer, item, AutomationProperties.HelpTextProperty, nameof(ThumbnailTile.PresentationMetadata));
+            BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty, nameof(ThumbnailTile.PresentationMetadata));
             if (_viewMode != BrowserViewMode.Thumbnails) return;
             args.RegisterUpdateCallback(1, OnContainerContentChanging);
             return;

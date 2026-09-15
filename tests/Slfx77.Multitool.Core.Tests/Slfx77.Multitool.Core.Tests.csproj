@@ -12,6 +12,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformSource.cs" Link="Playback/NativeWaveformSource.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaRetirements.cs" Link="Playback/NativeMediaRetirements.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs" Link="Playback/NativeMediaInputRetirement.cs" />
+    <!-- Exercise the exact bounded thumbnail result without constructing a dispatcher or XAML bitmap. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailContent.cs" Link="Images/ThumbnailContent.cs" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />

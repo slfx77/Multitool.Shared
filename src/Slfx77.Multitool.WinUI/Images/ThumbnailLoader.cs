@@ -34,6 +34,21 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     public void BeginSession(Func<TReference, int, CancellationToken, DecodedImage?> decode, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(decode);
+        BeginContentSession((reference, pixels, token) =>
+        {
+            var image = decode(reference, pixels, token);
+            return image is null ? null : new ThumbnailContent(image);
+        }, cancellationToken);
+    }
+
+    /// <summary>Publishes a source whose bounded cached result includes image pixels and immutable diagnostic messages.</summary>
+    /// <param name="decode">Returns fitted pixels and messages, including messages from a persistent image-cache hit; null is a negative result.</param>
+    /// <param name="cancellationToken">The source snapshot's retirement token.</param>
+    /// <remarks>Messages are cached and published under the same source and realization checks as pixels; producers never dispatch UI updates.</remarks>
+    public void BeginContentSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(decode);
         ObjectDisposedException.ThrowIf(_disposed, this);
         ThrowIfSynchronousRetirementReentry();
         var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken);
@@ -143,17 +158,19 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity))
         { item.EndRequest(session.Identity); return; }
         byte[]? bgra = null;
+        ThumbnailContent? content = null;
         var width = 0;
         var height = 0;
         try
         {
-            if (!session.Cache.TryGet(item.Reference, out var fitted))
+            if (!session.Cache.TryGet(item.Reference, out content))
             {
                 session.Token.ThrowIfCancellationRequested();
-                fitted = session.Decode(item.Reference, _cellPixels, session.Token);
+                content = session.Decode(item.Reference, _cellPixels, session.Token);
                 session.Token.ThrowIfCancellationRequested();
-                session.Cache.Set(item.Reference, fitted);
+                session.Cache.Set(item.Reference, content);
             }
+            var fitted = content?.Image;
             if (fitted is not null)
             {
                 width = fitted.Width;
@@ -166,16 +183,19 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException or IOException
             or IndexOutOfRangeException or Win32Exception or TimeoutException)
         {
+            content = null;
             if (!session.Token.IsCancellationRequested) session.Cache.Set(item.Reference, null);
         }
         if (session.Token.IsCancellationRequested) { item.EndRequest(session.Identity); return; }
+        var diagnostics = content?.Diagnostics;
         if (!_dispatcher.TryEnqueue(() =>
         {
             if (session.Token.IsCancellationRequested || !ReferenceEquals(Volatile.Read(ref _session), session)
                 || !ReferenceEquals(item.SessionIdentity, session.Identity) || !item.IsRealized)
             { item.EndRequest(session.Identity); return; }
             item.EndRequest(session.Identity);
-            item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale);
+            item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
+                diagnostics);
         })) item.EndRequest(session.Identity);
     }
 }

@@ -28,10 +28,10 @@ internal static class NativeSceneMaterialAdmission
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             var material = document.Materials[materialIndex];
-            if (UnsupportedFeature(material, primitive, instance.SkinIndex is not null) is { } feature)
+            if (UnsupportedFeature(material, primitive) is { } feature)
                 throw new NotSupportedException(
                     $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +
-                    "The current native renderer supports base color, rigid authored normal maps, occlusion and Lambert or unlit lighting.");
+                    "The current native renderer supports base color, authored rigid/deformed normal maps, occlusion and Lambert or unlit lighting.");
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -39,15 +39,12 @@ internal static class NativeSceneMaterialAdmission
     /// <summary>Identifies the first unsupported active material feature without simplifying the source.</summary>
     /// <param name="material">An immutable material from the workspace's validated document.</param>
     /// <param name="primitive">The selected source geometry, including authored tangent and morph data.</param>
-    /// <param name="skinned">Whether this placement deforms through joints.</param>
     /// <returns>A diagnostic feature description, or null for the implemented native profile.</returns>
-    private static string? UnsupportedFeature(SceneMaterial material, ScenePrimitive primitive, bool skinned)
+    private static string? UnsupportedFeature(SceneMaterial material, ScenePrimitive primitive)
     {
         if (material.NormalTexture is not null)
         {
             if (primitive.Tangents is null) return "normal texture mapping without an authored tangent basis";
-            if (skinned) return "skinned normal texture mapping";
-            if (primitive.MorphTargets.Count != 0) return "morphed normal texture mapping";
         }
         if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping";
         if (material.SpecularTexture is not null) return "specular texture mapping";

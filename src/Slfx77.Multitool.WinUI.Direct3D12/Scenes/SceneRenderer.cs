@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>The containing session owns this renderer before initialization, retains its graphics
 /// lease and surface during calls, and proves GPU retirement before disposal. Pose, normal and
 /// image workspaces remain borrowed and must be serialized with rendering. This bounded profile
-/// implements base color, rigid authored normal maps, occlusion and Lambert/unlit materials; game rendering extensions remain explicit.</remarks>
+/// implements base color, authored rigid/deformed normal maps, occlusion and Lambert/unlit materials; game rendering extensions remain explicit.</remarks>
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private ScenePoseWorkspace _pose;
@@ -166,7 +166,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _geometry.BeginPose(revision, default);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
                     _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span,
-                        _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex]);
+                        _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex],
+                        _normals.GetWorldTangents(instance).Span, _normals.GetWorldBitangents(instance).Span);
                 VerifySamples();
                 if (_pose.Version != version) throw new InvalidOperationException("The scene pose changed during native staging.");
                 _geometry.CommitPose();

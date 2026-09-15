@@ -129,13 +129,17 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// <param name="normals">World normals from that exact same pose, including explicit zero sentinels.</param>
     /// <param name="sampledWorld">The exact sampled node transform for a rigid authored basis. Null borrows
     /// the retained workspace's current transform and is valid only when it produced the supplied positions/normals.</param>
-    /// <exception cref="InvalidOperationException">No upload is active or the instance is out of sequence.</exception>
+    /// <param name="worldTangents">Optional complete forward-transformed tangent domain from the same normal sample.</param>
+    /// <param name="worldBitangents">Matching complete bitangent domain from that sample.</param>
+    /// <exception cref="InvalidOperationException">No upload is active, the instance is out of sequence, or a deformed authored basis is absent.</exception>
     /// <exception cref="ArgumentException">Parallel vertex domains differ from the original primitive.</exception>
     /// <exception cref="OperationCanceledException">The upload is canceled before completing this instance.</exception>
-    /// <remarks>Skin-bound or morph-capable instances stage zero tangents rather than inventing deformation.
-    /// Their normal-mapped materials require separate renderer admission; other material paths keep their posed attributes.</remarks>
+    /// <remarks>Production rendering supplies the same published normal workspace's complete basis.
+    /// Rigid callers may still supply the exact sampled world matrix. Deformed authored bases require
+    /// their evaluated vectors; no current-workspace matrix is substituted for a different sample.</remarks>
     internal void StageInstance(int instanceIndex, ReadOnlySpan<Vector3> positions,
-        ReadOnlySpan<Vector3> normals, Matrix4x4? sampledWorld = null)
+        ReadOnlySpan<Vector3> normals, Matrix4x4? sampledWorld = null,
+        ReadOnlySpan<Vector3> worldTangents = default, ReadOnlySpan<Vector3> worldBitangents = default)
     {
         VerifyReady();
         if (!_staging || instanceIndex != _nextInstance || (uint)instanceIndex >= (uint)pose.Instances.Count)
@@ -144,9 +148,16 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         var primitive = GetPrimitive(instance);
         if (positions.Length != primitive.Vertices.Count || normals.Length != positions.Length)
             throw new ArgumentException("Posed attributes differ from the original vertex domain.");
-        var tangents = instance.SkinIndex is null && primitive.MorphTargets.Count == 0 ? primitive.Tangents : null;
+        var hasSampledBasis = !worldTangents.IsEmpty || !worldBitangents.IsEmpty;
+        if (hasSampledBasis && (worldTangents.Length != positions.Length || worldBitangents.Length != positions.Length))
+            throw new ArgumentException("The sampled tangent basis differs from the original vertex domain.");
+        if (hasSampledBasis && primitive.Tangents is null)
+            throw new ArgumentException("A sampled tangent basis requires authored source tangents.");
+        var tangents = primitive.Tangents;
+        if (!hasSampledBasis && tangents is not null && (instance.SkinIndex is not null || primitive.MorphTargets.Count != 0))
+            throw new InvalidOperationException("Deformed authored tangents require their complete sampled basis.");
         var world = Matrix4x4.Identity;
-        if (tangents is not null)
+        if (!hasSampledBasis && tangents is not null)
         {
             if (tangents.Values.Count != primitive.Vertices.Count)
                 throw new ArgumentException("Authored tangents differ from the original vertex domain.");
@@ -167,10 +178,13 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             {
                 var sourceIndex = offset + index;
                 var vertex = primitive.Vertices[sourceIndex];
-                chunk[index] = tangents is null
-                    ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord)
-                    : SceneGpuVertex.FromRigidBasis(vertex, positions[sourceIndex], normals[sourceIndex],
-                        tangents.Values[sourceIndex], world);
+                chunk[index] = hasSampledBasis
+                    ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord,
+                        worldTangents[sourceIndex], worldBitangents[sourceIndex])
+                    : tangents is null
+                        ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord)
+                        : SceneGpuVertex.FromRigidBasis(vertex, positions[sourceIndex], normals[sourceIndex],
+                            tangents.Values[sourceIndex], world);
             }
             _vertices[_stagingBank][instanceIndex].Write<SceneGpuVertex>(chunk[..count], checked(offset * SceneGpuVertex.Stride));
             offset += count;

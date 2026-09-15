@@ -69,12 +69,12 @@ public sealed class NativeSceneMaterialAdmissionTests
             TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Rejects unsupported basis deformation while preserving the same geometry without a normal map.</summary>
+    /// <summary>Admits authored bases whose skinning and morphing are evaluated by the shared sample owner.</summary>
     /// <param name="skinned">True for joint deformation, false for morph-capable geometry.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void DeformedNormalMapsKeepTheirExplicitFallback(bool skinned)
+    public void DeformedNormalMapsAreAdmittedWithAuthoredBases(bool skinned)
     {
         var source = Document(WithMap("normal"), authoredTangents: true);
         var original = source.Meshes[0].Primitives[0];
@@ -89,9 +89,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         var skins = skinned ? new[] { new SceneSkin("skin", [1], [Matrix4x4.Identity]) } : null;
         var mapped = new SceneDocument("test", "deformed", scenes, nodes, [new SceneMesh("mesh", [primitive])],
             source.Materials, source.Images, source.Samplers, skins: skins);
-        var failure = Assert.Throws<NotSupportedException>(() =>
-            NativeSceneMaterialAdmission.Validate(Workspace(mapped), TestContext.Current.CancellationToken));
-        Assert.Contains(skinned ? "skinned" : "morphed", failure.Message, StringComparison.Ordinal);
+        NativeSceneMaterialAdmission.Validate(Workspace(mapped), TestContext.Current.CancellationToken);
         var unmapped = new SceneDocument("test", "deformed", scenes, nodes, mapped.Meshes,
             [new SceneMaterial("plain", Vector4.One, unlit: false)], skins: skins);
         NativeSceneMaterialAdmission.Validate(Workspace(unmapped), TestContext.Current.CancellationToken);

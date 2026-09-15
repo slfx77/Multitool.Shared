@@ -56,8 +56,8 @@ internal readonly struct SceneGpuVertex
     internal readonly Vector4 Color;
     /// <summary>First UV set at byte offset forty.</summary>
     internal readonly Vector2 TexCoord;
-    /// <summary>Authored world tangent at byte offset forty-eight; zero when no rigid basis is staged.</summary>
+    /// <summary>Authored world tangent at byte offset forty-eight; zero when no authored basis is staged.</summary>
     internal readonly Vector3 Tangent;
-    /// <summary>Authored world bitangent at byte offset sixty; zero when no rigid basis is staged.</summary>
+    /// <summary>Authored world bitangent at byte offset sixty; zero when no authored basis is staged.</summary>
     internal readonly Vector3 Bitangent;
 }

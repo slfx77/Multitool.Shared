@@ -18,6 +18,9 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly NativeSceneView _view;
     private readonly NativeSceneCameraInput _input;
     private readonly TextBlock _details;
+    private readonly NativeSceneInspectionControls? _inspectionControls;
+    private readonly Action<NativeSceneInspectionSnapshot>? _navigateSource;
+    private NativeSceneInspectionSnapshot? _legacyInspection;
     private readonly NativeSceneAnimationControls _animationControls;
     private readonly NativeSceneCameraControls _cameraControls;
     private readonly Action<string, object>? _trace;
@@ -51,6 +54,34 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     public NativeScenePresenter(NativeSceneView view, TextBlock details,
         NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
         Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace = null)
+        : this(view, details, animationControls, cameraControls, graphics, window, trace, null, null)
+    {
+    }
+
+    /// <summary>Binds the retained shared layout, including its actual inspection commands, to the existing window owners.</summary>
+    /// <param name="preview">The pane's persistent shared native composition.</param>
+    /// <param name="graphics">Borrowed window graphics retained through source retirement.</param>
+    /// <param name="window">Borrowed window localization and diagnostics.</param>
+    /// <param name="trace">Optional existing developer trace.</param>
+    /// <param name="navigateSource">Optional real producer navigation for a freshly validated source-domain selection.</param>
+    public NativeScenePresenter(NativeScenePreview preview, Direct3D12Graphics graphics,
+        IWindowWorkflowServices window, Action<string, object>? trace = null,
+        Action<NativeSceneInspectionSnapshot>? navigateSource = null)
+        : this((preview ?? throw new ArgumentNullException(nameof(preview))).View, preview.InspectionText,
+            preview.AnimationControls, preview.CameraControls, graphics, window, trace, preview.InspectionControls, navigateSource)
+    {
+    }
+
+    /// <summary>Initializes the same source, camera and inspection owners for either retained composition API.</summary>
+    /// <param name="view">The existing native viewport.</param><param name="details">The retained summary text.</param>
+    /// <param name="animationControls">The shared animation transport.</param><param name="cameraControls">The shared camera commands.</param>
+    /// <param name="graphics">Borrowed graphics ownership.</param><param name="window">Borrowed window services.</param>
+    /// <param name="trace">Optional existing diagnostic callback.</param><param name="inspectionControls">The optional actual shared inspection panel.</param>
+    /// <param name="navigateSource">Optional producer navigation; null hides the command.</param>
+    private NativeScenePresenter(NativeSceneView view, TextBlock details,
+        NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
+        Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace,
+        NativeSceneInspectionControls? inspectionControls, Action<NativeSceneInspectionSnapshot>? navigateSource)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(view);
@@ -61,13 +92,16 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _window = window;
         _view = view;
         _details = details;
+        _inspectionControls = inspectionControls;
+        _navigateSource = navigateSource;
         _animationControls = animationControls;
         _cameraControls = cameraControls;
         _trace = trace;
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
         // Complete fallible localization before registering an input owner that the containing pane has not received yet.
-        BindInspection("SceneInspection.Prompt");
+        if (_inspectionControls is null) BindInspection("SceneInspection.Prompt");
+        else _inspectionControls.SetLocalization(_window.Localization);
         _animationControls.SetLocalization(_window.Localization);
         _cameraControls.SetLocalization(_window.Localization);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
@@ -110,6 +144,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(eyeHeight));
         var operation = ++_operation;
         ResetFailureObservation();
+        _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
         _animationControls.ClearBinding();
         _animationControls.Visibility = Visibility.Collapsed;
@@ -160,6 +195,9 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _adoptedOperation = operation;
         _adoptedCancellation = cancellationToken;
         BindAnimations(sceneDocument, operation, cancellationToken);
+        _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        RefreshLegacyInspection();
         try { RecordState("native-adopted"); }
         finally { ObservePresentationFailure(); }
         return true;
@@ -297,12 +335,14 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         ResetFailureObservation();
         _layoutCompletion?.TrySetCanceled();
         _input.ClearBinding();
+        _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
         _animationControls.ClearBinding();
         _animationControls.Visibility = Visibility.Collapsed;
         _expectedDocument = null;
         _view.Visibility = Visibility.Collapsed;
-        BindInspection("SceneInspection.Prompt");
+        _legacyInspection = null;
+        if (_inspectionControls is null) BindInspection("SceneInspection.Prompt");
         await _view.ClearAsync();
         if (_disposed || operation != _operation) return;
         RecordState("native-cleared");
@@ -328,7 +368,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         try
         {
-            var accepted = _view.TryInspect(click, InspectionTriangleFaces.Both, InspectionMissBehavior.ClearSelection);
+            var accepted = _view.TryInspect(click, InspectionTriangleFaces.Both, InspectionMissBehavior.RetainSelection);
             var result = _view.Inspection;
             _trace?.Invoke("inspection", new
             {
@@ -342,10 +382,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                 result.CurrentResult?.TriangleIndex, result.HistoryCount,
                 visibilityPolicy = "geometric-both-faces; no material-visibility or pixel-parity assertion"
             });
-            if (result.SelectedNodeIndex is { } node && _view.Snapshot.Document is { } document)
-                BindInspection("SceneInspection.Result", document.Nodes[node].Name, node,
-                    result.CurrentResult?.PrimitiveIndex, result.CurrentResult?.TriangleIndex);
-            else BindInspection("SceneInspection.Prompt");
+            RefreshLegacyInspection();
         }
         catch (Exception exception)
         {
@@ -365,7 +402,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="args">The committed native state notification.</param>
     private void OnStateChanged(object? sender, EventArgs args)
     {
-        try { RecordState("native-state"); }
+        try { RefreshLegacyInspection(); RecordState("native-state"); }
         finally { ObservePresentationFailure(); }
     }
 
@@ -416,6 +453,25 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _adoptedOperation = 0;
         _adoptedCancellation = default;
         _failureReported = false;
+    }
+
+    /// <summary>Maintains the legacy text-only API from fresh source-bound state, including Back and evidence invalidation.</summary>
+    private void RefreshLegacyInspection()
+    {
+        if (_disposed || _inspectionControls is not null) return;
+        var result = _view.Inspection;
+        if (Equals(result, _legacyInspection)) return;
+        _legacyInspection = result;
+        var state = _view.Snapshot;
+        if (state.IsSourceCurrent && result.SelectedNodeIndex is { } node && state.Document is { } document &&
+            (uint)node < (uint)document.Nodes.Count && ReferenceEquals(result.Domain?.CatalogIdentity, document))
+        {
+            if (result.CurrentResult is { } evidence && evidence.Target.Equals(result.SelectedTarget))
+                BindInspection("SceneInspection.Result", document.Nodes[node].Name, node,
+                    evidence.PrimitiveIndex, evidence.TriangleIndex);
+            else BindInspection("SceneInspection.Selected", document.Nodes[node].Name, node);
+        }
+        else BindInspection("SceneInspection.Prompt");
     }
 
     /// <summary>Binds shared inspection vocabulary through the same window language owner, independent of domain catalogs.</summary>
@@ -473,6 +529,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             _input.StateChanged -= OnCameraChanged;
             _view.StateChanged -= OnStateChanged;
             List<Exception> failures = [];
+            try { _inspectionControls?.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
             try { _cameraControls.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _animationControls.Dispose(); }

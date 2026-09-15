@@ -24,15 +24,14 @@ public sealed class NativeScenePreview : UserControl
         CameraControls.Margin = new Thickness(0, 0, 0, 8);
         AnimationControls.Margin = new Thickness(0, 8, 0, 0);
         AnimationControls.Visibility = Visibility.Collapsed;
-        InspectionText.Margin = new Thickness(0, 8, 0, 0);
-        InspectionText.TextWrapping = TextWrapping.Wrap;
+        InspectionControls.Margin = new Thickness(0, 8, 0, 0);
         Grid.SetRow(View, 1);
         Grid.SetRow(AnimationControls, 2);
-        Grid.SetRow(InspectionText, 3);
+        Grid.SetRow(InspectionControls, 3);
         layout.Children.Add(CameraControls);
         layout.Children.Add(View);
         layout.Children.Add(AnimationControls);
-        layout.Children.Add(InspectionText);
+        layout.Children.Add(InspectionControls);
         Content = layout;
         ApplyAutomationPrefix();
     }
@@ -43,8 +42,10 @@ public sealed class NativeScenePreview : UserControl
     public NativeSceneCameraControls CameraControls { get; } = new();
     /// <summary>The shared animation controls bound to the adopted native source.</summary>
     public NativeSceneAnimationControls AnimationControls { get; } = new();
-    /// <summary>The persistent localized exact-hit or prompt display.</summary>
-    public TextBlock InspectionText { get; } = new();
+    /// <summary>The retained shared inspection panel borrowing the view's selection and history.</summary>
+    public NativeSceneInspectionControls InspectionControls { get; } = new();
+    /// <summary>The persistent summary text retained for text-only constructor compatibility.</summary>
+    public TextBlock InspectionText => InspectionControls.SummaryText;
 
     /// <summary>The prefix before .Viewport, .Camera, .Animation and .Inspection; layout and source state are unaffected.</summary>
     public string AutomationPrefix
@@ -67,6 +68,7 @@ public sealed class NativeScenePreview : UserControl
         AutomationProperties.SetAutomationId(View, prefix + ".Viewport");
         AutomationProperties.SetAutomationId(CameraControls, prefix + ".Camera");
         AutomationProperties.SetAutomationId(AnimationControls, prefix + ".Animation");
+        AutomationProperties.SetAutomationId(InspectionControls, prefix + ".InspectionControls");
         AutomationProperties.SetAutomationId(InspectionText, prefix + ".Inspection");
     }
 }

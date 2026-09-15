@@ -66,6 +66,14 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The current structured-details batch moves AWE Scripts properties, references and
+decoded text into Shared's native virtualized `StructuredDetailsView`. AWE retains
+catalog parsing, exact source/row identity, JumpTo/Back and dialogue resolution;
+its existing native player occupies the shared content slot. The former local
+detail controls are removed. WORKING-STATE.md records the exact committed pins,
+focused checks and remaining acceptance. Record trees, hex views, character
+presentation and other consumer adoption remain separate unfinished components.
+
 Native copied capture commands are implemented at Shared `827bd1f` / AWE `45fde23`.
 The shared capture dropdown and focused-viewport P binding supply complete native
 state; AWE retains source options and replays `--view-state` without web fallback.

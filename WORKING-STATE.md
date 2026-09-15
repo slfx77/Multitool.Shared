@@ -9,7 +9,62 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: shared native 2D maps and AWE Scenes/Gen4 adoption.**
+## Active checkouts
+
+| Location | Current checkpoint | Latest component files |
+| --- | --- | --- |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `782f833`, branch `work/video-batch-v1` | `Core/Documents`, `WinUI/Documents`, common strings and document tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5c6b6cd`, branch `migration/foundation-integration-v1`, Shared pin `782f833` | `Core/Presentation/Scripts`, `App/Tabs/ScriptsTab`, domain strings and adapter tests |
+| `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
+
+The two implementation checkouts are clean and committed. Main does not yet
+contain all implementation branch changes; use the listed checkout for current
+source. Core, Media, WinUI and DevTools are projects within the tracked Shared
+repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
+Routine full backups, new clones, worktrees and payload copies remain suspended.
+
+**Latest completed batch: shared native structured details and AWE Scripts adoption.**
+Shared `782f833` and AWE `5c6b6cd` are committed; AWE pins that exact Shared
+revision. Files are Shared `Core/Documents`, `WinUI/Documents`, common strings
+and focused document tests; AWE `Core/Presentation/Scripts`, `ScriptsTab`, domain
+strings and adapter tests. The shared native ListView virtualizes properties,
+references and selectable text. AWE retains parsing, reference resolution,
+JumpTo/Back and its existing native dialogue player in the common content slot.
+The former local detail controls are removed. Exact catalog/occurrence identities
+guard navigation; replacing the source clears old details. Live localization
+updates existing rows without replacing their document or workflow content.
+
+Ten shared contract tests and three AWE adapter tests pass. They cover copied
+values, raw text versus localized labels, bounded documents, duplicate identities,
+stale domains, door/self/ambiguous/missing/keyword/code-spawned references, incoming
+links and exact table/line fields. Core was tested at Shared `253ebdb`; AWE at
+`1ed3b7e` / `253ebdb`. The final changes fix a WinUI font namespace and reuse test
+expectation arrays without changing assertions. Final Windows Release build at
+`5c6b6cd` / `782f833` passes with 41 warnings and no errors; no new production
+diagnostics appear in this batch.
+
+Actual AWE at that final commit/pin passes outgoing-link navigation, Back,
+properties, script/dialogue text and line fields, Settings navigation and a
+pseudo-language roundtrip retaining control identities and selection. The native
+dialogue slot correctly presents an unsupported binding for the synthetic row;
+this is not a verified-audio playback test. Both retained screenshots were
+inspected and the application exits normally. An initial helper assumed a nested
+Scripts navigation item; Data directly hosts this sole destination. The corrected
+helper passes without an application change. Receipts are under
+`TestOutput/archive-waveform-20260914/Structured*` and `NativeStructured01/02`.
+Only 315 bytes of synthetic source fixtures were added; no backups or payload
+copies were created. Both implementation checkouts and the adopted submodule are
+clean.
+
+AWE remains the active application. Record/property trees, hex views, character
+presentation and other consumer adoption remain open, along with large-document
+GUI stress, broader keyboard/DPI/source-replacement and actual dialogue playback
+checks for this control. Native GLB/PBR, 2D-to-3D focus and remaining rendering/
+portrait work stay on the existing checklist; this batch does not finish AWE's
+migration or release gates. The next implementation follows that retained native
+workflow checklist. Other applications retain their pins.
+
+**Previous batch: shared native 2D maps and AWE Scenes/Gen4 adoption.**
 Implementation is in the existing `media-process-v1` Shared checkout and AWE's
 `migration/foundation-integration-v1` checkout listed below. Shared `7edec01` and
 AWE `dc37e2b` are committed; AWE pins that Shared revision. Current files are
@@ -570,19 +625,6 @@ At that checkpoint, AWE Models admitted unlit ASE opaque, cutout and blended mat
 existing native presenter, now including representable morph animation. Additive,
 lit, skeletal and unsupported source behaviors retain their existing fallback.
 Transparent ordering remains per primitive; intersecting transparency has that limit.
-
-## Active checkouts
-
-| Location | Current checkpoint | Component files |
-| --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7202556`, branch `work/video-batch-v1` | `Scenes/NativeSceneCapture`, `NativeSceneCaptureResources`, request and focused tests; committed and verified |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `cf685ed`, branch `migration/foundation-integration-v1`, Shared pin `7202556` | `App/NativeCapture`, `CLI/CaptureCommand`, capture bounds/admission policies and tests; committed and verified |
-| `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
-
-The Shared and AWE implementation checkouts are clean and committed. Core, Media,
-WinUI and DevTools are projects within the tracked Shared repository. Main does not yet contain all implementation
-branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
-Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
 

@@ -51,6 +51,43 @@ public static class GltfExporter
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return Publish(outputDirectory, stem, overwrite,
+            (stream, token) => Write(document, stream, leaveOpen: true, token), cancellationToken);
+    }
+
+    /// <summary>Atomically publishes already encoded GLB bytes without parsing, rewriting, or changing their export intent.</summary>
+    /// <param name="encoded">The validated GLB payload; the caller retains stable memory until publication completes.</param>
+    /// <param name="outputDirectory">The explicit directory in which the final file belongs.</param>
+    /// <param name="stem">A single portable filename stem without directory components.</param>
+    /// <param name="overwrite">Whether an existing completed GLB may be replaced at the commit point.</param>
+    /// <param name="cancellationToken">Cancels between bounded writes and before the atomic file commit.</param>
+    /// <returns>The absolute path of the completed, byte-identical GLB.</returns>
+    /// <remarks>The producer owns GLB validation. This boundary applies the same filename and publication rules as document export.</remarks>
+    public static string SaveEncoded(ReadOnlyMemory<byte> encoded, string outputDirectory, string stem, bool overwrite = false,
+        CancellationToken cancellationToken = default) =>
+        Publish(outputDirectory, stem, overwrite, (stream, token) =>
+        {
+            const int chunkBytes = 64 * 1024;
+            for (var offset = 0; offset < encoded.Length;)
+            {
+                token.ThrowIfCancellationRequested();
+                var length = Math.Min(chunkBytes, encoded.Length - offset);
+                stream.Write(encoded.Span.Slice(offset, length));
+                offset += length;
+            }
+            token.ThrowIfCancellationRequested();
+        }, cancellationToken);
+
+    /// <summary>Shares output validation, temporary-file ownership and the atomic commit for all GLB producers.</summary>
+    /// <param name="outputDirectory">The caller's selected output root.</param>
+    /// <param name="stem">The portable filename component, validated before creating any directory.</param>
+    /// <param name="overwrite">Whether final-file replacement is authorized.</param>
+    /// <param name="write">Writes a complete payload to the borrowed temporary stream or throws.</param>
+    /// <param name="cancellationToken">Cancellation checked before output creation and before commit.</param>
+    /// <returns>The absolute committed destination; earlier failures leave an existing destination intact.</returns>
+    private static string Publish(string outputDirectory, string stem, bool overwrite, Action<Stream, CancellationToken> write,
+        CancellationToken cancellationToken)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
         ValidateStem(stem);
         cancellationToken.ThrowIfCancellationRequested();
@@ -62,7 +99,7 @@ public static class GltfExporter
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                Write(document, stream, leaveOpen: true, cancellationToken);
+                write(stream, cancellationToken);
                 stream.Flush(flushToDisk: true);
             }
 

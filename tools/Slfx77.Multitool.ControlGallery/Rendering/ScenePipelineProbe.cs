@@ -147,6 +147,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["captures"] = _addonCaptures.DeepClone()
         });
         await CaptureMaterialsAsync(token);
+        await CaptureDeformedMaterialsAsync(token);
         WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
         Require(device.Device.DeviceRemovedReason.Success && device.LastCompletedFence >= device.LastSignaledFence &&
             device.CompletedFenceValue != ulong.MaxValue, "healthy actual device after pipeline and renderer readbacks");
@@ -288,8 +289,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="identifier">Stable immutable case/file identity.</param>
     /// <param name="readback">Owned copy destination submitted by the immediately preceding real frame.</param>
     /// <param name="expectedCenter">Optional independent gray-byte expectation for the separately scoped material cases.</param>
+    /// <param name="includePixelHash">Whether to hash actual color rows for a paused reseek comparison, excluding native padding.</param>
     /// <returns>Owned capture metadata for the independent external oracle and optional material check.</returns>
-    private JsonObject SaveReadback(string identifier, ScenePipelineProbeReadback readback, int? expectedCenter = null)
+    private JsonObject SaveReadback(string identifier, ScenePipelineProbeReadback readback, int? expectedCenter = null,
+        bool includePixelHash = false)
     {
         var bytes = readback.Read();
         var path = identifier + ".bgra";
@@ -301,6 +304,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["size"] = new JsonArray(JsonValue.Create(readback.Width), JsonValue.Create(readback.Height)),
             ["resourceFormat"] = "B8G8R8A8_UNorm", ["viewFormat"] = "B8G8R8A8_UNorm_SRgb",
             ["fenceTarget"] = _graphics.Device!.LastSignaledFence, ["fenceCompleted"] = _graphics.Device.LastCompletedFence };
+        if (includePixelHash) result["pixelSha256"] = HashRenderedPixels(bytes, readback);
         if (expectedCenter is { } expected)
         {
             var samples = new JsonArray();
@@ -452,6 +456,92 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             renderer.PresentedPoseVersion == pose.Version && renderer.PresentedGeneration == 8,
             identifier + " exact image, paired views and presentation");
         _materialCaptures.Add(SaveReadback(identifier, readback, expected));
+    }
+
+    /// <summary>Exercises complete skin and authored morph bases using absolute paused samples and the existing pixel oracle.</summary>
+    /// <param name="token">The retained probe lifetime, including every sample and image preparation.</param>
+    private async Task CaptureDeformedMaterialsAsync(CancellationToken token)
+    {
+        var image = _inputs!.Document.Images[0];
+        await CaptureDeformedMaterialAsync("material-normal-skin-one", ScenePipelineDeformedInputs.Skinned(image, 1),
+            Vector3.UnitX, token);
+        await CaptureDeformedMaterialAsync("material-normal-skin-five", ScenePipelineDeformedInputs.Skinned(image, 5),
+            Vector3.UnitX, token);
+        await CaptureDeformedMaterialAsync("material-normal-morph-tangent", ScenePipelineDeformedInputs.Morphed(image, false),
+            Vector3.UnitX, token);
+        await CaptureDeformedMaterialAsync("material-normal-morph-normal", ScenePipelineDeformedInputs.Morphed(image, true),
+            Vector3.UnitZ, token);
+    }
+
+    /// <summary>Reuses one native renderer across 0-to-1-to-0 seeks, copying only genuinely submitted and fenced frames.</summary>
+    /// <param name="identifier">The case prefix with initial, deformed and reseek capture suffixes.</param>
+    /// <param name="document">The complete immutable animated normal-map fixture.</param>
+    /// <param name="light">The analytic unit-axis direct light; ambient is zero.</param>
+    /// <param name="token">The existing cancellation owner.</param>
+    private async Task CaptureDeformedMaterialAsync(string identifier, SceneDocument document, Vector3 light,
+        CancellationToken token)
+    {
+        var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+        var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
+        evaluator.EvaluateClip(samples, 0, 0, token);
+        var pixels = await SceneTexturePixels.PrepareAsync(samples.Pose, 1024 * 1024, 1024 * 1024, token);
+        token.ThrowIfCancellationRequested();
+        Resize(257, 129);
+        var renderer = new SceneRenderer(samples, pixels,
+            new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024),
+            new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
+                new Vector3(0.05f, 0.01f, 0.1f), light, 1, Vector3.Zero));
+        _cleanup.Add(renderer, identifier + " renderer");
+        renderer.Initialize(_lease!);
+        string? initialPixels = null;
+        for (var sample = 0; sample < 3; sample++)
+        {
+            token.ThrowIfCancellationRequested();
+            var time = sample == 1 ? 1f : 0f;
+            if (sample != 0) evaluator.EvaluateClip(samples, 0, time, token);
+            var source = _left!.CurrentTarget().Buffer;
+            var readback = OwnReadback(source);
+            var frame = new NativeViewportFrame(9, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+            if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The deformed material renderer did not present.");
+            _frames++;
+            var device = _graphics.Device!;
+            var commands = device.BeginFrame(_right!);
+            readback.Record(commands, source, ResourceStates.Present);
+            commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0.05f, 0.1f, 0.3f, 1));
+            device.Present(_right);
+            _frames++;
+            var suffix = sample switch { 0 => "initial", 1 => "deformed", _ => "reseek" };
+            var captureId = identifier + "-" + suffix;
+            Require(renderer.PresentedFrames == sample + 1 && renderer.PresentedGeneration == 9 &&
+                renderer.PresentedSampleRevision == samples.Revision && samples.Revision == sample + 1 &&
+                renderer.PresentedPoseVersion == samples.Pose.Version && samples.Pose.ClipIndex == 0 &&
+                samples.Pose.SampleTimeSeconds == time && samples.Normals.SampleTimeSeconds == time,
+                captureId + " exact paused sample and native publication");
+            var capture = SaveReadback(captureId, readback, sample == 1 ? 0 : 200, includePixelHash: true);
+            var pixelHash = capture["pixelSha256"]!.GetValue<string>();
+            capture["sampleSeconds"] = time;
+            capture["sampleRevision"] = samples.Revision;
+            _materialCaptures.Add(capture);
+            if (sample == 0) initialPixels = pixelHash;
+            if (sample == 2)
+                Require(pixelHash == initialPixels, identifier + " reseek restores every rendered pixel without accumulation");
+        }
+    }
+
+    /// <summary>Hashes actual fenced color rows while excluding native copy-footprint padding with unspecified contents.</summary>
+    /// <param name="bytes">The already mapped and copied bytes; no second native read or fence is issued.</param>
+    /// <param name="readback">The owned completed native copy's exact footprint.</param>
+    /// <returns>The exact SHA-256 of width-times-height BGRA pixels in row order.</returns>
+    private static string HashRenderedPixels(byte[] bytes, ScenePipelineProbeReadback readback)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var rowBytes = checked((int)readback.Width * 4);
+        for (var row = 0u; row < readback.Height; row++)
+        {
+            var offset = checked((int)(readback.Offset + (ulong)row * readback.RowPitch));
+            hash.AppendData(bytes.AsSpan(offset, rowBytes));
+        }
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     /// <summary>Records a native structural check or a separately scoped analytic material-pixel assertion.</summary>

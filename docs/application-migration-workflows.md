@@ -164,11 +164,24 @@ ordering. The Release GUI build `AdditiveAweGui1` passes (13 warnings, zero erro
 Actual Levels run `AweNativeAdditive1` reaches an explicit fallback because an
 existing animation interval is not an exact common flipbook cycle; it does not
 establish native additive adoption. Normal close retires graphics successfully.
-The failed receipt remains preserved; actual GUI acceptance awaits the timing follow-up:
-retain one absolute presentation time across native clip loops, sample each clip
-locally and flipbooks from absolute time, and preserve authored clip durations.
-Seek, stop and source replacement must reposition both consistently before
-removing AWE's common-cycle restriction.
+The failed receipt remains preserved. Shared `e20f47c` / AWE `12990f3` closes that
+timing restriction in native v9: one native clock retains absolute presentation
+time across clip loops, publishes it atomically with clip-local pose and normals,
+and drives every flipbook group's independent period. Authored animation durations
+remain unchanged; flipbook-only scenes use their longest period as a seek-bar
+range, not a common cycle. Pause/resume retains phase; explicit seek, stop and
+source replacement reset both domains. Focused checks pass 27 clock/interval,
+35 Core presentation, 15 paired Media sample and 53 AWE admission cases. The exact
+Release GUI build passes with 13 warnings and zero errors.
+`AweNativeIndependentTiming2` presents the actual Level1 with editor icons enabled,
+preserves its additive material across recomposition and passes wrap, paused
+camera motion, reverse seek, navigation reset and source/graphics retirement.
+Its original checker mistakenly required camera motion to advance a paused pose
+revision; the corrected `timing-recheck-result.json` validates the unchanged trace
+using the retained pose and changed acknowledged camera. The earlier automation
+API failure and original checker receipt remain preserved. No application rebuild
+or extra GUI run was needed for this correction. Capture inspection does not
+establish close-up additive effect or full engine pixel parity.
 Remaining deformation/visibility policies, richer BMT lighting, other animation
 families, broader Levels pixel/engine evidence and complete parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

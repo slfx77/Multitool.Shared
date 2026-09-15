@@ -3,7 +3,45 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Current batch: native additive materials; mixed-animation level acceptance remains open.**
+**Current batch: independent native animation and sprite timing.**
+Shared `e20f47c` and AWE `12990f3` are committed; AWE pins that exact Shared
+revision. The existing native clock now publishes clip-local position and
+double-precision absolute presentation time together. Automatic clip loops keep
+sprite phases continuous; pause/resume retains both, while explicit seek, stop
+and source replacement reposition them. Pose/normal publication remains atomic
+on cancellation or failure. Rendering, visibility and picking read the same
+published presentation time; no application frame timer or extra buffer was added.
+
+AWE native v9 preserves authored animation durations and each sprite group's
+period, including mixed periods. A source with only flipbooks uses its longest
+period for the seek bar; it does not claim a common cycle or reset shorter phases
+on automatic wrapping. Existing CLI export routing is unchanged.
+Focused tests pass: 27 clock/interval, 35 Core presentation, 15 paired Media sample
+and 53 AWE admission cases. `PresentationAweGui1` builds this exact consumer in
+Release with 13 warnings and zero errors. Actual `AweNativeIndependentTiming2`
+passes Level1 timing and additive integration: its 33.333332-second clip presents
+position 0.011702762 at absolute time 33.34503482353516, retains both clocks while
+paused across a changed camera, resets both on explicit reverse seek, recomposes
+at zero, stops/resets on navigation and retires the source on refresh. Both
+compositions preserve the one source additive material; both source leases and
+all graphics retire on normal close. The capture was inspected; its broad Front
+view is not a close-up additive effect or full engine pixel-parity comparison.
+The first attempt stopped on the helper's incorrect UI Automation method. The
+second completed interaction but its checker incorrectly expected camera motion
+to change a paused pose revision. Corrected checks use the same pose with the new
+acknowledged camera. `timing-recheck-result.json` passes against that run's unchanged
+trace without another app run; original failed receipts remain alongside it.
+
+Current files: Core `ScenePoseEvaluator`, `ScenePoseWorkspace`, `ScenePoseState`,
+`ScenePresentationWorkspace` and `SceneFlipbookFrame`; Media `SceneSampleEvaluator`;
+native `ScenePlaybackClock`, `ScenePlaybackRenderer`, controller, snapshot and
+presenter; AWE `ModelNeutralSceneAdapter` and `NativeModelPreviewAdmission`.
+Logs are the `Presentation*` and `AweNativeIndependentTiming*` runs under
+`TestOutput/archive-waveform-20260914`.
+BMT remains the rendering/interaction reference. Other consumers stay pinned;
+the remaining material, map, domain, media, quality and rollout work is unchanged.
+
+**Previous batch: native additive materials.**
 Shared `278e88b` and AWE `d253b09` are committed, with AWE pinned to that Shared
 commit. BMT remains the rendering/camera/inspection reference and AWE the layout
 reference. The shared renderer now draws additive effects after ordinary
@@ -29,10 +67,8 @@ retains the existing viewer because the level's animation interval is not an
 exact multiple of its flipbook period. It closes normally with graphics retired.
 This is an explicit native-admission limitation, not a passed native level check.
 The original viewer keeps one absolute time and loops each animation/effect
-locally. Next implementation: retain absolute presentation time across native
-clip loops, sample clips at local time and flipbooks at absolute time, and keep
-seek/stop/source replacement consistent before removing the adapter restriction.
-Do not fabricate a common duration or change authored clip timing.
+locally. The newer timing batch above removes this restriction while preserving
+authored durations; the failed additive-only attempt remains historical evidence.
 
 Current files: Core `SceneAlphaMode`; Media `SceneGltfBuilder`; native
 `SceneDrawOrder`, `ScenePipelineResources` and shader constants; the gallery's
@@ -283,8 +319,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `278e88b`, branch `work/video-batch-v1` | Additive material contract, export metadata and native pipeline; six focused GPU cases pass; absolute presentation-time follow-up remains |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d253b09`, branch `migration/foundation-integration-v1`, Shared pin `278e88b` | Native v8 preserves AWE additive materials; Release GUI build and focused adapter tests pass; actual mixed-animation Level1 remains on explicit fallback |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `e20f47c`, branch `work/video-batch-v1` | One native clock with independently sampled effect time, atomically published with pose/normal results; affected portable tests pass |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `12990f3`, branch `migration/foundation-integration-v1`, Shared pin `e20f47c` | Native v9 preserves additive materials and independent sprite cycles; Release GUI build, focused tests and actual Level1 loop/seek/navigation/source-retirement interaction pass |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,

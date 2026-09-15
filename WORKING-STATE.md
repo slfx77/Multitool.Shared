@@ -13,12 +13,13 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `782f833`, branch `work/video-batch-v1`; active edits | `Core/Models`, `Media/Models/Import`, `WinUI.Direct3D12/Scenes`, material probe and focused tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5c6b6cd`, branch `migration/foundation-integration-v1`, Shared pin `782f833`; active edits | `ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeModelPresenter`, `ModelsTab`, native/CLI capture and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `37553a0`, branch `work/video-batch-v1`; committed and clean | `Core/Models`, `Media/Models/Import`, `WinUI.Direct3D12/Scenes`, material probe and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `9797319`, branch `migration/foundation-integration-v1`, Shared pin `37553a0`; committed and clean | `ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeModelPresenter`, `ModelsTab`, native/CLI capture, `ViewerParityOptions` and focused tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The listed commits are the last completed batch; the current GLB/material edits
-are not yet committed or validated. Main does not yet
+The current GLB/material changes are committed. Focused shared/AWE tests, GPU
+checks and consumer interaction pass; actual window visual acceptance remains open.
+Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
@@ -30,11 +31,42 @@ animation, skins and default-scene identity. Native rendering adds an explicit
 metallic-roughness material profile, packed lighting maps and emission while
 retaining the existing Lambert path. AWE uses that shared scene for Models and
 capture, preserving original GLB bytes for export and explicit unsupported-format
-fallback. The next acceptance step is the focused import/pose/material and AWE
-compatibility checks, followed by native GPU pixels and actual AWE preview/capture.
-This batch remains in progress; other consumers retain their pins.
+fallback. The shared checks pass 65 media, 82 Core and 57 native policy tests at
+`7efdf3e`; 47 AWE compatibility checks pass at `039b61f` / `47d2a92`. The native
+GPU pass at `47d2a92` preserves 52 frozen/addendum captures and passes 36 material
+captures, including 13 new PBR cases. All 88 readbacks have completed-fence evidence;
+native resources and the process close normally. AWE native CLI capture passes at
+`e75ec6e` / `47d2a92`, including visual inspection of the framed PBR cube. The GLB
+development route is implemented at `7c5610e`, with 43 passing parser checks.
 
-**Latest completed batch: shared native structured details and AWE Scripts adoption.**
+Actual GUI interaction exposed a missing imported animation duration, which
+disabled transport; this was not a layout or overflow problem. Shared `37553a0`
+derives absent durations from channel endpoints and preserves explicit authored
+intervals, including holds, shorter intervals and zero. All 23 focused importer/
+admission tests pass. AWE `9797319` pins that fix and adds a two-second duration
+assertion at its production preparation seam. Its three focused adapter tests
+pass, and its Windows Release build passes with 15 warnings and no errors. The
+additional reported warning is CA2012 in the unchanged `ThumbnailLoader` sync
+bridge; it remains actionable quality work, not a new duration-fix diagnostic.
+
+Actual AWE at `9797319` / `37553a0` passes initial default-scene selection, loop,
+play, pause, seek to 0.75 seconds, and Settings navigation with stop/reset and
+exact source/camera retention. The process exits normally. Window visual acceptance
+is still open: WGC returns black XAML content in both Models and Settings, including
+with normal visible launch and foregrounding. A two-second capture spanning pane
+navigation returns only its initial native frame; twenty saved samples have one
+timestamp and one pixel hash. This does not establish a renderer defect or correct
+visible output. The older native CLI/GPU pixel evidence remains valid for its
+recorded source; it does not replace this missing window evidence. Do not repeat
+identical captures. Desktop/display state was requested from the owner to resolve
+the environment question before another visual check.
+
+Receipts are under `TestOutput/archive-waveform-20260914/Glb*`,
+`NativePbrPixels02`, `NativeGlbCapture01` and `NativeGlbGui01`–`07`; GUI `04` onward
+passes the automated interaction assertions, not visual acceptance. No source or
+payload backups were made. AWE remains active; all other consumers retain their pins.
+
+**Previous batch: shared native structured details and AWE Scripts adoption.**
 Shared `782f833` and AWE `5c6b6cd` are committed; AWE pins that exact Shared
 revision. Files are Shared `Core/Documents`, `WinUI/Documents`, common strings
 and focused document tests; AWE `Core/Presentation/Scripts`, `ScriptsTab`, domain
@@ -70,7 +102,7 @@ clean.
 AWE remains the active application. Record/property trees, hex views, character
 presentation and other consumer adoption remain open, along with large-document
 GUI stress, broader keyboard/DPI/source-replacement and actual dialogue playback
-checks for this control. Native GLB/PBR, 2D-to-3D focus and remaining rendering/
+checks for this control. Broader native GLB/PBR fidelity, 2D-to-3D focus and remaining rendering/
 portrait work stay on the existing checklist; this batch does not finish AWE's
 migration or release gates. The next implementation follows that retained native
 workflow checklist. Other applications retain their pins.

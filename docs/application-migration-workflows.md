@@ -66,7 +66,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current structured-details batch moves AWE Scripts properties, references and
+The current GLB batch feeds AWE Models and capture from Shared's complete imported
+scene, preserving original bytes for export. Shared owns GLB parsing, authored
+morph defaults and explicit metallic-roughness/emissive rendering; AWE owns the
+source/capture recipe and its capability decision. The scoped portable and GPU
+checks pass. Actual AWE Windows interaction now passes default-scene selection,
+animation playback/loop/seek and stop-on-navigation with exact camera retention.
+An importer duration omission found in that check is fixed and regression-tested.
+Window visual acceptance remains open: even Settings captures contain only a black
+initial WGC frame, including across a two-second pane transition. WORKING-STATE.md
+records the exact commits and the pending environment/visual check. Additional UVs,
+authored mip filtering, colored specular and unsupported extensions remain explicit
+gaps; this does not finish native rendering or AWE's migration.
+
+The preceding structured-details batch moves AWE Scripts properties, references and
 decoded text into Shared's native virtualized `StructuredDetailsView`. AWE retains
 catalog parsing, exact source/row identity, JumpTo/Back and dialogue resolution;
 its existing native player occupies the shared content slot. The former local

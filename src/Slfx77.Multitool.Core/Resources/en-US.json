@@ -152,5 +152,14 @@
   "SceneMap.None": "None",
   "SceneMap.ProjectedGeometry": "Projected triangles; no texture/alpha or 3D occlusion test",
   "SceneMap.BoundsGeometry": "Projected triangles and {0} degenerate bounds markers; no texture/alpha or 3D occlusion test",
-  "SceneMap.ExcludedGeometry": "No visible non-sky footprint in this snapshot."
+  "SceneMap.ExcludedGeometry": "No visible non-sky footprint in this snapshot.",
+  "Models.Thumbnail.FullModelFallback": "Full model at the base or selected clip's initial pose; a verified idle binding and face anchor are unavailable.",
+  "Models.Thumbnail.Container": "Open this container to browse its models.",
+  "Models.Thumbnail.Source": "Format",
+  "Models.Thumbnail.Path": "Source path",
+  "Models.Thumbnail.EngineClass": "Engine class",
+  "Models.Thumbnail.Chunk": "Shape identifier",
+  "Models.Thumbnail.Animations": "Animation files",
+  "Models.Thumbnail.ExplicitClip": "Selected animation",
+  "Models.Thumbnail.Unknown": "Unknown"
 }

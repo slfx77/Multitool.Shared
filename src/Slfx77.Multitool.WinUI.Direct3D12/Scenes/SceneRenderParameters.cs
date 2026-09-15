@@ -15,10 +15,11 @@ internal sealed class SceneRenderParameters
     /// <param name="lightDirection">Nonzero finite direction from a surface toward the light.</param>
     /// <param name="lightIntensity">Finite nonnegative directional intensity.</param>
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <param name="backgroundAlpha">Unit-interval clear alpha; ordinary viewport backgrounds remain opaque.</param>
     internal SceneRenderParameters(CameraFrame camera, Vector3 background, Vector3 lightDirection,
-        float lightIntensity, Vector3 ambient)
+        float lightIntensity, Vector3 ambient, float backgroundAlpha = 1)
         : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
-            camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient)
+            camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient, backgroundAlpha)
     {
         Camera = camera;
     }
@@ -31,9 +32,10 @@ internal sealed class SceneRenderParameters
     /// <param name="lightDirection">Nonzero finite direction from a surface toward the light, normalized here.</param>
     /// <param name="lightIntensity">Finite nonnegative directional light intensity.</param>
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <param name="backgroundAlpha">Finite alpha in [0,1] for the cleared target.</param>
     /// <exception cref="ArgumentOutOfRangeException">A matrix, direction, color or intensity is outside its stated domain.</exception>
     internal SceneRenderParameters(Matrix4x4 viewProjection, Vector3 eye, Vector3 forward,
-        Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient)
+        Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient, float backgroundAlpha = 1)
     {
         if (!Finite(viewProjection)) throw new ArgumentOutOfRangeException(nameof(viewProjection));
         if (!Finite(eye)) throw new ArgumentOutOfRangeException(nameof(eye));
@@ -44,10 +46,13 @@ internal sealed class SceneRenderParameters
             throw new ArgumentOutOfRangeException(nameof(lightIntensity));
         if (!Finite(ambient) || ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0)
             throw new ArgumentOutOfRangeException(nameof(ambient));
+        if (!float.IsFinite(backgroundAlpha) || backgroundAlpha < 0 || backgroundAlpha > 1)
+            throw new ArgumentOutOfRangeException(nameof(backgroundAlpha));
         ViewProjection = viewProjection;
         Eye = eye;
         Forward = Unit(forward, nameof(forward));
         Background = background;
+        BackgroundAlpha = backgroundAlpha;
         LightDirectionAndIntensity = new Vector4(Unit(lightDirection, nameof(lightDirection)), lightIntensity);
         Ambient = new Vector4(ambient, 0);
     }
@@ -62,6 +67,8 @@ internal sealed class SceneRenderParameters
     internal Vector3 Forward { get; }
     /// <summary>Gets the explicit linear background RGB.</summary>
     internal Vector3 Background { get; }
+    /// <summary>Gets clear alpha, independently of viewport presentation's opaque composition policy.</summary>
+    internal float BackgroundAlpha { get; }
     /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
     internal Vector4 LightDirectionAndIntensity { get; }
     /// <summary>Gets nonnegative linear RGB ambient light; W is reserved.</summary>

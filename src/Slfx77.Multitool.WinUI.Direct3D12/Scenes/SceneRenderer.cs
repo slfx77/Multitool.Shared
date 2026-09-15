@@ -27,6 +27,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private SceneRenderParameters _parameters;
     private Direct3D12GraphicsLease? _graphics;
+    private Direct3D12Device? _device;
     private SceneGeometryBuffers? _geometry;
     private SceneTextureResources? _textures;
     private ScenePipelineResources? _pipeline;
@@ -149,15 +150,30 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         if (_initializationAttempted) throw new InvalidOperationException("Scene renderer initialization is one-shot.");
-        _initializationAttempted = true;
-        _graphics = graphics as Direct3D12GraphicsLease ??
+        var lease = graphics as Direct3D12GraphicsLease ??
             throw new ArgumentException("Scene rendering requires the shared Direct3D12 graphics provider.", nameof(graphics));
+        _graphics = lease;
+        InitializeDevice(lease.Device);
+    }
+
+    /// <summary>Initializes the same scene pipeline for an explicitly owned offscreen device.</summary>
+    /// <param name="device">The capture owner retains this device until renderer retirement.</param>
+    internal void InitializeOffscreen(Direct3D12Device device) => InitializeDevice(device);
+
+    /// <summary>Registers and initializes scene children once, independently of the target's presentation mechanism.</summary>
+    /// <param name="device">The caller-owned graphics device on this renderer's thread.</param>
+    private void InitializeDevice(Direct3D12Device device)
+    {
+        VerifyIdle();
+        ArgumentNullException.ThrowIfNull(device);
+        if (_initializationAttempted) throw new InvalidOperationException("Scene renderer initialization is one-shot.");
+        _initializationAttempted = true;
+        _device = device;
         _operating = true;
         try
         {
             CaptureSample();
             VerifySamples();
-            var device = _graphics.Device;
             var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
             if (selectionBytes > _budget.GeometryBytes)
                 throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
@@ -194,6 +210,34 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (!_initialized || _graphics is null || surface is not Direct3D12Surface native ||
             !ReferenceEquals(native.Device, _graphics.Device))
             throw new InvalidOperationException("The scene has no matching initialized native surface.");
+        RenderTarget(native, frame, null, CancellationToken.None);
+        return true;
+    }
+
+    /// <summary>Submits the ordinary scene draws and a target copy without presenting a window or advancing viewport counters.</summary>
+    /// <param name="target">Fixed offscreen target owned by the capture operation.</param>
+    /// <param name="readback">Preallocated exact-target readback, retained until its copy fence completes.</param>
+    /// <param name="cancellationToken">Cancellation during CPU staging or recording; the caller still proves retirement.</param>
+    internal void RenderOffscreen(Direct3D12OffscreenTarget target, Direct3D12TargetReadback readback,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(readback);
+        RenderTarget(target, default, readback, cancellationToken);
+    }
+
+    /// <summary>Stages and records one coherent scene through a common native pipeline for visible and offscreen targets.</summary>
+    /// <param name="native">Exact target on the retained device.</param>
+    /// <param name="frame">Viewport generation for a real presentation; ignored by offscreen capture.</param>
+    /// <param name="readback">Null for actual viewport presentation, otherwise the owned offscreen copy.</param>
+    /// <param name="cancellationToken">Checked during bounded staging and between primitive draws.</param>
+    private void RenderTarget(IDirect3D12RenderTarget native, in NativeViewportFrame frame,
+        Direct3D12TargetReadback? readback, CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        if (!_initialized || _device is null || !ReferenceEquals(native.Device, _device))
+            throw new InvalidOperationException("The scene has no matching initialized native target.");
+        cancellationToken.ThrowIfCancellationRequested();
         _operating = true;
         try
         {
@@ -203,11 +247,14 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var revision = _sampleRevision;
             if (!_geometry!.HasPose || _geometry.PoseVersion != revision)
             {
-                _geometry.BeginPose(revision, default);
+                _geometry.BeginPose(revision, cancellationToken);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
                     _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span,
                         _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex],
                         _normals.GetWorldTangents(instance).Span, _normals.GetWorldBitangents(instance).Span);
+                }
                 VerifySamples();
                 if (_pose.Version != version) throw new InvalidOperationException("The scene pose changed during native staging.");
                 _geometry.CommitPose();
@@ -217,7 +264,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             {
                 if (_presentation is not null)
                 {
-                    _presentation.Update(_pose, _parameters.Camera!);
+                    _presentation.Update(_pose, _parameters.Camera!, cancellationToken);
                     _skyProjection = SceneSkyProjection.Create(_parameters.Camera!);
                 }
                 _order.Update(_parameters, _presentation);
@@ -230,7 +277,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _selectionDirty = false;
             }
             _targets!.Prepare(native, _budget.DepthBytes);
-            var device = _graphics.Device;
+            var device = _device;
             var commands = device.BeginFrame(native);
             _textures!.RecordUploads(commands);
             commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
@@ -238,19 +285,33 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
             commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
             commands.OMSetRenderTargets(_targets.ColorTarget, _targets.DepthTarget);
-            var background = _parameters.Background;
-            commands.ClearRenderTargetView(_targets.ColorTarget, new Color4(background.X, background.Y, background.Z, 1));
+            // Blending composes straight source alpha over the target, so the target holds premultiplied
+            // color. A partially transparent clear is premultiplied to match; opaque clears are unchanged.
+            var alpha = _parameters.BackgroundAlpha;
+            var background = _parameters.Background * alpha;
+            commands.ClearRenderTargetView(_targets.ColorTarget, new Color4(background.X, background.Y, background.Z, alpha));
             commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
             commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            foreach (var instance in _order.Indices) Draw(commands, instance);
+            foreach (var instance in _order.Indices)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Draw(commands, instance);
+            }
             _selectionOverlay!.Draw(commands, _pipeline, _parameters.ViewProjection);
-            device.Present(native);
+            if (readback is not null)
+            {
+                readback.Record(commands, native.CurrentTarget().Buffer, ResourceStates.RenderTarget);
+                device.EndFrame(native);
+            }
+            else device.Present((Direct3D12Surface)native);
             _textures.CompleteUploads();
-            PresentedPoseVersion = version;
-            PresentedSampleRevision = revision;
-            PresentedGeneration = frame.Generation;
-            PresentedFrames++;
-            return true;
+            if (readback is null)
+            {
+                PresentedPoseVersion = version;
+                PresentedSampleRevision = revision;
+                PresentedGeneration = frame.Generation;
+                PresentedFrames++;
+            }
         }
         catch { _faulted = true; throw; }
         finally { _operating = false; }
@@ -373,6 +434,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _stopping = true;
         _resources.Dispose();
         _graphics = null;
+        _device = null;
         _initialized = false;
     }
 }

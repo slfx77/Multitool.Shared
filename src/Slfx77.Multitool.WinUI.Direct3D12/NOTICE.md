@@ -45,6 +45,13 @@ pass ordering preserve AWE's `ModelAlphaMode.Add` and the bundled viewer's
 BMT's NIF-specific maximum-alpha accumulation and other authored blend factors
 remain separate adapter requirements; this profile does not substitute for them.
 
+`NativeSceneCapture` follows the offscreen flow of BMT's `GpuOffscreenSceneTarget12`
+and `NifHeadlessRenderer` at BMT `c94ac2f1`: render into an owned target, submit
+without presentation, prove fence completion, copy to a readback heap and return
+tightly packed rows with an explicit background alpha. It is reimplemented on
+Shared's existing renderer, device and hardened readback owners. BMT's HDR,
+multisampling and tonemapping remain renderer capabilities it does not claim.
+
 | Dependency | Version | Upstream source commit | License copy |
 | --- | --- | --- | --- |
 | Vortice.Direct3D12 | 3.8.2 | `6f9ca59c0c37f5178f15e7fa4e2cd197e4733d08` in Vortice.Windows | LICENSE.Vortice.txt |

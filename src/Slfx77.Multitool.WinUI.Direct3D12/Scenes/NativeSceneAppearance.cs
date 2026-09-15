@@ -79,7 +79,8 @@ public sealed class NativeSceneAppearance
 
     /// <summary>Combines one already calculated camera with this immutable lighting profile.</summary>
     /// <param name="frame">The actual frame also retained for inspection.</param>
+    /// <param name="backgroundAlpha">Unit-interval clear alpha; visible viewports keep the opaque default.</param>
     /// <returns>The native renderer's complete parameter sample.</returns>
-    internal SceneRenderParameters CreateParameters(CameraFrame frame) =>
-        new(frame, Background, LightDirection, LightIntensity, Ambient);
+    internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1) =>
+        new(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha);
 }

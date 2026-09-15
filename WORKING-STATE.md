@@ -3,6 +3,38 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
+**Completed batch: native animated pickup sprites.**
+Bethesda remains the rendering, camera, animation and inspection reference; AWE
+remains the visual/layout reference. Shared `07bd3d3` adds typed flipbook frames,
+visibility sampled from the existing native scene clock, matching visible-frame
+picking and explicit glTF presentation metadata. Native draw submission omits
+inactive frames without changing source identities or creating another timer.
+AWE `d987171` adopts that exact pin and native v7, retaining authored periods and
+admitting complete groups on the existing animation transport. Distinct periods
+and incompatible authored clip intervals explicitly retain fallback.
+Focused checks pass: 63 Core scene/presentation tests, 60 shared glTF tests,
+160 native-policy tests, and 175 selected AWE tests (18 explicit cases not run).
+The Release GUI builds with 12 warnings and zero errors. `AweNativeFlipbook2`
+opens the existing Negatron `level1_a` scenario with six pickup groups (48 source
+frame nodes), seeks/reseeks, plays/pauses, stops/resets on navigation and closes
+normally with its source lease and all graphics released. Its native interval is
+0.81920004 seconds, the Float32 representation used by the existing scene clock.
+The initial run exposed 994 NaN vertex normals authored in this OMT fixture.
+The adapter now uses valid authored polygon normals for those invalid corners,
+preserves repair indices in shared primitive metadata and explicitly rejects
+unrecoverable normals. Original bytes, valid corner normals and winding are
+unchanged. The retained game-specific GLB writer does not yet copy this new repair
+metadata; shared export does. Full sprite pixel/engine parity remains outstanding;
+this run verifies actual native integration, controls and source/graphics lifetime.
+The earlier `level1` fixture contains no pickup atoms.
+Current files are Core `SceneFlipbookFrame`, `SceneNodePresentation`,
+`ScenePresentationWorkspace`, animation validation and triangle inspection; Native
+`SceneRenderer`, `SceneDrawOrder` and inspection/collision adapters; Media
+`SceneGltfBuilder`; AWE `ModelNeutralSceneAdapter`, `NativeModelPreviewAdmission`,
+`OmSceneBuilder`, `ModelPrimitive` and `LevelAssembler`.
+Next implementation: remaining BMT rendering/visibility policies and richer
+materials, with the other applications still on their existing pins.
+
 **Completed batch: native sky and billboard presentation.**
 Shared `a1f1100` adds typed node presentation, bounded camera-dependent transforms,
 matching triangle inspection, and sky/billboard exclusions from presentation bounds
@@ -20,15 +52,15 @@ refreshes the source and closes with both source leases and all graphics retired
 The capture confirms populated textured world/sky presentation; it does not establish
 complete engine visual parity. `AweNativeSkyBillboard1` stopped its pointer action
 because a physical mouse button was held; no application code changed for the retry.
-Current AWE `d672f77` only removes a constant-array allocation in the new test;
+At that checkpoint, AWE `d672f77` only removed a constant-array allocation in the new test;
 its diff check passes, and it awaits the next ordinary build. The rendering code
 and Shared pin are unchanged from the verified application.
 Current files: Core `SceneNodePresentation`, `ScenePresentationWorkspace`,
 `SceneBillboardFacing`, bounds/surface/inspection queries; Native `SceneRenderer`,
 `SceneDrawOrder`, `SceneSkyProjection`, pipeline and inspection/collision adapters;
 Media `SceneGltfBuilder`; AWE neutral-scene adapter and native admission.
-Next implementation: flipbook playback on the existing native scene clock,
-remaining billboard/deformation policies, and richer BMT material behavior.
+Flipbook playback is covered by the newer batch above. Remaining billboard/
+deformation policies and richer BMT material behavior are still pending.
 Earlier static-level checks remain scoped to their recorded commits below.
 
 **Completed batch: Levels native adoption and recomposition.**
@@ -170,8 +202,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a1f1100`, branch `work/video-batch-v1` | Native sky/billboard presentation and shared export metadata; focused checks pass |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d672f77`, branch `migration/foundation-integration-v1`, Shared pin `a1f1100` | Native v6 sky/billboard admission; GUI verified at `9545c53`, subsequent test-only warning cleanup |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `07bd3d3`, branch `work/video-batch-v1` | Native flipbook visibility, matching inspection and shared export metadata; focused checks pass |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d987171`, branch `migration/foundation-integration-v1`, Shared pin `07bd3d3` | Native v7 flipbook admission and OMT normal fallback; this exact consumer passes the Release GUI build and actual level playback |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -180,6 +212,16 @@ branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- Flipbooks: Shared `07bd3d3`, AWE `d987171`. `FlipbookCore*`, `FlipbookMedia*`
+  and `FlipbookNative*` pass under `TestOutput/archive-waveform-20260914`.
+  Final `FlipbookAweBuild2`, `FlipbookAweTests2`, `FlipbookAweTimingTests1`,
+  `FlipbookAweGui2` and `AweNativeFlipbook2` pass. The timing-specific class is
+  separate from the model/OMT filter; its 15 cases are included in the 175 AWE
+  passes above. The initial GUI run at `142f04c` failed on authored NaN normals;
+  `d987171` fixes the measured source-normal case with parser regression tests.
+  No prior geometry/native checks were rerun beyond affected scene/export policies.
+  No new corpus copies, application payload copies or backup generations were made.
 
 - Sky/billboards: Shared `a1f1100`, AWE runtime `9545c53`. The `SceneViews*`
   build/test logs and `AweNativeSkyBillboard2` capture/trace are under
@@ -191,8 +233,8 @@ Routine full backups, new clones, worktrees and payload copies remain suspended.
   Presentation matrices are bounded at 64 MiB per workspace by default; source
   scale/geometry stays in the original pose, and corrections are rigid. Skinned
   presentation subtrees/joints, animated billboard ancestry, sheared/reflected or
-  singular billboard bases, effect-only previews and flipbooks remain explicit
-  unsupported cases. Generic glTF retains namespaced metadata; existing AWE CLI
+  singular billboard bases and effect-only previews remain explicit unsupported
+  cases; flipbooks are covered by the newer batch. Generic glTF retains namespaced metadata; existing AWE CLI
   export routing is unchanged. `d672f77` only changes the new test assertion.
 
 - Levels: `NativeLevelsAweBuild1` / `NativeLevelsAweTests1` pass at `6c06d16` /

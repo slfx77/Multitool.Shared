@@ -136,10 +136,16 @@ Shared glTF retains namespaced metadata; AWE CLI export routing remains unchange
 Focused Core/Media/native checks pass, as do 108 selected AWE tests (eight explicit
 cases not run) and the Release GUI build. Actual Level1 with default sky/entities
 passes native presentation, camera retention, picking, refresh and retirement.
-Current AWE `d672f77` changes only one test assertion after that verified build.
-Next are flipbooks on the existing native clock, remaining deformation policies,
-richer lighting, other animation families, broader Levels coverage and complete
-parity remain unfinished.
+That checkpoint's AWE `d672f77` only changed one test assertion.
+Shared `07bd3d3` / AWE `d987171` now adds complete flipbook groups on the existing
+native scene clock, matching visible-frame inspection and explicit export metadata.
+The actual Negatron `level1_a` scenario passes pause, seek/reseek, play, navigation
+reset and normal source/graphics retirement. It exposed authored NaN corner normals;
+AWE now falls back to valid authored polygon directions and retains repair indices
+in shared primitive metadata. The legacy game-specific GLB writer does not yet
+retain that repair metadata. Focused portable checks and the Release GUI build pass.
+Remaining deformation/visibility policies, richer BMT lighting, other animation
+families, broader Levels pixel/engine evidence and complete parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications
 retain their pins.
 

@@ -160,6 +160,8 @@
   "Models.Thumbnail.FullModelFallback": "Full model at the authored base or rest pose; a verified idle binding and face anchor are unavailable.",
   "Models.Thumbnail.FullModelFraming": "Full model; a verified face anchor is unavailable.",
   "Models.Thumbnail.RestPose": "Authored base or rest pose; a verified idle binding is unavailable for this source.",
+  "Models.Thumbnail.FaceFraming": "Isometric head-and-shoulders portrait centered on the posed face.",
+  "Models.Thumbnail.IdleUnavailable": "Registered idle could not be prepared: {0}. Showing the source rest pose.",
   "Models.Thumbnail.RegisteredIdle": "Registered idle at 0 seconds: {0} ({1}), {2} → {3}. Registration {4}; executable SHA-256 {5}.",
   "Models.Thumbnail.Container": "Open this container to browse its models.",
   "Models.Thumbnail.Source": "Format",

@@ -416,6 +416,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             if (green) greenColumns++;
         }
         capture["interiorPassed"] = interiorPassed;
+        capture["centerPassed"] = interiorPassed;
         capture["greenEdgeColumns"] = greenColumns;
         capture["expectedGreenEdgeColumns"] = edge ? 129 : 0;
         capture["unexpectedEdgeColor"] = otherColor;

@@ -28,6 +28,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureRequest.cs" Link="Scenes/NativeSceneCaptureRequest.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapturePixels.cs" Link="Scenes/NativeSceneCapturePixels.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs" Link="Scenes/NativeSceneCaptureResources.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraInputOptions.cs" Link="Scenes/NativeSceneCameraInputOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs" Link="Scenes/NativeScenePreparationOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />

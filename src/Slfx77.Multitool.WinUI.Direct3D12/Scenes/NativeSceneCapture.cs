@@ -22,7 +22,10 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Thread _thread;
     private Direct3D12Device? _device;
+    private NativeSceneCaptureResources? _pending;
+    private NativeSceneCleanupException? _failedPreparation;
     private bool _deviceUnusable;
+    private volatile bool _stopping;
     private bool _disposed;
 
     /// <summary>Starts the owner's render thread; no native device is created until the first capture.</summary>
@@ -46,32 +49,40 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(request);
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_stopping, this);
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            var prepared = await PreparedScene.CreateAsync(acquire, request.Preparation, cancellationToken).ConfigureAwait(false);
-            var retirement = new RetirementState();
+            ObjectDisposedException.ThrowIf(_stopping, this);
+            if (_pending is not null || _failedPreparation is not null || _deviceUnusable)
+                throw new InvalidOperationException("Capture cleanup is incomplete; dispose this owner before creating another.");
+            PreparedScene prepared;
+            try
+            {
+                prepared = await PreparedScene.CreateAsync(acquire, request.Preparation, cancellationToken).ConfigureAwait(false);
+            }
+            catch (NativeSceneCleanupException exception)
+            {
+                _failedPreparation = exception;
+                throw;
+            }
+            var resources = new NativeSceneCaptureResources(prepared);
+            _pending = resources;
             Exception? failure = null;
             DecodedImage? image = null;
             try
             {
-                var bgra = await InvokeAsync(() => RenderNative(prepared, request, retirement, cancellationToken))
+                var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height,
                     NativeSceneCapturePixels.ToStraightRgba(bgra, request.Width, request.Height));
             }
             catch (Exception exception) { failure = exception; }
-            // Prepared CPU data and source leases may be released only after every GPU reader has retired.
-            if (retirement.Proven)
+            try { await RetirePendingAsync().ConfigureAwait(false); }
+            catch (Exception cleanup)
             {
-                try { await prepared.DisposeAsync().ConfigureAwait(false); }
-                catch (Exception cleanup)
-                {
-                    if (failure is null) throw;
-                    throw new AggregateException(failure, cleanup);
-                }
+                if (failure is null) throw;
+                throw new AggregateException(failure, cleanup);
             }
             if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
             return image!;
@@ -80,28 +91,57 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     }
 
     /// <summary>Retires the device on its render thread and stops the thread.</summary>
-    /// <returns>Completion after native retirement; failures remain observable.</returns>
+    /// <returns>Completion after native retirement and render-thread shutdown.</returns>
+    /// <remarks>Failed native cleanup retains the worker and resources for a later disposal attempt.
+    /// Concurrent calls wait for the entire cleanup, including thread shutdown. Source cleanup failures
+    /// remain observable without invoking an arbitrary source owner a second time.</remarks>
     public async ValueTask DisposeAsync()
     {
+        _stopping = true;
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
             if (_disposed) return;
-            _disposed = true;
-            try
+            await RetirePendingAsync().ConfigureAwait(false);
+            await InvokeAsync(() =>
             {
-                await InvokeAsync(() =>
-                {
-                    _device?.Dispose();
-                    _device = null;
-                    return true;
-                }).ConfigureAwait(false);
-            }
-            finally { _work.CompleteAdding(); }
+                _device?.Dispose();
+                _device = null;
+                return true;
+            }).ConfigureAwait(false);
+            if (_failedPreparation is not null) throw _failedPreparation;
+            _work.CompleteAdding();
+            await Task.Run(_thread.Join).ConfigureAwait(false);
+            _work.Dispose();
+            _disposed = true;
         }
         finally { _gate.Release(); }
-        await Task.Run(_thread.Join).ConfigureAwait(false);
-        _work.Dispose();
+    }
+
+    /// <summary>Retires the registered capture before releasing its prepared source.</summary>
+    /// <returns>Completion after all readers and the source have been released.</returns>
+    /// <remarks>No cancellation token can interrupt cleanup. Failure preserves the complete pending owner.</remarks>
+    private async Task RetirePendingAsync()
+    {
+        if (_pending is not { } pending) return;
+        await InvokeAsync(() =>
+        {
+            pending.ReleaseNative(ProveRetirement);
+            return true;
+        }).ConfigureAwait(false);
+        await pending.ReleaseSourceAsync().ConfigureAwait(false);
+        _pending = null;
+    }
+
+    /// <summary>Requires a completed fence or an observed device removal before releasing capture readers.</summary>
+    /// <exception cref="InvalidOperationException">GPU completion remains uncertain; all readers stay owned.</exception>
+    private void ProveRetirement()
+    {
+        var state = _device!.EstablishRetirement(out var failure);
+        if (state == NativeViewportRetirement.DeviceTerminal) _deviceUnusable = true;
+        if (state != NativeViewportRetirement.Uncertain) return;
+        _deviceUnusable = true;
+        throw new InvalidOperationException("Offscreen capture could not prove GPU retirement; its resources remain owned.", failure);
     }
 
     /// <summary>Samples the requested pose and resolves the camera for the output aspect.</summary>
@@ -112,6 +152,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     private static CameraFrame SampleAndFrame(PreparedScene prepared, NativeSceneCaptureRequest request,
         CancellationToken cancellationToken)
     {
+        var restFrame = request.FrameFromRestPose ? FrameCapture(prepared, request, cancellationToken) : null;
         if (request.ClipIndex is { } clip)
         {
             if (clip >= prepared.Document.Animations.Count)
@@ -119,78 +160,52 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             var seconds = request.ClipSeconds(prepared.Document.Animations[clip].DurationSeconds);
             prepared.Evaluator.EvaluateClip(prepared.Samples, clip, seconds, request.TimeSeconds, cancellationToken);
         }
+        return restFrame ?? FrameCapture(prepared, request, cancellationToken);
+    }
+
+    /// <summary>Applies capture-specific bounds and camera policies to the currently published sample.</summary>
+    /// <param name="prepared">Source sampled at rest or at the requested animation time.</param>
+    /// <param name="request">Optional measurement and framing callbacks.</param>
+    /// <param name="cancellationToken">Cancellation for bounds measurement.</param>
+    /// <returns>The camera with the requested output aspect.</returns>
+    private static CameraFrame FrameCapture(PreparedScene prepared, NativeSceneCaptureRequest request,
+        CancellationToken cancellationToken)
+    {
         var aspect = request.AspectRatio;
         if (request.FrameCamera is not { } frameCamera) return request.Appearance.CreateFrame(aspect);
-        var bounds = new ScenePresentationWorkspace(prepared.Document, prepared.SceneIndex, cancellationToken)
-            .MeasureBounds(prepared.Samples.Pose, cancellationToken);
+        var bounds = request.MeasureBounds is { } measureBounds
+            ? measureBounds(prepared.Samples.Pose, cancellationToken)
+            : new ScenePresentationWorkspace(prepared.Document, prepared.SceneIndex, cancellationToken)
+                .MeasureBounds(prepared.Samples.Pose, cancellationToken);
         var framed = frameCamera(bounds, aspect) ??
             throw new InvalidOperationException("The capture camera policy returned no frame.");
         return new CameraFrame(framed.Pose, framed.Lens, aspect);
     }
 
-    /// <summary>Creates native owners, renders one frame, reads it back and proves retirement before release.</summary>
+    /// <summary>Registers native owners before initialization, renders one frame and reads it back.</summary>
     /// <param name="prepared">The borrowed prepared source.</param>
     /// <param name="request">The validated capture request.</param>
-    /// <param name="retirement">Receives whether the source may now be released.</param>
+    /// <param name="resources">Retains every owner until the caller completes native and source cleanup.</param>
     /// <param name="cancellationToken">Sampling, staging, recording and readback cancellation.</param>
     /// <returns>Tightly packed top-down premultiplied sRGB BGRA8 pixels.</returns>
     private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request,
-        RetirementState retirement, CancellationToken cancellationToken)
+        NativeSceneCaptureResources resources, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var device = AcquireDevice();
-        retirement.Proven = false;
-        SceneRenderer? renderer = null;
-        Direct3D12OffscreenTarget? target = null;
-        Direct3D12TargetReadback? readback = null;
-        Exception? failure = null;
-        byte[]? pixels = null;
-        try
-        {
-            // Construct against the prepared rest sample: the image bindings belong to that pose domain.
-            // Sampling publishes into the other workspace pair, which the renderer follows at draw time.
-            renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
-                request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
-                    request.BackgroundAlpha));
-            var camera = SampleAndFrame(prepared, request, cancellationToken);
-            renderer.SetParameters(request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
-            target = new Direct3D12OffscreenTarget(device);
-            readback = new Direct3D12TargetReadback(device);
-            renderer.InitializeOffscreen(device);
-            target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes);
-            readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);
-            renderer.RenderOffscreen(target, readback, cancellationToken);
-            pixels = readback.Read(cancellationToken);
-        }
-        catch (Exception exception) { failure = exception; }
-
-        var state = device.EstablishRetirement(out var retirementFailure);
-        if (state == NativeViewportRetirement.Uncertain)
-        {
-            // Every native owner stays reachable through this device; the owner rejects further captures.
-            _deviceUnusable = true;
-            throw new InvalidOperationException("Offscreen capture could not prove GPU retirement; its resources remain owned.",
-                failure is null ? retirementFailure : new AggregateException(failure, retirementFailure!));
-        }
-        retirement.Proven = true;
-        var cleanup = new List<Exception>();
-        Release(readback, cleanup);
-        Release(target, cleanup);
-        Release(renderer, cleanup);
-        if (state == NativeViewportRetirement.DeviceTerminal)
-        {
-            // A removed device cannot serve later captures; the next capture creates a new one.
-            Release(device, cleanup);
-            if (cleanup.Count == 0) _device = null;
-            else _deviceUnusable = true;
-        }
-        if (failure is not null)
-        {
-            if (cleanup.Count != 0) throw new AggregateException([failure, .. cleanup]);
-            ExceptionDispatchInfo.Capture(failure).Throw();
-        }
-        if (cleanup.Count != 0) throw new AggregateException(cleanup);
-        return pixels!;
+        // Image bindings belong to the prepared rest sample; construct before publishing another pose.
+        var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
+            request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
+                request.BackgroundAlpha)), 2);
+        var camera = SampleAndFrame(prepared, request, cancellationToken);
+        renderer.SetParameters(request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
+        var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);
+        var readback = resources.Own(new Direct3D12TargetReadback(device), 0);
+        renderer.InitializeOffscreen(device);
+        target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes);
+        readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);
+        renderer.RenderOffscreen(target, readback, cancellationToken);
+        return readback.Read(cancellationToken);
     }
 
     /// <summary>Returns the retained device, creating and initializing it on first use.</summary>
@@ -211,16 +226,6 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             throw;
         }
         return device;
-    }
-
-    /// <summary>Releases one already-retired owner, recording rather than masking a failure.</summary>
-    /// <param name="owner">The owner to release, or null when it was never created.</param>
-    /// <param name="failures">Collected release failures.</param>
-    private static void Release(IDisposable? owner, List<Exception> failures)
-    {
-        if (owner is null) return;
-        try { owner.Dispose(); }
-        catch (Exception exception) { failures.Add(exception); }
     }
 
     /// <summary>Runs work on the render thread and observes its result.</summary>
@@ -244,10 +249,4 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         foreach (var work in _work.GetConsumingEnumerable()) work();
     }
 
-    /// <summary>Carries the native retirement result back to the awaiting capture.</summary>
-    private sealed class RetirementState
-    {
-        /// <summary>Gets or sets whether every GPU reader of the prepared source has retired.</summary>
-        internal bool Proven { get; set; } = true;
-    }
 }

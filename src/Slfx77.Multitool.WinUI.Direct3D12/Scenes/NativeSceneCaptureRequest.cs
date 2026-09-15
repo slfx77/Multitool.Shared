@@ -1,4 +1,5 @@
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -75,11 +76,21 @@ public sealed class NativeSceneCaptureRequest
     /// <remarks>True matches a looping animation mixer; false samples the absolute time unchanged.</remarks>
     public bool LoopClip { get; init; } = true;
 
-    /// <summary>Gets an optional camera policy evaluated after sampling.</summary>
-    /// <remarks>It receives posed bounds excluding sky, billboard and flipbook subtrees (null when no such
-    /// geometry exists) and the output aspect. Reframing after sampling keeps translated roots and
-    /// deformed skins inside the frame. When null, the appearance camera is used.</remarks>
+    /// <summary>Gets an optional camera policy evaluated at the requested framing pose.</summary>
+    /// <remarks>By default it receives posed bounds excluding sky, billboard and flipbook subtrees
+    /// and the output aspect. MeasureBounds and FrameFromRestPose override those defaults.
+    /// When null, the appearance camera is used.</remarks>
     public Func<Bounds3?, float, CameraFrame>? FrameCamera { get; init; }
+
+    /// <summary>Gets an optional bounds policy for the exact published pose, such as a portrait region.</summary>
+    /// <remarks>Invoked only when FrameCamera is set. The pose is borrowed for this synchronous callback;
+    /// do not retain or mutate it. Null uses the ordinary native viewer's framing bounds.</remarks>
+    public Func<ScenePoseWorkspace, CancellationToken, Bounds3?>? MeasureBounds { get; init; }
+
+    /// <summary>Gets whether camera framing uses the rest pose before sampling the capture's animation.</summary>
+    /// <remarks>False frames the sampled pose. True preserves fixed camera clipping based on the rest
+    /// geometry while still rendering the requested animation time.</remarks>
+    public bool FrameFromRestPose { get; init; }
 
     /// <summary>Gets CPU sample and image preparation budgets.</summary>
     /// <exception cref="ArgumentNullException">The value is null.</exception>

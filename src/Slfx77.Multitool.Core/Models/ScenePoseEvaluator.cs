@@ -59,6 +59,11 @@ public sealed class ScenePoseEvaluator
     /// <summary>The validated immutable source, with unchanged identities and authored data.</summary>
     public SceneDocument Document { get; }
 
+    /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
+    /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
+    /// <returns>The original parent index, or minus one for a root.</returns>
+    internal int GetParentIndex(int nodeIndex) => _parents[nodeIndex];
+
     /// <summary>Creates unpopulated double buffers using the default numeric payload budget.</summary>
     /// <param name="sceneIndex">Exact source scene selecting reachable draw instances.</param>
     /// <param name="cancellationToken">Cancellation observed during preflight and allocation.</param>

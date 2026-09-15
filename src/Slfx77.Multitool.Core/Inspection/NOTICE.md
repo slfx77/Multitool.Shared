@@ -1,6 +1,6 @@
 # Scoped inspection source provenance
 
-The two owned Bethesda adaptations described below use the repository's
+The owned Bethesda adaptations described below use the repository's
 [0BSD license](../../../LICENSE), following the owner authorization and scoped
 [source review](../../../docs/owned-source-licensing.md). Their source provenance
 is retained here. The copied application MIT license has been removed from this
@@ -39,6 +39,14 @@ visible-pixel, material, collision or application selection policy.
 `InspectionTriangleFaces` are newly authored portable contracts and orchestration.
 The provider reads existing complete pose positions; it does not import another
 geometry decoder, animation evaluator or native picking implementation.
+
+`SceneSelectionGeometry` retains the twelve box edges from Bethesda's
+`SelectionHighlightRenderer12` at `9f08c55d2631803a5e39f691e0ad71dc93c250cc`.
+Its posed bounds, camera correction, singular-transform fallback and bounded
+accumulator are shared implementations. The optional enclosing-placement
+priority in `SceneTriangleInspectionProvider` follows `WorldView3DControl.Input`
+at that checkpoint, using current geometric bounds rather than importing the
+game's reference, terrain or collision types. It does not claim pixel occlusion.
 
 This provenance notice is configured for Core build, publish and package output
 under `notices/Slfx77.Multitool.Core/Inspection`. Core's package license expression

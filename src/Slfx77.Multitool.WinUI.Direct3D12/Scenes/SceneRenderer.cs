@@ -77,10 +77,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _budget = budget;
         _parameters = parameters;
         if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
-            if (pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) || presentation.IsBillboard(instance.NodeIndex)))
+            if (pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
+                    presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
             {
                 if (parameters.Camera is null)
                     throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");

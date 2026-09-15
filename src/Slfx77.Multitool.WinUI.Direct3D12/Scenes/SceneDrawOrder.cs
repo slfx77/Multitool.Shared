@@ -4,7 +4,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Orders original draw instances without changing their source indices or merging placements.</summary>
-/// <remarks>Sky draws come first in source order with a separate depth policy. World opaque and masked draws retain source order. Blended draws follow in decreasing
+/// <remarks>Hidden frame subtrees are omitted using the published pose clock. Sky draws come first
+/// in source order with a separate depth policy. World opaque and masked draws retain source order. Blended draws follow in decreasing
 /// camera depth of their referenced world-space bounds centers, with source instance order as a
 /// deterministic tie-breaker. Intersecting transparent triangles require a richer rendering extension.</remarks>
 internal sealed class SceneDrawOrder : IComparer<int>
@@ -14,6 +15,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
     private readonly bool[] _blended;
     private readonly bool[] _sky;
     private readonly int[] _indices;
+    private int _count;
 
     /// <summary>Allocates reusable order storage for one exact validated placement domain.</summary>
     /// <param name="pose">Borrowed workspace whose arrays and topology remain fixed.</param>
@@ -35,8 +37,8 @@ internal sealed class SceneDrawOrder : IComparer<int>
         }
     }
 
-    /// <summary>Gets borrowed stable draw indices valid until the next Update.</summary>
-    internal ReadOnlySpan<int> Indices => _indices;
+    /// <summary>Gets visible source draw indices for the current complete sample, valid until the next Update.</summary>
+    internal ReadOnlySpan<int> Indices => _indices.AsSpan(0, _count);
 
     /// <summary>Reuses ordering storage for another complete pose in the exact same immutable placement domain.</summary>
     /// <param name="pose">Published pose from another private sample pair of the same scene.</param>
@@ -64,11 +66,13 @@ internal sealed class SceneDrawOrder : IComparer<int>
     internal void Update(SceneRenderParameters parameters, ScenePresentationWorkspace? presentation = null)
     {
         if (!_pose.HasPose) throw new InvalidOperationException("Draw ordering requires a published scene pose.");
+        _count = 0;
         for (var index = 0; index < _indices.Length; index++)
         {
-            _indices[index] = index;
-            if (!_blended[index] || _sky[index]) continue;
             var instance = _pose.Instances[index];
+            if (presentation is not null && !presentation.IsVisible(instance.NodeIndex)) continue;
+            _indices[_count++] = index;
+            if (!_blended[index] || _sky[index]) continue;
             var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var positions = _pose.GetWorldPositions(index).Span;
             var correction = presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
@@ -88,7 +92,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
             var z = ((double)minimum.Z + maximum.Z) * 0.5 - parameters.Eye.Z;
             _depths[index] = x * parameters.Forward.X + y * parameters.Forward.Y + z * parameters.Forward.Z;
         }
-        Array.Sort(_indices, this);
+        Array.Sort(_indices, 0, _count, this);
     }
 
     /// <summary>Compares one opaque-first ordering with descending transparent depth and stable identity ties.</summary>

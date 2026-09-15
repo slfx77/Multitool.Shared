@@ -11,6 +11,8 @@ public sealed class ScenePresentationRenderingTests
 {
     /// <summary>Source instance identities after background and corrected transparent-depth ordering.</summary>
     private static readonly int[] ExpectedDrawOrder = [2, 0, 1];
+    /// <summary>Absolute positions covering forward playback, reseeking and the cycle endpoint.</summary>
+    private static readonly float[] FlipbookSampleTimes = [0, 0.75f, 0, 1];
 
     /// <summary>Background order is stable and blended world ordering uses the billboard's rendered orientation.</summary>
     [Fact]
@@ -61,6 +63,45 @@ public sealed class ScenePresentationRenderingTests
             camera.Lens, camera.AspectRatio);
         var moved = Clip(movedEye + new Vector3(2, 1, -10), SceneSkyProjection.Create(movedCamera));
         Assert.InRange(Vector2.Distance(near, moved), 0, 0.00002f);
+    }
+
+    /// <summary>Playback and reseeking reuse draw storage while omitting every hidden frame's descendants.</summary>
+    [Fact]
+    public void FlipbookDrawsFollowThePublishedSceneClock()
+    {
+        var token = TestContext.Current.CancellationToken;
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
+        var document = new SceneDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
+            [new SceneNode("world", Matrix4x4.Identity, meshIndex: 0),
+             new SceneNode("first frame", Matrix4x4.Identity, [3],
+                 presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 0, 2, 1))),
+             new SceneNode("second frame", Matrix4x4.Identity, [4],
+                 presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 1, 2, 1))),
+             new SceneNode("first child", Matrix4x4.Identity, meshIndex: 0),
+             new SceneNode("second child", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2])])],
+            animations: [new SceneAnimation("pickup", [], durationSeconds: 1)]);
+        var evaluator = new ScenePoseEvaluator(document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        var presentation = new ScenePresentationWorkspace(document, 0, token);
+        var camera = new CameraFrame(new CameraPose(new Vector3(0, 0, 10), -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Perspective(MathF.PI / 3, 0.1f, 100), 1);
+        var parameters = new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
+        var order = new SceneDrawOrder(pose, presentation);
+        foreach (var time in FlipbookSampleTimes)
+        {
+            evaluator.EvaluateClip(pose, 0, time, token);
+            presentation.Update(pose, camera, token);
+            order.Update(parameters, presentation);
+            Assert.Equal(2, order.Indices.Length);
+            Assert.Equal(0, order.Indices[0]);
+            Assert.Equal(time == 0.75f ? 2 : 1, order.Indices[1]);
+        }
     }
 
     /// <summary>Converts one finite in-front world point into normalized clip coordinates.</summary>

@@ -35,11 +35,12 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         _maximumDistance = maximumRayDistance;
         var pose = owner.GetCollisionPose(request, cancellationToken);
         if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _query = new SceneSurfaceQuery(pose, maximumTriangles,
-                includeNode: node => !presentation.IsSky(node) && !presentation.IsBillboard(node),
+                includeNode: node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
+                    !presentation.IsFlipbook(node),
                 cancellationToken: cancellationToken);
         }
         else _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken);

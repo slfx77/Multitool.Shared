@@ -86,7 +86,7 @@ internal sealed class NativeSceneInspectionState
                 cancellationToken);
             ScenePresentationWorkspace? presentation = null;
             if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
                 presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _selection.Bind(provider.Domain);
             _provider = provider;

@@ -35,8 +35,8 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     {
         _preview = preview; _input = input; _window = window; _trace = trace;
         Slfx77.Multitool.WinUI.Localization.Localization.SetContext(preview.Map, window.Localization);
-        window.Localization.Bind(preview.SceneModeItem, ContentControl.ContentProperty, _ => Strings.GetString("SceneMap.Scene"));
-        window.Localization.Bind(preview.MapModeItem, ContentControl.ContentProperty, _ => Strings.GetString("SceneMap.Map"));
+        window.Localization.BindChoice(preview.SceneModeItem, _ => Strings.GetString("SceneMap.Scene"));
+        window.Localization.BindChoice(preview.MapModeItem, _ => Strings.GetString("SceneMap.Map"));
         window.Localization.Bind(preview.ViewMode, AutomationProperties.NameProperty, _ => Strings.GetString("SceneMap.ViewMode"));
         window.Localization.Bind(preview.MapMessage, TextBlock.TextProperty,
             _ => _error is null ? "" : Strings.Format("SceneMap.Unavailable", _error));

@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.WinUI.Localization;
@@ -57,6 +59,32 @@ public sealed class LocalizationController : IDisposable
         binding.Set(render);
         binding.Apply(Language.Catalog);
         Localization.ApplyPending(target);
+    }
+
+    /// <summary>Binds one selector's retained visual and accessible caption to a resource with copied arguments.</summary>
+    /// <param name="item">An existing plain-caption item whose identity and tag remain unchanged.</param>
+    /// <param name="key">The invariant resource key.</param>
+    /// <param name="arguments">Captured values; explicit ResourceArgument values resolve with the display catalog.</param>
+    /// <exception cref="ArgumentException">The key is blank or the item uses unsupported content or templates.</exception>
+    /// <exception cref="ObjectDisposedException">This window's controller has retired.</exception>
+    public void BindChoice(ComboBoxItem item, string key, params object?[] arguments)
+        => BindChoice(item, CreateResourceRenderer(key, arguments));
+
+    /// <summary>Binds one selector caption in place so closed selections refresh without selection notifications.</summary>
+    /// <param name="item">An existing item containing a TextBlock, a plain string, or no content.</param>
+    /// <param name="render">A pure display formatter reused by the visual caption and accessible name.</param>
+    /// <exception cref="ArgumentNullException">The item or formatter is null.</exception>
+    /// <exception cref="ArgumentException">The item uses arbitrary content or a custom content template.</exception>
+    /// <exception cref="ObjectDisposedException">This window's controller has retired.</exception>
+    public void BindChoice(ComboBoxItem item, Func<IStringCatalog, string> render)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(render);
+        var caption = ComboBoxCaption.GetOrCreateCaption(item);
+        SetRaw(item, ContentControl.ContentProperty, caption);
+        Bind(caption, TextBlock.TextProperty, render);
+        Bind(item, AutomationProperties.NameProperty, render);
     }
 
     /// <summary>Publishes raw data while retiring any former display binding, even for equal text.</summary>

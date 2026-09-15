@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.WinUI.Localization;
 
@@ -143,10 +144,8 @@ public sealed partial class ThemeLanguageSettings : UserControl, IAsyncDisposabl
     /// <returns>A stable item whose visual and accessible captions refresh without replacing its preference value.</returns>
     private ComboBoxItem Choice(string key, object tag, string id, params object?[] arguments)
     {
-        var caption = new TextBlock();
-        var item = new ComboBoxItem { Tag = tag, Content = caption };
-        Bind(caption, TextBlock.TextProperty, key, arguments);
-        Bind(item, AutomationProperties.NameProperty, key, arguments);
+        var item = new ComboBoxItem { Tag = tag };
+        _localization.BindChoice(item, CreateRenderer(key, arguments));
         AutomationProperties.SetAutomationId(item, id);
         return item;
     }
@@ -157,13 +156,21 @@ public sealed partial class ThemeLanguageSettings : UserControl, IAsyncDisposabl
     /// <param name="key">The common settings resource.</param>
     /// <param name="arguments">Immutable formatting values.</param>
     private void Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)
+        => _localization.Bind(target, property, CreateRenderer(key, arguments));
+
+    /// <summary>Captures settings arguments once for display properties that share the same language-aware formatter.</summary>
+    /// <param name="key">The common settings resource suffix.</param>
+    /// <param name="arguments">Formatting values copied before a selector or control is bound.</param>
+    /// <returns>A pure renderer using the settings catalog and current window pseudo-localization policy.</returns>
+    private Func<IStringCatalog, string> CreateRenderer(string key, object?[] arguments)
     {
         var captured = (object?[])arguments.Clone();
-        _localization.Bind(target, property, catalog =>
+        var resourceKey = "Settings." + key;
+        return catalog =>
         {
             var settings = SettingsStrings.Create(catalog.Culture, _localization.Language.IsPseudoLocalized);
-            return captured.Length == 0 ? settings.GetString("Settings." + key) : settings.Format("Settings." + key, captured);
-        });
+            return captured.Length == 0 ? settings.GetString(resourceKey) : settings.Format(resourceKey, captured);
+        };
     }
 
     /// <summary>Displays a keyed failure without replacing the current page.</summary>

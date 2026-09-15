@@ -240,9 +240,9 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     /// <summary>Refreshes captions in retained controls and unopened menus without changing selected identities.</summary>
     private void RefreshCaptions()
     {
-        _orbit.Content = _strings.GetString("SceneCamera.Mode.Orbit");
-        _fly.Content = _strings.GetString("SceneCamera.Mode.Fly");
-        _walk.Content = _strings.GetString("SceneCamera.Mode.Walk");
+        ComboBoxCaption.SetText(_orbit, _strings.GetString("SceneCamera.Mode.Orbit"));
+        ComboBoxCaption.SetText(_fly, _strings.GetString("SceneCamera.Mode.Fly"));
+        ComboBoxCaption.SetText(_walk, _strings.GetString("SceneCamera.Mode.Walk"));
         _views.Content = _strings.GetString("SceneCamera.Views");
         _frame.Content = _strings.GetString("SceneCamera.Frame");
         _perspective.Text = _strings.GetString("SceneCamera.Projection.Perspective");

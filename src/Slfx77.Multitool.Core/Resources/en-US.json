@@ -52,6 +52,8 @@
   "Playback.Waveform.Progress": "Waveform: {0} channels · decoding…",
   "Playback.Waveform.Complete": "Waveform: {0} channels",
   "Playback.Waveform.Failed": "Waveform unavailable: {0}",
+  "SceneInspection.Prompt": "Drag to orbit or look; middle or right drag to pan. Click a scene part to inspect it.",
+  "SceneInspection.Result": "{0} — node {1}, primitive {2}, triangle {3}. Geometric selection; visibility parity remains under review.",
   "SceneCamera.Mode": "Camera movement",
   "SceneCamera.Mode.Orbit": "Orbit",
   "SceneCamera.Mode.Fly": "Fly",

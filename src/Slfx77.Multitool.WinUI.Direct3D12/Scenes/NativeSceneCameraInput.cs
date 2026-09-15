@@ -102,14 +102,37 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <exception cref="ArgumentException">Camera, axes or polar limits do not match the adopted input policy.</exception>
     /// <exception cref="InvalidOperationException">The view is unavailable or prior native cleanup remains pending.</exception>
     public void Bind(CameraNavigationState state, CameraMotionOptions motionOptions,
-        ICameraCollisionProvider? collision = null, CancellationToken sourceCancellation = default)
+        ICameraCollisionProvider? collision = null, CancellationToken sourceCancellation = default) =>
+        BindCore(state, motionOptions, collision, CameraMotionMode.Orbit, preserveCamera: false, sourceCancellation);
+
+    /// <summary>Rebinds a previously captured valid camera, including named poles, after a source recomposition.</summary>
+    /// <param name="state">The exact camera captured from this input owner before replacement.</param>
+    /// <param name="motionOptions">Movement distances and speeds in the replacement source's explicit units.</param>
+    /// <param name="collision">The newly source-bound geometry provider.</param>
+    /// <param name="mode">The captured mode, admitted against the replacement provider.</param>
+    /// <param name="sourceCancellation">The replacement selection/source lifetime.</param>
+    /// <remarks>Only the initial orbit-axis and polar restrictions are skipped for this already valid camera.
+    /// Exact appearance, source, frame, thread and capability checks remain; held input and vertical velocity reset.</remarks>
+    internal void BindPreserved(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision, CameraMotionMode mode, CancellationToken sourceCancellation) =>
+        BindCore(state, motionOptions, collision, mode, preserveCamera: true, sourceCancellation);
+
+    /// <summary>Admits one source-bound input state through the same native ownership and subscription path.</summary>
+    /// <param name="state">The camera that must exactly match the newly adopted appearance.</param>
+    /// <param name="motionOptions">Validated explicit world-up and movement policy.</param>
+    /// <param name="collision">Optional collision capabilities belonging to the current native source.</param>
+    /// <param name="mode">The requested initial mode; ordinary new sources always request orbit.</param>
+    /// <param name="preserveCamera">True only when restoring this owner's previously valid named or interactive camera.</param>
+    /// <param name="sourceCancellation">The exact binding cancellation.</param>
+    private void BindCore(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision, CameraMotionMode mode, bool preserveCamera, CancellationToken sourceCancellation)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(motionOptions);
         if (Vector3.Distance(motionOptions.WorldUp, _options.WorldUp) > 0.000001f)
             throw new ArgumentException("Movement and mouse navigation must use the same world up.", nameof(motionOptions));
-        var motion = CameraMotion.Create(motionOptions);
+        var motion = CameraMotion.Create(motionOptions, mode, collision);
         _controller.AdvanceCameraInputCommand(this);
         var binding = RevokeBinding();
         DrainCleanup();
@@ -119,12 +142,15 @@ public sealed class NativeSceneCameraInput : IDisposable
         var appearance = _controller.GetCameraAppearance(this, domain);
         if (!SameCamera(state.Pose, state.Lens, appearance.Camera, appearance.Lens))
             throw new ArgumentException("The navigation camera must exactly match the adopted appearance.", nameof(state));
-        var fixedPose = CameraPose.LookAt(state.Pose.Position, state.Pivot, _options.WorldUp);
-        if (fixedPose.Right != state.Pose.Right || fixedPose.Up != state.Pose.Up)
-            throw new ArgumentException("The navigation basis must use the configured fixed world up.", nameof(state));
-        var polar = Polar(state);
-        if (polar < _options.MinimumPolarAngle || polar > _options.MaximumPolarAngle)
-            throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
+        if (!preserveCamera)
+        {
+            var fixedPose = CameraPose.LookAt(state.Pose.Position, state.Pivot, _options.WorldUp);
+            if (fixedPose.Right != state.Pose.Right || fixedPose.Up != state.Pose.Up)
+                throw new ArgumentException("The navigation basis must use the configured fixed world up.", nameof(state));
+            var polar = Polar(state);
+            if (polar < _options.MinimumPolarAngle || polar > _options.MaximumPolarAngle)
+                throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
+        }
         if (domain.Session.Surface is { } surface) _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         _domain = domain;
         _state = state;

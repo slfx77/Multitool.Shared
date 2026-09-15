@@ -1,0 +1,460 @@
+using System.Numerics;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Workflows;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Composes existing native scene, camera, animation and inspection owners for a persistent preview.</summary>
+/// <remarks>Adapters supply normalized scenes and admission policy. This presenter owns no navigation or browser
+/// session; it borrows window services and retains exact source leases only through NativeSceneInput.</remarks>
+public sealed class NativeScenePresenter : IAsyncDisposable
+{
+    private readonly NativeSceneView _view;
+    private readonly NativeSceneCameraInput _input;
+    private readonly TextBlock _details;
+    private readonly NativeSceneAnimationControls _animationControls;
+    private readonly NativeSceneCameraControls _cameraControls;
+    private readonly Action<string, object>? _trace;
+    private readonly IWindowWorkflowServices _window;
+    private SceneDocument? _expectedDocument;
+    private object? _adoptedIdentity;
+    private BrowserSnapshot? _adoptedSource;
+    private long _adoptedRequest;
+    private long _adoptedOperation;
+    private CancellationToken _adoptedCancellation;
+    private bool _failureReported;
+    private bool _disposed;
+    private Task? _disposal;
+    private long _operation;
+    private TaskCompletionSource<float>? _layoutCompletion;
+
+    /// <summary>Reports one current adopted request's rendering failure on the UI dispatcher.</summary>
+    /// <remarks>The observer owns and tracks fallback work. The model, snapshot and request identify the failed attempt;
+    /// no source lease transfers through this event, and cancellation or retirement does not raise it.</remarks>
+    public event Action<object, BrowserSnapshot?, long, Exception>? PresentationFailed;
+
+    /// <summary>Binds window-owned graphics to a persistent native preview without opening a device yet.</summary>
+    /// <param name="view">The retained native view on its owning UI thread.</param>
+    /// <param name="details">The shared-localized inspection text owned by the containing pane.</param>
+    /// <param name="animationControls">Retained shared controls whose bindings are retired before the native view.</param>
+    /// <param name="cameraControls">Retained shared camera commands bound to this presenter's existing input owner.</param>
+    /// <param name="graphics">The borrowed graphics owner retained until this view retires.</param>
+    /// <param name="window">The containing window's borrowed localization and diagnostic services.</param>
+    /// <param name="trace">Optional borrowed developer trace; ordinary previews perform no trace serialization.</param>
+    /// <exception cref="ArgumentNullException">Required controls or window services are null.</exception>
+    public NativeScenePresenter(NativeSceneView view, TextBlock details,
+        NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
+        Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace = null)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(details);
+        ArgumentNullException.ThrowIfNull(graphics);
+        ArgumentNullException.ThrowIfNull(animationControls);
+        ArgumentNullException.ThrowIfNull(cameraControls);
+        _window = window;
+        _view = view;
+        _details = details;
+        _animationControls = animationControls;
+        _cameraControls = cameraControls;
+        _trace = trace;
+        _view.Configure(graphics);
+        _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
+        // Complete fallible localization before registering an input owner that the containing pane has not received yet.
+        BindInspection("SceneInspection.Prompt");
+        _animationControls.SetLocalization(_window.Localization);
+        _cameraControls.SetLocalization(_window.Localization);
+        _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
+            Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, namedViewFront: -Vector3.UnitZ));
+        _input.StateChanged += OnCameraChanged;
+        _input.ClickRequested += OnClick;
+        _view.StateChanged += OnStateChanged;
+    }
+
+    /// <summary>Runs adapter preparation under the existing request identity, then adopts its exact native source.</summary>
+    /// <param name="prepare">Cancellable adapter admission and conversion; null output means an unsupported source.</param>
+    /// <param name="snapshot">The exact existing browser snapshot, or null for independently owned prepared arrays.</param>
+    /// <param name="cancellationToken">The caller's source and selection cancellation.</param>
+    /// <param name="preserveCamera">Retains the current valid pose, pivot, lens and movement mode during recomposition.</param>
+    /// <param name="eyeHeight">Optional positive world-space walk eye height; null retains the radius-scaled model policy.</param>
+    /// <returns>True after adoption and control binding; actual presentation acknowledgement remains separate.</returns>
+    /// <remarks>The caller observes this task and drains its outstanding calls before disposing borrowed window services.</remarks>
+    public async Task<bool> TryShowAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
+        BrowserSnapshot? snapshot, bool preserveCamera = false, float? eyeHeight = null,
+        CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(prepare);
+        if (eyeHeight is { } supplied && (!float.IsFinite(supplied) || supplied <= 0 || supplied / 112f <= 0))
+            throw new ArgumentOutOfRangeException(nameof(eyeHeight));
+        var operation = ++_operation;
+        ResetFailureObservation();
+        _cameraControls.ClearBinding();
+        _animationControls.ClearBinding();
+        _animationControls.Visibility = Visibility.Collapsed;
+        _layoutCompletion?.TrySetCanceled();
+        var admitted = await prepare(cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        if (admitted is null) return false;
+
+        _expectedDocument = admitted.Document;
+        _view.Visibility = Visibility.Visible;
+        var aspect = await WaitForAspectAsync(operation, cancellationToken);
+        var retainedCamera = preserveCamera ? _input.State : null;
+        var retainedMode = retainedCamera is null ? CameraMotionMode.Orbit : _input.Mode;
+        var camera = retainedCamera ?? admitted.FrameCamera(admitted.Bounds, aspect);
+        RequireCurrent(operation, cancellationToken);
+        var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
+            Vector3.UnitY, 1, Vector3.One);
+        var sceneDocument = admitted.Document;
+        var adopted = await _view.ReplaceAsync(token => AcquireAsync(sceneDocument, snapshot, token),
+            new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
+            appearance, new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 128UL * 1024 * 1024),
+            cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        if (!adopted)
+        {
+            _trace?.Invoke("native-preparation-rejected", new { failure = _view.Snapshot.Failure?.ToString() });
+            RequireCurrent(operation, cancellationToken);
+            await ClearAsync();
+            return false;
+        }
+        var radius = (float)Math.Max(admitted.Bounds.Radius, 0.01);
+        var height = eyeHeight ?? radius * 0.034f;
+        var unitScale = height / 112f;
+        var walkSpeed = height * 3.5f;
+        var motion = new CameraMotionOptions(Vector3.UnitY, unitScale,
+            flySpeed: radius * 0.6f / unitScale, walkSpeed: walkSpeed / unitScale,
+            minimumSpeed: Math.Min(radius * 0.002f, walkSpeed) / unitScale, maximumFlySpeed: radius * 10f / unitScale,
+            maximumWalkSpeed: Math.Max(radius * 2f, walkSpeed) / unitScale);
+        var collision = _view.CreateGeometryCollisionProvider(height, height * 0.35f,
+            radius * 4f, 2_000_000, cancellationToken);
+        if (retainedCamera is null) _input.Bind(camera, motion, collision, cancellationToken);
+        else _input.BindPreserved(camera, motion, collision, retainedMode, cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        _cameraControls.Bind(_input);
+        RequireCurrent(operation, cancellationToken);
+        _adoptedIdentity = admitted.Identity;
+        _adoptedSource = snapshot;
+        _adoptedRequest = _view.Snapshot.RequestIdentity;
+        _adoptedOperation = operation;
+        _adoptedCancellation = cancellationToken;
+        BindAnimations(sceneDocument, operation, cancellationToken);
+        try { RecordState("native-adopted"); }
+        finally { ObservePresentationFailure(); }
+        return true;
+    }
+
+    /// <summary>Offers exact source clips through shared controls, selecting the first paused without starting playback.</summary>
+    /// <param name="document">The immutable scene just adopted by the native view.</param>
+    /// <param name="operation">The current presenter request, rechecked after native sample and binding callbacks.</param>
+    /// <param name="cancellationToken">The admitted source and selection lifetime.</param>
+    /// <exception cref="InvalidOperationException">The initial clip cannot produce a complete native sample.</exception>
+    private void BindAnimations(SceneDocument document, long operation, CancellationToken cancellationToken)
+    {
+        if (document.Animations.Count == 0) return;
+        var clips = document.Animations.Select((clip, index) =>
+            new NativeSceneAnimationClip(index, clip.DurationSeconds)).ToArray();
+        var first = clips[0];
+        var sampled = first.IntervalEndSeconds is > 0
+            ? _view.SeekPlayback(first.ClipIndex, 0, first.IntervalEndSeconds.Value, false, cancellationToken)
+            : _view.Seek(first.ClipIndex, 0, cancellationToken);
+        if (!sampled)
+            throw _view.Snapshot.Failure ?? new InvalidOperationException("The initial animation sample is unavailable.");
+        RequireCurrent(operation, cancellationToken);
+        _animationControls.Bind(_view, clips, cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        _animationControls.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Acquires source retention only after shared preparation actually invokes this factory.</summary>
+    /// <param name="document">The exact admitted normalized document.</param>
+    /// <param name="snapshot">The borrowed current source, or null for prepared independent arrays.</param>
+    /// <param name="token">Cancellation checked before acquiring the source.</param>
+    /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
+    private async Task<NativeSceneInput> AcquireAsync(SceneDocument document, BrowserSnapshot? snapshot, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        // Direct files have already been decoded into owned scene/image arrays. Their selection
+        // cancellation remains authoritative; no unrelated Explore source is acquired.
+        if (snapshot is null) return new NativeSceneInput(document, 0);
+        var lease = snapshot.AcquireLease();
+        ObservedBrowserLease? observed = null;
+        try
+        {
+            observed = new ObservedBrowserLease(lease, _trace);
+            return new NativeSceneInput(document, 0, observed);
+        }
+        catch
+        {
+            // Even trace construction or input validation failure must release the newly acquired source.
+            if (observed is null) await lease.DisposeAsync();
+            else await observed.DisposeAsync();
+            throw;
+        }
+    }
+
+    /// <summary>Awaits normal WinUI measurement without forcing native layout during renderer transitions.</summary>
+    /// <param name="operation">The exact current presenter attempt.</param>
+    /// <param name="token">Current selection/source cancellation; cancellation also removes pending layout handlers.</param>
+    /// <returns>The measured positive aspect of this still-current mounted viewport.</returns>
+    private async Task<float> WaitForAspectAsync(long operation, CancellationToken token)
+    {
+        var completion = new TaskCompletionSource<float>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _layoutCompletion = completion;
+        RoutedEventHandler loaded = (_, _) => ObserveAspect(completion, operation, token);
+        SizeChangedEventHandler resized = (_, _) => ObserveAspect(completion, operation, token);
+        _view.Loaded += loaded;
+        _view.SizeChanged += resized;
+        using var registration = token.Register(() => completion.TrySetCanceled(token));
+        try
+        {
+            ObserveAspect(completion, operation, token);
+            var aspect = await completion.Task;
+            token.ThrowIfCancellationRequested();
+            RequireCurrent(operation, token);
+            return aspect;
+        }
+        finally
+        {
+            _view.Loaded -= loaded;
+            _view.SizeChanged -= resized;
+            if (ReferenceEquals(_layoutCompletion, completion)) _layoutCompletion = null;
+        }
+    }
+
+    /// <summary>Observes only a current normal layout result; no renderer or layout operation is invoked.</summary>
+    /// <param name="completion">The pending measured-aspect result.</param>
+    /// <param name="operation">The attempt that registered the layout observers.</param>
+    /// <param name="token">The caller's source and selection cancellation.</param>
+    private void ObserveAspect(TaskCompletionSource<float> completion, long operation, CancellationToken token)
+    {
+        if (_disposed || operation != _operation || token.IsCancellationRequested) { completion.TrySetCanceled(token); return; }
+        if (_view.IsLoaded && _view.ActualWidth > 0 && _view.ActualHeight > 0)
+            completion.TrySetResult((float)(_view.ActualWidth / _view.ActualHeight));
+    }
+
+    /// <summary>Rejects a stale continuation before it can publish a camera, document, or native adoption.</summary>
+    /// <param name="operation">The attempt captured before asynchronous work or callbacks.</param>
+    /// <param name="token">Cancellation checked before presentation authority.</param>
+    private void RequireCurrent(long operation, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_disposed || operation != _operation)
+            throw new OperationCanceledException("The native scene presentation was replaced.", token);
+    }
+
+    /// <summary>Stops playback on navigation while retaining the native camera and prepared source.</summary>
+    /// <param name="active">Whether the existing preview is presented by its owning pane.</param>
+    public void SetPresentationActive(bool active)
+    {
+        if (_disposed) return;
+        _view.SetPresentationActive(active);
+        _trace?.Invoke("presentation-active", new { active, cameraBound = _input.IsBound, _view.Snapshot.IsPlaying });
+    }
+
+    /// <summary>Invalidates camera/click authority before draining the old prepared source.</summary>
+    /// <returns>The native clear operation; a newer attempt suppresses the obsolete clear observation.</returns>
+    public async Task ClearAsync()
+    {
+        if (_disposed) return;
+        var operation = ++_operation;
+        ResetFailureObservation();
+        _layoutCompletion?.TrySetCanceled();
+        _input.ClearBinding();
+        _cameraControls.ClearBinding();
+        _animationControls.ClearBinding();
+        _animationControls.Visibility = Visibility.Collapsed;
+        _expectedDocument = null;
+        _view.Visibility = Visibility.Collapsed;
+        BindInspection("SceneInspection.Prompt");
+        await _view.ClearAsync();
+        if (_disposed || operation != _operation) return;
+        RecordState("native-cleared");
+    }
+
+    /// <summary>Records the shared controller's actual camera state without issuing an application camera command.</summary>
+    /// <param name="sender">The borrowed input controller.</param>
+    /// <param name="args">The completed state notification.</param>
+    private void OnCameraChanged(object? sender, EventArgs args)
+    {
+        _trace?.Invoke("camera-input", new
+        {
+            bound = _input.IsBound, mode = _input.Mode.ToString(), camera = _input.State,
+            failure = _input.Failure?.ToString(), _view.Snapshot.SampleRevision,
+            _view.Snapshot.RequestIdentity
+        });
+    }
+
+    /// <summary>Uses only shared stationary-click authority; every result is explicitly geometric, not pixel visibility evidence.</summary>
+    /// <param name="sender">The exact shared input owner.</param>
+    /// <param name="click">The stationary click and its captured native camera/source authority.</param>
+    private void OnClick(object? sender, NativeSceneCameraClickEventArgs click)
+    {
+        try
+        {
+            var accepted = _view.TryInspect(click, InspectionTriangleFaces.Both, InspectionMissBehavior.ClearSelection);
+            var result = _view.Inspection;
+            _trace?.Invoke("inspection", new
+            {
+                accepted, click.Position, click.Snapshot.RequestIdentity,
+                click.Snapshot.SampleRevision, click.Snapshot.PresentedRevision,
+                camera = click.Snapshot.PresentedCamera,
+                sourceGeneration = result.Domain?.SourceGeneration,
+                occurrence = result.SelectedTarget?.OccurrenceIndex, result.SelectedNodeIndex,
+                kind = result.CurrentResult?.Kind.ToString(), result.CurrentResult?.Distance,
+                hitPosition = result.CurrentResult?.Position, result.CurrentResult?.PrimitiveIndex,
+                result.CurrentResult?.TriangleIndex, result.HistoryCount,
+                visibilityPolicy = "geometric-both-faces; no material-visibility or pixel-parity assertion"
+            });
+            if (result.SelectedNodeIndex is { } node && _view.Snapshot.Document is { } document)
+                BindInspection("SceneInspection.Result", document.Nodes[node].Name, node,
+                    result.CurrentResult?.PrimitiveIndex, result.CurrentResult?.TriangleIndex);
+            else BindInspection("SceneInspection.Prompt");
+        }
+        catch (Exception exception)
+        {
+            try { _trace?.Invoke("inspection-failure", new { failure = exception.ToString() }); }
+            catch (Exception traceFailure)
+            {
+                _window.ReportFailure(nameof(NativeScenePresenter),
+                    new AggregateException("Inspection failure reporting failed.", exception, traceFailure));
+                return;
+            }
+            _window.ReportFailure(nameof(NativeScenePresenter), exception);
+        }
+    }
+
+    /// <summary>Observes dispatcher-published presentation state and signals a current late failure even if tracing fails.</summary>
+    /// <param name="sender">The retained shared viewport.</param>
+    /// <param name="args">The committed native state notification.</param>
+    private void OnStateChanged(object? sender, EventArgs args)
+    {
+        try { RecordState("native-state"); }
+        finally { ObservePresentationFailure(); }
+    }
+
+    /// <summary>Checks exact adopted model, source, attempt and renderer authority before deferred fallback starts.</summary>
+    /// <param name="identity">The exact borrowed adapter identity supplied by the preparation result.</param>
+    /// <param name="snapshot">The exact Explore snapshot, or null for this independently prepared file selection.</param>
+    /// <param name="requestIdentity">The shared renderer request captured after native adoption.</param>
+    /// <returns>Whether this uncanceled attempt still owns the matching native document on the UI thread.</returns>
+    public bool IsCurrent(object identity, BrowserSnapshot? snapshot, long requestIdentity)
+    {
+        if (_disposed || _adoptedOperation != _operation || _adoptedCancellation.IsCancellationRequested ||
+            snapshot?.CancellationToken.IsCancellationRequested == true || !ReferenceEquals(identity, _adoptedIdentity) ||
+            !ReferenceEquals(snapshot, _adoptedSource) || requestIdentity != _adoptedRequest)
+        {
+            return false;
+        }
+
+        var state = _view.Snapshot;
+        return state.IsSourceCurrent && state.RequestIdentity == requestIdentity &&
+               ReferenceEquals(state.Document, _expectedDocument);
+    }
+
+    /// <summary>Signals at most once for a failed adopted request; normal cancellation and retired scenes have no authority.</summary>
+    private void ObservePresentationFailure()
+    {
+        if (_failureReported || _adoptedIdentity is not { } identity ||
+            !IsCurrent(identity, _adoptedSource, _adoptedRequest))
+        {
+            return;
+        }
+
+        var state = _view.Snapshot;
+        if (state.State != NativeSceneViewState.Faulted || state.Failure is not { } failure)
+        {
+            return;
+        }
+
+        _failureReported = true;
+        PresentationFailed?.Invoke(identity, _adoptedSource, _adoptedRequest, failure);
+    }
+
+    /// <summary>Revokes the prior event's borrowed identities before a new attempt or retirement can invoke callbacks.</summary>
+    private void ResetFailureObservation()
+    {
+        _adoptedIdentity = null;
+        _adoptedSource = null;
+        _adoptedRequest = 0;
+        _adoptedOperation = 0;
+        _adoptedCancellation = default;
+        _failureReported = false;
+    }
+
+    /// <summary>Binds shared inspection vocabulary through the same window language owner, independent of domain catalogs.</summary>
+    /// <param name="key">The shared invariant resource key.</param>
+    /// <param name="arguments">Captured source values retained through label-only language updates.</param>
+    private void BindInspection(string key, params object?[] arguments)
+    {
+        _window.Localization.Bind(_details, TextBlock.TextProperty, _ =>
+        {
+            var language = _window.Localization.Language;
+            var strings = SharedStrings.Create(language.Culture, language.IsPseudoLocalized);
+            return arguments.Length == 0 ? strings.GetString(key) : strings.Format(key, arguments);
+        });
+    }
+
+    /// <summary>Copies scalar state and exact document-reference equality without serializing geometry or pretending it was validated visually.</summary>
+    /// <param name="kind">The invariant existing native trace event identifier.</param>
+    private void RecordState(string kind)
+    {
+        if (_trace is null) return;
+        var state = _view.Snapshot;
+        _trace.Invoke(kind, new
+        {
+            state = state.State.ToString(), state.RequestIdentity, state.SceneIndex, state.SampleRevision,
+            state.PresentedRevision, state.PresentationGeneration, state.PresentedCamera,
+            state.IsSourceCurrent, state.IsPlaying, state.RetainedCleanupFailures,
+            state.ClipIndex, state.Position, state.PlaybackIntervalEndSeconds, state.PlaybackLoop,
+            exactNormalizedDocument = _expectedDocument is not null && ReferenceEquals(state.Document, _expectedDocument),
+            failure = state.Failure?.ToString()
+        });
+    }
+
+    /// <summary>Publishes one retirement task before callbacks, then drains the view while its borrowed window graphics remain alive.</summary>
+    /// <returns>The same complete retirement result for repeated callers, including cleanup failures.</returns>
+    public ValueTask DisposeAsync()
+    {
+        if (_disposal is not null) return new ValueTask(_disposal);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _disposal = completion.Task;
+        _ = DisposeObservedAsync(completion);
+        return new ValueTask(completion.Task);
+    }
+
+    /// <summary>Retires control bindings, input and native resources while preserving all cleanup failures.</summary>
+    /// <param name="completion">The already published shared retirement task.</param>
+    private async Task DisposeObservedAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            _disposed = true;
+            ++_operation;
+            ResetFailureObservation();
+            _layoutCompletion?.TrySetCanceled();
+            _input.ClickRequested -= OnClick;
+            _input.StateChanged -= OnCameraChanged;
+            _view.StateChanged -= OnStateChanged;
+            List<Exception> failures = [];
+            try { _cameraControls.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
+            try { _animationControls.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
+            try { _input.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
+            try { await _view.DisposeAsync(); RecordState("native-disposed"); }
+            catch (Exception exception) { failures.Add(exception); }
+            if (failures.Count != 0) throw new AggregateException("Native scene retirement failed.", failures);
+            completion.TrySetResult();
+        }
+        catch (Exception exception) { completion.TrySetException(exception); }
+    }
+}

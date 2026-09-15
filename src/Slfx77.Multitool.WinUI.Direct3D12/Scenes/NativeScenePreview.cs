@@ -1,0 +1,72 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Native camera, viewport, animation and inspection layout shared by model and level previews.</summary>
+/// <remarks>This composition owns no session or presentation lifecycle. Its presenter retires the exposed controls.</remarks>
+public sealed class NativeScenePreview : UserControl
+{
+    /// <summary>Identifies the optional prefix used for stable application-specific automation identifiers.</summary>
+    public static readonly DependencyProperty AutomationPrefixProperty = DependencyProperty.Register(
+        nameof(AutomationPrefix), typeof(string), typeof(NativeScenePreview),
+        new PropertyMetadata("Scene.Native", OnAutomationPrefixChanged));
+
+    /// <summary>Creates the retained four-row layout without opening a source or allocating a graphics device.</summary>
+    public NativeScenePreview()
+    {
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        CameraControls.Margin = new Thickness(0, 0, 0, 8);
+        AnimationControls.Margin = new Thickness(0, 8, 0, 0);
+        AnimationControls.Visibility = Visibility.Collapsed;
+        InspectionText.Margin = new Thickness(0, 8, 0, 0);
+        InspectionText.TextWrapping = TextWrapping.Wrap;
+        Grid.SetRow(View, 1);
+        Grid.SetRow(AnimationControls, 2);
+        Grid.SetRow(InspectionText, 3);
+        layout.Children.Add(CameraControls);
+        layout.Children.Add(View);
+        layout.Children.Add(AnimationControls);
+        layout.Children.Add(InspectionText);
+        Content = layout;
+        ApplyAutomationPrefix();
+    }
+
+    /// <summary>The existing native viewport whose lifetime belongs to the presenter.</summary>
+    public NativeSceneView View { get; } = new();
+    /// <summary>The shared camera command controls bound to the presenter's input owner.</summary>
+    public NativeSceneCameraControls CameraControls { get; } = new();
+    /// <summary>The shared animation controls bound to the adopted native source.</summary>
+    public NativeSceneAnimationControls AnimationControls { get; } = new();
+    /// <summary>The persistent localized exact-hit or prompt display.</summary>
+    public TextBlock InspectionText { get; } = new();
+
+    /// <summary>The prefix before .Viewport, .Camera, .Animation and .Inspection; layout and source state are unaffected.</summary>
+    public string AutomationPrefix
+    {
+        get => (string)GetValue(AutomationPrefixProperty);
+        set => SetValue(AutomationPrefixProperty, value);
+    }
+
+    /// <summary>Updates only automation identities when the host assigns its workflow prefix.</summary>
+    /// <param name="sender">The exact composition control.</param>
+    /// <param name="args">The committed dependency-property change.</param>
+    private static void OnAutomationPrefixChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        ((NativeScenePreview)sender).ApplyAutomationPrefix();
+
+    /// <summary>Applies stable distinct identifiers to the four retained native controls.</summary>
+    private void ApplyAutomationPrefix()
+    {
+        var prefix = AutomationPrefix;
+        ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
+        AutomationProperties.SetAutomationId(View, prefix + ".Viewport");
+        AutomationProperties.SetAutomationId(CameraControls, prefix + ".Camera");
+        AutomationProperties.SetAutomationId(AnimationControls, prefix + ".Animation");
+        AutomationProperties.SetAutomationId(InspectionText, prefix + ".Inspection");
+    }
+}

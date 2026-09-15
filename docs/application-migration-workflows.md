@@ -83,6 +83,18 @@ skips. Native run
 to 0.5/1.5/repeated 0.5 seconds pass with visually checked captures; play, pause,
 stop and loop work, and navigation stops/resets playback while retaining request 1.
 Normal exit releases the source and all graphics leases with no window failures.
+The camera batch extracts Bethesda's motion into existing Core/native ownership:
+orbit/fly/walk, jump, independent speeds, real collision-provider queries, named
+views, projections and framing. AWE supplies its bounds-scaled standalone-model
+units and actual posed-geometry ground/ceiling policy; authored wall collision
+remains an explicit adapter capability. Shared `bae6a38` passes 724 Core tests
+(six skips), and AWE `b792cc0` / Shared `59cb5c0` passes its Release builds and
+698 portable tests (191 corpus skips). The viewport accessibility follow-up is
+Shared `ecacae7`, adopted by AWE `c0db6ba`; its Release GUI passes with 43
+warnings and zero errors. Actual native camera run `AweNativeCamera6` passes
+projection/presets/framing, animation continuity, keyboard fly, authored-ground
+seating, jump/landing and cancellation of held movement across navigation.
+Detailed current interaction results are recorded in the active-work file below.
 Richer lighting, deformed normal bases, other animation families, Maps and broader
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

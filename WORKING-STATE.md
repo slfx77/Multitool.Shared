@@ -3,7 +3,24 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Latest completed batch: AWE native ASE animation.**
+**Latest implementation batch: shared camera controls and Bethesda motion behavior.**
+Shared's existing camera input now supports orbit/fly/walk, jump, framing and
+projection/named-view commands. Core owns Bethesda-derived portable motion and
+bounded posed-surface queries. AWE Models uses the same native input/animation
+owners and supplies its actual geometric ground/ceiling policy. Groundless space
+is not replaced by a fake floor; authored wall collision remains adapter-owned.
+The AWE model viewer also restores its established front-facing frame direction.
+
+Release builds and portable tests pass. Actual AWE projection, exact Top,
+isometric, Frame, keyboard Fly/Walk/jump and animation continuity now work.
+The desktop check found and fixed a missing keyboard-focusable viewport peer.
+Navigating away stops held movement; returning retains the camera without
+restarting the held key. The same scene/source ownership retires normally.
+Active files are Core `Presentation/Camera*`, `Inspection/SceneSurfaceQuery.cs`,
+WinUI.Direct3D12 `Scenes/NativeSceneCamera*`, the native collision provider,
+WinUI `Rendering/NativeViewport*`, and AWE's native Models presenter/XAML.
+
+**Previous completed batch: AWE native ASE animation.**
 AWE now sends representable unlit ASE morph scenes directly to Shared's native
 viewer and retained animation controls. Clip selection, play/pause/stop, seeking,
 looping and rest pose use the existing shared scene session. The adapter retains
@@ -32,16 +49,41 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `4fdf89c`, branch `work/video-batch-v1` | `WinUI.Direct3D12/Scenes`: shader, geometry, textures, material admission; existing native material probe |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `8c5c9a2` (animation `85a29fb`), branch `migration/foundation-integration-v1`, Shared pin `4fdf89c` | `AseParser.cs`, ASE admission/scene adapter, native presenter, Models XAML and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `ecacae7`, branch `work/video-batch-v1` | Core camera motion/surface query, native camera input and controls, viewport accessibility |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c0db6ba` (camera adoption `297db86`), branch `migration/foundation-integration-v1`, Shared pin `ecacae7` | Native presenter, model framing, Models XAML and strings |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
-The Shared and AWE implementation checkouts are clean and committed. Core, Media,
+The Shared implementation and AWE checkouts are clean and committed. Core, Media,
 WinUI and DevTools are projects within the tracked Shared repository. Main does not yet contain all implementation
 branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- Shared camera Core at `bae6a38`: 724 tests pass, six remain skipped. The narrow
+  timer and argument-validation correction is committed in `59cb5c0`.
+- AWE `b792cc0` / Shared `59cb5c0`: Release portable/GUI builds pass; 698 tests
+  pass and 191 corpus cases remain skipped. The GUI emitted 44 warnings, zero
+  errors, including recompiled dependency warnings and one camera static-member
+  suggestion corrected with the accessibility fix.
+- Final AWE `c0db6ba` / Shared `ecacae7` Release GUI build passes with 43 warnings
+  and zero errors. Core/portable implementations are unchanged from the tests above;
+  this follow-up changes viewport accessibility and makes a helper static.
+- `NativeCameraAnimationRegression1` confirms the existing actual ASE animation
+  seek/reseek/transport/navigation behavior with the new camera controls mounted.
+  `AweNativeCamera6` passes actual projection, exact Top, isometric, framing,
+  animation continuity, keyboard Fly, posed-floor seating, jump and landing.
+  Ground eye height is -1.419008 in the fixture's units, matching its actual
+  authored floor plus the adapter's scaled eye height. Navigating away with W
+  held cancels movement; returning and refocusing retains the settled pose.
+  Source generation/request remain 1, and closure releases source/graphics/window
+  owners. This is bounded ASE consumer evidence, not all-game collision parity.
+- Current build/test logs: `TestOutput/archive-waveform-20260914/`
+  `NativeCameraCore*`, `NativeCameraAweGui2/3`, `NativeCameraAweBuild1` and
+  `NativeCameraAweTests1`. Earlier GUI attempt 1 failed on an ambiguous timer
+  type, corrected in `59cb5c0`. Desktop attempts 1–4 were activation-helper
+  failures; they are not product acceptance results. Attempt 5 found the real
+  viewport focusability issue fixed and exercised in attempt 6.
 
 - AWE `8c5c9a2` / Shared `4fdf89c`: Release portable and GUI builds pass; 698 tests
   pass and 191 corpus cases remain skipped. The GUI reports 16 warnings, zero
@@ -89,8 +131,8 @@ Grids/Scenes/Canvas exports, [Textures exports](docs/owned-export-jobs-20260914.
 
 Continue extracting Bethesda's reusable rendering and interaction mechanisms into
 Shared for AWE Models/Maps, preserving specialized effects in adapters. Complete
-richer lighting, deformed tangent bases, skeletal animation, camera/inspection
-behavior and capture before retiring corresponding fallback viewers. Domain presentation,
+richer lighting, deformed tangent bases, skeletal animation, remaining inspection
+behavior, world collision adapters and capture before retiring corresponding fallback viewers. Domain presentation,
 remaining preview/recovery buffering and application acceptance remain unfinished.
 
 Implement complete coding batches, then focused regressions and combined consumer

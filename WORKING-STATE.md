@@ -3,7 +3,32 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Latest completed batch: shared native presenter and AWE OMT models.**
+**Completed batch: Levels native adoption and recomposition.**
+Shared `7d254e0` adds explicit camera snapshots so source cancellation cannot erase
+the camera that a layer change must preserve. AWE `6c06d16` connects Levels to the
+same shared presenter and layout, defers GLB output until fallback, reads OMT catalog
+metadata through streams, and retains preparation/source tasks through shutdown.
+Sky remains enabled by default; `--levels` diagnostics and capture `--no-sky` are
+explicit options. Unsupported sky/billboard effects retain the existing preview.
+AWE `5e8dcff` also drains pending work and both viewers after independent panel
+cleanup failures. Its Release GUI build passes with 36 warnings and zero errors;
+the portable implementation at `6c06d16` passes 755 tests (191 corpus skips).
+Actual `AweNativeLevels4` passes textured static-world presentation, exact Top-camera
+retention across collision-layer recomposition, triangle picking, navigation,
+source refresh and normal source/graphics retirement. `AweLevelsFallback3` loads
+228 legacy meshes with default sky/entities and passes navigation/retirement.
+`AweLevelsGranny1` confirms existing native Jimmy animation and retirement with
+both persistent presenters configured. These runs use `5e8dcff` / `7d254e0`.
+Current AWE `f81cfd1` fixes only display-label encoding and comments found during
+capture; it has a clean diff check and is not yet rebuilt. Rendering code is unchanged.
+Current files: AWE `LevelsTab`, `MainWindow`, `LevelPreviewBuilder`,
+`ViewerParityOptions`, `CaptureCommand`; Shared `NativeScenePresenter`,
+`NativeSceneCameraState` and the thin AWE `NativeModelPresenter` adapter.
+Next implementation: BMT-derived sky/billboard and richer material mechanisms,
+with game interpretation retained in adapters. Full default Levels native parity,
+BMT visibility/inspection parity and the other consumers remain unfinished.
+
+**Previous completed batch: shared native presenter and AWE OMT models.**
 Shared `a1aa1cb` owns the reusable `NativeScenePresenter`, `NativeScenePreview`,
 observed source-lease retirement and inspection localization. AWE `c0f80d3` adopts
 that exact pin; its former presenter is a thin format adapter. Models uses the
@@ -25,8 +50,8 @@ Current files: Shared `Scenes/NativeScenePresenter`, `NativeScenePreview`,
 `NativeSceneCameraInput`, Core `Browsing/ObservedBrowserLease`; AWE
 `NativeModelPresenter`, `ModelsTab`, `OmSceneBuilder`, `ModelNeutralSceneAdapter`,
 `NativeModelPreviewAdmission` and `ViewerParityOptions`.
-Next implementation: Levels source/task lifetime and shared native presenter
-adoption. Sky, billboard, flipbook and richer lighting remain explicit capabilities
+Levels source/task lifetime and shared native presenter adoption are covered by
+the newer batch above. Sky, billboard, flipbook and richer lighting remain explicit capabilities
 to implement before replacing their existing previews.
 
 **Previous completed batch: deformed native material bases.**
@@ -117,8 +142,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a1aa1cb`, branch `work/video-batch-v1` | Shared native presenter, preview composition, source retention and camera rebinding |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `eb1ebd9`, branch `migration/foundation-integration-v1`, Shared pin `a1aa1cb` | Shared preview adoption, OMT builder/adapter and explicit shape selection; test-only follow-up to GUI-tested `c0f80d3` |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7d254e0`, branch `work/video-batch-v1` | Shared native presenter, camera snapshots and preview composition |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `f81cfd1`, branch `migration/foundation-integration-v1`, Shared pin `7d254e0` | Levels native/source lifetime adoption; GUI verified at `5e8dcff`, subsequent label-only correction |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -128,6 +153,19 @@ Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
 
+- Levels: `NativeLevelsAweBuild1` / `NativeLevelsAweTests1` pass at `6c06d16` /
+  `ee20343` (755 passes, 191 skips). Final runtime `5e8dcff` / `7d254e0` passes
+  `NativeLevelsAweGui2`, `AweNativeLevels4`, `AweLevelsFallback3` and
+  `AweLevelsGranny1`. Logs and captures remain under
+  `TestOutput/archive-waveform-20260914`. Earlier native attempts stopped on
+  automation timing, stale peer and incorrect refresh-ID issues; earlier fallback
+  attempts expected a peerless legacy wrapper and missed foreground activation.
+  No application logic changed between those attempts and the passing runs.
+  The static-world capture was inspected separately from the opaque top collision
+  mesh exposed by the collision layer. Fallback population/lifecycle is verified;
+  that does not establish full engine rendering fidelity. Label-only `f81cfd1`
+  awaits the next consumer build; no redundant renderer suite was run for it.
+
 - Presenter/OMT: AWE runtime `c0f80d3`, Shared `a1aa1cb`; portable suite 733
   passes and 191 corpus skips. `NativePresenterAweBuild1`, `NativePresenterAweTests1`
   and `NativePresenterAweGui1` pass. Actual `AweSharedPresenterOmt3` and
@@ -135,7 +173,7 @@ Routine full backups, new clones, worktrees and payload copies remain suspended.
   captures are under `TestOutput/archive-waveform-20260914`. `eb1ebd9` changes only
   the new test's constant expectations and passes `NativePresenterAweBuild2`;
   it does not change the verified GUI code.
-  Full material visibility, game extensions, Levels adoption and other consumers
+  Full material visibility, game extensions, full Levels parity and other consumers
   remain open. No shader or skinning changes were made in this batch.
 
 - Deformed bases: Shared runtime `5cb2a45`, final fixture/docs `1337518`; AWE

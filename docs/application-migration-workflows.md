@@ -121,9 +121,15 @@ composition; AWE's controller is now a thin admission adapter. AWE `c0f80d3` use
 the shared composition and admits OMT shapes through the same normalized path.
 Its 733 portable tests and Release GUI build pass; the actual textured OMT door
 passes inspection/source retirement, and Jimmy retains animation/seek/navigation
-behavior. Current `eb1ebd9` changes only test expectations. The next application
-component is Levels source/task lifetime and native presenter adoption.
-Richer lighting, other animation families, Maps and broader
+behavior. The subsequent Levels batch uses the same shared presenter/composition,
+source leases and camera state through layer recomposition. Shared `7d254e0` /
+AWE `5e8dcff` passes its Release GUI build and actual static-world picking,
+camera retention, navigation, refresh and retirement. The portable implementation
+passes 755 tests with 191 corpus skips. Default sky/entity scenes retain the
+populated legacy fallback; existing native Jimmy animation still passes. Current
+`f81cfd1` corrects label encoding and comments only and awaits the next build.
+Next rendering work reuses BMT sky/billboard and richer material machinery.
+Richer lighting, other animation families, full default Levels native rendering and broader
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications
 retain their pins.

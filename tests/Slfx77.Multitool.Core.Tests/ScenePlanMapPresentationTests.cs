@@ -120,7 +120,8 @@ public sealed class ScenePlanMapPresentationTests
         var nodes = Enumerable.Range(0, 9).Select(index => new SceneNode("joint",
             index == 8 ? Matrix4x4.CreateTranslation(4, 0, 0) : Matrix4x4.Identity)).ToList();
         nodes.Add(new SceneNode("mesh", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0));
-        var source = new SceneDocument("fixture", "skin", [new SceneDefinition("skin", Enumerable.Range(0, 10))], nodes,
+        nodes.Add(new SceneNode("skeleton", Matrix4x4.Identity, Enumerable.Range(0, 9)));
+        var source = new SceneDocument("fixture", "skin", [new SceneDefinition("skin", [9, 10])], nodes,
             [new SceneMesh("mesh", [Triangle(influences: Influences(Enumerable.Range(0, 9).ToArray(), weights))])],
             skins: [new SceneSkin("skin", Enumerable.Range(0, 9), Enumerable.Repeat(Matrix4x4.Identity, 9))]);
         var (_, pose) = Rest(source);

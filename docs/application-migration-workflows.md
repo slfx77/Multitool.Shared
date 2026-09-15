@@ -137,13 +137,21 @@ Focused Core/Media/native checks pass, as do 108 selected AWE tests (eight expli
 cases not run) and the Release GUI build. Actual Level1 with default sky/entities
 passes native presentation, camera retention, picking, refresh and retirement.
 That checkpoint's AWE `d672f77` only changed one test assertion.
-Shared `07bd3d3` / AWE `d987171` now adds complete flipbook groups on the existing
+Shared `07bd3d3` / AWE `d987171` adds complete flipbook groups on the existing
 native scene clock, matching visible-frame inspection and explicit export metadata.
 The actual Negatron `level1_a` scenario passes pause, seek/reseek, play, navigation
 reset and normal source/graphics retirement. It exposed authored NaN corner normals;
 AWE now falls back to valid authored polygon directions and retains repair indices
 in shared primitive metadata. The legacy game-specific GLB writer does not yet
 retain that repair metadata. Focused portable checks and the Release GUI build pass.
+Shared `eb7701a` / AWE `b60c04c` adds BMT's orange selection outline, measured
+from the actual posed placement, optional enclosing-object hit priority, and the
+shared source-bound inspection/history panel in Models and Levels. The Release
+GUI build and both actual application workflows pass: cycling, Back/Clear, empty
+click retention, stable viewport size, animated selection/seek continuity and
+normal source/graphics retirement. The focused Core inspection suite passes 81
+tests at the preceding identical geometry/picking runtime `e7750d7`; final edits
+affect metadata presentation, provenance and test cancellation arguments.
 Remaining deformation/visibility policies, richer BMT lighting, other animation
 families, broader Levels pixel/engine evidence and complete parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

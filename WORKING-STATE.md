@@ -3,6 +3,46 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
+**Completed batch: BMT selection display and shared inspection controls.**
+Shared implementation `eb7701a` adds the orange twelve-edge overlay using BMT's
+final depth-independent line policy. Bounds follow the current posed placement
+and camera correction, exclude sky/inactive flipbook frames, and use actual world
+bounds for singular transforms. The fixed GPU upload is included in the scene's
+geometry budget. Picking can prioritize external objects over geometry enclosing
+the camera while retaining exact triangle evidence and occurrence identities.
+The shared panel owns presentation only: Back/Clear use the existing selection
+controller, empty clicks retain selection, and language changes retain the view.
+AWE `b60c04c` adopts that pin in both Models and Levels through its thin adapter.
+The panel keeps a stable viewport size and puts hit details ahead of long source
+paths, retaining complete text in accessible tooltips.
+
+At the preceding runtime checkpoint `7e2937a` / `e7750d7`, all 81 focused Core
+selection/picking tests and the Release GUI build pass. Actual `AweNativeSelection1`
+cycles node 129 to 131, restores 129 through Back, retains it on empty click,
+clears the visible outline and history, retains the Top camera across layer
+recomposition, refreshes the source and exits with both leases/graphics retired.
+Actual `AweAnimatedSelection1` picks Jimmy's node 58 and retains it during
+0.075/0.225-second seeks, reverse seeking, playback and navigation reset; captured
+outlines follow the deformed geometry. Both application runs exit normally.
+Final AWE `b60c04c` / Shared `eb7701a` passes `SelectionAweGui2` (37 warnings,
+zero errors), `AweNativeSelection2` and `AweAnimatedSelection2`. The latter also
+checks that the paused hit's geometric evidence remains visible after the outline
+redraw. Subsequent seeking expires that evidence while retaining the target and
+updating its outline. Final captures were inspected. The 37 build warnings are
+preexisting application/dependency findings; this batch introduces none in native
+production code. Two test cancellation warnings were fixed after the 81-test run.
+
+Active implementation files: Core `SceneSelectionGeometry`, `SceneSelectionBounds`,
+`SceneSelectionBoundsAccumulator`, `SceneTriangleInspectionProvider` and request;
+native `SceneSelectionOverlay`, `SceneRenderer`, pipeline/shader, playback/controller,
+`NativeSceneInspectionControls`, presenter and preview; AWE `NativeModelPresenter`,
+`ModelsTab` and `LevelsTab`. Implementation checkout locations are unchanged below.
+Logs/captures are the `Selection*`, `AweNativeSelection*` and `AweAnimatedSelection*`
+runs under `TestOutput/archive-waveform-20260914`. No corpus/payload backup was made.
+Remaining work includes BMT material/visibility and terrain-occlusion rules,
+source-navigation adapters and the other original milestones; this batch does not
+establish complete BMT picking or renderer parity.
+
 **Completed batch: native animated pickup sprites.**
 Bethesda remains the rendering, camera, animation and inspection reference; AWE
 remains the visual/layout reference. Shared `07bd3d3` adds typed flipbook frames,
@@ -202,8 +242,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `07bd3d3`, branch `work/video-batch-v1` | Native flipbook visibility, matching inspection and shared export metadata; focused checks pass |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d987171`, branch `migration/foundation-integration-v1`, Shared pin `07bd3d3` | Native v7 flipbook admission and OMT normal fallback; this exact consumer passes the Release GUI build and actual level playback |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `eb7701a`, branch `work/video-batch-v1` | Posed selection outline, enclosing-object hit priority and shared inspection/history panel; focused tests and actual AWE checks pass |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b60c04c`, branch `migration/foundation-integration-v1`, Shared pin `eb7701a` | Models/Levels use shared inspection controls; this exact consumer passes the Release GUI build, level selection/history and animated-model interaction |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,

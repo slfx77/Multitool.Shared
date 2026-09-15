@@ -89,6 +89,17 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
+Current AWE increment: Shared `bd40618` / AWE `aaeec55` carries source-content
+diagnostics through the existing scene/presenter and bounded thumbnail pipeline.
+Native InfoBar and accessible tooltip messages retain live localization and
+existing source ownership; an unsupported texture remains an explicit fidelity
+gap. Fifteen shared and 19 application checks pass, one explicit corpus test is
+skipped. The final pin pair, Shared `818743e` / AWE `639a893`, also fixes a touched
+thumbnail cleanup wait and passes the Windows build and actual Granny warning,
+existing cache metadata, selection/camera retention and Settings/shutdown checks.
+See WORKING-STATE.md for files and current validation; this does not complete
+window-pixel acceptance, texture decoding or TB4 portraits.
+
 The [application migration workflows](application-migration-workflows.md) assign
 consumer adoption and verification separately for all four applications. Their
 checklists distinguish shared implementation, application adoption and integration

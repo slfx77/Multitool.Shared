@@ -66,7 +66,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current companion-identity batch is Shared `db6daf7` / AWE `6984afa`. Shared
+The current batch is Shared `bd40618` / AWE `aaeec55`: shared native scene warnings
+and bounded thumbnail metadata are integrated in AWE Models. Unsupported Granny
+textures are identified without disabling usable geometry/animation, including
+when persistent thumbnail pixels already exist. Fifteen shared and 19 application
+tests pass; one explicit corpus test is skipped. Shared `818743e` corrects the
+existing synchronous thumbnail-retirement wait; AWE `639a893` pins it. Its final
+Windows build and actual Granny interaction pass: native and previously cached
+thumbnail warnings are accessible, mode/search retain selection/camera, Settings
+stops/resets playback, and shutdown releases window owners without failures.
+Window-pixel and texture-fidelity acceptance remain separate.
+Missing decoding and verified idle/face bindings remain open. Other consumers
+retain their pins; exact active files and results are in WORKING-STATE.md.
+
+The preceding companion-identity batch is Shared `db6daf7` / AWE `6984afa`. Shared
 fingerprints exact decoder reads; AWE uses it for primary models, ASE donors,
 Granny animation and texture companions before native thumbnail cache lookup.
 Twenty-five shared tests and five application invalidation checks pass, plus the

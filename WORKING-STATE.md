@@ -13,21 +13,53 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `db6daf7`, branch `work/video-batch-v1`; committed and clean | `Media/IO/SourceReadFingerprint`, `SourceFileRead` and focused tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6984afa`, branch `migration/foundation-integration-v1`, Shared pin `db6daf7`; committed and clean | Model preparation/thumbnail adapter, ASE and Granny source/texture reads, model-content tests; corrected ASE registration extractor and its tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `818743e`, branch `work/video-batch-v1`; committed and clean | `Core/Models/SceneDiagnostic`, `SceneDocument`, `DocumentText`; native diagnostic controls/presenter and shared thumbnail metadata/cache |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `639a893`, branch `migration/foundation-integration-v1`, Shared pin `818743e`; committed and clean | Granny texture warnings, neutral scene/level propagation, Models thumbnail source/session and native metadata bindings |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current model/companion fingerprint changes are committed. All 25 focused
-shared read/hash tests and five application invalidation checks pass. The final
-Windows build and actual Granny gallery/cache interaction pass. Next: close the
-observed proprietary Granny texture/admission gap and verified idle/face bindings.
+The current diagnostic changes are committed. Fifteen focused shared contract,
+localization and cache tests and 19 application adapter/texture tests pass; one
+explicit corpus test is skipped. The final AWE GUI build and actual warning check
+pass. Missing proprietary Granny textures and verified idle/face bindings
+remain implementation gaps.
 Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: exact companion reads and corrected ASE registration extraction.**
+**Active batch: explicit source warnings in native previews and cached thumbnails.**
+Shared `bd40618` adds immutable localized scene diagnostics and a retained native
+InfoBar, bound and cleared by the existing presenter/source lifetime. Common
+thumbnail results retain bounded diagnostic expressions with the image; the
+existing cache accounts for their storage, and recycled tiles release them.
+Language changes update tooltip/accessibility metadata without replacing artwork.
+Existing image-only producers keep their decoder API and pixel-byte charge.
+AWE `aaeec55` reports each unresolved Granny texture once by reflected address,
+preserves warnings through normalized scene and level assembly, and supplies them
+after native thumbnail preparation even when the disk image already exists.
+Usable geometry and animation remain admitted; unavailable texture decoding is
+explicitly unfinished, and no interface portrait is substituted for a material.
+
+The 15 shared and 19 application tests pass at those exact commits. The corpus
+Biologist assertion is still explicitly skipped by the portable test profile.
+Shared `818743e` corrects an existing synchronous ValueTask wait in the touched
+loader; AWE `639a893` pins it. The final Windows Release build passes at this
+pair with 40 warnings, zero errors and no diagnostics in the new warning code;
+its broader dependency rebuild is not comparable to the preceding 15-warning
+incremental build. No portable implementation changed after the focused tests.
+`SceneDiagnosticsGrannyGui01` opens the existing external Biologist model and
+confirms the native warning identifies Encoding 3, subformat 4. The already
+existing 96×96 disk entry remains usable and its accessible thumbnail metadata
+includes the same warning. Mode/search preserve selection and camera; Settings
+stops/resets playback, returning retains the scene, and shutdown exits zero with
+no window-owner cleanup failures. Original mode/query are restored. This is
+native interaction/accessibility evidence, not a new window-pixel capture or
+texture-fidelity pass. Small receipts remain under the existing
+`TestOutput/archive-waveform-20260914/SceneDiagnostics*` directories. The previous
+cache and geometry receipts remain historical evidence at their recorded commits.
+
+**Previous batch: exact companion reads and corrected ASE registration extraction.**
 Shared `db6daf7` fingerprints an ordered, framed transcript of exact decoder input
 bytes with bounded hashing and no retained payload copies. Its 25 focused checks
 pass, including same-size/same-timestamp edits, encoding, cancellation and limits.

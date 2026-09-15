@@ -14,14 +14,17 @@ file assignments.
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9376195`, branch `work/video-batch-v1`; committed and clean | Shared staged stream verification and prepared media ownership |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `59d7bfa`, branch `migration/foundation-integration-v1`, Shared pin `9376195`; committed and clean | `DialogueAudioResolver`, registered dialogue operation/request/result, CLI and Scripts/native waveform integration, focused operation tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6c41fc1`, branch `migration/foundation-integration-v1`, Shared pin `9376195`; committed and clean | OMT metadata streaming in `ModelsTab` and `OmtCommand`, with focused CLI regression tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active dialogue-audio batch is committed at AWE `59d7bfa` / Shared `9376195`.
-Focused Shared/AWE tests, the final Windows build, actual CLI export/refusal and
-Scripts automation/lifecycle checks pass at the checkpoints below. Both GUI
-captures show black client areas, so actual visual acceptance remains unverified
-and is the next acceptance step. The previous selector-caption batch is AWE
+The active OMT metadata batch is committed at AWE `6c41fc1` / Shared `9376195`.
+Ten focused checks, portable and Windows GUI builds, exact built-CLI output
+comparison and scoped actual Models interaction pass. Continue the remaining
+AWE native-viewer fidelity and operation checklist. The
+preceding dialogue batch is AWE `59d7bfa` / Shared `9376195`: focused tests, the
+Windows build, CLI export/refusal and Scripts lifecycle/visual checks pass.
+Waking the idle display restored normal captures on the unchanged application
+build. The previous selector-caption batch is AWE
 `0ad2ed3` / Shared `90fbeca`.
 Locked Windows Release build `NativeChoiceGuiBuild02` passes with 39 existing
 warnings and zero errors. Actual Levels interaction `NativeChoiceLevelsGui07`
@@ -56,7 +59,32 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: bounded verified dialogue audio.** Discovery reuses a 64 KiB
+**Active batch: OMT metadata streaming.** Models discovery and container
+expansion now use the existing stream directory reader instead of reading the
+whole archive. The `omt` CLI uses that same reader and an eight-byte version
+header, retaining output ordering, duplicate entries, counts and error behavior.
+The readers and game interpretation remain AWE adapters; Shared is unchanged.
+
+At `6c41fc1` / `9376195`, `OmtMetadataAweTests01` passes all ten focused checks
+without skips: five new CLI cases plus five existing stream/parser cases.
+`OmtMetadataAweBuild01` passes with 26 existing warnings and zero errors;
+`OmtMetadataGuiBuild01` passes with 13 existing warnings and zero errors. Neither
+build reports a diagnostic in the changed files. The actual built `omt` CLI
+matches the preceding `59d7bfa` executable's stdout and stderr byte for byte,
+returning zero across all 100 retail Jimmy OMT files (`OmtMetadataCli01`):
+2,155 shapes, 2,183 materials, 1,614 canvases and 875 waves. The single before/after
+timing observation is not a benchmark. `OmtMetadataGui02` passes actual Models
+interaction: `doors.omt` lists 15 shapes, expands and selects `door` / chunk 0,
+preserving native viewport/camera/capture availability and inspector identity.
+The inspected capture shows the textured blue door, four triangles and one
+texture, with readable cards and controls. The process exits zero and the helper
+restores preferences. GUI01 reached the same interaction gates but stopped on a
+reserved PowerShell variable in the helper; only the helper was corrected.
+This closes whole-archive buffering only for these metadata callers, not all
+remaining model decoding or conversion paths. Broader renderer fidelity remains
+open.
+
+**Previous batch: bounded verified dialogue audio.** Discovery reuses a 64 KiB
 hash buffer. GUI and CLI execute one registered operation through Shared's
 existing staged writer, verifying original length/hash before publication.
 Prepared previews own their files; exports survive result disposal. Scripts
@@ -76,12 +104,18 @@ selection/preview identity and refresh retirement; both exit zero.
 98,720 bytes/SHA-256. Repeating the command returns exit 1 with `exportedPath: null`
 and an overwrite error, leaving the output bytes and timestamp unchanged.
 
-Both inspected GUI captures have black client areas; actual waveform/pane pixels
-remain unverified. Capture/compositor failure and a rendering defect have not been
-distinguished (`DialogueStreamingGui02/visual-review.json`). Resolve this actual
-Scripts visual gap next; implementation continues through the existing AWE
-domain/operation checklist. Broader dialogue/actor, TB4, platform and release
-gates remain open.
+`DialogueStreamingGui05` passes all scoped automation/lifecycle checks and exits
+zero at the same `59d7bfa` / `9376195` payload. Inspected GUI04/05 captures show
+Settings and Scripts rendering correctly, with the mono waveform, seek marker,
+elapsed/total timestamp and rounded transport below it. The earlier black captures
+were resolved by ordinary mouse input after 1,181 seconds of desktop inactivity
+against a 300-second display timeout; no application rendering patch or system
+setting change was needed. GUI04's remaining failure was an offscreen read-only
+status lookup after native focus scrolled the details; the corrected helper still
+requires visible owned controls for every input action. GUI05's
+`visual-review.json` records the scoped closure. This does not retroactively
+establish scene-renderer fidelity or complete broader dialogue/actor, TB4,
+platform or release gates.
 
 **Previous batch: shared native selector captions.** Shared
 `ComboBoxCaption` and `LocalizationController.BindChoice` retain captions and

@@ -89,7 +89,22 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-The active dialogue-audio batch is AWE `59d7bfa` / Shared `9376195`.
+The active OMT metadata batch is AWE `6c41fc1` / Shared `9376195`.
+Models discovery/container expansion and the `omt` CLI now reuse the existing
+stream directory reader; the CLI reads only eight additional bytes for the
+version. Ten focused checks pass without skips. Portable and GUI builds pass
+with 26 and 13 existing warnings respectively, zero errors and no diagnostic in
+the changed files. `OmtMetadataCli01` compares the actual built CLI with the
+preceding `59d7bfa` build: all 100 retail Jimmy archives return zero with identical
+stdout/stderr, retaining 2,155 shapes, 2,183 materials, 1,614 canvases and 875 waves.
+`OmtMetadataGui02` passes actual Models interaction and exits zero: `doors.omt`
+lists 15 shapes, expands and selects `door` / chunk 0 with the native viewport,
+camera/capture controls and inspector identity available. The inspected capture
+shows the textured door and readable controls; preferences are restored.
+Remaining full-payload decoding, native-viewer fidelity and operations stay on
+the AWE checklist; the single timing observation is not a benchmark.
+
+The preceding dialogue-audio batch is AWE `59d7bfa` / Shared `9376195`.
 Discovery uses a reused 64 KiB hash buffer. GUI and CLI share the registered
 preparation/export operation and Shared's existing verified staged writer;
 Scripts waveform cursors read the owned preview snapshot. Legacy `ReadAudio`
@@ -103,10 +118,15 @@ voice match, reported waveform readiness, seeking/native clock, Settings stop/re
 retained preview/selection and refresh retirement; both exit zero.
 `DialogueStreamCli01` exports the verified BM_Front row-1 voice (98,720 bytes,
 original SHA-256), then refuses overwrite with exit 1 and unchanged output.
-Both inspected GUI captures have black client areas. Visual acceptance remains
-unverified: capture/compositor failure and a rendering defect are not distinguished.
-Resolve that actual Scripts visual gap next, then continue the existing AWE
-domain/operation checklist. Broader dialogue, TB4, platform and release gates remain open.
+`DialogueStreamingGui05` passes the scoped lifecycle checks and exits zero on the
+same build. Inspected GUI04/05 captures show native Settings, the matched mono
+waveform, seek marker, timestamps and rounded transport below the waveform.
+Ordinary mouse input restored captures after 1,181 seconds of desktop inactivity
+against a 300-second display timeout; no application rendering patch was needed.
+GUI04's remaining helper failure was an offscreen read-only status lookup; input
+actions still require visible owned controls. The Scripts visual gap is closed
+in GUI05's `visual-review.json`. Broader dialogue, scene fidelity, TB4, platform
+and release gates remain open.
 
 The preceding selector-caption batch is AWE `0ad2ed3` / Shared `90fbeca`.
 Shared `ComboBoxCaption` and `LocalizationController.BindChoice` serve Settings,
@@ -224,7 +244,7 @@ into the original working repository.
 | Collapsible native panels | Shared native composition, responsive selector and splitter names; [lifetime Probes 12/13](splitter-lifecycle-native-20260914.md) pass 15/164 twice at `4a50477`, retaining original assertions and unchanged production helper `fe610d3`. AWE Models/shutdown remains accepted at `b646235` / `fe610d3`; historical Scenes remains `4404803` / `bc7a71e` | Earlier failed probes and the native AV remain recorded. Other consumers, locale gaps and broader renderer/export fidelity remain open; AWE routing now has separate scoped acceptance at `2a6e81e` / `4a50477`, with scoped status adoption and consumer acceptance recorded separately |
 | Browser/gallery/images | Shared image control adopted in AWT/NMT/OTV; AWT uses the shared thumbnail template/recycling plus scheduler/items, with 13 application checks; OTV has 31 image checks plus 15 responsive-pane checks and retained Windows/Linux evidence. Shared `91d4512` and AWT `12b4e87` additionally implement shared filtering and a compact native search/filter toolbar in the texture candidate ([texture boundary](completion-program-2026-09-12.md#shared-browser-filtering-candidate)). Shared `0aee567` / AWT `54175f2` add actual grouped Audio gallery/filter adoption and display timing ([audio boundary](completion-program-2026-09-12.md#shared-grouped-audio-browser-candidate)) | Execute the 45 prior filter cases, 41 new duration cases and actual consumer/native checks; finish tree/table/filter and other application adapters, Bethesda gallery/image adoption, discovery and cache/cancellation parity Shared `f280ba0` also owns NMT table sorting/sizing/copying and portable projection/comparison; NMT `2312cce8` adopts the video gallery/filter/check presentation. Their source reviews and 34 unrun cases are separate from native/build acceptance, with three inherited table limitations retained ([boundary](completion-program-2026-09-12.md#shared-tables-and-nmt-video-browser-candidate)). |
 | Export check selection | Shared `AssetCheckSelection<TNode>` implements fixed-tree aggregation, exclusions and ordered snapshot-bound capture; AWT Archive is integrated at `3c6615d`, with six selection cases and four exact exports; Bethesda Assets at `1f420da` passes 34 UI checks and eight adapter tests; OTV at `31b6bf8` adds recursive selection, nullable display and 50 native checks; [consumer evidence](application-migration-workflows.md) qualifies each adoption | Other applicable callers, late-discovery policy and export operations remain separate |
-| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | AWE `59d7bfa` / Shared `9376195` adds bounded verified dialogue preparation/export and shared Scripts waveform state, with focused checks and native lifecycle passing. Actual Scripts visual acceptance remains unverified after black client-area captures. Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
+| Audio/video | Shared stock transport and prepared-media ownership; AWT Audio/Archive/dialogue, Bethesda asset/dialogue audio, OTV WAV/MCI and NMT's combined native audio/video increment accepted | AWE `59d7bfa` / Shared `9376195` adds bounded verified dialogue preparation/export and shared Scripts waveform, with focused checks, actual native lifecycle and scoped visual acceptance passing. The unchanged build rendered correctly after waking the idle display. Remaining caller adoption, bounded sources and retained backend semantics; narrow MCI exception |
 | Models/maps/inspection | Shared indexed scenes retain complete skin influences, TRS/cubic tracks and full-matrix protocols; the portable [pose evaluator](scene-pose.md) executes complete position deformation; the [native host](native-viewport.md) is integrated in Bethesda with fresh recursive builds and exact donor pixels, source replacement and camera-input evidence. AWE `cd3e8f1` / Shared `7e436d3` integrates native ASE/Granny scenes, complete skin influences, explicit clips and shared camera/playback; real Granny 1/2 interaction passes. Shared `1337518` adds authored morph directions and complete deformed tangent bases with native pixel checks, adopted by AWE `d68fc84`. Shared `a1aa1cb` extracts the actual presenter/layout and source retirement; AWE `c0f80d3` adopts it for Models including OMT, with portable and actual GUI inspection/animation checks passing. AWE `5e8dcff` / Shared `7d254e0` also adopts the same presenter for eligible Levels, retaining cameras across layer changes and draining source tasks at shutdown; actual native Levels, full-scene fallback and existing animation checks pass. Shared `a1f1100` / AWE runtime `9545c53` further implements typed sky/billboard transforms, background drawing, corrected geometric picking and glTF metadata; focused checks and default-layer Level1 native interaction pass ([current scope](../WORKING-STATE.md)) | Finish richer native rendering and Win2D presentation; close unavailable texture decoding, inferred Granny 1 curve semantics and remaining skeletal/material parity, source-bound picking and 2D/3D continuity before retiring browser renderers |
 | GLB import and native materials | Shared preserves complete GLB scene/animation identity, authored morph defaults and playback intervals; explicit native metallic-roughness, specular strength and emission pass scoped GPU checks. AWE Models/capture adopt the shared document directly; native playback, seeking and navigation assertions pass. WORKING-STATE.md records exact commits | Actual window visual acceptance remains open after black WGC captures, including Settings. Additional UVs, authored mip filtering, colored specular, game extensions, other consumers and broader rendered/source-lifecycle parity remain open |
 | Native level plan maps and focus | Shared `898808e` owns posed geometry projection, original domain/occurrence identity, native map composition and camera focus exchange; 27 focused Core checks pass at `318c759`. AWE `76a3146` pins Shared `74f0627`: Windows Release build and two coordinate tests pass. Actual Levels interaction preserves zoom, camera height/basis/lens and selected occurrence through 2D/3D/2D; source replacement clears old selection and shutdown releases graphics leases. Animation stops on map entry | Window visual acceptance, broader picking/history cases and other adapters remain open. The untextured overview distinguishes projected triangles from degenerate bounds; it does not claim texture alpha, 3D occlusion or terrain-derived elevation. WORKING-STATE.md records current source and evidence |

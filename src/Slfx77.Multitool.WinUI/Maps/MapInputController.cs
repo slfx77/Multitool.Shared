@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Maps;
-using Windows.System;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace Slfx77.Multitool.WinUI.Maps;
 

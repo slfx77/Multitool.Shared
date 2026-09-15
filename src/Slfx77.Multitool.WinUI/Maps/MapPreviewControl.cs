@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
+using MapLayer = Slfx77.Multitool.Core.Maps.MapLayer;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Maps;

@@ -1,11 +1,115 @@
+using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Playback;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Verifies independent encoded-byte identity and scoped file cleanup.</summary>
+[Collection("Prepared media files")]
 public sealed class PreparedMediaFileTests
 {
+    /// <summary>Stream preparation retains exact bytes and bounded requests, optionally verifying the digest.</summary>
+    /// <param name="verifyHash">Whether the caller supplies an expected SHA-256 digest.</param>
+    /// <returns>Completion after source ownership and independent file cleanup are checked.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StreamPreparationUsesBoundedCopyAndLeavesSourceOpen(bool verifyHash)
+    {
+        var bytes = new byte[3 * 65536 + 19];
+        new Random(913).NextBytes(bytes);
+        using var source = new OriginalExportTestStream(bytes, maximumRead: 4093);
+        var hash = verifyHash ? Convert.ToHexString(SHA256.HashData(bytes)) : null;
+        var prepared = await PreparedMediaFile.CreateAsync(source, ".wav", bytes.Length, hash, TestContext.Current.CancellationToken);
+        var path = prepared.FilePath;
+        try
+        {
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+            Assert.Equal(65536, source.MaximumRequested);
+            Assert.Equal(bytes.LongLength, source.Position);
+            Assert.Equal(0, source.Disposals);
+            Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!));
+        }
+        finally { await prepared.DisposeAsync(); }
+        Assert.False(File.Exists(path));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+        Assert.True(source.CanRead);
+        Assert.Equal(0, source.Disposals);
+    }
+
+    /// <summary>Length, digest and read failures leave no newly owned temporary directory or media file.</summary>
+    /// <param name="failureKind">The explicit malformed payload or I/O failure to exercise.</param>
+    /// <returns>Completion after cleanup and borrowed-source observations.</returns>
+    [Theory]
+    [InlineData("hash")]
+    [InlineData("short")]
+    [InlineData("excess")]
+    [InlineData("read")]
+    public async Task FailedStreamPreparationCleansItsDirectory(string failureKind)
+    {
+        await using var sentinel = await PreparedMediaFile.CreateAsync(new byte[] { 9, 8, 7 }, ".wav", TestContext.Current.CancellationToken);
+        var directories = MediaDirectories();
+        using var source = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2,
+            failAfterBytes: failureKind == "read" ? 2 : null);
+        var length = failureKind switch { "short" => 5, "excess" => 3, _ => 4 };
+        var hash = failureKind == "hash" ? Convert.ToHexString(SHA256.HashData(new byte[] { 1, 9, 3, 4 })) : null;
+        var pending = PreparedMediaFile.CreateAsync(source, ".ogg", length, hash, TestContext.Current.CancellationToken);
+
+        if (failureKind == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        else if (failureKind == "read")
+            Assert.Equal("Synthetic source failure.", (await Assert.ThrowsAsync<IOException>(() => pending)).Message);
+        else await Assert.ThrowsAsync<InvalidDataException>(() => pending);
+
+        Assert.Equal(directories, MediaDirectories());
+        Assert.Equal(new byte[] { 9, 8, 7 }, File.ReadAllBytes(sentinel.FilePath));
+        Assert.True(source.CanRead);
+        Assert.Equal(0, source.Disposals);
+    }
+
+    /// <summary>A canceled asynchronous stream read releases both staging and preparation storage without disposing its input.</summary>
+    /// <returns>Completion after the blocked read observes cancellation and the owned directory disappears.</returns>
+    [Fact]
+    public async Task CancellationDuringStreamReadCleansOwnedStorage()
+    {
+        await using var sentinel = await PreparedMediaFile.CreateAsync(new byte[] { 7 }, ".wav", TestContext.Current.CancellationToken);
+        var directories = MediaDirectories();
+        var readGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var source = new OriginalExportTestStream([1, 2, 3], readGate: readGate.Task);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var pending = PreparedMediaFile.CreateAsync(source, ".wav", 3, cancellationToken: cancellation.Token);
+        try { await source.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken); }
+        finally { cancellation.Cancel(); }
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+
+        Assert.Equal(directories, MediaDirectories());
+        Assert.True(File.Exists(sentinel.FilePath));
+        Assert.Equal(1, source.ReadCalls);
+        Assert.Equal(0, source.Disposals);
+    }
+
+    /// <summary>Malformed hash syntax and invalid extensions are rejected before reading or creating temporary directories.</summary>
+    /// <returns>Completion after both preflight failures are observed without side effects.</returns>
+    [Fact]
+    public async Task StreamArgumentsAreValidatedBeforeStorageOrReads()
+    {
+        var directories = MediaDirectories();
+        using var source = new OriginalExportTestStream([1]);
+        var token = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(source, ".wav", 1, "invalid", token));
+        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(source, ".wav/other", 1, cancellationToken: token));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => PreparedMediaFile.CreateAsync(source, ".wav", -1, cancellationToken: token));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PreparedMediaFile.CreateAsync(source, ".wav", 1,
+            cancellationToken: canceled.Token));
+
+        Assert.Equal(directories, MediaDirectories());
+        Assert.Equal(0, source.ReadCalls);
+        Assert.Equal(0, source.Disposals);
+    }
+
     /// <summary>Files larger than one write chunk preserve every byte and are removed independently.</summary>
     [Fact]
     public async Task CopiesMultipleWriteChunksExactlyAndDeletesOnlyOwnedOutput()
@@ -82,5 +186,13 @@ public sealed class PreparedMediaFileTests
         Assert.False(await pending);
         Assert.False(File.Exists(file.FilePath));
         Assert.False(Directory.Exists(Path.GetDirectoryName(file.FilePath)));
+    }
+
+    /// <summary>Snapshots only directory names so serialized tests can identify any storage leaked by a failed preparation.</summary>
+    /// <returns>Ordinally ordered temporary-media directory names, without opening unrelated media payloads.</returns>
+    private static string[] MediaDirectories()
+    {
+        var parent = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview");
+        return Directory.Exists(parent) ? Directory.GetDirectories(parent).Order(StringComparer.Ordinal).ToArray() : [];
     }
 }

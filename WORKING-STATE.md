@@ -13,13 +13,14 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a4c7099`, branch `work/video-batch-v1`; committed and clean | `Media/Models/GltfExporter` and focused exporter tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `653d2e1`, branch `migration/foundation-integration-v1`, Shared pin `a4c7099`; committed and clean | `Core/Operations/ModelExport*`, `AweOperations`, model CLI callers, `ModelsTab`; Granny 1 identities and thumbnail correction |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9a59461`, branch `work/video-batch-v1`; committed and clean | `Media/Images/Png/PngExporter` and focused exporter tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `52e15df`, branch `migration/foundation-integration-v1`, Shared pin `9a59461`; committed and clean | `Core/Operations/ModelTextureExport*`, `ModelExportJob*`, `AweOperations`, `GrannyTextureExporter`, `GrannyCommand`, `ModelsTab` and focused tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current Windows build and actual model export interaction pass at AWE
-`653d2e1` / Shared `a4c7099`. Selected and batch exports preserve direct GLB bytes;
-source selection, camera, mode/search and Settings playback retirement also pass.
+The current Windows build and actual texture export interaction pass at AWE
+`52e15df` / Shared `9a59461`. The previous selected/batch GLB export interaction
+passed at `653d2e1` / `a4c7099`. Both runs preserve source selection, camera,
+mode/search and Settings playback retirement within their recorded scope.
 The earlier `3958872` idle attempt remains a recorded failed experiment: 24 checks
 passed and one failed because its registered idle sources have no meshes. That
 incorrect automatic binding is removed. Proprietary Granny textures, validated
@@ -30,7 +31,26 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Latest batch: shared model export jobs and a Granny 1 identity correction.**
+**Latest batch: shared model texture export jobs.** Shared `9a59461` publishes
+prepared PNG bytes through its existing staged stream writer without re-encoding.
+AWE `4c2af49` routes Models and Granny CLI texture exports through one registered
+operation. The GUI uses the same progress/cancellation owner as GLB exports,
+retains successful outputs and reports individual texture failures. Prepared
+bytes and source-relative names are captured before the picker. CLI GR2 source
+ordinals, compact GR1/GUI ordinals, skipped counts and per-source failure scope
+remain unchanged. Five focused Shared PNG checks and 26 AWE operation/CLI checks
+pass at `9a59461` / `4c2af49`. Test-only allocation cleanup `52e15df` removes the
+new analyzer warning and passes its four affected tests. The final Windows Release
+build has 13 existing warnings, zero errors and no new export diagnostics.
+`ModelTexturesGui01` uses the actual Models folder picker and writes
+`trashcan_model/1-barreloNuts.png` (256×256, 75,905 bytes) from the existing GR2
+fixture. Selection/camera, mode/search and Settings stop/reset pass. Exit is zero,
+graphics leases are zero and window-owner cleanup has no failures; the original
+mode/query are restored. This validates texture publication and native interaction,
+not a new rendered-pixel or actor-fidelity pass. Small receipts remain in the
+existing `TestOutput/archive-waveform-20260914/ModelTextures*` directories.
+
+**Previous batch: shared model export jobs and a Granny 1 identity correction.**
 GUI selected/batch GLB exports and existing ASE/Granny/mesh CLI commands now invoke
 one registered operation and Shared's atomic GLB publisher. The GUI
 uses the existing shared job presenter for progress, cancellation and retirement;
@@ -57,9 +77,9 @@ relaxed. This is operation/lifecycle evidence, not new window-pixel or actor
 fidelity acceptance. Small receipts remain under the existing
 `TestOutput/archive-waveform-20260914/ModelExports*` directories.
 
-**Next implementation:** move the remaining Models texture-export loop onto
-shared job/output handling, then continue AWE's remaining domain and portrait
-adapters. TB4, missing codecs/material fidelity and the wider application gates
+**Next implementation:** continue AWE's remaining domain and portrait adapters,
+beginning with verified separate-file Granny idle binding. TB4, missing
+codecs/material fidelity and the wider application gates
 remain open; Neversoft, Bethesda and Oregon Trail have not advanced their pins.
 
 **Previous batch: explicit source warnings in native previews and cached thumbnails.**

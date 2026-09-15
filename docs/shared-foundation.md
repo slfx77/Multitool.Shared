@@ -89,15 +89,23 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-Current AWE increment: Shared `a4c7099` / AWE `653d2e1` connects selected/batch
+Current AWE increment: Shared `9a59461` / AWE `52e15df` routes prepared model
+textures through the same registered GUI/CLI operation and staged PNG publisher.
+The GUI reuses the shared model job presenter; its separate texture-writing loop
+is removed. Five PNG tests, 26 application operation/CLI checks and the four
+affected tests after warning cleanup pass. The Windows build and actual native
+GR2 texture export pass with retained source naming, selection/camera and clean
+shutdown. This does not establish remaining actor or rendered-material fidelity.
+
+The previous increment, Shared `a4c7099` / AWE `653d2e1`, connects selected/batch
 model exports and existing CLI commands to the registered model operation and
 the same atomic GLB publisher. The actual GUI uses Shared's job presenter,
 preserves direct GLB bytes and passes selection/camera and shutdown checks.
 Focused output, cancellation, partial-failure and CLI tests pass. Granny 1
 self-contained animation now resolves explicit file-local object references;
 separate-file animation and TB4 portraits remain unfinished. Exact source and
-test boundaries are recorded in WORKING-STATE.md. Models texture export still
-has an application loop, so model-processing migration is not complete.
+test boundaries are recorded in WORKING-STATE.md. These operation increments do
+not complete the remaining material, animation and domain adapter work.
 
 The preceding increment, Shared `bd40618` / AWE `aaeec55`, carries source-content
 diagnostics through the existing scene/presenter and bounded thumbnail pipeline.

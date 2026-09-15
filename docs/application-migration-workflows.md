@@ -66,7 +66,16 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The latest batch is AWE `653d2e1` / Shared `a4c7099`. Selected/batch model exports
+The latest batch is AWE `52e15df` / Shared `9a59461`: Models GUI and Granny CLI
+texture exports now use one registered operation and the shared staged PNG writer.
+GUI progress, cancellation and partial failures use the existing model job owner;
+CLI naming, skipped-slot counts and per-source failure scope remain. Five Shared
+PNG and 26 AWE operation/CLI checks pass; the final test-only warning cleanup
+passes its four affected tests. The Windows Release build and actual GR2 texture
+export pass with source-relative naming, 256×256 output, retained selection/camera
+and clean source/window retirement. Native actor fidelity remains outstanding.
+
+The previous batch is AWE `653d2e1` / Shared `a4c7099`. Selected/batch model exports
 and existing model CLI commands invoke one registered operation and Shared's
 atomic publisher; the GUI uses the shared export job presenter. Actual selected
 and batch GUI exports preserve direct GLB bytes, selection/camera and normal
@@ -74,8 +83,8 @@ shutdown. Shared exporter, AWE operation/Granny corpus and existing CLI regressi
 pass at the recorded source boundaries. Granny 1 self-contained animation now
 uses explicit object-reference tables. The earlier `3958872` experiment's
 24-pass/one-failure result remains recorded; its invalid automatic idle binding
-is removed. Cross-file binding and portraits remain unfinished, along with the
-remaining Models texture-export loop and other AWE gates. Current files and
+is removed. Cross-file binding and portraits remain unfinished, along with
+the other AWE gates. Current files and
 exact checkpoints are in
 [WORKING-STATE.md](../WORKING-STATE.md).
 

@@ -25,6 +25,7 @@ public sealed class SceneGlbImporterTests
         Array.Fill(bytes, (byte)0);
         Assert.Equal(1, document.DefaultSceneIndex); Assert.Equal("source:42", document.SourceIdentity);
         Assert.Equal(2, document.Scenes.Count); Assert.Empty(document.Scenes[0].RootNodeIndices);
+        Assert.Empty(document.Animations);
         Assert.Equal(ChildIndices, document.Nodes[1].Children);
         Assert.Equal(document.Nodes[0].MeshIndex, document.Nodes[2].MeshIndex);
         Assert.Equal(MeshDefaults, document.Meshes[0].MorphWeights);
@@ -36,6 +37,8 @@ public sealed class SceneGlbImporterTests
         var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(1, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
+        Assert.Null(pose.AuthoredDurationSeconds);
+        Assert.Equal(0, pose.SampleTimeSeconds);
         Assert.Equal(NodeDefaults, pose.GetMorphWeights(0).ToArray());
         Assert.Equal(MeshDefaults, pose.GetMorphWeights(2).ToArray());
         Assert.Equal(new Vector3(2, 3, 0), Vector3.Transform(Vector3.Zero, pose.WorldMatrices.Span[0]));
@@ -57,6 +60,8 @@ public sealed class SceneGlbImporterTests
                 [new(2, SceneTransformProperty.Translation, [0, 2], [5, 0, 0, 9, 0, 0])])], defaultSceneIndex: 1);
         var imported = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "animated", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(2, imported.Animations.Count); Assert.Equal("same", imported.Animations[1].Name);
+        Assert.Equal(3, imported.Animations[0].DurationSeconds);
+        Assert.Equal(2, imported.Animations[1].DurationSeconds);
         Assert.Equal(cubic, imported.Animations[0].TransformTracks[0].Values);
         Assert.Equal(weights, imported.Animations[0].MorphTracks[0].Weights);
         Assert.Equal(SceneInterpolation.CubicSpline, imported.Animations[0].MorphTracks[0].Interpolation);
@@ -67,6 +72,38 @@ public sealed class SceneGlbImporterTests
         evaluator.EvaluateClip(pose, 1, 1, TestContext.Current.CancellationToken);
         Assert.Equal(7, pose.WorldMatrices.Span[2].M41);
         Assert.Equal(NodeDefaults, pose.GetMorphWeights(0).ToArray());
+    }
+
+    /// <summary>A single authored key at zero remains a static clip instead of inventing a positive playback range.</summary>
+    [Fact]
+    public void StaticZeroKeyHasZeroDuration()
+    {
+        var baseline = GlbImportFixture.Scene();
+        var source = new SceneDocument("fixture", "static", baseline.Scenes, baseline.Nodes, baseline.Meshes,
+            baseline.Materials, animations: [new SceneAnimation("static", [], transformTracks:
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [2, 0, 0])])], defaultSceneIndex: 1);
+        var document = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "static", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(0, Assert.Single(document.Animations).DurationSeconds);
+    }
+
+    /// <summary>Explicit holds, shorter authored intervals and zero survive import and re-export independently of channel ends.</summary>
+    [Theory]
+    [InlineData(9f)]
+    [InlineData(1f)]
+    [InlineData(0f)]
+    public void AuthoredDurationRoundTripsWithoutClampingToKeys(float duration)
+    {
+        var baseline = GlbImportFixture.Scene();
+        var source = new SceneDocument("fixture", "authored-duration", baseline.Scenes, baseline.Nodes, baseline.Meshes,
+            baseline.Materials, animations: [new SceneAnimation("clip", [], transformTracks:
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 4, 0, 0])],
+                durationSeconds: duration)], defaultSceneIndex: 1);
+        var imported = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "authored", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(duration, Assert.Single(imported.Animations).DurationSeconds);
+        var restored = SceneGlbImporter.Read(GlbImportFixture.Encode(imported), "restored", cancellationToken: TestContext.Current.CancellationToken);
+        var clip = Assert.Single(restored.Animations);
+        Assert.Equal(duration, clip.DurationSeconds);
+        Assert.Equal(2, Assert.Single(clip.TransformTracks).Times[^1]);
     }
 
     /// <summary>Three four-component skin sets keep ten useful influences, zero padding and inverse bind matrices.</summary>

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
 
@@ -14,6 +15,7 @@ internal static class GlbAnimationReader
         {
             context.Check();
             var transforms = new List<SceneTransformTrack>(); var morphs = new List<SceneMorphTrack>();
+            var keyEnd = 0f;
             foreach (var channel in GlbJson.Array(animation, "channels"))
             {
                 context.Check();
@@ -30,6 +32,7 @@ internal static class GlbAnimationReader
                 var input = context.Model.LogicalAccessors[sampler.GetProperty("input").GetInt32()];
                 var output = context.Model.LogicalAccessors[sampler.GetProperty("output").GetInt32()];
                 var times = Scalars(input, context);
+                if (times.Length > 0) keyEnd = Math.Max(keyEnd, times[^1]);
                 if (path == "weights")
                 {
                     var mesh = context.Model.LogicalNodes[node].Mesh ?? throw new InvalidDataException("A morph channel has no target mesh.");
@@ -47,9 +50,34 @@ internal static class GlbAnimationReader
             }
             if (transforms.Count == 0 && morphs.Count == 0) throw new NotSupportedException("An empty glTF animation has no represented playback channels.");
             result.Add(new SceneAnimation(GlbJson.Name(animation, ""), morphs,
-                GlbJson.Metadata(animation, result.Count, context), transforms));
+                GlbJson.Metadata(animation, result.Count, context), transforms,
+                durationSeconds: Duration(animation, keyEnd, context)));
         }
         return result;
+    }
+
+    /// <summary>Retains an explicit playback interval or derives the standard glTF interval from supported channel keys.</summary>
+    /// <param name="animation">The source clip, including its optional authored-duration metadata.</param>
+    /// <param name="keyEnd">Maximum endpoint across its validated, increasing input key arrays; zero for a static key at zero.</param>
+    /// <param name="context">The current import's cancellation scope.</param>
+    /// <returns>A finite nonnegative interval; explicit zero or intervals shorter than the keys remain authored choices.</returns>
+    /// <exception cref="InvalidDataException">Duration metadata is duplicated, nonnumeric, nonfinite or negative.</exception>
+    private static float Duration(JsonElement animation, float keyEnd, GlbImportContext context)
+    {
+        if (!animation.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object) return keyEnd;
+        float? authored = null;
+        var count = 0;
+        foreach (var property in extras.EnumerateObject())
+        {
+            context.Check(count++);
+            if (!property.NameEquals("multitoolDurationSeconds")) continue;
+            if (authored.HasValue) throw new InvalidDataException("GLB animation declares multitoolDurationSeconds more than once.");
+            if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetSingle(out var seconds) ||
+                !float.IsFinite(seconds) || seconds < 0)
+                throw new InvalidDataException("GLB multitoolDurationSeconds must be a finite nonnegative number.");
+            authored = seconds;
+        }
+        return authored ?? keyEnd;
     }
 
     /// <summary>Copies scalar keys or full flattened morph output without sparse-eight truncation.</summary>

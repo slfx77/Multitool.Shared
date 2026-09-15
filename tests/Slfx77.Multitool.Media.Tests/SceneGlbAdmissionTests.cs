@@ -69,4 +69,39 @@ public sealed class SceneGlbAdmissionTests
         using var canceled = new CancellationTokenSource(); canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
     }
+
+    /// <summary>Authored duration metadata cannot silently fall back to keys when its declared value is invalid.</summary>
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("null")]
+    [InlineData("\"2\"")]
+    [InlineData("1e999")]
+    public void MalformedAuthoredDurationIsInvalidData(string literal)
+    {
+        var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(SceneSampleTestScenes.Animated()), root =>
+            root["animations"]![0]!["extras"]!["multitoolDurationSeconds"] = JsonNode.Parse(literal));
+        var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "duration",
+            cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Contains("multitoolDurationSeconds", error.Message);
+    }
+
+    /// <summary>Duplicate authored duration declarations fail explicitly instead of choosing the last JSON value.</summary>
+    [Theory]
+    [InlineData(9)]
+    [InlineData(2)]
+    public void DuplicateDurationDeclarationsAreRejected(int secondDuration)
+    {
+        var bytes = GlbImportFixture.Encode(SceneSampleTestScenes.Animated());
+        using var stream = new MemoryStream(bytes, writable: false);
+        var json = Slfx77.Multitool.Core.Models.SceneJson.Serialize(
+            JsonNode.Parse(SharpGLTF.Schema2.ReadContext.ReadJson(stream))!);
+        const string first = "\"multitoolDurationSeconds\":9";
+        Assert.Contains(first, json);
+        var duplicate = json.Replace(first, first + ",\"multitoolDurationSeconds\":" +
+            secondDuration.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        var input = GlbImportFixture.ReplaceJson(bytes, duplicate);
+        var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(input, "duplicate-duration",
+            cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Contains("multitoolDurationSeconds", error.Message);
+    }
 }

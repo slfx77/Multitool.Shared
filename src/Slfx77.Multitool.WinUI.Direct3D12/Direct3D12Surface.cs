@@ -14,7 +14,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12;
 /// <param name="host">Stable diagnostic host identity.</param>
 /// <param name="trace">Borrowed failure-contained diagnostic sink.</param>
 internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel panel,
-    string host, Direct3D12Trace trace) : INativeViewportSurface
+    string host, Direct3D12Trace trace) : INativeViewportSurface, IDirect3D12RenderTarget
 {
     private IDXGISwapChain3? _swapChain;
     private ID3D12DescriptorHeap? _targets;
@@ -27,12 +27,14 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     private long _identity;
 
     /// <summary>Gets the borrowed device whose lifetime encloses this surface.</summary>
-    internal Direct3D12Device Device => device;
+    public Direct3D12Device Device => device;
 
     /// <summary>Gets the successfully allocated physical width.</summary>
     public uint PixelWidth { get; private set; }
     /// <summary>Gets the successfully allocated physical height.</summary>
     public uint PixelHeight { get; private set; }
+    /// <summary>Gets the swap-chain buffer state restored before the actual native Present call.</summary>
+    public ResourceStates RestingState => ResourceStates.Present;
     /// <summary>Gets the exact native swap-chain identity for lifecycle evidence.</summary>
     internal long Identity => _identity;
 
@@ -112,7 +114,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
 
     /// <summary>Returns the current swap-chain buffer and its matching real descriptor.</summary>
     /// <returns>The borrowed current buffer and descriptor handle.</returns>
-    internal (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
+    public (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);

@@ -15,7 +15,7 @@ internal sealed class Direct3D12Device : IDisposable
     private readonly RetiredResourceDisposal _resources = new();
     private readonly AutoResetEvent _fenceEvent = new(false);
     private readonly int _threadId = Environment.CurrentManagedThreadId;
-    private Direct3D12Surface? _recordingSurface;
+    private IDirect3D12RenderTarget? _recordingSurface;
     private ID3D12CommandAllocator? _allocator;
     private ID3D12GraphicsCommandList? _commands;
     private ID3D12Fence? _fence;
@@ -114,12 +114,13 @@ internal sealed class Direct3D12Device : IDisposable
             throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
     }
 
-    /// <summary>Drains the previous submission and begins one direct command list for the exact surface.</summary>
-    /// <param name="surface">Borrowed live surface created by this device.</param>
-    /// <returns>Borrowed recorder valid only until Present or final retirement; callers must not submit it independently.</returns>
-    internal ID3D12GraphicsCommandList BeginFrame(Direct3D12Surface surface)
+    /// <summary>Drains the previous submission and begins one direct command list for the exact render target.</summary>
+    /// <param name="surface">Borrowed live target created by this device and retained through queue retirement.</param>
+    /// <returns>Borrowed recorder valid only until EndFrame, Present or final retirement; callers must not submit it independently.</returns>
+    internal ID3D12GraphicsCommandList BeginFrame(IDirect3D12RenderTarget surface)
     {
         VerifyAccess();
+        ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || _recordingSurface is not null)
             throw new InvalidOperationException("The native device cannot begin another frame.");
         if (!ReferenceEquals(surface.Device, this))
@@ -130,23 +131,35 @@ internal sealed class Direct3D12Device : IDisposable
         _allocator!.Reset();
         _commands!.Reset(_allocator);
         _recordingSurface = surface;
-        _commands.ResourceBarrierTransition(buffer, ResourceStates.Present, ResourceStates.RenderTarget);
+        _commands.ResourceBarrierTransition(buffer, surface.RestingState, ResourceStates.RenderTarget);
         return _commands;
     }
 
-    /// <summary>Closes, submits and presents the exact surface whose frame is being recorded.</summary>
-    /// <param name="surface">The same live surface passed to BeginFrame.</param>
-    internal void Present(Direct3D12Surface surface)
+    /// <summary>Restores the exact target's resting state, closes and submits its one recording without presenting a window.</summary>
+    /// <param name="surface">The same live target passed to BeginFrame, still owning its unchanged current buffer.</param>
+    /// <exception cref="ArgumentNullException">The target is null.</exception>
+    /// <exception cref="InvalidOperationException">The owner thread, device or current recording does not match.</exception>
+    /// <remarks>Submission is tracked before the native queue call so a failed call cannot authorize premature
+    /// resource disposal. Repeated submission is rejected; the existing fence remains the retirement authority.</remarks>
+    internal void EndFrame(IDirect3D12RenderTarget surface)
     {
         VerifyAccess();
+        ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || !ReferenceEquals(_recordingSurface, surface))
             throw new InvalidOperationException("No matching native frame is being recorded.");
         var (buffer, _) = surface.CurrentTarget();
-        _commands!.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, ResourceStates.Present);
+        _commands!.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, surface.RestingState);
         _commands.Close();
         _recordingSurface = null;
         _submitted = true;
         Queue.ExecuteCommandList(_commands);
+    }
+
+    /// <summary>Closes and submits the exact recorded swap-chain surface, then performs its actual native presentation.</summary>
+    /// <param name="surface">The same live surface passed to BeginFrame.</param>
+    internal void Present(Direct3D12Surface surface)
+    {
+        EndFrame(surface);
         surface.Present();
     }
 
@@ -235,7 +248,7 @@ internal sealed class Direct3D12Device : IDisposable
 
     /// <summary>Closes an unsubmitted frame after retirement so a sibling host can reuse the recorder.</summary>
     /// <remarks>No recorded resource transitions execute. Close failures retain the incomplete recorder
-    /// and its referenced surface; callers receive uncertain retirement and cannot reuse it.</remarks>
+    /// and its referenced target; callers receive uncertain retirement and cannot reuse it.</remarks>
     private void DiscardRecording()
     {
         if (_recordingSurface is null) return;

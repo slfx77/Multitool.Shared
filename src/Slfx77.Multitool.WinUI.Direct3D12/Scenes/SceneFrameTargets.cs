@@ -4,9 +4,9 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns scene depth and a linear-blending sRGB view of the current borrowed native back buffer.</summary>
+/// <summary>Owns scene depth and a linear-blending sRGB view of the current borrowed native color target.</summary>
 /// <remarks>Register this owner before Prepare. It creates no second swap chain or presentation loop.
-/// The native session retains the borrowed surface through rendering and establishes GPU retirement
+/// The native owner retains the borrowed target through rendering and establishes GPU retirement
 /// before disposing these resources. Scene geometry and texture budgets remain separate.</remarks>
 /// <param name="device">Borrowed device on its owning UI thread.</param>
 internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
@@ -28,7 +28,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
     internal uint Height { get; private set; }
     /// <summary>Gets the adapter-reported depth allocation, including its native alignment.</summary>
     internal ulong DepthAllocationBytes { get; private set; }
-    /// <summary>Gets the current borrowed back-buffer descriptor with explicit sRGB conversion and linear blending.</summary>
+    /// <summary>Gets the current borrowed color-target descriptor with explicit sRGB conversion and linear blending.</summary>
     internal CpuDescriptorHandle ColorTarget
     {
         get
@@ -47,14 +47,14 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
         }
     }
 
-    /// <summary>Prepares matching depth and the current swap-buffer view between native recordings.</summary>
-    /// <param name="surface">Borrowed live surface owned by the current viewport session and this device.</param>
+    /// <summary>Prepares matching depth and the current color-buffer view between native recordings.</summary>
+    /// <param name="surface">Borrowed live color target whose owner retains it through this device's queue retirement.</param>
     /// <param name="maximumDepthBytes">Maximum aligned depth-resource bytes; descriptor/driver overhead is separate.</param>
     /// <exception cref="ArgumentException">The surface belongs to a different graphics device.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The depth allocation exceeds its configured budget.</exception>
     /// <exception cref="InvalidOperationException">Descriptor initialization failed or GPU update admission is unavailable.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    internal void Prepare(Direct3D12Surface surface, ulong maximumDepthBytes)
+    internal void Prepare(IDirect3D12RenderTarget surface, ulong maximumDepthBytes)
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);

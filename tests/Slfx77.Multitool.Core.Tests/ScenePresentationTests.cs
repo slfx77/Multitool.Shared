@@ -144,7 +144,8 @@ public sealed class ScenePresentationTests
         Assert.Throws<InvalidOperationException>(() => provider.Query(request, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidOperationException>(() => presentation.GetWorldCorrection(0));
         presentation.Update(pose, Frame(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY), TestContext.Current.CancellationToken);
-        var skyRay = new CameraRay(Vector3.Zero, -Vector3.UnitZ, .1, 10);
+        var skyRay = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Perspective(MathF.PI / 3, .1f, 10), 1).CreateRay(new(.5f, .5f));
         Assert.Empty(provider.Query(new(provider.Domain, pose, pose.Version, skyRay, InspectionTriangleFaces.Both, presentation), TestContext.Current.CancellationToken));
     }
 
@@ -160,7 +161,9 @@ public sealed class ScenePresentationTests
         presentation.Update(pose, Frame(new(0, 0, 10), -Vector3.UnitZ, Vector3.UnitY), TestContext.Current.CancellationToken);
         var provider = Provider(pose);
         Assert.Throws<InvalidOperationException>(() => provider.Query(new(provider.Domain, other, other.Version,
-            new CameraRay(new(0, 0, 10), -Vector3.UnitZ, .1, 20), InspectionTriangleFaces.Both, presentation), TestContext.Current.CancellationToken));
+            new CameraFrame(new CameraPose(new(0, 0, 10), -Vector3.UnitZ, Vector3.UnitY),
+                CameraLens.Perspective(MathF.PI / 3, .1f, 20), 1).CreateRay(new(.5f, .5f)),
+            InspectionTriangleFaces.Both, presentation), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Morph samples retain their complete source deformation before facing and return exactly on absolute reseek.</summary>

@@ -13,6 +13,55 @@ public sealed class NativeSceneCaptureRequestTests
         new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
         CameraLens.Perspective(1, 0.1f, 100), new Vector3(0.1f), Vector3.UnitY, 1, Vector3.One);
 
+    /// <summary>Saved view state preserves exact parameter inputs while keeping clip time separate from the absolute effect clock.</summary>
+    [Fact]
+    public void PortableStateKeepsOriginalCameraLightingAndIndependentTimes()
+    {
+        var appearance = new NativeSceneAppearance(
+            new CameraPose(new Vector3(3.123f, -7.234f, 5.987f), new Vector3(.31234f, -.73456f, .91357f), new Vector3(.7123f, .6123f, -.1123f)),
+            CameraLens.Orthographic(17.125f, .03125f, 5432.1f), new Vector3(.1f, .2f, .3f),
+            new Vector3(.123f, .456f, .789f), .75f, new Vector3(.1f, .15f, .2f), true);
+        var captured = new SceneCaptureState(2, 800, 600, appearance.Camera, appearance.Lens, appearance.Background,
+            appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, true, 3, .125f, 1234.56789);
+        var state = SceneCaptureStateJson.FromJson(SceneCaptureStateJson.ToJson(captured));
+        var request = NativeSceneCaptureRequest.FromState(state);
+        Assert.Equal(800, request.Width);
+        Assert.Equal(600, request.Height);
+        Assert.Same(state.Camera, request.Appearance.Camera);
+        Assert.Same(state.Lens, request.Appearance.Lens);
+        Assert.Equal(appearance.LightDirection, request.Appearance.LightDirection);
+        Assert.True(request.Appearance.Wireframe);
+        Assert.Equal(new SceneAnimationLayer(3, .125f), Assert.Single(request.AnimationLayers!));
+        Assert.Equal(1234.56789, request.TimeSeconds);
+        Assert.False(request.LoopClip);
+        Assert.Null(request.ClipIndex);
+        Assert.Null(request.FrameCamera);
+        Assert.Null(request.MeasureBounds);
+        var original = appearance.CreateParameters(appearance.CreateFrame(request.AspectRatio));
+        var recreated = request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio));
+        Assert.Equal(original.ViewProjection, recreated.ViewProjection);
+        Assert.Equal(original.LightDirectionAndIntensity, recreated.LightDirectionAndIntensity);
+        Assert.Equal(original.Ambient, recreated.Ambient);
+        Assert.Equal(original.Background, recreated.Background);
+    }
+
+    /// <summary>Authored rest still samples the independent scene clock through an explicit empty layer list.</summary>
+    [Fact]
+    public void PortableRestStateKeepsEffectClockWithoutInventingAClip()
+    {
+        var appearance = Appearance();
+        var state = new SceneCaptureState(0, 320, 200, appearance.Camera, appearance.Lens, appearance.Background,
+            appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, false, null, 0, 17.25);
+        var request = NativeSceneCaptureRequest.FromState(state);
+        Assert.NotNull(request.AnimationLayers);
+        Assert.Empty(request.AnimationLayers);
+        Assert.Null(request.ClipIndex);
+        Assert.Equal(17.25, request.TimeSeconds);
+        Assert.Equal(1, request.BackgroundAlpha);
+        Assert.False(request.FrameFromRestPose);
+        Assert.Throws<ArgumentNullException>(() => NativeSceneCaptureRequest.FromState(null!));
+    }
+
     [Fact]
     public void DefaultsAreOpaqueRestPoseWithBoundedBudgets()
     {

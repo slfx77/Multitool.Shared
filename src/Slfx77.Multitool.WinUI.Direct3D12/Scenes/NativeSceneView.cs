@@ -43,6 +43,14 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <remarks>Runs on the existing native owner thread and copies the last successfully presented buffer.
     /// It creates no device, window, renderer or source, and preserves playback intent and its current sampled time.</remarks>
     public DecodedImage CaptureFrame(CancellationToken cancellationToken = default) => _controller.CaptureFrame(cancellationToken);
+
+    /// <summary>Copies the exact acknowledged camera, appearance, source indices and sampled times for a reproducible scene command.</summary>
+    /// <returns>An immutable portable state using the current physical viewport dimensions.</returns>
+    /// <exception cref="InvalidOperationException">The view is hidden, inactive, stale, unpresented, busy or off its owning thread.</exception>
+    /// <exception cref="OperationCanceledException">The source ended before state publication.</exception>
+    /// <remarks>No readback, rendering or clock change occurs. The caller must identify the source separately.
+    /// Inspector overlays are excluded from scene reproduction; <see cref="CaptureFrame"/> saves their actual displayed pixels.</remarks>
+    public SceneCaptureState CaptureState() => _controller.CaptureState();
     /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
     /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
     public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;

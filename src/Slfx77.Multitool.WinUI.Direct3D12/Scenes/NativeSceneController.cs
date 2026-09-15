@@ -138,6 +138,27 @@ internal sealed class NativeSceneController : IAsyncDisposable
         finally { _capturing = false; }
     }
 
+    /// <summary>Copies reproducible render state from the exact current acknowledged image without rendering or acquiring pixels.</summary>
+    /// <returns>Immutable source indices, physical dimensions, camera, appearance and independent sampled clocks.</returns>
+    /// <exception cref="InvalidOperationException">The view is not current, visible, active and acknowledged.</exception>
+    /// <exception cref="OperationCanceledException">The source lifetime ended before publication.</exception>
+    /// <remarks>Selection outlines are display-only overlays and are deliberately excluded from reproducible scene state.</remarks>
+    internal SceneCaptureState CaptureState()
+    {
+        var request = RequirePrepared();
+        var snapshot = Snapshot;
+        if (!snapshot.CanCapture || snapshot.PresentedCamera is not { } camera ||
+            request.Viewport?.Session?.Surface is not Direct3D12Surface surface)
+            throw new InvalidOperationException("Native state capture requires a current, active, visible and fully presented scene.");
+        request.Token.ThrowIfCancellationRequested();
+        var appearance = request.Playback!.Appearance;
+        var state = new SceneCaptureState(request.Prepared!.SceneIndex, checked((int)surface.PixelWidth), checked((int)surface.PixelHeight),
+            camera.Pose, camera.Lens, appearance.Background, appearance.LightDirection, appearance.Ambient,
+            appearance.LightIntensity, appearance.Wireframe, snapshot.ClipIndex, snapshot.Position, snapshot.PresentationTimeSeconds);
+        request.Token.ThrowIfCancellationRequested();
+        return state;
+    }
+
     /// <summary>Opts in once to bounded geometric selection without preparing a provider or reading a pose.</summary>
     /// <param name="limits">Exact caller-selected preparation, scan and result bounds.</param>
     /// <param name="historyCapacity">Nonnegative maximum retained previous targets.</param>

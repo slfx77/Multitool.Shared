@@ -33,4 +33,9 @@ public sealed class NativeScenePresentation
     public object Identity { get; }
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
+
+    /// <summary>Formats a reproducible command using this exact source's captured options and the current render state.</summary>
+    /// <remarks>The callback is synchronous and borrows no additional source owner. Null hides command copying.
+    /// The presenter revokes it with this presentation; producers must capture immutable source options.</remarks>
+    public Func<SceneCaptureState, string>? CreateCaptureCommand { get; init; }
 }

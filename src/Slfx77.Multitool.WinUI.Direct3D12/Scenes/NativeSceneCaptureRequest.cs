@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneCaptureRequest
 {
     /// <summary>The largest supported width or height, matching the Direct3D 12 2D texture limit.</summary>
-    public const int MaximumDimension = 16384;
+    public const int MaximumDimension = SceneCaptureState.MaximumDimension;
 
     private const long Mebibyte = 1024L * 1024;
     private float _backgroundAlpha = 1;
@@ -36,6 +36,24 @@ public sealed class NativeSceneCaptureRequest
         Width = width;
         Height = height;
         Appearance = appearance;
+    }
+
+    /// <summary>Reproduces portable render state using explicit local clip time and an independent scene-effect clock.</summary>
+    /// <param name="state">The validated camera, physical dimensions, appearance and source indices.</param>
+    /// <returns>A native request with fixed camera, opaque background, no implicit wrapping and one selected layer or authored rest.</returns>
+    /// <exception cref="ArgumentNullException">The state is null.</exception>
+    /// <remarks>The caller must acquire the correct source and select <see cref="SceneCaptureState.SceneIndex"/>
+    /// on its input. Native allocation limits and source clip identity remain independently validated.
+    /// Inspector selection overlays are excluded; live image saving captures those display-only overlays separately.</remarks>
+    public static NativeSceneCaptureRequest FromState(SceneCaptureState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return new NativeSceneCaptureRequest(state.Width, state.Height, NativeSceneAppearance.FromCaptureState(state))
+        {
+            AnimationLayers = state.ClipIndex is { } clip ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)] : [],
+            TimeSeconds = state.PresentationTimeSeconds,
+            LoopClip = false
+        };
     }
 
     /// <summary>Gets the output pixel width.</summary>

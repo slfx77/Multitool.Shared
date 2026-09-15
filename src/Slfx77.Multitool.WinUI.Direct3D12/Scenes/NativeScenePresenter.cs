@@ -197,7 +197,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         RequireCurrent(operation, cancellationToken);
         _cameraControls.Bind(_input, cancellationToken);
         RequireCurrent(operation, cancellationToken);
-        _renderControls?.Bind(_view, cancellationToken);
+        _renderControls?.Bind(_view, admitted.CreateCaptureCommand, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _adoptedIdentity = admitted.Identity;
         _adoptedSource = snapshot;

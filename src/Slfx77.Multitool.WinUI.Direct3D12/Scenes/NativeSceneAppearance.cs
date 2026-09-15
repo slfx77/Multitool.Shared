@@ -53,13 +53,37 @@ public sealed class NativeSceneAppearance
         Wireframe = wireframe ?? source.Wireframe;
     }
 
+    /// <summary>Restores a portable capture profile without adding another normalization to saved lighting.</summary>
+    /// <param name="state">The complete validated state with its original camera basis.</param>
+    private NativeSceneAppearance(SceneCaptureState state)
+    {
+        _ = new SceneRenderParameters(new CameraFrame(state.Camera, state.Lens, 1), state.Background,
+            state.LightDirection, state.LightIntensity, state.Ambient, wireframe: state.Wireframe);
+        Camera = state.Camera;
+        Lens = state.Lens;
+        Background = state.Background;
+        LightDirection = state.LightDirection;
+        LightIntensity = state.LightIntensity;
+        Ambient = state.Ambient;
+        Wireframe = state.Wireframe;
+    }
+
+    /// <summary>Builds the same native parameter input captured from a view, preserving saved direction components exactly.</summary>
+    /// <param name="state">Validated portable camera, lighting and rendering options.</param>
+    /// <returns>An immutable appearance without source acquisition or GPU work.</returns>
+    internal static NativeSceneAppearance FromCaptureState(SceneCaptureState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return new NativeSceneAppearance(state);
+    }
+
     /// <summary>Gets the exact immutable camera pose.</summary>
     public CameraPose Camera { get; }
     /// <summary>Gets the explicit lens and clipping distances.</summary>
     public CameraLens Lens { get; }
     /// <summary>Gets the linear RGB background.</summary>
     public Vector3 Background { get; }
-    /// <summary>Gets the normalized direction toward the light.</summary>
+    /// <summary>Gets the stored direction toward the light; native parameter creation normalizes it for rendering.</summary>
     public Vector3 LightDirection { get; }
     /// <summary>Gets directional intensity.</summary>
     public float LightIntensity { get; }

@@ -1,0 +1,171 @@
+using System.Buffers;
+using System.Numerics;
+using System.Text;
+using System.Text.Json;
+
+namespace Slfx77.Multitool.Core.Presentation;
+
+/// <summary>Reads and writes bounded, invariant version-one scene capture state without application or native dependencies.</summary>
+public static class SceneCaptureStateJson
+{
+    /// <summary>The maximum admitted UTF-8 JSON payload, including whitespace.</summary>
+    public const int MaximumUtf8Bytes = 16 * 1024;
+    private static readonly string[] StateFields = ["version", "sceneIndex", "width", "height", "camera", "lens",
+        "background", "lightDirection", "ambient", "lightIntensity", "wireframe", "clipIndex", "clipTimeSeconds", "presentationTimeSeconds"];
+    private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
+    private static readonly string[] LensFields = ["kind", "verticalExtent", "near", "far"];
+
+    /// <summary>Writes one compact, invariant capture state with explicit camera basis and independent clocks.</summary>
+    /// <param name="state">The already validated immutable scene specification.</param>
+    /// <returns>Version-one JSON with numeric values independent of the current display language or culture.</returns>
+    /// <exception cref="ArgumentNullException">The state is null.</exception>
+    public static string ToJson(SceneCaptureState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var buffer = new ArrayBufferWriter<byte>(1024);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteNumber("version", 1);
+            writer.WriteNumber("sceneIndex", state.SceneIndex);
+            writer.WriteNumber("width", state.Width);
+            writer.WriteNumber("height", state.Height);
+            writer.WriteStartObject("camera");
+            WriteVector(writer, "position", state.Camera.Position);
+            WriteVector(writer, "forward", state.Camera.Forward);
+            WriteVector(writer, "right", state.Camera.Right);
+            WriteVector(writer, "up", state.Camera.Up);
+            writer.WriteEndObject();
+            writer.WriteStartObject("lens");
+            writer.WriteString("kind", state.Lens.IsPerspective ? "perspective" : "orthographic");
+            writer.WriteNumber("verticalExtent", state.Lens.VerticalExtent);
+            writer.WriteNumber("near", state.Lens.Near);
+            writer.WriteNumber("far", state.Lens.Far);
+            writer.WriteEndObject();
+            WriteVector(writer, "background", state.Background);
+            WriteVector(writer, "lightDirection", state.LightDirection);
+            WriteVector(writer, "ambient", state.Ambient);
+            writer.WriteNumber("lightIntensity", state.LightIntensity);
+            writer.WriteBoolean("wireframe", state.Wireframe);
+            if (state.ClipIndex is { } clip) writer.WriteNumber("clipIndex", clip);
+            else writer.WriteNull("clipIndex");
+            writer.WriteNumber("clipTimeSeconds", state.ClipTimeSeconds);
+            writer.WriteNumber("presentationTimeSeconds", state.PresentationTimeSeconds);
+            writer.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    /// <summary>Parses exactly one complete version-one specification and rejects ambiguous or unsupported input.</summary>
+    /// <param name="json">At most 16 KiB of UTF-8 JSON, including whitespace.</param>
+    /// <returns>A validated immutable specification, retaining exact serialized camera basis components.</returns>
+    /// <exception cref="ArgumentNullException">The JSON is null.</exception>
+    /// <exception cref="FormatException">Input is oversized, malformed, incomplete, duplicated, unknown-versioned or outside the capture domains.</exception>
+    public static SceneCaptureState FromJson(string json)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        if (json.Length > MaximumUtf8Bytes || Encoding.UTF8.GetByteCount(json) > MaximumUtf8Bytes)
+            throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
+        try
+        {
+            using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
+            var root = ReadObject(document.RootElement, StateFields);
+            if (root["version"].GetInt32() != 1) throw new FormatException("Unsupported scene capture state version.");
+            var camera = ReadObject(root["camera"], CameraFields);
+            var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
+                ReadVector(camera["right"]), ReadVector(camera["up"]));
+            var lens = ReadLens(root["lens"]);
+            return new SceneCaptureState(root["sceneIndex"].GetInt32(), root["width"].GetInt32(), root["height"].GetInt32(),
+                pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]), ReadVector(root["ambient"]),
+                ReadFloat(root["lightIntensity"]), root["wireframe"].GetBoolean(),
+                root["clipIndex"].ValueKind == JsonValueKind.Null ? null : root["clipIndex"].GetInt32(),
+                ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]));
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException or ArithmeticException)
+        {
+            throw new FormatException("Invalid scene capture state JSON.", exception);
+        }
+    }
+
+    /// <summary>Reads an exact field set, rejecting duplicate, omitted and unknown property names at every object level.</summary>
+    /// <param name="element">The required object.</param>
+    /// <param name="fields">Its case-sensitive version-one field names.</param>
+    /// <returns>A bounded field lookup referencing the parser's document lifetime.</returns>
+    /// <exception cref="FormatException">The element is not an object or its field set is not exact.</exception>
+    private static Dictionary<string, JsonElement> ReadObject(JsonElement element, ReadOnlySpan<string> fields)
+    {
+        if (element.ValueKind != JsonValueKind.Object) throw new FormatException("Capture state requires an object.");
+        var result = new Dictionary<string, JsonElement>(fields.Length, StringComparer.Ordinal);
+        foreach (var property in element.EnumerateObject())
+        {
+            if (!fields.Contains(property.Name) || !result.TryAdd(property.Name, property.Value))
+                throw new FormatException("Capture state contains an unknown or duplicate property.");
+        }
+        if (result.Count != fields.Length) throw new FormatException("Capture state omits required properties.");
+        return result;
+    }
+
+    /// <summary>Reads one lens without inferring a named view or replacing its clipping distances.</summary>
+    /// <param name="element">An exact version-one lens object.</param>
+    /// <returns>The validated perspective or orthographic lens.</returns>
+    /// <exception cref="FormatException">The projection identifier is unsupported.</exception>
+    private static CameraLens ReadLens(JsonElement element)
+    {
+        var fields = ReadObject(element, LensFields);
+        var extent = ReadFloat(fields["verticalExtent"]);
+        var near = ReadFloat(fields["near"]);
+        var far = ReadFloat(fields["far"]);
+        return fields["kind"].GetString() switch
+        {
+            "perspective" => CameraLens.Perspective(extent, near, far),
+            "orthographic" => CameraLens.Orthographic(extent, near, far),
+            _ => throw new FormatException("Unsupported capture lens kind.")
+        };
+    }
+
+    /// <summary>Reads exactly three finite Float32 components in source coordinate order.</summary>
+    /// <param name="element">The required three-number array.</param>
+    /// <returns>The unchanged serialized vector.</returns>
+    /// <exception cref="FormatException">The array shape or component values are invalid.</exception>
+    private static Vector3 ReadVector(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != 3)
+            throw new FormatException("Capture state vectors require exactly three numbers.");
+        return new Vector3(ReadFloat(element[0]), ReadFloat(element[1]), ReadFloat(element[2]));
+    }
+
+    /// <summary>Reads one finite Float32 number without coercing strings or accepting overflow.</summary>
+    /// <param name="element">A JSON number.</param>
+    /// <returns>The finite Float32 value.</returns>
+    /// <exception cref="FormatException">The number is non-finite or outside Float32.</exception>
+    private static float ReadFloat(JsonElement element)
+    {
+        var value = element.GetSingle();
+        if (!float.IsFinite(value)) throw new FormatException("Capture state numbers must be finite.");
+        return value;
+    }
+
+    /// <summary>Reads one finite Float64 presentation clock without coercing strings.</summary>
+    /// <param name="element">A JSON number.</param>
+    /// <returns>The finite Float64 value.</returns>
+    /// <exception cref="FormatException">The number is non-finite or outside Float64.</exception>
+    private static double ReadDouble(JsonElement element)
+    {
+        var value = element.GetDouble();
+        if (!double.IsFinite(value)) throw new FormatException("Capture state numbers must be finite.");
+        return value;
+    }
+
+    /// <summary>Writes exactly three invariant JSON numbers in source coordinate order.</summary>
+    /// <param name="writer">The active compact JSON writer.</param>
+    /// <param name="name">The invariant property name.</param>
+    /// <param name="value">The already validated vector.</param>
+    private static void WriteVector(Utf8JsonWriter writer, string name, Vector3 value)
+    {
+        writer.WriteStartArray(name);
+        writer.WriteNumberValue(value.X);
+        writer.WriteNumberValue(value.Y);
+        writer.WriteNumberValue(value.Z);
+        writer.WriteEndArray();
+    }
+}

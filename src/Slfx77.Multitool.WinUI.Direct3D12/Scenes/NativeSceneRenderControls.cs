@@ -2,11 +2,16 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Workflows;
+using Slfx77.Multitool.WinUI.Rendering;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.System;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -16,7 +21,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsyncDisposable
 {
     private readonly ToggleButton _toggle = new() { MinWidth = 0 };
-    private readonly Button _capture = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
+    private readonly SplitButton _capture = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
+    private readonly MenuFlyout _captureMenu = new();
+    private readonly MenuFlyoutItem _copyCommand = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
     private SceneDocument? _document;
@@ -34,8 +41,10 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     private CancellationTokenSource? _captureCancellation;
     private Task _captureTask = Task.CompletedTask;
     private string? _savedPath;
+    private Func<SceneCaptureState, string>? _formatCaptureCommand;
+    private bool _commandCopied;
 
-    /// <summary>Creates one stock themed toggle without acquiring graphics, a source or a playback clock.</summary>
+    /// <summary>Creates stock rendering and capture controls without acquiring graphics, a source or a playback clock.</summary>
     public NativeSceneRenderControls()
     {
         var panel = new StackPanel { Spacing = 8 };
@@ -50,6 +59,9 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         AutomationProperties.SetAutomationId(_capture, "SceneRender.SaveImage");
         _toggle.Click += OnWireframe;
         _capture.Click += OnCapture;
+        _captureMenu.Items.Add(_copyCommand);
+        _copyCommand.Click += OnCopyCommand;
+        AutomationProperties.SetAutomationId(_copyCommand, "SceneRender.CopyCaptureCommand");
         Loaded += OnLoaded;
         RefreshCaptions();
         RefreshState();
@@ -66,7 +78,6 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(window);
         _window = window;
-        _capture.Visibility = window.SupportsSaveFilePicker ? Visibility.Visible : Visibility.Collapsed;
         RefreshState();
     }
 
@@ -76,6 +87,16 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
     /// <exception cref="OperationCanceledException">The source or a newer binding supersedes this operation.</exception>
     public void Bind(NativeSceneView view, CancellationToken sourceCancellation = default)
+        => Bind(view, null, sourceCancellation);
+
+    /// <summary>Binds native commands and an optional producer-supplied capture recipe to one adopted request.</summary>
+    /// <param name="view">The exact retained native view.</param>
+    /// <param name="createCaptureCommand">Formats immutable source options and current rendering state; null hides copying.</param>
+    /// <param name="sourceCancellation">The source and selection lifetime.</param>
+    /// <exception cref="InvalidOperationException">The source has not been adopted.</exception>
+    /// <exception cref="OperationCanceledException">The source was canceled or replaced while binding.</exception>
+    public void Bind(NativeSceneView view, Func<SceneCaptureState, string>? createCaptureCommand,
+        CancellationToken sourceCancellation = default)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(view);
@@ -94,7 +115,9 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             throw new OperationCanceledException("The scene changed while its rendering controls were binding.");
         _view = view; _document = document; _request = current.RequestIdentity; _scene = scene;
         _sourceCancellation = sourceCancellation;
+        _formatCaptureCommand = createCaptureCommand;
         view.StateChanged += OnViewChanged;
+        view.KeyDown += OnCaptureKeyDown;
         RefreshState();
     }
 
@@ -111,7 +134,13 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     {
         var generation = checked(++_generation);
         _captureCancellation?.Cancel();
-        if (_view is not null) _view.StateChanged -= OnViewChanged;
+        if (_view is not null)
+        {
+            _view.StateChanged -= OnViewChanged;
+            _view.KeyDown -= OnCaptureKeyDown;
+        }
+        _formatCaptureCommand = null; _commandCopied = false;
+        _captureMenu.Hide();
         _view = null; _document = null; _request = 0; _sourceCancellation = default; _error = null; _savedPath = null;
         RefreshState();
         return generation;
@@ -141,6 +170,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             Loaded -= OnLoaded;
             _toggle.Click -= OnWireframe;
             _capture.Click -= OnCapture;
+            _copyCommand.Click -= OnCopyCommand;
+            _captureMenu.Hide();
             if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
             _localization = null;
         }
@@ -159,6 +190,7 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     {
         VerifyAccess();
         _captureCancellation?.Cancel();
+        _captureMenu.Hide();
     }
 
     /// <summary>Checks exact scene and request identity before using state or dispatching a command.</summary>
@@ -183,15 +215,26 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             if (generation != _generation) return;
             _toggle.IsEnabled = current;
             if (generation != _generation) return;
+            var canSave = _window?.SupportsSaveFilePicker == true;
+            var captureCaption = _strings.GetString(canSave ? "SceneRender.SaveImage" : "SceneRender.CopyCaptureCommand");
+            _capture.Content = captureCaption;
+            AutomationProperties.SetName(_capture, captureCaption);
+            _capture.Visibility = canSave || _formatCaptureCommand is not null ? Visibility.Visible : Visibility.Collapsed;
             _capture.IsEnabled = current && snapshot!.CanCapture && _captureTask.IsCompleted &&
-                _window?.SupportsSaveFilePicker == true;
+                (canSave || _formatCaptureCommand is not null);
+            _copyCommand.IsEnabled = current && snapshot!.CanCapture && _formatCaptureCommand is not null && _captureTask.IsCompleted;
+            var menu = _formatCaptureCommand is null ? null : _captureMenu;
+            if (!ReferenceEquals(_capture.Flyout, menu)) _capture.Flyout = menu;
             if (generation != _generation) return;
             _status.Text = _error is not null ? _strings.Format("SceneRender.Error", _error) : "";
             // Save confirmation must not add a row and resize the viewport that was just captured.
-            var captureHelp = _savedPath is null ? _strings.GetString("SceneRender.SaveImageHelp") :
+            var copyHelp = _strings.GetString(_commandCopied ? "SceneRender.CommandCopied" : "SceneRender.CopyCaptureCommandHelp");
+            var captureHelp = !canSave ? copyHelp : _savedPath is null ? _strings.GetString("SceneRender.SaveImageHelp") :
                 _strings.Format("SceneRender.SavedImage", _savedPath);
             ToolTipService.SetToolTip(_capture, captureHelp);
             AutomationProperties.SetHelpText(_capture, captureHelp);
+            ToolTipService.SetToolTip(_copyCommand, copyHelp);
+            AutomationProperties.SetHelpText(_copyCommand, copyHelp);
             if (generation != _generation) return;
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
@@ -200,14 +243,62 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
 
     /// <summary>Publishes one save job before invoking native capture or the modal destination picker.</summary>
     /// <param name="sender">The retained save-image button.</param><param name="args">The native click.</param>
-    private void OnCapture(object sender, RoutedEventArgs args)
+    private void OnCapture(SplitButton sender, SplitButtonClickEventArgs args)
     {
+        if (_window?.SupportsSaveFilePicker != true) { CopyCaptureCommand(); return; }
         if (_disposed || !_captureTask.IsCompleted || !IsCurrent(_view?.Snapshot) ||
             _view!.Snapshot.CanCapture != true || _window?.SupportsSaveFilePicker != true) return;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _captureTask = completion.Task;
         _captureCancellation = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation);
         _ = SaveCaptureAsync(_view, _window, _generation, _captureCancellation, completion);
+    }
+
+    /// <summary>Copies the producer's command after validating this exact source both before and after formatting.</summary>
+    /// <remarks>Inspector highlights are transient overlays; Save image includes them, while scene commands reproduce the render state.</remarks>
+    private void CopyCaptureCommand()
+    {
+        if (_disposed || !_captureTask.IsCompleted || !IsCurrent(_view?.Snapshot) ||
+            _view!.Snapshot.CanCapture != true || _formatCaptureCommand is not { } format) return;
+        var view = _view;
+        var generation = _generation;
+        try
+        {
+            _error = null; _commandCopied = false;
+            var state = view.CaptureState();
+            var command = format(state);
+            ArgumentException.ThrowIfNullOrWhiteSpace(command);
+            if (_disposed || generation != _generation || !IsCurrent(view.Snapshot)) return;
+            var package = new DataPackage();
+            package.SetText(command);
+            Clipboard.SetContent(package);
+            if (!_disposed && generation == _generation && IsCurrent(view.Snapshot)) _commandCopied = true;
+        }
+        catch (Exception failure)
+        {
+            if (_disposed || generation != _generation) return;
+            _error = failure.Message;
+        }
+        if (!_disposed && generation == _generation) RefreshState();
+    }
+
+    /// <summary>Copies only after an explicit invocation of the retained capture menu item.</summary>
+    /// <param name="sender">The native flyout item.</param><param name="args">The click notification.</param>
+    private void OnCopyCommand(object sender, RoutedEventArgs args) => CopyCaptureCommand();
+
+    /// <summary>Retains the viewer's P shortcut without intercepting text fields or background-window input.</summary>
+    /// <param name="sender">The exact bound view.</param><param name="args">A routed viewport key press.</param>
+    private void OnCaptureKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Handled || args.Key != VirtualKey.P || args.KeyStatus.WasKeyDown ||
+            !ReferenceEquals(sender, _view) || _view?.Content is not NativeViewport viewport ||
+            viewport.XamlRoot is not { } root || !NativeSceneCameraFocus.IsForeground(root) ||
+            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Control) || NativeSceneCameraFocus.IsKeyDown(VirtualKey.Menu)) return;
+        var focused = FocusManager.GetFocusedElement(root);
+        if (!ReferenceEquals(focused, viewport) && !ReferenceEquals(focused, viewport.Panel)) return;
+        if (!_copyCommand.IsEnabled) return;
+        args.Handled = true;
+        CopyCaptureCommand();
     }
 
     /// <summary>Saves owned displayed pixels through the shared exporter, rejecting canceled or replaced preview requests.</summary>
@@ -286,6 +377,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         AutomationProperties.SetName(_toggle, (string)_toggle.Content);
         ToolTipService.SetToolTip(_toggle, _strings.GetString("SceneRender.WireframeHelp"));
         _capture.Content = _strings.GetString("SceneRender.SaveImage");
+        _copyCommand.Text = _strings.GetString("SceneRender.CopyCaptureCommand");
+        AutomationProperties.SetName(_copyCommand, _copyCommand.Text);
         AutomationProperties.SetName(_capture, (string)_capture.Content);
         ToolTipService.SetToolTip(_capture, _strings.GetString("SceneRender.SaveImageHelp"));
     }

@@ -163,7 +163,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         _workflowHost?.ReleaseWorkflowContent();
         _rows = rows;
         Rows.ItemsSource = _rows;
-        if (_document is not null) Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
+        if (_document is not null && _rows.Count > 0) Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
     }
 
     /// <summary>Checks every row before changing any retained presentation or reference authorization.</summary>

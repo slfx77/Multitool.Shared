@@ -114,6 +114,7 @@ public sealed class SceneNormalEvaluator
         {
             state.PoseVersion = poseWorkspace.Version;
             state.ClipIndex = poseWorkspace.ClipIndex;
+            state.IsLayeredPose = poseWorkspace.IsLayeredPose;
             state.SampleTimeSeconds = poseWorkspace.SampleTimeSeconds;
             state.AuthoredDurationSeconds = poseWorkspace.AuthoredDurationSeconds;
             var worlds = poseWorkspace.WorldMatrices.Span;

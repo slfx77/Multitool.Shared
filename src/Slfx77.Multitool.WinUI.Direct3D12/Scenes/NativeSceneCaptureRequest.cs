@@ -15,6 +15,7 @@ public sealed class NativeSceneCaptureRequest
     private const long Mebibyte = 1024L * 1024;
     private float _backgroundAlpha = 1;
     private int? _clipIndex;
+    private IReadOnlyList<SceneAnimationLayer>? _animationLayers;
     private double _timeSeconds;
     private NativeScenePreparationOptions _preparation = new(256 * Mebibyte, 16 * (int)Mebibyte, 256 * Mebibyte);
     private NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
@@ -60,7 +61,29 @@ public sealed class NativeSceneCaptureRequest
     public int? ClipIndex
     {
         get => _clipIndex;
-        init => _clipIndex = value is null or >= 0 ? value : throw new ArgumentOutOfRangeException(nameof(ClipIndex));
+        init
+        {
+            if (value < 0) throw new ArgumentOutOfRangeException(nameof(ClipIndex));
+            if (value is not null && _animationLayers is not null)
+                throw new ArgumentException("A capture selects a single clip or explicit animation layers, not both.");
+            _clipIndex = value;
+        }
+    }
+
+    /// <summary>Gets optional independently timed and weighted animation layers, copied when assigned.</summary>
+    /// <remarks>Null uses ClipIndex; an empty list samples rest with TimeSeconds as the effect clock.
+    /// Layer times are explicit and are not changed by LoopClip. Source-dependent validation occurs
+    /// during sampling, before any draw. The source workspace bounds the number of simultaneous layers.</remarks>
+    /// <exception cref="ArgumentException">A single clip is already selected.</exception>
+    public IReadOnlyList<SceneAnimationLayer>? AnimationLayers
+    {
+        get => _animationLayers;
+        init
+        {
+            if (value is not null && _clipIndex is not null)
+                throw new ArgumentException("A capture selects a single clip or explicit animation layers, not both.");
+            _animationLayers = value is null ? null : Array.AsReadOnly(value.ToArray());
+        }
     }
 
     /// <summary>Gets absolute scene time in seconds, also used unchanged as presentation (effect) time.</summary>

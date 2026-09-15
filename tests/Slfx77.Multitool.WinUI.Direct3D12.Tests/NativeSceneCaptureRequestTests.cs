@@ -1,4 +1,5 @@
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
@@ -87,5 +88,20 @@ public sealed class NativeSceneCaptureRequestTests
         var absolute = new NativeSceneCaptureRequest(10, 10, looping.Appearance)
         { ClipIndex = 0, TimeSeconds = 2.5, LoopClip = false };
         Assert.Equal(2.5f, absolute.ClipSeconds(2f));
+    }
+
+    /// <summary>Queued captures own their requested layer times and reject conflicting selection styles.</summary>
+    [Fact]
+    public void LayerSelectionIsCopiedAndExclusiveWithSingleClip()
+    {
+        var layers = new[] { new SceneAnimationLayer(0, 0.5f), new SceneAnimationLayer(1, 1.5f, 0.25f) };
+        var request = new NativeSceneCaptureRequest(10, 10, Appearance()) { AnimationLayers = layers };
+        layers[0] = new SceneAnimationLayer(3, 7);
+        Assert.Equal(new SceneAnimationLayer(0, 0.5f), request.AnimationLayers![0]);
+        Assert.Equal(new SceneAnimationLayer(1, 1.5f, 0.25f), request.AnimationLayers[1]);
+        Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+        { ClipIndex = 0, AnimationLayers = layers });
+        Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+        { AnimationLayers = layers, ClipIndex = 0 });
     }
 }

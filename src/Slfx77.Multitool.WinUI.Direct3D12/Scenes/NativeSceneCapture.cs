@@ -153,7 +153,9 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         var restFrame = request.FrameFromRestPose ? FrameCapture(prepared, request, cancellationToken) : null;
-        if (request.ClipIndex is { } clip)
+        if (request.AnimationLayers is { } layers)
+            prepared.Evaluator.EvaluateLayers(prepared.Samples, layers, request.TimeSeconds, cancellationToken);
+        else if (request.ClipIndex is { } clip)
         {
             if (clip >= prepared.Document.Animations.Count)
                 throw new ArgumentOutOfRangeException(nameof(request), "The capture clip index is outside the scene's animations.");

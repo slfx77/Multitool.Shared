@@ -70,6 +70,8 @@ public sealed class SceneNormalWorkspace
     public long PoseVersion => _published?.PoseVersion ?? 0;
     /// <summary>The exact sampled clip, or null for rest or before publication.</summary>
     public int? ClipIndex => _published?.ClipIndex;
+    /// <summary>Whether the published normals belong to an explicitly layered pose.</summary>
+    public bool IsLayeredPose => _published?.IsLayeredPose == true;
     /// <summary>The unmodified absolute pose sample time; zero before publication.</summary>
     public float SampleTimeSeconds => _published?.SampleTimeSeconds ?? 0;
     /// <summary>The unmodified authored clip duration, or null for rest, absent duration or before publication.</summary>

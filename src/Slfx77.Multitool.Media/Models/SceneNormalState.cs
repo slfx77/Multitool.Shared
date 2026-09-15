@@ -42,8 +42,10 @@ internal sealed class SceneNormalState
     internal long Version { get; set; }
     /// <summary>The exact successful pose version sampled into this bank.</summary>
     internal long PoseVersion { get; set; }
-    /// <summary>The original sampled clip, or null for the authored rest pose.</summary>
+    /// <summary>The original sampled clip, or null for rest or an explicit layered pose.</summary>
     internal int? ClipIndex { get; set; }
+    /// <summary>Whether this result was evaluated from an explicit animation blend.</summary>
+    internal bool IsLayeredPose { get; set; }
     /// <summary>The unchanged absolute pose sample time.</summary>
     internal float SampleTimeSeconds { get; set; }
     /// <summary>The source clip's authored duration, without a new loop or clamp policy.</summary>

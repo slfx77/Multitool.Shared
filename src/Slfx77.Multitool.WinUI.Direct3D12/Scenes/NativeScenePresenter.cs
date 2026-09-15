@@ -113,7 +113,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _cameraControls.ClearBinding();
         _animationControls.ClearBinding();
         _animationControls.Visibility = Visibility.Collapsed;
-        _layoutCompletion?.TrySetCanceled();
+        _layoutCompletion?.TrySetCanceled(CancellationToken.None);
         var admitted = await prepare(cancellationToken);
         RequireCurrent(operation, cancellationToken);
         if (admitted is null) return false;
@@ -152,7 +152,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         if (retained is null) _input.Bind(camera, motion, collision, cancellationToken);
         else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
         RequireCurrent(operation, cancellationToken);
-        _cameraControls.Bind(_input);
+        _cameraControls.Bind(_input, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _adoptedIdentity = admitted.Identity;
         _adoptedSource = snapshot;

@@ -272,6 +272,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             var package = new DataPackage();
             package.SetText(command);
             Clipboard.SetContent(package);
+            // Materialize the text so the command remains pasteable after this source or app closes.
+            Clipboard.Flush();
             if (!_disposed && generation == _generation && IsCurrent(view.Snapshot)) _commandCopied = true;
         }
         catch (Exception failure)

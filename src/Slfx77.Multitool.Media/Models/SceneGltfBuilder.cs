@@ -102,7 +102,7 @@ public static class SceneGltfBuilder
             if (node.MorphWeights is { } weights)
             {
                 var values = new JsonArray();
-                foreach (var weight in weights) values.Add(weight);
+                foreach (var weight in weights) values.Add(JsonValue.Create(weight));
                 item["weights"] = values;
             }
             if (node.Children.Count > 0) item["children"] = IntArray(node.Children);

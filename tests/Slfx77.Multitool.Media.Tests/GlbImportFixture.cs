@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
+using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
@@ -30,7 +31,8 @@ internal static class GlbImportFixture
 
     /// <summary>Uses the maintained exporter to generate actual indexed binary storage.</summary>
     internal static byte[] Encode(SceneDocument source)
-        => GltfExporter.Encode(SceneGltfBuilder.Build(source, GltfExportIntent.Interchange));
+        => GltfExporter.Encode(SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
 
     /// <summary>Mutates JSON while preserving the binary chunk and updating exact GLB chunk lengths.</summary>
     internal static byte[] Edit(byte[] source, Action<JsonObject> mutate)

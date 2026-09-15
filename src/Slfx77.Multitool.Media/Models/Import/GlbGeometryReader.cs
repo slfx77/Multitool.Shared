@@ -129,7 +129,7 @@ internal static class GlbGeometryReader
     }
 
     /// <summary>Copies all ordered position, normal and tangent deltas; absent position deltas mean an exact zero vector.</summary>
-    private static IReadOnlyList<SceneMorphTarget> ReadMorphs(MeshPrimitive primitive, JsonElement mesh, int vertexCount,
+    private static List<SceneMorphTarget> ReadMorphs(MeshPrimitive primitive, JsonElement mesh, int vertexCount,
         GlbImportContext context)
     {
         var result = new List<SceneMorphTarget>(primitive.MorphTargetsCount);

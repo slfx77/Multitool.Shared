@@ -11,8 +11,8 @@ public static class SceneGlbImporter
     /// <param name="bytes">The complete self-contained GLB; the caller may release it after this call.</param>
     /// <param name="name">The caller's document label, independent of source index identity.</param>
     /// <param name="sourceIdentity">Optional exact source identity, never inferred from node names.</param>
-    /// <param name="cancellationToken">Cancellation observed during framing, conversion and before publication.</param>
     /// <param name="limits">Optional bounded import limits; null selects the documented defaults.</param>
+    /// <param name="cancellationToken">Cancellation observed during framing, conversion and before publication.</param>
     /// <returns>An owned scene retaining original scene/node/mesh/clip indices and the authored default scene.</returns>
     /// <exception cref="InvalidDataException">Input is malformed or exceeds its admitted budget.</exception>
     /// <exception cref="NotSupportedException">An authored feature cannot be represented faithfully.</exception>
@@ -22,13 +22,13 @@ public static class SceneGlbImporter
     /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>
     public static SceneDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,
-        CancellationToken cancellationToken = default, SceneGlbImportLimits? limits = null)
+        SceneGlbImportLimits? limits = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(name);
         limits ??= new SceneGlbImportLimits(); limits.Validate();
         cancellationToken.ThrowIfCancellationRequested();
         if (bytes.Length > limits.MaximumInputBytes) throw new InvalidDataException("GLB input exceeds its byte limit.");
-        try { return ReadCore(bytes, name, sourceIdentity, cancellationToken, limits); }
+        try { return ReadCore(bytes, name, sourceIdentity, limits, cancellationToken); }
         catch (Exception error) when (error is JsonException or FormatException or OverflowException or
             ArgumentException or InvalidOperationException or IndexOutOfRangeException or KeyNotFoundException or
             SharpGLTF.Validation.ModelException or SixLabors.ImageSharp.UnknownImageFormatException or
@@ -44,7 +44,7 @@ public static class SceneGlbImporter
 
     /// <summary>Owns temporary parser memory and returns only fully validated immutable content.</summary>
     private static SceneDocument ReadCore(ReadOnlyMemory<byte> source, string name, string? identity,
-        CancellationToken cancellationToken, SceneGlbImportLimits limits)
+        SceneGlbImportLimits limits, CancellationToken cancellationToken)
     {
         var bytes = source.ToArray();
         cancellationToken.ThrowIfCancellationRequested();

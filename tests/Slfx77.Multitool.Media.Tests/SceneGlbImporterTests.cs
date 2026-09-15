@@ -10,27 +10,34 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks owned normalized data and independently expected poses after real GLB import.</summary>
 public sealed class SceneGlbImporterTests
 {
+    private static readonly int[] ChildIndices = [0, 2];
+    private static readonly int[] TriangleIndices = [2, 0, 1];
+    private static readonly float[] MeshDefaults = [.25f, .5f];
+    private static readonly float[] NodeDefaults = [.75f, 0];
+    private static readonly float[] PaddingWeights = [0, 0];
+
     /// <summary>Indexed hierarchy, instancing, source extras, defaults and rest appearance survive the owned import.</summary>
     [Fact]
     public void PreservesDefaultSceneInstancesMetadataAndRestMorphOverrides()
     {
         var bytes = GlbImportFixture.Encode(GlbImportFixture.Scene());
-        var document = SceneGlbImporter.Read(bytes, "input", "source:42");
+        var document = SceneGlbImporter.Read(bytes, "input", "source:42", cancellationToken: TestContext.Current.CancellationToken);
         Array.Fill(bytes, (byte)0);
         Assert.Equal(1, document.DefaultSceneIndex); Assert.Equal("source:42", document.SourceIdentity);
         Assert.Equal(2, document.Scenes.Count); Assert.Empty(document.Scenes[0].RootNodeIndices);
-        Assert.Equal(new[] { 0, 2 }, document.Nodes[1].Children);
+        Assert.Equal(ChildIndices, document.Nodes[1].Children);
         Assert.Equal(document.Nodes[0].MeshIndex, document.Nodes[2].MeshIndex);
-        Assert.Equal(new[] { .25f, .5f }, document.Meshes[0].MorphWeights);
-        Assert.Equal(new[] { .75f, 0 }, document.Nodes[0].MorphWeights); Assert.Null(document.Nodes[2].MorphWeights);
-        Assert.Equal(new[] { 2, 0, 1 }, document.Meshes[0].Primitives[0].Indices);
+        Assert.Equal(MeshDefaults, document.Meshes[0].MorphWeights);
+        Assert.Equal(NodeDefaults, document.Nodes[0].MorphWeights); Assert.Null(document.Nodes[2].MorphWeights);
+        Assert.Equal(TriangleIndices, document.Meshes[0].Primitives[0].Indices);
         using var metadata = JsonDocument.Parse(document.Nodes[0].ExtrasJson!);
         Assert.Equal(0, metadata.RootElement.GetProperty("glTFIndex").GetInt32());
         Assert.Equal(123, metadata.RootElement.GetProperty("glTFExtras").GetProperty("sourceId").GetInt32());
-        var evaluator = new ScenePoseEvaluator(document); var pose = evaluator.CreateWorkspace(1);
-        evaluator.EvaluateRest(pose);
-        Assert.Equal(new[] { .75f, 0 }, pose.GetMorphWeights(0).ToArray());
-        Assert.Equal(new[] { .25f, .5f }, pose.GetMorphWeights(2).ToArray());
+        var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(1, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
+        Assert.Equal(NodeDefaults, pose.GetMorphWeights(0).ToArray());
+        Assert.Equal(MeshDefaults, pose.GetMorphWeights(2).ToArray());
         Assert.Equal(new Vector3(2, 3, 0), Vector3.Transform(Vector3.Zero, pose.WorldMatrices.Span[0]));
     }
 
@@ -48,17 +55,18 @@ public sealed class SceneGlbImporterTests
                  new(2, SceneTransformProperty.Scale, [0, 2], [1, 1, 1, 2, 2, 2], SceneInterpolation.Step)]),
              new SceneAnimation("same", [], transformTracks:
                 [new(2, SceneTransformProperty.Translation, [0, 2], [5, 0, 0, 9, 0, 0])])], defaultSceneIndex: 1);
-        var imported = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "animated");
+        var imported = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "animated", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(2, imported.Animations.Count); Assert.Equal("same", imported.Animations[1].Name);
         Assert.Equal(cubic, imported.Animations[0].TransformTracks[0].Values);
         Assert.Equal(weights, imported.Animations[0].MorphTracks[0].Weights);
         Assert.Equal(SceneInterpolation.CubicSpline, imported.Animations[0].MorphTracks[0].Interpolation);
-        var evaluator = new ScenePoseEvaluator(imported); var pose = evaluator.CreateWorkspace(1);
-        evaluator.EvaluateClip(pose, 0, 2);
+        var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(1, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 2, TestContext.Current.CancellationToken);
         Assert.Equal(5.5f, pose.WorldMatrices.Span[0].M41);
-        evaluator.EvaluateClip(pose, 1, 1);
+        evaluator.EvaluateClip(pose, 1, 1, TestContext.Current.CancellationToken);
         Assert.Equal(7, pose.WorldMatrices.Span[2].M41);
-        Assert.Equal(new[] { .75f, 0 }, pose.GetMorphWeights(0).ToArray());
+        Assert.Equal(NodeDefaults, pose.GetMorphWeights(0).ToArray());
     }
 
     /// <summary>Three four-component skin sets keep ten useful influences, zero padding and inverse bind matrices.</summary>
@@ -76,16 +84,17 @@ public sealed class SceneGlbImporterTests
         var source = new SceneDocument("fixture", "skin", [new("scene", [10, 11])], nodes,
             [GlbImportFixture.Mesh(influences)], materials: [new("unlit", Vector4.One)],
             skins: [new("same", palette, binds, skeletonRootNodeIndex: 11)]);
-        var document = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "skin");
+        var document = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "skin", cancellationToken: TestContext.Current.CancellationToken);
         var skin = Assert.Single(document.Skins);
         Assert.Equal(palette, skin.JointNodeIndices); Assert.Equal(binds, skin.InverseBindMatrices);
         var retained = document.Meshes[0].Primitives[0].SkinInfluences!;
         Assert.Equal(12, retained.InfluencesPerVertex);
         Assert.Equal(Enumerable.Range(0, 10), retained.JointIndices.Take(10));
         Assert.All(retained.Weights.Take(10), value => Assert.Equal(.1f, value));
-        Assert.Equal(new[] { 0f, 0f }, retained.Weights.Skip(10).Take(2));
-        var evaluator = new ScenePoseEvaluator(document); var pose = evaluator.CreateWorkspace(0);
-        evaluator.EvaluateRest(pose);
+        Assert.Equal(PaddingWeights, retained.Weights.Skip(10).Take(2));
+        var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.InRange(pose.GetWorldPositions(0).Span[0].X, 4.49999f, 4.50001f);
         Assert.InRange(pose.GetWorldPositions(0).Span[0].Y, 4.49999f, 4.50001f);
     }
@@ -96,7 +105,7 @@ public sealed class SceneGlbImporterTests
     {
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(GlbImportFixture.Scene()), root =>
             root["meshes"]![0]!["primitives"]![0]!.AsObject().Remove("material"));
-        var document = SceneGlbImporter.Read(bytes, "default");
+        var document = SceneGlbImporter.Read(bytes, "default", cancellationToken: TestContext.Current.CancellationToken);
         var primitive = document.Meshes[0].Primitives[0]; var material = document.Materials[primitive.MaterialIndex!.Value];
         Assert.False(material.Unlit); Assert.Equal(SceneLightingModel.MetallicRoughness, material.LightingModel);
         Assert.Equal(1, material.MetallicFactor); Assert.Equal(1, material.RoughnessFactor);
@@ -116,7 +125,7 @@ public sealed class SceneGlbImporterTests
                 ["extensions"] = new JsonObject { ["KHR_materials_specular"] = new JsonObject { ["specularFactor"] = .4f } }
             };
         });
-        var material = SceneGlbImporter.Read(bytes, "pbr").Materials[0];
+        var material = SceneGlbImporter.Read(bytes, "pbr", cancellationToken: TestContext.Current.CancellationToken).Materials[0];
         Assert.False(material.Unlit); Assert.Equal(SceneLightingModel.MetallicRoughness, material.LightingModel);
         Assert.Equal(.3f, material.MetallicFactor); Assert.Equal(.6f, material.RoughnessFactor);
         Assert.Equal(.4f, material.SpecularFactor); Assert.Equal(new Vector3(.1f, .2f, .3f), material.EmissiveFactor);

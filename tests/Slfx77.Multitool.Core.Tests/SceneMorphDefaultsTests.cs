@@ -14,15 +14,16 @@ public sealed class SceneMorphDefaultsTests
         float[] meshWeights = [.2f]; float[] nodeWeights = [.6f];
         var source = Scene(meshWeights, nodeWeights);
         meshWeights[0] = 50; nodeWeights[0] = 60;
-        var evaluator = new ScenePoseEvaluator(source); var pose = evaluator.CreateWorkspace(0);
-        evaluator.EvaluateRest(pose);
+        var token = TestContext.Current.CancellationToken;
+        var evaluator = new ScenePoseEvaluator(source, token); var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
         Assert.Equal(.6f, pose.GetMorphWeights(0).Span[0]); Assert.Equal(.2f, pose.GetMorphWeights(1).Span[0]);
-        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f)], 0);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f)], 0, token);
         Assert.InRange(pose.GetMorphWeights(0).Span[0], .69999f, .70001f);
         Assert.Equal(.2f, pose.GetMorphWeights(1).Span[0]);
-        evaluator.EvaluateClip(pose, 0, 0); Assert.Equal(1, pose.GetMorphWeights(0).Span[0]);
-        evaluator.EvaluateRest(pose); Assert.Equal(.6f, pose.GetMorphWeights(0).Span[0]);
-        evaluator.EvaluateLayers(pose, [], 3); Assert.Equal(.6f, pose.GetMorphWeights(0).Span[0]);
+        evaluator.EvaluateClip(pose, 0, 0, token); Assert.Equal(1, pose.GetMorphWeights(0).Span[0]);
+        evaluator.EvaluateRest(pose, token); Assert.Equal(.6f, pose.GetMorphWeights(0).Span[0]);
+        evaluator.EvaluateLayers(pose, [], 3, token); Assert.Equal(.6f, pose.GetMorphWeights(0).Span[0]);
         Assert.Equal(.2f, pose.GetWorldPositions(1).Span[0].X);
     }
 
@@ -30,11 +31,12 @@ public sealed class SceneMorphDefaultsTests
     [Fact]
     public void InvalidDefaultDomainsAreRejectedWithoutClampingExtrapolation()
     {
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Scene([.2f, .3f], [.6f])));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Scene([.2f], [float.NaN])));
-        var valid = Scene([-2], [3]); SceneValidation.Validate(valid);
-        var evaluator = new ScenePoseEvaluator(valid); var pose = evaluator.CreateWorkspace(0);
-        evaluator.EvaluateRest(pose); Assert.Equal(3, pose.GetMorphWeights(0).Span[0]);
+        var token = TestContext.Current.CancellationToken;
+        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Scene([.2f, .3f], [.6f]), token));
+        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Scene([.2f], [float.NaN]), token));
+        var valid = Scene([-2], [3]); SceneValidation.Validate(valid, token);
+        var evaluator = new ScenePoseEvaluator(valid, token); var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token); Assert.Equal(3, pose.GetMorphWeights(0).Span[0]);
     }
 
     /// <summary>Creates two indexed placements of one morph triangle with independent authored rest sources.</summary>

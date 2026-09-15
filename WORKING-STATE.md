@@ -13,11 +13,16 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `90fbeca`, branch `work/video-batch-v1`; committed and clean | `WinUI/Localization/ComboBoxCaption`, `LocalizationController.BindChoice`, Settings and native scene map/camera selector captions |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `0ad2ed3`, branch `migration/foundation-integration-v1`, Shared pin `90fbeca`; committed and clean | `App/Tabs/LevelsTab.xaml.cs` story choices adopt the shared caption binding |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9376195`, branch `work/video-batch-v1`; committed and clean | Shared staged stream verification and prepared media ownership |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `59d7bfa`, branch `migration/foundation-integration-v1`, Shared pin `9376195`; committed and clean | `DialogueAudioResolver`, registered dialogue operation/request/result, CLI and Scripts/native waveform integration, focused operation tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The selector-caption batch is committed at AWE `0ad2ed3` / Shared `90fbeca`.
+The active dialogue-audio batch is committed at AWE `59d7bfa` / Shared `9376195`.
+Focused Shared/AWE tests, the final Windows build, actual CLI export/refusal and
+Scripts automation/lifecycle checks pass at the checkpoints below. Both GUI
+captures show black client areas, so actual visual acceptance remains unverified
+and is the next acceptance step. The previous selector-caption batch is AWE
+`0ad2ed3` / Shared `90fbeca`.
 Locked Windows Release build `NativeChoiceGuiBuild02` passes with 39 existing
 warnings and zero errors. Actual Levels interaction `NativeChoiceLevelsGui07`
 and inspection of both closed-selector screenshots pass. The preceding
@@ -51,7 +56,34 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Latest completed component: shared native selector captions.** Shared
+**Active batch: bounded verified dialogue audio.** Discovery reuses a 64 KiB
+hash buffer. GUI and CLI execute one registered operation through Shared's
+existing staged writer, verifying original length/hash before publication.
+Prepared previews own their files; exports survive result disposal. Scripts
+uses independent waveform cursors over its snapshot and removes the 72-DIP
+height restriction. Legacy `ReadAudio` remains available and materializes bytes,
+but no production caller uses it.
+
+Thirty-eight Shared checks pass at `97f6f4b`; 21 AWE checks pass at `41f9b3e` /
+`9376195`, including the unchanged 99-table LCP resolution/hash checks and bounded
+4 MiB voice-discovery allocation. Later changes only rename a test type and adapt
+CLI asynchronous cleanup. Final `DialogueStreamGuiBuild01` passes at `59d7bfa` /
+`9376195` with 13 existing warnings and zero errors. `DialogueStreamingGui01/02`
+pass actual Scripts automation: exact voice match, reported mono waveform
+readiness, paused half-seek, native clock advance, Settings stop/reset, retained
+selection/preview identity and refresh retirement; both exit zero.
+`DialogueStreamCli01` exports BM_Front row 1 with exit 0, clean JSON and the original
+98,720 bytes/SHA-256. Repeating the command returns exit 1 with `exportedPath: null`
+and an overwrite error, leaving the output bytes and timestamp unchanged.
+
+Both inspected GUI captures have black client areas; actual waveform/pane pixels
+remain unverified. Capture/compositor failure and a rendering defect have not been
+distinguished (`DialogueStreamingGui02/visual-review.json`). Resolve this actual
+Scripts visual gap next; implementation continues through the existing AWE
+domain/operation checklist. Broader dialogue/actor, TB4, platform and release
+gates remain open.
+
+**Previous batch: shared native selector captions.** Shared
 `ComboBoxCaption` and `LocalizationController.BindChoice` retain captions and
 accessible names across language changes. Settings, scene/map and camera choices
 use the helper; AWE's Levels story selector adopts the same binding. WinUI moves

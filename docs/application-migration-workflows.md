@@ -66,7 +66,26 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active selector-caption batch is AWE `0ad2ed3` / Shared `90fbeca`.
+The active dialogue-audio batch is AWE `59d7bfa` / Shared `9376195`.
+Discovery uses a reused 64 KiB hash buffer. GUI and CLI share the registered
+preparation/export operation and Shared's existing verified staged writer;
+Scripts waveform cursors read the owned preview snapshot. Legacy `ReadAudio`
+still materializes bytes but has no production callers.
+Thirty-eight Shared checks pass at `97f6f4b`; 21 AWE checks pass at `41f9b3e` /
+`9376195`, including unchanged 99-table LCP coverage/hashes and bounded 4 MiB
+voice-discovery allocation. Later changes only rename a test type and adapt CLI
+cleanup. Final `DialogueStreamGuiBuild01` passes with 13 existing warnings and
+zero errors. `DialogueStreamingGui01/02` pass Scripts automation/lifecycle checks:
+voice match, reported waveform readiness, seeking/native clock, Settings stop/reset,
+retained preview/selection and refresh retirement; both exit zero.
+`DialogueStreamCli01` exports the verified BM_Front row-1 voice (98,720 bytes,
+original SHA-256), then refuses overwrite with exit 1 and unchanged output.
+Both inspected GUI captures have black client areas. Visual acceptance remains
+unverified: capture/compositor failure and a rendering defect are not distinguished.
+Resolve that actual Scripts visual gap next, then continue the existing AWE
+domain/operation checklist. Broader dialogue, TB4, platform and release gates remain open.
+
+The preceding selector-caption batch is AWE `0ad2ed3` / Shared `90fbeca`.
 Shared `ComboBoxCaption` and `LocalizationController.BindChoice` serve Settings,
 scene map/camera choices and AWE's Levels story choices. They retain the original
 caption element when native ComboBox moves it into the closed display.
@@ -839,11 +858,11 @@ not automatically duplication to remove.
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
 | Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
 | Added thumbnail modes and search | Extend the accepted image gallery with shared List/Thumbnail modes, full metadata tooltips and persistent caching; adopt artwork/posters and actor adapters where supported | Adopt the same modes, search and cache for supported image/audio/video and actor browsers | Adopt shared modes and resolved idle portraits, retaining actor equipment, label and dump-offset identity | Adopt supported image/audio modes and visibility-only search; preserve category export-check semantics |
-| Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
+| Audio and video | Audio/Archive/Scripts shared ownership accepted; bounded verified dialogue preparation/export and shared waveform state pass focused/runtime checks. Resolve actual Scripts visual acceptance, retain loop/identity semantics and finish remaining buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
-| Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; finish map-inspector GUI acceptance and remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
-| Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
+| Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; map-inspector GUI acceptance passes. Resolve current Scripts visual acceptance and finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
+| Operations and cleanup | GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer; finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and
 dismisses transient controls. Returning retains the selected source and volume,

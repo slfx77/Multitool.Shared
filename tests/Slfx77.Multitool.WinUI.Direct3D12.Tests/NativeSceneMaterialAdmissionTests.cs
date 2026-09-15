@@ -10,14 +10,16 @@ public sealed class NativeSceneMaterialAdmissionTests
 {
     /// <summary>Preserves the existing diffuse and Lambert/unlit alpha profiles without sampling a pose.</summary>
     /// <param name="unlit">Whether lighting is baked into the material.</param>
-    /// <param name="alpha">One of the three implemented alpha modes.</param>
+    /// <param name="alpha">One of the four implemented alpha modes.</param>
     [Theory]
     [InlineData(true, SceneAlphaMode.Opaque)]
     [InlineData(true, SceneAlphaMode.Mask)]
     [InlineData(true, SceneAlphaMode.Blend)]
+    [InlineData(true, SceneAlphaMode.Additive)]
     [InlineData(false, SceneAlphaMode.Opaque)]
     [InlineData(false, SceneAlphaMode.Mask)]
     [InlineData(false, SceneAlphaMode.Blend)]
+    [InlineData(false, SceneAlphaMode.Additive)]
     public void DiffuseProfilesRemainAdmitted(bool unlit, SceneAlphaMode alpha)
     {
         var material = new SceneMaterial("diffuse", new Vector4(0.25f, 0.5f, 0.75f, 0.5f),

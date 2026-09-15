@@ -37,6 +37,14 @@ pipeline adapt Bethesda's `SelectionHighlightRenderer12` at the same
 depth-independent display policy while using Shared's current posed geometry,
 camera correction and existing source-scoped inspection selection.
 
+The additive pipeline uses the explicit color/depth-state composition of BMT's
+`ReferencePipelineFactory12.CreateBlendPipelineState` at that checkpoint.
+Its source-alpha/one RGB factors, one/one additive alpha accumulation and effect
+pass ordering preserve AWE's `ModelAlphaMode.Add` and the bundled viewer's
+`applyAdditive` behavior at `b60c04c55a493e3b65a7d33efb389d4d9beef0de`.
+BMT's NIF-specific maximum-alpha accumulation and other authored blend factors
+remain separate adapter requirements; this profile does not substitute for them.
+
 | Dependency | Version | Upstream source commit | License copy |
 | --- | --- | --- | --- |
 | Vortice.Direct3D12 | 3.8.2 | `6f9ca59c0c37f5178f15e7fa4e2cd197e4733d08` in Vortice.Windows | LICENSE.Vortice.txt |

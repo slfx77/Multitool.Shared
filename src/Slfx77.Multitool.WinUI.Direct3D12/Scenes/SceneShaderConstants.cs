@@ -20,7 +20,7 @@ internal readonly struct SceneShaderConstants
     /// <param name="baseColor">Linear RGBA material factor multiplied by vertex color and sampled texture.</param>
     /// <param name="lightDirectionAndIntensity">Normalized direction toward the light in XYZ; explicit intensity in W.</param>
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; W is reserved and ignored.</param>
-    /// <param name="flags">Alpha mode 0/1/2, mask cutoff, unlit 0/1 and undefined-normal 0/1.</param>
+    /// <param name="flags">Alpha mode 0/1/2/3, mask cutoff, unlit 0/1 and undefined-normal 0/1.</param>
     /// <param name="maps">Normal enabled, normal XY scale, occlusion enabled and occlusion strength.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default)

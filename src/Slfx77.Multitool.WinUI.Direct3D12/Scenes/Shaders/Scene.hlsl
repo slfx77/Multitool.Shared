@@ -8,7 +8,7 @@ cbuffer SceneConstants : register(b0)
     float4 BaseColor;
     float4 LightDirectionAndIntensity;
     float4 AmbientColor;
-    // X: alpha mode (0 opaque, 1 mask, 2 blend), Y: cutoff,
+    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
     // Z: unlit, W: direct normal contribution undefined for this instance.
     float4 Flags;
     // X/Y: normal enabled/XY scale. Z/W: occlusion enabled/strength.

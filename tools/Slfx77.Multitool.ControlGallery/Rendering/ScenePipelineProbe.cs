@@ -19,6 +19,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
 {
     private readonly NativeViewportProbeTrace _trace;
     private readonly string _output;
+    private readonly bool _additiveOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -43,10 +44,12 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <summary>Publishes the graphics owner and evidence scope before any device or scene allocation.</summary>
     /// <param name="trace">Borrowed contained trace writer retained through cleanup.</param>
     /// <param name="output">Fresh owned evidence directory.</param>
-    internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output)
+    /// <param name="additiveOnly">Runs only the bounded additive cases; existing frozen suites are unchanged.</param>
+    internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false)
     {
         _trace = trace;
         _output = output;
+        _additiveOnly = additiveOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -54,7 +57,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <summary>Gets an owned snapshot of actual progress, identities, and separate structural assertions.</summary>
     internal JsonObject State => new()
     {
-        ["device"] = _graphics.Device?.Identity ?? 0, ["adapter"] = _graphics.Device?.Adapter,
+        ["device"] = _graphics.Device?.Identity ?? 0, ["adapter"] = _graphics.Device?.Adapter, ["additiveOnly"] = _additiveOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -93,6 +96,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private async Task RunCoreAsync(SwapChainPanel left, SwapChainPanel right)
     {
         var token = _cancellation.Token;
+        if (_additiveOnly)
+        {
+            _left = CreateSurface(left, "additive-left", out var additiveLease);
+            _lease = additiveLease;
+            _right = CreateSurface(right, "additive-right", out _);
+            await CaptureAdditiveAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var additiveDevice = _graphics.Device!;
+            Require(additiveDevice.Device.DeviceRemovedReason.Success &&
+                additiveDevice.LastCompletedFence >= additiveDevice.LastSignaledFence &&
+                additiveDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after additive readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         _inputs = new ScenePipelineProbeInputs();
         var evaluator = new ScenePoseEvaluator(_inputs.Document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -368,6 +385,41 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _addonCaptures.Add(capture);
         Require(renderer.PresentedFrames == 1 && renderer.PresentedPoseVersion == pose.Version && renderer.PresentedGeneration == 7,
             "actual SceneRenderer frame retains exact pose and generation");
+    }
+
+    /// <summary>Renders independently specified layered additive cases through the production renderer and fenced readback.</summary>
+    /// <param name="token">Existing probe lifetime, checked throughout preparation and before submission.</param>
+    private async Task CaptureAdditiveAsync(CancellationToken token)
+    {
+        foreach (var (identifier, document, expected) in SceneAdditiveProbeInputs.Create())
+        {
+            var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+            var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
+            evaluator.EvaluateRest(samples, token);
+            var pixels = await SceneTexturePixels.PrepareAsync(samples.Pose, 1024 * 1024, 1024 * 1024, token);
+            token.ThrowIfCancellationRequested();
+            Resize(257, 129);
+            var renderer = new SceneRenderer(samples, pixels,
+                new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024),
+                new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
+                    new Vector3(.25f), Vector3.UnitZ, 0, Vector3.Zero));
+            _cleanup.Add(renderer, identifier + " renderer");
+            renderer.Initialize(_lease!);
+            var source = _left!.CurrentTarget().Buffer;
+            var readback = OwnReadback(source);
+            var frame = new NativeViewportFrame(10, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+            if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The additive renderer did not present.");
+            _frames++;
+            var device = _graphics.Device!;
+            var commands = device.BeginFrame(_right!);
+            readback.Record(commands, source, ResourceStates.Present);
+            commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0, 0, 0, 1));
+            device.Present(_right);
+            _frames++;
+            Require(renderer.PresentedSampleRevision == samples.Revision && renderer.PresentedGeneration == 10,
+                identifier + " exact submitted sample");
+            _materialCaptures.Add(SaveReadback(identifier, readback, expected));
+        }
     }
 
     /// <summary>Uses the frozen gray128 image in six independently specified normal/occlusion renderer cases.</summary>

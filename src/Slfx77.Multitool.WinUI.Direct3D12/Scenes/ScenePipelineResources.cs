@@ -27,8 +27,8 @@ internal sealed class ScenePipelineResources : IDisposable
     internal const uint OcclusionTextureRootParameter = 5;
     /// <summary>Occlusion-map sampler table at s2.</summary>
     internal const uint OcclusionSamplerRootParameter = 6;
-    /// <summary>Two depth policies times three alpha modes times two sidedness modes times two winding modes.</summary>
-    internal const int PipelineCount = 24;
+    /// <summary>Two depth policies times four alpha modes times two sidedness modes times two winding modes.</summary>
+    internal const int PipelineCount = 32;
 
     /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
     private static readonly InputElementDescription[] VertexElements =
@@ -107,7 +107,7 @@ internal sealed class ScenePipelineResources : IDisposable
         var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
         var pixelShader = SceneShaderCompiler.Compile(source, "PSMain", "ps_5_1");
         InitializeRootSignature();
-        for (var alpha = 0; alpha < 3; alpha++)
+        for (var alpha = 0; alpha < 4; alpha++)
         {
             for (var sided = 0; sided < 2; sided++)
             {
@@ -129,7 +129,7 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Gets a borrowed precreated pipeline with explicit material alpha, sidedness and known outer winding.</summary>
-    /// <param name="alphaMode">Exactly Opaque, Mask or Blend.</param>
+    /// <param name="alphaMode">Exactly Opaque, Mask, Blend or Additive.</param>
     /// <param name="doubleSided">Whether source material permits back-face fragments.</param>
     /// <param name="flipWinding">Known common rigid outer reflection; never inferred from an arbitrary skin joint.</param>
     /// <param name="sky">Disables depth testing and writing for the camera-centered background pass.</param>
@@ -148,13 +148,13 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="doubleSided">Whether back faces are retained.</param>
     /// <param name="flipWinding">Whether the baseline counterclockwise front convention is reversed.</param>
     /// <param name="sky">Whether the draw uses the background depth policy.</param>
-    /// <returns>A slot in the inclusive range zero through twenty-three.</returns>
+    /// <returns>A slot in the inclusive range zero through thirty-one.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is outside the finite family.</exception>
     private static int GetPipelineIndex(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding, bool sky)
     {
-        if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Blend)
+        if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Additive)
             throw new ArgumentOutOfRangeException(nameof(alphaMode));
-        return (sky ? 12 : 0) + (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
+        return (sky ? 16 : 0) + (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }
 
     /// <summary>Describes thirty-six root constants plus independent one-entry resource and sampler tables.</summary>
@@ -234,7 +234,7 @@ internal sealed class ScenePipelineResources : IDisposable
             DepthStencilState = new DepthStencilDescription
             {
                 DepthEnable = !sky,
-                DepthWriteMask = sky || alphaMode == SceneAlphaMode.Blend ? DepthWriteMask.Zero : DepthWriteMask.All,
+                DepthWriteMask = sky || alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive ? DepthWriteMask.Zero : DepthWriteMask.All,
                 DepthFunc = ComparisonFunction.LessEqual,
                 StencilEnable = false
             },
@@ -266,20 +266,20 @@ internal sealed class ScenePipelineResources : IDisposable
         return description;
     }
 
-    /// <summary>Configures straight-alpha blending only for Blend; opaque and mask fragments replace destination values.</summary>
+    /// <summary>Preserves standard transparency and the nonpremultiplied additive effect profile with explicit color and alpha factors.</summary>
     /// <param name="alphaMode">Validated source material alpha behavior.</param>
-    /// <returns>One target with RGB source-alpha blending and source-one alpha accumulation when blending is enabled.</returns>
+    /// <returns>One target: Blend attenuates the destination; Additive retains it in both RGB and alpha.</returns>
     private static BlendDescription CreateBlendDescription(SceneAlphaMode alphaMode)
     {
         var result = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
         result.RenderTarget[0] = new RenderTargetBlendDescription
         {
-            BlendEnable = alphaMode == SceneAlphaMode.Blend,
+            BlendEnable = alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive,
             SourceBlend = Blend.SourceAlpha,
-            DestinationBlend = Blend.InverseSourceAlpha,
+            DestinationBlend = alphaMode == SceneAlphaMode.Additive ? Blend.One : Blend.InverseSourceAlpha,
             BlendOperation = BlendOperation.Add,
             SourceBlendAlpha = Blend.One,
-            DestinationBlendAlpha = Blend.InverseSourceAlpha,
+            DestinationBlendAlpha = alphaMode == SceneAlphaMode.Additive ? Blend.One : Blend.InverseSourceAlpha,
             BlendOperationAlpha = BlendOperation.Add,
             RenderTargetWriteMask = ColorWriteEnable.All
         };

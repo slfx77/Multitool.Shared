@@ -346,7 +346,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             new Vector4(material?.NormalTexture is not null ? 1 : 0, material?.NormalScale ?? 1,
                 material?.OcclusionTexture is not null ? 1 : 0, material?.OcclusionStrength ?? 1));
         var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
-        commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky));
+        commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding,
+            sky, _parameters.Wireframe));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         var binding = _textures!.GetBinding(material?.Texture);

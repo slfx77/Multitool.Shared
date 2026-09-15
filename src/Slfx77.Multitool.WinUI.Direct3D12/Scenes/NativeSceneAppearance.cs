@@ -15,14 +15,15 @@ public sealed class NativeSceneAppearance
     /// <param name="lightDirection">Finite nonzero direction from the surface toward the light.</param>
     /// <param name="lightIntensity">Finite nonnegative directional intensity.</param>
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <param name="wireframe">Whether to render triangle edges instead of filled surfaces.</param>
     /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A lighting value is invalid.</exception>
     /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
     public NativeSceneAppearance(CameraPose camera, CameraLens lens, Vector3 background,
-        Vector3 lightDirection, float lightIntensity, Vector3 ambient)
+        Vector3 lightDirection, float lightIntensity, Vector3 ambient, bool wireframe = false)
     {
         var parameters = new SceneRenderParameters(new CameraFrame(camera, lens, 1),
-            background, lightDirection, lightIntensity, ambient);
+            background, lightDirection, lightIntensity, ambient, wireframe: wireframe);
         Camera = camera;
         Lens = lens;
         Background = parameters.Background;
@@ -30,15 +31,17 @@ public sealed class NativeSceneAppearance
             parameters.LightDirectionAndIntensity.Y, parameters.LightDirectionAndIntensity.Z);
         LightIntensity = lightIntensity;
         Ambient = ambient;
+        Wireframe = wireframe;
     }
 
     /// <summary>Copies validated lighting unchanged while validating a replacement camera and lens.</summary>
     /// <param name="source">The appearance whose stored lighting and background remain exact.</param>
     /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
     /// <param name="lens">Replacement immutable lens and clipping distances.</param>
+    /// <param name="wireframe">An explicit fill mode, or null to retain the source mode.</param>
     /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
     /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
-    private NativeSceneAppearance(NativeSceneAppearance source, CameraPose camera, CameraLens lens)
+    private NativeSceneAppearance(NativeSceneAppearance source, CameraPose camera, CameraLens lens, bool? wireframe = null)
     {
         _ = new CameraFrame(camera, lens, 1);
         Camera = camera;
@@ -47,6 +50,7 @@ public sealed class NativeSceneAppearance
         LightDirection = source.LightDirection;
         LightIntensity = source.LightIntensity;
         Ambient = source.Ambient;
+        Wireframe = wireframe ?? source.Wireframe;
     }
 
     /// <summary>Gets the exact immutable camera pose.</summary>
@@ -61,6 +65,8 @@ public sealed class NativeSceneAppearance
     public float LightIntensity { get; }
     /// <summary>Gets linear RGB ambient lighting.</summary>
     public Vector3 Ambient { get; }
+    /// <summary>Gets whether triangle edges are rendered using the existing material and depth policies.</summary>
+    public bool Wireframe { get; }
 
     /// <summary>Changes the camera without renormalizing or otherwise changing stored lighting.</summary>
     /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
@@ -72,6 +78,11 @@ public sealed class NativeSceneAppearance
     /// the actual viewport aspect before publishing the camera. The source appearance remains unchanged.</remarks>
     public NativeSceneAppearance WithCamera(CameraPose camera, CameraLens lens) => new(this, camera, lens);
 
+    /// <summary>Changes surface fill without changing the camera, lighting or background.</summary>
+    /// <param name="wireframe">True displays triangle edges; false displays filled surfaces.</param>
+    /// <returns>A new appearance retaining all other exact values.</returns>
+    public NativeSceneAppearance WithWireframe(bool wireframe) => new(this, Camera, Lens, wireframe);
+
     /// <summary>Calculates rendering and inspection matrices for the current physical surface.</summary>
     /// <param name="aspectRatio">Positive finite physical width divided by height.</param>
     /// <returns>The shared immutable camera frame for this exact aspect.</returns>
@@ -82,5 +93,5 @@ public sealed class NativeSceneAppearance
     /// <param name="backgroundAlpha">Unit-interval clear alpha; visible viewports keep the opaque default.</param>
     /// <returns>The native renderer's complete parameter sample.</returns>
     internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1) =>
-        new(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha);
+        new(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha, Wireframe);
 }

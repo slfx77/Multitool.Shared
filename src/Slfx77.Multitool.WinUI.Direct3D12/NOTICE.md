@@ -37,6 +37,12 @@ pipeline adapt Bethesda's `SelectionHighlightRenderer12` at the same
 depth-independent display policy while using Shared's current posed geometry,
 camera correction and existing source-scoped inspection selection.
 
+The wireframe variants in `ScenePipelineResources` follow the cached fixed-function
+fill state and single-sample line antialiasing in Bethesda's `NavMeshRenderer12`
+at that same checkpoint. Disabling face culling retains back-facing edges,
+matching AWE's triangle-edge viewer mode; material alpha and world/sky depth
+policies remain those of the shared scene renderer.
+
 The additive pipeline uses the explicit color/depth-state composition of BMT's
 `ReferencePipelineFactory12.CreateBlendPipelineState` at that checkpoint.
 Its source-alpha/one RGB factors, one/one additive alpha accumulation and effect

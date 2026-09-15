@@ -87,7 +87,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
                 PlaybackLoop = playback?.PlaybackLoop,
                 PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
-                IsSourceCurrent = request is not null && IsCurrent(request)
+                IsSourceCurrent = request is not null && IsCurrent(request),
+                Wireframe = playback?.Appearance.Wireframe == true
             };
         }
     }
@@ -365,6 +366,24 @@ internal sealed class NativeSceneController : IAsyncDisposable
             throw new OperationCanceledException("A newer source or camera command superseded this appearance.");
         request.Viewport!.ResetPresentation();
         request.Playback!.SetAppearance(appearance);
+        QueueState();
+    }
+
+    /// <summary>Updates rasterization without rebinding camera input or touching the current sample and clock.</summary>
+    /// <param name="wireframe">Whether to display triangle edges.</param>
+    /// <remarks>The source and selection remain owned. Frame evidence expires until the requested fill
+    /// has actually drawn; an older camera command cannot overwrite the replacement appearance.</remarks>
+    internal void SetWireframe(bool wireframe)
+    {
+        var request = RequirePrepared();
+        var appearance = request.Playback!.Appearance;
+        if (appearance.Wireframe == wireframe) return;
+        var command = ++_cameraCommand;
+        InvalidateInspectionEvidence();
+        if (!IsCurrent(request) || command != _cameraCommand)
+            throw new OperationCanceledException("A newer source or appearance command superseded this fill mode.");
+        request.Viewport!.ResetPresentation();
+        request.Playback.SetAppearance(appearance.WithWireframe(wireframe));
         QueueState();
     }
 

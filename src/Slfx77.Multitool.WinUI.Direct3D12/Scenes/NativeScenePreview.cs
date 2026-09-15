@@ -21,14 +21,20 @@ public sealed class NativeScenePreview : UserControl
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        CameraControls.Margin = new Thickness(0, 0, 0, 8);
+        var commands = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 0, 0, 8) };
+        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        commands.Children.Add(CameraControls);
+        Grid.SetColumn(RenderControls, 1);
+        RenderControls.VerticalAlignment = VerticalAlignment.Top;
+        commands.Children.Add(RenderControls);
         AnimationControls.Margin = new Thickness(0, 8, 0, 0);
         AnimationControls.Visibility = Visibility.Collapsed;
         InspectionControls.Margin = new Thickness(0, 8, 0, 0);
         Grid.SetRow(View, 1);
         Grid.SetRow(AnimationControls, 2);
         Grid.SetRow(InspectionControls, 3);
-        layout.Children.Add(CameraControls);
+        layout.Children.Add(commands);
         layout.Children.Add(View);
         layout.Children.Add(AnimationControls);
         layout.Children.Add(InspectionControls);
@@ -40,6 +46,8 @@ public sealed class NativeScenePreview : UserControl
     public NativeSceneView View { get; } = new();
     /// <summary>The shared camera command controls bound to the presenter's input owner.</summary>
     public NativeSceneCameraControls CameraControls { get; } = new();
+    /// <summary>The shared fill controls borrowing the same source and renderer as the viewport.</summary>
+    public NativeSceneRenderControls RenderControls { get; } = new();
     /// <summary>The shared animation controls bound to the adopted native source.</summary>
     public NativeSceneAnimationControls AnimationControls { get; } = new();
     /// <summary>The retained shared inspection panel borrowing the view's selection and history.</summary>
@@ -47,7 +55,7 @@ public sealed class NativeScenePreview : UserControl
     /// <summary>The persistent summary text retained for text-only constructor compatibility.</summary>
     public TextBlock InspectionText => InspectionControls.SummaryText;
 
-    /// <summary>The prefix before .Viewport, .Camera, .Animation and .Inspection; layout and source state are unaffected.</summary>
+    /// <summary>The prefix before .Viewport, .Camera, .Render, .Animation and .Inspection; source state is unaffected.</summary>
     public string AutomationPrefix
     {
         get => (string)GetValue(AutomationPrefixProperty);
@@ -67,6 +75,7 @@ public sealed class NativeScenePreview : UserControl
         ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
         AutomationProperties.SetAutomationId(View, prefix + ".Viewport");
         AutomationProperties.SetAutomationId(CameraControls, prefix + ".Camera");
+        AutomationProperties.SetAutomationId(RenderControls, prefix + ".Render");
         AutomationProperties.SetAutomationId(AnimationControls, prefix + ".Animation");
         AutomationProperties.SetAutomationId(InspectionControls, prefix + ".InspectionControls");
         AutomationProperties.SetAutomationId(InspectionText, prefix + ".Inspection");

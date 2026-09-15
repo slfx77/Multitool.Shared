@@ -23,6 +23,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private NativeSceneInspectionSnapshot? _legacyInspection;
     private readonly NativeSceneAnimationControls _animationControls;
     private readonly NativeSceneCameraControls _cameraControls;
+    private readonly NativeSceneRenderControls? _renderControls;
     private readonly Action<string, object>? _trace;
     private readonly IWindowWorkflowServices _window;
     private SceneDocument? _expectedDocument;
@@ -54,7 +55,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     public NativeScenePresenter(NativeSceneView view, TextBlock details,
         NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
         Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace = null)
-        : this(view, details, animationControls, cameraControls, graphics, window, trace, null, null)
+        : this(view, details, animationControls, cameraControls, graphics, window, trace, null, null, null)
     {
     }
 
@@ -68,7 +69,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         IWindowWorkflowServices window, Action<string, object>? trace = null,
         Action<NativeSceneInspectionSnapshot>? navigateSource = null)
         : this((preview ?? throw new ArgumentNullException(nameof(preview))).View, preview.InspectionText,
-            preview.AnimationControls, preview.CameraControls, graphics, window, trace, preview.InspectionControls, navigateSource)
+            preview.AnimationControls, preview.CameraControls, graphics, window, trace, preview.InspectionControls, navigateSource,
+            preview.RenderControls)
     {
     }
 
@@ -78,10 +80,12 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="graphics">Borrowed graphics ownership.</param><param name="window">Borrowed window services.</param>
     /// <param name="trace">Optional existing diagnostic callback.</param><param name="inspectionControls">The optional actual shared inspection panel.</param>
     /// <param name="navigateSource">Optional producer navigation; null hides the command.</param>
+    /// <param name="renderControls">Optional shared fill controls in the preview's command row.</param>
     private NativeScenePresenter(NativeSceneView view, TextBlock details,
         NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
         Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace,
-        NativeSceneInspectionControls? inspectionControls, Action<NativeSceneInspectionSnapshot>? navigateSource)
+        NativeSceneInspectionControls? inspectionControls, Action<NativeSceneInspectionSnapshot>? navigateSource,
+        NativeSceneRenderControls? renderControls)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(view);
@@ -96,6 +100,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _navigateSource = navigateSource;
         _animationControls = animationControls;
         _cameraControls = cameraControls;
+        _renderControls = renderControls;
         _trace = trace;
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
@@ -104,6 +109,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         else _inspectionControls.SetLocalization(_window.Localization);
         _animationControls.SetLocalization(_window.Localization);
         _cameraControls.SetLocalization(_window.Localization);
+        _renderControls?.SetLocalization(_window.Localization);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, namedViewFront: -Vector3.UnitZ));
         _input.StateChanged += OnCameraChanged;
@@ -146,6 +152,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         ResetFailureObservation();
         _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
+        _renderControls?.ClearBinding();
         _animationControls.ClearBinding();
         _animationControls.Visibility = Visibility.Collapsed;
         _layoutCompletion?.TrySetCanceled(CancellationToken.None);
@@ -160,7 +167,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var camera = retained?.Camera ?? admitted.FrameCamera(admitted.Bounds, aspect);
         RequireCurrent(operation, cancellationToken);
         var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
-            Vector3.UnitY, 1, Vector3.One);
+            Vector3.UnitY, 1, Vector3.One, _renderControls?.Wireframe == true);
         var sceneDocument = admitted.Document;
         var adopted = await _view.ReplaceAsync(token => AcquireAsync(sceneDocument, snapshot, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
@@ -188,6 +195,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _cameraControls.Bind(_input, cancellationToken);
+        RequireCurrent(operation, cancellationToken);
+        _renderControls?.Bind(_view, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _adoptedIdentity = admitted.Identity;
         _adoptedSource = snapshot;
@@ -337,6 +346,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _input.ClearBinding();
         _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
+        _renderControls?.ClearBinding();
         _animationControls.ClearBinding();
         _animationControls.Visibility = Visibility.Collapsed;
         _expectedDocument = null;
@@ -497,7 +507,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         {
             state = state.State.ToString(), state.RequestIdentity, state.SceneIndex, state.SampleRevision,
             state.PresentedRevision, state.PresentationGeneration, state.PresentedCamera,
-            state.IsSourceCurrent, state.IsPlaying, state.RetainedCleanupFailures,
+            state.IsSourceCurrent, state.IsPlaying, state.Wireframe, state.RetainedCleanupFailures,
             state.ClipIndex, state.Position, state.PresentationTimeSeconds, state.PlaybackIntervalEndSeconds, state.PlaybackLoop,
             exactNormalizedDocument = _expectedDocument is not null && ReferenceEquals(state.Document, _expectedDocument),
             failure = state.Failure?.ToString()
@@ -532,6 +542,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             try { _inspectionControls?.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _cameraControls.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
+            try { _renderControls?.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _animationControls.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }

@@ -111,6 +111,11 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="appearance">Complete immutable settings for the actual surface aspect.</param>
     public void SetAppearance(NativeSceneAppearance appearance) => _controller.SetAppearance(appearance);
 
+    /// <summary>Changes surface fill while retaining the source, camera input, animation and inspection selection.</summary>
+    /// <param name="wireframe">True renders triangle edges; false restores filled surfaces.</param>
+    /// <exception cref="InvalidOperationException">There is no usable prepared scene.</exception>
+    public void SetWireframe(bool wireframe) => _controller.SetWireframe(wireframe);
+
     /// <summary>Samples rest state and stops the previous animation.</summary>
     /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
     /// <returns>True after both positions and normals publish successfully.</returns>

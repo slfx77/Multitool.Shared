@@ -44,7 +44,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <summary>Publishes the graphics owner and evidence scope before any device or scene allocation.</summary>
     /// <param name="trace">Borrowed contained trace writer retained through cleanup.</param>
     /// <param name="output">Fresh owned evidence directory.</param>
-    /// <param name="additiveOnly">Runs only the bounded additive cases; existing frozen suites are unchanged.</param>
+    /// <param name="additiveOnly">Runs the bounded additive and wireframe cases; existing frozen suites are unchanged.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false)
     {
         _trace = trace;
@@ -102,6 +102,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             _lease = additiveLease;
             _right = CreateSurface(right, "additive-right", out _);
             await CaptureAdditiveAsync(token);
+            await CaptureWireframeAsync(token);
             WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
             var additiveDevice = _graphics.Device!;
             Require(additiveDevice.Device.DeviceRemovedReason.Success &&
@@ -165,6 +166,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         });
         await CaptureMaterialsAsync(token);
         await CaptureDeformedMaterialsAsync(token);
+        await CaptureWireframeAsync(token);
         WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
         Require(device.Device.DeviceRemovedReason.Success && device.LastCompletedFence >= device.LastSignaledFence &&
             device.CompletedFenceValue != ulong.MaxValue, "healthy actual device after pipeline and renderer readbacks");
@@ -307,9 +309,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="readback">Owned copy destination submitted by the immediately preceding real frame.</param>
     /// <param name="expectedCenter">Optional independent gray-byte expectation for the separately scoped material cases.</param>
     /// <param name="includePixelHash">Whether to hash actual color rows for a paused reseek comparison, excluding native padding.</param>
+    /// <param name="inspectPixels">Optional bounded checks of the same fenced pixel copy and capture metadata.</param>
     /// <returns>Owned capture metadata for the independent external oracle and optional material check.</returns>
     private JsonObject SaveReadback(string identifier, ScenePipelineProbeReadback readback, int? expectedCenter = null,
-        bool includePixelHash = false)
+        bool includePixelHash = false, Action<byte[], JsonObject>? inspectPixels = null)
     {
         var bytes = readback.Read();
         var path = identifier + ".bgra";
@@ -342,8 +345,82 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             _trace.Write("material-pixels", result);
             Require(passed, identifier + " actual 3x3 material pixels");
         }
+        inspectPixels?.Invoke(bytes, result);
         _trace.Write("target-readback", result);
         return result;
+    }
+
+    /// <summary>Renders solid and wireframe controls through the production renderer and checks fenced interior and edge pixels.</summary>
+    /// <param name="token">Existing probe lifetime, checked throughout preparation and before submission.</param>
+    private async Task CaptureWireframeAsync(CancellationToken token)
+    {
+        foreach (var (identifier, document, wireframe, interior, edge) in SceneWireframeProbeInputs.Create())
+        {
+            var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+            var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
+            evaluator.EvaluateRest(samples, token);
+            var pixels = await SceneTexturePixels.PrepareAsync(samples.Pose, 1024 * 1024, 1024 * 1024, token);
+            token.ThrowIfCancellationRequested();
+            Resize(257, 129);
+            var renderer = new SceneRenderer(samples, pixels,
+                new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024),
+                new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
+                    Vector3.Zero, Vector3.UnitZ, 0, Vector3.Zero, wireframe: wireframe));
+            _cleanup.Add(renderer, identifier + " renderer");
+            renderer.Initialize(_lease!);
+            var source = _left!.CurrentTarget().Buffer;
+            var readback = OwnReadback(source);
+            var frame = new NativeViewportFrame(11, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+            if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The wireframe renderer did not present.");
+            _frames++;
+            var device = _graphics.Device!;
+            var commands = device.BeginFrame(_right!);
+            readback.Record(commands, source, ResourceStates.Present);
+            commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0, 0, 0, 1));
+            device.Present(_right);
+            _frames++;
+            Require(renderer.PresentedSampleRevision == samples.Revision && renderer.PresentedGeneration == 11,
+                identifier + " exact submitted sample");
+            _materialCaptures.Add(SaveReadback(identifier, readback, inspectPixels: (bytes, capture) =>
+                VerifyWireframePixels(identifier, readback, bytes, capture, interior, edge)));
+        }
+    }
+
+    /// <summary>Checks literal regions away from vertices, permitting raster edge coverage to move within a five-row strip.</summary>
+    /// <param name="identifier">Stable input identity.</param><param name="readback">Exact native copy footprint.</param>
+    /// <param name="bytes">Already fenced pitched BGRA pixels.</param><param name="capture">Owned existing capture metadata.</param>
+    /// <param name="interior">Whether all nine center pixels must be green instead of clear black.</param>
+    /// <param name="edge">Whether at least one green pixel per sampled edge column must survive rasterization.</param>
+    private void VerifyWireframePixels(string identifier, ScenePipelineProbeReadback readback, byte[] bytes,
+        JsonObject capture, bool interior, bool edge)
+    {
+        var interiorPassed = true;
+        for (var y = 63; y <= 65; y++)
+        for (var x = 127; x <= 129; x++)
+        {
+            var offset = checked((int)(readback.Offset + (ulong)y * readback.RowPitch + (ulong)x * 4));
+            interiorPassed &= bytes[offset] <= 2 && bytes[offset + 2] <= 2 &&
+                Math.Abs(bytes[offset + 1] - (interior ? 255 : 0)) <= 2 && bytes[offset + 3] == 255;
+        }
+        var greenColumns = 0;
+        var otherColor = false;
+        for (var x = 64; x <= 192; x++)
+        {
+            var green = false;
+            for (var y = 110; y <= 114; y++)
+            {
+                var offset = checked((int)(readback.Offset + (ulong)y * readback.RowPitch + (ulong)x * 4));
+                green |= bytes[offset + 1] >= 128;
+                otherColor |= bytes[offset] > 2 || bytes[offset + 2] > 2 || (!edge && bytes[offset + 1] > 2);
+            }
+            if (green) greenColumns++;
+        }
+        capture["interiorPassed"] = interiorPassed;
+        capture["greenEdgeColumns"] = greenColumns;
+        capture["expectedGreenEdgeColumns"] = edge ? 129 : 0;
+        capture["unexpectedEdgeColor"] = otherColor;
+        Require(interiorPassed, identifier + " actual center interior pixels");
+        Require(!otherColor && greenColumns == (edge ? 129 : 0), identifier + " actual horizontal edge pixels and depth");
     }
 
     /// <summary>Exercises the actual whole SceneRenderer on one selected gray-textured primitive, with a separately scoped capture.</summary>

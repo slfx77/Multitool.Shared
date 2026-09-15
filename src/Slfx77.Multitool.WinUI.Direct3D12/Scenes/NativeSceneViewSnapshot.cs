@@ -34,4 +34,6 @@ public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long Re
     public double PresentationTimeSeconds { get; init; }
     /// <summary>Gets whether this exact source request remains current and uncanceled before queued notifications run.</summary>
     public bool IsSourceCurrent { get; init; }
+    /// <summary>Gets the current appearance's triangle-edge mode without exposing a mutable renderer.</summary>
+    public bool Wireframe { get; init; }
 }

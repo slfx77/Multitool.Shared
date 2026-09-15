@@ -21,6 +21,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneSkyProjection.cs" Link="Scenes/SceneSkyProjection.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderParameters.cs" Link="Scenes/SceneRenderParameters.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePipelineVariants.cs" Link="Scenes/ScenePipelineVariants.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderBudget.cs" Link="Scenes/SceneRenderBudget.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs" Link="Scenes/NativeSceneLimits.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuVertex.cs" Link="Scenes/SceneGpuVertex.cs" />

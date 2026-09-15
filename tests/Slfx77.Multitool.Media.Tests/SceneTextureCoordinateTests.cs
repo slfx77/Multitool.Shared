@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.Media.Models.Import;
 using Xunit;
@@ -225,7 +226,7 @@ public sealed class SceneTextureCoordinateTests
             OcclusionTexture = new(0, 0) { TextureCoordinateSet = 4 },
             EmissiveTexture = new(0, 0) { TextureCoordinateSet = 5 }, EmissiveFactor = new Vector3(.25f)
         };
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+        var png = PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]);
         return new SceneDocument("fixture", "coordinates", [new("scene", [0])],
             [new("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])],
             mapped ? [material] : null, mapped ? [new SceneImage("pixel", png)] : null,

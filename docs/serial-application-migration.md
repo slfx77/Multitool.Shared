@@ -1,15 +1,15 @@
 # Architecture planning and one-application-at-a-time migration
 
-This September 14 sequencing refinement belongs to the existing Shared Multitool
-Foundation program. It preserves all six milestones, the original requirement
+This September 14 sequencing refinement, updated September 15, belongs to the
+existing Shared Multitool Foundation program. It preserves all six milestones, the original requirement
 identifiers, TB1–TB6, accepted implementation, independent application releases,
 and every unfinished feature and acceptance obligation. It changes how the work
 is planned and completed, without starting a replacement program.
 
 ## Execution order
 
-First, review the needs of all four applications and produce a shared architecture
-and layout map. Then complete consumer migrations in this order:
+The all-application architecture review and layout map are complete within their
+recorded static scope. Continue the existing consumer checklists in this order:
 
 1. **AWE:** finish the reference application, using its existing visual design and
    retained implementation as the starting point.
@@ -31,13 +31,15 @@ The existing milestones remain the coverage axes. An application pass crosses
 shell, browsing/media, viewers, domain presentation and quality as applicable.
 Completing a shared component alone does not complete its consumer adoption.
 
-## Architecture review before further migration
+## Maintained architecture map
 
-Use the current candidate source, the original feature ledger and source-bound
-acceptance reports. The initial planning survey below is a starting map, not an
-exhaustive route audit or a new claim of rendering parity.
+The [workflow and ownership design](architecture/shared-workflow-design.md)
+contains the completed static route review, component boundaries and ordered
+application checklists. Maintain affected entries as implementation changes;
+do not restart the all-application survey before continuing AWE. Static coverage
+does not establish rendering or workflow parity.
 
-For every application destination and independent tool, record:
+For each changed application destination or independent tool, maintain:
 
 - Current entry point and owned source/job lifecycle, including CLI entry points.
 - Layout family and actual shared control/controller usage; identify retained
@@ -48,18 +50,17 @@ For every application destination and independent tool, record:
 - Applicable original requirements and TB identifiers, parity fixtures, current
   evidence and unavailable fixtures/platforms.
 
-The review produces one component matrix, native layout compositions, adapter
-contracts and an ordered AWE migration checklist. Each proposed contract must be
-checked against the other consumers' needs before its implementation becomes an
-AWT assumption. Rich skeletal/material behavior, Bethesda selection semantics and
-OTV resource-language identity must be represented even though those application
-migrations come later. Research-dependent details remain explicit open decisions.
+Extend the existing component matrix, native layout compositions and adapter
+contracts. Check changed shared boundaries against concrete consumer needs:
+rich skeletal/material behavior, Bethesda selection semantics and OTV
+resource-language identity remain required even though those migrations come later.
+Research-dependent details remain explicit open decisions.
 
 Link this map from the existing [application workflows](application-migration-workflows.md)
 and keep requirement status in the [coverage ledger](program.md). Implementation,
-consumer integration and acceptance retain separate states. The review is ready when every existing route
-has a disposition and each shared boundary has a concrete consumer example and
-parity criteria; an unreviewed route is not silently treated as unsupported.
+consumer integration and acceptance retain separate states. Each changed route
+needs a disposition and concrete parity criteria; an unreviewed route is not
+silently treated as unsupported.
 
 The accepted consolidated completion plan is now mapped in the
 [concrete workflow and ownership design](architecture/shared-workflow-design.md),
@@ -68,6 +69,14 @@ sessions and session-only panel state are part of that design; all previous
 feature and acceptance scope remains.
 
 ## Reusable layouts and implementations
+
+Shared is a reusable foundation for future and third-party applications as well
+as the four current consumers. Existing code may come from any tool, and one
+current consumer is sufficient when the behavior is reusable. CorpusTool and
+DocumentMultitool may contribute or consume components without adding their
+broader redesign or migration to this program. Briefly inspect relevant existing
+implementations before extraction; Bethesda remains the rendering, camera,
+animation and inspection reference, and AWE remains the visual/layout reference.
 
 These are composition families, not a request to create a new framework for each
 row. Reuse the existing WinUI implementation, extend it where required, and use
@@ -109,10 +118,12 @@ show that the application instantiates the shared control and executes its share
 controller/operation. A copied page or an application-owned controller behind a
 common interface remains an unfinished extraction when its behavior is common.
 
-## Current consumer survey
+## September 14 consumer survey
 
-The survey is being reconciled against these exact checkpoints. Existing source
-and runtime receipts remain valid only for their recorded commits.
+These are the source checkpoints used for the original survey, retained as
+historical context. Current commits and edited files are in
+[WORKING-STATE.md](../WORKING-STATE.md). Existing source and runtime receipts
+remain valid only for their recorded commits.
 
 | Consumer | Application / Shared pin | Planning implications |
 | --- | --- | --- |
@@ -121,16 +132,16 @@ and runtime receipts remain valid only for their recorded commits.
 | Bethesda | `9f08c55d` / `2d498be3` | Preserve its richer native map/model and record/actor/dialogue/recovery behavior. Use these requirements to shape Shared now, ahead of the Bethesda consumer pass. |
 | Oregon Trail | `27b1e64e` / `2d498be3` | Preserve recursive checks, resource-language identity, explicit MIDI sound-bank inputs and portable processing. Unsupported destinations remain absent. |
 
-Shared implementation is at `b9d869a`; its production source matches AWE's
-`6c05e3c` pin. Its only later change repairs a process test fixture. Shared `main`
-holds the program records; candidate branches hold the current implementations.
+At that survey, Shared implementation was at `b9d869a`; its production source
+matched AWE's `6c05e3c` pin. Its only later change repaired a process test fixture.
+Shared `main` holds the program records; candidate branches hold the current implementations.
 See [active checkouts and exact files](../WORKING-STATE.md).
 
 ### Source findings that affect the interface design
 
 The September 14 survey found several cases where shared presentation and shared
 ownership have different adoption states. These findings belong in the architecture
-review before replacing more application pages:
+map; subsequent implementation and acceptance are recorded in the workflows:
 
 | Finding | Evidence in the identified consumer checkout | Planning consequence |
 | --- | --- | --- |
@@ -155,9 +166,9 @@ script presentation documents also remain portable and source-aware.
 
 Paths in the table identify representative implementation evidence, not a complete
 file census. Unqualified BMT filenames name types in its application tree. The
-full route-to-component dispositions, layout compositions and final interface
-signatures are the next planning deliverables; this survey does not close that
-architecture gate or authorize removing existing behavior.
+full route-to-component dispositions, layout compositions and interface direction
+are in the linked workflow design. Neither static review nor a successful corpus
+sample authorizes removing existing behavior.
 
 ## Completion and handoff for each application
 
@@ -166,6 +177,18 @@ accepted addition. For each component: preserve behavior, extract/extend the sha
 implementation, adapt the consumer, validate the real GUI and CLI, then remove
 superseded common code after parity passes. Keep game-specific implementations
 where their responsibility belongs in the adapter.
+
+Retire browser viewers, capture callers and assets only after native parity for
+their existing supported workflows. Corpus coverage alone is insufficient, and
+relabeling formerly supported behavior as unsupported does not close migration.
+Prioritize renderer features required by the active application; richer Bethesda
+lighting and world features remain in scope without becoming unrelated AWE gates.
+
+Use exact submodule pins and direct project references during migration. After
+AWE's applicable integration gates, validate Core/Media package readiness,
+including symbols, source links, dependency identity and notices. Validate WinUI
+and Direct3D12 packaging when their XAML and shader assets are ready. Later NuGet
+adoption is optional; hosting, pushes and public publication remain separate.
 
 An application integration handoff requires a complete committed source checkpoint
 with an exact submodule pin; current build and normal startup; end-to-end source,
@@ -181,6 +204,12 @@ or placeholder presentation does not complete a feature.
 
 Keep one visible active-application status with current files, last verified
 checkpoint, remaining work and the next acceptance step. Preserve earlier
-checkpoints and failed receipts. Routine backup generations remain suspended under
-[storage retention](storage-retention.md); no new worktree or full payload copy is
-needed for this planning pass. Publication, pushes and releases remain separate.
+checkpoints and failed receipts. Use affected tests and a relevant build per
+meaningful implementation batch, with actual GUI/CLI checks when a consumer route
+changes. Record a short working-state entry and workflow update; do not generate
+new review JSON or validation documents for routine increments. Full quality and
+release acceptance remain application gates.
+
+Use ordinary Git checkpoints. Routine backup generations, clones, worktrees and
+payload copies remain suspended under [storage retention](storage-retention.md).
+Publication, pushes and releases remain separate.

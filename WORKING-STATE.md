@@ -1,10 +1,35 @@
 # Current implementation work
 
 Updated September 15, 2026. AWE is the active application; Neversoft, Bethesda
-and Oregon Trail retain their pinned checkpoints. Claude continues the Codex thread's
-approved plan; do not run both agents against these checkouts at once.
+and Oregon Trail retain their pinned checkpoints. Codex has resumed the existing
+six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
+[completion plan](docs/completion-program-2026-09-12.md),
+[serial execution plan](docs/serial-application-migration.md) and
+[application checklists](docs/application-migration-workflows.md) are Git-tracked.
+One coordinating session owns implementation; supporting agents have separate
+file assignments.
 
-**Current batch: native offscreen capture and the AWE `capture` CLI.** (Claude, taking over from Codex)
+**Current batch: native capture ownership and compatibility repairs (in progress).**
+Starting checkpoints remain Shared `af8e2c5` and AWE `5fa7300`, with that exact
+Shared pin. Shared work is in `Scenes/NativeSceneCapture` and its retirement
+helpers/tests: retain every GPU resource and prepared input through uncertain
+completion, and make failed cleanup retryable. AWE work is in `App/NativeCapture`,
+`CLI/CaptureCommand`, capture camera/admission policies and their focused tests:
+preserve multi-clip and framing behavior and prevent fallback after unsafe cleanup
+or output failures. No new test result is claimed for these in-progress changes.
+Next acceptance: affected lifetime/policy tests, the consumer build and focused
+capture checks, then continue AWE's remaining checklist. Existing browser callers
+remain until their supported workflows pass native parity.
+
+The static architecture review is complete; maintain affected boundaries while
+implementing. Bethesda remains the rendering reference and AWE the layout
+reference. Shared may reuse code from any tool and serve future applications,
+even when only one current consumer needs a component. Exact submodules remain
+the default; optional package readiness follows AWE integration, with publication
+separate. Routine checks and reporting are focused; no new review JSON, validation
+documents, backup generations, clones, worktrees or payload copies are needed.
+
+**Previous batch: native offscreen capture and the AWE `capture` CLI.**
 Shared `af8e2c5` and AWE `5fa7300` are committed; AWE pins that exact Shared revision.
 Sourcing: BMT's `GpuOffscreenSceneTarget12`/`NifHeadlessRenderer` offscreen flow; NMT has no
 capture and OTV no 3D. Codex's uncommitted target/readback work was completed rather than
@@ -26,7 +51,8 @@ page's help overlay; requiring native for a .glb is rejected. `CaptureAweCli1` e
 defect: sampling a clip before constructing the renderer broke the image/pose domain check; fixed
 in `af8e2c5`. Not run: a D3D12 debug-layer pass (target and view formats now match by
 construction), and the auto fallback, for which no current corpus input is inadmissible.
-Next: close the native admission gaps that keep Models/Levels on the web fallback.
+That checkpoint's next step was closing native admission gaps. The current batch
+above first addresses ownership and compatibility findings from its source review.
 
 **Previous batch: independent native animation and sprite timing.**
 Shared `e20f47c` and AWE `12990f3` are committed; AWE pins that exact Shared
@@ -344,11 +370,12 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `af8e2c5`, branch `work/video-batch-v1` | Native offscreen capture (`NativeSceneCapture`) on the shared renderer; portable native tests and gallery build pass |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5fa7300`, branch `migration/foundation-integration-v1`, Shared pin `af8e2c5` | `capture` renders admitted scenes natively with web fallback; Release GUI build, focused tests and native-versus-web CLI captures pass |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | Starting checkpoint `af8e2c5`, branch `work/video-batch-v1` | `Scenes/NativeSceneCapture`, retirement helpers and focused tests; ownership/cleanup repairs in progress |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | Starting checkpoint `5fa7300`, branch `migration/foundation-integration-v1`, Shared pin `af8e2c5` | `App/NativeCapture`, `CLI/CaptureCommand`, camera/admission policies and focused tests; compatibility/fallback repairs in progress |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
-The Shared implementation and AWE checkouts are clean and committed. Core, Media,
+The starting Shared and AWE checkpoints were clean and committed; current batch
+edits are in progress at the paths above. Core, Media,
 WinUI and DevTools are projects within the tracked Shared repository. Main does not yet contain all implementation
 branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.

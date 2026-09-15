@@ -10,8 +10,8 @@ This document records the consumer work and handoffs. It is a work checklist, no
 a claim that four complete automated migration pipelines already exist.
 
 The September 14 [architecture review and serial migration sequence](serial-application-migration.md)
-now governs execution: plan Shared against all four applications first, then
-migrate AWE, Neversoft, Bethesda and Oregon Trail one application at a time.
+now governs execution: the initial static review of all four applications is
+complete; migrate AWE, Neversoft, Bethesda and Oregon Trail one at a time.
 All existing milestones, requirements, accepted additions and checkpoints remain.
 
 The GUI target is native WinUI, including a shared native rendering surface for
@@ -23,7 +23,10 @@ consolidating their browser hosts no longer completes the viewer milestone.
 Bethesda's native renderer is the behavioral reference for shared rendering,
 including materials, animation, cameras and inspection. AWE remains the visual
 reference for the WinUI shell. Extract existing Bethesda mechanisms where reusable;
-keep engine-specific lighting and world interpretation in adapters.
+keep engine-specific lighting and world interpretation in adapters. Shared also
+serves future applications: reusable behavior may come from any tool, even with
+one current consumer. CorpusTool and DocumentMultitool may contribute components
+without expanding this program into their broader redesign or migration.
 
 The accepted [thumbnail and waveform scope](browser-thumbnail-waveform-scope.md)
 extends the existing program's milestones 3–6. List/Thumbnail modes, shared search,
@@ -57,10 +60,21 @@ build/interaction checks at meaningful integration boundaries. Do not repeat ful
 builds, PDB/source inventories, GUI probes or detailed evidence reports for every
 small edit. Full analyzer, callable-review, cross-platform and release checks
 remain application gates; this changes cadence, not acceptance requirements.
+Routine batches use a short working-state entry and workflow update, without new
+review JSON or validation documents. Use ordinary Git checkpoints; routine backup
+generations, clones, worktrees and payload copies remain suspended. Keep exact
+submodule pins now; validate optional package readiness after AWE's integration
+gates, with public publication separate.
 
 Native offscreen capture (Shared `af8e2c5`, AWE `5fa7300`) replaces the WebView renderer for
 admitted AWE `capture` inputs, with `--renderer auto` fallback. `CaptureAweCli2` matches the
 web captures on a door, animated and posed Granny model and Level1; see WORKING-STATE.md.
+The resumed capture batch repairs durable GPU/source ownership and retryable
+retirement, preserves multi-clip/framing behavior, and limits automatic fallback
+to clean unsupported/unavailable cases. These corrections are in progress; the
+earlier capture results do not validate them. Retiring browser callers requires
+parity for existing supported workflows beyond the sampled corpus. Richer BMT
+rendering remains in scope and becomes an AWE gate only where AWE requires it.
 
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
 scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,

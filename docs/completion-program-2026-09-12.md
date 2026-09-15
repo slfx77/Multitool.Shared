@@ -9,10 +9,11 @@ No earlier unfinished feature is removed by the handoff or this sequence.
 Current commits and edited files are listed in [WORKING-STATE.md](../WORKING-STATE.md).
 
 The September 14 [architecture review and serial application sequence](serial-application-migration.md)
-refines execution without replacing this plan: determine all four consumers'
-shared layout, behavior and adapter needs first; then finish AWE, Neversoft,
-Bethesda and Oregon Trail in order. The milestones below remain the coverage axes
-for each application pass. All original IDs and TB1–TB6 remain unchanged.
+refines execution without replacing this plan: the initial shared layout,
+behavior and adapter review is complete within its recorded static scope;
+finish AWE, Neversoft, Bethesda and Oregon Trail in order. The milestones below
+remain the coverage axes for each application pass. All original IDs and TB1–TB6
+remain unchanged.
 
 Earlier process-extraction checkpoints were Shared `d73979f` and NMT `640c6cbe`, with
 that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
@@ -26,7 +27,7 @@ The earlier AWT `54175f2` checkpoint retained its exact Shared `0aee567` pin and
 texture/filter, native and operation work. Each earlier build or runtime result
 retains its recorded source; these later candidates require current acceptance.
 
-## Current AWT native pilot evidence
+## Retained AWT native pilot evidence
 
 AWT `a58997c` / Shared `38179c8` passes locked Windows and portable builds,
 553 ordinary portable cases (191 skips), and the actual native opaque/unlit
@@ -44,18 +45,24 @@ all remaining M1–M6/TB1–TB6 work remain active. No publication is included.
 
 | Milestone | Remaining implementation and acceptance |
 | --- | --- |
-| 1. Preserve and reconcile | Capture complete tested application source with exact dependency pins while preserving original HEAD/index and unrelated edits. Retain source-bound receipts and refresh verified backups. |
+| 1. Preserve and reconcile | Capture complete tested application source with exact dependency pins while preserving original HEAD/index and unrelated edits. Retain source-bound receipts and ordinary Git checkpoints; routine backup generations remain suspended. |
 | 2. Builds and shell | Finish recursive locked builds/publishes; repair dependency configuration and NMT CLI compatibility; use shared bounded build coordination; complete native shell/styles and immediate localization adoption. |
 | 3. Browsing, media and operations | Consolidate actual browser/filter/gallery controllers; finish List/Thumbnail/search and bounded persistent cache, artwork/posters and waveforms; adopt shared executable operations, bounded decoding and single exporters. Finish Bethesda material preparation and adapter coverage. |
 | 4. Native viewers | Refresh current native readiness; implement AWT's parity route and native ASE adoption, then richer scenes and the other viewers. Complete material rendering, camera/inspection, native 2D maps, coordinate-aware focus, offscreen capture and idle portraits before retiring their old callers. |
 | 5. Domain presentation | Share records/text/scripts/characters/dialogue; preserve Bethesda's domain workflows and inventory rules; integrate immersive FO3/FNV playback, Skyrim FUZ/audio/lip and DialogueViews sidecars; finish applicable OTV and other dialogue paths. |
 | 6. Quality and rollout | Remove superseded copies after parity, fix actionable diagnostics/layering, refresh graphs and source-hashed callable reviews, complete documentation/provenance/licensing and measured performance work, and validate final platform publishes. Apply these checks throughout earlier milestones. |
 
-Build correctness and durable source checkpoints remain prerequisites. The current
-execution gate is the all-application architecture/layout review. After that,
-Shared implementation and fixture work support one active consumer migration,
-starting with AWT, then NMT, Bethesda and applicable OTV workflows. Other
-checkpoints remain pinned; each consumer retains an independent acceptance record.
+Build correctness and durable source checkpoints remain prerequisites. The
+all-application static architecture/layout review is complete; maintain its
+affected entries without restarting it. Shared implementation and fixture work
+support AWE's active migration, then NMT, Bethesda and applicable OTV workflows.
+Other checkpoints remain pinned; each consumer retains an independent acceptance
+record. The September 15 refinements in the linked serial plan preserve all
+scope while using focused checks, ordinary Git checkpoints and no routine backup,
+clone, worktree or payload-copy generations. Shared supports future applications;
+reusable implementations may come from any tool, even with one current consumer.
+Exact submodules remain the migration default, with optional package readiness
+after AWE and separate public publication.
 
 ## Fixed implementation boundaries
 

@@ -13,15 +13,26 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `782f833`, branch `work/video-batch-v1` | `Core/Documents`, `WinUI/Documents`, common strings and document tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5c6b6cd`, branch `migration/foundation-integration-v1`, Shared pin `782f833` | `Core/Presentation/Scripts`, `App/Tabs/ScriptsTab`, domain strings and adapter tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `782f833`, branch `work/video-batch-v1`; active edits | `Core/Models`, `Media/Models/Import`, `WinUI.Direct3D12/Scenes`, material probe and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `5c6b6cd`, branch `migration/foundation-integration-v1`, Shared pin `782f833`; active edits | `ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeModelPresenter`, `ModelsTab`, native/CLI capture and focused tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The two implementation checkouts are clean and committed. Main does not yet
+The listed commits are the last completed batch; the current GLB/material edits
+are not yet committed or validated. Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
+
+**Active batch: shared GLB import, native material rendering and AWE adoption.**
+Shared imports complete scenes directly, retaining authored morph defaults,
+animation, skins and default-scene identity. Native rendering adds an explicit
+metallic-roughness material profile, packed lighting maps and emission while
+retaining the existing Lambert path. AWE uses that shared scene for Models and
+capture, preserving original GLB bytes for export and explicit unsupported-format
+fallback. The next acceptance step is the focused import/pose/material and AWE
+compatibility checks, followed by native GPU pixels and actual AWE preview/capture.
+This batch remains in progress; other consumers retain their pins.
 
 **Latest completed batch: shared native structured details and AWE Scripts adoption.**
 Shared `782f833` and AWE `5c6b6cd` are committed; AWE pins that exact Shared

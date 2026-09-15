@@ -1,4 +1,5 @@
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -38,4 +39,9 @@ public sealed class NativeScenePresentation
     /// <remarks>The callback is synchronous and borrows no additional source owner. Null hides command copying.
     /// The presenter revokes it with this presentation; producers must capture immutable source options.</remarks>
     public Func<SceneCaptureState, string>? CreateCaptureCommand { get; init; }
+
+    /// <summary>Enables a derived geometry map in this exact world's explicit ground-plane coordinates.</summary>
+    /// <remarks>Null omits map mode. The adapter supplies units, axes and world/cell identity;
+    /// Shared projects the adopted scene and retains its actual inspection domain.</remarks>
+    public MapCoordinateSpace? MapCoordinates { get; init; }
 }

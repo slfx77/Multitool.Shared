@@ -39,6 +39,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private MapInputController? _input;
     private MapDocument? _document;
     private MapViewportState? _view;
+    private MapFocus? _pendingFocus;
     private IInspectionProvider<MapInspectionContext>? _provider;
     private Func<InspectionTarget, MapInspectionDetails>? _describe;
     private MapInspectionDetails? _details;
@@ -122,7 +123,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         var generation = ++_generation;
         _sourceCancellation = sourceCancellation; _document = document; _provider = provider; _describe = describe;
         _selection.Bind(document.Domain); InvalidateInspection(); _error = null;
-        if (!retain) { _selection.Clear(); _visible.Clear(); _fitToView = true; _view = null; _cursor = null; }
+        if (!retain) { _selection.Clear(); _visible.Clear(); _fitToView = true; _view = null; _pendingFocus = null; _cursor = null; }
         _visible.IntersectWith(document.Layers.Select(layer => layer.Id));
         foreach (var layer in document.Layers)
             if ((formerLayers is null || !formerLayers.Contains(layer.Id)) && layer.Visible) _visible.Add(layer.Id);
@@ -139,6 +140,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ++_generation; _sourceRegistration.Dispose(); _sourceRegistration = default;
         _sourceCancellation = default; _input?.Reset(); _layerFlyout.Hide(); ResetRenderer();
         _document = null; _provider = null; _describe = null; _view = null; _details = null; _cursor = null; _error = null; _inspectionError = null;
+        _pendingFocus = null;
         _selection.Bind(null); _visible.Clear(); _layerChoices.Children.Clear();
         SetLoading(false); RefreshSelection(); UpdateVisibility(); Invalidate();
     }
@@ -171,13 +173,19 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ? new MapFocus(document.Domain, document.Coordinates, view.Center, _selection.SelectedTarget) : null;
 
     /// <summary>Restores compatible shared focus, rejecting replaced sources or different coordinate frames.</summary>
-    /// <returns>True when the current document accepts the position and selection.</returns>
+    /// <returns>True when the current document accepts the position and selection, including before its first layout.</returns>
     public bool TryRestoreFocus(MapFocus focus)
     {
         ArgumentNullException.ThrowIfNull(focus);
-        if (!IsCurrent || _document is null || _view is null || !focus.IsCompatibleWith(_document)) return false;
-        _view = new MapViewportState(focus.Point, _view.Scale, _view.ViewportWidth, _view.ViewportHeight);
-        _fitToView = false; _selection.Select(focus.SelectedTarget); RefreshSelection(); Invalidate(); return true;
+        if (!IsCurrent || _document is null || !focus.IsCompatibleWith(_document)) return false;
+        if (_view is null) _pendingFocus = focus;
+        else
+        {
+            _pendingFocus = null;
+            _view = new MapViewportState(focus.Point, _view.Scale, _view.ViewportWidth, _view.ViewportHeight);
+            _fitToView = false;
+        }
+        _selection.Select(focus.SelectedTarget); RefreshSelection(); Invalidate(); return true;
     }
 
     /// <summary>Checks admission without treating a queued cancellation callback as a live source.</summary>
@@ -248,6 +256,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         if (_document is null || _surface.ActualWidth <= 0 || _surface.ActualHeight <= 0) return;
         _view = _fitToView || _view is null ? MapViewportState.Fit(_document.Bounds, _surface.ActualWidth, _surface.ActualHeight)
             : _view.Resize(_surface.ActualWidth, _surface.ActualHeight);
+        if (_pendingFocus is { } focus)
+        {
+            _pendingFocus = null;
+            if (IsCurrent && focus.IsCompatibleWith(_document))
+            {
+                _view = new MapViewportState(focus.Point, _view.Scale, _view.ViewportWidth, _view.ViewportHeight);
+                _fitToView = false;
+            }
+        }
         InvalidateInspection(); UpdateStatus();
     }
 
@@ -337,7 +354,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         if (_document is null) return;
         foreach (var layer in _document.Layers)
         {
-            var choice = new CheckBox { Content = layer.Label, Tag = layer.Id, IsChecked = _visible.Contains(layer.Id) };
+            var choice = new CheckBox { Content = LayerLabel(layer), Tag = layer.Id, IsChecked = _visible.Contains(layer.Id) };
             AutomationProperties.SetAutomationId(choice, "Map.Layer." + layer.Id);
             choice.Checked += LayerChanged; choice.Unchecked += LayerChanged; _layerChoices.Children.Add(choice);
         }
@@ -358,10 +375,18 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Updates common captions in place when the window's display language changes.</summary>
     private void LanguageChanged(object? sender, EventArgs args) => RefreshText();
 
+    /// <summary>Resolves shared labels while preserving uninterpreted application/source names.</summary>
+    /// <param name="layer">The current immutable layer and optional shared resource key.</param>
+    /// <returns>The current display caption; invariant layer identities never change with language.</returns>
+    private string LayerLabel(MapLayer layer) => layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label;
+
     /// <summary>Refreshes display strings, preserving canvas, camera, selection and application jobs.</summary>
     private void RefreshText()
     {
         _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        if (_document is { } document)
+            for (var index = 0; index < document.Layers.Count && index < _layerChoices.Children.Count; index++)
+                ((CheckBox)_layerChoices.Children[index]).Content = LayerLabel(document.Layers[index]);
         _fit.Content = _strings.GetString("Image.ZoomToFit"); _layers.Content = _strings.GetString("Map.Layers");
         _filtering.Content = _strings.GetString("Image.Filtering");
         ToolTipService.SetToolTip(_filtering, _strings.GetString("Image.FilteringHelp"));

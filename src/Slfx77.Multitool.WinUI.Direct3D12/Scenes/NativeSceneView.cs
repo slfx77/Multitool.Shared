@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Media;
 
@@ -101,6 +102,25 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     public bool TryInspect(NativeSceneCameraClickEventArgs click, InspectionTriangleFaces faces,
         InspectionMissBehavior missBehavior, CancellationToken cancellationToken = default) =>
         _controller.TryInspect(click, faces, missBehavior, cancellationToken);
+
+    /// <summary>Copies an owned bounded overview from the current coherent pose and exact native inspection mapping.</summary>
+    /// <param name="coordinates">The adapter's explicit world identity, units and plane axes.</param>
+    /// <param name="cancellationToken">Cancellation throughout projection and final source validation.</param>
+    /// <returns>Owned projected bounds and targets; no pose, provider, source lease or native resource escapes.</returns>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured or busy, or the native source/surface is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">The source, pose or camera changes before publication.</exception>
+    /// <remarks>Runs synchronously on the owning UI thread. The caller controls playback before capture;
+    /// current sky, billboard and flipbook presentation corrections are applied using the actual camera.</remarks>
+    public ScenePlanMapPresentation CreatePlanMap(MapCoordinateSpace coordinates, CancellationToken cancellationToken = default) =>
+        _controller.CreatePlanMap(coordinates, cancellationToken);
+
+    /// <summary>Restores a map selection to this exact live inspection domain, retaining bounded native selection history.</summary>
+    /// <param name="domain">The exact domain returned by this source's map projection.</param>
+    /// <param name="target">The selected occurrence, or null to select nothing while retaining history.</param>
+    /// <returns>False without mutation for canceled, replaced or foreign source mappings.</returns>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy or off the owning UI thread.</exception>
+    public bool TryRestoreInspection(InspectionDomain domain, InspectionTarget? target) =>
+        _controller.TryRestoreInspection(domain, target);
 
     /// <summary>Restores the latest previous target in the same exact source domain without resampling.</summary>
     /// <returns>Whether a previous target was restored.</returns>

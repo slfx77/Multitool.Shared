@@ -93,6 +93,29 @@ public sealed class MapCoordinateSpace
         return true;
     }
 
+    /// <summary>Moves a world point within the declared plane to new map coordinates while retaining its normal component.</summary>
+    /// <param name="world">Finite starting world point, which may lie above or below the plane.</param>
+    /// <param name="destination">Finite map coordinates in this exact frame.</param>
+    /// <param name="moved">The translated world point on success; the starting point on failure.</param>
+    /// <returns>False for absent mappings, invalid coordinates, or Float32 overflow.</returns>
+    /// <remarks>Both original and destination normal offsets are the same; no terrain or floor height is inferred.</remarks>
+    internal bool TryMoveInPlane(Vector3 world, MapPoint destination, out Vector3 moved)
+    {
+        moved = world;
+        if (!double.IsFinite(destination.X) || !double.IsFinite(destination.Y) || !TryFromWorld(world, out var current)) return false;
+        if (destination == current) return true;
+        var horizontal = HorizontalAxis!.Value;
+        var vertical = VerticalAxis!.Value;
+        var dx = destination.X - current.X;
+        var dy = destination.Y - current.Y;
+        var result = new Vector3((float)(world.X + dx * horizontal.X + dy * vertical.X),
+            (float)(world.Y + dx * horizontal.Y + dy * vertical.Y),
+            (float)(world.Z + dx * horizontal.Z + dy * vertical.Z));
+        if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z)) return false;
+        moved = result;
+        return true;
+    }
+
     /// <summary>Compares explicit frame identities and mapping values without equating unrelated source generations.</summary>
     public bool HasSameFrame(MapCoordinateSpace other) => other is not null &&
         string.Equals(WorldId, other.WorldId, StringComparison.Ordinal) &&

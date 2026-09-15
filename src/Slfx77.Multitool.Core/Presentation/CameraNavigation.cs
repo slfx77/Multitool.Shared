@@ -7,6 +7,26 @@ namespace Slfx77.Multitool.Core.Presentation;
 /// wheel gains, angular constraints, named views, game axes and collision rules remain caller policies.</remarks>
 public static class CameraNavigation
 {
+    /// <summary>Moves the pivot and eye together without changing the viewing basis, lens or navigation limits.</summary>
+    /// <param name="state">Required immutable source state.</param>
+    /// <param name="pivot">Finite destination pivot in the same document coordinates.</param>
+    /// <returns>A translated state, or the original state when its pivot is unchanged.</returns>
+    /// <exception cref="ArgumentException">The destination is invalid or rounded endpoints no longer preserve the viewing direction.</exception>
+    /// <exception cref="ArithmeticException">Translated coordinates or an eye satisfying the existing distance limits are unrepresentable.</exception>
+    /// <remarks>Eye-to-pivot displacement is accumulated in double precision and rounded only at the
+    /// destination. The same bounded neighbor admission as pan and dolly handles exact distance limits.
+    /// Forward, right, up, projection extent and clipping planes remain unchanged; no framing or terrain policy is applied.</remarks>
+    public static CameraNavigationState Recenter(CameraNavigationState state, Vector3 pivot)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        CameraMath.RequireFinite(pivot, nameof(pivot));
+        if (pivot == state.Pivot) return state;
+        var eye = RepresentEye(pivot.X + ((double)state.Pose.Position.X - state.Pivot.X),
+            pivot.Y + ((double)state.Pose.Position.Y - state.Pivot.Y),
+            pivot.Z + ((double)state.Pose.Position.Z - state.Pivot.Z), pivot, state.Limits);
+        return new CameraNavigationState(state, eye, pivot);
+    }
+
     /// <summary>Rotates the eye and current up basis around the pivot using an explicit world-space rotation.</summary>
     /// <param name="state">Required valid source state; it remains unchanged on success or failure.</param>
     /// <param name="rotation">Finite nonzero quaternion, normalized with scaled double arithmetic.</param>

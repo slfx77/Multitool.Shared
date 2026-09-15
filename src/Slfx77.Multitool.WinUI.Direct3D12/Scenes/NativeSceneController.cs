@@ -5,6 +5,7 @@ using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Media;
 using System.Numerics;
 
@@ -254,6 +255,98 @@ internal sealed class NativeSceneController : IAsyncDisposable
         {
             _inspecting = false;
             RefreshInspection();
+            if (inspection.DiffersFrom(previous)) QueueInspectionState();
+        }
+    }
+
+    /// <summary>Copies a bounded map from the coherent current sample under the existing synchronous inspection owner.</summary>
+    /// <param name="coordinates">Explicit world identity, units and plane supplied by the admitted scene adapter.</param>
+    /// <param name="cancellationToken">Additional cancellation observed through preparation and final publication.</param>
+    /// <returns>An owned map sharing the native provider's exact domain and node occurrences.</returns>
+    /// <exception cref="InvalidOperationException">The source, sample or active native surface is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">The source, sample or presentation changes before publication.</exception>
+    internal ScenePlanMapPresentation CreatePlanMap(MapCoordinateSpace coordinates, CancellationToken cancellationToken)
+    {
+        var inspection = RequireInspection();
+        ArgumentNullException.ThrowIfNull(coordinates);
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = RequirePrepared();
+        if (!IsInspectionSourceCurrent(request) || !CanPlay(request) ||
+            request.Viewport?.Session?.Surface is not { } surface || surface.PixelWidth == 0 || surface.PixelHeight == 0)
+            throw new InvalidOperationException("Map projection requires a current active native surface.");
+        RefreshInspection();
+        var previous = inspection.Snapshot();
+        _inspecting = true;
+        try
+        {
+            var prepared = request.Prepared!;
+            var playback = request.Playback!;
+            var viewport = request.Viewport!;
+            var session = viewport.Session!;
+            var appearance = playback.Appearance;
+            var width = surface.PixelWidth;
+            var height = surface.PixelHeight;
+            using var linked = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(request.Token, cancellationToken) : null;
+            var token = linked?.Token ?? request.Token;
+            token.ThrowIfCancellationRequested();
+            // No await, callbacks or message pumping may occur while this current sample is borrowed.
+            if (!IsInspectionSourceCurrent(request))
+                throw new OperationCanceledException("The map source changed before projection.", token);
+            var samples = prepared.Samples;
+            var revision = samples.Revision;
+            var pose = samples.Pose;
+            var normals = samples.Normals;
+            var poseVersion = pose.Version;
+            var normalVersion = normals.Version;
+            if (!samples.HasSample || revision <= 0 || !pose.HasPose || !normals.HasNormals ||
+                poseVersion <= 0 || normalVersion <= 0 || normals.PoseVersion != poseVersion ||
+                !ReferenceEquals(samples.Document, prepared.Document) || samples.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(pose.Document, prepared.Document) || pose.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Document, prepared.Document) || normals.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Instances, pose.Instances))
+                throw new InvalidOperationException("Map projection requires one complete coherent native pose.");
+            var map = inspection.CreatePlanMap(request, pose, coordinates, appearance.CreateFrame(width / (float)height), token);
+            token.ThrowIfCancellationRequested();
+            if (!IsInspectionSourceCurrent(request) || !CanPlay(request) ||
+                !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||
+                !ReferenceEquals(request.Viewport, viewport) || !ReferenceEquals(viewport.Session, session) ||
+                !ReferenceEquals(session.Surface, surface) || surface.PixelWidth != width || surface.PixelHeight != height ||
+                !ReferenceEquals(playback.Appearance, appearance) || !ReferenceEquals(prepared.Samples, samples) ||
+                samples.Revision != revision || !ReferenceEquals(samples.Pose, pose) || !ReferenceEquals(samples.Normals, normals) ||
+                pose.Version != poseVersion || normals.Version != normalVersion || normals.PoseVersion != poseVersion)
+                throw new OperationCanceledException("The map source, pose or camera changed before publication.", token);
+            token.ThrowIfCancellationRequested();
+            return map;
+        }
+        finally
+        {
+            _inspecting = false;
+            RefreshInspection();
+            if (inspection.DiffersFrom(previous)) QueueInspectionState();
+        }
+    }
+
+    /// <summary>Restores a map's exact native selection without reading pose data or replacing the inspection owner.</summary>
+    /// <param name="domain">The domain returned by this source's native map preparation.</param>
+    /// <param name="target">An exact domain occurrence, or null to retain history while selecting nothing.</param>
+    /// <returns>Whether the still-current source accepted the selection; stale or foreign inputs do not mutate it.</returns>
+    internal bool TryRestoreInspection(InspectionDomain domain, InspectionTarget? target)
+    {
+        var inspection = RequireInspection();
+        ArgumentNullException.ThrowIfNull(domain);
+        // Do not refresh stale state here: rejected foreign or queued-cancellation commands have no mutation authority.
+        if (_current is not { } request || !IsInspectionSourceCurrent(request)) return false;
+        var previous = inspection.Snapshot();
+        _inspecting = true;
+        try
+        {
+            if (!IsInspectionSourceCurrent(request)) return false;
+            return inspection.TryRestore(request, domain, target);
+        }
+        finally
+        {
+            _inspecting = false;
             if (inspection.DiffersFrom(previous)) QueueInspectionState();
         }
     }

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Windows.Foundation;
@@ -218,6 +219,27 @@ public sealed class NativeSceneCameraInput : IDisposable
         var surface = domain.Session.Surface ?? throw new InvalidOperationException("The viewport has no current surface.");
         PublishCamera(domain, binding, CameraViewCommands.Frame(_state!, bounds,
             (float)surface.PixelWidth / surface.PixelHeight, _state!.Limits.MinimumDistance));
+    }
+
+    /// <summary>Applies current-domain map focus through the existing camera command owner, preserving height and lens.</summary>
+    /// <param name="focus">The retained source-bound map center and optional selected placement.</param>
+    /// <param name="coordinates">The current adapter's explicit world/cell/plane declaration.</param>
+    /// <returns>False for stale input, a different frame, an inactive surface or an unrepresentable translation.</returns>
+    internal bool TryRestoreMapFocus(MapFocus focus, MapCoordinateSpace coordinates)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(focus);
+        ArgumentNullException.ThrowIfNull(coordinates);
+        if (_domain is not { } original || !IsBindingCurrent(original, _binding) ||
+            !_controller.CanNavigate(this, original) || _state is not { } previous) return false;
+        var inspection = _view.Inspection;
+        if (inspection.Domain is not { } domain ||
+            !focus.TryApplyToCamera(domain, coordinates, previous, out var candidate)) return false;
+        var input = BeginCameraCommand();
+        if (!ReferenceEquals(input, original) || !ReferenceEquals(previous, _state) ||
+            !ReferenceEquals(domain, _view.Inspection.Domain)) return false;
+        PublishCamera(input, _binding, candidate);
+        return ReferenceEquals(_state, candidate);
     }
 
     /// <summary>Retires transient input before admitting a command against the same active source and native surface.</summary>

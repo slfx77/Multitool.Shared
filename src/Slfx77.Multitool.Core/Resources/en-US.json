@@ -138,5 +138,19 @@
   "Map.InspectionFailed": "Inspection failed: {0}",
   "Map.RenderFailed": "Map preview failed: {0}",
   "Map.Coordinates": "{0:0.##}, {1:0.##} {2}",
-  "Map.WorldCoordinates": "World: {0:0.##}, {1:0.##}, {2:0.##}"
+  "Map.WorldCoordinates": "World: {0:0.##}, {1:0.##}, {2:0.##}",
+  "SceneMap.Scene": "3D",
+  "SceneMap.Map": "2D geometry",
+  "SceneMap.ViewMode": "Level view",
+  "SceneMap.Unavailable": "The 2D map is unavailable: {0}",
+  "SceneMap.GeometryLayer": "Geometry plan (untextured)",
+  "SceneMap.Node": "Node",
+  "SceneMap.NodeName": "Node {0}",
+  "SceneMap.Mesh": "Mesh",
+  "SceneMap.PoseVersion": "Pose version",
+  "SceneMap.Geometry": "Geometry",
+  "SceneMap.None": "None",
+  "SceneMap.ProjectedGeometry": "Projected triangles; no texture/alpha or 3D occlusion test",
+  "SceneMap.BoundsGeometry": "Projected triangles and {0} degenerate bounds markers; no texture/alpha or 3D occlusion test",
+  "SceneMap.ExcludedGeometry": "No visible non-sky footprint in this snapshot."
 }

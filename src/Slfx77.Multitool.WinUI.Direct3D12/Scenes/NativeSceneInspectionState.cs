@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 
@@ -65,6 +66,60 @@ internal sealed class NativeSceneInspectionState
         return changed;
     }
 
+    /// <summary>Prepares the one stable node mapping and optional rendering corrections for this source.</summary>
+    /// <param name="request">Exact source already validated by the native controller.</param>
+    /// <param name="pose">Borrowed current layout; the provider retains only its immutable mapping.</param>
+    /// <param name="cancellationToken">Combined source and caller cancellation.</param>
+    /// <exception cref="OperationCanceledException">The source changed or preparation was canceled.</exception>
+    internal void EnsureProvider(NativeSceneRequest request, ScenePoseWorkspace pose, CancellationToken cancellationToken)
+    {
+        if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_provider is not null) return;
+        var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
+            cancellationToken);
+        ScenePresentationWorkspace? presentation = null;
+        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
+            presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        _selection.Bind(provider.Domain);
+        _provider = provider;
+        _presentation = presentation;
+    }
+
+    /// <summary>Copies a bounded map using the same node targets and current rendering corrections as native inspection.</summary>
+    /// <param name="request">The current source owner, borrowed for this synchronous operation.</param>
+    /// <param name="pose">The coherent active pose, never retained by the returned map.</param>
+    /// <param name="coordinates">Explicit adapter-supplied world, units and axes.</param>
+    /// <param name="camera">The actual current appearance at the physical surface aspect.</param>
+    /// <param name="cancellationToken">Cancellation during mapping, correction and bounded projection.</param>
+    /// <returns>Owned projected bounds and exact immutable inspection targets.</returns>
+    internal ScenePlanMapPresentation CreatePlanMap(NativeSceneRequest request, ScenePoseWorkspace pose,
+        MapCoordinateSpace coordinates, CameraFrame camera, CancellationToken cancellationToken)
+    {
+        EnsureProvider(request, pose, cancellationToken);
+        if (_presentation is null)
+            return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, cancellationToken);
+        _presentation.Update(pose, camera, cancellationToken);
+        return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, _presentation, cancellationToken);
+    }
+
+    /// <summary>Restores an exact current-domain target without inventing geometric hit evidence.</summary>
+    /// <param name="request">The current native source owner.</param>
+    /// <param name="domain">The exact mapping retained by the source's map.</param>
+    /// <param name="target">The selected source occurrence, or null to select nothing while preserving history.</param>
+    /// <returns>False for a replaced, canceled or foreign mapping before changing selection.</returns>
+    internal bool TryRestore(NativeSceneRequest request, InspectionDomain domain, InspectionTarget? target)
+    {
+        if (!ReferenceEquals(_request, request) || request.Token.IsCancellationRequested ||
+            !ReferenceEquals(domain, _selection.Domain) ||
+            (target is not null && !ReferenceEquals(target.Domain, domain))) return false;
+        _selection.Select(target);
+        EvidenceClick = null;
+        return true;
+    }
+
     /// <summary>Prepares the stable mapping lazily and completes a callback-free synchronous geometric read.</summary>
     /// <param name="request">Exact source already validated by the native controller.</param>
     /// <param name="pose">Borrowed active position workspace.</param>
@@ -78,24 +133,12 @@ internal sealed class NativeSceneInspectionState
         long poseVersion, CameraFrame camera, Vector2 position, InspectionTriangleFaces faces,
         CancellationToken cancellationToken)
     {
-        if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
-        cancellationToken.ThrowIfCancellationRequested();
-        if (_provider is null)
-        {
-            var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
-                cancellationToken);
-            ScenePresentationWorkspace? presentation = null;
-            if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
-                presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
-            _selection.Bind(provider.Domain);
-            _provider = provider;
-            _presentation = presentation;
-        }
+        EnsureProvider(request, pose, cancellationToken);
         _presentation?.Update(pose, camera, cancellationToken);
-        var query = new SceneTriangleInspectionRequest(_provider.Domain, pose, poseVersion,
+        var provider = _provider!;
+        var query = new SceneTriangleInspectionRequest(provider.Domain, pose, poseVersion,
             camera.CreateRay(position), faces, _presentation, preferExternalHits: true);
-        return _provider.Query(query, cancellationToken);
+        return provider.Query(query, cancellationToken);
     }
 
     /// <summary>Applies an already completed batch using the existing cancellation and evidence semantics.</summary>

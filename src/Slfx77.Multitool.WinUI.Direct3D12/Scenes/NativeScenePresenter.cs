@@ -24,6 +24,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly NativeSceneAnimationControls _animationControls;
     private readonly NativeSceneCameraControls _cameraControls;
     private readonly NativeSceneRenderControls? _renderControls;
+    private readonly NativeSceneMapCoordinator? _mapCoordinator;
     private readonly Action<string, object>? _trace;
     private readonly IWindowWorkflowServices _window;
     private SceneDocument? _expectedDocument;
@@ -55,7 +56,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     public NativeScenePresenter(NativeSceneView view, TextBlock details,
         NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
         Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace = null)
-        : this(view, details, animationControls, cameraControls, graphics, window, trace, null, null, null)
+        : this(view, details, animationControls, cameraControls, graphics, window, trace, null, null, null, null)
     {
     }
 
@@ -70,7 +71,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         Action<NativeSceneInspectionSnapshot>? navigateSource = null)
         : this((preview ?? throw new ArgumentNullException(nameof(preview))).View, preview.InspectionText,
             preview.AnimationControls, preview.CameraControls, graphics, window, trace, preview.InspectionControls, navigateSource,
-            preview.RenderControls)
+            preview.RenderControls, preview)
     {
     }
 
@@ -81,11 +82,12 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="trace">Optional existing diagnostic callback.</param><param name="inspectionControls">The optional actual shared inspection panel.</param>
     /// <param name="navigateSource">Optional producer navigation; null hides the command.</param>
     /// <param name="renderControls">Optional shared fill controls in the preview's command row.</param>
+    /// <param name="preview">Optional shared composition supporting a source-bound geometry map.</param>
     private NativeScenePresenter(NativeSceneView view, TextBlock details,
         NativeSceneAnimationControls animationControls, NativeSceneCameraControls cameraControls,
         Direct3D12Graphics graphics, IWindowWorkflowServices window, Action<string, object>? trace,
         NativeSceneInspectionControls? inspectionControls, Action<NativeSceneInspectionSnapshot>? navigateSource,
-        NativeSceneRenderControls? renderControls)
+        NativeSceneRenderControls? renderControls, NativeScenePreview? preview)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(view);
@@ -115,6 +117,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, namedViewFront: -Vector3.UnitZ));
         _input.StateChanged += OnCameraChanged;
         _input.ClickRequested += OnClick;
+        if (preview is not null) _mapCoordinator = new NativeSceneMapCoordinator(preview, _input, window, trace);
         _view.StateChanged += OnStateChanged;
     }
 
@@ -151,6 +154,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(eyeHeight));
         var operation = ++_operation;
         ResetFailureObservation();
+        _mapCoordinator?.ClearBinding();
         _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
         _renderControls?.ClearBinding();
@@ -204,6 +208,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _adoptedRequest = _view.Snapshot.RequestIdentity;
         _adoptedOperation = operation;
         _adoptedCancellation = cancellationToken;
+        _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
         BindAnimations(sceneDocument, operation, cancellationToken);
         _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
         RequireCurrent(operation, cancellationToken);
@@ -333,7 +338,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         if (_disposed) return;
         if (!active) _renderControls?.CancelCapture();
-        _view.SetPresentationActive(active);
+        if (_mapCoordinator is null) _view.SetPresentationActive(active);
+        else _mapCoordinator.SetPresentationActive(active);
         _trace?.Invoke("presentation-active", new { active, cameraBound = _input.IsBound, _view.Snapshot.IsPlaying });
     }
 
@@ -345,6 +351,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var operation = ++_operation;
         ResetFailureObservation();
         _layoutCompletion?.TrySetCanceled();
+        _mapCoordinator?.ClearBinding();
         _input.ClearBinding();
         _inspectionControls?.ClearBinding();
         _cameraControls.ClearBinding();
@@ -541,6 +548,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             _input.StateChanged -= OnCameraChanged;
             _view.StateChanged -= OnStateChanged;
             List<Exception> failures = [];
+            try { _mapCoordinator?.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
             try { _inspectionControls?.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _cameraControls.Dispose(); }

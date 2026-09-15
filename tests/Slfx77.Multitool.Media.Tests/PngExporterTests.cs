@@ -9,6 +9,34 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks normalized PNG pixels, borrowed memory and destination commit behavior.</summary>
 public sealed class PngExporterTests
 {
+    /// <summary>Prepared PNG publication preserves the source bytes and requires explicit permission to replace existing output.</summary>
+    [Fact]
+    public async Task EncodedPublicationPreservesBytesAndExistingOutputOnFailure()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "multitool-png-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var token = TestContext.Current.CancellationToken;
+            byte[] pixels = [9, 18, 27, 36];
+            var encoded = PngExporter.Encode(new DecodedImage(1, 1, pixels), token);
+            var path = Path.Combine(root, "prepared.png");
+            byte[] previous = [1, 2, 3];
+            await File.WriteAllBytesAsync(path, previous, token);
+            await Assert.ThrowsAsync<IOException>(() => PngExporter.SaveEncodedAsync(encoded, path, false, token));
+            Assert.Equal(previous, await File.ReadAllBytesAsync(path, token));
+            using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+            await canceled.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                PngExporter.SaveEncodedAsync(encoded, path, true, canceled.Token));
+            Assert.Equal(previous, await File.ReadAllBytesAsync(path, token));
+            await PngExporter.SaveEncodedAsync(encoded, path, true, token);
+            Assert.Equal(encoded, await File.ReadAllBytesAsync(path, token));
+            Assert.Equal(path, Assert.Single(Directory.GetFiles(root)));
+        }
+        finally { RemoveFixture(root); }
+    }
+
     /// <summary>Encoding preserves row order, alpha, transparent RGB and a sliced caller-owned pixel buffer.</summary>
     [Fact]
     public void EncodingRoundTripsBorrowedPixelsWithoutChangingTheSource()

@@ -4,6 +4,7 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Operations;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -15,6 +16,24 @@ namespace Slfx77.Multitool.Media.Images;
 /// The explicit memory-returning APIs additionally retain a complete encoded PNG.</remarks>
 public static class PngExporter
 {
+    /// <summary>Publishes an already encoded PNG without changing its bytes or allocating another complete payload.</summary>
+    /// <param name="encoded">Producer-validated PNG bytes borrowed unchanged until completion.</param>
+    /// <param name="path">The caller's planned output path, including the filename.</param>
+    /// <param name="overwrite">Whether a completed output may replace an existing destination.</param>
+    /// <param name="cancellationToken">Cancellation during bounded copying and before publication.</param>
+    /// <returns>Completion after the shared staged writer commits the exact payload.</returns>
+    /// <remarks>The producer owns PNG validation. The shared stream publisher owns its 64 KiB buffer and temporary file;
+    /// no decode/re-encode cycle changes source metadata, palettes or ancillary chunks.</remarks>
+    public static async Task SaveEncodedAsync(byte[] encoded, string path, bool overwrite = true,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(encoded);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        using var source = new MemoryStream(encoded, writable: false);
+        await StagedStreamExport.WriteAsync(source, path, encoded.LongLength, overwrite,
+            cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Encodes away from the calling UI thread and commits a complete PNG beside its destination.</summary>
     /// <param name="image">Stable top-left RGBA pixels retained by the caller until completion.</param>
     /// <param name="path">The output path; missing parent directories are created.</param>

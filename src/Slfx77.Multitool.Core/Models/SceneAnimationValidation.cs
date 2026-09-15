@@ -62,12 +62,30 @@ internal static class SceneAnimationValidation
     internal static void ValidateMatrixTrack(SceneMatrixTrack track, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
-        ValidateTimes(track.Times, false, cancellationToken);
+        if (track.Interpolation is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd)
+            ValidateNativeMatrixTimes(track.Times, cancellationToken);
+        else
+            ValidateTimes(track.Times, false, cancellationToken);
         if (track.Matrices.Count != track.Times.Count) Fail("A matrix channel requires one complete matrix per key time.");
         foreach (var matrix in track.Matrices)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsFiniteAffine(matrix)) Fail("Matrix animation keys must be finite and affine.");
+        }
+    }
+
+    /// <summary>Preserves finite nondecreasing native knots, including repeated keys and times outside playback.</summary>
+    /// <param name="times">Source knots interpreted by next-key or native final-extrapolation policy.</param>
+    /// <param name="cancellationToken">Cancellation checked during key traversal.</param>
+    private static void ValidateNativeMatrixTimes(IReadOnlyList<float> times, CancellationToken cancellationToken)
+    {
+        if (times.Count == 0) Fail("Native matrix channels require at least one key.");
+        for (var index = 0; index < times.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var time = times[index];
+            if (!float.IsFinite(time) || (index > 0 && time < times[index - 1]))
+                Fail("Native matrix times must be finite and nondecreasing.");
         }
     }
 

@@ -7,7 +7,8 @@ public sealed class SceneMatrixTrack
 {
     /// <summary>Copies authored matrix keys without reducing them to translation, rotation and diagonal scale.</summary>
     /// <param name="nodeIndex">The exact target node.</param>
-    /// <param name="times">Finite nonnegative, strictly increasing seconds.</param>
+    /// <param name="times">Finite source seconds. NextKey and LinearExtrapolatedEnd permit nondecreasing knots
+    /// outside playback; other policies require nonnegative, strictly increasing times.</param>
     /// <param name="matrices">One authored finite affine matrix per time.</param>
     /// <param name="interpolation">The explicit matrix sampling and endpoint policy.</param>
     public SceneMatrixTrack(int nodeIndex, IEnumerable<float> times, IEnumerable<Matrix4x4> matrices,

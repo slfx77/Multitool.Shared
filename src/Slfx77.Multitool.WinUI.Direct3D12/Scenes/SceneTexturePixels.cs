@@ -15,7 +15,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// color and data roles use separate filtering interpretations while sharing the original level zero.</remarks>
 internal sealed class SceneTexturePixels
 {
-    private readonly IReadOnlyDictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>> _mipChains;
+    private readonly Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>> _mipChains;
     /// <summary>Retains only privately produced images and their exact document identity.</summary>
     /// <param name="pose">The validated pose workspace defining the selected material/image domain.</param>
     /// <param name="images">Private images indexed by original source image index.</param>

@@ -329,7 +329,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <param name="allocation">Preflighted source identity and native layout.</param>
     /// <param name="upload">The already mapped retained upload owner.</param>
     /// <param name="cancellationToken">Cancellation observed for every source row.</param>
-    private void WriteRows(SceneTextureAllocation allocation, SceneUploadBuffer upload, CancellationToken cancellationToken)
+    private static void WriteRows(SceneTextureAllocation allocation, SceneUploadBuffer upload, CancellationToken cancellationToken)
     {
         for (var mip = 0; mip < allocation.Mips.Count; mip++)
         {

@@ -57,9 +57,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             DecodedImage? image = null;
             try
             {
-                var camera = await Task.Run(() => SampleAndFrame(prepared, request, cancellationToken), cancellationToken)
-                    .ConfigureAwait(false);
-                var bgra = await InvokeAsync(() => RenderNative(prepared, request, camera, retirement, cancellationToken))
+                var bgra = await InvokeAsync(() => RenderNative(prepared, request, retirement, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height,
                     NativeSceneCapturePixels.ToStraightRgba(bgra, request.Width, request.Height));
@@ -107,7 +105,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     }
 
     /// <summary>Samples the requested pose and resolves the camera for the output aspect.</summary>
-    /// <param name="prepared">The exact prepared source, not yet borrowed by any GPU owner.</param>
+    /// <param name="prepared">The exact prepared source, borrowed by a renderer that has not yet drawn.</param>
     /// <param name="request">The validated capture request.</param>
     /// <param name="cancellationToken">Sampling and measurement cancellation.</param>
     /// <returns>The camera frame used for rendering.</returns>
@@ -133,15 +131,15 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <summary>Creates native owners, renders one frame, reads it back and proves retirement before release.</summary>
     /// <param name="prepared">The borrowed prepared source.</param>
     /// <param name="request">The validated capture request.</param>
-    /// <param name="camera">The resolved camera frame.</param>
     /// <param name="retirement">Receives whether the source may now be released.</param>
-    /// <param name="cancellationToken">Staging, recording and readback cancellation.</param>
+    /// <param name="cancellationToken">Sampling, staging, recording and readback cancellation.</param>
     /// <returns>Tightly packed top-down premultiplied sRGB BGRA8 pixels.</returns>
-    private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request, CameraFrame camera,
+    private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request,
         RetirementState retirement, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var device = AcquireDevice();
+        retirement.Proven = false;
         SceneRenderer? renderer = null;
         Direct3D12OffscreenTarget? target = null;
         Direct3D12TargetReadback? readback = null;
@@ -149,8 +147,13 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         byte[]? pixels = null;
         try
         {
+            // Construct against the prepared rest sample: the image bindings belong to that pose domain.
+            // Sampling publishes into the other workspace pair, which the renderer follows at draw time.
             renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
-                request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
+                request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
+                    request.BackgroundAlpha));
+            var camera = SampleAndFrame(prepared, request, cancellationToken);
+            renderer.SetParameters(request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
             target = new Direct3D12OffscreenTarget(device);
             readback = new Direct3D12TargetReadback(device);
             renderer.InitializeOffscreen(device);

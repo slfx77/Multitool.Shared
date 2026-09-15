@@ -20,6 +20,7 @@ internal sealed class SceneRenderParameters
         : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
             camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient)
     {
+        Camera = camera;
     }
 
     /// <summary>Validates and retains one complete camera, background and Lambert lighting sample.</summary>
@@ -53,6 +54,8 @@ internal sealed class SceneRenderParameters
 
     /// <summary>Gets the exact finite row-vector clip transform.</summary>
     internal Matrix4x4 ViewProjection { get; }
+    /// <summary>Gets the coherent camera basis required by view-dependent geometry, or null for legacy matrix-only callers.</summary>
+    internal CameraFrame? Camera { get; }
     /// <summary>Gets the world-space eye for transparent draw ordering.</summary>
     internal Vector3 Eye { get; }
     /// <summary>Gets a unit world-space forward direction for transparent draw ordering.</summary>

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -32,7 +33,15 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         _eyeHeight = eyeHeight;
         _stepHeight = maximumStepHeight;
         _maximumDistance = maximumRayDistance;
-        _query = new SceneSurfaceQuery(owner.GetCollisionPose(request, cancellationToken), maximumTriangles, cancellationToken);
+        var pose = owner.GetCollisionPose(request, cancellationToken);
+        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+        {
+            var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
+            _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken,
+                node => !presentation.IsSky(node) && !presentation.IsBillboard(node));
+        }
+        else _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken);
     }
 
     /// <summary>Actual posed triangles can supply ground heights; an individual query may have no floor.</summary>

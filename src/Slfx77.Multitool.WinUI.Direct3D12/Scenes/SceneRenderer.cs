@@ -22,6 +22,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneTexturePixels _pixels;
     private readonly SceneRenderBudget _budget;
     private readonly SceneDrawOrder _order;
+    private readonly ScenePresentationWorkspace? _presentation;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private SceneRenderParameters _parameters;
@@ -37,6 +38,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private bool _faulted;
     private bool _orderDirty = true;
     private long _sampleRevision;
+    private Matrix4x4 _skyProjection;
 
     /// <summary>Retains a source whose positions and normals are published together through two complete CPU pairs.</summary>
     /// <param name="samples">Borrowed complete sample owner; evaluation and rendering are serialized on the owning thread.</param>
@@ -74,7 +76,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _pixels = pixels;
         _budget = budget;
         _parameters = parameters;
-        _order = new SceneDrawOrder(pose);
+        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+        {
+            var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
+            if (pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) || presentation.IsBillboard(instance.NodeIndex)))
+            {
+                if (parameters.Camera is null)
+                    throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
+                _presentation = presentation;
+            }
+        }
+        _order = new SceneDrawOrder(pose, _presentation);
     }
 
     /// <summary>Gets readiness only after all native owners initialize; a failed frame permanently faults this owner.</summary>
@@ -101,6 +114,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(parameters);
+        if (_presentation is not null && parameters.Camera is null)
+            throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
         _parameters = parameters;
         _orderDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -175,7 +190,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
             if (_orderDirty)
             {
-                _order.Update(_parameters);
+                if (_presentation is not null)
+                {
+                    _presentation.Update(_pose, _parameters.Camera!);
+                    _skyProjection = SceneSkyProjection.Create(_parameters.Camera!);
+                }
+                _order.Update(_parameters, _presentation);
                 _orderDirty = false;
             }
             _targets!.Prepare(native, _budget.DepthBytes);
@@ -214,14 +234,26 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var material = primitive.MaterialIndex is { } materialIndex ? _pose.Document.Materials[materialIndex] : null;
         var alphaMode = material?.AlphaMode ?? SceneAlphaMode.Opaque;
         var status = _normals.GetStatus(instanceIndex);
-        var constants = new SceneShaderConstants(_parameters.ViewProjection, material?.BaseColor ?? Vector4.One,
-            _parameters.LightDirectionAndIntensity, _parameters.Ambient,
+        var sky = _presentation?.IsSky(instance.NodeIndex) == true;
+        var projection = sky ? _skyProjection : _parameters.ViewProjection;
+        // The correction is rigid. Rotating the world light into the original posed basis gives
+        // the same Lambert/normal-map result without copying vertices or changing authored bases.
+        var light = _parameters.LightDirectionAndIntensity;
+        if (sky || _presentation?.IsBillboard(instance.NodeIndex) == true)
+        {
+            var correction = _presentation!.GetWorldCorrection(instance.NodeIndex);
+            projection = correction * projection;
+            var direction = Vector3.TransformNormal(new Vector3(light.X, light.Y, light.Z), Matrix4x4.Transpose(correction));
+            light = new Vector4(direction, light.W);
+        }
+        var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
+            light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
                 status is SceneNormalStatus.Defined or SceneNormalStatus.Unlit ? 0 : 1),
             new Vector4(material?.NormalTexture is not null ? 1 : 0, material?.NormalScale ?? 1,
                 material?.OcclusionTexture is not null ? 1 : 0, material?.OcclusionStrength ?? 1));
         var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
-        commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding));
+        commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         var binding = _textures!.GetBinding(material?.Texture);

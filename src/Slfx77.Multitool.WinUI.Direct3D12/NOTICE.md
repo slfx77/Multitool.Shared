@@ -23,6 +23,14 @@ normalization, bump scale and back-face basis treatment. Game-specific DDS
 conventions, specular masks and lighting routes remain application adapters.
 The existing Bethesda attribution and license above also cover this extraction.
 
+The sky pass in `ScenePipelineResources` and the separate projection in
+`SceneSkyProjection` adapt Bethesda's `SkyGeometryRenderer12` and
+`WorldView3DControl.Frame` at `9f08c55d2631803a5e39f691e0ad71dc93c250cc`.
+Sky draws precede world geometry without depth testing or writes, retain depth
+clipping, and use perspective rays when the world view is orthographic. Authored
+AWE sky shapes remain unchanged; Bethesda's sphere normalization, weather and
+celestial layers remain explicit source policies.
+
 | Dependency | Version | Upstream source commit | License copy |
 | --- | --- | --- | --- |
 | Vortice.Direct3D12 | 3.8.2 | `6f9ca59c0c37f5178f15e7fa4e2cd197e4733d08` in Vortice.Windows | LICENSE.Vortice.txt |

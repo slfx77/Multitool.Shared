@@ -7,7 +7,7 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns one root signature and all twelve bounded alpha/culling/winding pipeline variants.</summary>
+/// <summary>Owns one root signature and bounded world/sky alpha, culling and winding pipeline variants.</summary>
 /// <remarks>The containing renderer retains this owner before Initialize. The borrowed device outlives
 /// every native pipeline; GPU users must retire before Dispose. All release actions are registered
 /// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
@@ -27,8 +27,8 @@ internal sealed class ScenePipelineResources : IDisposable
     internal const uint OcclusionTextureRootParameter = 5;
     /// <summary>Occlusion-map sampler table at s2.</summary>
     internal const uint OcclusionSamplerRootParameter = 6;
-    /// <summary>Three alpha modes times two sidedness modes times two winding modes.</summary>
-    internal const int PipelineCount = 12;
+    /// <summary>Two depth policies times three alpha modes times two sidedness modes times two winding modes.</summary>
+    internal const int PipelineCount = 24;
 
     /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
     private static readonly InputElementDescription[] VertexElements =
@@ -101,9 +101,12 @@ internal sealed class ScenePipelineResources : IDisposable
             {
                 for (var winding = 0; winding < 2; winding++)
                 {
-                    var index = GetPipelineIndex((SceneAlphaMode)alpha, sided != 0, winding != 0);
-                    _pipelines[index] = _device.Device.CreateGraphicsPipelineState(
-                        CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0, vertexShader, pixelShader));
+                    for (var sky = 0; sky < 2; sky++)
+                    {
+                        var index = GetPipelineIndex((SceneAlphaMode)alpha, sided != 0, winding != 0, sky != 0);
+                        _pipelines[index] = _device.Device.CreateGraphicsPipelineState(
+                            CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0, vertexShader, pixelShader, sky != 0));
+                    }
                 }
             }
         }
@@ -114,27 +117,29 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="alphaMode">Exactly Opaque, Mask or Blend.</param>
     /// <param name="doubleSided">Whether source material permits back-face fragments.</param>
     /// <param name="flipWinding">Known common rigid outer reflection; never inferred from an arbitrary skin joint.</param>
+    /// <param name="sky">Disables depth testing and writing for the camera-centered background pass.</param>
     /// <returns>The native pipeline retained until successful owner retirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
     /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on the wrong thread.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding)
+    internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding, bool sky = false)
     {
         VerifyReady();
-        return _pipelines[GetPipelineIndex(alphaMode, doubleSided, flipWinding)]!;
+        return _pipelines[GetPipelineIndex(alphaMode, doubleSided, flipWinding, sky)]!;
     }
 
-    /// <summary>Maps only the twelve declared material/rasterizer combinations into fixed ownership slots.</summary>
+    /// <summary>Maps the finite material/rasterizer/depth combinations into fixed ownership slots.</summary>
     /// <param name="alphaMode">Validated semantic alpha mode.</param>
     /// <param name="doubleSided">Whether back faces are retained.</param>
     /// <param name="flipWinding">Whether the baseline counterclockwise front convention is reversed.</param>
-    /// <returns>A slot in the inclusive range zero through eleven.</returns>
+    /// <param name="sky">Whether the draw uses the background depth policy.</param>
+    /// <returns>A slot in the inclusive range zero through twenty-three.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is outside the finite family.</exception>
-    private static int GetPipelineIndex(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding)
+    private static int GetPipelineIndex(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding, bool sky)
     {
         if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Blend)
             throw new ArgumentOutOfRangeException(nameof(alphaMode));
-        return (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
+        return (sky ? 12 : 0) + (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }
 
     /// <summary>Describes thirty-six root constants plus independent one-entry resource and sampler tables.</summary>
@@ -191,9 +196,10 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="flipWinding">Reverses the initial counterclockwise screen front convention.</param>
     /// <param name="vertexShader">Owned managed vertex bytecode retained through this synchronous native creation.</param>
     /// <param name="pixelShader">Owned managed pixel bytecode retained through this synchronous native creation.</param>
-    /// <returns>The complete fixed-function descriptor for one of twelve variants.</returns>
+    /// <param name="sky">Disables depth testing/writing, retaining BMT's authored-sky depth clipping policy.</param>
+    /// <returns>The complete fixed-function descriptor for one bounded variant.</returns>
     private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
-        bool flipWinding, byte[] vertexShader, byte[] pixelShader)
+        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky)
     {
         return new GraphicsPipelineStateDescription
         {
@@ -212,8 +218,8 @@ internal sealed class ScenePipelineResources : IDisposable
             },
             DepthStencilState = new DepthStencilDescription
             {
-                DepthEnable = true,
-                DepthWriteMask = alphaMode == SceneAlphaMode.Blend ? DepthWriteMask.Zero : DepthWriteMask.All,
+                DepthEnable = !sky,
+                DepthWriteMask = sky || alphaMode == SceneAlphaMode.Blend ? DepthWriteMask.Zero : DepthWriteMask.All,
                 DepthFunc = ComparisonFunction.LessEqual,
                 StencilEnable = false
             },

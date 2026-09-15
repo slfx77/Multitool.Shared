@@ -15,6 +15,7 @@ internal sealed class NativeSceneInspectionState
     private readonly InspectionSelection _selection;
     private NativeSceneRequest? _request;
     private SceneTriangleInspectionProvider? _provider;
+    private ScenePresentationWorkspace? _presentation;
 
     /// <summary>Allocates only bounded history and retains the explicit geometric provider limits.</summary>
     /// <param name="limits">Exact preparation, scan and result bounds.</param>
@@ -49,6 +50,7 @@ internal sealed class NativeSceneInspectionState
         _selection.Bind(null);
         EvidenceClick = null;
         _provider = null;
+        _presentation = null;
         _request = request;
         return changed;
     }
@@ -82,11 +84,17 @@ internal sealed class NativeSceneInspectionState
         {
             var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
                 cancellationToken);
+            ScenePresentationWorkspace? presentation = null;
+            if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+                presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _selection.Bind(provider.Domain);
             _provider = provider;
+            _presentation = presentation;
         }
+        _presentation?.Update(pose, camera, cancellationToken);
         var query = new SceneTriangleInspectionRequest(_provider.Domain, pose, poseVersion,
-            camera.CreateRay(position), faces);
+            camera.CreateRay(position), faces, _presentation);
         return _provider.Query(query, cancellationToken);
     }
 

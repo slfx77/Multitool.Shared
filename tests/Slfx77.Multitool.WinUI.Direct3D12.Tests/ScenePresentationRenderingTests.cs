@@ -1,0 +1,76 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Xunit;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
+
+/// <summary>Exercises background ordering and camera-dependent draw depths through real scene samples.</summary>
+public sealed class ScenePresentationRenderingTests
+{
+    /// <summary>Source instance identities after background and corrected transparent-depth ordering.</summary>
+    private static readonly int[] ExpectedDrawOrder = [2, 0, 1];
+
+    /// <summary>Background order is stable and blended world ordering uses the billboard's rendered orientation.</summary>
+    [Fact]
+    public void SkyPrecedesWorldAndBillboardDepthUsesPresentedPositions()
+    {
+        var token = TestContext.Current.CancellationToken;
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(new Vector3(4, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
+        var document = new SceneDocument("fixture", "view effects", [new SceneDefinition("scene", [0, 1, 2])],
+            [new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
+                 presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY)),
+             new SceneNode("world", Matrix4x4.CreateTranslation(-1, 0, 0), meshIndex: 0),
+             new SceneNode("sky root", Matrix4x4.Identity, [3], presentation: new SceneNodePresentation(isSky: true)),
+             new SceneNode("sky child", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
+            [new SceneMaterial("alpha", Vector4.One, alphaMode: SceneAlphaMode.Blend, unlit: true)], [], []);
+        var evaluator = new ScenePoseEvaluator(document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        var camera = new CameraFrame(new CameraPose(new Vector3(10, 0, 0), -Vector3.UnitX, Vector3.UnitY),
+            CameraLens.Perspective(MathF.PI / 3, 0.1f, 100), 1);
+        var presentation = new ScenePresentationWorkspace(document, 0, token);
+        presentation.Update(pose, camera, token);
+        var order = new SceneDrawOrder(pose, presentation);
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation);
+        Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
+    }
+
+    /// <summary>Orthographic world navigation retains perspective sky rays, including camera roll and translation.</summary>
+    [Fact]
+    public void OrthographicWorldUsesPerspectiveBackground()
+    {
+        var eye = new Vector3(30, 40, 50);
+        var camera = new CameraFrame(new CameraPose(eye, -Vector3.UnitZ, Vector3.UnitX),
+            CameraLens.Orthographic(50, 0.1f, 100), 1.5f);
+        var projection = SceneSkyProjection.Create(camera);
+        var near = Clip(eye + new Vector3(2, 1, -10), projection);
+        var far = Clip(eye + new Vector3(4, 2, -20), projection);
+        Assert.InRange(Vector2.Distance(near, far), 0, 0.00001f);
+        Assert.True(near.X < 0);
+        Assert.True(near.Y > 0);
+        var movedEye = eye + new Vector3(200, -50, 75);
+        var movedCamera = new CameraFrame(new CameraPose(movedEye, camera.Pose.Forward, camera.Pose.Up),
+            camera.Lens, camera.AspectRatio);
+        var moved = Clip(movedEye + new Vector3(2, 1, -10), SceneSkyProjection.Create(movedCamera));
+        Assert.InRange(Vector2.Distance(near, moved), 0, 0.00002f);
+    }
+
+    /// <summary>Converts one finite in-front world point into normalized clip coordinates.</summary>
+    /// <param name="point">A point strictly in front of the supplied camera.</param>
+    /// <param name="matrix">The actual row-vector projection used by the background draw.</param>
+    /// <returns>The divided X/Y coordinates without changing source position.</returns>
+    private static Vector2 Clip(Vector3 point, Matrix4x4 matrix)
+    {
+        var value = Vector4.Transform(new Vector4(point, 1), matrix);
+        Assert.True(value.W > 0);
+        return new Vector2(value.X / value.W, value.Y / value.W);
+    }
+}

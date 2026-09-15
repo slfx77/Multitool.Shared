@@ -78,6 +78,16 @@ acceptance remain open; see WORKING-STATE.md. Retiring browser callers requires
 parity for existing supported workflows beyond the sampled corpus. Richer BMT
 rendering remains in scope and becomes an AWE gate only where AWE requires it.
 
+Native wireframe is shared and adopted by AWE at Shared `fd2b5d3` / AWE `a57e112`.
+The existing preview header hosts the retained, localized toggle; cached pipelines
+preserve material/depth behavior and expose all triangle edges, following BMT's
+rasterization reference and AWE's existing wireframe behavior. All 64 focused
+native tests, 11 GPU cases and three live-trace tests pass. The actual Release
+GUI preserves source/camera/animation across fill changes, stops playback on
+navigation, retires source controls on refresh, and closes normally. Framing,
+simultaneous capture clips, live-view capture, maps, portraits and remaining
+renderer parity are still open; see WORKING-STATE.md for active checkouts.
+
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
 scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,
 filtered-all and malformed exports retain expected pixels and browser state.

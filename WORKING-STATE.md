@@ -9,7 +9,33 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: native capture ownership and compatibility repairs.**
+**Latest completed batch: shared native wireframe and AWE adoption.**
+Shared `fd2b5d3` and AWE `a57e112` are committed; AWE pins that Shared revision.
+`NativeSceneRenderControls` adds a retained, localized wireframe toggle to the
+existing camera header. Scene appearance and camera changes retain fill mode;
+cached native pipeline variants preserve existing material/depth behavior and
+show back-facing edges. BMT's `NavMeshRenderer12` supplies the rasterization
+reference and AWE's existing viewer supplies the all-mesh edge behavior.
+The active code is in Shared's `work/video-batch-v1` checkout at
+`.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/` and
+AWE's `migration/foundation-integration-v1` checkout at
+`C:/dev/Multitool-validation/20260912-integration/AweMultitool`.
+
+Checks: 64 focused native tests and all 11 GPU cases pass (five wireframe,
+six existing additive-material cases; 22 frames). AWE Release builds pass;
+the final GUI build has 12 warnings, none in changed files.
+The first GUI helper timed out because paused diagnostic events were buffered;
+the final trace proved successful wireframe presentation. AWE now flushes bounded
+diagnostic batches without changing renderer scheduling; all three trace tests
+pass, including observation before disposal. Actual AWE Level1 interaction passes
+paused fill changes with source/sample/camera retention, named camera commands,
+animated fill changes, navigation with stopped/reset playback and retained fill,
+source-refresh retirement, and normal exit. The wireframe screenshot was inspected.
+The helper's second attempt needed to wait for the native camera flyout; the third
+run completes all checks. Small logs/images are under `TestOutput/archive-waveform-20260914/`
+`Wireframe*` and `AweNativeWireframe*`; no payload or corpus copies were made.
+
+**Previous batch: native capture ownership and compatibility repairs.**
 Shared `7202556` and AWE `cf685ed` are committed, with AWE pinned to that exact
 Shared revision. `NativeSceneCapture` now retains native readers and the prepared
 source through uncertain retirement and failed disposal, reusing Shared's staged
@@ -33,7 +59,7 @@ new diagnostics were addressed before the final tests and consumer build.
 
 Next: continue AWE's native viewer gaps, using BMT's rendering implementations.
 Exact Three.js AABB/morph-envelope framing parity, simultaneous capture clips,
-native wireframe, offscreen/live-view capture acceptance, maps, portraits and the
+offscreen/live-view capture acceptance, maps, portraits and the
 remaining original milestones stay open. These focused checks do not prove native
 GPU failure injection, a D3D12 debug-layer pass or full renderer parity. Existing
 browser callers remain until their supported workflows pass native parity.

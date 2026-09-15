@@ -105,6 +105,17 @@ scale/shear tracks now use its existing matrix-animation extras. Jimmy renders
 textured; the biologist's unavailable texture decoder remains a gap. Higher-degree
 varying Granny 1 scale curves remain unsupported, and degree interpretation is
 inferred rather than independently engine-verified. Other consumers are unchanged.
+The next Shared increment (`1337518`) retains authored morph normal/tangent deltas,
+prepares complete skin-deformed bases in the existing sample owner, and uploads
+those exact vectors to the native renderer. Shared glTF output retains the same
+authored direction channels. Core/Media/native tests pass (746/432/157, with six
+Core and one Media skip). RTX 4080 captures pass 52 retained cases plus 18 material
+frames, including five influences and exact pixel restoration after reseeking.
+AWE `d68fc84` adopts this revision; its 721 portable tests pass (191 corpus skips).
+Release portable/GUI builds pass (46/19 warnings, zero errors), and the actual
+Jimmy native playback/seek/navigation/closure check passes on the built consumer.
+This shared capability does not complete additional game material adapters,
+metallic/specular lighting or game-specific skin-normal and DQS policies.
 Richer lighting, deformed normal bases, other animation families, Maps and broader
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

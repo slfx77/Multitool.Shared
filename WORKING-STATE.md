@@ -3,7 +3,30 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Latest completed batch: native Granny models and animation in AWE.**
+**Latest completed batch: deformed native material bases.**
+Shared `1337518` now retains authored morph normal/tangent deltas and complete
+skin-deformed tangents/bitangents in its existing sample owner. Native uploads
+consume those same published vectors; shared glTF export retains authored direction
+deltas. BMT's guarded tangent-space shader remains the rendering reference.
+
+Core passes 746 tests (six skips), Media 432 (one platform skip), and native policy
+157. The actual RTX 4080 run passes 52 retained captures plus 18 material captures,
+including single/five-joint skinning, normal/tangent morphs and exact rendered-pixel
+restoration after seeking. Normal shutdown releases all graphics ownership.
+The first run found an invalid five-joint test hierarchy; its common-root repair
+changes only the fixture. Runtime code tested at `5cb2a45` is unchanged by the
+subsequent documentation/fixture commits. AWE `d68fc84` adopts Shared `1337518`;
+its Release portable/GUI builds pass (46/19 warnings, zero errors), and its
+721 portable tests pass (191 corpus skips). Actual native Jimmy playback, paused
+seek/reseek, navigation reset and normal closure pass at that exact pin.
+
+Current files: Core `SceneMorphTarget`/validation, Media `SceneNormal*` and
+`SceneGltfBuilder`, Direct3D12 `SceneGeometryBuffers`, `SceneRenderer` and material
+admission. Missing direction channels retain the established position-only morph
+policy. Metallic/specular lighting, missing texture decoders and game-specific
+skin-normal/DQS behavior remain separate unfinished capabilities.
+
+**Previous completed batch: native Granny models and animation in AWE.**
 AWE `cd3e8f1` / Shared `7e436d3` adds one common ASE/Granny scene adapter,
 complete Granny 1 skin influences, native matrix timing, scale/shear tracks and
 explicit clip selection in the existing native Models presenter. Independent files
@@ -54,9 +77,9 @@ back-face handling and degenerate-basis fallback. Normal and occlusion maps use
 linear views; base color uses sRGB. A reused image is decoded/uploaded once.
 
 The native vertex path retains authored rigid tangent/bitangent transforms from
-the exact sampled pose. Normal maps without authored tangents, skinned/morphed
-normal maps, metallic/roughness and specular lighting still have explicit admission
-limits. Bethesda's engine-specific effects remain adapters and pending extraction.
+the exact sampled pose. At that checkpoint, normal maps without authored tangents, skinned/morphed
+normal maps, metallic/roughness and specular lighting had explicit admission limits.
+The latest batch above closes the authored deformed-basis limit. Bethesda's engine-specific effects remain adapters and pending extraction.
 This increment does not establish full Bethesda rendering parity.
 
 AWE Models admits unlit ASE opaque, cutout and blended materials through the
@@ -68,8 +91,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7e436d3`, branch `work/video-batch-v1` | Core matrix timing and affine transforms; shared native camera/rendering implementation |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `cd3e8f1`, branch `migration/foundation-integration-v1`, Shared pin `7e436d3` | Common model adapter, native presenter, Granny builders, Models opening/clip selection |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `1337518`, branch `work/video-batch-v1` | Core authored morph directions, Media evaluated bases/export, native upload/admission |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d68fc84`, branch `migration/foundation-integration-v1`, Shared pin `1337518` | Common model adapter, native presenter, Granny builders, Models opening/clip selection |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -78,6 +101,15 @@ branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- Deformed bases: Shared runtime `5cb2a45`, final fixture/docs `1337518`; AWE
+  `d68fc84` / Shared `1337518`. Core/Media/native suites pass, actual
+  `NativeBasisPixels2` passes all 70 captures and retirement, and
+  `AweNativeBasisAdoption1` passes the actual application playback lifecycle.
+  Build/test logs are the `NativeBasis*` directories under
+  `TestOutput/archive-waveform-20260914`. The initial Media build corrected only
+  test property names; the first GPU run corrected only a missing fixture skeleton
+  ancestor. Neither failure was waived or used as passing evidence.
 
 - AWE `cd3e8f1` / Shared `7e436d3`: Release portable build passes with 22
   warnings, GUI with 19 warnings, both zero errors. AWE passes 721 portable tests;
@@ -171,7 +203,7 @@ Grids/Scenes/Canvas exports, [Textures exports](docs/owned-export-jobs-20260914.
 
 Continue extracting Bethesda's reusable rendering and interaction mechanisms into
 Shared for AWE Models/Maps, preserving specialized effects in adapters. Complete
-richer lighting, deformed tangent bases, remaining skeletal/format fidelity and inspection
+richer lighting, remaining skeletal/format fidelity and inspection
 behavior, world collision adapters and capture before retiring corresponding fallback viewers. Domain presentation,
 remaining preview/recovery buffering and application acceptance remain unfinished.
 

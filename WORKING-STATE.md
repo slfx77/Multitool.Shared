@@ -13,19 +13,53 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `74f0627`, branch `work/video-batch-v1`; committed | `Core/Maps/ScenePlanMap*`, `MapFocus`, `CameraNavigation*`, native scene map coordinator/presenter/inspection, `MapPreviewControl` and focused tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `76a3146`, branch `migration/foundation-integration-v1`, Shared pin `74f0627`; committed and clean | `NativeModelPresenter`, `LevelsTab`, `Core/Presentation/Maps/LevelMapCoordinates` and adapter tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `5e770f7`, branch `work/video-batch-v1`; committed and clean | `Core/Presentation/PortraitFraming`, `PortraitRegion`, native `NativeSceneThumbnailProducer`, common strings and framing tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `2db1718`, branch `migration/foundation-integration-v1`, Shared pin `5e770f7`; committed and clean | `ModelsTab`, `ModelThumbnailTile`, `ModelThumbnailSession`, `ModelThumbnailSource`, `ModelPreviewBuilder`, `MainWindow` and GLB preparation tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current plan-map/focus changes are committed. Focused Core/AWE checks and the
-consumer Windows build pass; map switching and source replacement pass in the
-actual application. Window visual acceptance remains open. Main does not yet
+The current Models gallery and thumbnail changes are committed. The 11 portable
+framing checks, five AWE preparation checks, final Windows build and actual gallery
+interaction pass. Next implementation: verified AWE idle/face bindings and complete
+companion-aware thumbnail identities. Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: shared native level plan maps and 2D/3D focus.**
+**Active batch: shared native model thumbnails and AWE Models browsing.**
+Shared `5cf5469` adds a reusable native thumbnail producer and portable orthographic
+isometric portrait framing with explicit face/region inputs and complete actor
+clipping. It reuses the existing capture owner and 512 MiB application cache;
+callers without complete content identity can use bounded session caching.
+Shared `5e770f7` clarifies the unbound model-pose fallback text.
+
+AWE `07ad268` adopts the existing shared List/Thumbnail gallery and search in
+Models, retaining the original selected model independently of visibility.
+Game-specific preparation moves from the pane to `ModelPreviewBuilder`; thumbnail
+decoding uses independent resolver contexts and drains source/native ownership.
+Only self-contained GLB thumbnails currently persist, using a same-read source
+hash. Other formats retain bounded session caching until companion manifests
+exist. Images use the authored base/rest pose and full-model framing; verified
+idle, face anchors, resolved equipment and actor labels remain TB4 work.
+AWE `2db1718` fixes the two newly introduced cancellation diagnostics.
+
+The 11 framing tests pass at Shared `5cf5469`; five AWE preparation tests pass at
+`2db1718` / `5e770f7`, including unchanged raw GLB export bytes. The final Windows
+Release build passes at that same commit/pin with 14 warnings, no errors and no
+new thumbnail diagnostics. This incremental build's warning count does not replace
+the wider dependency-build baseline. `ModelThumbnailsGui02` passes actual Models
+List/Thumbnail switching, visible 96-pixel artwork, complete accessible metadata,
+search hiding/restoration, exact preview request/camera retention and Settings
+stop/reset. Original resolved view mode/query are restored, exit is zero and
+window-owner cleanup reports no failures. The uniquely identified 96×96 cache
+entry was decoded and visually inspected: a centered, fully framed isometric cube.
+This is thumbnail pixel evidence, not window visual acceptance or an actor fixture.
+The first helper run failed on an incorrect UI Automation API call, corrected
+without an application change. Small receipts remain under
+`TestOutput/archive-waveform-20260914/Portrait*` and `ModelThumbnails*`; no new
+backup or payload copies were created.
+
+**Previous batch: shared native level plan maps and 2D/3D focus.**
 Shared `898808e` builds an untextured native plan map from the current posed scene,
 retaining the original inspection domain and placement occurrences. Map picks
 distinguish projected triangle hits from degenerate bounds fallbacks; they do not

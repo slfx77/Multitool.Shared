@@ -66,7 +66,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current native map/focus batch is implemented at Shared `898808e`, with the
+The current Models thumbnail batch is committed at Shared `5e770f7` / AWE
+`2db1718`. Shared owns reusable native capture/cache production and explicit
+portrait framing; AWE Models adopts shared List/Thumbnail/search controls and
+extracts its game-specific preparation from the pane. Selected preview identity
+survives visibility changes. GLB uses persistent same-read content identity;
+companion-dependent formats currently use bounded session caching. Eleven framing
+and five AWE preparation checks pass, along with the final Windows Release build
+and actual gallery mode/search/preview-retention checks. Settings stops and resets
+animation; the application closes normally. A uniquely identified native cached
+thumbnail was visually inspected. This supplies full-model base/rest thumbnails, not verified idle
+actor portraits. Face/idle/equipment adapters and complete persistent identities
+remain open. WORKING-STATE.md identifies the current files and exact evidence.
+
+The preceding native map/focus batch is implemented at Shared `898808e`, with the
 test-fixture correction at `318c759` and 27 passing focused Core checks. AWE
 `b613b05` adopts it only for native OMT/GAM Levels; its adapter supplies the explicit
 scene X/Z plane while Shared retains original placement/domain identities, map

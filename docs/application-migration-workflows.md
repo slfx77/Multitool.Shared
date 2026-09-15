@@ -84,9 +84,16 @@ preserve material/depth behavior and expose all triangle edges, following BMT's
 rasterization reference and AWE's existing wireframe behavior. All 64 focused
 native tests, 11 GPU cases and three live-trace tests pass. The actual Release
 GUI preserves source/camera/animation across fill changes, stops playback on
-navigation, retires source controls on refresh, and closes normally. Framing,
-simultaneous capture clips, live-view capture, maps, portraits and remaining
-renderer parity are still open; see WORKING-STATE.md for active checkouts.
+navigation, retires source controls on refresh, and closes normally.
+
+Shared `9934e1f` / AWE `b9d811a` add simultaneous weighted capture clips through
+the existing pose/normal pipeline and preserve source-specific capture bounds.
+All 159 focused tests pass, plus portable/Windows builds and eight actual native/
+web captures: a two-clip GR2 at one/three seconds, animated ASE and a textured OMT
+door. Measured subject bounds agree within one pixel; all images were inspected.
+Conflicting matrix/TRS ownership remains an explicit pre-render fallback.
+Full framing parity, live-view capture, maps, portraits and remaining renderer
+work stay open; see WORKING-STATE.md for active checkouts and limits.
 
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their
 scoped integration check at AWE `e3a6049` / Shared `b5e4135`. Selected, shown,

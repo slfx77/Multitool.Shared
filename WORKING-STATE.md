@@ -9,7 +9,37 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: shared native wireframe and AWE adoption.**
+**Latest completed batch: simultaneous native capture clips and AWE framing compatibility.**
+Shared `9934e1f` and AWE `b9d811a` are committed; AWE pins that exact Shared revision.
+The existing Core pose evaluator blends independently timed, weighted layers per
+property, including quaternion rotation, full matrices and morphs. Skin influences,
+copied layer identities and atomic publication remain intact. Scratch and layer
+capacity are budgeted; static/empty workspace budgets remain unchanged. Media
+publishes mixed positions and normals together, and native capture owns copied
+layer requests. AWE supplies every clip with its own loop time. Conflicting
+matrix/TRS ownership is rejected before execution, preserving fallback admission.
+
+`CaptureSceneBounds` caches source-specific local boxes and loader morph envelopes,
+retaining ASE unused vertices, legacy material grouping, posed skin bounds, sky
+exclusion and sprite/hidden-flipbook inclusion. Shared owns sampling; AWE retains
+its capture clock/framing policy.
+
+Checks: 58 pose, 49 paired-sample/normal, 26 native capture and 26 AWE capture tests
+pass. Portable and Windows Release builds pass; the GUI build has 13 warnings,
+none in changed files. A generated 4,840-byte GR2 supplies two looping clips on
+the existing biologist model. Native/web CLI captures at one/three seconds,
+animated ASE and a textured OMT door all exit zero (eight runs). All images were
+inspected. Above the web HUD, subject bounds differ by at most one pixel and
+silhouette overlap is 98.0–99.4%; the native character changes 4,349 pixels between
+sampled times. Logs/images are under `TestOutput/archive-waveform-20260914/`
+`CaptureLayers*`; no corpus/payload copies or backup generations were created.
+
+Next: continue AWE live-view capture and remaining native viewer workflows.
+Legacy GLB morph welding/degenerate-triangle framing differences, mixed matrix/TRS
+ownership, richer fidelity, maps and portraits remain open. These captures do not
+establish whole-corpus parity or retire all browser callers.
+
+**Previous batch: shared native wireframe and AWE adoption.**
 Shared `fd2b5d3` and AWE `a57e112` are committed; AWE pins that Shared revision.
 `NativeSceneRenderControls` adds a retained, localized wireframe toggle to the
 existing camera header. Scene appearance and camera changes retain fill mode;
@@ -57,9 +87,8 @@ fallback. Small logs/images are under `TestOutput/archive-waveform-20260914/`
 `CaptureRepair*`; no payload or corpus copies were made. The first policy build's
 new diagnostics were addressed before the final tests and consumer build.
 
-Next: continue AWE's native viewer gaps, using BMT's rendering implementations.
-Exact Three.js AABB/morph-envelope framing parity, simultaneous capture clips,
-offscreen/live-view capture acceptance, maps, portraits and the
+Continue AWE's native viewer gaps, using BMT's rendering implementations.
+Full offscreen/live-view capture acceptance, maps, portraits and the
 remaining original milestones stay open. These focused checks do not prove native
 GPU failure injection, a D3D12 debug-layer pass or full renderer parity. Existing
 browser callers remain until their supported workflows pass native parity.

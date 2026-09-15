@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Core.Inspection;
 /// <summary>Queries complete posed world triangles with one selectable target per original node placement.</summary>
 /// <remarks>This geometric provider ignores material/vertex/texture alpha, application visibility,
 /// renderer DoubleSided/reflection policy and object occlusion. Optional presentation applies the
-/// exact camera correction and excludes sky. It adds no collision/bounds fallback.
+/// exact camera correction and excludes sky and inactive flipbook subtrees. It adds no collision/bounds fallback.
 /// Callers serialize pose reads with sampling and retirement; local versions are not lifetime locks.
 /// Preparation costs O(instances); querying costs O(instances + triangles + hits log hits), with
 /// O(hits) temporary/result storage. All counts are bounded by explicit limits; no vertex copy is made.</remarks>
@@ -120,7 +120,9 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var instance = _instances[instanceIndex];
-                if (context.Presentation?.IsSky(instance.NodeIndex) == true) { instanceIndex++; continue; }
+                if (context.Presentation is { } presentation &&
+                    (presentation.IsSky(instance.NodeIndex) || !presentation.IsVisible(instance.NodeIndex)))
+                { instanceIndex++; continue; }
                 var correction = context.Presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
                 var corrected = correction != Matrix4x4.Identity;
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];

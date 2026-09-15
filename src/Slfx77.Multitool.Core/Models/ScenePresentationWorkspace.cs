@@ -18,6 +18,9 @@ public sealed class ScenePresentationWorkspace
     private readonly bool[] _selected;
     private readonly bool[] _sky;
     private readonly bool[] _billboard;
+    private readonly bool[] _flipbook;
+    private bool[] _visible;
+    private bool[] _workingVisible;
     private Matrix4x4[] _world;
     private Matrix4x4[] _corrections;
     private Matrix4x4[] _workingWorld;
@@ -48,9 +51,9 @@ public sealed class ScenePresentationWorkspace
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
         cancellationToken.ThrowIfCancellationRequested();
-        // Four matrix banks (256), traversal/masks (11), queue/animation scratch (5):
-        // round upward to reserve 320 bytes per node without relying on managed array header sizes.
-        BufferByteCount = checked(320L * document.Nodes.Count);
+        // Four matrix banks, traversal and visibility masks, plus bounded group/index/DFS scratch.
+        // Reserve conservatively per node; no frame-count-sized allocation occurs before membership is checked.
+        BufferByteCount = checked(384L * document.Nodes.Count);
         if (BufferByteCount > maximumBytes) throw new InvalidOperationException("Scene presentation storage budget exceeded.");
         SceneValidation.Validate(document, cancellationToken);
         Document = document;
@@ -62,11 +65,15 @@ public sealed class ScenePresentationWorkspace
         _selected = new bool[count];
         _sky = new bool[count];
         _billboard = new bool[count];
+        _flipbook = new bool[count];
+        _visible = new bool[count];
+        _workingVisible = new bool[count];
         _world = new Matrix4x4[count];
         _corrections = new Matrix4x4[count];
         _workingWorld = new Matrix4x4[count];
         _workingCorrections = new Matrix4x4[count];
         PrepareHierarchy(cancellationToken);
+        ValidateFlipbooks(cancellationToken);
         ValidateEffects(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -77,7 +84,7 @@ public sealed class ScenePresentationWorkspace
     public int SceneIndex { get; }
     /// <summary>A conservative bound on owned numeric payload including constructor scratch, excluding headers and source validation.</summary>
     public long BufferByteCount { get; }
-    /// <summary>Whether selected indexed geometry remains after excluding complete sky and billboard subtrees.</summary>
+    /// <summary>Whether selected indexed geometry remains after excluding complete sky, billboard and flipbook subtrees.</summary>
     public bool HasFrameableGeometry { get; private set; }
     /// <summary>The borrowed exact pose of the last successful update, or null before publication.</summary>
     public ScenePoseWorkspace? Pose { get; private set; }
@@ -95,6 +102,19 @@ public sealed class ScenePresentationWorkspace
     /// <summary>Returns whether the original node inherits a selected billboard subtree.</summary>
     /// <param name="nodeIndex">Exact document node index.</param><returns>True for a billboard and all its descendants.</returns>
     public bool IsBillboard(int nodeIndex) => _billboard[RequireIndex(nodeIndex)];
+
+    /// <summary>Returns whether the original node belongs to a selected flipbook member's subtree.</summary>
+    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes.</returns>
+    public bool IsFlipbook(int nodeIndex) => _flipbook[RequireIndex(nodeIndex)];
+
+    /// <summary>Returns the published inherited visibility for this exact pose and camera revision.</summary>
+    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes or an inactive frame ancestor.</returns>
+    /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
+    public bool IsVisible(int nodeIndex)
+    {
+        RequireCurrent();
+        return _visible[RequireIndex(nodeIndex)];
+    }
 
     /// <summary>Returns the final camera-presented node transform without applying it to already-world-space vertices.</summary>
     /// <param name="nodeIndex">Exact document node index.</param><returns>The source world matrix followed by its presentation correction.</returns>
@@ -133,12 +153,16 @@ public sealed class ScenePresentationWorkspace
         try
         {
             var poseVersion = pose.Version;
+            var sampleTime = pose.SampleTimeSeconds;
             var nextVersion = checked(Version + 1);
             foreach (var index in _order)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var sourceWorld = pose.WorldMatrices.Span[index];
                 var parent = _parents[index];
+                var frame = Document.Nodes[index].Presentation?.Flipbook;
+                _workingVisible[index] = _selected[index] && (parent < 0 || _workingVisible[parent]) &&
+                    (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
                     correction *= Matrix4x4.CreateTranslation(camera.Pose.Position);
@@ -162,6 +186,7 @@ public sealed class ScenePresentationWorkspace
             if (pose.Version != poseVersion) throw new InvalidOperationException("The pose changed during presentation update.");
             (_world, _workingWorld) = (_workingWorld, _world);
             (_corrections, _workingCorrections) = (_workingCorrections, _corrections);
+            (_visible, _workingVisible) = (_workingVisible, _visible);
             Pose = pose;
             PoseVersion = poseVersion;
             Camera = camera;
@@ -170,7 +195,7 @@ public sealed class ScenePresentationWorkspace
         finally { Volatile.Write(ref _updating, 0); }
     }
 
-    /// <summary>Measures ordinary geometry for presentation framing, excluding complete sky and billboard subtrees.</summary>
+    /// <summary>Measures stable ordinary geometry for framing, excluding sky, billboard and all flipbook frame subtrees.</summary>
     /// <param name="pose">A complete borrowed pose of this exact selected scene; no camera update is required.</param>
     /// <param name="cancellationToken">Cancellation checked during indexed bounds traversal.</param>
     /// <returns>Finite bounds or null when all selected geometry is presentation-only.</returns>
@@ -215,6 +240,7 @@ public sealed class ScenePresentationWorkspace
             _sky[index] = _selected[index] && (presentation?.IsSky == true || parent >= 0 && _sky[parent]);
             _billboard[index] = _selected[index] && (presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane ||
                 parent >= 0 && _billboard[parent]);
+            _flipbook[index] = _selected[index] && (presentation?.Flipbook is not null || parent >= 0 && _flipbook[parent]);
             foreach (var child in Document.Nodes[index].Children) pending.Enqueue(child);
         }
     }
@@ -241,7 +267,7 @@ public sealed class ScenePresentationWorkspace
                 (trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0);
             _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
             if (!_selected[index]) continue;
-            if (!_sky[index] && !_billboard[index] && node.MeshIndex is { } mesh)
+            if (!_sky[index] && !_billboard[index] && !_flipbook[index] && node.MeshIndex is { } mesh)
                 foreach (var primitive in Document.Meshes[mesh].Primitives)
                 {
                     token.ThrowIfCancellationRequested();
@@ -284,5 +310,65 @@ public sealed class ScenePresentationWorkspace
 
     /// <summary>Excludes camera-dependent subtrees while retaining ordinary authored geometry bounds.</summary>
     /// <param name="nodeIndex">An admitted pose instance's source node.</param><returns>Whether it contributes to framing.</returns>
-    private bool IncludeBoundsNode(int nodeIndex) => !_sky[nodeIndex] && !_billboard[nodeIndex];
+    private bool IncludeBoundsNode(int nodeIndex) => !_sky[nodeIndex] && !_billboard[nodeIndex] && !_flipbook[nodeIndex];
+
+    /// <summary>Validates selected groups with O(nodes) bookkeeping before allocating any count-indexed frame mask.</summary>
+    /// <param name="token">Cancellation checked per source member, frame and hierarchy transition.</param>
+    /// <exception cref="NotSupportedException">A group is inconsistent, incomplete, duplicated, nested within itself or unrepresentable on the native clock.</exception>
+    private void ValidateFlipbooks(CancellationToken token)
+    {
+        var groups = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        for (var index = 0; index < Document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!_selected[index] || Document.Nodes[index].Presentation?.Flipbook is not { } frame) continue;
+            var nativePeriod = (float)frame.PeriodSeconds;
+            if (!float.IsFinite(nativePeriod) || nativePeriod <= 0)
+                throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' has no positive finite Float32 clock period.");
+            if (!groups.TryGetValue(frame.GroupIdentity, out var members))
+            {
+                members = [];
+                groups.Add(frame.GroupIdentity, members);
+            }
+            else
+            {
+                var first = Document.Nodes[members[0]].Presentation!.Flipbook!;
+                if (frame.FrameCount != first.FrameCount || !frame.PeriodSeconds.Equals(first.PeriodSeconds))
+                    throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' has inconsistent counts or authored periods.");
+            }
+            members.Add(index);
+        }
+        foreach (var (identity, members) in groups)
+        {
+            token.ThrowIfCancellationRequested();
+            var count = Document.Nodes[members[0]].Presentation!.Flipbook!.FrameCount;
+            if (members.Count != count)
+                throw new NotSupportedException($"Flipbook group '{identity}' requires {count} unique frames but has {members.Count} members.");
+            var seen = new bool[count];
+            foreach (var index in members)
+            {
+                token.ThrowIfCancellationRequested();
+                var frame = Document.Nodes[index].Presentation!.Flipbook!;
+                if (seen[frame.FrameIndex]) throw new NotSupportedException($"Flipbook group '{identity}' repeats frame {frame.FrameIndex}.");
+                seen[frame.FrameIndex] = true;
+            }
+        }
+        if (groups.Count == 0) return;
+        var active = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<(int Node, bool Exit)>();
+        foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices) pending.Push((root, false));
+        while (pending.TryPop(out var item))
+        {
+            token.ThrowIfCancellationRequested();
+            var node = Document.Nodes[item.Node];
+            if (node.Presentation?.Flipbook is { } frame)
+            {
+                if (item.Exit) { active.Remove(frame.GroupIdentity); continue; }
+                if (!active.Add(frame.GroupIdentity))
+                    throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' contains nested members that cannot be visible together.");
+                pending.Push((item.Node, true));
+            }
+            foreach (var child in node.Children) pending.Push((child, false));
+        }
+    }
 }

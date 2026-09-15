@@ -12,10 +12,17 @@ internal static class SceneAnimationValidation
     /// <param name="cancellationToken">Cancellation observed throughout channel and key traversal.</param>
     internal static void Validate(SceneDocument document, int[] targetCounts, CancellationToken cancellationToken)
     {
+        var hasFlipbook = false;
+        foreach (var node in document.Nodes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            hasFlipbook |= node.Presentation?.Flipbook is not null;
+        }
         foreach (var animation in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0)
+            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
+                !(hasFlipbook && animation.DurationSeconds is > 0))
                 Fail("Animation clips require at least one channel.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
                 Fail("An authored clip duration must be finite and nonnegative.");

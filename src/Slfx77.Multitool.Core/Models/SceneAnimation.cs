@@ -10,7 +10,9 @@ public sealed class SceneAnimation
     /// <param name="transformTracks">Channels targeting authored translation, rotation or scale; null supplies none.</param>
     /// <param name="matrixTracks">Full local-matrix channels with explicit interpolation policies; null supplies none.</param>
     /// <param name="durationSeconds">Optional authored duration, retained independently from channel key times.</param>
-    /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.</remarks>
+    /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.
+    /// An empty-channel clip requires a positive explicit duration and typed flipbook content; it supplies
+    /// the existing scene clock without inventing a geometry channel. The presentation workspace validates its selected groups.</remarks>
     /// <exception cref="ArgumentNullException">The name or required channel sequence is null.</exception>
     /// <exception cref="ArgumentException">A channel is null or metadata is not a JSON object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>

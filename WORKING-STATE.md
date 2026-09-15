@@ -3,6 +3,47 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
+**Current batch: native additive materials; mixed-animation level acceptance remains open.**
+Shared `278e88b` and AWE `d253b09` are committed, with AWE pinned to that Shared
+commit. BMT remains the rendering/camera/inspection reference and AWE the layout
+reference. The shared renderer now draws additive effects after ordinary
+transparency, with depth testing and no depth writes. Its explicit pipeline
+follows BMT's approach while preserving AWE's actual SrcAlpha/One RGB and
+One/One alpha addition; BMT's arbitrary NIF factors and maximum-alpha behavior
+remain separate material requirements. Shared glTF export retains explicit
+additive metadata with a documented BLEND fallback. AWE's existing CLI export
+route and texture treatment are unchanged.
+
+Focused checks pass: 7 Core alpha-mode cases, 45 native-policy cases, 66 shared
+glTF cases and 49 AWE adapter/export cases (one explicit corpus case not run).
+`NativeAdditivePixels1` passes six new production-renderer GPU cases across 12
+frames on the RTX 4080, including source alpha, overlap without depth writes,
+opaque occlusion and ordering after transparency; normal close retires resources.
+`AdditiveAweGui1` builds this exact consumer in Release (13 warnings, zero errors).
+The initial native and AWE test builds exposed a byte conversion and ambiguous
+test image type; both are fixed in the recorded final commits.
+
+Actual `AweNativeAdditive1` opens Jimmy's Level1 with editor icons enabled to
+include its initially hidden hydrants. It finds one additive source material but
+retains the existing viewer because the level's animation interval is not an
+exact multiple of its flipbook period. It closes normally with graphics retired.
+This is an explicit native-admission limitation, not a passed native level check.
+The original viewer keeps one absolute time and loops each animation/effect
+locally. Next implementation: retain absolute presentation time across native
+clip loops, sample clips at local time and flipbooks at absolute time, and keep
+seek/stop/source replacement consistent before removing the adapter restriction.
+Do not fabricate a common duration or change authored clip timing.
+
+Current files: Core `SceneAlphaMode`; Media `SceneGltfBuilder`; native
+`SceneDrawOrder`, `ScenePipelineResources` and shader constants; the gallery's
+focused `SceneAdditiveProbeInputs`; AWE `ModelNeutralSceneAdapter`,
+`NativeModelPreviewAdmission` and `NativeModelPresenter`. Timing follow-up starts
+in `ScenePlaybackClock`, `ScenePlaybackRenderer` and `ScenePresentationWorkspace`.
+Receipts are the `Additive*`, `NativeAdditivePixels1` and `AweNativeAdditive1`
+directories under `TestOutput/archive-waveform-20260914`. No corpus/payload copies
+or backup generations were made. Full renderer parity and all remaining original
+milestones remain open.
+
 **Completed batch: BMT selection display and shared inspection controls.**
 Shared implementation `eb7701a` adds the orange twelve-edge overlay using BMT's
 final depth-independent line policy. Bounds follow the current posed placement
@@ -233,7 +274,7 @@ normal maps, metallic/roughness and specular lighting had explicit admission lim
 The latest batch above closes the authored deformed-basis limit. Bethesda's engine-specific effects remain adapters and pending extraction.
 This increment does not establish full Bethesda rendering parity.
 
-AWE Models admits unlit ASE opaque, cutout and blended materials through the
+At that checkpoint, AWE Models admitted unlit ASE opaque, cutout and blended materials through the
 existing native presenter, now including representable morph animation. Additive,
 lit, skeletal and unsupported source behaviors retain their existing fallback.
 Transparent ordering remains per primitive; intersecting transparency has that limit.
@@ -242,8 +283,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `eb7701a`, branch `work/video-batch-v1` | Posed selection outline, enclosing-object hit priority and shared inspection/history panel; focused tests and actual AWE checks pass |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b60c04c`, branch `migration/foundation-integration-v1`, Shared pin `eb7701a` | Models/Levels use shared inspection controls; this exact consumer passes the Release GUI build, level selection/history and animated-model interaction |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `278e88b`, branch `work/video-batch-v1` | Additive material contract, export metadata and native pipeline; six focused GPU cases pass; absolute presentation-time follow-up remains |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d253b09`, branch `migration/foundation-integration-v1`, Shared pin `278e88b` | Native v8 preserves AWE additive materials; Release GUI build and focused adapter tests pass; actual mixed-animation Level1 remains on explicit fallback |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,

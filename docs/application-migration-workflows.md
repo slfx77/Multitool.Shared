@@ -152,6 +152,23 @@ click retention, stable viewport size, animated selection/seek continuity and
 normal source/graphics retirement. The focused Core inspection suite passes 81
 tests at the preceding identical geometry/picking runtime `e7750d7`; final edits
 affect metadata presentation, provenance and test cancellation arguments.
+Shared `278e88b5` / AWE `d253b093` adds native v8 admission of AWE `Add`
+materials: RGB uses SrcAlpha/One and alpha uses One/One, both with Add. The
+separate additive pass follows ordinary transparency, tests depth and does not
+write depth. BMT remains the rendering reference; its arbitrary NIF blend factors
+and Max alpha policy are not claimed equivalent. Focused Core/native/Media tests
+pass (7/45/66), and 49 selected AWE tests pass with one explicitly filtered case
+not run. `NativeAdditivePixels1` passes six production-renderer pixel cases across
+12 frames, including source alpha, overlap, world occlusion and transparent-pass
+ordering. The Release GUI build `AdditiveAweGui1` passes (13 warnings, zero errors).
+Actual Levels run `AweNativeAdditive1` reaches an explicit fallback because an
+existing animation interval is not an exact common flipbook cycle; it does not
+establish native additive adoption. Normal close retires graphics successfully.
+The failed receipt remains preserved; actual GUI acceptance awaits the timing follow-up:
+retain one absolute presentation time across native clip loops, sample each clip
+locally and flipbooks from absolute time, and preserve authored clip durations.
+Seek, stop and source replacement must reposition both consistently before
+removing AWE's common-cycle restriction.
 Remaining deformation/visibility policies, richer BMT lighting, other animation
 families, broader Levels pixel/engine evidence and complete parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

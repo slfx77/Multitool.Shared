@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Builds an indexed glTF graph with exact skin, morph, transform and matrix-channel source identities.</summary>
 /// <remarks>
 /// No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.
-/// Sky and billboard presentation is retained in versioned node extras; ordinary glTF viewers do not
+/// Sky, billboard and flipbook presentation is retained in versioned node extras; ordinary glTF viewers do not
 /// implement these effects without interpreting that metadata.
 /// </remarks>
 public static class SceneGltfBuilder
@@ -420,23 +420,24 @@ public static class SceneGltfBuilder
         _ => throw new InvalidDataException("Unsupported magnification filter.")
     };
 
-    /// <summary>Preserves source extras and records camera-dependent effects that standard glTF cannot express.</summary>
+    /// <summary>Preserves source extras and records rendering effects that standard glTF cannot express.</summary>
     /// <param name="node">The indexed source node whose metadata and presentation are retained independently.</param>
     /// <returns>Owned metadata, or null when the source has neither extras nor nondefault presentation.</returns>
     /// <remarks>
     /// The reserved multitoolNodePresentation object uses version 1, an isSky Boolean and invariant
-    /// billboard values none, axial-y or camera-plane. It describes rendering behavior rather than
+    /// billboard values none, axial-y or camera-plane. Optional flipbook metadata retains groupIdentity,
+    /// frameIndex, frameCount and the authored double-precision periodSeconds. It describes rendering behavior rather than
     /// baking a particular camera's orientation into the authored node transform.
     /// </remarks>
     /// <exception cref="InvalidDataException">An authored effect collides with the reserved metadata key or uses an unknown mode.</exception>
     private static JsonObject? CreateNodeExtras(SceneNode node)
     {
         if (node.Presentation is not { } presentation ||
-            (!presentation.IsSky && presentation.Billboard == SceneBillboardMode.None))
+            (!presentation.IsSky && presentation.Billboard == SceneBillboardMode.None && presentation.Flipbook is null))
             return node.ExtrasJson is null ? null : CloneExtras(node.ExtrasJson);
 
         var extras = CloneExtras(node.ExtrasJson);
-        AddReserved(extras, "multitoolNodePresentation", new JsonObject
+        var rendering = new JsonObject
         {
             ["version"] = 1,
             ["isSky"] = presentation.IsSky,
@@ -447,7 +448,18 @@ public static class SceneGltfBuilder
                 SceneBillboardMode.CameraPlane => "camera-plane",
                 _ => throw new InvalidDataException("Unsupported node billboard mode.")
             }
-        });
+        };
+        if (presentation.Flipbook is { } flipbook)
+        {
+            rendering["flipbook"] = new JsonObject
+            {
+                ["groupIdentity"] = flipbook.GroupIdentity,
+                ["frameIndex"] = flipbook.FrameIndex,
+                ["frameCount"] = flipbook.FrameCount,
+                ["periodSeconds"] = flipbook.PeriodSeconds
+            };
+        }
+        AddReserved(extras, "multitoolNodePresentation", rendering);
         return extras;
     }
 

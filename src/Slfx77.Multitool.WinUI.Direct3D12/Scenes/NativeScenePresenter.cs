@@ -85,9 +85,24 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="eyeHeight">Optional positive world-space walk eye height; null retains the radius-scaled model policy.</param>
     /// <returns>True after adoption and control binding; actual presentation acknowledgement remains separate.</returns>
     /// <remarks>The caller observes this task and drains its outstanding calls before disposing borrowed window services.</remarks>
-    public async Task<bool> TryShowAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
+    public Task<bool> TryShowAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
         BrowserSnapshot? snapshot, bool preserveCamera = false, float? eyeHeight = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        TryShowAsync(prepare, snapshot, preserveCamera, eyeHeight, null, cancellationToken);
+
+    /// <summary>Adopts an exact scene with an optional camera captured before the previous request was canceled.</summary>
+    /// <param name="prepare">Adapter admission and normalization performed under the existing request owner.</param>
+    /// <param name="snapshot">The exact borrowed browser snapshot, or null for an independent prepared input.</param>
+    /// <param name="preserveCamera">True restores the explicit captured state, falling back to current input when none is supplied.</param>
+    /// <param name="eyeHeight">Optional positive walk eye height in the replacement scene's world units.</param>
+    /// <param name="retainedCamera">Optional earlier camera and mode; ignored when preservation is false.</param>
+    /// <param name="cancellationToken">The replacement source and selection lifetime.</param>
+    /// <returns>Whether native preparation and binding succeeded.</returns>
+    /// <remarks>The adapter supplies captured states only for the same world/source. Binding recreates collision
+    /// authority and resets held input and velocity rather than carrying old-source motion into the replacement.</remarks>
+    public async Task<bool> TryShowAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
+        BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
+        CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
@@ -106,9 +121,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _expectedDocument = admitted.Document;
         _view.Visibility = Visibility.Visible;
         var aspect = await WaitForAspectAsync(operation, cancellationToken);
-        var retainedCamera = preserveCamera ? _input.State : null;
-        var retainedMode = retainedCamera is null ? CameraMotionMode.Orbit : _input.Mode;
-        var camera = retainedCamera ?? admitted.FrameCamera(admitted.Bounds, aspect);
+        var retained = preserveCamera ? retainedCamera ?? CaptureCameraState() : null;
+        var camera = retained?.Camera ?? admitted.FrameCamera(admitted.Bounds, aspect);
         RequireCurrent(operation, cancellationToken);
         var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
             Vector3.UnitY, 1, Vector3.One);
@@ -135,8 +149,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             maximumWalkSpeed: Math.Max(radius * 2f, walkSpeed) / unitScale);
         var collision = _view.CreateGeometryCollisionProvider(height, height * 0.35f,
             radius * 4f, 2_000_000, cancellationToken);
-        if (retainedCamera is null) _input.Bind(camera, motion, collision, cancellationToken);
-        else _input.BindPreserved(camera, motion, collision, retainedMode, cancellationToken);
+        if (retained is null) _input.Bind(camera, motion, collision, cancellationToken);
+        else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _cameraControls.Bind(_input);
         RequireCurrent(operation, cancellationToken);
@@ -248,6 +262,21 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         token.ThrowIfCancellationRequested();
         if (_disposed || operation != _operation)
             throw new OperationCanceledException("The native scene presentation was replaced.", token);
+    }
+
+    /// <summary>Captures one still-current input camera before the adapter cancels its old selection.</summary>
+    /// <returns>The exact immutable camera and mode, or null when input is unbound, canceled or retired.</returns>
+    /// <remarks>Call on the owning UI thread. A canceled binding is rechecked before publication; capture does not
+    /// acquire a source lease or preserve held keys, velocity or the old collision provider.</remarks>
+    public NativeSceneCameraState? CaptureCameraState()
+    {
+        if (_disposed) return null;
+        var binding = _input.BindingIdentity;
+        var camera = _input.State;
+        if (camera is null) return null;
+        var mode = _input.Mode;
+        return binding == _input.BindingIdentity && ReferenceEquals(camera, _input.State)
+            ? new NativeSceneCameraState(camera, mode) : null;
     }
 
     /// <summary>Stops playback on navigation while retaining the native camera and prepared source.</summary>

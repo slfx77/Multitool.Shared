@@ -1,13 +1,9 @@
 # Native scene material admission
 
-This isolated implementation candidate has not been built or executed. The first
-SDK attempt was refused before launch by the required 4 GiB memory admission
-limit. It is not an accepted native rendering increment or a consumer pin.
-
-The current native scene renderer implements base-color textures, vertex color,
-Lambert or unlit lighting, opaque/masked/blended alpha and one- or two-sided
-triangles. Portable material storage and glTF export support additional channels;
-that support does not imply that the native shader renders them.
+The native renderer implements base-color textures, vertex color, authored normal
+maps, occlusion, Lambert or unlit lighting, opaque/masked/blended alpha and one- or
+two-sided triangles. Portable material storage and glTF export support additional
+channels; that support does not imply that the native shader renders them.
 
 The implemented path is `SceneRenderer.Draw` and `Scenes/Shaders/Scene.hlsl`.
 It multiplies linear base color, vertex color and an sRGB-decoded base texture;
@@ -25,14 +21,20 @@ It requires no published pose and does not modify the source. Unsupported
 materials in another scene or unused material entries do not block the selected
 scene. Repeated placements remain separate draw identities.
 
-Admission rejects normal, metallic-roughness, specular and occlusion texture maps.
-For lit materials it also rejects nondefault metalness, roughness and specular
-factors, which the Lambert shader cannot apply. Default lit materials retain the
-existing analytic rendering profile; this does not claim physically based
-lighting parity. Unlit surfaces do not apply lighting factors. Normal scale or
-occlusion strength without their corresponding map does not activate a feature.
-Present lighting maps remain explicit unsupported capabilities, including maps
-with zero strength; admission does not decode them to infer visual equivalence.
+Normal maps require an authored tangent basis. Rigid, skinned and morphed bases
+come from the exact published normal workspace. All skin influences participate;
+authored normal/tangent morph deltas are applied before transformation. Missing
+morph directions retain the existing position-only policy. The shader uses
+Bethesda's guarded independent tangent/bitangent normalization and back-face
+handling; it does not invent tangents or a new surface-normal reconstruction.
+Normal and occlusion textures use linear views; base-color textures use sRGB.
+Occlusion affects ambient illumination and preserves direct light and alpha.
+
+Admission still rejects metallic-roughness and specular maps. Lit materials also
+reject nondefault metalness, roughness and specular factors, which this Lambert
+profile cannot apply. Unlit surfaces do not apply lighting factors. Normal scale
+or occlusion strength without the corresponding map does not activate a feature.
+There is no claim of complete physically based or game-specific lighting parity.
 
 `SceneMaterial` currently has no emissive channel or source-specific texture flags.
 Its `ExtrasJson` is opaque provenance, not executable rendering instructions. This
@@ -60,8 +62,8 @@ anisotropic request in these contracts; this admission does not invent one or
 claim parity with browser sampler defaults. PNG precision and format admission
 remain in the existing image preparation path.
 
-The portable Direct3D12 tests cover supported diffuse/alpha profiles, each rejected
-lighting map, nondefault lit factors, absent-map and unlit semantics, selected
+The portable Direct3D12 tests cover supported diffuse/alpha and authored deformed-basis profiles, rejected
+lighting maps, nondefault lit factors, absent-map and unlit semantics, selected
 versus unselected scenes, independent source documents, fallback materials,
 existing sampler combinations and canceled admission. They exercise the actual
 admission method with real validated scene workspaces. They do not establish

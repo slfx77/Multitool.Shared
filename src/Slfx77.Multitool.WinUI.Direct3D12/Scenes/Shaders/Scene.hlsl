@@ -132,25 +132,32 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
     const float pi = 3.14159265358979323846f;
     float nDotL = saturate(dot(normal, LightDirectionAndIntensity.xyz));
     float nDotV = saturate(dot(normal, view));
-    if (nDotL <= 0.0f || nDotV <= 0.0f) return 0.0f;
-    float3 halfVector = UnitNormalOrZero(view + LightDirectionAndIntensity.xyz);
-    float nDotH = saturate(dot(normal, halfVector));
-    float vDotH = saturate(dot(view, halfVector));
-    if (nDotH <= 0.0f || vDotH <= 0.0f) return 0.0f;
-    float alpha = max(roughness * roughness, 0.0001f);
-    float alphaSquared = alpha * alpha;
-    // This form retains the small alpha-squared term at the specular peak.
-    float distributionDenominator = (1.0f - nDotH * nDotH) + nDotH * nDotH * alphaSquared;
-    float distribution = alphaSquared / (pi * distributionDenominator * distributionDenominator);
-    float visibilityL = nDotL + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotL * nDotL);
-    float visibilityV = nDotV + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotV * nDotV);
-    float microfacet = distribution / (visibilityL * visibilityV);
-    float grazing = pow(1.0f - vDotH, 5.0f);
-    // KHR_materials_specular strength affects the dielectric lobe and its diffuse energy only.
-    float dielectricFresnel = specularStrength * (0.04f + 0.96f * grazing);
-    float3 dielectric = (1.0f - dielectricFresnel) * color / pi + dielectricFresnel * microfacet;
-    float3 metal = (color + (1.0f - color) * grazing) * microfacet;
-    return lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
+    // One initialized result also satisfies FXC's conservative return-value analysis.
+    float3 result = float3(0.0f, 0.0f, 0.0f);
+    if (nDotL > 0.0f && nDotV > 0.0f)
+    {
+        float3 halfVector = UnitNormalOrZero(view + LightDirectionAndIntensity.xyz);
+        float nDotH = saturate(dot(normal, halfVector));
+        float vDotH = saturate(dot(view, halfVector));
+        if (nDotH > 0.0f && vDotH > 0.0f)
+        {
+            float alpha = max(roughness * roughness, 0.0001f);
+            float alphaSquared = alpha * alpha;
+            // This form retains the small alpha-squared term at the specular peak.
+            float distributionDenominator = (1.0f - nDotH * nDotH) + nDotH * nDotH * alphaSquared;
+            float distribution = alphaSquared / (pi * distributionDenominator * distributionDenominator);
+            float visibilityL = nDotL + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotL * nDotL);
+            float visibilityV = nDotV + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotV * nDotV);
+            float microfacet = distribution / (visibilityL * visibilityV);
+            float grazing = pow(1.0f - vDotH, 5.0f);
+            // KHR_materials_specular strength affects the dielectric lobe and its diffuse energy only.
+            float dielectricFresnel = specularStrength * (0.04f + 0.96f * grazing);
+            float3 dielectric = (1.0f - dielectricFresnel) * color / pi + dielectricFresnel * microfacet;
+            float3 metal = (color + (1.0f - color) * grazing) * microfacet;
+            result = lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
+        }
+    }
+    return result;
 }
 
 // Base/emissive RGB decode from sRGB; all lighting parameters use linear UNORM views.

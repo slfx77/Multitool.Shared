@@ -13,20 +13,59 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `5e770f7`, branch `work/video-batch-v1`; committed and clean | `Core/Presentation/PortraitFraming`, `PortraitRegion`, native `NativeSceneThumbnailProducer`, common strings and framing tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `2db1718`, branch `migration/foundation-integration-v1`, Shared pin `5e770f7`; committed and clean | `ModelsTab`, `ModelThumbnailTile`, `ModelThumbnailSession`, `ModelThumbnailSource`, `ModelPreviewBuilder`, `MainWindow` and GLB preparation tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `db6daf7`, branch `work/video-batch-v1`; committed and clean | `Media/IO/SourceReadFingerprint`, `SourceFileRead` and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6984afa`, branch `migration/foundation-integration-v1`, Shared pin `db6daf7`; committed and clean | Model preparation/thumbnail adapter, ASE and Granny source/texture reads, model-content tests; corrected ASE registration extractor and its tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current Models gallery and thumbnail changes are committed. The 11 portable
-framing checks, five AWE preparation checks, final Windows build and actual gallery
-interaction pass. Next implementation: verified AWE idle/face bindings and complete
-companion-aware thumbnail identities. Main does not yet
+The current model/companion fingerprint changes are committed. All 25 focused
+shared read/hash tests and five application invalidation checks pass. The final
+Windows build and actual Granny gallery/cache interaction pass. Next: close the
+observed proprietary Granny texture/admission gap and verified idle/face bindings.
+Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: shared native model thumbnails and AWE Models browsing.**
+**Active batch: exact companion reads and corrected ASE registration extraction.**
+Shared `db6daf7` fingerprints an ordered, framed transcript of exact decoder input
+bytes with bounded hashing and no retained payload copies. Its 25 focused checks
+pass, including same-size/same-timestamp edits, encoding, cancellation and limits.
+AWE `ecbcecb` uses this implementation throughout thumbnail model preparation,
+ASE donor/texture and Granny model/animation/texture reads. Every preparation
+re-resolves companions using private contexts before cache lookup. Exceeding the
+identity bound falls back to bounded session caching. Existing whole-file parsers
+remain; this is content identity and cancellation around reads, not a claim of
+fully streaming decoding. AWE `46d6625` additionally restores the inspector's
+installed texture lookup for independently opened models; `6984afa` clarifies
+that selection without changing behavior.
+
+Five application invalidation tests pass at `46d6625` / `db6daf7`, covering
+primary/donor edits, newly available and replaced texture art, direct-source root
+resolution and cancellation. The initial two failures were malformed synthetic
+ASE line boundaries; `b1f918f` fixes the fixtures without weakening assertions.
+The 36 unaffected decoder/CLI compatibility cases passed at `ecbcecb`; four corpus
+sweeps remained explicitly skipped. Final Windows Release build at `6984afa` /
+`db6daf7` passes with 14 warnings, zero errors and no new source-read diagnostics.
+Actual Biologist GR2 interaction passes mode/search/selection/camera retention,
+cached 96-pixel image display and Settings stop/reset. Original mode/query are
+restored, exit is zero and window-owner cleanup has no failures. The identified
+cache pixels were inspected. They preserve the inspector's white geometry: this
+fixture's 256×256 proprietary Granny Encoding 3 texture is already unsupported,
+as documented by `GrannyTextureLibraryTests`; its similarly named 96×105 interface
+portrait is correctly excluded from material lookup. This is cache/geometry
+evidence, not texture or idle-portrait acceptance. Receipts remain in the existing
+`TestOutput/archive-waveform-20260914/SourceReads*` directories.
+
+AWE `2a71aab` corrects a reversed argument association in the ASE registration
+extractor. Three synthetic tests pass, and six Benny registrations match the
+original executable, including `bennystop.ase` / `HISTOP` at `0x410638`. No generated
+tables were replaced. The previous base-model choice and sequel class mappings
+are heuristic; neither proves a game idle state. Benny's combined morph mesh has
+no anatomical head node. Verified idle semantics and face-region bindings remain
+real adapter work, rather than another shared framing API.
+
+**Previous batch: shared native model thumbnails and AWE Models browsing.**
 Shared `5cf5469` adds a reusable native thumbnail producer and portable orthographic
 isometric portrait framing with explicit face/region inputs and complete actor
 clipping. It reuses the existing capture owner and 512 MiB application cache;

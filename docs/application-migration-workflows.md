@@ -66,7 +66,19 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current Models thumbnail batch is committed at Shared `5e770f7` / AWE
+The current companion-identity batch is Shared `db6daf7` / AWE `6984afa`. Shared
+fingerprints exact decoder reads; AWE uses it for primary models, ASE donors,
+Granny animation and texture companions before native thumbnail cache lookup.
+Twenty-five shared tests and five application invalidation checks pass, plus the
+Windows Release build and actual Granny gallery/cache interaction. Independent
+model thumbnails retain the inspector's installed texture lookup. Pixel inspection
+also confirms an existing fidelity gap: Biologist's proprietary Granny Encoding 3
+art is unsupported and both presentations remain white. It is not a textured or
+idle portrait pass. The ASE extractor's reversed tag association is corrected
+with three passing tests; generated game tables and idle semantics are unchanged.
+Exact source/results and remaining work are in WORKING-STATE.md.
+
+The preceding Models thumbnail batch is committed at Shared `5e770f7` / AWE
 `2db1718`. Shared owns reusable native capture/cache production and explicit
 portrait framing; AWE Models adopts shared List/Thumbnail/search controls and
 extracts its game-specific preparation from the pane. Selected preview identity

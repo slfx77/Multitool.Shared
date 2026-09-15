@@ -9,7 +9,54 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: live native image capture and shared PNG processing.**
+**Latest completed batch: reproducible native capture commands.**
+Shared `827bd1f` and AWE `45fde23` are committed; AWE pins that exact Shared revision.
+The native Save image dropdown adds **Copy capture command**, also bound to P when
+the viewport has keyboard focus. Shared owns the source-independent camera basis,
+projection, physical dimensions, lighting, wireframe, selected clip and separate
+presentation clock, strict version-one JSON, native snapshot and controls. AWE
+supplies its source/options recipe and executes `capture --view-state` through
+the existing native renderer. Conflicting presentation options and web fallback
+are rejected; ordinary capture defaults and source-selection options remain.
+Copied text survives application shutdown. Inspector highlights remain specific
+to live image saving and are excluded from reproducible commands.
+
+The scoped check passes 26 Core state tests, 27 native request/pixel tests and 35
+AWE parser/admission tests. Actual AWE at `45ef812` / Shared `78a978a` saves and copies
+a paused, orthographic Front view of the animated ASE fixture at 0.75 seconds in
+wireframe. Source/camera/sample state is retained, clipboard text survives closure,
+and AWE exits normally. Comparing replay exposed a real alpha interpretation
+difference: native presentation ignores alpha, while ordinary offscreen capture
+unpremultiplies it. View-state replay now uses the existing opaque conversion;
+ordinary transparent captures retain their behavior. CLI `1c871e0` / Shared
+`e402cd5` reproduces all 553×439 RGBA pixels of that retained GUI frame exactly.
+Final checkpoints add argument-guard, documentation and analyzer cleanup. Their
+Windows Release build passes with 39 warnings; new capture diagnostics are resolved.
+Final CLI `45fde23` / Shared `827bd1f` again reproduces the retained GUI frame with
+zero differing pixels. Both implementation checkouts and the adopted submodule are
+clean. Portable/Core/native build results and their exact source revisions remain
+in the bounded `ViewState*` run receipts.
+
+The first GUI helper returned before copied text was available. The second
+completed copying and CLI capture but selected several installed Python paths;
+comparison was then run independently on the existing images. These helper failures
+remain distinct from application results. Small output is under
+`TestOutput/archive-waveform-20260914/ViewState*`; no payload copies or backups
+were created. This check exercises the copy menu; full keyboard/locale, richer
+source-option fixtures, maps, portraits and release acceptance remain open.
+
+Implementation is in the existing Shared checkout
+`C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` (`work/video-batch-v1`):
+`Core/Presentation/SceneCaptureState*`, native scene controls/presenter and capture
+requests. AWE's checkout is
+`C:/dev/Multitool-validation/20260912-integration/AweMultitool`
+(`migration/foundation-integration-v1`): `CaptureCommand`, `NativeCapture`,
+`NativeModelPresenter`, Models/Levels bindings and `NativeCaptureCommand`.
+Next implementation remains AWE's remaining native workflows, maps and portraits
+through the retained application checklist. Other consumers remain pinned.
+
+**Previous batch: live native image capture and shared PNG processing.**
+
 Shared `8464d6c` and AWE `9719531` are committed; AWE pins that exact Shared revision.
 `NativeSceneView.CaptureFrame` reads the last successfully presented swap-chain
 buffer through its existing device and fence. It retains camera, pose, wireframe,
@@ -47,8 +94,8 @@ the window workflow picker services, and `Media/Images/Png/PngExporter.cs`.
 AWE adapters are `Core/BinaryIO/ImageWriter.cs` and `App/NativeCapture.cs` in
 `C:/dev/Multitool-validation/20260912-integration/AweMultitool`.
 
-Next: finish AWE's copied-camera capture command and remaining native workflows,
-then maps/portraits and the retained application checklist. Richer corpus fidelity,
+Copied-camera commands are implemented in the batch above. Remaining native workflows,
+maps/portraits and the retained application checklist continue. Richer corpus fidelity,
 GPU failure injection and full release acceptance remain open. ImageSharp 3.1.12
 still buffers compressed IDAT internally; removing duplicate wrapper buffers does
 not establish fully bounded encoder memory.

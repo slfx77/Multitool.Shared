@@ -66,6 +66,15 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+Native copied capture commands are implemented at Shared `827bd1f` / AWE `45fde23`.
+The shared capture dropdown and focused-viewport P binding supply complete native
+state; AWE retains source options and replays `--view-state` without web fallback.
+The copy-menu check preserves paused state and clipboard text after normal closure.
+After correcting offscreen alpha handling, CLI output exactly matches all 553×439
+pixels from the retained orthographic, wireframe animated ASE view. The batch has
+88 passing focused tests; WORKING-STATE.md records exact test/GUI/replay revisions
+and the final build, with broader keyboard, source-option and fidelity gates open.
+
 Live native image capture is shared and adopted at Shared `8464d6c` / AWE `9719531`.
 The native preview's Save image command captures the existing displayed buffer,
 uses the window-owned stock picker, and drains cancellation/output work on shutdown.
@@ -73,7 +82,7 @@ AWE's image writer and native CLI capture delegate to the shared PNG implementat
 The final actual-GUI pass saves filled/wireframe/playing images, retains paused
 source/camera/time and physical dimensions, creates no canceled output, stops/resets
 playback on navigation, and exits normally. All 31 focused tests and portable/Windows
-builds pass. Copied camera commands, richer maps/portraits, broader fidelity and
+builds pass. Copied camera commands are recorded above; richer maps/portraits, broader fidelity and
 release checks remain open; ImageSharp's internal IDAT buffering remains a memory
 limitation. See WORKING-STATE.md for exact files and bounded evidence locations.
 
@@ -103,7 +112,7 @@ All 159 focused tests pass, plus portable/Windows builds and eight actual native
 web captures: a two-clip GR2 at one/three seconds, animated ASE and a textured OMT
 door. Measured subject bounds agree within one pixel; all images were inspected.
 Conflicting matrix/TRS ownership remains an explicit pre-render fallback.
-Full framing parity, live-view capture, maps, portraits and remaining renderer
+Full framing parity, maps, portraits and remaining renderer
 work stay open; see WORKING-STATE.md for active checkouts and limits.
 
 [Shared owned exports and AWE Textures](owned-export-jobs-20260914.md) pass their

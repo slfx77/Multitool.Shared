@@ -59,7 +59,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     public void ClearSession()
     {
         ThrowIfSynchronousRetirementReentry();
-        ClearSessionAsync().GetAwaiter().GetResult();
+        ClearSessionAsync().AsTask().GetAwaiter().GetResult();
     }
 
     /// <summary>Detaches and requests cancellation before asynchronously waiting for the decoder to finish.</summary>

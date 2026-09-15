@@ -116,5 +116,22 @@
   "Layout.Panel.Expand": "Expand {0}",
   "Layout.Splitter.Resize": "Resize panels",
   "Layout.Splitter.ResizeColumns": "Resize panel widths",
-  "Layout.Splitter.ResizeRows": "Resize panel heights"
+  "Layout.Splitter.ResizeRows": "Resize panel heights",
+  "Map.Layers": "Layers",
+  "Map.ZoomIn": "Zoom in",
+  "Map.ZoomOut": "Zoom out",
+  "Map.Empty": "Select a map to preview.",
+  "Map.Back": "Back",
+  "Map.ClearSelection": "Clear selection",
+  "Map.SelectObject": "Click the map to inspect an object or cell.",
+  "Map.HitKind": "Hit: {0}",
+  "Map.Hit.Bounds": "bounds fallback",
+  "Map.Hit.MapMarker": "map marker",
+  "Map.Hit.CollisionGeometry": "collision geometry",
+  "Map.Hit.PosedTriangle": "posed triangle",
+  "Map.NavigationHelp": "Map. Drag to pan, scroll to zoom, click to inspect. Use arrow keys or WASD to pan and Home or R to fit.",
+  "Map.InspectionFailed": "Inspection failed: {0}",
+  "Map.RenderFailed": "Map preview failed: {0}",
+  "Map.Coordinates": "{0:0.##}, {1:0.##} {2}",
+  "Map.WorldCoordinates": "World: {0:0.##}, {1:0.##}, {2:0.##}"
 }

@@ -239,6 +239,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.WinUI.Controls.Sizers": "[8.2.251219, )",
+          "Microsoft.Graphics.Win2D": "[1.4.0, )",
           "Microsoft.WindowsAppSDK": "[2.4.0, )",
           "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )",
           "Slfx77.Multitool.Media": "[0.1.0-preview.20260910.1, )"
@@ -252,6 +253,15 @@
         "dependencies": {
           "CommunityToolkit.WinUI.Extensions": "8.2.251219",
           "Microsoft.WindowsAppSDK": "1.6.250108002"
+        }
+      },
+      "Microsoft.Graphics.Win2D": {
+        "type": "CentralTransitive",
+        "requested": "[1.4.0, )",
+        "resolved": "1.4.0",
+        "contentHash": "/04yyf3xEOxeBK+SXxGB6OYLjXBVuujcLQF04mREcRcBT59IMI+oDbXOZZG2c/mJL8kKFC8r3wqz6MyA6IP3oA==",
+        "dependencies": {
+          "Microsoft.WindowsAppSDK.WinUI": "1.8.260204000"
         }
       },
       "SixLabors.ImageSharp": {

@@ -9,17 +9,34 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Current batch: native capture ownership and compatibility repairs (in progress).**
-Starting checkpoints remain Shared `af8e2c5` and AWE `5fa7300`, with that exact
-Shared pin. Shared work is in `Scenes/NativeSceneCapture` and its retirement
-helpers/tests: retain every GPU resource and prepared input through uncertain
-completion, and make failed cleanup retryable. AWE work is in `App/NativeCapture`,
-`CLI/CaptureCommand`, capture camera/admission policies and their focused tests:
-preserve multi-clip and framing behavior and prevent fallback after unsafe cleanup
-or output failures. No new test result is claimed for these in-progress changes.
-Next acceptance: affected lifetime/policy tests, the consumer build and focused
-capture checks, then continue AWE's remaining checklist. Existing browser callers
-remain until their supported workflows pass native parity.
+**Latest completed batch: native capture ownership and compatibility repairs.**
+Shared `7202556` and AWE `cf685ed` are committed, with AWE pinned to that exact
+Shared revision. `NativeSceneCapture` now retains native readers and the prepared
+source through uncertain retirement and failed disposal, reusing Shared's staged
+`RetiredResourceDisposal`. Disposal retries retain the worker until cleanup and
+thread shutdown finish; source disposal is not repeated after a failed callback.
+Capture requests can measure application-specific bounds and frame from rest.
+AWE reuses Shared sky classification to include sprites and hidden flipbook frames
+in capture bounds; explicit cameras retain rest-pose clipping. Capture-specific
+admission keeps simultaneous clips on the existing backend until native mixing is
+implemented. Native execution/cleanup/output failures end the command without a
+second renderer, and native retirement finishes before PNG output is opened.
+
+Checks: 25 Shared capture tests and 28 AWE capture tests pass; locked portable and
+Windows Release builds pass. The GUI build has 13 warnings, none in changed files.
+The built CLI captures doors.omt shape 2, animated jimmyscratch.grn at 0.15 seconds
+and Level1 with icons at one second; all exit 0. The character and level images
+were inspected. A destination occupied by a directory returns 1 without WebView
+fallback. Small logs/images are under `TestOutput/archive-waveform-20260914/`
+`CaptureRepair*`; no payload or corpus copies were made. The first policy build's
+new diagnostics were addressed before the final tests and consumer build.
+
+Next: continue AWE's native viewer gaps, using BMT's rendering implementations.
+Exact Three.js AABB/morph-envelope framing parity, simultaneous capture clips,
+native wireframe, offscreen/live-view capture acceptance, maps, portraits and the
+remaining original milestones stay open. These focused checks do not prove native
+GPU failure injection, a D3D12 debug-layer pass or full renderer parity. Existing
+browser callers remain until their supported workflows pass native parity.
 
 The static architecture review is complete; maintain affected boundaries while
 implementing. Bethesda remains the rendering reference and AWE the layout
@@ -370,12 +387,11 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | Starting checkpoint `af8e2c5`, branch `work/video-batch-v1` | `Scenes/NativeSceneCapture`, retirement helpers and focused tests; ownership/cleanup repairs in progress |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | Starting checkpoint `5fa7300`, branch `migration/foundation-integration-v1`, Shared pin `af8e2c5` | `App/NativeCapture`, `CLI/CaptureCommand`, camera/admission policies and focused tests; compatibility/fallback repairs in progress |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7202556`, branch `work/video-batch-v1` | `Scenes/NativeSceneCapture`, `NativeSceneCaptureResources`, request and focused tests; committed and verified |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `cf685ed`, branch `migration/foundation-integration-v1`, Shared pin `7202556` | `App/NativeCapture`, `CLI/CaptureCommand`, capture bounds/admission policies and tests; committed and verified |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
-The starting Shared and AWE checkpoints were clean and committed; current batch
-edits are in progress at the paths above. Core, Media,
+The Shared and AWE implementation checkouts are clean and committed. Core, Media,
 WinUI and DevTools are projects within the tracked Shared repository. Main does not yet contain all implementation
 branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.

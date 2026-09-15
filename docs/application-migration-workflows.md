@@ -69,10 +69,12 @@ gates, with public publication separate.
 Native offscreen capture (Shared `af8e2c5`, AWE `5fa7300`) replaces the WebView renderer for
 admitted AWE `capture` inputs, with `--renderer auto` fallback. `CaptureAweCli2` matches the
 web captures on a door, animated and posed Granny model and Level1; see WORKING-STATE.md.
-The resumed capture batch repairs durable GPU/source ownership and retryable
-retirement, preserves multi-clip/framing behavior, and limits automatic fallback
-to clean unsupported/unavailable cases. These corrections are in progress; the
-earlier capture results do not validate them. Retiring browser callers requires
+The capture repair batch (Shared `7202556`, AWE `cf685ed`) retains failed GPU/source
+cleanup, adds capture-specific bounds/rest framing and simultaneous-clip admission,
+and restricts automatic fallback to pre-render admission. It passes 53 focused
+tests, portable/Windows builds, three real native captures and output-failure
+handling without a second renderer. Full framing/mixing and GPU failure-path
+acceptance remain open; see WORKING-STATE.md. Retiring browser callers requires
 parity for existing supported workflows beyond the sampled corpus. Richer BMT
 rendering remains in scope and becomes an AWE gate only where AWE requires it.
 

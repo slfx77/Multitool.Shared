@@ -169,7 +169,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <summary>Checks every row before changing any retained presentation or reference authorization.</summary>
     /// <param name="rows">The complete replacement presentation in flattened source order.</param>
     /// <returns>Whether existing containers have the same roles and exact optional navigation targets.</returns>
-    private bool HasSameTopology(IReadOnlyList<StructuredDetailRow> rows)
+    private bool HasSameTopology(List<StructuredDetailRow> rows)
     {
         if (_rows.Count != rows.Count) return false;
         for (var index = 0; index < rows.Count; index++)

@@ -13,15 +13,18 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `c333181`, branch `work/video-batch-v1`; committed and clean | `Core/Presentation/PortraitRegion`, `PortraitFraming` and posed-region tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c361318`, branch `migration/foundation-integration-v1`, Shared pin `c333181`; committed and clean | `GrnPortraitBinding`, `ModelThumbnailSource` and `GrnPortraitBindingTests` |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `339bfeb`, branch `work/video-batch-v1`; committed and clean | `Core/Documents/CharacterLabel`, common strings, `WinUI/Images/ThumbnailTile` and focused label tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d2282be`, branch `migration/foundation-integration-v1`, Shared pin `339bfeb`; committed and clean | `ModelDetailsPresentation`, `ModelsTab`, `ModelEntry`, `ContainerEntry`, `ModelThumbnailTile`, app resources and detail tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active portrait correction is committed at AWE `c361318` / Shared `c333181`.
-All 28 Shared portrait checks and seven affected AWE portrait/idle checks pass.
-The Windows build and both actual gallery/cached-pixel checks pass. The preceding
-`5983de3` / `2f5cc34` passed interaction checks but failed visual crop acceptance;
-that distinction is retained below.
+The active model-details/label batch is committed at AWE `d2282be` / Shared
+`339bfeb`. Fourteen shared label/document tests and 27 application checks pass.
+The final Windows Release build and actual native detail/localization interaction
+pass at `d2282be` / `339bfeb` (`ModelDetailsGuiBuild02`, `ModelDetailsFinalGui01`).
+The build reports 13 existing warnings, zero errors and no new warning from this
+batch. Direct-file metadata explicitly retains its independent cancellation scope. The previous portrait correction
+at `c361318` / `c333181` passes 28 Shared and seven AWE checks, the Windows build,
+and both actual gallery/cached-pixel checks.
 The previous `fc21418` / `90c7028` passes actual Cindy playback/lifecycle interaction
 and native Jimmy/Cindy full-model posed captures.
 The previous texture export interaction passed at `52e15df` / `9a59461`, and
@@ -41,7 +44,30 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: registered idle portraits.** Shared `c333181` measures indexed
+**Active batch: shared native model details and character labels.** AWE replaces
+its manual Models fact/note controls with the existing `StructuredDetailsView`.
+A portable adapter snapshots actual prepared facts, captured animation options and
+source diagnostics into `StructuredDocument`; animation/collision controls remain
+in the shared native workflow slot. Verified Granny actor rows use the shared
+native-identifier fallback, with filenames and class/registration evidence retained
+in metadata. No human character names or speaker/model associations are invented.
+Shared thumbnail name expressions follow the current catalog without replacing
+artwork or source identity. Model and container row types now have matching files.
+The complete preparation/export paths and exact source ownership remain in place.
+Actual `ModelDetailsCindyGui04`, repeated at the final checkpoint as
+`ModelDetailsFinalGui01`, verifies source filename and selected animation,
+the invariant `3CIN` title, live pseudo-localized field captions and the same
+native details-list instance before/after the language change. Mode/search and
+Settings navigation retain selection and camera; leaving the pane stops/resets
+animation. Original language, view mode and query are restored. Exit is zero,
+graphics leases return to zero and window owners report no failures. The first
+three GUI attempts exposed helper targeting/API errors, corrected before the
+passing run; no application failure was inferred from those attempts. This batch
+does not complete broader actor/equipment work or full TB4 acceptance. The next
+AWE work remains the existing native Levels/map/focus and remaining domain/operation
+checklist; this inspector increment does not reopen the all-application survey.
+
+**Previous batch: registered idle portraits.** Shared `c333181` measures indexed
 posed regions in the camera orientation, retaining eight immutable corners and
 complete world depth. AWE `c361318` uses verified Jimmy/Cindy idle registrations,
 authored eye/lip anchors and the existing native producer and bounded persistent
@@ -62,7 +88,7 @@ The corrected portable runs pass with 41 existing Shared-build warnings and 52
 existing AWE-build warnings, zero errors and no new portrait diagnostics. The Windows
 Release build passes with 13 existing warnings and zero errors. Actual Models runs
 `GrannyPortraitCropCindyGui01` and `GrannyPortraitCropJimmyGui01` generate new v6
-96×96 cached images without an explicit animation option. Both images were inspected:
+96x96 cached images without an explicit animation option. Both images were inspected:
 faces and upper bodies are readable, with long hair cropped at the tile edge.
 Mode/search and Settings navigation preserve source selection and camera; shutdown
 returns exit zero, releases all graphics leases and reports no window-owner failures.

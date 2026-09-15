@@ -66,14 +66,30 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active portrait increment is AWE `c361318` / Shared `c333181`. Verified
+The active Models details increment is AWE `d2282be` / Shared `339bfeb`.
+AWE adopts the native `StructuredDetailsView` through the portable
+`ModelDetailsPresentation` adapter, retaining model facts, selected animation and
+verified registration evidence. Animation and collision options remain beside the
+workflow. Shared `CharacterLabel` supplies verified native-ID fallbacks without
+invented names; tile labels and detail notes use live localization. Fourteen Shared
+and 27 affected AWE checks pass. The final Windows Release build and actual Models
+interaction pass at `d2282be`: the native inspector retains its instance, source
+facts and raw actor identifier while captions switch to pseudo-localization.
+Selection/camera survive mode, search and Settings navigation; leaving stops/resets
+animation, and shutdown releases graphics/window owners. Original language, mode
+and query are restored. `ModelDetailsGuiBuild02` reports 13 existing warnings,
+zero errors; `ModelDetailsFinalGui01` passes at the final committed payload.
+Broader character/equipment integration and full TB4 remain open; other consumer
+pins have not advanced.
+
+The preceding portrait increment is AWE `c361318` / Shared `c333181`. Verified
 Jimmy/Cindy idle registrations and authored facial anatomy feed the existing native
 thumbnail/cache implementation. The initial candidate passed interaction checks
 but failed cached-pixel crop acceptance. The correction measures indexed geometry
 in the camera orientation and frames the face/head and shoulders; long hair remains
 rendered without determining the crop. Twenty-eight Shared and seven affected AWE
 checks pass. The Windows build and actual Models interaction pass for both fixtures;
-new 96×96 cache pixels show readable face/upper-body portraits. Source selection,
+new 96x96 cache pixels show readable face/upper-body portraits. Source selection,
 camera, original mode/query and clean shutdown are retained. Broader actor,
 equipment and TB4 coverage remain open; other consumer pins have not advanced.
 Exact checkpoints and the initial failure are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
@@ -781,7 +797,7 @@ not automatically duplication to remove.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass; visual acceptance, richer renderer fallbacks, portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
+| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts and Models; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
@@ -794,7 +810,7 @@ not automatically duplication to remove.
 | Audio and video | Audio/Archive/Scripts shared ownership accepted; retain loop and dialogue identity semantics and eliminate whole-payload buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
-| Domain presentation | Share scripts, tables, characters and dialogue controls through game adapters | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
+| Domain presentation | Scripts and Models adopt native shared details through portable adapters; finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
 | Operations and cleanup | Route GUI/CLI through shared executable operations; remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and

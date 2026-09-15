@@ -9,7 +9,52 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed batch: simultaneous native capture clips and AWE framing compatibility.**
+**Latest completed batch: live native image capture and shared PNG processing.**
+Shared `8464d6c` and AWE `9719531` are committed; AWE pins that exact Shared revision.
+`NativeSceneView.CaptureFrame` reads the last successfully presented swap-chain
+buffer through its existing device and fence. It retains camera, pose, wireframe,
+selection and playback without another renderer or source acquisition. Admission
+rejects hidden, inactive, stale or overlapping requests; readbacks remain owned
+until native retirement, with a 256 MiB combined readback/pixel budget.
+
+The shared preview header exposes **Save image** through the existing window
+services and stock Windows save picker. Cancellation, navigation and source
+replacement revoke pending saves; shutdown drains their work. Save confirmation
+uses tooltip/accessibility text without resizing the viewport. Language changes
+retain the session. Shared `PngExporter` replaces AWE's common image-writing
+implementation; its existing seven APIs delegate, and native CLI capture uses
+the same exporter. Successful encoding commits a temporary file to its destination;
+cancellation/failure preserves an existing output. ImageSharp's existing Apache
+terms accompany the built output, while the owned helper uses 0BSD.
+
+Checks: nine pixel-conversion, four PNG and 18 AWE capture-command/dependency tests
+pass. The cancellation test was corrected to exercise synchronous PNG header
+writes. Portable and Windows Release builds pass; the final GUI build has 39
+warnings, none in changed files. Actual AWE saves filled, wireframe and playing
+553×439 images from the small animated ASE fixture. All three were inspected.
+The final GUI run verifies unchanged paused source/camera/time, no file after
+picker cancellation, continued playback, navigation stop/reset and normal exit.
+The first helper run could not dismiss an inactive modal and terminated its own
+process; another run closed normally without completing the picker check. The
+final helper targets the exact owned popup and activates it before button input.
+Small logs/images are under `TestOutput/archive-waveform-20260914/LiveCapture*`.
+No corpus/payload copies or backup generations were created.
+
+Current implementation files are in `.worktrees/media-process-v1`: native
+`Direct3D12Surface.cs`, `Direct3D12Device.cs`, `Scenes/NativeSceneController.cs`,
+`NativeSceneView.cs`, `NativeSceneRenderControls.cs`, `NativeScenePresenter.cs`,
+the window workflow picker services, and `Media/Images/Png/PngExporter.cs`.
+AWE adapters are `Core/BinaryIO/ImageWriter.cs` and `App/NativeCapture.cs` in
+`C:/dev/Multitool-validation/20260912-integration/AweMultitool`.
+
+Next: finish AWE's copied-camera capture command and remaining native workflows,
+then maps/portraits and the retained application checklist. Richer corpus fidelity,
+GPU failure injection and full release acceptance remain open. ImageSharp 3.1.12
+still buffers compressed IDAT internally; removing duplicate wrapper buffers does
+not establish fully bounded encoder memory.
+
+**Previous batch: simultaneous native capture clips and AWE framing compatibility.**
+
 Shared `9934e1f` and AWE `b9d811a` are committed; AWE pins that exact Shared revision.
 The existing Core pose evaluator blends independently timed, weighted layers per
 property, including quaternion rotation, full matrices and morphs. Skin influences,
@@ -34,7 +79,7 @@ silhouette overlap is 98.0–99.4%; the native character changes 4,349 pixels be
 sampled times. Logs/images are under `TestOutput/archive-waveform-20260914/`
 `CaptureLayers*`; no corpus/payload copies or backup generations were created.
 
-Next: continue AWE live-view capture and remaining native viewer workflows.
+Subsequent live-view capture work is recorded above; remaining native viewer workflows continue.
 Legacy GLB morph welding/degenerate-triangle framing differences, mixed matrix/TRS
 ownership, richer fidelity, maps and portraits remain open. These captures do not
 establish whole-corpus parity or retire all browser callers.

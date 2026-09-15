@@ -66,6 +66,17 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+Live native image capture is shared and adopted at Shared `8464d6c` / AWE `9719531`.
+The native preview's Save image command captures the existing displayed buffer,
+uses the window-owned stock picker, and drains cancellation/output work on shutdown.
+AWE's image writer and native CLI capture delegate to the shared PNG implementation.
+The final actual-GUI pass saves filled/wireframe/playing images, retains paused
+source/camera/time and physical dimensions, creates no canceled output, stops/resets
+playback on navigation, and exits normally. All 31 focused tests and portable/Windows
+builds pass. Copied camera commands, richer maps/portraits, broader fidelity and
+release checks remain open; ImageSharp's internal IDAT buffering remains a memory
+limitation. See WORKING-STATE.md for exact files and bounded evidence locations.
+
 Native offscreen capture (Shared `af8e2c5`, AWE `5fa7300`) replaces the WebView renderer for
 admitted AWE `capture` inputs, with `--renderer auto` fallback. `CaptureAweCli2` matches the
 web captures on a door, animated and posed Granny model and Level1; see WORKING-STATE.md.

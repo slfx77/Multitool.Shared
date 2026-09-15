@@ -230,7 +230,9 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         catch (OperationCanceledException) when (_sourceCancellation.IsCancellationRequested) { }
         catch (Exception exception)
         {
-            _error = exception.Message; ResetRenderer(); RefreshText(); UpdateVisibility();
+            _error = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"{exception.GetType().Name} (0x{exception.HResult:X8})" : exception.Message;
+            ResetRenderer(); RefreshText(); UpdateVisibility();
         }
     }
 

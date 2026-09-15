@@ -8,12 +8,22 @@ public static class PixelBuffers
     /// <param name="rgba">Complete four-byte pixels in red, green, blue, alpha order.</param>
     /// <returns>A new equally sized premultiplied BGRA buffer.</returns>
     /// <exception cref="ArgumentException">The input ends with an incomplete pixel.</exception>
-    public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba)
+    public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba) => PremultiplyRgba(rgba, CancellationToken.None);
+
+    /// <summary>Converts straight-alpha RGBA to a separate premultiplied BGRA buffer with bounded cancellation intervals.</summary>
+    /// <param name="rgba">Complete four-byte source pixels, retained unchanged.</param>
+    /// <param name="cancellationToken">Checked before allocation, every 1024 pixels, and before returning the completed image.</param>
+    /// <returns>One equally sized converted buffer; partial pixels are never published.</returns>
+    /// <exception cref="ArgumentException">The input ends with an incomplete pixel.</exception>
+    /// <exception cref="OperationCanceledException">Conversion is canceled before completion.</exception>
+    public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba, CancellationToken cancellationToken)
     {
         if (rgba.Length % 4 != 0) throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
+        cancellationToken.ThrowIfCancellationRequested();
         var bgra = new byte[rgba.Length];
         for (var index = 0; index < rgba.Length; index += 4)
         {
+            if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
             var alpha = rgba[index + 3];
             if (alpha == 0) continue;
             if (alpha == byte.MaxValue)
@@ -29,6 +39,7 @@ public static class PixelBuffers
             bgra[index + 2] = (byte)(rgba[index] * alpha / 255);
             bgra[index + 3] = alpha;
         }
+        cancellationToken.ThrowIfCancellationRequested();
         return bgra;
     }
 

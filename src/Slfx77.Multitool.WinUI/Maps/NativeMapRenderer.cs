@@ -1,8 +1,8 @@
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Media.Images;
 using Windows.Foundation;
 using Windows.Graphics.DirectX;
 using Windows.UI;
@@ -66,7 +66,7 @@ internal sealed class NativeMapRenderer : IDisposable
         }
     }
 
-    /// <summary>Creates at most one native bitmap per admitted raster, reusing full managed arrays when available.</summary>
+    /// <summary>Creates one cached native bitmap from the shared premultiplied BGRA conversion.</summary>
     /// <param name="device">The canvas's current device.</param><param name="raster">The retained decoded raster.</param>
     /// <param name="token">Cancellation checked before and after native upload.</param>
     /// <returns>The cached device-owned bitmap.</returns>
@@ -78,12 +78,13 @@ internal sealed class NativeMapRenderer : IDisposable
         if (raster.Image.Width > maximumDimension || raster.Image.Height > maximumDimension)
             throw new NotSupportedException(
                 $"The map raster is {raster.Image.Width} by {raster.Image.Height} pixels; this device supports bitmap dimensions up to {maximumDimension}. The adapter must provide bounded tiles.");
-        var pixels = raster.Image.Pixels;
-        var bytes = MemoryMarshal.TryGetArray(pixels, out var segment) && segment.Offset == 0 && segment.Count == segment.Array!.Length
-            ? segment.Array : pixels.ToArray();
+        // Direct2D does not admit straight alpha for RGBA/BGRA CanvasBitmap formats. Use the same
+        // conversion as the native image controls, retaining the producer's straight-alpha pixels.
+        // Only this one image-sized temporary is allocated; document admission bounds it to 256 MiB.
+        var bytes = PixelBuffers.PremultiplyRgba(raster.Image.Pixels.Span, token);
         token.ThrowIfCancellationRequested();
         var bitmap = CanvasBitmap.CreateFromBytes(device, bytes, raster.Image.Width, raster.Image.Height,
-            DirectXPixelFormat.R8G8B8A8UIntNormalized, 96, CanvasAlphaMode.Straight);
+            DirectXPixelFormat.B8G8R8A8UIntNormalized, 96, CanvasAlphaMode.Premultiplied);
         try
         {
             token.ThrowIfCancellationRequested();

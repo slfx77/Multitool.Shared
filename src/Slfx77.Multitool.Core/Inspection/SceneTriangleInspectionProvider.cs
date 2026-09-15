@@ -8,6 +8,8 @@ namespace Slfx77.Multitool.Core.Inspection;
 /// <remarks>This geometric provider ignores material/vertex/texture alpha, application visibility,
 /// renderer DoubleSided/reflection policy and object occlusion. Optional presentation applies the
 /// exact camera correction and excludes sky and inactive flipbook subtrees. It adds no collision/bounds fallback.
+/// Optional external-hit preference follows Bethesda's origin-inside ordering, using current placed
+/// bounds solely to rank existing triangle hits. Invertible placements use oriented bounds.
 /// Callers serialize pose reads with sampling and retirement; local versions are not lifetime locks.
 /// Preparation costs O(instances); querying costs O(instances + triangles + hits log hits), with
 /// O(hits) temporary/result storage. All counts are bounded by explicit limits; no vertex copy is made.</remarks>
@@ -88,7 +90,7 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         return NodeIndices[target.OccurrenceIndex];
     }
 
-    /// <summary>Reads an already complete pose and returns nearest-per-placement geometric hits in distance/source order.</summary>
+    /// <summary>Reads a complete pose and orders nearest-per-placement hits by optional external preference, distance and source order.</summary>
     /// <param name="context">Exact domain, borrowed active pose/version, clipped ray and world-winding policy.</param>
     /// <param name="cancellationToken">Checked per instance, every 256 triangles and around sorting/publication.</param>
     /// <returns>A privately owned read-only result array; empty means no admitted geometric hit.</returns>
@@ -109,9 +111,14 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         RequirePose(context, cancellationToken);
         RequireRay(context.Ray);
         var results = new List<InspectionResult>();
+        HashSet<int>? enclosingTargets = null;
         var instanceIndex = 0;
         for (var target = 0; target < NodeIndices.Count; target++)
         {
+            var bounds = context.PreferExternalHits
+                ? new SceneSelectionBoundsAccumulator(context.Pose.WorldMatrices.Span[NodeIndices[target]],
+                    context.Presentation?.GetWorldCorrection(NodeIndices[target]) ?? Matrix4x4.Identity)
+                : default;
             var bestDistance = double.PositiveInfinity;
             var bestPosition = Vector3.Zero;
             var bestPrimitive = -1;
@@ -134,6 +141,12 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                     var a = positions[primitive.Indices[offset]];
                     var b = positions[primitive.Indices[offset + 1]];
                     var c = positions[primitive.Indices[offset + 2]];
+                    if (context.PreferExternalHits)
+                    {
+                        bounds.Add(a);
+                        bounds.Add(b);
+                        bounds.Add(c);
+                    }
                     if (corrected)
                     {
                         a = Vector3.Transform(a, correction);
@@ -151,13 +164,19 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
             }
             if (bestPrimitive < 0) continue;
             if (results.Count == _limits.MaximumResults) throw new InvalidOperationException("Inspection result budget exceeded; results are not truncated.");
+            if (context.PreferExternalHits && bounds.TryBuild(out var placedBounds) &&
+                placedBounds.ContainsWorldPoint(context.Ray.Origin))
+                (enclosingTargets ??= []).Add(target);
             if (results.Count == results.Capacity)
                 results.Capacity = (int)Math.Min(_limits.MaximumResults, Math.Max(4L, 2L * results.Capacity));
             results.Add(new InspectionResult(new InspectionTarget(Domain, target), InspectionHitKind.PosedTriangle,
                 bestDistance, bestPosition, bestPrimitive, bestTriangle));
         }
         cancellationToken.ThrowIfCancellationRequested();
-        results.Sort(CompareResults);
+        if (enclosingTargets is { } enclosing)
+            results.Sort((left, right) => CompareResults(left, right, enclosing));
+        else
+            results.Sort(CompareResults);
         cancellationToken.ThrowIfCancellationRequested();
         var owned = Array.AsReadOnly(results.ToArray());
         if (context.Pose.Version != context.ExpectedPoseVersion) throw new InvalidOperationException("Inspection pose changed during the query.");
@@ -208,6 +227,17 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
             ray.Direction == Vector3.Zero || !double.IsFinite(ray.MinimumDistance) || !double.IsFinite(ray.MaximumDistance) ||
             ray.MinimumDistance <= 0 || ray.MaximumDistance < ray.MinimumDistance)
             throw new ArithmeticException("Inspection requires a finite directed camera ray and closed positive clip interval.");
+    }
+
+    /// <summary>Places origin-enclosing bounds after external hits, retaining the original distance and occurrence ordering within each group.</summary>
+    /// <param name="left">One complete exact triangle hit.</param>
+    /// <param name="right">Another complete exact triangle hit.</param>
+    /// <param name="enclosing">Only admitted hit occurrences whose current placed bounds contain the ray origin.</param>
+    /// <returns>The existing deterministic order with the optional enclosing-placement rank applied first.</returns>
+    private static int CompareResults(InspectionResult left, InspectionResult right, HashSet<int> enclosing)
+    {
+        var inside = enclosing.Contains(left.Target.OccurrenceIndex).CompareTo(enclosing.Contains(right.Target.OccurrenceIndex));
+        return inside != 0 ? inside : CompareResults(left, right);
     }
 
     /// <summary>Orders finite hits by exact computed distance, then original placement occurrence.</summary>

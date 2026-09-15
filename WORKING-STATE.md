@@ -13,25 +13,62 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9a59461`, branch `work/video-batch-v1`; committed and clean | `Media/Images/Png/PngExporter` and focused exporter tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `52e15df`, branch `migration/foundation-integration-v1`, Shared pin `9a59461`; committed and clean | `Core/Operations/ModelTextureExport*`, `ModelExportJob*`, `AweOperations`, `GrannyTextureExporter`, `GrannyCommand`, `ModelsTab` and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `90c7028`, branch `work/video-batch-v1`; committed and clean | `Media/Models/SceneVertexNormals` and focused geometry tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `fc21418`, branch `migration/foundation-integration-v1`, Shared pin `90c7028`; committed and clean | `GrnExternalAnimationBinding`, `GrnModelBuilder`, `GrannyModelLoader`, `ModelNeutralSceneAdapter`, `ModelsTab`, Granny/capture CLI and focused binding/corpus tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current Windows build and actual texture export interaction pass at AWE
-`52e15df` / Shared `9a59461`. The previous selected/batch GLB export interaction
-passed at `653d2e1` / `a4c7099`. Both runs preserve source selection, camera,
-mode/search and Settings playback retirement within their recorded scope.
+Current portable checks pass at AWE `cb478e2` / Shared `90c7028`; `fc21418`
+changes only GUI metadata branching and passes the Windows build, actual Cindy
+playback/lifecycle interaction and native Jimmy/Cindy posed captures.
+The previous texture export interaction passed at `52e15df` / `9a59461`, and
+selected/batch GLB export passed at `653d2e1` / `a4c7099`, preserving source selection,
+camera, mode/search and Settings playback retirement within their recorded scope.
 The earlier `3958872` idle attempt remains a recorded failed experiment: 24 checks
 passed and one failed because its registered idle sources have no meshes. That
-incorrect automatic binding is removed. Proprietary Granny textures, validated
-separate-file idle playback and actor portraits remain implementation gaps.
+incorrect automatic binding is removed. Explicit separate-file binding is now
+implemented; automatic idle/face/equipment adapters, actor portraits and proprietary
+Granny textures remain implementation gaps. Existing degree-two RT interpolation
+is not verified against the proprietary runtime.
 Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Latest batch: shared model texture export jobs.** Shared `9a59461` publishes
+**Latest batch: explicit Granny 1 animation and shared normal preparation.**
+AWE `c06fe88` lets Models, the Granny CLI and native capture select a same-generation
+external `.grn` clip. Authored bone names and parent relationships join independently
+validated file-local identities. Model geometry, skin influences, inverse binds,
+hierarchy and provenance remain; mapped tracks retain absolute source controls,
+and unmatched target bones retain their model rest transforms. Duplicate names,
+invalid/cyclic references and incompatible matched parent relationships fail
+explicitly. The existing shared evaluator and native presenter execute playback.
+No automatic idle discovery or new application playback clock is introduced.
+
+The first focused run at `d331e5f` passed 119 of 121 checks; both failures were
+Cindy native-admission checks caused by one zero source normal. Shared `90c7028`
+reconstructs missing directions from area-weighted incident triangles without
+welding render vertices or changing valid normals. Invalid/unresolved geometry and
+cancellation leave the caller's vertices unchanged; Core validation remains strict.
+AWE `cb478e2` adopts it on the owned normalized snapshot. All 21 new Shared geometry
+tests and 36 affected application binding, corpus and adapter checks pass, with no
+skips. Both actor pairs preserve source controls and pass repeatable shared seeking
+and broad skin-deformation checks. The first Windows build passed with one new
+metadata warning; GUI-only `fc21418` removes it. The final Windows Release build
+passes with 13 existing warnings, zero errors and no new diagnostics in this batch.
+`GrannyExternalCindyGui01` runs the actual Models view with the explicit idle clip:
+List/Thumbnail/search retain selection and camera, playback advances, Settings
+stops/resets it, and returning retains the model. Exit is zero, graphics leases
+are zero, window-owner cleanup has no failures, and original mode/query are restored.
+`GrannyExternalNativeCapture01` uses the actual native capture CLI for Jimmy and
+Cindy at 1.6708335 seconds. Both 640×400 images were inspected and show textured,
+posed actors. They establish native pose rendering at that time, not proprietary
+interpolation parity or the required head-and-shoulders portrait framing. Browser
+thumbnails still use the full-model rest fallback. Small receipts use the existing
+`GrannyExternal*` and `GrannyNormals*` directories under
+`TestOutput/archive-waveform-20260914`.
+
+**Previous batch: shared model texture export jobs.** Shared `9a59461` publishes
 prepared PNG bytes through its existing staged stream writer without re-encoding.
 AWE `4c2af49` routes Models and Granny CLI texture exports through one registered
 operation. The GUI uses the same progress/cancellation owner as GLB exports,
@@ -78,8 +115,9 @@ fidelity acceptance. Small receipts remain under the existing
 `TestOutput/archive-waveform-20260914/ModelExports*` directories.
 
 **Next implementation:** continue AWE's remaining domain and portrait adapters,
-beginning with verified separate-file Granny idle binding. TB4, missing
-codecs/material fidelity and the wider application gates
+using explicit Granny binding where the actor's idle and appearance are verified.
+Automatic idle selection, face/equipment bindings, TB4, missing codecs/material
+fidelity and the wider application gates
 remain open; Neversoft, Bethesda and Oregon Trail have not advanced their pins.
 
 **Previous batch: explicit source warnings in native previews and cached thumbnails.**

@@ -66,7 +66,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The latest batch is AWE `52e15df` / Shared `9a59461`: Models GUI and Granny CLI
+The latest batch is AWE `fc21418` / Shared `90c7028`: Models and the Granny/native
+capture CLI accept explicit same-generation Granny 1 clips through validated
+authored identities. The shared evaluator retains absolute source controls,
+model skin/hierarchy and source provenance. Shared normal preparation repairs
+Cindy's missing direction from incident geometry without weakening scene validation.
+Twenty-one Shared geometry tests and 36 affected AWE binding/corpus/adapter checks
+pass at `cb478e2` / `90c7028`. GUI-only warning cleanup `fc21418` passes the Windows
+build and actual Cindy playback, mode/search retention and Settings stop/reset.
+Shutdown releases graphics/window owners; native Jimmy/Cindy captures show textured
+poses. Automatic idle selection, face/equipment bindings, TB4 portraits and exact
+runtime interpolation remain open. Current files, checkpoints and the initial
+119-pass/two-failure result are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
+
+The previous batch is AWE `52e15df` / Shared `9a59461`: Models GUI and Granny CLI
 texture exports now use one registered operation and the shared staged PNG writer.
 GUI progress, cancellation and partial failures use the existing model job owner;
 CLI naming, skipped-slot counts and per-source failure scope remain. Five Shared
@@ -83,8 +96,8 @@ shutdown. Shared exporter, AWE operation/Granny corpus and existing CLI regressi
 pass at the recorded source boundaries. Granny 1 self-contained animation now
 uses explicit object-reference tables. The earlier `3958872` experiment's
 24-pass/one-failure result remains recorded; its invalid automatic idle binding
-is removed. Cross-file binding and portraits remain unfinished, along with
-the other AWE gates. Current files and
+is removed. Explicit cross-file binding is implemented in the latest batch;
+automatic portrait binding and the other AWE gates remain unfinished. Current files and
 exact checkpoints are in
 [WORKING-STATE.md](../WORKING-STATE.md).
 

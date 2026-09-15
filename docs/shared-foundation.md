@@ -89,7 +89,18 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-Current AWE increment: Shared `9a59461` / AWE `52e15df` routes prepared model
+Current AWE increment: Shared `90c7028` prepares normalized scene normals while
+preserving valid values and render-vertex seams; zero directions use incident
+triangle areas, with invalid geometry/cancellation rejected before publication.
+AWE `fc21418` adopts it and explicit Granny 1 clip binding in Models and the CLI,
+using the existing shared evaluator, native presenter and capture backend.
+Authored identity/hierarchy checks preserve model skins, absolute source tracks
+and provenance. Twenty-one shared and 36 affected application checks pass; the
+Windows build, actual Cindy playback/lifecycle and native Jimmy/Cindy posed
+captures pass. Automatic portraits and proprietary runtime interpolation remain
+unfinished. Exact portable/GUI source boundaries are in WORKING-STATE.md.
+
+The previous increment, Shared `9a59461` / AWE `52e15df`, routes prepared model
 textures through the same registered GUI/CLI operation and staged PNG publisher.
 The GUI reuses the shared model job presenter; its separate texture-writing loop
 is removed. Five PNG tests, 26 application operation/CLI checks and the four
@@ -103,7 +114,8 @@ the same atomic GLB publisher. The actual GUI uses Shared's job presenter,
 preserves direct GLB bytes and passes selection/camera and shutdown checks.
 Focused output, cancellation, partial-failure and CLI tests pass. Granny 1
 self-contained animation now resolves explicit file-local object references;
-separate-file animation and TB4 portraits remain unfinished. Exact source and
+the latest increment adds explicit separate-file binding, while TB4 portraits
+remain unfinished. Exact source and
 test boundaries are recorded in WORKING-STATE.md. These operation increments do
 not complete the remaining material, animation and domain adapter work.
 

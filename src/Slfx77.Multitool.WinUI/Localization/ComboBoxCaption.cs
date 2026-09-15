@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 
@@ -8,6 +9,8 @@ namespace Slfx77.Multitool.WinUI.Localization;
 /// Custom content templates remain the application's responsibility and are not rewritten.</remarks>
 public static class ComboBoxCaption
 {
+    private static readonly ConditionalWeakTable<ComboBoxItem, TextBlock> Captions = new();
+
     /// <summary>Updates a stable text caption and accessible name without assigning the selector's selected item.</summary>
     /// <param name="item">An existing item containing a TextBlock, a plain string, or no content.</param>
     /// <param name="text">The resolved display caption, including an empty caption when intentional.</param>
@@ -32,10 +35,18 @@ public static class ComboBoxCaption
         ArgumentNullException.ThrowIfNull(item);
         if (item.ContentTemplate is not null || item.ContentTemplateSelector is not null)
             throw new ArgumentException("ComboBox captions cannot replace custom content templates.", nameof(item));
-        if (item.Content is TextBlock existing) return existing;
+        // WinUI moves selected UIElement content into its closed presenter and clears
+        // ComboBoxItem.Content. Retain the actual element instead of creating a second label.
+        if (Captions.TryGetValue(item, out var retained)) return retained;
+        if (item.Content is TextBlock existing)
+        {
+            Captions.Add(item, existing);
+            return existing;
+        }
         if (item.Content is not null and not string)
             throw new ArgumentException("ComboBox captions require plain string or TextBlock content.", nameof(item));
         var caption = new TextBlock { Text = item.Content as string ?? string.Empty };
+        Captions.Add(item, caption);
         item.Content = caption;
         return caption;
     }

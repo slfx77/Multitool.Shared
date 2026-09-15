@@ -82,7 +82,8 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(render);
         var caption = ComboBoxCaption.GetOrCreateCaption(item);
-        SetRaw(item, ContentControl.ContentProperty, caption);
+        // Retire any prior content binding without moving a selected label out of WinUI's presenter.
+        SetRaw(item, ContentControl.ContentProperty, item.Content);
         Bind(caption, TextBlock.TextProperty, render);
         Bind(item, AutomationProperties.NameProperty, render);
     }

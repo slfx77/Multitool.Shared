@@ -34,6 +34,7 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Equal(new SceneAnimationLayer(3, .125f), Assert.Single(request.AnimationLayers!));
         Assert.Equal(1234.56789, request.TimeSeconds);
         Assert.False(request.LoopClip);
+        Assert.True(request.IgnoreOutputAlpha);
         Assert.Null(request.ClipIndex);
         Assert.Null(request.FrameCamera);
         Assert.Null(request.MeasureBounds);
@@ -58,6 +59,7 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Null(request.ClipIndex);
         Assert.Equal(17.25, request.TimeSeconds);
         Assert.Equal(1, request.BackgroundAlpha);
+        Assert.True(request.IgnoreOutputAlpha);
         Assert.False(request.FrameFromRestPose);
         Assert.Throws<ArgumentNullException>(() => NativeSceneCaptureRequest.FromState(null!));
     }
@@ -68,6 +70,7 @@ public sealed class NativeSceneCaptureRequestTests
         var request = new NativeSceneCaptureRequest(1280, 800, Appearance());
 
         Assert.Equal(1, request.BackgroundAlpha);
+        Assert.False(request.IgnoreOutputAlpha);
         Assert.Null(request.ClipIndex);
         Assert.Equal(0, request.TimeSeconds);
         Assert.True(request.LoopClip);

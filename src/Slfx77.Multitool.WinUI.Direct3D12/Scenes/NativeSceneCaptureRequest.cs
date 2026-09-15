@@ -52,7 +52,8 @@ public sealed class NativeSceneCaptureRequest
         {
             AnimationLayers = state.ClipIndex is { } clip ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)] : [],
             TimeSeconds = state.PresentationTimeSeconds,
-            LoopClip = false
+            LoopClip = false,
+            IgnoreOutputAlpha = true
         };
     }
 
@@ -73,6 +74,12 @@ public sealed class NativeSceneCaptureRequest
         init => _backgroundAlpha = float.IsFinite(value) && value is >= 0 and <= 1
             ? value : throw new ArgumentOutOfRangeException(nameof(BackgroundAlpha));
     }
+
+    /// <summary>Whether output preserves displayed RGB and forces alpha opaque, matching a native viewport's AlphaMode.Ignore.</summary>
+    /// <remarks>False retains ordinary offscreen straight-alpha output, including transparent backgrounds.
+    /// Copied viewport state sets this true because antialiased line coverage can alter target alpha
+    /// even when RGB was written without blending; unpremultiplying would change the displayed colors.</remarks>
+    public bool IgnoreOutputAlpha { get; init; }
 
     /// <summary>Gets the original document clip to sample, or null for the rest pose.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>

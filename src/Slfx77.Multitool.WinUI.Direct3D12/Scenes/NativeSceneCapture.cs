@@ -74,8 +74,9 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             {
                 var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
                     .ConfigureAwait(false);
-                image = new DecodedImage(request.Width, request.Height,
-                    NativeSceneCapturePixels.ToStraightRgba(bgra, request.Width, request.Height));
+                image = new DecodedImage(request.Width, request.Height, request.IgnoreOutputAlpha
+                    ? NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, request.Width, request.Height, cancellationToken)
+                    : NativeSceneCapturePixels.ToStraightRgba(bgra, request.Width, request.Height));
             }
             catch (Exception exception) { failure = exception; }
             try { await RetirePendingAsync().ConfigureAwait(false); }

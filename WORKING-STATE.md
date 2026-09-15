@@ -13,21 +13,27 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `90c7028`, branch `work/video-batch-v1`; committed and clean | `Media/Models/SceneVertexNormals` and focused geometry tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `fc21418`, branch `migration/foundation-integration-v1`, Shared pin `90c7028`; committed and clean | `GrnExternalAnimationBinding`, `GrnModelBuilder`, `GrannyModelLoader`, `ModelNeutralSceneAdapter`, `ModelsTab`, Granny/capture CLI and focused binding/corpus tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `c333181`, branch `work/video-batch-v1`; committed and clean | `Core/Presentation/PortraitRegion`, `PortraitFraming` and posed-region tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c361318`, branch `migration/foundation-integration-v1`, Shared pin `c333181`; committed and clean | `GrnPortraitBinding`, `ModelThumbnailSource` and `GrnPortraitBindingTests` |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-Current portable checks pass at AWE `cb478e2` / Shared `90c7028`; `fc21418`
-changes only GUI metadata branching and passes the Windows build, actual Cindy
-playback/lifecycle interaction and native Jimmy/Cindy posed captures.
+The active portrait correction is committed at AWE `c361318` / Shared `c333181`.
+All 28 Shared portrait checks and seven affected AWE portrait/idle checks pass.
+The Windows build and both actual gallery/cached-pixel checks pass. The preceding
+`5983de3` / `2f5cc34` passed interaction checks but failed visual crop acceptance;
+that distinction is retained below.
+The previous `fc21418` / `90c7028` passes actual Cindy playback/lifecycle interaction
+and native Jimmy/Cindy full-model posed captures.
 The previous texture export interaction passed at `52e15df` / `9a59461`, and
 selected/batch GLB export passed at `653d2e1` / `a4c7099`, preserving source selection,
 camera, mode/search and Settings playback retirement within their recorded scope.
 The earlier `3958872` idle attempt remains a recorded failed experiment: 24 checks
 passed and one failed because its registered idle sources have no meshes. That
 incorrect automatic binding is removed. Explicit separate-file binding is now
-implemented; automatic idle/face/equipment adapters, actor portraits and proprietary
-Granny textures remain implementation gaps. Existing degree-two RT interpolation
+implemented. Automatic idle and face binding now exists for the two verified
+Jimmy/Cindy registrations; its corrected portrait crop passes for those two registrations. Broader
+actor/equipment adapters and proprietary Granny textures remain implementation
+gaps. Existing degree-two RT interpolation
 is not verified against the proprietary runtime.
 Main does not yet
 contain all implementation branch changes; use the listed checkout for current
@@ -35,7 +41,37 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Latest batch: explicit Granny 1 animation and shared normal preparation.**
+**Active batch: registered idle portraits.** Shared `c333181` measures indexed
+posed regions in the camera orientation, retaining eight immutable corners and
+complete world depth. AWE `c361318` uses verified Jimmy/Cindy idle registrations,
+authored eye/lip anchors and the existing native producer and bounded persistent
+cache. Long hair remains rendered but does not force a distant full-body crop;
+framing uses the face/head and shoulders. The v6 recipe regenerates prior images.
+
+The initial `5983de3` / `2f5cc34` attempt passed 23 Shared and 42 application
+checks, Windows compilation and both actual gallery lifecycle checks. Its cached
+pixels still showed undersized actors. Measurements identified world-box inflation
+(280.81 versus 207.62 projected units for Jimmy, 312.58 versus 267.35 for Cindy)
+and authored hair extents dominating the crop. No selected weight was below 0.01;
+hair-specific source name/parent/scale checks found no binding defect. The correction
+keeps every source vertex and skin influence. Regression checks require actual
+selected pixels to reach the padded edge, preserve source pose data and retain
+full hair/body depth. Temporary diagnostic code has been removed.
+
+The corrected portable runs pass with 41 existing Shared-build warnings and 52
+existing AWE-build warnings, zero errors and no new portrait diagnostics. The Windows
+Release build passes with 13 existing warnings and zero errors. Actual Models runs
+`GrannyPortraitCropCindyGui01` and `GrannyPortraitCropJimmyGui01` generate new v6
+96×96 cached images without an explicit animation option. Both images were inspected:
+faces and upper bodies are readable, with long hair cropped at the tile edge.
+Mode/search and Settings navigation preserve source selection and camera; shutdown
+returns exit zero, releases all graphics leases and reports no window-owner failures.
+Original view modes and queries are restored. This closes the two-fixture crop
+correction, not all actor appearance/label or TB4 requirements. Small receipts remain under
+`TestOutput/archive-waveform-20260914/GrannyPortrait*`; no broader actor, proprietary
+runtime interpolation or release gate is claimed complete.
+
+**Previous batch: explicit Granny 1 animation and shared normal preparation.**
 AWE `c06fe88` lets Models, the Granny CLI and native capture select a same-generation
 external `.grn` clip. Authored bone names and parent relationships join independently
 validated file-local identities. Model geometry, skin influences, inverse binds,
@@ -116,7 +152,7 @@ fidelity acceptance. Small receipts remain under the existing
 
 **Next implementation:** continue AWE's remaining domain and portrait adapters,
 using explicit Granny binding where the actor's idle and appearance are verified.
-Automatic idle selection, face/equipment bindings, TB4, missing codecs/material
+Broader idle selection, equipment bindings, TB4, missing codecs/material
 fidelity and the wider application gates
 remain open; Neversoft, Bethesda and Oregon Trail have not advanced their pins.
 

@@ -66,7 +66,19 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The latest batch is AWE `fc21418` / Shared `90c7028`: Models and the Granny/native
+The active portrait increment is AWE `c361318` / Shared `c333181`. Verified
+Jimmy/Cindy idle registrations and authored facial anatomy feed the existing native
+thumbnail/cache implementation. The initial candidate passed interaction checks
+but failed cached-pixel crop acceptance. The correction measures indexed geometry
+in the camera orientation and frames the face/head and shoulders; long hair remains
+rendered without determining the crop. Twenty-eight Shared and seven affected AWE
+checks pass. The Windows build and actual Models interaction pass for both fixtures;
+new 96×96 cache pixels show readable face/upper-body portraits. Source selection,
+camera, original mode/query and clean shutdown are retained. Broader actor,
+equipment and TB4 coverage remain open; other consumer pins have not advanced.
+Exact checkpoints and the initial failure are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
+
+The previous batch is AWE `fc21418` / Shared `90c7028`: Models and the Granny/native
 capture CLI accept explicit same-generation Granny 1 clips through validated
 authored identities. The shared evaluator retains absolute source controls,
 model skin/hierarchy and source provenance. Shared normal preparation repairs
@@ -75,7 +87,7 @@ Twenty-one Shared geometry tests and 36 affected AWE binding/corpus/adapter chec
 pass at `cb478e2` / `90c7028`. GUI-only warning cleanup `fc21418` passes the Windows
 build and actual Cindy playback, mode/search retention and Settings stop/reset.
 Shutdown releases graphics/window owners; native Jimmy/Cindy captures show textured
-poses. Automatic idle selection, face/equipment bindings, TB4 portraits and exact
+poses. Broader idle selection, equipment bindings, TB4 portraits and exact
 runtime interpolation remain open. Current files, checkpoints and the initial
 119-pass/two-failure result are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
 

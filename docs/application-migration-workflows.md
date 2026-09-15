@@ -66,7 +66,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current batch is Shared `bd40618` / AWE `aaeec55`: shared native scene warnings
+The latest batch is AWE `653d2e1` / Shared `a4c7099`. Selected/batch model exports
+and existing model CLI commands invoke one registered operation and Shared's
+atomic publisher; the GUI uses the shared export job presenter. Actual selected
+and batch GUI exports preserve direct GLB bytes, selection/camera and normal
+shutdown. Shared exporter, AWE operation/Granny corpus and existing CLI regressions
+pass at the recorded source boundaries. Granny 1 self-contained animation now
+uses explicit object-reference tables. The earlier `3958872` experiment's
+24-pass/one-failure result remains recorded; its invalid automatic idle binding
+is removed. Cross-file binding and portraits remain unfinished, along with the
+remaining Models texture-export loop and other AWE gates. Current files and
+exact checkpoints are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+The previous accepted batch is Shared `bd40618` / AWE `aaeec55`: shared native scene warnings
 and bounded thumbnail metadata are integrated in AWE Models. Unsupported Granny
 textures are identified without disabling usable geometry/animation, including
 when persistent thumbnail pixels already exist. Fifteen shared and 19 application

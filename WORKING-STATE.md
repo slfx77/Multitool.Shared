@@ -13,22 +13,56 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `818743e`, branch `work/video-batch-v1`; committed and clean | `Core/Models/SceneDiagnostic`, `SceneDocument`, `DocumentText`; native diagnostic controls/presenter and shared thumbnail metadata/cache |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `639a893`, branch `migration/foundation-integration-v1`, Shared pin `818743e`; committed and clean | Granny texture warnings, neutral scene/level propagation, Models thumbnail source/session and native metadata bindings |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `a4c7099`, branch `work/video-batch-v1`; committed and clean | `Media/Models/GltfExporter` and focused exporter tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `653d2e1`, branch `migration/foundation-integration-v1`, Shared pin `a4c7099`; committed and clean | `Core/Operations/ModelExport*`, `AweOperations`, model CLI callers, `ModelsTab`; Granny 1 identities and thumbnail correction |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current diagnostic changes are committed. Fifteen focused shared contract,
-localization and cache tests and 19 application adapter/texture tests pass; one
-explicit corpus test is skipped. The final AWE GUI build and actual warning check
-pass. Missing proprietary Granny textures and verified idle/face bindings
-remain implementation gaps.
+The current Windows build and actual model export interaction pass at AWE
+`653d2e1` / Shared `a4c7099`. Selected and batch exports preserve direct GLB bytes;
+source selection, camera, mode/search and Settings playback retirement also pass.
+The earlier `3958872` idle attempt remains a recorded failed experiment: 24 checks
+passed and one failed because its registered idle sources have no meshes. That
+incorrect automatic binding is removed. Proprietary Granny textures, validated
+separate-file idle playback and actor portraits remain implementation gaps.
 Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: explicit source warnings in native previews and cached thumbnails.**
+**Latest batch: shared model export jobs and a Granny 1 identity correction.**
+GUI selected/batch GLB exports and existing ASE/Granny/mesh CLI commands now invoke
+one registered operation and Shared's atomic GLB publisher. The GUI
+uses the existing shared job presenter for progress, cancellation and retirement;
+captured input, Viewer/Interchange behavior and individual batch failures remain.
+Private resolver caches belong to each serialized batch rather than the preview
+or each separate item. Prepared inputs and source leases survive accepted exports.
+The Granny 1 `0C02` table now links bones to track object IDs and authored metadata;
+self-contained playback uses those references. Absent tables retain the existing
+compatibility assignment; malformed present tables fail explicitly. The real
+Jimmy/Cindy registrations identify separate clips, not self-contained portraits.
+
+Thirteen Shared exporter tests pass at `a4c7099`. Sixty focused AWE checks pass at
+`720cb96`, including real Granny corpus/deformation, malformed identity tables,
+partial export failures and cancellation. Warning cleanup `4e0014e` passes its
+19 affected tests. The 19 existing mesh/Granny CLI regressions also pass against
+that unchanged portable payload. The final GUI-only cancellation clarification
+`653d2e1` builds with 13 existing warnings, zero errors and no new export warnings.
+`ModelExportsGui04` exercises both real folder pickers and writes two byte-exact
+2,168-byte GLBs. Selection/camera, search/modes and Settings stop/reset pass; exit
+is zero, graphics leases are zero and window-owner cleanup has no failures.
+Original mode/query are restored. Earlier helper runs recorded initial-layout
+timing and native-picker automation failures; no application assertion was
+relaxed. This is operation/lifecycle evidence, not new window-pixel or actor
+fidelity acceptance. Small receipts remain under the existing
+`TestOutput/archive-waveform-20260914/ModelExports*` directories.
+
+**Next implementation:** move the remaining Models texture-export loop onto
+shared job/output handling, then continue AWE's remaining domain and portrait
+adapters. TB4, missing codecs/material fidelity and the wider application gates
+remain open; Neversoft, Bethesda and Oregon Trail have not advanced their pins.
+
+**Previous batch: explicit source warnings in native previews and cached thumbnails.**
 Shared `bd40618` adds immutable localized scene diagnostics and a retained native
 InfoBar, bound and cleared by the existing presenter/source lifetime. Common
 thumbnail results retain bounded diagnostic expressions with the image; the

@@ -89,7 +89,17 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-Current AWE increment: Shared `bd40618` / AWE `aaeec55` carries source-content
+Current AWE increment: Shared `a4c7099` / AWE `653d2e1` connects selected/batch
+model exports and existing CLI commands to the registered model operation and
+the same atomic GLB publisher. The actual GUI uses Shared's job presenter,
+preserves direct GLB bytes and passes selection/camera and shutdown checks.
+Focused output, cancellation, partial-failure and CLI tests pass. Granny 1
+self-contained animation now resolves explicit file-local object references;
+separate-file animation and TB4 portraits remain unfinished. Exact source and
+test boundaries are recorded in WORKING-STATE.md. Models texture export still
+has an application loop, so model-processing migration is not complete.
+
+The preceding increment, Shared `bd40618` / AWE `aaeec55`, carries source-content
 diagnostics through the existing scene/presenter and bounded thumbnail pipeline.
 Native InfoBar and accessible tooltip messages retain live localization and
 existing source ownership; an unsupported texture remains an explicit fidelity

@@ -9,6 +9,76 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks anatomical bounds against exact indexed pose geometry and source node identities.</summary>
 public sealed class PortraitRegionPoseTests
 {
+    /// <summary>Depth-diagonal geometry fits its actual screen extents instead of the larger projected world box.</summary>
+    /// <param name="aspect">Output width divided by height.</param>
+    /// <param name="rotated">Whether to cyclically rotate the game coordinate system and actor axes.</param>
+    [Theory]
+    [InlineData(.5f, false)]
+    [InlineData(1f, false)]
+    [InlineData(2f, false)]
+    [InlineData(1f, true)]
+    public void OrientedGeometryCropAvoidsWorldBoxInflationAndPreservesFullDepth(float aspect, bool rotated)
+    {
+        var source = DiagonalScene(rotated);
+        var pose = RestPose(source);
+        var anchor = RotateAxes(new Vector3(3, 7, -2), rotated);
+        var facing = RotateAxes(Vector3.UnitZ, rotated);
+        var up = RotateAxes(Vector3.UnitY, rotated);
+        var fullBounds = new Bounds3(new Vector3(-100), new Vector3(100));
+        var region = PortraitRegion.FromPose(pose, anchor, [0], facing, up, TestContext.Current.CancellationToken);
+        var legacy = PortraitRegion.FromPose(pose, anchor, [0], TestContext.Current.CancellationToken);
+
+        var frame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, region);
+        var legacyFrame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, legacy);
+
+        Assert.Equal(anchor, region.FaceAnchor);
+        Assert.Equal(legacy.HeadAndShouldersBounds.Minimum, region.HeadAndShouldersBounds.Minimum);
+        Assert.Equal(legacy.HeadAndShouldersBounds.Maximum, region.HeadAndShouldersBounds.Maximum);
+        Assert.InRange(Math.Abs(frame.Lens.VerticalExtent - 2.2 * Math.Max(1, 2 / aspect)), 0, .0001);
+        Assert.True(legacyFrame.Lens.VerticalExtent > frame.Lens.VerticalExtent * 3);
+        Assert.Equal(legacyFrame.Lens.Near, frame.Lens.Near);
+        Assert.Equal(legacyFrame.Lens.Far, frame.Lens.Far);
+        var projectedFace = Vector4.Transform(new Vector4(anchor, 1), frame.ViewProjection);
+        Assert.InRange(Math.Abs(projectedFace.X), 0, .00001f);
+        Assert.InRange(Math.Abs(projectedFace.Y), 0, .00001f);
+        foreach (var position in pose.GetWorldPositions(0).Span)
+        {
+            var projected = Vector4.Transform(new Vector4(position, 1), frame.ViewProjection);
+            Assert.InRange(projected.X, -1, 1);
+            Assert.InRange(projected.Y, -1, 1);
+            Assert.InRange(projected.Z, 0, 1);
+        }
+        AssertFullDepth(frame, fullBounds);
+    }
+
+    /// <summary>The region owns its oriented extrema and remains unchanged after the pose's buffers are recycled.</summary>
+    [Fact]
+    public void OrientedRegionRetainsItsSnapshotAfterSubsequentPosePublications()
+    {
+        var evaluator = new ScenePoseEvaluator(DiagonalScene(false));
+        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var anchor = new Vector3(3, 7, -2);
+        var region = PortraitRegion.FromPose(pose, anchor, [0], Vector3.UnitZ, Vector3.UnitY, TestContext.Current.CancellationToken);
+        var fullBounds = new Bounds3(new Vector3(-100), new Vector3(100));
+        var before = PortraitFraming.Create(fullBounds, Vector3.UnitZ, Vector3.UnitY, 1, .01, region);
+        var minimum = region.HeadAndShouldersBounds.Minimum;
+        var maximum = region.HeadAndShouldersBounds.Maximum;
+        evaluator.EvaluateClip(pose, 0, .5f, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        var after = PortraitFraming.Create(fullBounds, Vector3.UnitZ, Vector3.UnitY, 1, .01, region);
+        var moved = PortraitRegion.FromPose(pose, anchor + new Vector3(40, 0, 0), [0],
+            Vector3.UnitZ, Vector3.UnitY, TestContext.Current.CancellationToken);
+
+        Assert.Equal(before.ViewProjection, after.ViewProjection);
+        Assert.Equal(before.Lens.VerticalExtent, after.Lens.VerticalExtent);
+        Assert.Equal(minimum, region.HeadAndShouldersBounds.Minimum);
+        Assert.Equal(maximum, region.HeadAndShouldersBounds.Maximum);
+        Near(minimum + new Vector3(40, 0, 0), moved.HeadAndShouldersBounds.Minimum);
+        Near(maximum + new Vector3(40, 0, 0), moved.HeadAndShouldersBounds.Maximum);
+    }
+
     /// <summary>Morphing, animation and hierarchy affect the crop, while an unreferenced outlier does not.</summary>
     [Fact]
     public void IndexedPosedGeometryExcludesUnreferencedOutliersAndRetainsFaceAnchor()
@@ -195,6 +265,8 @@ public sealed class PortraitRegionPoseTests
         canceled.Cancel();
 
         var error = Assert.Throws<OperationCanceledException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [0], canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => PortraitRegion.FromPose(pose, Vector3.Zero,
+            [0], Vector3.UnitZ, Vector3.UnitY, canceled.Token));
 
         Assert.Equal(canceled.Token, error.CancellationToken);
         Assert.Equal(version, pose.Version);
@@ -221,4 +293,43 @@ public sealed class PortraitRegionPoseTests
         evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
         return pose;
     }
+
+    /// <summary>Builds a four-vertex surface with exact screen half-extents two and one but a long depth diagonal.</summary>
+    /// <param name="rotated">Whether to rotate all document coordinates cyclically.</param>
+    /// <returns>A rigid source with one independently authored translation clip.</returns>
+    private static SceneDocument DiagonalScene(bool rotated)
+    {
+        var right = new Vector3(1, 0, 1) / MathF.Sqrt(2);
+        var up = new Vector3(1, 2, -1) / MathF.Sqrt(6);
+        var forward = new Vector3(1, -1, -1) / MathF.Sqrt(3);
+        var anchor = new Vector3(3, 7, -2);
+        Vector3[] components = [new(-2, -1, 20), new(-2, 1, -20), new(2, 1, 20), new(2, -1, -20)];
+        var vertices = components.Select(value => new SceneVertex(
+            RotateAxes(anchor + right * value.X + up * value.Y + forward * value.Z, rotated),
+            Vector3.UnitZ, Vector4.One, Vector2.Zero));
+        return Single([new SceneAnimation("same", [], transformTracks:
+            [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 40, 0, 0])])],
+            new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2, 0, 2, 3])]));
+    }
+
+    /// <summary>Checks that equipment throughout the complete world volume remains within the depth interval.</summary>
+    /// <param name="frame">The fitted portrait camera.</param>
+    /// <param name="bounds">Full actor and equipment bounds.</param>
+    private static void AssertFullDepth(CameraFrame frame, Bounds3 bounds)
+    {
+        for (var index = 0; index < 8; index++)
+        {
+            var corner = new Vector3((index & 1) == 0 ? bounds.Minimum.X : bounds.Maximum.X,
+                (index & 2) == 0 ? bounds.Minimum.Y : bounds.Maximum.Y,
+                (index & 4) == 0 ? bounds.Minimum.Z : bounds.Maximum.Z);
+            var projected = Vector4.Transform(new Vector4(corner, 1), frame.ViewProjection);
+            Assert.InRange(projected.Z, 0, 1);
+        }
+    }
+
+    /// <summary>Applies an optional right-handed cyclic axis permutation without changing lengths or angles.</summary>
+    /// <param name="value">Vector expressed in the original game axes.</param>
+    /// <param name="rotated">Whether to apply the permutation.</param>
+    /// <returns>The original or consistently rotated vector.</returns>
+    private static Vector3 RotateAxes(Vector3 value, bool rotated) => rotated ? new Vector3(value.Z, value.X, value.Y) : value;
 }

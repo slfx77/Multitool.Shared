@@ -13,7 +13,7 @@ public static class PortraitFraming
     /// <param name="up">Nonzero actor-up reference, orthogonalized against facing without assuming game axes.</param>
     /// <param name="aspectRatio">Positive finite output width divided by height.</param>
     /// <param name="minimumRadius">Positive finite minimum framing radius in document units.</param>
-    /// <param name="region">Optional adapter-resolved face and head-and-shoulders bounds.</param>
+    /// <param name="region">Optional adapter-resolved face and head-and-shoulders region, including oriented geometry bounds when supplied.</param>
     /// <returns>An orthographic frame, or a full-actor frame when no face region was supplied.</returns>
     /// <exception cref="ArgumentException">Bounds, axes, aspect or minimum radius are invalid.</exception>
     /// <exception cref="ArithmeticException">Float32 cannot represent the required crop, centered anchor or complete depth interval.</exception>
@@ -26,12 +26,9 @@ public static class PortraitFraming
         float aspectRatio, double minimumRadius, PortraitRegion? region = null)
     {
         ArgumentNullException.ThrowIfNull(fullActorBounds);
-        var axes = new CameraPose(Vector3.Zero, facing, up);
-        var direction = CameraMath.Unit((double)axes.Forward.X + axes.Right.X + axes.Up.X,
-            (double)axes.Forward.Y + axes.Right.Y + axes.Up.Y,
-            (double)axes.Forward.Z + axes.Right.Z + axes.Up.Z, nameof(facing));
+        var (direction, upHint) = IsometricDirections(facing, up);
         var depthBounds = region is null ? fullActorBounds : IncludeRegion(fullActorBounds, region);
-        var baseline = CameraFraming.Orthographic(depthBounds, direction, axes.Up, aspectRatio, minimumRadius);
+        var baseline = CameraFraming.Orthographic(depthBounds, direction, upHint, aspectRatio, minimumRadius);
         if (region is null) return baseline;
 
         var anchor = region.FaceAnchor;
@@ -44,8 +41,21 @@ public static class PortraitFraming
         var height = CropHeight(region, pose, aspectRatio, minimumRadius);
         var frame = new CameraFrame(pose,
             CameraLens.Orthographic(height, baseline.Lens.Near, baseline.Lens.Far), aspectRatio);
-        Validate(frame, anchor, region.HeadAndShouldersBounds, depthBounds);
+        Validate(frame, region, depthBounds);
         return frame;
+    }
+
+    /// <summary>Resolves the same isometric orientation for geometry measurement and final portrait framing.</summary>
+    /// <param name="facing">Nonzero actor-facing reference.</param>
+    /// <param name="up">Nonparallel actor-up reference.</param>
+    /// <returns>The center-to-eye direction and orthogonalized actor-up hint.</returns>
+    internal static (Vector3 EyeDirection, Vector3 UpHint) IsometricDirections(Vector3 facing, Vector3 up)
+    {
+        var axes = new CameraPose(Vector3.Zero, facing, up);
+        var direction = CameraMath.Unit((double)axes.Forward.X + axes.Right.X + axes.Up.X,
+            (double)axes.Forward.Y + axes.Right.Y + axes.Up.Y,
+            (double)axes.Forward.Z + axes.Right.Z + axes.Up.Z, nameof(facing));
+        return (direction, axes.Up);
     }
 
     /// <summary>Retains the complete supplied actor, region and face in the depth-framing volume.</summary>
@@ -68,7 +78,7 @@ public static class PortraitFraming
         var halfHeight = minimumRadius;
         for (var index = 0; index < 8; index++)
         {
-            var corner = Corner(region.HeadAndShouldersBounds, index);
+            var corner = region.FramingCorner(index);
             halfWidth = Math.Max(halfWidth, Math.Abs(RelativeDot(corner, region.FaceAnchor, pose.Right)));
             halfHeight = Math.Max(halfHeight, Math.Abs(RelativeDot(corner, region.FaceAnchor, pose.Up)));
         }
@@ -77,19 +87,18 @@ public static class PortraitFraming
 
     /// <summary>Checks the actual Float32 drawing transform rather than accepting only analytic fitting arithmetic.</summary>
     /// <param name="frame">Complete candidate portrait camera.</param>
-    /// <param name="anchor">Face point required at the image center.</param>
-    /// <param name="crop">Region whose eight corners must fit the image.</param>
+    /// <param name="region">Face point and eight framing corners required within the image.</param>
     /// <param name="depthBounds">Complete actor and region bounds required between the clipping planes.</param>
     /// <exception cref="ArithmeticException">Centering, crop containment or full-depth containment is unrepresentable.</exception>
-    private static void Validate(CameraFrame frame, Vector3 anchor, Bounds3 crop, Bounds3 depthBounds)
+    private static void Validate(CameraFrame frame, PortraitRegion region, Bounds3 depthBounds)
     {
-        var face = Project(frame, anchor);
+        var face = Project(frame, region.FaceAnchor);
         if (Math.Abs(face.X) > .00001 || Math.Abs(face.Y) > .00001)
             throw new ArithmeticException("The portrait face cannot remain centered in the finite Float32 transform.");
         for (var index = 0; index < 8; index++)
         {
-            var clip = Project(frame, Corner(crop, index));
-            if (Math.Abs(clip.X) > 1 || Math.Abs(clip.Y) > 1 || clip.Z < 0 || clip.Z > 1)
+            var clip = Project(frame, region.FramingCorner(index));
+            if (Math.Abs(clip.X) > 1 || Math.Abs(clip.Y) > 1)
                 throw new ArithmeticException("The finite portrait transform cannot contain the requested face region.");
             var depth = Project(frame, Corner(depthBounds, index));
             if (depth.Z < 0 || depth.Z > 1)

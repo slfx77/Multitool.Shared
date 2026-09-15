@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
 internal sealed class ScenePipelineResources : IDisposable
 {
-    /// <summary>Root parameter for the exact thirty-six DWORD values at register b0.</summary>
+    /// <summary>Root parameter for the exact forty-eight DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
     /// <summary>Root parameter for the single pixel-shader resource descriptor at t0.</summary>
     internal const uint TextureRootParameter = 1;
@@ -27,6 +27,18 @@ internal sealed class ScenePipelineResources : IDisposable
     internal const uint OcclusionTextureRootParameter = 5;
     /// <summary>Occlusion-map sampler table at s2.</summary>
     internal const uint OcclusionSamplerRootParameter = 6;
+    /// <summary>Linear metallic-roughness resource table at t3.</summary>
+    internal const uint MetallicRoughnessTextureRootParameter = 7;
+    /// <summary>Metallic-roughness sampler table at s3.</summary>
+    internal const uint MetallicRoughnessSamplerRootParameter = 8;
+    /// <summary>Linear dielectric specular strength resource table at t4.</summary>
+    internal const uint SpecularTextureRootParameter = 9;
+    /// <summary>Specular strength sampler table at s4.</summary>
+    internal const uint SpecularSamplerRootParameter = 10;
+    /// <summary>sRGB emissive resource table at t5.</summary>
+    internal const uint EmissiveTextureRootParameter = 11;
+    /// <summary>Emissive sampler table at s5.</summary>
+    internal const uint EmissiveSamplerRootParameter = 12;
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
     internal const int PipelineCount = ScenePipelineVariants.Count;
 
@@ -150,7 +162,7 @@ internal sealed class ScenePipelineResources : IDisposable
         return _pipelines[ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
     }
 
-    /// <summary>Describes thirty-six root constants plus independent one-entry resource and sampler tables.</summary>
+    /// <summary>Describes forty-eight constants and twelve independent one-entry tables, within the 64-DWORD root budget.</summary>
     /// <returns>A root signature without application-owned static samplers or unbounded descriptor ranges.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
@@ -167,9 +179,22 @@ internal sealed class ScenePipelineResources : IDisposable
             new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 2)), ShaderVisibility.Pixel);
         var occlusionSampler = new RootParameter1(new RootDescriptorTable1(
             new DescriptorRange1(DescriptorRangeType.Sampler, 1, 2)), ShaderVisibility.Pixel);
-        // Thirty-six constants plus six one-DWORD descriptor tables stay below the 64-DWORD limit.
+        var metalRough = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 3)), ShaderVisibility.Pixel);
+        var metalRoughSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 3)), ShaderVisibility.Pixel);
+        var specular = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 4)), ShaderVisibility.Pixel);
+        var specularSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 4)), ShaderVisibility.Pixel);
+        var emissive = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 5)), ShaderVisibility.Pixel);
+        var emissiveSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 5)), ShaderVisibility.Pixel);
+        // Forty-eight constants plus twelve one-DWORD tables cost sixty DWORDs.
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [constants, texture, sampler, normal, normalSampler, occlusion, occlusionSampler]);
+            [constants, texture, sampler, normal, normalSampler, occlusion, occlusionSampler,
+                metalRough, metalRoughSampler, specular, specularSampler, emissive, emissiveSampler]);
     }
 
     /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>

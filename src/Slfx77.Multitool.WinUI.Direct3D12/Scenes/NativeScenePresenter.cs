@@ -245,13 +245,13 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         token.ThrowIfCancellationRequested();
         // Direct files have already been decoded into owned scene/image arrays. Their selection
         // cancellation remains authoritative; no unrelated Explore source is acquired.
-        if (snapshot is null) return new NativeSceneInput(document, 0);
+        if (snapshot is null) return new NativeSceneInput(document, document.DefaultSceneIndex);
         var lease = snapshot.AcquireLease();
         ObservedBrowserLease? observed = null;
         try
         {
             observed = new ObservedBrowserLease(lease, _trace);
-            return new NativeSceneInput(document, 0, observed);
+            return new NativeSceneInput(document, document.DefaultSceneIndex, observed);
         }
         catch
         {

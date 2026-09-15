@@ -316,7 +316,13 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
             state.Components[node] = Document.Nodes[node].LocalTrs.GetValueOrDefault();
-            Array.Clear(state.MorphWeights[node]);
+            var destination = state.MorphWeights[node];
+            if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
+            else for (var target = 0; target < destination.Length; target++)
+            {
+                if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                destination[target] = defaults[target];
+            }
         }
     }
 

@@ -4,12 +4,9 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>A normalized portable surface after the app has applied its rendering policy.</summary>
 /// <remarks>
-///     Base color is the only map a surface must have. The normal, metallic-roughness, specular and
-///     occlusion bindings are optional and exist because real material sets carry them: a census of ten
-///     retail SpeedTree materials declined every one on "maps beyond diffuse" while this model could
-///     express only a base color. Each binding maps one-to-one onto a glTF channel the native writers
-///     already emit, so carrying them here is transport, not interpretation - no map is synthesized,
-///     converted between lighting models, or packed by this type.
+///     Texture bindings and factors retain the adapter's interpretation without synthesizing maps or
+///     inferring a lighting model from factor values. Unlit presentation takes precedence over
+///     <see cref="LightingModel"/>. Emissive texture RGB uses sRGB encoding; its factor is linear.
 /// </remarks>
 public sealed class SceneMaterial
 {
@@ -43,6 +40,8 @@ public sealed class SceneMaterial
     public bool DoubleSided { get; }
     /// <summary>Whether lighting has already been baked into the surface.</summary>
     public bool Unlit { get; }
+    /// <summary>The explicit lighting model, defaulting to existing Lambert behavior; ignored when unlit.</summary>
+    public SceneLightingModel LightingModel { get; init; } = SceneLightingModel.Lambert;
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 
@@ -68,13 +67,19 @@ public sealed class SceneMaterial
     /// <summary>How strongly occlusion is applied.</summary>
     public float OcclusionStrength { get; init; } = 1f;
 
+    /// <summary>The emissive sRGB texture binding, if any; alpha is ignored and a missing texture supplies white RGB.</summary>
+    public SceneTextureBinding? EmissiveTexture { get; init; }
+    /// <summary>Finite linear RGB emission multipliers in [0,1], defaulting to no emitted light.</summary>
+    public Vector3 EmissiveFactor { get; init; } = Vector3.Zero;
+
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
-    ///     An unlit surface has no lighting channels at all, so a normal, metallic-roughness, specular or
-    ///     occlusion map on one is not merely redundant — it would be dropped in export without a word.
-    ///     <see cref="SceneValidation" /> rejects that combination rather than letting it pass silently.
+    ///     An unlit surface has no lighting channels in the supported export path.
+    ///     <see cref="SceneValidation"/> rejects these maps and active emission on an unlit material
+    ///     to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
                                                              || SpecularTexture is not null
-                                                             || OcclusionTexture is not null;
+                                                             || OcclusionTexture is not null
+                                                             || EmissiveTexture is not null;
 }

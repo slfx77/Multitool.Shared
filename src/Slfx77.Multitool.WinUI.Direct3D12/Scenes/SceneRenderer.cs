@@ -330,21 +330,32 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
         var projection = sky ? _skyProjection : _parameters.ViewProjection;
         // The correction is rigid. Rotating the world light into the original posed basis gives
-        // the same Lambert/normal-map result without copying vertices or changing authored bases.
+        // the same lighting result without copying vertices or changing authored bases.
         var light = _parameters.LightDirectionAndIntensity;
+        var perspective = sky || _parameters.IsPerspective;
+        var view = perspective ? _parameters.Eye : -_parameters.Forward;
         if (sky || _presentation?.IsBillboard(instance.NodeIndex) == true)
         {
             var correction = _presentation!.GetWorldCorrection(instance.NodeIndex);
             projection = correction * projection;
             var direction = Vector3.TransformNormal(new Vector3(light.X, light.Y, light.Z), Matrix4x4.Transpose(correction));
             light = new Vector4(direction, light.W);
+            // Evaluate view-dependent reflectance in the same original posed basis as the normal.
+            view = Vector3.TransformNormal(perspective ? view - correction.Translation : view, Matrix4x4.Transpose(correction));
         }
         var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
             light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
                 status is SceneNormalStatus.Defined or SceneNormalStatus.Unlit ? 0 : 1),
             new Vector4(material?.NormalTexture is not null ? 1 : 0, material?.NormalScale ?? 1,
-                material?.OcclusionTexture is not null ? 1 : 0, material?.OcclusionStrength ?? 1));
+                material?.OcclusionTexture is not null ? 1 : 0, material?.OcclusionStrength ?? 1),
+            new Vector4((float)(material?.LightingModel ?? SceneLightingModel.Lambert),
+                material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1),
+            new Vector4(view, perspective ? 1 : 0),
+            new Vector4(material?.EmissiveFactor ?? Vector3.Zero,
+                (material?.MetallicRoughnessTexture is not null ? 1 : 0) |
+                (material?.SpecularTexture is not null ? 2 : 0) |
+                (material?.EmissiveTexture is not null ? 4 : 0)));
         var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
         commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding,
             sky, _parameters.Wireframe));
@@ -359,6 +370,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var occlusionBinding = _textures.GetBinding(material?.OcclusionTexture, linear: true);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionTextureRootParameter, occlusionBinding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionSamplerRootParameter, occlusionBinding.Sampler);
+        var metalRoughBinding = _textures.GetBinding(material?.MetallicRoughnessTexture, linear: true);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MetallicRoughnessTextureRootParameter, metalRoughBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MetallicRoughnessSamplerRootParameter, metalRoughBinding.Sampler);
+        var specularBinding = _textures.GetBinding(material?.SpecularTexture, linear: true);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularTextureRootParameter, specularBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularSamplerRootParameter, specularBinding.Sampler);
+        var emissiveBinding = _textures.GetBinding(material?.EmissiveTexture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveTextureRootParameter, emissiveBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveSamplerRootParameter, emissiveBinding.Sampler);
         var vertices = _geometry!.GetVertexView(instanceIndex);
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));

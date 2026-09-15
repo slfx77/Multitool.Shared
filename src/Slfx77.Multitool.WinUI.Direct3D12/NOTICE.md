@@ -23,6 +23,17 @@ normalization, bump scale and back-face basis treatment. Game-specific DDS
 conventions, specular masks and lighting routes remain application adapters.
 The existing Bethesda attribution and license above also cover this extraction.
 
+The explicit metallic-roughness profile in `Scenes/Shaders/Scene.hlsl` implements
+the equations in [glTF 2.0 Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#appendix-b-brdf-implementation)
+and the dielectric strength described by
+[`KHR_materials_specular`](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_specular).
+This is an independent equation implementation; the existing Lambert path remains
+separate. Metallic-roughness G/B and specular alpha are linear samples; base color
+and emission use sRGB views. The roughness-squared term is floored at 0.0001 for
+finite raster highlights. Ambient is the caller's diffuse light, without specular
+environment lighting. Colored specular, transmission, clearcoat, additional UV
+sets and other unsupported extensions require explicit admission failure.
+
 The sky pass in `ScenePipelineResources` and the separate projection in
 `SceneSkyProjection` adapt Bethesda's `SkyGeometryRenderer12` and
 `WorldView3DControl.Frame` at `9f08c55d2631803a5e39f691e0ad71dc93c250cc`.

@@ -31,9 +31,9 @@ public sealed class SceneShaderConstantsTests
     {
         // Three independent statements of one number. The root signature is built from the first,
         // the upload from the second, and the copy from the third.
-        Assert.Equal(144, SceneShaderConstants.ByteLength);
-        Assert.Equal(36u, SceneShaderConstants.DwordCount);
-        Assert.Equal(144, Unsafe.SizeOf<SceneShaderConstants>());
+        Assert.Equal(192, SceneShaderConstants.ByteLength);
+        Assert.Equal(48u, SceneShaderConstants.DwordCount);
+        Assert.Equal(192, Unsafe.SizeOf<SceneShaderConstants>());
         Assert.Equal(SceneShaderConstants.ByteLength, (int)SceneShaderConstants.DwordCount * sizeof(uint));
     }
 
@@ -50,6 +50,9 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(96, OffsetOf(constants, constants.AmbientColor));
         Assert.Equal(112, OffsetOf(constants, constants.Flags));
         Assert.Equal(128, OffsetOf(constants, constants.Maps));
+        Assert.Equal(144, OffsetOf(constants, constants.Pbr));
+        Assert.Equal(160, OffsetOf(constants, constants.View));
+        Assert.Equal(176, OffsetOf(constants, constants.Emission));
     }
 
     [Fact]
@@ -79,21 +82,25 @@ public sealed class SceneShaderConstantsTests
         // have to survive untouched.
         var constants = new SceneShaderConstants(Matrix4x4.Identity,
             new Vector4(2f, -1f, 0.5f, 1f), new Vector4(0f, 0f, 7f, 3f),
-            new Vector4(0.1f, 0.2f, 0.3f, 99f), new Vector4(2f, 0.25f, 1f, 1f), new Vector4(1f, 0.5f, 1f, 0.25f));
+            new Vector4(0.1f, 0.2f, 0.3f, 99f), new Vector4(2f, 0.25f, 1f, 1f), new Vector4(1f, 0.5f, 1f, 0.25f),
+            new Vector4(1, 0.3f, 0.7f, 0.8f), new Vector4(2, 3, 4, 1), new Vector4(0.2f, 0.4f, 0.6f, 7));
 
         Assert.Equal(new Vector4(2f, -1f, 0.5f, 1f), constants.BaseColor);
         Assert.Equal(new Vector4(0f, 0f, 7f, 3f), constants.LightDirectionAndIntensity);
         Assert.Equal(new Vector4(0.1f, 0.2f, 0.3f, 99f), constants.AmbientColor);
         Assert.Equal(new Vector4(2f, 0.25f, 1f, 1f), constants.Flags);
         Assert.Equal(new Vector4(1f, 0.5f, 1f, 0.25f), constants.Maps);
+        Assert.Equal(new Vector4(1, 0.3f, 0.7f, 0.8f), constants.Pbr);
+        Assert.Equal(new Vector4(2, 3, 4, 1), constants.View);
+        Assert.Equal(new Vector4(0.2f, 0.4f, 0.6f, 7), constants.Emission);
     }
 
     [Fact]
     public void TheFieldsTogetherAccountForTheWholePayload()
     {
-        // 64 + 16 + 16 + 16 + 16 + 16 = 144 with no padding. A future field forcing alignment padding
+        // A matrix and eight vectors occupy 192 bytes with no padding. A future field forcing alignment padding
         // would have to move both constants with it, and this is what says so.
         Assert.Equal(SceneShaderConstants.ByteLength,
-            Unsafe.SizeOf<Matrix4x4>() + (5 * Unsafe.SizeOf<Vector4>()));
+            Unsafe.SizeOf<Matrix4x4>() + (8 * Unsafe.SizeOf<Vector4>()));
     }
 }

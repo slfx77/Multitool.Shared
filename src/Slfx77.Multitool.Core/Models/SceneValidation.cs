@@ -20,13 +20,36 @@ public static class SceneValidation
             var mesh = document.Meshes[meshIndex];
             if (mesh.Primitives.Count == 0) Fail($"Mesh {meshIndex} has no primitives.");
             targetCounts[meshIndex] = mesh.Primitives[0].MorphTargets.Count;
+            ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
                 ValidatePrimitive(primitive, document.Materials.Count, targetCounts[meshIndex], cancellationToken);
         }
 
+        foreach (var node in document.Nodes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (node.MorphWeights is not null && node.MeshIndex is null)
+                Fail("Node morph defaults require a mesh placement.");
+            ValidateRestWeights(node.MorphWeights, node.MeshIndex is { } mesh ? targetCounts[mesh] : 0, cancellationToken);
+        }
         SceneSkinValidation.Validate(document, cancellationToken);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Checks complete finite authored weights without restricting extrapolating morphs to unit range.</summary>
+    /// <param name="weights">An optional copied rest vector.</param>
+    /// <param name="targetCount">The exact mesh-wide target count.</param>
+    /// <param name="cancellationToken">Cancellation observed throughout long vectors.</param>
+    private static void ValidateRestWeights(IReadOnlyList<float>? weights, int targetCount, CancellationToken cancellationToken)
+    {
+        if (weights is null) return;
+        if (weights.Count != targetCount) Fail("Morph rest weights must match the complete mesh target domain.");
+        for (var index = 0; index < weights.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!float.IsFinite(weights[index])) Fail("Morph rest weights must be finite.");
+        }
     }
 
     /// <summary>Counts triangle instances reachable from any declared scene without double-counting shared roots.</summary>
@@ -121,13 +144,16 @@ public static class SceneValidation
             if (!IsUnitColor(material.BaseColor) || !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
-            // An unlit surface has no lighting channels, so a normal, metallic-roughness, specular or
-            // occlusion map on one would be discarded during export without any diagnostic at all.
-            if (material.Unlit && material.HasLightingMaps)
-                Fail("An unlit material cannot carry normal, metallic-roughness, specular or occlusion maps.");
+            if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
+            // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
+            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero))
+                Fail("An unlit material cannot carry lighting maps or active emission.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
+                                                       || !IsUnitFactor(material.EmissiveFactor.X)
+                                                       || !IsUnitFactor(material.EmissiveFactor.Y)
+                                                       || !IsUnitFactor(material.EmissiveFactor.Z)
                                                        || !float.IsFinite(material.NormalScale))
                 Fail("Material factors require finite values, and unit range where the format defines one.");
             RequireBinding(document, material.Texture, "material");
@@ -135,6 +161,7 @@ public static class SceneValidation
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");
             RequireBinding(document, material.SpecularTexture, "material specular");
             RequireBinding(document, material.OcclusionTexture, "material occlusion");
+            RequireBinding(document, material.EmissiveTexture, "material emissive");
         }
     }
 

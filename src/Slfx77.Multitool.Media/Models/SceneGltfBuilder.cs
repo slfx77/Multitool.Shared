@@ -99,6 +99,12 @@ public static class SceneGltfBuilder
                 }
             }
             if (node.SkinIndex is { } skin) item["skin"] = skin;
+            if (node.MorphWeights is { } weights)
+            {
+                var values = new JsonArray();
+                foreach (var weight in weights) values.Add(weight);
+                item["weights"] = values;
+            }
             if (node.Children.Count > 0) item["children"] = IntArray(node.Children);
             if (CreateNodeExtras(node) is { } nodeExtras) item["extras"] = nodeExtras;
             nodes.Add(item);
@@ -120,9 +126,10 @@ public static class SceneGltfBuilder
         using var json = new MemoryStream(Encoding.UTF8.GetBytes(SceneJson.Serialize(root)));
         var context = ReadContext.Create(static _ => throw new InvalidDataException("The hierarchy has no external resources."));
         // This trusted internal skeleton precedes mesh/accessor construction. Seeding
-        // node.skin also preserves valid local transforms that the public setter rejects.
+        // Node skin and complete morph overrides precede their referenced mesh data here.
         // GltfExporter validates the completed graph during final encoding.
-        if (document.Skins.Count > 0) context.Validation = ValidationMode.Skip;
+        if (document.Skins.Count > 0 || document.Nodes.Any(static node => node.MorphWeights is { Count: > 0 }))
+            context.Validation = ValidationMode.Skip;
         var model = context.ReadTextSchema2(json);
         cancellationToken.ThrowIfCancellationRequested();
         return model;
@@ -148,9 +155,10 @@ public static class SceneGltfBuilder
             if (source.Unlit) material.InitializeUnlit();
             else
             {
-                // The specular extension is declared only when a specular map is actually carried, so a
-                // document that uses none of these maps still emits exactly the material it always did.
-                if (source.SpecularTexture is null) material.InitializePBRMetallicRoughness();
+                // Preserve existing Lambert export; explicit PBR also retains a scalar-only specular override.
+                var hasSpecular = source.SpecularTexture is not null ||
+                    source.LightingModel == SceneLightingModel.MetallicRoughness && source.SpecularFactor != 1;
+                if (!hasSpecular) material.InitializePBRMetallicRoughness();
                 else material.InitializePBRMetallicRoughness("Specular");
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
@@ -169,11 +177,19 @@ public static class SceneGltfBuilder
                     occlusion.SetFactor("OcclusionStrength", source.OcclusionStrength);
                     Bind(model, document, occlusion, occlusionBinding);
                 }
-                if (source.SpecularTexture is { } specularBinding)
+                if (hasSpecular)
                 {
                     var specular = material.FindChannel("SpecularFactor")!.Value;
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
-                    Bind(model, document, specular, specularBinding);
+                    if (source.SpecularTexture is { } specularBinding)
+                        Bind(model, document, specular, specularBinding);
+                }
+                if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero)
+                {
+                    var emissive = material.FindChannel("Emissive")!.Value;
+                    emissive.Color = new Vector4(source.EmissiveFactor, 1);
+                    if (source.EmissiveTexture is { } emissiveBinding)
+                        Bind(model, document, emissive, emissiveBinding);
                 }
             }
             var color = material.FindChannel("BaseColor")!.Value;
@@ -251,7 +267,7 @@ public static class SceneGltfBuilder
                 }
             }
             if (source.Primitives[0].MorphTargets.Count > 0)
-                mesh.SetMorphWeights(new float[source.Primitives[0].MorphTargets.Count]);
+                mesh.SetMorphWeights(source.MorphWeights ?? new float[source.Primitives[0].MorphTargets.Count]);
         }
     }
 

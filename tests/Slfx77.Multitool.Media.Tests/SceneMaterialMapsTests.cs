@@ -62,7 +62,7 @@ public sealed class SceneMaterialMapsTests
             [material], [new SceneImage("shared", Png())], Samplers());
     }
 
-    /// <summary>A lit surface carrying every optional map, each through its own sampler.</summary>
+    /// <summary>A Lambert surface carrying normal, metallic-roughness, specular and occlusion maps through independent samplers.</summary>
     private static SceneMaterial FullyMapped() =>
         new("lit", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
         {
@@ -141,8 +141,7 @@ public sealed class SceneMaterialMapsTests
     [Fact]
     public void SpecularIsDeclaredOnlyWhenASpecularMapIsCarried()
     {
-        // KHR_materials_specular is an extension, so declaring it unconditionally would change every document
-        // this library has ever written. It must appear exactly when the map does.
+        // Existing Lambert adapters declare the specular extension only when they supply its map.
         var withSpecular = RoundTrip(Document(FullyMapped()));
         var withoutSpecular = RoundTrip(Document(
             new SceneMaterial("lit", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
@@ -167,9 +166,77 @@ public sealed class SceneMaterialMapsTests
         Assert.Null(Channel(model, "Normal").Texture);
         Assert.Null(Channel(model, "Occlusion").Texture);
         Assert.Null(Channel(model, "MetallicRoughness").Texture);
+        Assert.Null(Channel(model, "Emissive").Texture);
+        Assert.Equal(new Vector4(0, 0, 0, 1), Channel(model, "Emissive").Color);
         Assert.Empty(model.ExtensionsUsed);
         Assert.Equal(0f, Channel(model, "MetallicRoughness").GetFactor("MetallicFactor"));
         Assert.Equal(1f, Channel(model, "MetallicRoughness").GetFactor("RoughnessFactor"));
+    }
+
+    /// <summary>Encoded GLB retains linear emission, the exact non-base sampler and one shared encoded image.</summary>
+    /// <param name="lightingModel">The explicit source lighting model, without inference from factors.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Lambert)]
+    [InlineData(SceneLightingModel.MetallicRoughness)]
+    public void EmissionReachesItsOwnChannelAndSampler(SceneLightingModel lightingModel)
+    {
+        var material = new SceneMaterial("emissive", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
+        {
+            LightingModel = lightingModel,
+            EmissiveTexture = new SceneTextureBinding(0, OcclusionSampler),
+            EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f)
+        };
+        var model = RoundTrip(Document(material));
+        var emissive = Channel(model, "Emissive");
+        Assert.Equal(new Vector4(0.25f, 0.5f, 0.75f, 1), emissive.Color);
+        Assert.Equal(TextureWrapMode.MIRRORED_REPEAT, emissive.TextureSampler!.WrapT);
+        Assert.NotSame(Channel(model, "BaseColor").TextureSampler, emissive.TextureSampler);
+        Assert.Same(Assert.Single(model.LogicalImages), emissive.Texture!.PrimaryImage);
+        Assert.DoesNotContain("KHR_materials_emissive_strength", model.ExtensionsUsed);
+    }
+
+    /// <summary>Scalar emission survives without introducing a texture or replacing the source's other factors.</summary>
+    [Fact]
+    public void EmissionWithoutTexturePreservesItsFactor()
+    {
+        var material = new SceneMaterial("emissive", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            MetallicFactor = 0.125f,
+            RoughnessFactor = 0.625f,
+            EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f)
+        };
+        var model = RoundTrip(Document(material));
+        Assert.Equal(new Vector4(material.EmissiveFactor, 1), Channel(model, "Emissive").Color);
+        Assert.Null(Channel(model, "Emissive").Texture);
+        Assert.Equal(material.MetallicFactor, Channel(model, "MetallicRoughness").GetFactor("MetallicFactor"));
+        Assert.Equal(material.RoughnessFactor, Channel(model, "MetallicRoughness").GetFactor("RoughnessFactor"));
+    }
+
+    /// <summary>Inactive emission retains its authored binding instead of silently removing a source texture.</summary>
+    [Fact]
+    public void ZeroEmissionFactorRetainsItsTexture()
+    {
+        var material = new SceneMaterial("emissive", Vector4.One, unlit: false)
+            { EmissiveTexture = new SceneTextureBinding(0, OcclusionSampler) };
+        var emissive = Channel(RoundTrip(Document(material)), "Emissive");
+        Assert.NotNull(emissive.Texture);
+        Assert.Equal(new Vector4(0, 0, 0, 1), emissive.Color);
+    }
+
+    /// <summary>Explicit PBR retains a scalar-only specular extension while the existing Lambert export stays unchanged.</summary>
+    [Fact]
+    public void ExplicitPbrPreservesSpecularFactorWithoutTexture()
+    {
+        var pbr = RoundTrip(Document(new SceneMaterial("pbr", Vector4.One, unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness, SpecularFactor = 0.25f }));
+        Assert.Contains("KHR_materials_specular", pbr.ExtensionsUsed);
+        Assert.Equal(0.25f, Channel(pbr, "SpecularFactor").GetFactor("SpecularFactor"));
+        Assert.Null(Channel(pbr, "SpecularFactor").Texture);
+
+        var lambert = RoundTrip(Document(new SceneMaterial("lambert", Vector4.One, unlit: false)
+            { SpecularFactor = 0.25f }));
+        Assert.DoesNotContain("KHR_materials_specular", lambert.ExtensionsUsed);
     }
 
     /// <summary>Builds a lit material carrying exactly one optional binding, in the named slot.</summary>
@@ -183,6 +250,7 @@ public sealed class SceneMaterialMapsTests
                 { MetallicRoughnessTexture = binding },
             "specular" => new SceneMaterial("lit", Vector4.One, texture, unlit: false) { SpecularTexture = binding },
             "occlusion" => new SceneMaterial("lit", Vector4.One, texture, unlit: false) { OcclusionTexture = binding },
+            "emissive" => new SceneMaterial("lit", Vector4.One, texture, unlit: false) { EmissiveTexture = binding },
             _ => throw new ArgumentOutOfRangeException(nameof(slot), slot, "Unknown binding slot.")
         };
     }
@@ -192,11 +260,11 @@ public sealed class SceneMaterialMapsTests
     [InlineData("lighting")]
     [InlineData("specular")]
     [InlineData("occlusion")]
+    [InlineData("emissive")]
     public void EveryOptionalBindingIsRangeCheckedAgainstTheDocument(string slot)
     {
         // Each binding needs its own check. Dropping any single one of them leaves an index that reaches past
-        // the image array, which is a corrupt document rather than a declined one, so all four are covered
-        // and not just the first.
+        // the image array, which is a corrupt document rather than a declined one. Each slot is covered independently.
         var material = Bind(slot, new SceneTextureBinding(9, BaseColorSampler));
 
         Assert.Throws<InvalidDataException>(() =>
@@ -208,6 +276,7 @@ public sealed class SceneMaterialMapsTests
     [InlineData("lighting")]
     [InlineData("specular")]
     [InlineData("occlusion")]
+    [InlineData("emissive")]
     public void EveryOptionalBindingIsRangeCheckedAgainstTheSamplers(string slot)
     {
         var material = Bind(slot, new SceneTextureBinding(0, 9));

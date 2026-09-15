@@ -8,6 +8,25 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks native material admission against real validated documents and selected scene domains.</summary>
 public sealed class NativeSceneMaterialAdmissionTests
 {
+    /// <summary>Admits explicit PBR factors and all shared lighting-map channels without evaluating a pose.</summary>
+    [Fact]
+    public void ExplicitMetallicRoughnessUsesTheImplementedLightingProfile()
+    {
+        var binding = new SceneTextureBinding(0, 0);
+        var material = new SceneMaterial("PBR", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            MetallicFactor = 0.75f, RoughnessFactor = 0.25f, SpecularFactor = 0.5f,
+            MetallicRoughnessTexture = binding, SpecularTexture = binding,
+            EmissiveTexture = binding, EmissiveFactor = new Vector3(0.2f),
+            NormalTexture = binding, OcclusionTexture = binding
+        };
+        var pose = Workspace(Document(material, authoredTangents: true));
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+        Assert.False(pose.HasPose);
+        Assert.Same(material, pose.Document.Materials[0]);
+    }
+
     /// <summary>Preserves the existing diffuse and Lambert/unlit alpha profiles without sampling a pose.</summary>
     /// <param name="unlit">Whether lighting is baked into the material.</param>
     /// <param name="alpha">One of the four implemented alpha modes.</param>

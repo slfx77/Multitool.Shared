@@ -1,0 +1,72 @@
+using System.Text.Json.Nodes;
+using Slfx77.Multitool.Media.Models.Import;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests;
+
+/// <summary>Exercises malformed input, explicit unsupported behavior, budgets and cancellation before publication.</summary>
+public sealed class SceneGlbAdmissionTests
+{
+    /// <summary>Missing required properties and duplicate JSON names are malformed, independent of parser exception types.</summary>
+    [Fact]
+    public void MissingRequiredPropertiesAndDuplicateMembersAreInvalidData()
+    {
+        var source = GlbImportFixture.Encode(GlbImportFixture.Scene());
+        var missing = GlbImportFixture.Edit(source, root => root.Remove("asset"));
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(missing, "missing"));
+        var duplicate = GlbImportFixture.ReplaceJson(source, "{\"asset\":{\"version\":\"2.0\",\"version\":\"2.0\"}}");
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(duplicate, "duplicate"));
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(source.AsMemory(0, source.Length - 1), "truncated"));
+    }
+
+    /// <summary>Unsupported optional extensions are rejected as well as required ones, rather than silently losing behavior.</summary>
+    [Theory]
+    [InlineData("extensionsUsed")]
+    [InlineData("extensionsRequired")]
+    public void UnknownExtensionIsAnExplicitCapabilityFailure(string list)
+    {
+        var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(GlbImportFixture.Scene()), root =>
+            root[list] = new JsonArray("MULTITOOL_unknown_required"));
+        var error = Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, "extension"));
+        Assert.Contains("MULTITOOL_unknown_required", error.Message);
+    }
+
+    /// <summary>Even a fully qualified external URI is declined before the schema reader can request a resource.</summary>
+    [Theory]
+    [InlineData("file:///C:/not-accessed.bin")]
+    [InlineData("https://invalid.example/not-accessed.bin")]
+    [InlineData("../not-accessed.bin")]
+    public void ExternalResourcesAreNeverResolved(string uri)
+    {
+        var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(GlbImportFixture.Scene()), root => root["buffers"]![0]!["uri"] = uri);
+        Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, "external"));
+    }
+
+    /// <summary>Unsupported primitive topology and coordinate sets retain explicit failure paths.</summary>
+    [Fact]
+    public void NontriangleTopologyAndAdditionalUvSetsDoNotDisappear()
+    {
+        var source = GlbImportFixture.Encode(GlbImportFixture.Scene());
+        var lines = GlbImportFixture.Edit(source, root => root["meshes"]![0]!["primitives"]![0]!["mode"] = 0);
+        Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(lines, "points"));
+        var extraUv = GlbImportFixture.Edit(source, root =>
+        {
+            var attributes = root["meshes"]![0]!["primitives"]![0]!["attributes"]!;
+            attributes["TEXCOORD_1"] = attributes["TEXCOORD_0"]!.DeepClone();
+        });
+        Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(extraUv, "uv"));
+    }
+
+    /// <summary>Huge sparse/zero accessor declarations are stopped before allocating their claimed decoded data.</summary>
+    [Fact]
+    public void BudgetsAndCancellationStopImportWithoutReturningPartialScenes()
+    {
+        var bytes = GlbImportFixture.Encode(GlbImportFixture.Scene());
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "input", limits: new() { MaximumInputBytes = 20 }));
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "decoded", limits: new() { MaximumDecodedBytes = 64 }));
+        var oversized = GlbImportFixture.Edit(bytes, root => root["accessors"]![0]!["count"] = int.MaxValue);
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(oversized, "oversized"));
+        using var canceled = new CancellationTokenSource(); canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
+    }
+}

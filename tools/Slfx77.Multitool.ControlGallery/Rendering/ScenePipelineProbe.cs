@@ -500,7 +500,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         }
     }
 
-    /// <summary>Uses the frozen gray128 image in six independently specified normal/occlusion renderer cases.</summary>
+    /// <summary>Uses frozen one-pixel images for six retained Lambert cases and independent analytic PBR cases.</summary>
     /// <param name="token">The existing probe lifetime.</param>
     private async Task CaptureMaterialsAsync(CancellationToken token)
     {
@@ -528,6 +528,12 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             await CaptureMaterialAsync(item.Id, item.Material, item.Back,
                 new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
                     new Vector3(0.05f, 0.01f, 0.1f), item.Light, item.Direct, new Vector3(item.Ambient)), item.Expected, token);
+        foreach (var item in ScenePipelineProbePbrInputs.Create())
+        {
+            token.ThrowIfCancellationRequested();
+            var image = _inputs!.Document.Images.Single(image => image.Name == item.Image);
+            await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token, image, item.ExpectedRgb);
+        }
     }
 
     /// <summary>Renders a rigid authored basis through the actual renderer and copies its submitted swap buffer.</summary>
@@ -535,10 +541,13 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="material">Explicit map roles, sampler identities and strengths.</param>
     /// <param name="back">Whether source triangle winding is reversed without changing authored normals/tangents.</param>
     /// <param name="parameters">The explicit camera and analytic light.</param>
-    /// <param name="expected">The independently specified sRGB gray byte.</param>
+    /// <param name="expected">The independently specified sRGB gray byte, or null for a colored PBR expectation.</param>
     /// <param name="token">Probe lifetime cancellation.</param>
+    /// <param name="image">An existing frozen one-pixel image, or null for the original gray128 image.</param>
+    /// <param name="expectedRgb">Optional independently calculated RGB bytes for center and orthographic interior checks.</param>
     private async Task CaptureMaterialAsync(string identifier, SceneMaterial material, bool back,
-        SceneRenderParameters parameters, int expected, CancellationToken token)
+        SceneRenderParameters parameters, int? expected, CancellationToken token, SceneImage? image = null,
+        Vector3? expectedRgb = null)
     {
         var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
         var sourcePrimitive = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
@@ -549,7 +558,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
         var document = new SceneDocument("native-material-probe", identifier, [new SceneDefinition("one", [0])],
             [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("one", [primitive])],
-            [material], [_inputs.Document.Images[0]], [sampler, sampler, sampler]);
+            [material], [image ?? _inputs.Document.Images[0]], [sampler, sampler, sampler]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
@@ -565,8 +574,9 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         renderer.Initialize(_lease!);
         var textures = SceneBufferProbeReadback.Field<SceneTextureResources>(renderer, "_textures");
         var resources = SceneBufferProbeReadback.Field<SceneTextureResource[]>(textures, "_textures");
-        var map = material.NormalTexture ?? material.OcclusionTexture
-            ?? throw new InvalidOperationException("A material capture requires an explicit data map.");
+        var map = material.NormalTexture ?? material.OcclusionTexture ?? material.MetallicRoughnessTexture ??
+            material.SpecularTexture ?? material.EmissiveTexture
+            ?? throw new InvalidOperationException("A material capture requires an explicit map.");
         var colorView = textures.GetBinding(map);
         var dataView = textures.GetBinding(map, linear: true);
         var source = _left!.CurrentTarget().Buffer;
@@ -585,7 +595,55 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             colorView.Sampler.Ptr == dataView.Sampler.Ptr && renderer.PresentedFrames == 1 &&
             renderer.PresentedPoseVersion == pose.Version && renderer.PresentedGeneration == 8,
             identifier + " exact image, paired views and presentation");
-        _materialCaptures.Add(SaveReadback(identifier, readback, expected));
+        Action<byte[], JsonObject>? inspect = expectedRgb is { } rgb
+            ? (bytes, capture) => VerifyPbrPixels(identifier, readback, bytes, capture, rgb) : null;
+        _materialCaptures.Add(SaveReadback(identifier, readback, expected, inspectPixels: inspect));
+    }
+
+    /// <summary>Checks independent RGB expectations at the center and separated interior points under a constant orthographic view.</summary>
+    /// <param name="identifier">The analytic case identity.</param><param name="readback">The exact native copy footprint.</param>
+    /// <param name="bytes">Already fenced BGRA bytes.</param><param name="capture">Owned capture evidence.</param>
+    /// <param name="expectedRgb">Independent red, green and blue byte expectations.</param>
+    private void VerifyPbrPixels(string identifier, ScenePipelineProbeReadback readback, byte[] bytes,
+        JsonObject capture, Vector3 expectedRgb)
+    {
+        var center = new JsonArray();
+        var interior = new JsonArray();
+        var centerPassed = true;
+        var interiorPassed = true;
+        for (var y = 63; y <= 65; y++)
+        for (var x = 127; x <= 129; x++)
+            centerPassed &= MatchesPbrPixel(readback, bytes, x, y, expectedRgb, center);
+        for (var y = 80; y <= 94; y += 14)
+        for (var x = 88; x <= 168; x += 40)
+            interiorPassed &= MatchesPbrPixel(readback, bytes, x, y, expectedRgb, interior);
+        interiorPassed &= MatchesPbrPixel(readback, bytes, 128, 48, expectedRgb, interior);
+        capture["center3x3Bgra"] = center;
+        capture["orthographicInteriorBgra"] = interior;
+        capture["expectedRgbBytes"] = new JsonArray((int)expectedRgb.X, (int)expectedRgb.Y, (int)expectedRgb.Z);
+        capture["rgbTolerance"] = 2;
+        capture["centerPassed"] = centerPassed;
+        capture["orthographicInteriorPassed"] = interiorPassed;
+        _trace.Write("material-pixels", capture);
+        Require(centerPassed && interiorPassed, identifier + " analytic PBR center and orthographic interior pixels");
+    }
+
+    /// <summary>Records one actual BGRA pixel and compares it with an independent RGB expectation and opaque alpha.</summary>
+    /// <param name="readback">The current fenced footprint.</param><param name="bytes">The copied native bytes.</param>
+    /// <param name="x">Interior pixel column.</param><param name="y">Interior pixel row.</param>
+    /// <param name="expectedRgb">Expected red, green and blue bytes.</param><param name="samples">The bounded evidence array.</param>
+    /// <returns>Whether each RGB component is within two bytes and alpha is exactly opaque.</returns>
+    private static bool MatchesPbrPixel(ScenePipelineProbeReadback readback, byte[] bytes, int x, int y,
+        Vector3 expectedRgb, JsonArray samples)
+    {
+        var offset = checked((int)(readback.Offset + (ulong)y * readback.RowPitch + (ulong)x * 4));
+        samples.Add(new JsonObject
+        {
+            ["x"] = x, ["y"] = y,
+            ["bgra"] = new JsonArray(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3])
+        });
+        return Math.Abs(bytes[offset] - expectedRgb.Z) <= 2 && Math.Abs(bytes[offset + 1] - expectedRgb.Y) <= 2 &&
+            Math.Abs(bytes[offset + 2] - expectedRgb.X) <= 2 && bytes[offset + 3] == 255;
     }
 
     /// <summary>Exercises complete skin and authored morph bases using absolute paused samples and the existing pixel oracle.</summary>

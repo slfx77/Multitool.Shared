@@ -129,10 +129,11 @@ internal static class ScenePoseLayerMixer
             }
             if (weights.Morph is not (> 0 and < 1)) continue;
             var targets = state.MorphWeights[node];
+            var defaults = SceneMorphDefaults.Get(document, node);
             for (var target = 0; target < targets.Length; target++)
             {
                 if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                targets[target] = BlendScalar(0, targets[target], weights.Morph);
+                targets[target] = BlendScalar(defaults?[target] ?? 0, targets[target], weights.Morph);
             }
         }
     }

@@ -1,0 +1,36 @@
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images.Png;
+using SixLabors.ImageSharp;
+
+namespace Slfx77.Multitool.Media.Models.Import;
+
+/// <summary>Retains embedded PNG images and normalizes bounded JPEG pixels without external resource access.</summary>
+internal static class GlbImageReader
+{
+    /// <summary>Copies admitted images into independently owned scene storage.</summary>
+    internal static IReadOnlyList<SceneImage> Read(GlbImportContext context)
+    {
+        var result = new List<SceneImage>(context.Model.LogicalImages.Count);
+        foreach (var image in context.Model.LogicalImages)
+        {
+            context.Check();
+            var content = image.Content;
+            if (!content.IsPng && !content.IsJpg)
+                throw new NotSupportedException("Only embedded PNG and JPEG glTF images are currently represented.");
+            var info = Image.Identify(content.Content.Span);
+            var pixels = checked((long)info.Width * info.Height);
+            if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
+                throw new InvalidDataException("An embedded glTF image exceeds the decoded pixel limit.");
+            if (info.FrameMetadataCollection.Count > 1)
+                throw new NotSupportedException("Animated embedded images require a frame-aware glTF adapter.");
+            // Charge decoder pixels, encoder buffers, encoded ownership and construction copies before decoding.
+            context.Budget.Add(checked(content.Content.Length * 3L + pixels * (content.IsPng ? 4 : 20) + 65536));
+            context.Check();
+            var encoded = content.IsPng ? content.Content.ToArray() : PngExporter.EnsurePng(content.Content.ToArray());
+            context.Check();
+            result.Add(new SceneImage(image.Name ?? "", encoded,
+                GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex, context)));
+        }
+        return result;
+    }
+}

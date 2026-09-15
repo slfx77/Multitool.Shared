@@ -1,0 +1,132 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+
+namespace Slfx77.Multitool.Media.Models.Import;
+
+/// <summary>Checks self-contained GLB framing, resource access, allocation sizes and unsupported behavior.</summary>
+internal static class GlbSourceAdmission
+{
+    /// <summary>Returns the admitted JSON chunk without allocating another binary payload.</summary>
+    internal static ReadOnlyMemory<byte> JsonChunk(ReadOnlyMemory<byte> bytes, SceneGlbImportLimits limits)
+    {
+        var data = bytes.Span;
+        if (data.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(data) != 0x46546c67 ||
+            BinaryPrimitives.ReadUInt32LittleEndian(data[4..]) != 2 ||
+            BinaryPrimitives.ReadUInt32LittleEndian(data[8..]) != (uint)data.Length)
+            throw new InvalidDataException("Expected a complete glTF 2.0 GLB with an exact declared byte length.");
+        var length = BinaryPrimitives.ReadUInt32LittleEndian(data[12..]);
+        if (BinaryPrimitives.ReadUInt32LittleEndian(data[16..]) != 0x4e4f534a || length > data.Length - 20 ||
+            length > limits.MaximumJsonBytes || (length & 3) != 0)
+            throw new InvalidDataException("The GLB JSON chunk is missing, truncated, unaligned or over budget.");
+        var offset = checked(20 + (int)length);
+        if (offset < data.Length)
+        {
+            if (data.Length - offset < 8 || BinaryPrimitives.ReadUInt32LittleEndian(data[(offset + 4)..]) != 0x004e4942)
+                throw new NotSupportedException("Only the standard JSON and BIN GLB chunks are supported.");
+            var binaryLength = BinaryPrimitives.ReadUInt32LittleEndian(data[offset..]);
+            if ((binaryLength & 3) != 0 || binaryLength != data.Length - offset - 8)
+                throw new InvalidDataException("The GLB BIN chunk is truncated, unaligned, or followed by additional chunks.");
+        }
+        return bytes.Slice(20, (int)length);
+    }
+
+    /// <summary>Rejects unrepresentable behavior and hostile declared arrays before the schema reader touches buffers.</summary>
+    internal static void Validate(JsonElement root, SceneGlbImportLimits limits, CancellationToken cancellationToken)
+    {
+        if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("GLB JSON must be an object.");
+        Walk(root, "$", limits, cancellationToken);
+        var asset = root.GetProperty("asset");
+        if (asset.GetProperty("version").GetString() != "2.0" ||
+            asset.TryGetProperty("minVersion", out var minimum) && minimum.GetString() != "2.0")
+            throw new NotSupportedException("Only glTF 2.0 is supported.");
+        if (GlbJson.Count(root, "scenes") == 0)
+            throw new NotSupportedException("The GLB has no authored scene to present.");
+        if (GlbJson.Count(root, "cameras") != 0)
+            throw new NotSupportedException("Authored glTF cameras are not represented by the shared scene document yet.");
+        foreach (var list in new[] { "extensionsUsed", "extensionsRequired" })
+            foreach (var extension in GlbJson.Array(root, list)) RequireExtension(extension.GetString(), "$.");
+        long accessorBytes = 0;
+        foreach (var accessor in GlbJson.Array(root, "accessors"))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = accessor.GetProperty("count").GetInt32();
+            if (count <= 0) throw new InvalidDataException("GLB accessor counts must be positive.");
+            var components = accessor.GetProperty("type").GetString() switch
+            {
+                "SCALAR" => 1, "VEC2" => 2, "VEC3" => 3, "VEC4" or "MAT2" => 4,
+                "MAT3" => 9, "MAT4" => 16, _ => throw new InvalidDataException("Unknown GLB accessor shape.")
+            };
+            accessorBytes = checked(accessorBytes + (long)count * components * sizeof(float));
+            if (accessorBytes > limits.MaximumDecodedBytes)
+                throw new InvalidDataException("Declared GLB accessors exceed the decoded-payload limit.");
+        }
+        long bufferBytes = 0;
+        foreach (var buffer in GlbJson.Array(root, "buffers"))
+        {
+            var length = buffer.GetProperty("byteLength").GetInt64();
+            if (length < 0) throw new InvalidDataException("GLB buffers cannot have negative lengths.");
+            bufferBytes = checked(bufferBytes + length);
+            if (bufferBytes > limits.MaximumInputBytes) throw new InvalidDataException("GLB buffers exceed the input limit.");
+            RequireEmbeddedUri(buffer, false);
+        }
+        foreach (var image in GlbJson.Array(root, "images")) RequireEmbeddedUri(image, true);
+    }
+
+    /// <summary>Examines semantic objects without interpreting arbitrary application-owned extras.</summary>
+    private static void Walk(JsonElement value, string path, SceneGlbImportLimits limits, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            if (value.GetArrayLength() > limits.MaximumCollectionCount)
+                throw new InvalidDataException($"GLB collection {path} exceeds its entry limit.");
+            var index = 0;
+            foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits, cancellationToken);
+            return;
+        }
+        if (value.ValueKind != JsonValueKind.Object) return;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var member in value.EnumerateObject())
+        {
+            if (!names.Add(member.Name)) throw new InvalidDataException($"Duplicate GLB member {path}.{member.Name}.");
+            if (member.NameEquals("extras"))
+            {
+                if (member.Value.ValueKind == JsonValueKind.Object)
+                    foreach (var extra in member.Value.EnumerateObject())
+                        if (extra.Name is "multitoolNodeMatrices" or "multitoolMatrixAnimations" or
+                            "multitoolPresentation" or "multitoolNodePresentation" or "multitoolBlend" or
+                            "multitoolMaterialPresentation" or "multitoolPresentationAnimations")
+                            throw new NotSupportedException($"The native glTF metadata protocol {extra.Name} requires its own adapter.");
+                continue;
+            }
+            if (member.NameEquals("extensions"))
+            {
+                foreach (var extension in member.Value.EnumerateObject())
+                {
+                    RequireExtension(extension.Name, path);
+                    if (!path.StartsWith("$.materials[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
+                        throw new NotSupportedException($"Extension {extension.Name} is only represented on materials.");
+                }
+            }
+            Walk(member.Value, path + "." + member.Name, limits, cancellationToken);
+        }
+    }
+
+    /// <summary>Rejects every unknown extension, including optional extensions that would otherwise lose behavior.</summary>
+    private static void RequireExtension(string? name, string path)
+    {
+        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular"))
+            throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
+    }
+
+    /// <summary>Forbids filesystem and network resource resolution while admitting embedded standard data URIs.</summary>
+    private static void RequireEmbeddedUri(JsonElement owner, bool image)
+    {
+        if (!owner.TryGetProperty("uri", out var property)) return;
+        var uri = property.GetString() ?? throw new InvalidDataException("GLB resource URIs cannot be null.");
+        var supported = image
+            ? uri.StartsWith("data:image/png;base64,", StringComparison.Ordinal) || uri.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal)
+            : uri.StartsWith("data:application/octet-stream;base64,", StringComparison.Ordinal) || uri.StartsWith("data:application/gltf-buffer;base64,", StringComparison.Ordinal);
+        if (!supported) throw new NotSupportedException("GLB import accepts embedded PNG/JPEG images and buffers; external resource reads are disabled.");
+    }
+}

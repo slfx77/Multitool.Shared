@@ -192,7 +192,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
                 rows.Count, target: reference.Target));
     }
 
-    /// <summary>Updates realized slot content without reconstructing document rows.</summary>
+    /// <summary>Rebinds the slot row when the caller replaces its retained native workflow content.</summary>
     /// <param name="sender">The retained shared control.</param>
     /// <param name="args">The changed content slot.</param>
     private static void WorkflowContentChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)

@@ -24,7 +24,7 @@ internal static class ScenePipelineDeformedInputs
     internal static SceneDocument Skinned(SceneImage image, int jointCount)
     {
         if (jointCount is not (1 or 5)) throw new ArgumentOutOfRangeException(nameof(jointCount));
-        var nodes = new List<SceneNode>();
+        var nodes = new List<SceneNode> { new("root", Matrix4x4.Identity, children: Enumerable.Range(1, jointCount)) };
         for (var joint = 0; joint < jointCount; joint++)
             nodes.Add(new SceneNode("joint" + joint, new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)));
         nodes.Add(new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
@@ -41,9 +41,9 @@ internal static class ScenePipelineDeformedInputs
         // A normalized quarter-turn and an exact half-turn avoid an approximate sine(pi) endpoint.
         var end = jointCount == 1 ? Quaternion.Normalize(new Quaternion(0, 0, 1, 1)) : new Quaternion(0, 0, 1, 0);
         var animation = new SceneAnimation("turn", [], transformTracks:
-            [new SceneTransformTrack(jointCount - 1, SceneTransformProperty.Rotation, Times,
+            [new SceneTransformTrack(jointCount, SceneTransformProperty.Rotation, Times,
                 [0, 0, 0, 1, end.X, end.Y, end.Z, end.W])], durationSeconds: 1);
-        var skin = new SceneSkin("complete", Enumerable.Range(0, jointCount),
+        var skin = new SceneSkin("complete", Enumerable.Range(1, jointCount),
             Enumerable.Repeat(Matrix4x4.Identity, jointCount));
         return Document("skin" + jointCount, image, nodes, primitive, animation, [skin]);
     }
@@ -65,7 +65,7 @@ internal static class ScenePipelineDeformedInputs
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], primitive, animation, []);
     }
 
-    /// <summary>Builds a single lit material and retains independent root joints rather than changing skin transforms.</summary>
+    /// <summary>Builds a single lit material and retains a shared identity joint ancestor without changing skin transforms.</summary>
     /// <param name="name">The fixed fixture identity.</param>
     /// <param name="image">The existing encoded single-pixel normal map.</param>
     /// <param name="nodes">The exact mesh and optional joint nodes.</param>
@@ -73,7 +73,7 @@ internal static class ScenePipelineDeformedInputs
     /// <param name="animation">The one-second absolute clip.</param>
     /// <param name="skins">The optional complete joint palette.</param>
     /// <returns>An immutable source snapshot consumed by the production evaluators and renderer.</returns>
-    private static SceneDocument Document(string name, SceneImage image, IReadOnlyList<SceneNode> nodes,
+    private static SceneDocument Document(string name, SceneImage image, List<SceneNode> nodes,
         ScenePrimitive primitive, SceneAnimation animation, IEnumerable<SceneSkin> skins)
     {
         var material = new SceneMaterial("normal", Vector4.One, unlit: false)
@@ -83,7 +83,7 @@ internal static class ScenePipelineDeformedInputs
         var sampler = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
         return new SceneDocument("native-deformed-material-probe", name,
-            [new SceneDefinition("all", Enumerable.Range(0, nodes.Count))], nodes,
+            [new SceneDefinition("all", nodes.Count == 1 ? [0] : [0, nodes.Count - 1])], nodes,
             [new SceneMesh("one", [primitive])], [material], [image], [sampler], [animation], skins: skins);
     }
 }

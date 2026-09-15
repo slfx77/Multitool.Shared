@@ -15,6 +15,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.
 /// Sky, billboard and flipbook presentation is retained in versioned node extras; ordinary glTF viewers do not
 /// implement these effects without interpreting that metadata.
+/// Additive surfaces retain explicit blend factors in material extras and use standard BLEND only
+/// as an interchange fallback, which does not reproduce their additive appearance.
 /// </remarks>
 public static class SceneGltfBuilder
 {
@@ -181,12 +183,12 @@ public static class SceneGltfBuilder
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
                 SceneAlphaMode.Mask => AlphaMode.MASK,
-                SceneAlphaMode.Blend => AlphaMode.BLEND,
+                SceneAlphaMode.Blend or SceneAlphaMode.Additive => AlphaMode.BLEND,
                 _ => throw new InvalidDataException("Unsupported alpha mode.")
             };
             material.AlphaCutoff = source.AlphaCutoff;
             material.DoubleSided = source.DoubleSided;
-            if (source.ExtrasJson is not null) material.Extras = CloneExtras(source.ExtrasJson);
+            if (CreateMaterialExtras(source) is { } materialExtras) material.Extras = materialExtras;
         }
     }
 
@@ -420,6 +422,37 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Linear => TextureInterpolationFilter.LINEAR,
         _ => throw new InvalidDataException("Unsupported magnification filter.")
     };
+
+    /// <summary>Retains additive RGB blending explicitly while preserving every source material metadata entry.</summary>
+    /// <param name="material">The validated material with its exact source alpha policy.</param>
+    /// <returns>Owned metadata, or null when an ordinary material has no source extras.</returns>
+    /// <remarks>The version-1 multitoolMaterialPresentation record declares source-alpha/one RGB
+    /// addition, one/one alpha addition, enabled depth testing, disabled depth writes and an effect
+    /// pass after ordinary transparency. BLEND is the standard glTF fallback. The fallback alone
+    /// does not preserve the effect; compatible renderers must apply the recorded policy.</remarks>
+    /// <exception cref="InvalidDataException">Source extras already occupy the additive presentation key.</exception>
+    private static JsonObject? CreateMaterialExtras(SceneMaterial material)
+    {
+        if (material.AlphaMode != SceneAlphaMode.Additive)
+            return material.ExtrasJson is null ? null : CloneExtras(material.ExtrasJson);
+        var extras = CloneExtras(material.ExtrasJson);
+        AddReserved(extras, "multitoolMaterialPresentation", new JsonObject
+        {
+            ["version"] = 1,
+            ["alphaMode"] = "additive",
+            ["sourceColorFactor"] = "source-alpha",
+            ["destinationColorFactor"] = "one",
+            ["colorOperation"] = "add",
+            ["sourceAlphaFactor"] = "one",
+            ["destinationAlphaFactor"] = "one",
+            ["alphaOperation"] = "add",
+            ["depthTest"] = true,
+            ["depthWrite"] = false,
+            ["renderPass"] = "after-transparency",
+            ["interchangeFallback"] = "BLEND"
+        });
+        return extras;
+    }
 
     /// <summary>Retains explicit presentation clocks without creating invalid channel-free glTF animations.</summary>
     /// <param name="model">The output graph with existing source, standard animation and matrix metadata.</param>

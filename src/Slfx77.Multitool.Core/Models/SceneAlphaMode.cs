@@ -10,5 +10,11 @@ public enum SceneAlphaMode
     Mask,
 
     /// <summary>Standard source-alpha blending.</summary>
-    Blend
+    Blend,
+
+    /// <summary>Adds nonpremultiplied source RGB multiplied by source alpha to destination RGB, and adds both alpha values.</summary>
+    /// <remarks>This depth-tested effect does not write depth and follows ordinary transparent draws.
+    /// RGB uses source-alpha/one factors; alpha uses one/one, both with addition. Standard glTF BLEND is only an
+    /// interchange fallback; exact rendering requires the retained additive presentation metadata.</remarks>
+    Additive
 }

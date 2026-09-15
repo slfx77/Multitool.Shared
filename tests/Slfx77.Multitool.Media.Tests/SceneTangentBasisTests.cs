@@ -35,7 +35,7 @@ public sealed class SceneTangentBasisTests
         var original = source.Meshes[0].Primitives[0];
         var primitive = new ScenePrimitive("skin", original.Vertices, original.Indices, materialIndex: 0,
             skinInfluences: original.SkinInfluences, tangents: Tangents(1));
-        var document = new SceneDocument(source.FormatId, source.SourceName, source.Scenes, source.Nodes,
+        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             [new SceneMesh("mesh", [primitive])], materials: source.Materials, skins: source.Skins);
         var result = Evaluate(document);
         Assert.Equal(new Vector3(.25f, 0, 0), result.Normals.GetWorldTangents(0).Span[0]);

@@ -16,9 +16,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private readonly Button _back = new() { MinWidth = 0 };
     private readonly Button _clear = new() { MinWidth = 0 };
     private readonly Button _source = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
-    private readonly TextBlock _identity = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private readonly TextBlock _provenance = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private readonly TextBlock _evidence = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
+    private readonly TextBlock _identity = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+    private readonly TextBlock _provenance = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+    private readonly TextBlock _evidence = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
     private SceneDocument? _document;
@@ -49,8 +49,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         commands.Children.Add(_back); commands.Children.Add(_clear); commands.Children.Add(_source);
         header.Children.Add(SummaryText); Grid.SetColumn(commands, 1); header.Children.Add(commands);
         var details = new StackPanel { Spacing = 4 };
-        details.Children.Add(_identity); details.Children.Add(_provenance);
-        details.Children.Add(_evidence); details.Children.Add(_error);
+        details.Children.Add(_identity); details.Children.Add(_evidence);
+        details.Children.Add(_provenance); details.Children.Add(_error);
         var content = new Grid { RowSpacing = 4 };
         content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -216,6 +216,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _identity.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _provenance.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _evidence.Visibility = _evidence.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ToolTipService.SetToolTip(_identity, _identity.Text);
+        ToolTipService.SetToolTip(_evidence, _evidence.Text);
+        ToolTipService.SetToolTip(_provenance, _provenance.Text);
         _error.Text = failure is null ? "" : strings.Format("SceneInspection.Error", failure);
         _error.Visibility = failure is null ? Visibility.Collapsed : Visibility.Visible;
     }

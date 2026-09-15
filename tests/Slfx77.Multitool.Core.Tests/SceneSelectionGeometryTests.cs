@@ -80,9 +80,9 @@ public sealed class SceneSelectionGeometryTests
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 0, presentation, out _, TestContext.Current.CancellationToken));
         Assert.False(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, TestContext.Current.CancellationToken));
         Assert.False(SceneSelectionGeometry.TryGetBounds(pose, 2, null, out _, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidOperationException>(() => SceneSelectionGeometry.TryGetBounds(pose, 0, null, out _));
+        Assert.Throws<InvalidOperationException>(() => SceneSelectionGeometry.TryGetBounds(pose, 0, null, out _, TestContext.Current.CancellationToken));
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidOperationException>(() => SceneSelectionGeometry.TryGetBounds(pose, 0, presentation, out _));
+        Assert.Throws<InvalidOperationException>(() => SceneSelectionGeometry.TryGetBounds(pose, 0, presentation, out _, TestContext.Current.CancellationToken));
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
         Assert.Throws<OperationCanceledException>(() => SceneSelectionGeometry.TryGetBounds(pose, 0, presentation, out _, cancellation.Token));

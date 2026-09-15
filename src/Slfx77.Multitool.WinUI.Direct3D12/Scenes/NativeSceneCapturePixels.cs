@@ -8,6 +8,31 @@ internal static class NativeSceneCapturePixels
 {
     private static readonly float[] DecodeTable = CreateDecodeTable();
 
+    /// <summary>Converts owned swap-chain bytes in place, preserving displayed color while forcing ignored alpha opaque.</summary>
+    /// <param name="bgra">Owned tightly packed top-down BGRA8 bytes, consumed by this conversion.</param>
+    /// <param name="width">Positive captured physical width.</param>
+    /// <param name="height">Positive captured physical height.</param>
+    /// <param name="cancellationToken">Cancellation checked between pixel blocks and before returning.</param>
+    /// <returns>The same array containing opaque RGBA8, with no second image-sized allocation.</returns>
+    /// <remarks>Composition swap chains use AlphaMode.Ignore. Dividing their color by alpha would change
+    /// the displayed image. Canceled conversion can leave this unpublished owned buffer partly converted.</remarks>
+    internal static byte[] ToOpaqueRgbaInPlace(byte[] bgra, int width, int height, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(bgra);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        if (checked((long)width * height * 4) != bgra.Length)
+            throw new ArgumentException("The pixel buffer does not match the image dimensions.", nameof(bgra));
+        for (var offset = 0; offset < bgra.Length; offset += 4)
+        {
+            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            (bgra[offset], bgra[offset + 2]) = (bgra[offset + 2], bgra[offset]);
+            bgra[offset + 3] = 255;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return bgra;
+    }
+
     /// <summary>Returns a new tightly packed top-down straight-alpha RGBA8 buffer.</summary>
     /// <param name="bgra">Tightly packed top-down premultiplied sRGB BGRA8 pixels.</param>
     /// <param name="width">Positive image width.</param>

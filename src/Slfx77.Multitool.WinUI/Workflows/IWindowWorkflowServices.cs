@@ -29,6 +29,20 @@ public interface IWindowWorkflowServices
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
     Task<string?> PickFileAsync(IReadOnlyList<string> extensions);
 
+    /// <summary>Gets whether this window supplies a native save destination picker.</summary>
+    bool SupportsSaveFilePicker => false;
+
+    /// <summary>Selects a destination without opening or writing the output file.</summary>
+    /// <param name="suggestedName">The initial file name without a directory.</param>
+    /// <param name="fileTypeDescription">The localized label for the supported file extensions.</param>
+    /// <param name="extensions">Nonempty native extension filters, such as ".png".</param>
+    /// <param name="cancellationToken">The requesting workflow's lifetime.</param>
+    /// <returns>The selected path, or null on dismissal.</returns>
+    /// <exception cref="NotSupportedException">This window does not supply save picking.</exception>
+    Task<string?> PickSaveFileAsync(string suggestedName, string fileTypeDescription,
+        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This window does not supply a save file picker.");
+
     /// <summary>Forwards a raw status value to the application without translating it.</summary>
     /// <param name="text">The status text; an empty string can clear the status.</param>
     /// <exception cref="ArgumentNullException">The text is null.</exception>

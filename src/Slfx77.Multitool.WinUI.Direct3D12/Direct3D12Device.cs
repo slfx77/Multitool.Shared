@@ -116,8 +116,9 @@ internal sealed class Direct3D12Device : IDisposable
 
     /// <summary>Drains the previous submission and begins one direct command list for the exact render target.</summary>
     /// <param name="surface">Borrowed live target created by this device and retained through queue retirement.</param>
+    /// <param name="reportCompletion">Whether a preceding completion may invoke the diagnostic sink.</param>
     /// <returns>Borrowed recorder valid only until EndFrame, Present or final retirement; callers must not submit it independently.</returns>
-    internal ID3D12GraphicsCommandList BeginFrame(IDirect3D12RenderTarget surface)
+    internal ID3D12GraphicsCommandList BeginFrame(IDirect3D12RenderTarget surface, bool reportCompletion = true)
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(surface);
@@ -126,7 +127,7 @@ internal sealed class Direct3D12Device : IDisposable
         if (!ReferenceEquals(surface.Device, this))
             throw new ArgumentException("The surface belongs to a different graphics device.", nameof(surface));
         Device.DeviceRemovedReason.CheckError();
-        WaitForCompletion();
+        WaitForCompletion(reportCompletion);
         var (buffer, _) = surface.CurrentTarget();
         _allocator!.Reset();
         _commands!.Reset(_allocator);
@@ -165,8 +166,9 @@ internal sealed class Direct3D12Device : IDisposable
 
     /// <summary>Returns retirement proof only from a completed native fence or an observed device removal.</summary>
     /// <param name="failure">Actual native wait error, including a wait followed by observed device removal.</param>
+    /// <param name="reportCompletion">Whether completion and retirement may invoke diagnostic callbacks.</param>
     /// <returns>Drained, actually terminal, or explicitly uncertain ownership.</returns>
-    internal NativeViewportRetirement EstablishRetirement(out Exception? failure)
+    internal NativeViewportRetirement EstablishRetirement(out Exception? failure, bool reportCompletion = true)
     {
         VerifyAccess();
         try
@@ -174,17 +176,17 @@ internal sealed class Direct3D12Device : IDisposable
             if (Device is not null && Device.DeviceRemovedReason.Failure)
             {
                 failure = null;
-                _trace.Write("device-terminal-retirement", new JsonObject
+                if (reportCompletion) _trace.Write("device-terminal-retirement", new JsonObject
                 {
                     ["device"] = Identity, ["reason"] = Device.DeviceRemovedReason.Code,
                     ["fence"] = CompletedFenceValue, ["terminal"] = true
                 });
                 return NativeViewportRetirement.DeviceTerminal;
             }
-            WaitForCompletion();
+            WaitForCompletion(reportCompletion);
             DiscardRecording();
             failure = null;
-            _trace.Write("retirement-proven", new JsonObject
+            if (reportCompletion) _trace.Write("retirement-proven", new JsonObject
             {
                 ["device"] = Identity, ["target"] = LastSignaledFence,
                 ["completed"] = LastCompletedFence, ["submitted"] = _submitted
@@ -212,7 +214,7 @@ internal sealed class Direct3D12Device : IDisposable
         if (_fence!.CompletedValue < target)
         {
             // The blocking wait below is the untraced interval in which a layout-driven resize can die.
-            _trace.WriteVerbose("fence-wait-begin", new JsonObject
+            if (reportCompletion) _trace.WriteVerbose("fence-wait-begin", new JsonObject
             { ["device"] = Identity, ["target"] = target, ["completed"] = _fence.CompletedValue });
             var waitStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var handle = _fenceEvent.SafeWaitHandle;
@@ -228,7 +230,7 @@ internal sealed class Direct3D12Device : IDisposable
             finally
             {
                 if (retained) handle.DangerousRelease();
-                _trace.WriteVerbose("fence-wait-end", new JsonObject
+                if (reportCompletion) _trace.WriteVerbose("fence-wait-end", new JsonObject
                 {
                     ["device"] = Identity, ["target"] = target,
                     ["elapsedMs"] = System.Diagnostics.Stopwatch.GetElapsedTime(waitStarted).TotalMilliseconds

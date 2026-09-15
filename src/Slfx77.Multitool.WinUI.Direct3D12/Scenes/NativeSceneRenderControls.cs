@@ -4,17 +4,20 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Workflows;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Presents retained native rendering options for the current scene request.</summary>
 /// <remarks>This control borrows the view and its source lifetime. Its wireframe preference lasts
 /// for this control's session; clear a source binding without disposing the control to retain it.</remarks>
-public sealed class NativeSceneRenderControls : UserControl, IDisposable
+public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsyncDisposable
 {
     private readonly ToggleButton _toggle = new() { MinWidth = 0 };
-    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    private readonly Button _capture = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
+    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
     private SceneDocument? _document;
     private long _request;
@@ -27,17 +30,26 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
     private bool _wireframe;
     private bool _updating;
     private bool _disposed;
+    private IWindowWorkflowServices? _window;
+    private CancellationTokenSource? _captureCancellation;
+    private Task _captureTask = Task.CompletedTask;
+    private string? _savedPath;
 
     /// <summary>Creates one stock themed toggle without acquiring graphics, a source or a playback clock.</summary>
     public NativeSceneRenderControls()
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(_toggle);
+        var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        commands.Children.Add(_toggle);
+        commands.Children.Add(_capture);
+        panel.Children.Add(commands);
         panel.Children.Add(_status);
         Content = panel;
         AutomationProperties.SetAutomationId(_toggle, "SceneRender.Wireframe");
         AutomationProperties.SetAutomationId(_status, "SceneRender.Status");
+        AutomationProperties.SetAutomationId(_capture, "SceneRender.SaveImage");
         _toggle.Click += OnWireframe;
+        _capture.Click += OnCapture;
         Loaded += OnLoaded;
         RefreshCaptions();
         RefreshState();
@@ -46,6 +58,17 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
     /// <summary>Gets the last observed wireframe setting, retained across clear and language changes.</summary>
     /// <remarks>Use this value in the next source's initial appearance before binding its controls.</remarks>
     public bool Wireframe => _wireframe;
+
+    /// <summary>Borrows the existing window's save picker without adding another window or source owner.</summary>
+    /// <param name="window">Window services retained by the presenter through asynchronous disposal.</param>
+    public void SetWindowServices(IWindowWorkflowServices window)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(window);
+        _window = window;
+        _capture.Visibility = window.SupportsSaveFilePicker ? Visibility.Visible : Visibility.Collapsed;
+        RefreshState();
+    }
 
     /// <summary>Observes an adopted scene's rendering options without changing its appearance.</summary>
     /// <param name="view">The existing window-owned view with an adopted source.</param>
@@ -87,8 +110,9 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
     private long ClearBindingCore()
     {
         var generation = checked(++_generation);
+        _captureCancellation?.Cancel();
         if (_view is not null) _view.StateChanged -= OnViewChanged;
-        _view = null; _document = null; _request = 0; _sourceCancellation = default; _error = null;
+        _view = null; _document = null; _request = 0; _sourceCancellation = default; _error = null; _savedPath = null;
         RefreshState();
         return generation;
     }
@@ -116,9 +140,25 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
         {
             Loaded -= OnLoaded;
             _toggle.Click -= OnWireframe;
+            _capture.Click -= OnCapture;
             if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
             _localization = null;
         }
+    }
+
+    /// <summary>Revokes capture requests and drains the native picker and PNG write before borrowed window services retire.</summary>
+    /// <returns>The single outstanding capture task, if any; repeated calls observe the same retirement.</returns>
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return new ValueTask(_captureTask);
+    }
+
+    /// <summary>Cancels a pending save when navigation hides the preview, retaining its camera and rendering settings.</summary>
+    public void CancelCapture()
+    {
+        VerifyAccess();
+        _captureCancellation?.Cancel();
     }
 
     /// <summary>Checks exact scene and request identity before using state or dispatching a command.</summary>
@@ -143,11 +183,62 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
             if (generation != _generation) return;
             _toggle.IsEnabled = current;
             if (generation != _generation) return;
-            _status.Text = _error is null ? "" : _strings.Format("SceneRender.Error", _error);
+            _capture.IsEnabled = current && snapshot!.CanCapture && _captureTask.IsCompleted &&
+                _window?.SupportsSaveFilePicker == true;
+            if (generation != _generation) return;
+            _status.Text = _error is not null ? _strings.Format("SceneRender.Error", _error) :
+                _savedPath is not null ? _strings.GetString("SceneRender.SavedImage") : "";
+            ToolTipService.SetToolTip(_status, _savedPath);
             if (generation != _generation) return;
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
         finally { _updating = wasUpdating; }
+    }
+
+    /// <summary>Publishes one save job before invoking native capture or the modal destination picker.</summary>
+    /// <param name="sender">The retained save-image button.</param><param name="args">The native click.</param>
+    private void OnCapture(object sender, RoutedEventArgs args)
+    {
+        if (_disposed || !_captureTask.IsCompleted || !IsCurrent(_view?.Snapshot) ||
+            _view!.Snapshot.CanCapture != true || _window?.SupportsSaveFilePicker != true) return;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _captureTask = completion.Task;
+        _captureCancellation = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation);
+        _ = SaveCaptureAsync(_view, _window, _generation, _captureCancellation, completion);
+    }
+
+    /// <summary>Saves owned displayed pixels through the shared exporter, rejecting canceled or replaced preview requests.</summary>
+    /// <param name="view">The exact adopted native view.</param><param name="window">The borrowed picker owner.</param>
+    /// <param name="generation">The captured binding identity.</param><param name="cancellation">This job's linked lifetime.</param>
+    /// <param name="completion">The published task drained by the presenter on shutdown.</param>
+    private async Task SaveCaptureAsync(NativeSceneView view, IWindowWorkflowServices window, long generation,
+        CancellationTokenSource cancellation, TaskCompletionSource completion)
+    {
+        try
+        {
+            _error = null; _savedPath = null;
+            RefreshState();
+            var token = cancellation.Token;
+            // Capture before the modal picker: the detached image owns its pixels and represents the clicked frame.
+            var image = view.CaptureFrame(token);
+            var path = await window.PickSaveFileAsync("capture", _strings.GetString("SceneRender.PngImage"), [".png"], token);
+            token.ThrowIfCancellationRequested();
+            if (path is null || _disposed || generation != _generation || !IsCurrent(view.Snapshot)) return;
+            await PngExporter.SavePngAsync(image, path, cancellationToken: token);
+            if (!_disposed && generation == _generation && !token.IsCancellationRequested) _savedPath = path;
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception failure)
+        {
+            if (!_disposed && generation == _generation) _error = failure.Message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_captureCancellation, cancellation)) _captureCancellation = null;
+            cancellation.Dispose();
+            completion.TrySetResult();
+            if (!_disposed) RefreshState();
+        }
     }
 
     /// <summary>Applies an explicit user toggle to the exact current source and reports command failures inline.</summary>
@@ -191,6 +282,9 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable
         _toggle.Content = _strings.GetString("SceneRender.Wireframe");
         AutomationProperties.SetName(_toggle, (string)_toggle.Content);
         ToolTipService.SetToolTip(_toggle, _strings.GetString("SceneRender.WireframeHelp"));
+        _capture.Content = _strings.GetString("SceneRender.SaveImage");
+        AutomationProperties.SetName(_capture, (string)_capture.Content);
+        ToolTipService.SetToolTip(_capture, _strings.GetString("SceneRender.SaveImageHelp"));
     }
 
     /// <summary>Changes display text while retaining the exact source and rendering setting.</summary>

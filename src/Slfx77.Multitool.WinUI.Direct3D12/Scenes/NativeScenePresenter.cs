@@ -110,6 +110,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _animationControls.SetLocalization(_window.Localization);
         _cameraControls.SetLocalization(_window.Localization);
         _renderControls?.SetLocalization(_window.Localization);
+        _renderControls?.SetWindowServices(_window);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, namedViewFront: -Vector3.UnitZ));
         _input.StateChanged += OnCameraChanged;
@@ -331,6 +332,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     public void SetPresentationActive(bool active)
     {
         if (_disposed) return;
+        if (!active) _renderControls?.CancelCapture();
         _view.SetPresentationActive(active);
         _trace?.Invoke("presentation-active", new { active, cameraBound = _input.IsBound, _view.Snapshot.IsPlaying });
     }
@@ -543,7 +545,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             catch (Exception exception) { failures.Add(exception); }
             try { _cameraControls.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }
-            try { _renderControls?.Dispose(); }
+            try { if (_renderControls is not null) await _renderControls.DisposeAsync(); }
             catch (Exception exception) { failures.Add(exception); }
             try { _animationControls.Dispose(); }
             catch (Exception exception) { failures.Add(exception); }

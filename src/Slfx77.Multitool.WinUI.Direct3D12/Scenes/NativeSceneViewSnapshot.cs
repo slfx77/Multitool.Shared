@@ -26,6 +26,8 @@ public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long Re
 {
     /// <summary>Gets the current controller's exact live, ready, visible presentation admission for Play.</summary>
     public bool CanPlay { get; init; }
+    /// <summary>Gets whether the active visible source has a current acknowledged native image available for capture.</summary>
+    public bool CanCapture { get; init; }
     /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused Seek or rest sample.</summary>
     public float? PlaybackIntervalEndSeconds { get; init; }
     /// <summary>Gets the actual configured loop policy, or null when no playback interval is configured.</summary>

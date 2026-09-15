@@ -94,6 +94,46 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         return file?.Path;
     }
 
+    /// <summary>Gets the save capability supplied by this native window owner.</summary>
+    public bool SupportsSaveFilePicker => true;
+
+    /// <summary>Shows the stock desktop save picker without creating or truncating the selected file.</summary>
+    /// <param name="suggestedName">The initial file name without a directory.</param>
+    /// <param name="fileTypeDescription">The localized label for this format.</param>
+    /// <param name="extensions">A nonempty collection of native extension filters.</param>
+    /// <param name="cancellationToken">Cancels the native operation when its workflow retires.</param>
+    /// <returns>The selected path, or null on dismissal.</returns>
+    /// <exception cref="ArgumentException">A required string or extension collection is empty.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    /// <exception cref="OperationCanceledException">The requesting workflow is canceled.</exception>
+    public async Task<string?> PickSaveFileAsync(string suggestedName, string fileTypeDescription,
+        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileTypeDescription);
+        ArgumentNullException.ThrowIfNull(extensions);
+        if (extensions.Count == 0)
+            throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
+        var filters = new List<string>(extensions.Count);
+        foreach (var extension in extensions)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
+            filters.Add(extension);
+        }
+        VerifyPickerThread();
+        cancellationToken.ThrowIfCancellationRequested();
+        var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(
+            Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle))
+        {
+            SuggestedFileName = suggestedName,
+            DefaultFileExtension = filters[0]
+        };
+        picker.FileTypeChoices.Add(fileTypeDescription, filters);
+        var file = await picker.PickSaveFileAsync().AsTask(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return file?.Path;
+    }
+
     /// <summary>Passes raw status text to the borrowed callback without dispatching or translating it.</summary>
     /// <param name="text">The status text; an empty string can clear the status.</param>
     /// <exception cref="ArgumentNullException">The text is null.</exception>

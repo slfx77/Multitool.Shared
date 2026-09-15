@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -31,6 +32,17 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
 
     /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
     public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;
+
+    /// <summary>Captures the exact current native presentation, including camera, pose, wireframe and selection outlines.</summary>
+    /// <param name="cancellationToken">Cancellation checked around the mandatory GPU completion and pixel conversion.</param>
+    /// <returns>An owned opaque RGBA8 image at the current physical viewport dimensions.</returns>
+    /// <exception cref="InvalidOperationException">The view is inactive, hidden, stale, busy, unpresented or off its owning UI thread,
+    /// or native retirement remains uncertain; failed readback owners stay retained with the viewport.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The captured size exceeds the 256 MiB combined readback and image budget.</exception>
+    /// <exception cref="OperationCanceledException">The source ended or capture was canceled before image publication.</exception>
+    /// <remarks>Runs on the existing native owner thread and copies the last successfully presented buffer.
+    /// It creates no device, window, renderer or source, and preserves playback intent and its current sampled time.</remarks>
+    public DecodedImage CaptureFrame(CancellationToken cancellationToken = default) => _controller.CaptureFrame(cancellationToken);
     /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
     /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
     public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;

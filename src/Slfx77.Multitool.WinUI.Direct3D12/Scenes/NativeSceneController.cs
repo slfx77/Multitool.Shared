@@ -5,6 +5,7 @@ using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Media;
 using System.Numerics;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -36,6 +37,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private bool _active = true;
     private bool _disposed;
     private bool _notificationQueued;
+    private bool _capturing;
     private Task? _shutdown;
 
     /// <summary>Observes the stable host without acquiring a source or graphics device.</summary>
@@ -84,6 +86,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount) + _retiredCameraInputs.Count)
             {
                 CanPlay = CanPlay(request),
+                CanCapture = !_capturing && presented && CanPlay(request) &&
+                    viewport?.Session?.Surface is Direct3D12Surface { CanCapture: true },
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
                 PlaybackLoop = playback?.PlaybackLoop,
                 PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
@@ -91,6 +95,47 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 Wireframe = playback?.Appearance.Wireframe == true
             };
         }
+    }
+
+    /// <summary>Copies the currently displayed native image without sampling, changing appearance or advancing an independent clock.</summary>
+    /// <param name="cancellationToken">Additional cancellation observed before and after mandatory native retirement.</param>
+    /// <returns>An owned opaque RGBA8 image at the surface's actual physical dimensions.</returns>
+    /// <remarks>The existing source, viewport and surface enclose readback ownership. Native work remains
+    /// on the owning UI thread, uses a non-pumping bounded fence wait, and invokes no diagnostic callbacks.
+    /// The 256 MiB budget covers native readback allocation and the one returned image buffer.</remarks>
+    internal DecodedImage CaptureFrame(CancellationToken cancellationToken)
+    {
+        const long maximumReadbackBytes = 256L * 1024 * 1024;
+        var request = RequirePrepared();
+        cancellationToken.ThrowIfCancellationRequested();
+        var before = Snapshot;
+        if (!before.CanCapture || request.Viewport?.Session?.Surface is not Direct3D12Surface surface)
+            throw new InvalidOperationException("Native frame capture requires a current, active, visible and fully presented scene.");
+        var viewport = request.Viewport;
+        var session = viewport.Session!;
+        var playback = request.Playback!;
+        var frames = playback.PresentedFrames;
+        var width = surface.PixelWidth;
+        var height = surface.PixelHeight;
+        using var linked = cancellationToken.CanBeCanceled
+            ? CancellationTokenSource.CreateLinkedTokenSource(request.Token, cancellationToken) : null;
+        var token = linked?.Token ?? request.Token;
+        token.ThrowIfCancellationRequested();
+        _capturing = true;
+        try
+        {
+            var bgra = surface.CapturePresentedFrame(maximumReadbackBytes, token);
+            var rgba = NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, checked((int)width), checked((int)height), token);
+            token.ThrowIfCancellationRequested();
+            if (!IsCurrent(request) || !CanPlay(request) || !ReferenceEquals(request.Viewport, viewport) ||
+                !ReferenceEquals(viewport.Session, session) || !ReferenceEquals(session.Surface, surface) ||
+                !ReferenceEquals(request.Playback, playback) || surface.PixelWidth != width || surface.PixelHeight != height ||
+                playback.PresentedFrames != frames || playback.PresentedGeneration != before.PresentationGeneration ||
+                playback.PresentedSampleRevision != before.PresentedRevision || !viewport.HasPresentedFrame)
+                throw new OperationCanceledException("The native capture source or presentation changed before image publication.", token);
+            return new DecodedImage(checked((int)width), checked((int)height), rgba);
+        }
+        finally { _capturing = false; }
     }
 
     /// <summary>Opts in once to bounded geometric selection without preparing a provider or reading a pose.</summary>
@@ -725,6 +770,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
+        if (_capturing) throw new InvalidOperationException("Native scene retirement cannot reenter frame capture.");
         if (_shutdown is not null) return new ValueTask(_shutdown);
         _disposed = true;
         _cameraCommand++;
@@ -900,7 +946,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     internal bool TrySetCamera(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain, long binding,
         CameraNavigationState state)
     {
-        if (!input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
+        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
         var surface = domain.Session.Surface!;
         _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         var appearance = domain.Request.Playback!.Appearance.WithCamera(state.Pose, state.Lens);
@@ -944,7 +990,12 @@ internal sealed class NativeSceneController : IAsyncDisposable
     }
 
     /// <summary>Rejects new commands after shutdown begins.</summary>
-    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
+    private void VerifyAlive()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_capturing) throw new InvalidOperationException("Native scene commands cannot overlap or reenter frame capture.");
+    }
 
     /// <summary>Requires the actual host's owning WinUI thread.</summary>
     private void VerifyAccess()

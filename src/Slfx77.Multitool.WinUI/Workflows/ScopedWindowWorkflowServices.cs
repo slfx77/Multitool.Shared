@@ -56,6 +56,19 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
     /// <returns>The original picker task without replacement or extra source opening.</returns>
     public Task<string?> PickFileAsync(IReadOnlyList<string> extensions) => _window.PickFileAsync(extensions);
 
+    /// <summary>Preserves the underlying window's actual save-picker capability.</summary>
+    public bool SupportsSaveFilePicker => _window.SupportsSaveFilePicker;
+
+    /// <summary>Delegates destination selection and cancellation to the captured window.</summary>
+    /// <param name="suggestedName">The initial file name.</param>
+    /// <param name="fileTypeDescription">The localized format label.</param>
+    /// <param name="extensions">The unchanged native extension filters.</param>
+    /// <param name="cancellationToken">The requesting workflow's lifetime.</param>
+    /// <returns>The original picker task, with its cancellation and failure behavior.</returns>
+    public Task<string?> PickSaveFileAsync(string suggestedName, string fileTypeDescription,
+        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default) =>
+        _window.PickSaveFileAsync(suggestedName, fileTypeDescription, extensions, cancellationToken);
+
     /// <summary>Captures raw text for this workflow instead of writing through the unrestricted window callback.</summary>
     /// <param name="text">The untranslated display value.</param>
     /// <exception cref="ArgumentNullException">The text is null.</exception>

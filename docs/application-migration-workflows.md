@@ -95,6 +95,16 @@ warnings and zero errors. Actual native camera run `AweNativeCamera6` passes
 projection/presets/framing, animation continuity, keyboard fly, authored-ground
 seating, jump/landing and cancellation of held movement across navigation.
 Detailed current interaction results are recorded in the active-work file below.
+AWE `cd3e8f1` / Shared `7e436d3` extends the same native presenter to Granny 1/2,
+including complete influences, scale/shear matrices and explicit clip selection.
+The portable suite passes 721 tests (191 corpus skips); Release GUI passes with
+19 warnings and no errors. Actual Jimmy own-animation and biologist explicit-clip
+runs pass seeking, playback, navigation reset and normal retirement. Existing CLI
+exports retain hierarchy, geometry, materials and TRS animation; Granny 1's omitted
+scale/shear tracks now use its existing matrix-animation extras. Jimmy renders
+textured; the biologist's unavailable texture decoder remains a gap. Higher-degree
+varying Granny 1 scale curves remain unsupported, and degree interpretation is
+inferred rather than independently engine-verified. Other consumers are unchanged.
 Richer lighting, deformed normal bases, other animation families, Maps and broader
 parity remain unfinished.
 See [current files, commits and results](../WORKING-STATE.md). Other applications

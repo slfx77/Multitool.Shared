@@ -3,7 +3,26 @@
 Updated September 14, 2026. AWE is the active application; Neversoft, Bethesda
 and Oregon Trail retain their pinned checkpoints.
 
-**Latest implementation batch: shared camera controls and Bethesda motion behavior.**
+**Latest completed batch: native Granny models and animation in AWE.**
+AWE `cd3e8f1` / Shared `7e436d3` adds one common ASE/Granny scene adapter,
+complete Granny 1 skin influences, native matrix timing, scale/shear tracks and
+explicit clip selection in the existing native Models presenter. Independent files
+retain prepared data without borrowing an unrelated Explore source. Both Granny
+builders use Shared's structural affine inversion for reconstructed inverse binds.
+
+The Release GUI builds and actually plays both representative Granny generations.
+The portable AWE suite passes 721 tests (191 unavailable corpus cases skipped).
+Paused seeks, deterministic reseeking, play/pause, navigation stop/reset and normal
+graphics retirement pass. Jimmy renders textured; the Granny 2 sample still has no
+decodable texture. This is scoped native geometry/playback integration, not complete
+Granny engine or material parity. Higher-degree varying Granny 1 scale curves remain
+unsupported; the scale-degree interpretation is documented as inferred.
+Current implementation files: AWE `ModelNeutralSceneAdapter`,
+`NativeModelPreviewAdmission`, `NativeModelPresenter`, `ModelsTab`, Granny builders
+and `ViewerParityOptions`; Shared `Models/SceneAnimationValidation`,
+`SceneMatrixCurve` and `SceneAffineTransform`.
+
+**Previous completed batch: shared camera controls and Bethesda motion behavior.**
 Shared's existing camera input now supports orbit/fly/walk, jump, framing and
 projection/named-view commands. Core owns Bethesda-derived portable motion and
 bounded posed-surface queries. AWE Models uses the same native input/animation
@@ -49,8 +68,8 @@ Transparent ordering remains per primitive; intersecting transparency has that l
 
 | Location | Current checkpoint | Component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `ecacae7`, branch `work/video-batch-v1` | Core camera motion/surface query, native camera input and controls, viewport accessibility |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c0db6ba` (camera adoption `297db86`), branch `migration/foundation-integration-v1`, Shared pin `ecacae7` | Native presenter, model framing, Models XAML and strings |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `7e436d3`, branch `work/video-batch-v1` | Core matrix timing and affine transforms; shared native camera/rendering implementation |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `cd3e8f1`, branch `migration/foundation-integration-v1`, Shared pin `7e436d3` | Common model adapter, native presenter, Granny builders, Models opening/clip selection |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow documentation |
 
 The Shared implementation and AWE checkouts are clean and committed. Core, Media,
@@ -59,6 +78,27 @@ branch changes. Its preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
 ## Current integration results
+
+- AWE `cd3e8f1` / Shared `7e436d3`: Release portable build passes with 22
+  warnings, GUI with 19 warnings, both zero errors. AWE passes 721 portable tests;
+  191 corpus cases remain skipped. Shared's matrix timing tests passed at `ff76c58`
+  (740 Core passes, six skips); affine inversion is covered by the AWE regressions.
+- `AweNativeGranny1Fixed` and `AweNativeGranny2Fixed` exercise the actual GUI with
+  external `jimmyscratch.grn` (own 0.3-second clip) and `biologist_model.GR2` plus
+  explicit `biologist_idle1.GR2` (2 seconds). Both present exact native documents,
+  seek/reseek, play/pause, stop/reset on navigation and exit normally with zero
+  graphics leases. Captures show the textured Jimmy and untextured biologist;
+  the missing Granny 2 texture decode is a remaining fidelity gap.
+- Both existing CLI exports succeed: 814 and 2,452 triangles. Relative to the
+  pre-fix exports, hierarchy, indices, vertex attributes, materials, image bytes
+  and existing TRS animation data match. Affine inverse-bind changes remain within
+  2e-6 relative/absolute component tolerance. Granny 1 now retains scale/shear
+  animation in the existing `aweMatrixAnimations` extras; its supported degree
+  interpretation has fixture coverage but no independent engine oracle.
+- Logs/captures: `TestOutput/archive-waveform-20260914/NativeGrannyAweBuild3`,
+  `NativeGrannyAweTests3`, `NativeGrannyAweGui2`, and the two `AweNativeGranny*Fixed`
+  runs. Earlier failed real-model runs exposed the corrected scale/inverse-bind
+  issues and remain historical. No new clone, full backup or corpus copy was made.
 
 - Shared camera Core at `bae6a38`: 724 tests pass, six remain skipped. The narrow
   timer and argument-validation correction is committed in `59cb5c0`.
@@ -131,7 +171,7 @@ Grids/Scenes/Canvas exports, [Textures exports](docs/owned-export-jobs-20260914.
 
 Continue extracting Bethesda's reusable rendering and interaction mechanisms into
 Shared for AWE Models/Maps, preserving specialized effects in adapters. Complete
-richer lighting, deformed tangent bases, skeletal animation, remaining inspection
+richer lighting, deformed tangent bases, remaining skeletal/format fidelity and inspection
 behavior, world collision adapters and capture before retiring corresponding fallback viewers. Domain presentation,
 remaining preview/recovery buffering and application acceptance remain unfinished.
 

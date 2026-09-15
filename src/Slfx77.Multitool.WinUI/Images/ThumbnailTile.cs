@@ -18,10 +18,19 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private object? _requestIdentity;
     private object? _sessionIdentity;
     private IReadOnlyList<DocumentText> _diagnostics = Array.Empty<DocumentText>();
-    private IStringCatalog _diagnosticCatalog = SharedStrings.Create();
+    private IStringCatalog _catalog = SharedStrings.Create();
+    private string _displayName = string.Empty;
 
-    /// <summary>The source's display label, retained independently of export selection.</summary>
-    public required string DisplayName { get; init; }
+    /// <summary>The source's display label, or the current-language expression supplied through <see cref="DisplayNameText"/>.</summary>
+    /// <remarks>The original required string remains the fallback when no expression is supplied. Neither value is a source identity.</remarks>
+    public required string DisplayName
+    {
+        get => DisplayNameText?.Resolve(_catalog) ?? _displayName;
+        init => _displayName = value;
+    }
+    /// <summary>An optional immutable name expression resolved by the tile's current display catalog.</summary>
+    /// <remarks>Language changes refresh this label without replacing artwork, source identity or selection.</remarks>
+    public DocumentText? DisplayNameText { get; init; }
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
     /// <summary>Fuller metadata for the native list row; compact thumbnail captions remain independent.</summary>
@@ -53,7 +62,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
     /// <summary>Full adapter metadata followed by current-language diagnostics for native tooltips and assistive technology.</summary>
     public string PresentationMetadata => _diagnostics.Count == 0 ? Metadata : string.Join(Environment.NewLine,
-        new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_diagnosticCatalog))).Where(value => value.Length > 0));
+        new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_catalog))).Where(value => value.Length > 0));
     /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
     public IReadOnlyList<DocumentText> Diagnostics => _diagnostics;
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
@@ -112,13 +121,13 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(CheckVisibility));
     }
 
-    /// <summary>Refreshes existing bindings and retained diagnostic expressions using the window's current catalog.</summary>
+    /// <summary>Refreshes existing bindings and retained name and diagnostic expressions using the window's current catalog.</summary>
     /// <param name="catalog">The current shared or composed display catalog; no decoder, selection, or bitmap is replaced.</param>
     /// <remarks>Call on the owning UI thread when a tile is created and after the window changes language.</remarks>
     public void RefreshMetadata(IStringCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        _diagnosticCatalog = catalog;
+        _catalog = catalog;
         RefreshMetadata();
     }
 

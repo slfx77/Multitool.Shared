@@ -4,6 +4,8 @@
   "StructuredDetails.Incoming": "Referenced by",
   "StructuredDetails.Properties": "Properties",
   "StructuredDetails.Text": "Text",
+  "Characters.Unnamed": "Unnamed actor",
+  "Models.Thumbnail.NativeId": "Native identifier",
   "Browser.Search": "Search",
   "Browser.Filters": "Filters",
   "Browser.View.List": "List view",

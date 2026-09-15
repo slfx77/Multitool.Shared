@@ -1,5 +1,5 @@
 using Slfx77.Multitool.Core.Models;
-using Slfx77.Multitool.Media.Images.Png;
+using Slfx77.Multitool.Media.Images;
 using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Models.Import;

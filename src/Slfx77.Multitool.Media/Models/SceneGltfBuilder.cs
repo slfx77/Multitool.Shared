@@ -47,6 +47,7 @@ public static class SceneGltfBuilder
         }
         SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
         SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
+        AddPresentationAnimations(model, document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new GltfDocument(model, document.SourceFormat, document.Name, intent);
     }
@@ -419,6 +420,38 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Linear => TextureInterpolationFilter.LINEAR,
         _ => throw new InvalidDataException("Unsupported magnification filter.")
     };
+
+    /// <summary>Retains explicit presentation clocks without creating invalid channel-free glTF animations.</summary>
+    /// <param name="model">The output graph with existing source, standard animation and matrix metadata.</param>
+    /// <param name="document">The validated source with exact clip indices and authored playback intervals.</param>
+    /// <param name="cancellationToken">Cancellation observed before inspecting each source clip.</param>
+    /// <remarks>
+    /// The reserved multitoolPresentationAnimations object uses version 1 and source-indexed clips
+    /// containing clip, name, duration and optional source extras. Equal names remain separate identities.
+    /// Standard and matrix channels retain their existing representation.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">A presentation clock lacks an explicit interval or source metadata occupies the required key.</exception>
+    private static void AddPresentationAnimations(ModelRoot model, SceneDocument document,
+        CancellationToken cancellationToken)
+    {
+        JsonArray? clips = null;
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = document.Animations[index];
+            if (source.MorphTracks.Count > 0 || source.TransformTracks.Count > 0 || source.MatrixTracks.Count > 0)
+                continue;
+            var duration = source.DurationSeconds ??
+                throw new InvalidDataException("A presentation animation requires an explicit playback interval.");
+            var clip = new JsonObject { ["clip"] = index, ["name"] = source.Name, ["duration"] = duration };
+            if (source.ExtrasJson is not null) clip["extras"] = CloneExtras(source.ExtrasJson);
+            (clips ??= new JsonArray()).Add(clip);
+        }
+        if (clips is null) return;
+        var extras = model.Extras?.AsObject() ?? new JsonObject();
+        AddReserved(extras, "multitoolPresentationAnimations", new JsonObject { ["version"] = 1, ["clips"] = clips });
+        model.Extras = extras;
+    }
 
     /// <summary>Preserves source extras and records rendering effects that standard glTF cannot express.</summary>
     /// <param name="node">The indexed source node whose metadata and presentation are retained independently.</param>

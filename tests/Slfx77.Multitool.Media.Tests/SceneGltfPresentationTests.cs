@@ -122,6 +122,55 @@ public sealed class SceneGltfPresentationTests
         Assert.Equal(extras, document.Nodes[0].ExtrasJson);
     }
 
+    /// <summary>Presentation clocks retain explicit intervals and duplicate-name source identities without empty standard animations.</summary>
+    /// <param name="intent">The existing glTF export policy.</param>
+    [Theory]
+    [InlineData(GltfExportIntent.Interchange)]
+    [InlineData(GltfExportIntent.Viewer)]
+    public void PresentationOnlyClipsRetainIntervalsAndSourceIdentity(GltfExportIntent intent)
+    {
+        const float duration = 0.8192f;
+        const string clipExtras = "{\"sourceClip\":37,\"label\":\"authored clock\"}";
+        var source = FlipbookDocument(false, SourceExtras, duration);
+        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+            source.Meshes, animations:
+            [new SceneAnimation("presentation", [], clipExtras, durationSeconds: duration),
+             new SceneAnimation("presentation", [], durationSeconds: duration)], extrasJson: SourceExtras);
+        var restored = RoundTrip(document, intent);
+        Assert.Empty(restored.LogicalAnimations);
+        var metadata = restored.Extras!["multitoolPresentationAnimations"]!;
+        Assert.Equal(1, metadata["version"]!.GetValue<int>());
+        var clips = metadata["clips"]!.AsArray();
+        Assert.Equal(2, clips.Count);
+        for (var index = 0; index < clips.Count; index++)
+        {
+            Assert.Equal(index, clips[index]!["clip"]!.GetValue<int>());
+            Assert.Equal("presentation", clips[index]!["name"]!.GetValue<string>());
+            Assert.Equal(duration, clips[index]!["duration"]!.GetValue<float>());
+        }
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(clipExtras), clips[0]!["extras"]));
+        Assert.Null(clips[1]!["extras"]);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(SourceExtras)!["source"], restored.Extras["source"]));
+        Assert.Equal((double)duration, restored.LogicalNodes[0].Extras!["multitoolNodePresentation"]!
+            ["flipbook"]!["periodSeconds"]!.GetValue<double>());
+        Assert.Equal(clipExtras, document.Animations[0].ExtrasJson);
+    }
+
+    /// <summary>A required presentation-clock sidecar rejects an existing root key without overwriting source metadata.</summary>
+    [Fact]
+    public void PresentationClockRejectsRootMetadataCollision()
+    {
+        const string extras = "{\"multitoolPresentationAnimations\":null}";
+        var source = FlipbookDocument(false, SourceExtras, 0.5);
+        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+            source.Meshes, animations: [new SceneAnimation("presentation", [], durationSeconds: 0.5f)],
+            extrasJson: extras);
+        var exception = Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(document,
+            GltfExportIntent.Interchange, TestContext.Current.CancellationToken));
+        Assert.Contains("multitoolPresentationAnimations", exception.Message, StringComparison.Ordinal);
+        Assert.Equal(extras, document.ExtrasJson);
+    }
+
     /// <summary>Creates all three frame placements of one typed flipbook group without changing shared geometry.</summary>
     /// <param name="combinedEffects">Whether each frame additionally uses sky and axial billboard presentation.</param>
     /// <param name="extras">Source metadata retained separately on each placement.</param>

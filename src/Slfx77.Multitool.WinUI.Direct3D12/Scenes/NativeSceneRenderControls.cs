@@ -186,9 +186,12 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             _capture.IsEnabled = current && snapshot!.CanCapture && _captureTask.IsCompleted &&
                 _window?.SupportsSaveFilePicker == true;
             if (generation != _generation) return;
-            _status.Text = _error is not null ? _strings.Format("SceneRender.Error", _error) :
-                _savedPath is not null ? _strings.GetString("SceneRender.SavedImage") : "";
-            ToolTipService.SetToolTip(_status, _savedPath);
+            _status.Text = _error is not null ? _strings.Format("SceneRender.Error", _error) : "";
+            // Save confirmation must not add a row and resize the viewport that was just captured.
+            var captureHelp = _savedPath is null ? _strings.GetString("SceneRender.SaveImageHelp") :
+                _strings.Format("SceneRender.SavedImage", _savedPath);
+            ToolTipService.SetToolTip(_capture, captureHelp);
+            AutomationProperties.SetHelpText(_capture, captureHelp);
             if (generation != _generation) return;
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }

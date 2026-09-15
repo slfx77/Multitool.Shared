@@ -96,7 +96,7 @@
   "SceneRender.SaveImage": "Save image",
   "SceneRender.SaveImageHelp": "Save the displayed scene as a PNG image.",
   "SceneRender.PngImage": "PNG image",
-  "SceneRender.SavedImage": "Image saved.",
+  "SceneRender.SavedImage": "Saved image: {0}",
   "SceneAnimation.Select": "Select animation",
   "SceneAnimation.Rest": "Rest pose",
   "SceneAnimation.Loop": "Loop",

@@ -50,7 +50,12 @@ internal sealed class ScenePipelineResources : IDisposable
         new("COLOR", 0, Format.R32G32B32A32_Float, 24, 0),
         new("TEXCOORD", 0, Format.R32G32_Float, 40, 0),
         new("TANGENT", 0, Format.R32G32B32_Float, 48, 0),
-        new("BINORMAL", 0, Format.R32G32B32_Float, 60, 0)
+        new("BINORMAL", 0, Format.R32G32B32_Float, 60, 0),
+        new("TEXCOORD", 1, Format.R32G32_Float, 72, 0),
+        new("TEXCOORD", 2, Format.R32G32_Float, 80, 0),
+        new("TEXCOORD", 3, Format.R32G32_Float, 88, 0),
+        new("TEXCOORD", 4, Format.R32G32_Float, 96, 0),
+        new("TEXCOORD", 5, Format.R32G32_Float, 104, 0)
     ];
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
     private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];

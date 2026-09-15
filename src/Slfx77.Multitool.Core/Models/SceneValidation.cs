@@ -22,7 +22,7 @@ public static class SceneValidation
             targetCounts[meshIndex] = mesh.Primitives[0].MorphTargets.Count;
             ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
-                ValidatePrimitive(primitive, document.Materials.Count, targetCounts[meshIndex], cancellationToken);
+                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], cancellationToken);
         }
 
         foreach (var node in document.Nodes)
@@ -171,6 +171,7 @@ public static class SceneValidation
         if (binding is not { } texture) return;
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
         RequireIndex(texture.SamplerIndex, document.Samplers.Count, role + " sampler");
+        if (texture.TextureCoordinateSet < 0) Fail($"Invalid {role} texture-coordinate set {texture.TextureCoordinateSet}.");
     }
 
     /// <summary>Whether a scalar material factor is finite and within the unit range the formats define.</summary>
@@ -180,10 +181,20 @@ public static class SceneValidation
     }
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>
-    private static void ValidatePrimitive(ScenePrimitive primitive, int materialCount, int targetCount,
+    private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials, int targetCount,
         CancellationToken cancellationToken)
     {
-        if (primitive.MaterialIndex is { } material) RequireIndex(material, materialCount, "primitive material");
+        if (primitive.MaterialIndex is { } material)
+        {
+            RequireIndex(material, materials.Count, "primitive material");
+            var source = materials[material];
+            RequireTextureCoordinates(primitive, source.Texture);
+            RequireTextureCoordinates(primitive, source.NormalTexture);
+            RequireTextureCoordinates(primitive, source.MetallicRoughnessTexture);
+            RequireTextureCoordinates(primitive, source.SpecularTexture);
+            RequireTextureCoordinates(primitive, source.OcclusionTexture);
+            RequireTextureCoordinates(primitive, source.EmissiveTexture);
+        }
         if (!Enum.IsDefined(primitive.ColorEncoding)) Fail("Unknown vertex color encoding.");
         if (primitive.Vertices.Count == 0 || primitive.Indices.Count == 0 || primitive.Indices.Count % 3 != 0)
             Fail("Triangle primitives require vertices and complete nonempty index triples.");
@@ -205,6 +216,19 @@ public static class SceneValidation
             // but never invent a direction for a zero vector or silently rescale authored data.
             if (MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
+        }
+        foreach (var coordinates in primitive.AdditionalTextureCoordinates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (coordinates.Values.Count != primitive.Vertices.Count)
+                Fail("Texture-coordinate sets must match the exact primitive vertex domain.");
+            for (var index = 0; index < coordinates.Values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var coordinate = coordinates.Values[index];
+                if (!float.IsFinite(coordinate.X) || !float.IsFinite(coordinate.Y))
+                    Fail("Texture-coordinate sets must be finite.");
+            }
         }
         if (primitive.Tangents is { } tangents)
         {
@@ -238,6 +262,15 @@ public static class SceneValidation
                 ValidateMorphDeltas(tangentDeltas, primitive.Vertices.Count, cancellationToken);
             }
         }
+    }
+
+    /// <summary>Requires each material slot to address an existing set on every primitive using that material.</summary>
+    /// <param name="primitive">The exact vertex and additional coordinate domain.</param>
+    /// <param name="binding">An optional already validated material slot.</param>
+    private static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
+    {
+        if (binding is { } texture && texture.TextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
+            Fail($"Texture-coordinate set {texture.TextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
     }
 
     /// <summary>Validates one optional or required morph direction domain without inventing missing values.</summary>

@@ -52,7 +52,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         _initializationAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         if (Unsafe.SizeOf<SceneGpuVertex>() != SceneGpuVertex.Stride)
-            throw new InvalidOperationException("The native scene vertex layout is not 72 bytes.");
+            throw new InvalidOperationException("The native scene vertex layout differs from its declared stride.");
         var indexSizes = new Dictionary<(int Mesh, int Primitive), int>();
         ulong total = 0;
         foreach (var instance in pose.Instances)
@@ -123,7 +123,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         _staging = true;
     }
 
-    /// <summary>Packs one complete original-order instance using a fixed 18 KiB CPU chunk.</summary>
+    /// <summary>Packs one complete original-order instance using a fixed 28 KiB CPU chunk.</summary>
     /// <param name="instanceIndex">Next exact instance index in ascending selected-scene order.</param>
     /// <param name="positions">World positions from the complete source pose named in BeginPose.</param>
     /// <param name="normals">World normals from that exact same pose, including explicit zero sentinels.</param>
@@ -169,6 +169,8 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                 world = pose.WorldMatrices.Span[instance.NodeIndex];
             }
         }
+        var material = primitive.MaterialIndex is { } materialIndex ? pose.Document.Materials[materialIndex] : null;
+        var textureCoordinates = new SceneTextureCoordinateSelection(primitive, material);
         Span<SceneGpuVertex> chunk = stackalloc SceneGpuVertex[256];
         for (var offset = 0; offset < positions.Length;)
         {
@@ -178,13 +180,15 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             {
                 var sourceIndex = offset + index;
                 var vertex = primitive.Vertices[sourceIndex];
+                var selectedCoordinates = textureCoordinates.Read(sourceIndex, vertex.TexCoord);
                 chunk[index] = hasSampledBasis
                     ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord,
-                        worldTangents[sourceIndex], worldBitangents[sourceIndex])
+                        worldTangents[sourceIndex], worldBitangents[sourceIndex], selectedCoordinates)
                     : tangents is null
-                        ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord)
+                        ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord,
+                            textureCoordinates: selectedCoordinates)
                         : SceneGpuVertex.FromRigidBasis(vertex, positions[sourceIndex], normals[sourceIndex],
-                            tangents.Values[sourceIndex], world);
+                            tangents.Values[sourceIndex], world, selectedCoordinates);
             }
             _vertices[_stagingBank][instanceIndex].Write<SceneGpuVertex>(chunk[..count], checked(offset * SceneGpuVertex.Stride));
             offset += count;

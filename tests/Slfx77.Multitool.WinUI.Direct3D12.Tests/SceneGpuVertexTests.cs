@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Pins the vertex layout the input assembler is configured against.</summary>
 /// <remarks>
-///     <c>SceneGpuVertex</c> declares a 72-byte stride and documents each attribute's byte offset,
+///     <c>SceneGpuVertex</c> declares a 112-byte stride and documents each attribute's byte offset,
 ///     and the pipeline's input-element descriptions repeat those numbers independently. Nothing
 ///     connects the two, so inserting or reordering a field changes the struct while the descriptions
 ///     keep the old offsets: the GPU then reads normals out of positions. That produces a wrong
@@ -38,8 +38,8 @@ public sealed class SceneGpuVertexTests
     {
         // The constant is what the pipeline is configured with; the size is what is actually copied.
         // A mismatch writes each vertex at the wrong address without any error being raised.
-        Assert.Equal(72, SceneGpuVertex.Stride);
-        Assert.Equal(72, Unsafe.SizeOf<SceneGpuVertex>());
+        Assert.Equal(112, SceneGpuVertex.Stride);
+        Assert.Equal(112, Unsafe.SizeOf<SceneGpuVertex>());
     }
 
     /// <summary>Every retained and appended input occupies its documented byte offset.</summary>
@@ -54,17 +54,22 @@ public sealed class SceneGpuVertexTests
         Assert.Equal(40, OffsetOf(vertex, vertex.TexCoord));
         Assert.Equal(48, OffsetOf(vertex, vertex.Tangent));
         Assert.Equal(60, OffsetOf(vertex, vertex.Bitangent));
+        Assert.Equal(72, OffsetOf(vertex, vertex.NormalTexCoord));
+        Assert.Equal(80, OffsetOf(vertex, vertex.OcclusionTexCoord));
+        Assert.Equal(88, OffsetOf(vertex, vertex.MetallicRoughnessTexCoord));
+        Assert.Equal(96, OffsetOf(vertex, vertex.SpecularTexCoord));
+        Assert.Equal(104, OffsetOf(vertex, vertex.EmissiveTexCoord));
     }
 
     /// <summary>The complete attribute sizes account for every uploaded byte without padding.</summary>
     [Fact]
     public void TheAttributesTogetherAccountForTheWholeStride()
     {
-        // 12 + 12 + 16 + 8 + 12 + 12 = 72 with no padding. If a future field forced alignment padding, the
+        // 12 + 12 + 16 + 8 + 12 + 12 + 5*8 = 112 with no padding. If a future field forced alignment padding, the
         // stride constant would have to change with it, and this is what says so.
         Assert.Equal(SceneGpuVertex.Stride,
             Unsafe.SizeOf<Vector3>() + Unsafe.SizeOf<Vector3>()
-            + Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * Unsafe.SizeOf<Vector3>());
+            + Unsafe.SizeOf<Vector4>() + 6 * Unsafe.SizeOf<Vector2>() + 2 * Unsafe.SizeOf<Vector3>());
     }
 
     /// <summary>Appending a tangent basis does not quantize or normalize any stored source component.</summary>
@@ -85,6 +90,11 @@ public sealed class SceneGpuVertexTests
         Assert.Equal(new Vector2(7.875f, -0.125f), vertex.TexCoord);
         Assert.Equal(new Vector3(0.25f, -3f, 0.5f), vertex.Tangent);
         Assert.Equal(new Vector3(-7f, 2.25f, 4f), vertex.Bitangent);
+        Assert.Equal(vertex.TexCoord, vertex.NormalTexCoord);
+        Assert.Equal(vertex.TexCoord, vertex.OcclusionTexCoord);
+        Assert.Equal(vertex.TexCoord, vertex.MetallicRoughnessTexCoord);
+        Assert.Equal(vertex.TexCoord, vertex.SpecularTexCoord);
+        Assert.Equal(vertex.TexCoord, vertex.EmissiveTexCoord);
     }
 
     /// <summary>The original four-argument construction retains zero normals and supplies zero tangent sentinels.</summary>

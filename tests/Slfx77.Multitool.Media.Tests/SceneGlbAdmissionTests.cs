@@ -42,19 +42,13 @@ public sealed class SceneGlbAdmissionTests
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, "external", cancellationToken: TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Unsupported primitive topology and coordinate sets retain explicit failure paths.</summary>
+    /// <summary>Unsupported primitive topology retains its explicit failure path.</summary>
     [Fact]
-    public void NontriangleTopologyAndAdditionalUvSetsDoNotDisappear()
+    public void NontriangleTopologyDoesNotDisappear()
     {
         var source = GlbImportFixture.Encode(GlbImportFixture.Scene());
         var lines = GlbImportFixture.Edit(source, root => root["meshes"]![0]!["primitives"]![0]!["mode"] = 0);
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(lines, "points", cancellationToken: TestContext.Current.CancellationToken));
-        var extraUv = GlbImportFixture.Edit(source, root =>
-        {
-            var attributes = root["meshes"]![0]!["primitives"]![0]!["attributes"]!;
-            attributes["TEXCOORD_1"] = attributes["TEXCOORD_0"]!.DeepClone();
-        });
-        Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(extraUv, "uv", cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Huge sparse/zero accessor declarations are stopped before allocating their claimed decoded data.</summary>

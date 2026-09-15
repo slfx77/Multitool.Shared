@@ -54,6 +54,11 @@ struct VertexInput
     float2 TexCoord : TEXCOORD0;
     float3 Tangent : TANGENT0;
     float3 Bitangent : BINORMAL0;
+    float2 NormalTexCoord : TEXCOORD1;
+    float2 OcclusionTexCoord : TEXCOORD2;
+    float2 MetallicRoughnessTexCoord : TEXCOORD3;
+    float2 SpecularTexCoord : TEXCOORD4;
+    float2 EmissiveTexCoord : TEXCOORD5;
 };
 
 struct PixelInput
@@ -64,7 +69,12 @@ struct PixelInput
     float2 TexCoord : TEXCOORD0;
     float3 Tangent : TANGENT0;
     float3 Bitangent : BINORMAL0;
-    float3 WorldPosition : TEXCOORD1;
+    float2 NormalTexCoord : TEXCOORD1;
+    float2 OcclusionTexCoord : TEXCOORD2;
+    float2 MetallicRoughnessTexCoord : TEXCOORD3;
+    float2 SpecularTexCoord : TEXCOORD4;
+    float2 EmissiveTexCoord : TEXCOORD5;
+    float3 WorldPosition : TEXCOORD6;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -77,6 +87,11 @@ PixelInput VSMain(VertexInput input)
     output.TexCoord = input.TexCoord;
     output.Tangent = input.Tangent;
     output.Bitangent = input.Bitangent;
+    output.NormalTexCoord = input.NormalTexCoord;
+    output.OcclusionTexCoord = input.OcclusionTexCoord;
+    output.MetallicRoughnessTexCoord = input.MetallicRoughnessTexCoord;
+    output.SpecularTexCoord = input.SpecularTexCoord;
+    output.EmissiveTexCoord = input.EmissiveTexCoord;
     output.WorldPosition = input.Position;
     return output;
 }
@@ -175,16 +190,16 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     float3 emission = Emission.rgb;
     uint extraMaps = (uint)Emission.w;
     // These draw-constant branches skip unused fetches without diverging within a quad.
-    [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.TexCoord).rgb * 2.0f - 1.0f;
-    [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.TexCoord).r;
+    [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.NormalTexCoord).rgb * 2.0f - 1.0f;
+    [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.OcclusionTexCoord).r;
     [branch] if ((extraMaps & 1) != 0)
     {
-        float4 packed = MetallicRoughnessTexture.Sample(MetallicRoughnessSampler, input.TexCoord);
+        float4 packed = MetallicRoughnessTexture.Sample(MetallicRoughnessSampler, input.MetallicRoughnessTexCoord);
         roughness *= packed.g;
         metallic *= packed.b;
     }
-    [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.TexCoord).a;
-    [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.TexCoord).rgb;
+    [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
+    [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
     if (Flags.x == 1.0f)
     {
         clip(surface.a - Flags.y);

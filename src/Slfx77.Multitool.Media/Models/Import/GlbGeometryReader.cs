@@ -88,9 +88,26 @@ internal static class GlbGeometryReader
         if (primitive.DrawPrimitiveType != PrimitiveType.TRIANGLES)
             throw new NotSupportedException($"glTF {primitive.DrawPrimitiveType} topology is not represented by triangle scene primitives.");
         foreach (var attribute in primitive.VertexAccessors.Keys)
-            if (attribute is not ("POSITION" or "NORMAL" or "TANGENT" or "TEXCOORD_0" or "COLOR_0") &&
-                !IsSkinAttribute(attribute, "JOINTS_") && !IsSkinAttribute(attribute, "WEIGHTS_"))
+        {
+            context.Check();
+            if (attribute.StartsWith("TEXCOORD_", StringComparison.Ordinal) && !IsNumberedAttribute(attribute, "TEXCOORD_"))
+                throw new InvalidDataException($"Texture-coordinate semantic '{attribute}' must have a canonical nonnegative index.");
+            if (attribute is not ("POSITION" or "NORMAL" or "TANGENT" or "COLOR_0") &&
+                !IsNumberedAttribute(attribute, "TEXCOORD_") &&
+                !IsNumberedAttribute(attribute, "JOINTS_") && !IsNumberedAttribute(attribute, "WEIGHTS_"))
                 throw new NotSupportedException($"glTF vertex attribute '{attribute}' is not represented by the scene vertex contract.");
+        }
+        if (primitive.Material is { } material)
+        {
+            foreach (var channel in material.Channels)
+            {
+                context.Check();
+                if (channel.Texture is null) continue;
+                var semantic = "TEXCOORD_" + channel.TextureCoordinate.ToString(CultureInfo.InvariantCulture);
+                if (primitive.GetVertexAccessor(semantic) is null)
+                    throw new InvalidDataException($"Textured glTF primitive is missing its selected {semantic} attribute.");
+            }
+        }
         var positionAccessor = primitive.GetVertexAccessor("POSITION") ?? throw new InvalidDataException("A glTF triangle primitive has no POSITION accessor.");
         var normalAccessor = primitive.GetVertexAccessor("NORMAL") ?? throw new NotSupportedException("Missing glTF normals require an explicit flat-normal geometry adapter.");
         var positions = positionAccessor.AsVector3Array();
@@ -104,6 +121,7 @@ internal static class GlbGeometryReader
         var count = positions.Count;
         var indexCount = indices?.Count ?? count;
         context.Budget.Add(checked(count * (96L + (tangents is null ? 0 : 32)) + indexCount * 8L));
+        var additionalCoordinates = ReadAdditionalCoordinates(primitive, count, context);
         var vertices = new SceneVertex[count];
         var triangles = new int[indexCount];
         for (var vertex = 0; vertex < count; vertex++)
@@ -125,7 +143,34 @@ internal static class GlbGeometryReader
         };
         return new ScenePrimitive("", vertices, triangles, primitive.Material?.LogicalIndex ?? context.Model.LogicalMaterials.Count,
             encoding, morphs, GlbJson.Metadata(json, primitive.LogicalIndex, context), ReadInfluences(primitive, count, context),
-            tangents is null ? null : new SceneTangents(Copy(tangents, context)));
+            tangents is null ? null : new SceneTangents(Copy(tangents, context)), additionalCoordinates);
+    }
+
+    /// <summary>Copies every consecutive authored UV set after UV0 without inventing missing intermediate attributes.</summary>
+    /// <param name="primitive">The validated source attributes in their original vertex domain.</param>
+    /// <param name="vertexCount">The required count shared by every attribute.</param>
+    /// <param name="context">Import budgets and cancellation retained through each owned copy.</param>
+    /// <returns>Owned UV1 and later sets, or an empty collection when none are authored.</returns>
+    /// <exception cref="InvalidDataException">The numbered domain has a gap or a mismatched vertex count.</exception>
+    private static SceneTextureCoordinates[] ReadAdditionalCoordinates(MeshPrimitive primitive, int vertexCount,
+        GlbImportContext context)
+    {
+        var count = primitive.VertexAccessors.Keys.Count(static name => name.StartsWith("TEXCOORD_", StringComparison.Ordinal));
+        if (count == 0) return [];
+        context.Budget.Add(checked(count * 64L + (count - 1L) * vertexCount * 16L));
+        var result = new SceneTextureCoordinates[count - 1];
+        for (var set = 0; set < count; set++)
+        {
+            context.Check();
+            var semantic = "TEXCOORD_" + set.ToString(CultureInfo.InvariantCulture);
+            var accessor = primitive.GetVertexAccessor(semantic) ??
+                throw new InvalidDataException("Texture-coordinate sets must be consecutive from TEXCOORD_0.");
+            if (accessor.Count != vertexCount)
+                throw new InvalidDataException("Texture-coordinate sets must match the exact primitive vertex domain.");
+            if (set > 0)
+                result[set - 1] = new SceneTextureCoordinates(Copy(accessor.AsVector2Array(), context), context.CancellationToken);
+        }
+        return result;
     }
 
     /// <summary>Copies all ordered position, normal and tangent deltas; absent position deltas mean an exact zero vector.</summary>
@@ -158,8 +203,8 @@ internal static class GlbGeometryReader
     /// <summary>Retains every numbered joint/weight set in vertex-major order, including zero-weight slots.</summary>
     private static SceneSkinInfluences? ReadInfluences(MeshPrimitive primitive, int vertexCount, GlbImportContext context)
     {
-        var jointSets = primitive.VertexAccessors.Keys.Count(static name => IsSkinAttribute(name, "JOINTS_"));
-        var weightSets = primitive.VertexAccessors.Keys.Count(static name => IsSkinAttribute(name, "WEIGHTS_"));
+        var jointSets = primitive.VertexAccessors.Keys.Count(static name => IsNumberedAttribute(name, "JOINTS_"));
+        var weightSets = primitive.VertexAccessors.Keys.Count(static name => IsNumberedAttribute(name, "WEIGHTS_"));
         if (jointSets == 0 && weightSets == 0) return null;
         if (jointSets != weightSets) throw new InvalidDataException("Every glTF joint set requires its matching weight set.");
         var stride = checked(jointSets * 4);
@@ -191,8 +236,8 @@ internal static class GlbGeometryReader
         return new SceneSkinInfluences(stride, joints, weights);
     }
 
-    /// <summary>Checks canonical numbered skin semantics without accepting unrelated custom attributes.</summary>
-    private static bool IsSkinAttribute(string name, string prefix)
+    /// <summary>Checks canonical numbered vertex semantics without accepting gaps through aliases or leading zeros.</summary>
+    private static bool IsNumberedAttribute(string name, string prefix)
         => name.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(name.AsSpan(prefix.Length),
             NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 0 &&
             name.AsSpan(prefix.Length).SequenceEqual(index.ToString(CultureInfo.InvariantCulture));

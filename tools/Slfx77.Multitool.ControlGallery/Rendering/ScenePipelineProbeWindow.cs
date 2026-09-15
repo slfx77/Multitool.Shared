@@ -24,10 +24,12 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     /// <summary>Creates only managed owners before the real native panels mount.</summary>
     /// <param name="tracePath">Fresh trace path beside all immutable GPU evidence artifacts.</param>
     /// <param name="additiveOnly">Selects the focused additive profile without replaying retained suites.</param>
-    internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false)
+    /// <param name="textureCoordinatesOnly">Selects the bounded per-slot UV profile without replaying retained suites.</param>
+    internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false, bool textureCoordinatesOnly = false)
     {
         _trace = new NativeViewportProbeTrace(tracePath);
-        _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!, additiveOnly);
+        _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!,
+            additiveOnly, textureCoordinatesOnly);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Run pipeline checks", "Run", RunAsync);
         AddCommand(commands, "Read state", "Read", ReadAsync);

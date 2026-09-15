@@ -82,13 +82,14 @@ internal static class GlbMaterialReader
     private static SceneTextureBinding? Binding(JsonElement owner, string name, GlbImportContext context, int defaultSampler)
     {
         if (!owner.TryGetProperty(name, out var binding)) return null;
-        if (GlbJson.Int(binding, "texCoord", 0) != 0)
-            throw new NotSupportedException("Texture coordinate sets beyond TEXCOORD_0 are not represented by SceneVertex.");
+        var coordinates = GlbJson.Int(binding, "texCoord", 0);
+        if (coordinates < 0) throw new InvalidDataException("Texture-coordinate indices cannot be negative.");
         var textureIndex = binding.GetProperty("index").GetInt32();
         var texture = GlbJson.At(context.Root, "textures", textureIndex);
         var image = texture.GetProperty("source").GetInt32();
         if ((uint)image >= (uint)context.Model.LogicalImages.Count) throw new InvalidDataException("Invalid glTF texture image index.");
-        return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler));
+        return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler))
+            { TextureCoordinateSet = coordinates };
     }
 
     /// <summary>Reads one optional normal or occlusion texture multiplier.</summary>

@@ -51,7 +51,7 @@ internal static class SceneBufferProbeFixtures
     internal static Vector3[] Normals(int count) => Enumerable.Range(0, count)
         .Select(static index => index % 257 == 0 ? Vector3.Zero : new Vector3(0.25f, -0.5f, 0.75f)).ToArray();
 
-    /// <summary>Encodes twelve original little-endian float lanes and six zero tangent lanes without calling the native packer.</summary>
+    /// <summary>Encodes original geometry, six identical UV0 map domains and zero tangent lanes without calling the native packer.</summary>
     /// <param name="pose">Exact immutable source and sampled position domain.</param>
     /// <param name="instance">Exact placement index.</param>
     /// <param name="delta">Expected fixture displacement for the selected transaction.</param>
@@ -73,6 +73,11 @@ internal static class SceneBufferProbeFixtures
             WriteFloat(bytes, offset + 24, c.X); WriteFloat(bytes, offset + 28, c.Y);
             WriteFloat(bytes, offset + 32, c.Z); WriteFloat(bytes, offset + 36, c.W);
             WriteFloat(bytes, offset + 40, uv.X); WriteFloat(bytes, offset + 44, uv.Y);
+            for (var coordinateOffset = 72; coordinateOffset <= 104; coordinateOffset += 8)
+            {
+                WriteFloat(bytes, offset + coordinateOffset, uv.X);
+                WriteFloat(bytes, offset + coordinateOffset + 4, uv.Y);
+            }
         }
         return bytes;
     }

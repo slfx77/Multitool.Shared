@@ -219,7 +219,7 @@ public static class SceneGltfBuilder
         var sampler = document.Samplers[binding.SamplerIndex];
         var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
             MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
-        channel.SetTexture(0, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
+        channel.SetTexture(binding.TextureCoordinateSet, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
     }
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>
@@ -327,6 +327,33 @@ public static class SceneGltfBuilder
         if (tangents is not null)
             output.SetVertexAccessor("TANGENT", VertexAccessor(model, view, tangentOffset,
                 primitive.Vertices.Count, DimensionType.VEC4));
+        AddTextureCoordinates(model, output, primitive, cancellationToken);
+    }
+
+    /// <summary>Writes additional UV sets separately, retaining the original interleaved bytes and glTF's maximum vertex stride.</summary>
+    /// <param name="model">The graph owning each tightly packed coordinate buffer.</param>
+    /// <param name="output">The primitive receiving consecutive TEXCOORD_1 and later attributes.</param>
+    /// <param name="primitive">Validated immutable sets parallel to the original vertices.</param>
+    /// <param name="cancellationToken">Cancellation checked for every set and each 1024 vertices.</param>
+    /// <exception cref="OverflowException">An encoded coordinate buffer exceeds the managed array domain.</exception>
+    private static void AddTextureCoordinates(ModelRoot model, MeshPrimitive output, ScenePrimitive primitive,
+        CancellationToken cancellationToken)
+    {
+        for (var set = 0; set < primitive.AdditionalTextureCoordinates.Count; set++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var values = primitive.AdditionalTextureCoordinates[set].Values;
+            var bytes = new byte[checked(values.Count * 8)];
+            for (var index = 0; index < values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8), values[index].X);
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8 + 4), values[index].Y);
+            }
+            var view = model.UseBufferView(bytes, byteStride: 8, target: BufferMode.ARRAY_BUFFER);
+            output.SetVertexAccessor("TEXCOORD_" + (set + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                VertexAccessor(model, view, 0, values.Count, DimensionType.VEC2));
+        }
     }
 
     /// <summary>Creates a typed view into already owned vertex bytes.</summary>

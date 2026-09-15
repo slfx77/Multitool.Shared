@@ -6,7 +6,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>A side channel rather than a <see cref="SceneVertex"/> field, for the same reason
 /// <see cref="SceneSkinInfluences"/> is: most sources author no tangent basis, and a primitive that has one
 /// must keep it exactly rather than have a consumer rebuild a different basis from its UVs. Sources that
-/// author none supply null here and leave derivation to whoever needs it.</remarks>
+/// author none supply null here and leave derivation to whoever needs it. The authored basis applies to
+/// the coordinate domain selected by the primitive material's single normal-map binding. Changing that
+/// binding's UV index does not regenerate or reorthogonalize this basis.</remarks>
 public sealed class SceneTangents
 {
     /// <summary>Copies one tangent per vertex without reorthogonalizing or reordering them.</summary>

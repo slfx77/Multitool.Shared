@@ -66,7 +66,21 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active map-inspector increment is AWE `7cd6d83` / Shared `99ec7ec`.
+The active selector-caption batch is AWE `0ad2ed3` / Shared `90fbeca`.
+Shared `ComboBoxCaption` and `LocalizationController.BindChoice` serve Settings,
+scene map/camera choices and AWE's Levels story choices. They retain the original
+caption element when native ComboBox moves it into the closed display.
+Locked Windows Release build `NativeChoiceGuiBuild02` passes with 39 existing
+warnings and zero errors. `NativeChoiceLevelsGui07` passes at those exact commits:
+inspected map/scene screenshots show localized closed 2D/3D and Orbit captions,
+popup choices are localized, and selection identities, map properties/scroll,
+focus and source retirement remain correct. Exit is zero with no graphics leases
+or window failures. The earlier GUI05 screenshot caught the real camera-caption
+defect; other failed helper probes do not establish application failures.
+Continue the existing AWE Levels/domain/operation checklist; broader rendering,
+TB4 and release readiness remain open.
+
+The preceding map-inspector increment is AWE `7cd6d83` / Shared `99ec7ec`.
 `MapInspectionPanel` now uses one retained `StructuredDetailsView` with virtualized
 property rows inside a fixed 160-DIP inspector. `MapPreviewControl` retains source
 cancellation, activation and disposal; game providers and selection ownership are
@@ -80,9 +94,9 @@ Windows Release build `MapDetailsGuiBuild02` and actual Levels interaction
 native rows and a 34-pixel scroll offset, 2D/3D selection/focus survive navigation,
 and recomposition clears stale targets. The inspected window screenshot shows the
 native untextured map, highlight and bounded rounded inspector. Clean shutdown
-releases graphics/window owners and the original language is restored. The closed
-2D/3D mode caption still displays English after a language change; this observed
-localization gap remains open. Complete maps, rendering fidelity and TB4 remain open.
+releases graphics/window owners and the original language is restored. Its screenshot
+identified the closed 2D/3D caption defect addressed by the current selector batch.
+Complete maps, rendering fidelity and TB4 remain open.
 
 The preceding Models details increment is AWE `d2282be` / Shared `339bfeb`.
 AWE adopts the native `StructuredDetailsView` through the portable
@@ -815,7 +829,7 @@ not automatically duplication to remove.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its final Windows build and scoped Levels interaction pass. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
+| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its final Windows build and scoped Levels interaction pass. AWE `0ad2ed3` / Shared `90fbeca` additionally passes the selector-caption Release build and actual closed-caption/popup/lifecycle checks. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |

@@ -13,11 +13,15 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `99ec7ec`, branch `work/video-batch-v1`; committed and clean | `Core/Maps/MapInspectionDetails`, `WinUI/Maps/MapInspectionPanel`, `MapPreviewControl`, shared structured detail rows/view and focused map tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `7cd6d83`, branch `migration/foundation-integration-v1`, Shared pin `99ec7ec`; committed and clean | Adopted shared map inspector through the existing Levels, Scenes and Gen4 map controls |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `90fbeca`, branch `work/video-batch-v1`; committed and clean | `WinUI/Localization/ComboBoxCaption`, `LocalizationController.BindChoice`, Settings and native scene map/camera selector captions |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `0ad2ed3`, branch `migration/foundation-integration-v1`, Shared pin `90fbeca`; committed and clean | `App/Tabs/LevelsTab.xaml.cs` story choices adopt the shared caption binding |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active map-inspector batch is committed at AWE `7cd6d83` / Shared `99ec7ec`.
+The selector-caption batch is committed at AWE `0ad2ed3` / Shared `90fbeca`.
+Locked Windows Release build `NativeChoiceGuiBuild02` passes with 39 existing
+warnings and zero errors. Actual Levels interaction `NativeChoiceLevelsGui07`
+and inspection of both closed-selector screenshots pass. The preceding
+map-inspector batch is AWE `7cd6d83` / Shared `99ec7ec`.
 Twenty-six map detail, scene-plan and camera-focus checks pass at `0372418`;
 subsequent changes are an embedded-empty-state guard and private collection type
 cleanup. Final Windows Release build `MapDetailsGuiBuild02` passes at
@@ -47,7 +51,25 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: shared native map inspection details.** `MapInspectionPanel` now
+**Latest completed component: shared native selector captions.** Shared
+`ComboBoxCaption` and `LocalizationController.BindChoice` retain captions and
+accessible names across language changes. Settings, scene/map and camera choices
+use the helper; AWE's Levels story selector adopts the same binding. WinUI moves
+selected content into its closed display, so the helper retains the original
+label without reparenting it or changing selection.
+
+At `0ad2ed3` / `90fbeca`, `NativeChoiceLevelsGui07` verifies localized choices,
+retained selection identities, map property rows and scroll offset, camera/focus
+continuity, stale-target clearing and shutdown. Both owned-window screenshots
+were inspected: closed 2D/3D and Orbit captions visibly use pseudo-localization.
+Exit is zero, graphics leases return to zero, and window owners report no failures.
+The earlier GUI05 screenshot caught a real stale camera caption despite correct
+accessible text; the correction closes that defect. Earlier helper failures were
+accessibility-proxy/capture issues, not application failures. Original language is
+restored. Continue the existing AWE Levels/domain/operation checklist; this does
+not complete broader rendering, actor/TB4 or release acceptance.
+
+**Previous batch: shared native map inspection details.** `MapInspectionPanel` now
 mounts the existing virtualized `StructuredDetailsView` instead of building one
 TextBlock per property. Its fixed 160-DIP card retains the selection title and
 Back/Clear commands above independently expiring hit evidence and scrollable
@@ -65,9 +87,9 @@ return to zero and window owners report no failures. Original language is restor
 The actual owned-window screenshot was inspected: the native plan map, highlight,
 rounded inspector and scrollable localized properties are visible. This is an
 untextured plan-map/inspector presentation check, not complete material/3D parity.
-The screenshot also exposes a retained 2D/3D mode caption that stays English after
-the language switch; resolving that closed-selector caption is the next concrete
-localization fix. No broader map/rendering or release gate is inferred.
+That screenshot also identified a closed 2D/3D caption that remained English;
+the current selector batch addresses this defect. No broader map/rendering or
+release gate is inferred.
 
 **Previous batch: shared native model details and character labels.** AWE replaces
 its manual Models fact/note controls with the existing `StructuredDetailsView`.

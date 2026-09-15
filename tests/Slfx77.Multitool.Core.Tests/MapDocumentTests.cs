@@ -2,6 +2,7 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Media;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 

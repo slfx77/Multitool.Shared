@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Maps;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 

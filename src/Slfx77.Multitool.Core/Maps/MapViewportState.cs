@@ -37,7 +37,7 @@ public sealed class MapViewportState
     /// <param name="width">Positive viewport width in device-independent pixels.</param>
     /// <param name="height">Positive viewport height in device-independent pixels.</param>
     /// <param name="margin">Fraction of the viewport used by the fitted bounds, greater than zero and at most one.</param>
-    /// <returns>The fitted viewport; scale limits may prevent fitting extreme extents.</summary>
+    /// <returns>The fitted viewport; scale limits may prevent fitting extreme extents.</returns>
     public static MapViewportState Fit(MapRectangle bounds, double width, double height, double margin = .9)
     {
         MapValidation.Rectangle(bounds, nameof(bounds));

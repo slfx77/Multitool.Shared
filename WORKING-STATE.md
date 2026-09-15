@@ -13,19 +13,54 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `37553a0`, branch `work/video-batch-v1`; committed and clean | `Core/Models`, `Media/Models/Import`, `WinUI.Direct3D12/Scenes`, material probe and focused tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `9797319`, branch `migration/foundation-integration-v1`, Shared pin `37553a0`; committed and clean | `ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeModelPresenter`, `ModelsTab`, native/CLI capture, `ViewerParityOptions` and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `74f0627`, branch `work/video-batch-v1`; committed | `Core/Maps/ScenePlanMap*`, `MapFocus`, `CameraNavigation*`, native scene map coordinator/presenter/inspection, `MapPreviewControl` and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `76a3146`, branch `migration/foundation-integration-v1`, Shared pin `74f0627`; committed and clean | `NativeModelPresenter`, `LevelsTab`, `Core/Presentation/Maps/LevelMapCoordinates` and adapter tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current GLB/material changes are committed. Focused shared/AWE tests, GPU
-checks and consumer interaction pass; actual window visual acceptance remains open.
-Main does not yet
+The current plan-map/focus changes are committed. Focused Core/AWE checks and the
+consumer Windows build pass; map switching and source replacement pass in the
+actual application. Window visual acceptance remains open. Main does not yet
 contain all implementation branch changes; use the listed checkout for current
 source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: shared GLB import, native material rendering and AWE adoption.**
+**Active batch: shared native level plan maps and 2D/3D focus.**
+Shared `898808e` builds an untextured native plan map from the current posed scene,
+retaining the original inspection domain and placement occurrences. Map picks
+distinguish projected triangle hits from degenerate bounds fallbacks; they do not
+claim texture-alpha or 3D occlusion fidelity. The optional map uses the shared
+native presentation and existing selection/history ownership. Entering it stops
+animation; camera exchange retains the eye/pivot offset, basis, lens, clipping
+planes and signed height above the explicit map plane, without guessing terrain.
+Stale domains, incompatible frames and unrepresentable moves leave state intact.
+
+AWE `b613b05` adopts that implementation for native OMT/GAM Levels only, with an
+explicit normalized scene X/Z plane and source-pair world identity. It pins Shared
+`318c759`, which corrects the common skeleton root in a test fixture. All 27 focused
+Core map/focus tests pass at that revision; these are portable geometry, identity,
+camera and admission checks, not GUI acceptance. Shared `74f0627` subsequently
+fixes the native map-control namespace; AWE `76a3146` pins that correction.
+
+The corrected consumer Windows Release build, `MapFocusBuildGui02`, passes at
+`76a3146` / `74f0627` with 41 warnings, no errors and no diagnostics in the changed
+source. Both AWE coordinate tests pass at that same commit/pin. Actual Levels
+interaction in `LevelsMapFocusGui02` and `04` passes switching, zoom retention,
+keyboard pan, 3D camera height/basis/lens retention and map retirement on layer
+recomposition. Run `04` also selects GROUND, confirms a repeated map-marker hit,
+retains exact occurrence 106 through 2D/3D/2D and clears it on the new source
+generation. The process exits with code zero, no remaining graphics leases and
+no window cleanup failures. The earlier GLB window capture limitation remains
+open; retained CLI/GPU pixels do not resolve it. Receipts remain under
+`TestOutput/archive-waveform-20260914/MapFocus*` and `LevelsMapFocusGui*`.
+The two earlier helper failures were automation-peer targeting and an invalid
+expectation that geometric hit details survive inspector-driven resizing; both
+were corrected without another application change. Actual pixels, broader
+occlusion/history cases and other world adapters remain acceptance work.
+Other consumers retain their pins. No new backups, payload copies or documents
+were created for this batch.
+
+**Previous batch: shared GLB import, native material rendering and AWE adoption.**
 Shared imports complete scenes directly, retaining authored morph defaults,
 animation, skins and default-scene identity. Native rendering adds an explicit
 metallic-roughness material profile, packed lighting maps and emission while

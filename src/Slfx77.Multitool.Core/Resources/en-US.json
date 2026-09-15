@@ -1,4 +1,9 @@
 {
+  "StructuredDetails.NothingSelected": "Nothing selected",
+  "StructuredDetails.Links": "Links",
+  "StructuredDetails.Incoming": "Referenced by",
+  "StructuredDetails.Properties": "Properties",
+  "StructuredDetails.Text": "Text",
   "Browser.Search": "Search",
   "Browser.Filters": "Filters",
   "Browser.View.List": "List view",

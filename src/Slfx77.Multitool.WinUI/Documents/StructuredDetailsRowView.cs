@@ -1,0 +1,129 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI.Text;
+
+namespace Slfx77.Multitool.WinUI.Documents;
+
+/// <summary>Recycled native row for the shared details template, with selectable text and keyboard links.</summary>
+[WinRT.GeneratedWinRTExposedType]
+public sealed partial class StructuredDetailsRowView : UserControl
+{
+    private readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
+    private readonly TextBlock _linkText = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly HyperlinkButton _link = new() { Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly ContentPresenter _workflow = new();
+    private StructuredDetailRow? _row;
+    private StructuredDetailsView? _owner;
+
+    /// <summary>Creates a reusable row whose controls survive data recycling and language changes.</summary>
+    public StructuredDetailsRowView()
+    {
+        var layout = new Grid();
+        layout.Children.Add(_text); layout.Children.Add(_link); layout.Children.Add(_workflow);
+        _link.Content = _linkText; Content = layout;
+        _link.Click += LinkClicked;
+        DataContextChanged += ContextChanged;
+        Loaded += OnLoaded; Unloaded += OnUnloaded;
+    }
+
+    /// <summary>Publishes the current row's display values without replacing native focus targets.</summary>
+    internal void RefreshText()
+    {
+        if (_row is not { } row) return;
+        var text = row.Owner.Resolve(row.Text, row.SharedText);
+        if (row.Value is { } value) text += ": " + row.Owner.Resolve(value);
+        var navigable = row.Target is not null;
+        var workflow = row.Kind == StructuredDetailRowKind.Workflow;
+        _text.Visibility = workflow || navigable ? Visibility.Collapsed : Visibility.Visible;
+        _link.Visibility = navigable ? Visibility.Visible : Visibility.Collapsed;
+        _workflow.Visibility = workflow ? Visibility.Visible : Visibility.Collapsed;
+        _text.Text = text; _linkText.Text = text;
+        _text.FontFamily = new FontFamily(row.Kind == StructuredDetailRowKind.Text ? "Consolas" : "Segoe UI Variable");
+        _text.FontSize = row.Kind is StructuredDetailRowKind.Text or StructuredDetailRowKind.Caption or
+            StructuredDetailRowKind.Note or StructuredDetailRowKind.Section ? 12 : 14;
+        _text.FontWeight = row.Kind == StructuredDetailRowKind.Title ? FontWeights.SemiBold : FontWeights.Normal;
+        _text.Opacity = row.Kind is StructuredDetailRowKind.Caption or StructuredDetailRowKind.Note or
+            StructuredDetailRowKind.Section || row.Kind == StructuredDetailRowKind.Reference && !navigable ? 0.7 : 1;
+        Margin = new Thickness(0, row.Kind is StructuredDetailRowKind.Section or StructuredDetailRowKind.Note ? 10 : 0, 0, 2);
+        var role = row.Kind.ToString();
+        var id = "StructuredDetails." + role + (row.Kind is StructuredDetailRowKind.Property or
+            StructuredDetailRowKind.Reference or StructuredDetailRowKind.Section ? "." + row.Index : "");
+        AutomationProperties.SetAutomationId(this, id + ".Row");
+        AutomationProperties.SetName(this, text);
+        AutomationProperties.SetAutomationId(_text, navigable || workflow ? "" : id);
+        AutomationProperties.SetAutomationId(_link, navigable ? id : "");
+        AutomationProperties.SetName(_link, text);
+        AutomationProperties.SetAutomationId(_workflow, workflow ? id : "");
+        if (workflow) row.Owner.MountWorkflow(this, row.Document);
+    }
+
+    /// <summary>Releases the caller's content before a replacement native row attaches it.</summary>
+    internal void ReleaseWorkflowContent()
+    {
+        _workflow.Content = null;
+        _row?.Owner.ReleaseWorkflow(this);
+    }
+
+    /// <summary>Attaches content only after the owning view has released any former template parent.</summary>
+    /// <param name="content">The caller's retained native workflow content.</param>
+    internal void PresentWorkflowContent(UIElement? content)
+    {
+        if (!ReferenceEquals(_workflow.Content, content)) _workflow.Content = content;
+    }
+
+    /// <summary>Detaches an owned row during disposal without disposing the application's workflow content.</summary>
+    internal void Detach()
+    {
+        DetachOwner(); ReleaseWorkflowContent(); _row = null;
+    }
+
+    /// <summary>Switches copied values when the list recycles a container, retiring its former content first.</summary>
+    /// <param name="sender">This native row.</param>
+    /// <param name="args">The replacement virtualized data item.</param>
+    private void ContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
+    {
+        Detach(); _row = args.NewValue as StructuredDetailRow;
+        if (_row is null) return;
+        if (IsLoaded) AttachOwner();
+        RefreshText();
+    }
+
+    /// <summary>Registers a visible row and resolves the current language after navigation or recycling.</summary>
+    /// <param name="sender">This native row.</param>
+    /// <param name="args">Native mount notification.</param>
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        AttachOwner(); RefreshText();
+    }
+
+    /// <summary>Releases display observers and borrowed slot parenting when a row leaves the viewport.</summary>
+    /// <param name="sender">This native row.</param>
+    /// <param name="args">Native unmount notification.</param>
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        DetachOwner(); ReleaseWorkflowContent();
+    }
+
+    /// <summary>Registers this element once with its current shared document control.</summary>
+    private void AttachOwner()
+    {
+        if (ReferenceEquals(_owner, _row?.Owner)) return;
+        DetachOwner(); _owner = _row?.Owner; _owner?.AttachRow(this);
+    }
+
+    /// <summary>Removes the native element from display refresh while preserving its recycled data item.</summary>
+    private void DetachOwner()
+    {
+        _owner?.DetachRow(this); _owner = null;
+    }
+
+    /// <summary>Delegates the exact row to the owning control's source and binding admission checks.</summary>
+    /// <param name="sender">The native reference link.</param>
+    /// <param name="args">Mouse, keyboard or automation invocation.</param>
+    private void LinkClicked(object sender, RoutedEventArgs args)
+    {
+        if (_row is { } row) row.Owner.Navigate(row);
+    }
+}

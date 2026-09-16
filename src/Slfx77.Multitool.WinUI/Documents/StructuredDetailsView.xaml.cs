@@ -199,6 +199,12 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Properties"), shared: true);
             foreach (var property in document.Properties) AddProperty(rows, property);
         }
+        foreach (var section in document.Sections)
+        {
+            if (section.Properties.Count == 0) continue;
+            AddRow(rows, StructuredDetailRowKind.Section, section.Title);
+            foreach (var property in section.Properties) AddProperty(rows, property);
+        }
         if (document.Text is { } text)
         {
             AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Text"), shared: true);

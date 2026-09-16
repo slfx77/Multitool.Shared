@@ -210,6 +210,28 @@ donor paths and immutable hashes are retained in
 through the existing Core notice mechanism. This scope adds no copied application
 license and does not change decoder/dependency terms or the AWE root license.
 
+## Completed scope: glTF position-grouped normal smoothing
+
+The same owner authorization and a scoped source review cover
+`Media/Models/GltfNormalSmoother.cs`, adapted from AWE's
+`src/AweMultitool/Core/Formats/Mesh/Conversion/GltfNormalSmoother.cs` at donor
+`c3a8aa57b5154185a81a51cc3f146f3ed296d9f2`. The source path was clean in the
+preserved checkout. Its introduction under JimmyPCTool in
+`5f25952a4535ce7d761c2b0247eac5c0c7c10ecb`, application rename in
+`224f5484caf72372dd60c83a2b360de437f0296a` and comment formatting in
+`2cf7118eb64c173697bf0d9f890ef83b2b1a50e0` were inspected alongside the current
+source and donor third-party notices. The helper contains owned position
+quantization, dictionary grouping and normal averaging, with calls to SharpGLTF;
+no separately imported implementation or attribution was identified in scope.
+
+The extracted helper uses the root 0BSD license under the accepted owned-source
+instruction. Its exact source hash and donor MIT copyright provenance remain in
+[Models/NOTICE.md](../src/Slfx77.Multitool.Media/Models/NOTICE.md), distributed by
+Media's existing notice rule. Shared adds optional cancellation and refreshes
+accessor bounds after interrupted in-place writes. No parser, renderer, decoder
+or third-party source is included in this extraction. SharpGLTF's own MIT terms
+and the Media package's existing license expression remain unchanged.
+
 ## Remaining ownership and distribution work
 
 The other donor-derived Shared scopes, application source roots, imported

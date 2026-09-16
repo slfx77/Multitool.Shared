@@ -12,6 +12,7 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks Shared's native animation protocol through real builder, binary exporter and owned importer calls.</summary>
 public sealed class SceneGlbNativeAnimationTests
 {
+    private static readonly string[] ProtocolNames = ["multitoolMatrixAnimations", "multitoolPresentationAnimations"];
     /// <summary>Equal names, standalone clocks, matrix-only clips and mixed channels retain source order and sampled geometry.</summary>
     [Fact]
     public void InterleavedDuplicateNamesPreserveFullCurvesAndPosesAcrossTwoRoundTrips()
@@ -42,7 +43,7 @@ public sealed class SceneGlbNativeAnimationTests
         var source = Interleaved();
         var bytes = GlbImportFixture.Edit(Encode(source), root =>
         {
-            foreach (var key in new[] { "multitoolMatrixAnimations", "multitoolPresentationAnimations" })
+            foreach (var key in ProtocolNames)
             {
                 var clips = root["extras"]![key]!["clips"]!.AsArray();
                 root["extras"]![key]!["clips"] = new JsonArray(clips.Reverse().Select(static clip => clip!.DeepClone()).ToArray());

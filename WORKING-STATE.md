@@ -9,16 +9,33 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed increment: shared Audio details.** AWE `6d4e5cb` pins Shared
-`44751df`, including the Core section contract at `e2bba3b`. Current files are
-`AudioTab.Details.cs`, `AudioTab.xaml`, `AudioTab.xaml.cs`,
-`Core/Presentation/Audio/AudioDetailsPresentation.cs` and `Resources/en-US.json`;
-Shared changes `DocumentSection`, `StructuredDocument` and `StructuredDetailsView`.
-Named headers and properties share the existing aggregate row limit. The adapter
-retains facts, inclusive loops, cues, credits, notes and exact occurrence identity;
-raw metadata stays invariant while labels and numeric display localize. Unknown
-timing is explicit and valid zero remains zero.
+**Latest completed increment: shared Textures details.** AWE `c8db7ce` adopts the
+existing shared view at pin `44751df`; this increment changes no Shared implementation. Changed
+files are new `TexturesTab.Details.cs`, `TexturesTab.Export.cs`,
+`TexturesTab.xaml`/`.xaml.cs`, new
+`Core/Presentation/Textures/TextureDetailsPresentation.cs`, the application catalog
+and focused tests. The local fact controls are removed. Existing decoding now
+holds a source lease, checks that its snapshot remains current before publication,
+and supplies source cancellation to the shared details view.
+`TextureDetailsAweBuild01` passes with 26 existing warnings and zero errors;
+all eleven `TextureDetailsAweTests01` adapter checks pass without skips.
+`TextureDetailsGuiBuild01` passes with 13 existing warnings and zero errors.
+Actual `TextureDetailsGui01` passes on the same checkpoint: all seven loose
+alpha-TGA fields, pseudo-localized labels with invariant raw title/filename,
+retained selection/image viewport/zoom/filter identities, and 100% zoom/filtering
+state through Details/Export, inspector collapse and language navigation. Refresh
+shows the shared Nothing selected state without the old selected occurrence.
+Visual inspection confirms readable details and alpha preview without clipping.
+The application exits with code zero, its owned process is gone and the fixture
+hash is unchanged. Parsed OMT and synthetic palette facts have portable coverage;
+this run makes no OMT GUI claim. Next are the remaining manual `TabChrome` facts in
+`ScenesTab.Details.cs` and `Gen4Tab.Details.cs`: move scene/map document summaries
+to portable adapters and the existing shared details view, retaining maps and
+selection. Broader native material fidelity and operations remain open.
 
+**Previous increment: shared Audio details.** AWE `6d4e5cb` / Shared `44751df`
+adopts bounded named `DocumentSection` groups through `AudioDetailsPresentation`,
+retaining facts, loops, cues, credits, notes, raw metadata and occurrence identity.
 `AudioDetailsCoreBuild01` and 19 Core checks pass. At `6d4e5cb`, final portable
 `AudioDetailsAweBuild02` passes with 26 existing warnings and zero errors; all 25
 focused checks pass. The GUI payload remains `cb99206`: `6d4e5cb` changes only a
@@ -30,23 +47,18 @@ The native layout was visually inspected. Its helper receipt remains failed on a
 incorrect expectation of zero rows after refresh; manual review of saved UIA data
 confirms only the empty-state title remains, with no old properties or sections.
 The application exits with code zero; its process and prepared files/directories are gone.
-Next is AWE Textures detail adoption: replace `DetailsFacts` construction in
-`TexturesTab.Export.cs`, manual clearing in `TexturesTab.xaml.cs` and the XAML
-`StackPanel` with `StructuredDetailsView` and a portable adapter. Preserve Canvas
-dimensions/depth/transparency, OMT packing/row/palette facts, image/selection/export
-lifetime and live localization. Native-viewer fidelity, operation adoption and
-the broader migration/release gates remain open.
 
 ## Active checkouts
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `44751df`, branch `work/video-batch-v1`; committed and clean | Bounded `DocumentSection`, aggregate document admission, native section projection and focused Core tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6d4e5cb`, branch `migration/foundation-integration-v1`, Shared pin `44751df`; committed; GUI payload built from `cb99206` | `AudioDetailsPresentation`, shared Audio detail controls, localized metadata/player labels and adapter tests; latest commit is test-only |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c8db7ce`, branch `migration/foundation-integration-v1`, Shared pin `44751df`; committed; builds and scoped Textures acceptance pass | `TextureDetailsPresentation`, shared Textures detail controls, source lease/publication guard, catalog and adapter tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current details increment passes 19 Core and 25 AWE checks, both builds and
-scoped actual interaction/visual acceptance, with the helper limitation above.
+The current Textures increment passes eleven adapter checks, both builds and
+scoped actual interaction/visual acceptance. The prior Audio details checks and
+its helper limitation remain recorded above.
 The bounded Audio increment at `058e209` / `30720e6` passes focused Shared/AWE
 checks, both builds and scoped actual UIA/file-lifetime acceptance. This run does
 not establish waveform pixel appearance or complete AWE migration.

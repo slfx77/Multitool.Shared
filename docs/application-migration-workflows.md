@@ -66,6 +66,13 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The completed Textures detail increment is AWE `c8db7ce` / unchanged Shared `44751df`.
+It adopts the shared details view through a portable adapter, retaining source
+ownership during decoding. Eleven checks, both builds and actual loose alpha-TGA
+interaction/visual inspection pass, including live localization, image control
+retention and source clearing. OMT facts have portable coverage only. Next are
+Scenes/Gen4 detail adapters; see the [files and exact acceptance scope](../WORKING-STATE.md).
+
 The completed Audio details increment is AWE `6d4e5cb` / Shared `44751df`. Shared's
 `DocumentSection` and native structured view retain named metadata groups within
 the existing aggregate row budget. AWE's `AudioDetailsPresentation` replaces local
@@ -82,11 +89,8 @@ identities, playback through Details/Export and inspector collapse, and Settings
 stop/reset. The helper receipt retains a failure from expecting zero rows after
 refresh; manual review of saved UIA data verifies the retained empty-state title
 and absence of old properties/sections. The application exits with code zero; all prepared files and
-directories are removed. Next, migrate Textures' manual `DetailsFacts` in
-`TexturesTab.Export.cs` and its XAML/clearing paths to a portable adapter and
-`StructuredDetailsView`, retaining Canvas and OMT facts, image/selection/export
-lifetime and live localization. Broader fidelity, operations and release gates
-stay open.
+directories are removed. The subsequent Textures adoption is recorded above;
+broader fidelity, operations and release gates stay open.
 
 The completed bounded Audio increment is AWE `058e209` / Shared `30720e6`. AWE's registered
 `AudioPreviewOperation` and `AudioPreviewSelection` retain exact prepared source

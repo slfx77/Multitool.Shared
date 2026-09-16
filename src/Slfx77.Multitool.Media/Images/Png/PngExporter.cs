@@ -125,17 +125,42 @@ public static class PngExporter
     /// <returns>An RGBA PNG retaining full alpha precision, including palette-image inputs.</returns>
     /// <remarks>This approximation affects exported artwork only. Native additive rendering keeps the source art.</remarks>
     public static byte[] BakeBrightnessIntoAlpha(byte[] encoded)
+        => BakeBrightnessIntoAlpha(encoded, CancellationToken.None);
+
+    /// <summary>Replaces alpha with max(R,G,B), ignoring authored alpha, with cancellable image processing.</summary>
+    /// <param name="encoded">Encoded source artwork; the array is never modified.</param>
+    /// <param name="cancellationToken">Cancellation observed during decoding, pixel rows and encoding.</param>
+    /// <returns>An owned RGBA PNG preserving RGB and replacing alpha at full eight-bit precision.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="encoded"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation was requested; source bytes remain unchanged.</exception>
+    /// <remarks>This existing additive-art approximation is for interchange export. Original alpha is
+    /// deliberately not multiplied into brightness. Native additive rendering must retain the source art.</remarks>
+    public static byte[] BakeBrightnessIntoAlpha(byte[] encoded, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(encoded);
-        using var image = Image.Load<Rgba32>(encoded);
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new MemoryStream(encoded, writable: false);
+        using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
+        cancellationToken.ThrowIfCancellationRequested();
         image.ProcessPixelRows(accessor =>
         {
             for (var y = 0; y < accessor.Height; y++)
-                foreach (ref var pixel in accessor.GetRowSpan(y))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var row = accessor.GetRowSpan(y);
+                for (var x = 0; x < row.Length; x++)
+                {
+                    if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    ref var pixel = ref row[x];
                     pixel.A = Math.Max(pixel.R, Math.Max(pixel.G, pixel.B));
+                }
+            }
         });
+        cancellationToken.ThrowIfCancellationRequested();
         using var buffer = new MemoryStream();
-        image.SaveAsPng(buffer, new PngEncoder { ColorType = PngColorType.RgbWithAlpha });
+        image.SaveAsPngAsync(buffer, new PngEncoder { ColorType = PngColorType.RgbWithAlpha }, cancellationToken)
+            .GetAwaiter().GetResult();
+        cancellationToken.ThrowIfCancellationRequested();
         return buffer.ToArray();
     }
 

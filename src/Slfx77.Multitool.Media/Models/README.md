@@ -8,11 +8,37 @@ extensions are serialized without replacement.
 
 NMT and AWT still build their graphs locally. This deliberately retains NMT's
 native pose, PS1 colour and UV-animation carriers, PS2 materials and cameras,
-and AWT's morph/skinned/matrix animation, billboard and additive-image policies.
+and AWT's morph/skinned/matrix animation, billboard and additive-image selection policies.
 AWT's position-grouped normal smoothing now resides in `GltfNormalSmoother`;
 applications choose when to invoke it. Their render backends remain local. This
 is a glTF intermediate, not the eventual Core format-neutral mesh contract.
 M2.1 and full exporter consolidation remain outstanding.
+
+`SceneAdditiveInterchange.Prepare` is an explicit preparation step for normalized
+`SceneDocument` interchange exports. It validates the source, changes additive
+materials to BLEND, and bakes base-texture alpha as max(R,G,B), ignoring original
+alpha as the existing AWE export approximation does. The source snapshot remains
+unchanged for native preview. Original images keep their indices and bytes;
+derived images are appended and shared only by equal original image indices,
+independent of duplicate labels. Every authored lower mip is baked independently;
+partial chains remain partial. Other surface channels, samplers, coordinate sets,
+metadata, scene structure, skins, clips and diagnostics retain their source values.
+
+Derived material/image extras append `multitoolAdditiveInterchange`, containing
+recipe `additive-brightness-to-alpha-v1` and `sourceMaterialIndex` or
+`sourceImageIndex`. An occupied reserved key is rejected rather than overwritten.
+An already portable scene is returned unchanged after validation. Cancellation is
+checked through source traversal, image decode/encode and pixel processing; no
+partial snapshot is returned. The one-argument PNG baking method remains available
+for existing callers and delegates, alongside its cancellation overload.
+
+Preparation adds O(M + I) reference bookkeeping for M materials and I images,
+plus copied root collection references, derived encoded bytes and provenance.
+Each distinct referenced additive image and authored mip is processed once.
+Pixel work is O(P) for P decoded pixels, in addition to ImageSharp decoding and
+encoding costs; peak processing storage includes one decoded level and encoder
+buffers. Original encoded images and immutable child scene contracts are shared.
+These are source-reviewed complexity bounds, not allocation measurements.
 
 The writer treats the graph as caller-owned. Do not mutate it concurrently with
 encoding. Stream export can leave partial bytes after cancellation or failure;

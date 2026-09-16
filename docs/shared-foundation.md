@@ -16,6 +16,17 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE's legacy GLB adapter at `d1c5a61` retains Shared pin `2cdca43`. Shared remains
+the owner of standard GLB import, immutable scene contracts, pose evaluation and
+native rendering. The application restores its older `sky`, `billboard`,
+`flipbook`, additive `blend` and `aweMatrixAnimations` metadata after import.
+Matrix keys retain complete affine values and original clip/node identities,
+with a bounded 128 MiB additional decode budget. Original source bytes remain
+unchanged for export. This is an application format adapter, not another renderer
+or animation clock. Shared's separate versioned `multitool*` GLB metadata import
+and retirement of AWE's legacy writer remain outstanding. Consumer verification
+is recorded in the [application checklist](application-migration-workflows.md).
+
 AWE `ee340bd` adopts existing Shared `2cdca43` operation and I/O implementations
 for legacy archive extraction: `SequentialOperation` retains source order,
 `StagedStreamExport` stages bounded copies with explicit overwrite policy, and

@@ -66,6 +66,26 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The legacy GLB import increment is AWE `d1c5a61`, retaining Shared `2cdca43`.
+AWE's source extras now restore sky, axial/spherical billboards, flipbook groups,
+additive materials and version-one matrix animation through the existing shared
+scene and renderer. Exact source bytes, standard animation indices, complete
+affine values and endpoint policies survive; additional matrix decoding is capped
+at 128 MiB. The model thumbnail recipe advances to v8. Shared's separate
+`multitool*` protocol import and retirement of the legacy writer remain open.
+`LegacyGlbAweBuild03` passes with 26 existing warnings and zero errors;
+`LegacyGlbAweTests02` passes all 69 affected import, presentation, matrix,
+malformed-input, ownership and cancellation checks. Initial fixture failures
+were corrected by unique armature names required by the pinned legacy writer;
+animation data and assertions remain unchanged. `LegacyGlbGuiBuild01` passes at
+the same source and pin with 13 existing warnings and zero errors. Actual
+`LegacyGlbModelsGui03` shows red/green/red at 0.25/0.75/0.25 seconds with identical
+repeated viewport pixels and exact distinct node/occurrence 3 and 4 hits despite
+equal display names. Source hash and camera are retained; normal exit is zero.
+The whole GUI helper remains failed after foreground ownership changed during
+the third capture: captured pixels were reviewed offline, but the final repeated
+inspection click was not executed. Gui01/02 retain helper-only failures.
+
 The bounded archive increment is AWE `ee340bd` with Shared pin `2cdca43`.
 The legacy `archive` command now calls registered `archive.extract`; the adapter
 uses existing shared ordered execution, staged publication and file ranges.

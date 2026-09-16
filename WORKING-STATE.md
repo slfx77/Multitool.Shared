@@ -16,30 +16,21 @@ Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 
-## Current increment: bounded archive extraction
+## Current increment: native reimport of AWE GLB effects
 
-AWE `ee340bd` retains Shared pin `2cdca43`. Cabinet entries now expose independent,
-caller-owned sequential streams. A compressed read retains one block of at most
-65,535 bytes and delivers at most 64 KiB per read. Cancellation, partial disposal,
-interleaved entries, exact decoded lengths and malformed tails are handled without
-whole stored/expanded payload arrays. Existing explicit `ReadEntry` callers use
-the same decoder. The browser retains its 256 MiB entry policy and checks source
-stamps before successful completion; returned streams own their handles through
-source retirement.
-
-Legacy `archive` now invokes the registered `archive.extract` adapter. Shared's
-existing `SequentialOperation`, `StagedStreamExport` and `ReadOnlyFileRangeStream`
-provide scheduling, bounded publication and OMT ranges. The CLI no longer reads a
-whole OMT container. Original names, duplicate suffixes, Wave extensions, output
-roots, ordering, counts, failure codes and last-name-wins overwrite are retained.
-Browser export keeps its existing no-overwrite/collision-renaming policy. Disc
-extraction retains its existing incremental reader. A failed or canceled payload
-does not publish partial replacement or remove earlier successful files.
+AWE `d1c5a61` retains Shared pin `2cdca43`. Its older GLB exports now restore
+sky, billboard, flipbook, additive-blending and full-matrix animation semantics
+after Shared's standard import. The application adapter supplies typed shared
+contracts; pose evaluation, rendering and playback continue using Shared.
+Matrix keys preserve shear, scale, exact clip/node identities and their original
+interpolation, with a 128 MiB additional decode budget. Original GLB bytes remain
+unchanged for export. The model thumbnail recipe advances to v8 to invalidate
+cached appearances produced before this correction.
 
 | Checkout | Current source | Active files |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `ee340bd`, `migration/foundation-integration-v1`; Shared pin `2cdca43` | `InstallShieldCabinet`, `InstallShieldEntryStream`, `InstallShieldAssetSource`, `ArchiveExtraction*`, `AweOperations`, `ArchiveCommand` and focused tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2cdca43`, `work/video-batch-v1` | Existing shared operations and retained authored-mip implementation; no source changes in this increment |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d1c5a61`, `migration/foundation-integration-v1`; Shared pin `2cdca43` | `AweGlbMetadataAdapter`, `AweGlbMatrixAnimationReader`, `AweGlbMatrixAccessorReader`, `AweFlipbookPlayback`, preview/thumbnail integration and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2cdca43`, `work/video-batch-v1` | Existing shared import, scene and rendering implementations; no source changes in this increment |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -48,50 +39,54 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-- `CabinetStreamingAweTests02` at `c23e36e` passes 84 checks covering streaming,
-  legacy CLI outputs, browser export, source ownership, thumbnails and OMT metadata.
-  One existing explicit full-corpus sweep was not requested.
-- `CabinetStreamingAweBuild03` at `ee340bd` passes with 26 existing warnings and
-  zero errors. `CabinetStreamingAweTests03` passes all 24 affected decoder/CLI
-  checks. The final source makes the asynchronous decoder state explicit, removing
-  the increment's new analyzer diagnostics.
-- `CabinetStreamingGuiBuild02` passes at the same source and pin with 13 existing
-  warnings and zero errors. Actual `CabinetStreamingGui02` passes: fresh compressed
-  red/green/blue thumbnails and green image preview were visibly inspected;
-  compressed audio prepares with exact bytes, waveform and advancing native clock.
-  Three checked image/audio/text exports match independent fixture hashes. Source
-  replacement clears selection/playback, deletes prepared inputs and releases the
-  cabinet handle. Normal exit is zero with no cleanup failures and unchanged payload.
-  `Gui01` is retained as an automation activation failure before workflow checks;
-  the scoped helper's owned-window restore corrected it without a product change.
+`LegacyGlbAweBuild03` passes at `d1c5a61` with 26 existing warnings and zero
+errors. `LegacyGlbAweTests02` passes all 69 focused checks: actual application
+export/import, complete matrix poses, effects at independent forward/backward
+clock samples, duplicate placements, original-byte retention, malformed and
+unsupported metadata, bounded allocation, cancellation and existing GLB/flipbook
+regressions. Initial build/test failures remain in their receipts; the final
+fixture fixes duplicate armature names rejected by the existing SharpGLTF writer,
+without altering its animation curves or assertions.
 
-Existing ignored receipts are under
-`TestOutput/archive-waveform-20260914/CabinetStreaming*` in the main Shared checkout.
-The fresh synthetic GUI fixture occupies 1,186 bytes for its cabinet/header pair;
-private corpora were not copied. No new full backup or payload copy was created.
+`LegacyGlbGuiBuild01` passes at the same source and pin with 13 existing warnings
+and zero errors. Actual `LegacyGlbModelsGui03` captures visibly show red → green →
+red at 0.25/0.75/0.25 seconds. The repeated native viewport pixels are identical;
+each colored frame has 17,861 matching pixels and no pixels of the opposite color.
+Inspection returns exact posed-triangle hits for distinct node/occurrence 3 and 4,
+both named `same`, with the correct GLB source. Camera/source remain retained,
+the GLB hash is unchanged, and normal exit is zero with no remaining AWE process.
+The overall GUI helper remains **failed**: foreground ownership changed after
+the third exact-owned WGC capture, before the final repeat-inspection click.
+That last click is unverified; the existing images were reviewed offline without
+another desktop run. Gui01/02 retain earlier helper scope/automation-ID failures.
+The genuine application-exporter fixture occupies 4,036 bytes; no private corpus
+or application payload was copied. Ignored receipts are under
+`TestOutput/archive-waveform-20260914/LegacyGlb*` in the main Shared checkout.
 
-## Retained previous increment
+## Retained previous increments
 
-Shared `2cdca43` / AWE `096bf54` preserve authored Granny Raw/S3TC texture mips
-through immutable scene images, exact native upload and DDS-backed GLB export/import
-with PNG fallback. Core 32, Media 46, native admission 34 and AWE 25 checks passed;
-three explicit loader-corpus tests were not requested. Seven analytic GPU captures
-and the actual AWE Models GUI passed, with inspected screenshots and normal cleanup.
-Original compressed block retention and verified private multi-mip Granny fixtures
-remain open. Those receipts remain under `AuthoredMip*` in the same output directory.
+- AWE `ee340bd` / Shared `2cdca43`: owned bounded cabinet streams and registered
+  `archive.extract` use shared ordering, staged publication and OMT file ranges.
+  Existing CLI naming, overwrite, failures and partial-success behavior remain.
+  Focused portable and actual compressed archive thumbnail/audio/export/source
+  replacement checks passed; receipts are `CabinetStreaming*`.
+- Shared `2cdca43` / AWE `096bf54`: authored Granny Raw/S3TC mips survive scene
+  normalization, exact native upload and DDS-backed GLB with PNG fallback.
+  Focused portable, seven GPU cases and actual Models interaction passed.
+  Receipts are `AuthoredMip*`; original compressed block retention and verified
+  private multi-mip Granny fixtures remain open.
 
 ## Next work and operating constraints
 
-Continue AWE's remaining native texture/game rendering adapters and executable
-operations. Proprietary Granny textures, remaining domain workflows, broader
-corpus fidelity and release gates remain open. Advance to the next application
-only after AWE's applicable integration gates pass. Full cabinet-corpus extraction
-and final cross-platform release validation have not been established by this slice.
+Continue AWE's remaining rendering adapters, domain workflows and executable
+operations. Shared's separate versioned `multitool*` GLB metadata import, legacy
+writer retirement, proprietary Granny textures, broader corpus fidelity and
+release gates remain open. This increment does not establish full private-corpus
+or cross-platform release acceptance. Advance to the next application only after
+AWE's applicable integration gates pass.
 
 Use focused checks at meaningful component boundaries; do not replay unrelated
-accepted probes. Requirements and outstanding acceptance remain in the linked
-workflow/component ledgers. Earlier detailed working-state narratives remain in Git.
-
+accepted probes. Earlier detailed working-state narratives remain in Git.
 Use ordinary Git checkpoints. Routine full backups, new clones/worktrees and
 payload copies remain suspended. Keep private corpora external. Main's preexisting
 `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt` deletion remains untouched.

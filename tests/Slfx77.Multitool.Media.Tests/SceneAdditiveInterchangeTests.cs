@@ -208,7 +208,7 @@ public sealed class SceneAdditiveInterchangeTests
         var source = Document([new SceneMaterial("plain", Vector4.One)], []);
         Assert.Throws<OperationCanceledException>(() => SceneAdditiveInterchange.Prepare(source, cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => PngExporter.BakeBrightnessIntoAlpha([1, 2, 3], cancellation.Token));
-        Assert.Throws<ArgumentNullException>(() => SceneAdditiveInterchange.Prepare(null!));
+        Assert.Throws<ArgumentNullException>(() => SceneAdditiveInterchange.Prepare(null!, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentNullException>(() => PngExporter.BakeBrightnessIntoAlpha(null!, cancellation.Token));
         var invalid = Document([Additive(2)], [new SceneImage("image", Png(1, 1, [1, 2, 3, 4]))]);
         Assert.Throws<InvalidDataException>(() => SceneAdditiveInterchange.Prepare(invalid, TestContext.Current.CancellationToken));

@@ -103,7 +103,7 @@ public sealed class PngExporterTests
     public void BrightnessConversionPreservesSaturatedColorAndMakesBlackTransparent()
     {
         var source = PngExporter.WritePngToMemory(2, 1, [0, 200, 0, 255, 0, 0, 0, 255]);
-        var result = PngExporter.BakeBrightnessIntoAlpha(source);
+        var result = PngExporter.BakeBrightnessIntoAlpha(source, TestContext.Current.CancellationToken);
         using var decoded = Image.Load<Rgba32>(result);
         Assert.Equal(new Rgba32(0, 200, 0, 200), decoded[0, 0]);
         Assert.Equal(new Rgba32(0, 0, 0, 0), decoded[1, 0]);

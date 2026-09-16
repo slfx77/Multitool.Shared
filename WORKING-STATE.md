@@ -9,7 +9,50 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed increment: shared Scenes and Gen4 summaries.** AWE `892527e` pins
+**Latest completed increment: authored specular color.** Shared `60772b5` contains
+production change `61eef9e` and a test-fixture correction. AWE `d1d489d` adopts the
+exact pin; its Windows payload is `14a53cc`, followed only by a nullable-index
+assertion correction in tests. The normalized material, GLB import/export and
+native rendering preserve linear RGB factors (including values above one), sRGB
+color maps and independent strength, UV and sampler bindings. Lambert and unlit
+profiles reject incompatible active color. Bethesda's engine-specific specular
+policies remain separate adapters; AWE's intentionally unlit OMT/ASE/Granny
+materials are not reinterpreted as PBR.
+
+Changed files are Core `SceneMaterial`/`SceneValidation`, Media `GlbMaterialReader`/
+`SceneGltfBuilder`, native `Scenes` shader, texture bindings/coordinates and GPU
+layouts, focused tests and Gallery probes. GPU vertices occupy 120 bytes;
+50 root constants plus 14 descriptor tables fit the existing 64-DWORD limit.
+`SpecularCoreTests01` passes 58 checks at `61eef9e`; `SpecularMediaTests02` passes
+74 and `SpecularNativeTests01` passes 46 at `60772b5`. Final AWE
+`SpecularAweBuild03`/`SpecularAweTests03` pass at `d1d489d`: 26 existing warnings,
+zero errors and eight checks. The initial Media run passed 72 and failed two new
+JSON fixture constructors; the correction selects the reflection-free JSON-node
+overload. The initial AWE run passed five and failed three checks that assumed a
+single material; those checks now follow the selected primitive's material while
+retaining the importer's default material. Both corrections leave production unchanged.
+
+`SpecularGalleryBuild01` passes with five existing warnings and zero errors.
+`SpecularColorPixels01` passes fourteen analytic GPU cases, including color/strength,
+sRGB, values above one, metallic/ambient behavior and independent UV/samplers.
+Readback fences complete, cleanup reaches zero graphics leases and exit is zero.
+`SpecularGuiBuild01` passes at `14a53cc` / `60772b5` with 13 existing warnings and
+zero errors. Actual `SpecularColorModelsGui03` and screenshot inspection pass:
+the native triangle has a visible blue-violet highlight; selection, request and
+camera remain through Settings, and shutdown leaves zero graphics leases and no
+owner cleanup failures. The first two screenshots lack contrast because the
+fixture's normal is perpendicular to the light and ambient shading quantizes to
+the background. The third uses only a node rotation toward the light; geometry,
+materials, image bytes and original fixture remain unchanged. This is synthetic
+material and lifecycle evidence, not broader private-corpus parity.
+
+**Next implementation:** continue AWE's native material and texture adapters using
+Bethesda as the rendering reference. Authored DDS/compressed mips, game rendering
+extensions, remaining operation adoption and broader migration/release gates remain
+open. Other applications retain their existing pins; all six milestones and TB1–TB6
+remain in scope.
+
+**Previous increment: shared Scenes and Gen4 summaries.** AWE `892527e` pins
 Shared `2c040e6`. Both `.Details.cs` files, XAML and code-behind now use the shared
 native view through `SceneDetailsPresentation` and `Gen4DetailsPresentation`.
 Summaries borrow each map's existing domain and have no invented primitive target.
@@ -32,10 +75,6 @@ The initial `ScenesSummaryGui01` helper click failed before viewport layout sett
 the corrected helper waits for stable bounds without product changes. Scope is a
 new 9 KB synthetic generation-3 missing-art scene and the existing external Gen4
 sbhappy level; generation-2 branches have portable coverage only.
-
-**Next implementation: native material fidelity**, beginning with authored specular color through
-the normalized model, native admission/shading and export, using BMT as reference.
-Authored DDS mip adapters, game extensions and other migration/release gates remain open.
 
 **Previous increment: shared Textures details.** AWE `c8db7ce` adopts the
 existing shared view at pin `44751df`; this increment changes no Shared implementation. Changed
@@ -78,11 +117,11 @@ The application exits with code zero; its process and prepared files/directories
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2c040e6`, branch `work/video-batch-v1`; committed and clean | Bounded plain text section lines, native projection and focused Core tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `892527e`, branch `migration/foundation-integration-v1`, Shared pin `2c040e6`; final GUI build and scoped Scenes/Gen4 acceptance pass | `SceneDetailsPresentation`, `Gen4DetailsPresentation`, shared summary controls, catalog/tests; unused `TabChrome` removed |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `60772b5`, branch `work/video-batch-v1`; committed and clean | Specular color contracts, import/export, native rendering and focused checks |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d1d489d`, branch `migration/foundation-integration-v1`, Shared pin `60772b5`; portable checks pass; GUI payload `14a53cc` passes build and scoped visual acceptance | Shared pin and `NativeGlbSpecularColorTests` |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current Scenes/Gen4 increment passes 22 Core and 16 AWE checks, builds and
+The preceding Scenes/Gen4 increment passes 22 Core and 16 AWE checks, builds and
 scoped actual interaction/visual acceptance. The preceding Textures increment
 passes eleven adapter checks, both builds and scoped actual interaction.
 The prior Audio details checks and

@@ -66,6 +66,28 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The completed Audio details increment is AWE `6d4e5cb` / Shared `44751df`. Shared's
+`DocumentSection` and native structured view retain named metadata groups within
+the existing aggregate row budget. AWE's `AudioDetailsPresentation` replaces local
+fact controls while retaining loops, cue labels, credits, notes and exact source
+occurrences. Raw metadata remains invariant; display expressions localize without
+replacing playback. Unknown duration is explicit while valid zero is retained.
+The locked Core build and 19 checks pass. Final AWE portable build/tests at
+`6d4e5cb` pass: 26 existing warnings, zero errors and 25 checks without skips.
+That commit changes only a test array; the GUI payload remains `cb99206`, whose
+build passes with 13 existing warnings and zero errors. Actual `AudioDetailsGui02`
+and visual inspection verify sections, raw metadata, cue names, live pseudo
+localization including later-realized content, retained source/selection/control
+identities, playback through Details/Export and inspector collapse, and Settings
+stop/reset. The helper receipt retains a failure from expecting zero rows after
+refresh; manual review of saved UIA data verifies the retained empty-state title
+and absence of old properties/sections. The application exits with code zero; all prepared files and
+directories are removed. Next, migrate Textures' manual `DetailsFacts` in
+`TexturesTab.Export.cs` and its XAML/clearing paths to a portable adapter and
+`StructuredDetailsView`, retaining Canvas and OMT facts, image/selection/export
+lifetime and live localization. Broader fidelity, operations and release gates
+stay open.
+
 The completed bounded Audio increment is AWE `058e209` / Shared `30720e6`. AWE's registered
 `AudioPreviewOperation` and `AudioPreviewSelection` retain exact prepared source
 bytes and metadata; `AudioTab` reuses the original file across loop toggles.

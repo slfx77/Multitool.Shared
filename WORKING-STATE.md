@@ -9,22 +9,44 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed increment: bounded AWE Audio playback.** The checkpoint is AWE
-`058e209` / Shared `30720e6`. Current files are AWE `AudioTab.xaml.cs`,
-`AudioPreviewOperation`, `AudioPreviewSelection`, `AweOperations` and
-`WaveLoopRenderer`, plus Shared `PreparedMediaFile`, `PreparedMediaWriteStream`
-and `PreparedMediaFileLease`. Focused checks, builds and actual Audio interaction
-and file-lifetime checks pass. Next are remaining AWE details/localization,
-native-viewer fidelity and operation adoption; the broader program remains open.
+**Latest completed increment: shared Audio details.** AWE `6d4e5cb` pins Shared
+`44751df`, including the Core section contract at `e2bba3b`. Current files are
+`AudioTab.Details.cs`, `AudioTab.xaml`, `AudioTab.xaml.cs`,
+`Core/Presentation/Audio/AudioDetailsPresentation.cs` and `Resources/en-US.json`;
+Shared changes `DocumentSection`, `StructuredDocument` and `StructuredDetailsView`.
+Named headers and properties share the existing aggregate row limit. The adapter
+retains facts, inclusive loops, cues, credits, notes and exact occurrence identity;
+raw metadata stays invariant while labels and numeric display localize. Unknown
+timing is explicit and valid zero remains zero.
+
+`AudioDetailsCoreBuild01` and 19 Core checks pass. At `6d4e5cb`, final portable
+`AudioDetailsAweBuild02` passes with 26 existing warnings and zero errors; all 25
+focused checks pass. The GUI payload remains `cb99206`: `6d4e5cb` changes only a
+test expectation array. `AudioDetailsGuiBuild01` passes with 13 existing warnings
+and zero errors. Actual `AudioDetailsGui02` verifies localized sections, unchanged
+raw metadata, named/unnamed cues, retained selection/control identities and playback
+through Details/Export and inspector collapse; Settings stops/resets playback.
+The native layout was visually inspected. Its helper receipt remains failed on an
+incorrect expectation of zero rows after refresh; manual review of saved UIA data
+confirms only the empty-state title remains, with no old properties or sections.
+The application exits with code zero; its process and prepared files/directories are gone.
+Next is AWE Textures detail adoption: replace `DetailsFacts` construction in
+`TexturesTab.Export.cs`, manual clearing in `TexturesTab.xaml.cs` and the XAML
+`StackPanel` with `StructuredDetailsView` and a portable adapter. Preserve Canvas
+dimensions/depth/transparency, OMT packing/row/palette facts, image/selection/export
+lifetime and live localization. Native-viewer fidelity, operation adoption and
+the broader migration/release gates remain open.
 
 ## Active checkouts
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `30720e6`, branch `work/video-batch-v1`; committed and clean | Bounded prepared-media producer, file leases and focused cleanup/lifetime tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `058e209`, branch `migration/foundation-integration-v1`, Shared pin `30720e6`; committed | Registered audio preparation, retained selection/native files, streamed loop rendering and Audio pane integration; corrected test fixtures and GUI annotations |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `44751df`, branch `work/video-batch-v1`; committed and clean | Bounded `DocumentSection`, aggregate document admission, native section projection and focused Core tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `6d4e5cb`, branch `migration/foundation-integration-v1`, Shared pin `44751df`; committed; GUI payload built from `cb99206` | `AudioDetailsPresentation`, shared Audio detail controls, localized metadata/player labels and adapter tests; latest commit is test-only |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
+The current details increment passes 19 Core and 25 AWE checks, both builds and
+scoped actual interaction/visual acceptance, with the helper limitation above.
 The bounded Audio increment at `058e209` / `30720e6` passes focused Shared/AWE
 checks, both builds and scoped actual UIA/file-lifetime acceptance. This run does
 not establish waveform pixel appearance or complete AWE migration.

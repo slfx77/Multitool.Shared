@@ -71,7 +71,8 @@ public static class SceneGlbImporter
             scenes.Add(new SceneDefinition(GlbJson.Name(scene, ""),
                 GlbJson.Array(scene, "nodes").Select(static node => node.GetInt32()), GlbJson.Metadata(scene, scenes.Count, read)));
         }
-        var animations = GlbAnimationReader.Read(read);
+        var animations = GlbNativeAnimationReader.Read(read, GlbAnimationReader.Read(read));
+        nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
         var document = new SceneDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
             GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins);
         SceneValidation.Validate(document, cancellationToken);

@@ -58,7 +58,7 @@ internal static class GlbMaterialReader
             };
             if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero || value.SpecularColorFactor != Vector3.One))
                 throw new NotSupportedException("Unlit glTF materials with authored lighting channels cannot be retained by SceneMaterial yet.");
-            result.Add(value);
+            result.Add(GlbNativePresentationReader.ReadMaterial(material, value, context));
         }
         // glTF's implicit material is lit white with metallic=1 and roughness=1; Core's absent binding
         // has a different rendering default, so unbound primitives receive this explicit surface.

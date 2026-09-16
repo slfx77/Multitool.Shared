@@ -91,12 +91,7 @@ internal static class GlbSourceAdmission
             if (!names.Add(member.Name)) throw new InvalidDataException($"Duplicate GLB member {path}.{member.Name}.");
             if (member.NameEquals("extras"))
             {
-                if (member.Value.ValueKind == JsonValueKind.Object)
-                    foreach (var extra in member.Value.EnumerateObject())
-                        if (extra.Name is "multitoolNodeMatrices" or "multitoolMatrixAnimations" or
-                            "multitoolPresentation" or "multitoolNodePresentation" or "multitoolBlend" or
-                            "multitoolMaterialPresentation" or "multitoolPresentationAnimations")
-                            throw new NotSupportedException($"The native glTF metadata protocol {extra.Name} requires its own adapter.");
+                GlbNativeMetadata.ValidatePlacement(member.Value, path, cancellationToken);
                 continue;
             }
             if (member.NameEquals("extensions"))

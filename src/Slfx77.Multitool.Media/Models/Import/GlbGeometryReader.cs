@@ -39,15 +39,16 @@ internal static class GlbGeometryReader
             var skin = json.TryGetProperty("skin", out var skinIndex) ? skinIndex.GetInt32() : (int?)null;
             var extras = GlbJson.Metadata(json, result.Count, context);
             var weights = GlbJson.Weights(json, context);
+            var presentation = GlbNativePresentationReader.ReadNode(json, context);
             if (json.TryGetProperty("camera", out _)) throw new NotSupportedException("Authored glTF node cameras are not represented yet.");
             if (json.TryGetProperty("matrix", out var matrix))
-                result.Add(new SceneNode(name, Matrix(matrix), children, mesh, extras, skin, morphWeights: weights));
+                result.Add(new SceneNode(name, Matrix(matrix), children, mesh, extras, skin, presentation, weights));
             else
             {
                 var rotation = GlbJson.Vector4(json, "rotation", new Vector4(0, 0, 0, 1));
                 result.Add(new SceneNode(name, new SceneTrs(GlbJson.Vector3(json, "translation", Vector3.Zero),
                     new Quaternion(rotation.X, rotation.Y, rotation.Z, rotation.W), GlbJson.Vector3(json, "scale", Vector3.One)),
-                    children, mesh, extras, skin, morphWeights: weights));
+                    children, mesh, extras, skin, presentation, weights));
             }
         }
         return result;

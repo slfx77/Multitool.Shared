@@ -66,12 +66,24 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The completed Textures detail increment is AWE `c8db7ce` / unchanged Shared `44751df`.
+The completed Scenes/Gen4 summary increment is AWE `892527e` / Shared `2c040e6`.
+Portable adapters reuse each map's domain; the shared native view displays bounded
+plain text missing-art lines and localized facts. Existing picking and the Gen4
+colored legend are retained; the unused application fact builder is removed.
+Twenty-two Core and sixteen AWE checks, Release builds and actual
+`ScenesSummaryGui02`/`Gen4SummaryGui01` interaction and visual inspection pass.
+Scope is one synthetic generation-3 scene and the existing sbhappy Gen4 level;
+other summary branches have portable coverage. Source/selection clearing,
+language changes, inspector collapse and retained zoom/picking pass. Next is
+native material fidelity using Bethesda as reference, starting with authored
+specular color; see the [active files and acceptance scope](../WORKING-STATE.md).
+
+The preceding Textures detail increment is AWE `c8db7ce` / unchanged Shared `44751df`.
 It adopts the shared details view through a portable adapter, retaining source
 ownership during decoding. Eleven checks, both builds and actual loose alpha-TGA
 interaction/visual inspection pass, including live localization, image control
-retention and source clearing. OMT facts have portable coverage only. Next are
-Scenes/Gen4 detail adapters; see the [files and exact acceptance scope](../WORKING-STATE.md).
+retention and source clearing. OMT facts have portable coverage only; see the
+[files and exact acceptance scope](../WORKING-STATE.md).
 
 The completed Audio details increment is AWE `6d4e5cb` / Shared `44751df`. Shared's
 `DocumentSection` and native structured view retain named metadata groups within

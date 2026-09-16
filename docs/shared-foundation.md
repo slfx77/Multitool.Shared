@@ -89,11 +89,23 @@ for the distinction between committed pins and tested application working trees.
 
 ## Component acceptance ledger
 
-The completed Textures detail increment is AWE `c8db7ce` / unchanged Shared `44751df`.
+The completed Scenes/Gen4 summary increment is AWE `892527e` / Shared `2c040e6`.
+`DocumentSection` now carries immutable plain text lines under the existing
+aggregate row budget. Native projection shares localization and renders lines
+without fabricated property labels. AWE's portable scene/grid adapters preserve
+missing-art limits, partial-read notes, map identity, collision facts and markers.
+Twenty-two Core and sixteen AWE checks, Release builds and scoped actual
+Scenes/Gen4 interaction/visual inspection pass. Existing picking, control identity,
+zoom, language changes and source clearing are retained. The old application fact
+builder is removed. Next is native material fidelity using Bethesda as reference,
+starting with authored specular color. Broader migration/release gates remain open;
+see the [exact checkpoints and fixture scope](../WORKING-STATE.md).
+
+The preceding Textures detail increment is AWE `c8db7ce` / unchanged Shared `44751df`.
 It reuses the existing structured view and document contracts; no Shared code
 changes are needed. Eleven checks, both builds and actual loose alpha-TGA
-interaction/visual inspection pass; OMT facts have portable coverage only. Next
-are Scenes/Gen4 detail adapters. Broader fidelity, operations and release gates
+interaction/visual inspection pass; OMT facts have portable coverage only.
+Broader fidelity, operations and release gates
 remain open; see the [files and exact acceptance scope](../WORKING-STATE.md).
 
 The completed Audio details increment is AWE `6d4e5cb` / Shared `44751df`. Shared's

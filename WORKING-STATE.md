@@ -9,7 +9,35 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
-**Latest completed increment: shared Textures details.** AWE `c8db7ce` adopts the
+**Latest completed increment: shared Scenes and Gen4 summaries.** AWE `892527e` pins
+Shared `2c040e6`. Both `.Details.cs` files, XAML and code-behind now use the shared
+native view through `SceneDetailsPresentation` and `Gen4DetailsPresentation`.
+Summaries borrow each map's existing domain and have no invented primitive target.
+Shared `DocumentSection` adds immutable plain text lines under the aggregate row
+budget. Missing-art names remain raw; the first-24 limit, omitted background probe,
+partial-read notes, collision groups, bounds and marker caveats are retained.
+The existing map inspector and Gen4's colored legend remain native controls.
+
+`MapSummaryCoreBuild01` and 22 focused Core checks pass. AWE `8a49f5b` passes
+`MapSummaryAweBuild01` (52 existing/transitive warnings, zero errors) and 16
+summary/map checks. The followup `892527e` removes only the unused `TabChrome`
+fact builder; resource identifiers are unchanged. `MapSummaryGuiBuild01` passes
+on that final source with 13 existing warnings and zero errors. Actual
+`ScenesSummaryGui02` and `Gen4SummaryGui01` pass: picking, zoom and control identity
+survive detail/export navigation, inspector collapse and live language changes;
+source refresh clears old summaries and picks. Both screenshots were inspected:
+the separate pick inspector, missing-art line and four colored collision labels
+are readable. Both applications exit with code zero and fixture hashes are unchanged.
+The initial `ScenesSummaryGui01` helper click failed before viewport layout settled;
+the corrected helper waits for stable bounds without product changes. Scope is a
+new 9 KB synthetic generation-3 missing-art scene and the existing external Gen4
+sbhappy level; generation-2 branches have portable coverage only.
+
+**Next implementation: native material fidelity**, beginning with authored specular color through
+the normalized model, native admission/shading and export, using BMT as reference.
+Authored DDS mip adapters, game extensions and other migration/release gates remain open.
+
+**Previous increment: shared Textures details.** AWE `c8db7ce` adopts the
 existing shared view at pin `44751df`; this increment changes no Shared implementation. Changed
 files are new `TexturesTab.Details.cs`, `TexturesTab.Export.cs`,
 `TexturesTab.xaml`/`.xaml.cs`, new
@@ -28,10 +56,8 @@ shows the shared Nothing selected state without the old selected occurrence.
 Visual inspection confirms readable details and alpha preview without clipping.
 The application exits with code zero, its owned process is gone and the fixture
 hash is unchanged. Parsed OMT and synthetic palette facts have portable coverage;
-this run makes no OMT GUI claim. Next are the remaining manual `TabChrome` facts in
-`ScenesTab.Details.cs` and `Gen4Tab.Details.cs`: move scene/map document summaries
-to portable adapters and the existing shared details view, retaining maps and
-selection. Broader native material fidelity and operations remain open.
+this run makes no OMT GUI claim. The subsequent Scenes/Gen4 adoption is recorded
+above. Broader native material fidelity and operations remain open.
 
 **Previous increment: shared Audio details.** AWE `6d4e5cb` / Shared `44751df`
 adopts bounded named `DocumentSection` groups through `AudioDetailsPresentation`,
@@ -52,12 +78,14 @@ The application exits with code zero; its process and prepared files/directories
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `44751df`, branch `work/video-batch-v1`; committed and clean | Bounded `DocumentSection`, aggregate document admission, native section projection and focused Core tests |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c8db7ce`, branch `migration/foundation-integration-v1`, Shared pin `44751df`; committed; builds and scoped Textures acceptance pass | `TextureDetailsPresentation`, shared Textures detail controls, source lease/publication guard, catalog and adapter tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2c040e6`, branch `work/video-batch-v1`; committed and clean | Bounded plain text section lines, native projection and focused Core tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `892527e`, branch `migration/foundation-integration-v1`, Shared pin `2c040e6`; final GUI build and scoped Scenes/Gen4 acceptance pass | `SceneDetailsPresentation`, `Gen4DetailsPresentation`, shared summary controls, catalog/tests; unused `TabChrome` removed |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The current Textures increment passes eleven adapter checks, both builds and
-scoped actual interaction/visual acceptance. The prior Audio details checks and
+The current Scenes/Gen4 increment passes 22 Core and 16 AWE checks, builds and
+scoped actual interaction/visual acceptance. The preceding Textures increment
+passes eleven adapter checks, both builds and scoped actual interaction.
+The prior Audio details checks and
 its helper limitation remain recorded above.
 The bounded Audio increment at `058e209` / `30720e6` passes focused Shared/AWE
 checks, both builds and scoped actual UIA/file-lifetime acceptance. This run does

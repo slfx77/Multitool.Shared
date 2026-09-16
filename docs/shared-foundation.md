@@ -16,6 +16,18 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `ee340bd` adopts existing Shared `2cdca43` operation and I/O implementations
+for legacy archive extraction: `SequentialOperation` retains source order,
+`StagedStreamExport` stages bounded copies with explicit overwrite policy, and
+`ReadOnlyFileRangeStream` serves OMT payloads without whole-container allocation.
+Cabinet format parsing and its independently owned streaming DEFLATE-block adapter
+remain in AWE. The same decoder supplies browser previews, thumbnails and shared
+original-asset exports; callers that explicitly request a byte array delegate to
+that decoder. This removes duplicated publication and buffering behavior without
+adding another shared scheduling or export framework. Browser and legacy CLI
+collision policies remain explicit and distinct. Consumer verification is recorded
+in the [application checklist](application-migration-workflows.md).
+
 ## Use platform controls before adding custom behavior
 
 The shared GUI composes and configures WinUI's existing controls. Shared ownership

@@ -66,6 +66,28 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The bounded archive increment is AWE `ee340bd` with Shared pin `2cdca43`.
+The legacy `archive` command now calls registered `archive.extract`; the adapter
+uses existing shared ordered execution, staged publication and file ranges.
+Cabinet readers return independent owned sequential streams with one compressed
+block and bounded decoded reads, and OMT extraction reads its directory and
+requested ranges. Browser thumbnails, preview materialization and exports consume
+the same cabinet decoder. Legacy overwrite/last-name-wins behavior stays separate
+from browser collision-renaming/no-overwrite behavior. Directory/name/Wave suffix,
+ordering, counts, failure codes and independent cancellation remain. Complete
+outputs survive later failure, and incomplete replacements never publish.
+Portable checks at `c23e36e` pass 84 cases with one explicit corpus sweep not
+requested; final `ee340bd` passes the 24 affected decoder/CLI cases and builds with
+26 existing warnings. Final Windows `CabinetStreamingGuiBuild02` passes with 13
+existing warnings and zero errors. Actual `CabinetStreamingGui02` passes with
+inspected fresh compressed thumbnails/image preview, exact prepared audio and
+advancing native playback, three hash-matched checked exports, source retirement
+and normal clean exit. The first helper run stopped before workflow checks on
+window activation; its receipt remains and the owned-window restore was corrected.
+The small synthetic GUI case establishes consumer compatibility and ownership;
+full corpus, concurrent large-input cancellation and release gates remain separate.
+Multi-volume payloads remain explicitly unsupported.
+
 The authored-mip increment is Shared `2cdca43` / AWE `096bf54` (portable
 checks at `cb8875d`; the followup forwards the same token in Windows capture).
 Granny Raw/S3TC levels now reach immutable shared scene images, native upload and

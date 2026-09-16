@@ -66,6 +66,25 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The ordinary GLB export increment is AWE `3ad5f84` / Shared `0891fcf`.
+OMT and Granny scenes admitted for both the existing viewer and disk export now
+use the shared graph writer. Hierarchy, repeated mesh placements, skins and
+standard animation retain indexed identities. AWE's normal-smoothing copy is
+removed; Shared owns the implementation and its scoped provenance. Compatibility
+exceptions retain the existing writer rather than silently changing default-scene
+visibility, extra-influence playback, coincident-key behavior or damaged-triangle
+recovery. Shared Release and all 18 focused smoother/export tests pass. AWE Release
+and all 92 affected checks pass, including exported world positions, skin
+deformation, existing ASE/effects, prepared models and executable export jobs.
+Shared has 95 existing warnings and AWE 26, with zero build errors and no new
+diagnostics in the changed implementation/tests. The initial new skin assertion
+was corrected to associate weights with joint indices rather than slot order.
+Windows GUI Release passes at the same source/pin with 13 existing warnings and
+zero errors. Complete writer retirement and private-corpus,
+Linux/macOS and release acceptance remain open; no new desktop interaction is
+claimed for this processing increment. Receipts are `SharedExportSmoothing*` and
+`AweSharedExport*` beneath main's ignored `TestOutput/archive-waveform-20260914/`.
+
 The shared native GLB increment is AWE `c3a8aa5` / Shared `8babd80`.
 Shared now reads its own versioned presentation and matrix protocols, preserving
 full affine rest/animated matrices, exact clip slots and associations, duplicate

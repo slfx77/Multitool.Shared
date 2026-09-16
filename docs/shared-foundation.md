@@ -16,7 +16,19 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Shared `8babd80` now imports its own version-one node/material presentation,
+Shared `0891fcf` owns AWE's position-grouped GLB normal smoothing, including its
+quantization, duplicate-vertex weighting, opposing-normal threshold and accessor
+bounds maintenance. AWE `3ad5f84` removes the application copy and uses the shared
+scene writer for ordinary single-scene OMT and Granny geometry and standard
+animation, in addition to ASE. Application admission retains the compatibility
+writer for effects, native matrices, extra skin-influence sets, multiple scenes,
+repeated animation keys and damaged-triangle recovery. This is incremental
+consumer adoption; complete legacy-writer retirement remains outstanding. The
+owned smoothing extraction uses 0BSD with scoped provenance and retains
+SharpGLTF's separate obligations. Consumer verification is recorded in the
+[application checklist](application-migration-workflows.md).
+
+Shared `8babd80` imports its own version-one node/material presentation,
 rest-matrix, matrix-animation and presentation-clock metadata. This complements
 standard glTF parsing inside Media, preserves original clip slots independently
 of duplicate names, and supplies Core's existing exact scene contracts to the

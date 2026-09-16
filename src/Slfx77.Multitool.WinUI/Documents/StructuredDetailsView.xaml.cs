@@ -201,9 +201,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         }
         foreach (var section in document.Sections)
         {
-            if (section.Properties.Count == 0) continue;
+            if (section.Properties.Count == 0 && section.Lines.Count == 0) continue;
             AddRow(rows, StructuredDetailRowKind.Section, section.Title);
             foreach (var property in section.Properties) AddProperty(rows, property);
+            foreach (var line in section.Lines) AddRow(rows, StructuredDetailRowKind.Line, line);
         }
         if (document.Text is { } text)
         {

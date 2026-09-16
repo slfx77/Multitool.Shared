@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Core.Documents;
 /// navigation state, record objects, readers, or a controller.</remarks>
 public sealed class StructuredDocument
 {
-    /// <summary>Maximum aggregate rows across facts, references, properties, section headers and section properties.</summary>
+    /// <summary>Maximum aggregate rows across facts, references, properties, section headers, section properties and section lines.</summary>
     public const int MaximumRows = 65_536;
 
     /// <summary>Copies bounded rows and validates every navigable occurrence against the exact document domain.</summary>
@@ -21,7 +21,7 @@ public sealed class StructuredDocument
     /// <param name="properties">Optional detailed name/value rows.</param>
     /// <param name="text">Optional source text or another explicit display expression.</param>
     /// <param name="note">Optional diagnostics or contextual note.</param>
-    /// <param name="sections">Optional named property groups; every header and property consumes the shared row budget.</param>
+    /// <param name="sections">Optional named groups; every header, property and line consumes the shared row budget.</param>
     /// <exception cref="ArgumentNullException">The domain or title is null.</exception>
     /// <exception cref="ArgumentException">Rows contain nulls or a target belongs to another domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The aggregate row limit is exceeded.</exception>
@@ -68,7 +68,7 @@ public sealed class StructuredDocument
     public IReadOnlyList<DocumentReference> Incoming { get; }
     /// <summary>Gets copied detailed properties in adapter order.</summary>
     public IReadOnlyList<DocumentProperty> Properties { get; }
-    /// <summary>Gets copied named property groups in adapter order; omitted sections produce an empty collection.</summary>
+    /// <summary>Gets copied named property and text groups in adapter order; omitted sections produce an empty collection.</summary>
     public IReadOnlyList<DocumentSection> Sections { get; }
     /// <summary>Gets optional source text; raw expressions remain invariant across language changes.</summary>
     public DocumentText? Text { get; }
@@ -97,7 +97,7 @@ public sealed class StructuredDocument
         return copy.AsReadOnly();
     }
 
-    /// <summary>Copies named groups while charging both empty headers and every property against the remaining aggregate budget.</summary>
+    /// <summary>Copies named groups while charging empty headers, properties and lines against the remaining aggregate budget.</summary>
     /// <param name="sections">Optional ordered immutable groups, including lazy sources.</param>
     /// <param name="rows">Aggregate rows already admitted across the other document groups.</param>
     /// <returns>An immutable section list; absent sections preserve the existing empty behavior.</returns>
@@ -113,7 +113,7 @@ public sealed class StructuredDocument
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
             if (section is null)
                 throw new ArgumentException("Document collections cannot contain null sections.", nameof(sections));
-            var required = section.Properties.Count + 1;
+            var required = section.Properties.Count + section.Lines.Count + 1;
             if (required > MaximumRows - rows)
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
             copy.Add(section);

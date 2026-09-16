@@ -16,28 +16,33 @@ public sealed class DocumentSectionTests
         var title = DocumentText.Resource("section");
         var property = Property();
         var properties = new List<DocumentProperty> { property };
-        var section = new DocumentSection(title, properties);
+        var line = DocumentText.Raw("art/missing.mesh");
+        var lines = new List<DocumentText> { line };
+        var section = new DocumentSection(title, properties, lines);
         DocumentSection[] sections = [section];
         var domain = Domain();
         var document = new StructuredDocument(domain, DocumentText.Raw("source"), sections: sections);
         properties.Clear();
+        lines.Clear();
         sections[0] = new DocumentSection(DocumentText.Raw("replacement"), []);
         Assert.Same(domain, document.Domain);
         Assert.Same(section, Assert.Single(document.Sections));
         Assert.Same(title, section.Title);
         Assert.Same(property, Assert.Single(section.Properties));
+        Assert.Same(line, Assert.Single(section.Lines));
         Assert.Throws<NotSupportedException>(() => ((IList<DocumentProperty>)section.Properties).Clear());
+        Assert.Throws<NotSupportedException>(() => ((IList<DocumentText>)section.Lines).Clear());
         Assert.Throws<NotSupportedException>(() => ((IList<DocumentSection>)document.Sections).Clear());
     }
 
     /// <summary>Section headers share the exact row budget with all four preexisting document groups.</summary>
     [Fact]
-    public void SectionHeadersAndPropertiesShareTheAggregateRowLimit()
+    public void SectionHeadersPropertiesAndLinesShareTheAggregateRowLimit()
     {
         var property = Property();
         var reference = new DocumentReference(DocumentText.Raw("unresolved"));
-        var section = new DocumentSection(DocumentText.Raw("group"), [property]);
-        var facts = Enumerable.Repeat(property, StructuredDocument.MaximumRows - 5);
+        var section = new DocumentSection(DocumentText.Raw("group"), [property], [DocumentText.Raw("missing art")]);
+        var facts = Enumerable.Repeat(property, StructuredDocument.MaximumRows - 6);
         var document = new StructuredDocument(Domain(), DocumentText.Raw("source"), facts: facts,
             links: [reference], incoming: [reference], properties: [property], sections: [section]);
         Assert.Same(section, Assert.Single(document.Sections));
@@ -65,6 +70,19 @@ public sealed class DocumentSectionTests
         Assert.Equal(StructuredDocument.MaximumRows - 1, Assert.Single(document.Sections).Properties.Count);
     }
 
+    /// <summary>Mixed section content fills the shared budget exactly and rejects one additional line before publication.</summary>
+    [Fact]
+    public void PropertiesAndLinesShareTheStandaloneSectionBudget()
+    {
+        var properties = Enumerable.Repeat(Property(), StructuredDocument.MaximumRows - 3);
+        var line = DocumentText.Raw("missing art");
+        var section = new DocumentSection(DocumentText.Raw("group"), properties, [line, line]);
+        var document = new StructuredDocument(Domain(), DocumentText.Raw("source"), sections: [section]);
+        Assert.Equal(2, Assert.Single(document.Sections).Lines.Count);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new DocumentSection(DocumentText.Raw("group"), properties, [line, line, line]));
+    }
+
     /// <summary>An infinite sequence of empty sections stops at the first excessive header and releases its iterator.</summary>
     [Fact]
     public void InfiniteEmptySectionsHaveBoundedEnumerationAndDisposal()
@@ -90,15 +108,36 @@ public sealed class DocumentSectionTests
         Assert.True(disposed);
     }
 
-    /// <summary>Iterator failures retain their original exception after releasing either kind of collection producer.</summary>
+    /// <summary>Lazy line producers consume only the remaining section budget plus one item and are always released.</summary>
+    /// <param name="propertyCount">Rows already occupied by properties before line enumeration begins.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void InfiniteSectionLinesHaveBoundedEnumerationAndDisposal(int propertyCount)
+    {
+        var count = 0;
+        var disposed = false;
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DocumentSection(DocumentText.Raw("group"),
+            Enumerable.Repeat(Property(), propertyCount),
+            Repeat(DocumentText.Raw("missing art"), () => count++, () => disposed = true)));
+        Assert.Equal(StructuredDocument.MaximumRows - propertyCount, count);
+        Assert.True(disposed);
+    }
+
+    /// <summary>Iterator failures retain their original exception after releasing each collection producer.</summary>
     [Fact]
-    public void EnumerationFailuresDisposeBothPropertyAndSectionProducers()
+    public void EnumerationFailuresDisposePropertyLineAndSectionProducers()
     {
         var propertiesDisposed = false;
         var propertyFailure = Assert.Throws<InvalidDataException>(() => new DocumentSection(DocumentText.Raw("group"),
             FailAfter(Property(), () => propertiesDisposed = true)));
         Assert.Equal("Synthetic row failure.", propertyFailure.Message);
         Assert.True(propertiesDisposed);
+        var linesDisposed = false;
+        var lineFailure = Assert.Throws<InvalidDataException>(() => new DocumentSection(DocumentText.Raw("group"), [],
+            FailAfter(DocumentText.Raw("missing art"), () => linesDisposed = true)));
+        Assert.Equal("Synthetic row failure.", lineFailure.Message);
+        Assert.True(linesDisposed);
         var sectionsDisposed = false;
         var section = new DocumentSection(DocumentText.Raw("group"), []);
         var sectionFailure = Assert.Throws<InvalidDataException>(() => new StructuredDocument(Domain(), DocumentText.Raw("source"),
@@ -112,19 +151,22 @@ public sealed class DocumentSectionTests
     public void AbsentSectionsRemainCompatibleAndNullRowsAreRejected()
     {
         Assert.Empty(new StructuredDocument(Domain(), DocumentText.Raw("source")).Sections);
+        Assert.Empty(new DocumentSection(DocumentText.Raw("group"), []).Lines);
         Assert.Throws<ArgumentNullException>(() => new DocumentSection(null!, []));
         Assert.Throws<ArgumentNullException>(() => new DocumentSection(DocumentText.Raw("group"), null!));
         Assert.Throws<ArgumentException>(() => new DocumentSection(DocumentText.Raw("group"), [null!]));
+        Assert.Throws<ArgumentException>(() => new DocumentSection(DocumentText.Raw("group"), [], [null!]));
         Assert.Throws<ArgumentException>(() => new StructuredDocument(Domain(), DocumentText.Raw("source"), sections: [null!]));
     }
 
-    /// <summary>Titles and field labels follow live catalogs while raw source values retain exact identifiers and whitespace.</summary>
+    /// <summary>Titles, field labels and resource lines follow live catalogs while raw values and lines retain exact source text.</summary>
     [Fact]
     public void SectionLocalizationDoesNotChangeSourceValues()
     {
         const string raw = "  event:{0}\r\n0x0000ABCD";
         var section = new DocumentSection(DocumentText.Resource("section"),
-            [new DocumentProperty(DocumentText.Resource("field"), DocumentText.Raw(raw))]);
+            [new DocumentProperty(DocumentText.Resource("field"), DocumentText.Raw(raw))],
+            [DocumentText.Resource("field"), DocumentText.Raw(raw)]);
         var document = new StructuredDocument(Domain(), DocumentText.Raw("source"), sections: [section]);
         var retained = Assert.Single(document.Sections);
         Assert.Equal("Properties", retained.Title.Resolve(Catalog(false)));
@@ -133,6 +175,10 @@ public sealed class DocumentSectionTests
         Assert.Equal("[Name~~~~]", retained.Properties[0].Name.Resolve(Catalog(true)));
         Assert.Same(raw, retained.Properties[0].Value.Resolve(Catalog(false)));
         Assert.Same(raw, retained.Properties[0].Value.Resolve(Catalog(true)));
+        Assert.Equal("Name", retained.Lines[0].Resolve(Catalog(false)));
+        Assert.Equal("[Name~~~~]", retained.Lines[0].Resolve(Catalog(true)));
+        Assert.Same(raw, retained.Lines[1].Resolve(Catalog(false)));
+        Assert.Same(raw, retained.Lines[1].Resolve(Catalog(true)));
     }
 
     /// <summary>Creates a stable property for count and ownership tests.</summary>

@@ -49,7 +49,7 @@ public sealed partial class StructuredDetailsRowView : UserControl
         Margin = new Thickness(0, row.Kind is StructuredDetailRowKind.Section or StructuredDetailRowKind.Note ? 10 : 0, 0, 2);
         var role = row.Kind.ToString();
         var id = "StructuredDetails." + role + (row.Kind is StructuredDetailRowKind.Property or
-            StructuredDetailRowKind.Reference or StructuredDetailRowKind.Section ? "." + row.Index : "");
+            StructuredDetailRowKind.Reference or StructuredDetailRowKind.Section or StructuredDetailRowKind.Line ? "." + row.Index : "");
         AutomationProperties.SetAutomationId(this, id + ".Row");
         AutomationProperties.SetName(this, text);
         AutomationProperties.SetAutomationId(_text, navigable || workflow ? "" : id);

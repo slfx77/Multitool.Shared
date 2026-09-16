@@ -10,5 +10,6 @@ internal enum StructuredDetailRowKind
     Reference,
     Text,
     Note,
-    Workflow
+    Workflow,
+    Line
 }

@@ -66,6 +66,25 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The authored-mip increment is Shared `2cdca43` / AWE `096bf54` (portable
+checks at `cb8875d`; the followup forwards the same token in Windows capture).
+Granny Raw/S3TC levels now reach immutable shared scene images, native upload and
+GLB DDS alternatives with exact PNG fallbacks. Partial authored chains stay partial;
+color/data views share their authored pixels and one native resource. Existing
+base PNG extraction and nonmipped atlas defaults remain. Preview, export and
+capture cancellation reach embedded decoding; the thumbnail recipe invalidates
+previous appearances. Core 32, Media 46 and native 34 focused checks pass. AWE
+passes 25 checks with three existing explicit corpus-loader skips. Seven analytic
+GPU cases pass with completed fences, normal process exit and zero retained leases.
+Final Windows `AuthoredMipGuiBuild02` passes with 13 existing warnings and
+zero errors. Actual `AuthoredMipModelsGui01` and screenshot inspection pass on
+that payload: the authored purple mip is visible, exact request/selection/camera
+survive Settings, and normal shutdown leaves zero graphics leases with no owner
+cleanup failures. This is decoded
+mip preservation with synthetic reflected-reader and GPU evidence; original block
+compression and a verified private multi-mip Granny fixture remain outstanding.
+The [current work record](../WORKING-STATE.md) identifies exact checkouts and files.
+
 The completed specular-color increment is Shared `60772b5` / AWE `d1d489d`;
 its verified Windows payload is `14a53cc` (the followup changes only a test
 assertion). The existing normalized material, GLB import/export and native renderer
@@ -76,7 +95,7 @@ Fourteen analytic GPU cases and the Release builds pass. Actual
 retained selection/camera through Settings and clean retirement. The first two
 captures were inconclusive because the synthetic surface matched the background;
 a node rotation toward the light makes the same material visible. Game-specific
-lighting policies, authored DDS mips and remaining AWE gates stay open. See the
+lighting policies, compressed DDS/block adapters and remaining AWE gates stay open. See the
 [exact sources, fixes and acceptance scope](../WORKING-STATE.md).
 
 The completed Scenes/Gen4 summary increment is AWE `892527e` / Shared `2c040e6`.
@@ -143,7 +162,7 @@ all four authored glTF mip minification modes and independent magnification.
 Bounded, cancellable RGBA generation weights odd edges and filters sRGB color in
 linear light, with linear data/alpha. Color/data uses share the CPU base but retain
 separate lower chains within native budgets. Existing `Automatic`, `Nearest` and
-`Linear` remain at mip 0, preserving AWE's atlas behavior. Authored DDS/compressed
+`Linear` remain at mip 0, preserving AWE's atlas behavior. Original compressed DDS
 mip adapters, colored specular and game extensions remain open.
 
 Sixteen Core checks pass at `48ae646`; 82 Media and 39 native checks pass at
@@ -380,8 +399,8 @@ initial WGC frame, including across a two-second pane transition. WORKING-STATE.
 records the exact commits and the pending environment/visual check. Additional
 UVs were a gap at that checkpoint; the current batch above adds shared support.
 Mip filtering was also a gap at that checkpoint; the current batch above adds
-the glTF sampler modes. Authored DDS/compressed mip adapters, colored specular and
-unsupported extensions remain gaps; this does not finish native rendering or
+the glTF sampler modes. Subsequent increments add colored specular and authored
+decoded mip preservation; compressed block retention and unsupported extensions remain gaps; this does not finish native rendering or
 AWE's migration.
 
 The preceding structured-details batch moves AWE Scripts properties, references and

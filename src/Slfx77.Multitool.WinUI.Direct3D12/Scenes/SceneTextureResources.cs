@@ -75,7 +75,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             var colorLevels = pixels.GetMipLevels(imageIndex, linear: false);
             var dataLevels = pixels.GetMipLevels(imageIndex, linear: true);
             var primary = Preflight(imageIndex, colorLevels.Count > 1 ? colorLevels : dataLevels);
-            SceneTextureAllocation? data = colorLevels.Count > 1 && dataLevels.Count > 1
+            SceneTextureAllocation? data = colorLevels.Count > 1 && dataLevels.Count > 1 && !ReferenceEquals(colorLevels, dataLevels)
                 ? Preflight(imageIndex, dataLevels) : null;
             plans.Add(new SceneTexturePlan(primary, data));
             total = checked(total + primary.AllocationBytes + (data?.AllocationBytes ?? 0));

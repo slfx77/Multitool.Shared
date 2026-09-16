@@ -104,8 +104,9 @@ internal static class GlbSourceAdmission
                 foreach (var extension in member.Value.EnumerateObject())
                 {
                     RequireExtension(extension.Name, path);
-                    if (!path.StartsWith("$.materials[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
-                        throw new NotSupportedException($"Extension {extension.Name} is only represented on materials.");
+                    var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
+                    if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
+                        throw new NotSupportedException($"Extension {extension.Name} is only represented on {collection}.");
                 }
             }
             Walk(member.Value, path + "." + member.Name, limits, cancellationToken);
@@ -115,7 +116,7 @@ internal static class GlbSourceAdmission
     /// <summary>Rejects every unknown extension, including optional extensions that would otherwise lose behavior.</summary>
     private static void RequireExtension(string? name, string path)
     {
-        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular"))
+        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "MSFT_texture_dds"))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 
@@ -125,8 +126,9 @@ internal static class GlbSourceAdmission
         if (!owner.TryGetProperty("uri", out var property)) return;
         var uri = property.GetString() ?? throw new InvalidDataException("GLB resource URIs cannot be null.");
         var supported = image
-            ? uri.StartsWith("data:image/png;base64,", StringComparison.Ordinal) || uri.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal)
+            ? uri.StartsWith("data:image/png;base64,", StringComparison.Ordinal) || uri.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal) ||
+                uri.StartsWith("data:image/vnd-ms.dds;base64,", StringComparison.Ordinal)
             : uri.StartsWith("data:application/octet-stream;base64,", StringComparison.Ordinal) || uri.StartsWith("data:application/gltf-buffer;base64,", StringComparison.Ordinal);
-        if (!supported) throw new NotSupportedException("GLB import accepts embedded PNG/JPEG images and buffers; external resource reads are disabled.");
+        if (!supported) throw new NotSupportedException("GLB import accepts embedded PNG/JPEG/DDS images and buffers; external resource reads are disabled.");
     }
 }

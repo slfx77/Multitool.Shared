@@ -7,6 +7,7 @@ using SharpGLTF.Schema2;
 using SharpGLTF.Transforms;
 using SharpGLTF.Validation;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -148,6 +149,8 @@ public static class SceneGltfBuilder
             image.Content = new MemoryImage(source.CopyContent());
             if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
         }
+        // PNG image indices remain source ordered. DDS alternatives follow them and retain the original top PNG as fallback.
+        var authoredImages = AddAuthoredMipImages(model, document, cancellationToken);
         foreach (var source in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -165,41 +168,41 @@ public static class SceneGltfBuilder
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
                 if (source.MetallicRoughnessTexture is { } lightingBinding)
-                    Bind(model, document, lighting, lightingBinding);
+                    Bind(model, document, authoredImages, lighting, lightingBinding);
                 if (source.NormalTexture is { } normalBinding)
                 {
                     var normal = material.FindChannel("Normal")!.Value;
                     normal.SetFactor("NormalScale", source.NormalScale);
-                    Bind(model, document, normal, normalBinding);
+                    Bind(model, document, authoredImages, normal, normalBinding);
                 }
                 if (source.OcclusionTexture is { } occlusionBinding)
                 {
                     var occlusion = material.FindChannel("Occlusion")!.Value;
                     occlusion.SetFactor("OcclusionStrength", source.OcclusionStrength);
-                    Bind(model, document, occlusion, occlusionBinding);
+                    Bind(model, document, authoredImages, occlusion, occlusionBinding);
                 }
                 if (hasSpecular)
                 {
                     var specular = material.FindChannel("SpecularFactor")!.Value;
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
                     if (source.SpecularTexture is { } specularBinding)
-                        Bind(model, document, specular, specularBinding);
+                        Bind(model, document, authoredImages, specular, specularBinding);
                     var specularColor = material.FindChannel("SpecularColor")!.Value;
                     specularColor.Color = new Vector4(source.SpecularColorFactor, 1);
                     if (source.SpecularColorTexture is { } colorBinding)
-                        Bind(model, document, specularColor, colorBinding);
+                        Bind(model, document, authoredImages, specularColor, colorBinding);
                 }
                 if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero)
                 {
                     var emissive = material.FindChannel("Emissive")!.Value;
                     emissive.Color = new Vector4(source.EmissiveFactor, 1);
                     if (source.EmissiveTexture is { } emissiveBinding)
-                        Bind(model, document, emissive, emissiveBinding);
+                        Bind(model, document, authoredImages, emissive, emissiveBinding);
                 }
             }
             var color = material.FindChannel("BaseColor")!.Value;
             color.Color = source.BaseColor;
-            if (source.Texture is { } binding) Bind(model, document, color, binding);
+            if (source.Texture is { } binding) Bind(model, document, authoredImages, color, binding);
             material.Alpha = source.AlphaMode switch
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
@@ -213,18 +216,54 @@ public static class SceneGltfBuilder
         }
     }
 
+    /// <summary>Appends DDS alternatives under a 512 MiB aggregate conversion working-payload ceiling.</summary>
+    /// <param name="model">The graph already containing every original top PNG in source order.</param>
+    /// <param name="document">The admitted source images and their optional authored lower levels.</param>
+    /// <param name="cancellationToken">Cancellation during decoding and bounded copies.</param>
+    /// <returns>Source-indexed DDS alternatives, or null where the original PNG needs no alternative.</returns>
+    /// <exception cref="InvalidDataException">Conversion exceeds its conservative working-payload ceiling.</exception>
+    private static SharpGLTF.Schema2.Image?[] AddAuthoredMipImages(ModelRoot model, SceneDocument document,
+        CancellationToken cancellationToken)
+    {
+        var result = new SharpGLTF.Schema2.Image?[document.Images.Count];
+        long remaining = 512L * 1024 * 1024;
+        Action<long> reserve = bytes =>
+        {
+            if (bytes < 0 || bytes > remaining)
+                throw new InvalidDataException("Authored DDS conversion exceeds its 512 MiB working-payload limit.");
+            remaining -= bytes;
+        };
+        for (var index = 0; index < document.Images.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = document.Images[index];
+            if (source.MipLevels.Count == 0) continue;
+            var encoded = RgbaDdsMipChain.Encode(source, reserve, cancellationToken);
+            var image = model.CreateImage(source.Name);
+            image.Content = new MemoryImage(encoded);
+            if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
+            result[index] = image;
+        }
+        return result;
+    }
+
     /// <summary>Points one material channel at the image and sampler its binding names.</summary>
     /// <param name="model">The graph whose logical images the binding indexes.</param>
     /// <param name="document">The validated source carrying the sampler the binding names.</param>
+    /// <param name="authoredImages">Optional DDS alternatives indexed by original image identity.</param>
     /// <param name="channel">The channel receiving the texture.</param>
     /// <param name="binding">The exact image and sampler indices, already validated to be in range.</param>
-    private static void Bind(ModelRoot model, SceneDocument document, MaterialChannel channel,
+    private static void Bind(ModelRoot model, SceneDocument document, SharpGLTF.Schema2.Image?[] authoredImages, MaterialChannel channel,
         SceneTextureBinding binding)
     {
         var sampler = document.Samplers[binding.SamplerIndex];
         var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
             MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
-        channel.SetTexture(binding.TextureCoordinateSet, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
+        var fallback = model.LogicalImages[binding.ImageIndex];
+        var texture = authoredImages[binding.ImageIndex] is { } authored
+            ? model.UseTexture(authored, fallback, gltfSampler)
+            : model.UseTexture(fallback, gltfSampler);
+        channel.SetTexture(binding.TextureCoordinateSet, texture);
     }
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>

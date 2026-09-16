@@ -19,6 +19,10 @@
       covered by Slfx77.Multitool.WinUI.Tests; native behavior requires its separate rendering gates.
     -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAuthoredMipAdmission.cs" Link="Scenes/SceneAuthoredMipAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneEncodedMipLevel.cs" Link="Scenes/SceneEncodedMipLevel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneSkyProjection.cs" Link="Scenes/SceneSkyProjection.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderParameters.cs" Link="Scenes/SceneRenderParameters.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePipelineVariants.cs" Link="Scenes/ScenePipelineVariants.cs" />

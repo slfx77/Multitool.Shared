@@ -4,7 +4,7 @@ using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Models.Import;
 
-/// <summary>Retains embedded PNG images and normalizes bounded JPEG pixels without external resource access.</summary>
+/// <summary>Retains embedded PNG images and normalizes bounded JPEG or authored RGBA8 DDS pixels without external access.</summary>
 internal static class GlbImageReader
 {
     /// <summary>Copies admitted images into independently owned scene storage.</summary>
@@ -15,8 +15,15 @@ internal static class GlbImageReader
         {
             context.Check();
             var content = image.Content;
+            var metadata = GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex, context);
+            if (content.IsDds)
+            {
+                result.Add(RgbaDdsMipChain.Decode(content.Content, image.Name ?? "", metadata,
+                    context.Limits.MaximumImagePixels, context.Budget.Add, context.CancellationToken));
+                continue;
+            }
             if (!content.IsPng && !content.IsJpg)
-                throw new NotSupportedException("Only embedded PNG and JPEG glTF images are currently represented.");
+                throw new NotSupportedException("Only embedded PNG, JPEG and canonical RGBA8 DDS glTF images are currently represented.");
             var info = Image.Identify(content.Content.Span);
             var pixels = checked((long)info.Width * info.Height);
             if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
@@ -28,8 +35,7 @@ internal static class GlbImageReader
             context.Check();
             var encoded = content.IsPng ? content.Content.ToArray() : PngExporter.EnsurePng(content.Content.ToArray());
             context.Check();
-            result.Add(new SceneImage(image.Name ?? "", encoded,
-                GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex, context)));
+            result.Add(new SceneImage(image.Name ?? "", encoded, metadata));
         }
         return result;
     }

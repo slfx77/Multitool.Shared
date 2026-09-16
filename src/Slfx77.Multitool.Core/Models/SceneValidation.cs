@@ -130,6 +130,7 @@ public static class SceneValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!image.HasPngSignature()) Fail("This scene increment requires encoded PNG images.");
+            image.ValidateMipLevels(cancellationToken);
         }
         foreach (var sampler in document.Samplers)
         {

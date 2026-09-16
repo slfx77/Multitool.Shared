@@ -23,6 +23,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _textureCoordinatesOnly;
     private readonly bool _mipmapsOnly;
     private readonly bool _specularOnly;
+    private readonly bool _authoredMipmapsOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -51,8 +52,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="textureCoordinatesOnly">Runs the focused six-slot coordinate suite without replaying the frozen suites.</param>
     /// <param name="mipmapsOnly">Runs the focused native mip-filter and color/data chain suite.</param>
     /// <param name="specularOnly">Runs the focused specular-color factors and independent binding suite.</param>
+    /// <param name="authoredMipmapsOnly">Runs retained authored levels through actual native sampling.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
-        bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false)
+        bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
+        bool authoredMipmapsOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -60,6 +63,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _textureCoordinatesOnly = textureCoordinatesOnly;
         _mipmapsOnly = mipmapsOnly;
         _specularOnly = specularOnly;
+        _authoredMipmapsOnly = authoredMipmapsOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -71,6 +75,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["textureCoordinatesOnly"] = _textureCoordinatesOnly,
         ["mipmapsOnly"] = _mipmapsOnly,
         ["specularOnly"] = _specularOnly,
+        ["authoredMipmapsOnly"] = _authoredMipmapsOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -125,6 +130,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             return;
         }
         _inputs = new ScenePipelineProbeInputs();
+        if (_authoredMipmapsOnly)
+        {
+            _left = CreateSurface(left, "authored-mip-left", out var authoredMipLease);
+            _lease = authoredMipLease;
+            _right = CreateSurface(right, "authored-mip-right", out _);
+            await CaptureAuthoredMipmapsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var authoredMipDevice = _graphics.Device!;
+            Require(authoredMipDevice.Device.DeviceRemovedReason.Success &&
+                authoredMipDevice.LastCompletedFence >= authoredMipDevice.LastSignaledFence &&
+                authoredMipDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after authored mip readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_specularOnly)
         {
             _left = CreateSurface(left, "specular-left", out var specularLease);
@@ -735,6 +754,43 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
                 ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(stream)), ["length"] = stream.Length,
                 ["imageSize"] = new JsonArray(8, 8), ["minFilter"] = "LinearMipmapLinear", ["magFilter"] = "Linear",
                 ["sourceImages"] = 1, ["materialRoles"] = new JsonArray("base-color", "occlusion")
+            }
+        });
+    }
+
+    /// <summary>Proves that native resources sample authored lower levels rather than regenerated base averages.</summary>
+    /// <param name="token">The owned probe lifetime retained through submitted copies and fixture export.</param>
+    private async Task CaptureAuthoredMipmapsAsync(CancellationToken token)
+    {
+        var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+        var source = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+        var cases = ScenePipelineProbeAuthoredMipInputs.Create(source);
+        var captures = new JsonArray();
+        foreach (var item in cases)
+        {
+            var capture = await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
+                item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers, item.Variants, item.Levels);
+            captures.Add(capture.DeepClone());
+        }
+        var shared = captures.Single(item => item!["caseId"]!.GetValue<string>() == "authored-mip-shared-color-data")!;
+        Require(shared["colorMipLevels"]![3]!["firstRgba"]!.ToJsonString() == "[128,80,192,255]" &&
+            shared["dataMipLevels"]![3]!["firstRgba"]!.ToJsonString() == "[128,80,192,255]" &&
+            shared["gpuImages"]!.AsArray().Count == 1 && shared["decodedImageBytes"]!.GetValue<long>() == 340,
+            "authored color and data use exact same terminal bytes and one physical image without double charging");
+        var fixtureCase = cases.Single(item => item.Id == "authored-mip-square-terminal");
+        var document = ScenePipelineProbeAuthoredMipInputs.Document(fixtureCase);
+        var fixture = GltfExporter.Save(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token),
+            _output, "authored-mips-native", cancellationToken: token);
+        using var stream = File.OpenRead(fixture);
+        WriteJson("authored-mip-captures.json", new JsonObject
+        {
+            ["captures"] = captures,
+            ["fixture"] = new JsonObject
+            {
+                ["path"] = fixture, ["sourceIdentity"] = document.SourceIdentity,
+                ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(stream)), ["length"] = stream.Length,
+                ["imageSize"] = new JsonArray(8, 8), ["authoredLowerLevels"] = 3,
+                ["minFilter"] = "NearestMipmapNearest", ["magFilter"] = "Nearest"
             }
         });
     }

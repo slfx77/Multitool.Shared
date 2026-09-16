@@ -85,8 +85,14 @@ internal static class GlbMaterialReader
         if (coordinates < 0) throw new InvalidDataException("Texture-coordinate indices cannot be negative.");
         var textureIndex = binding.GetProperty("index").GetInt32();
         var texture = GlbJson.At(context.Root, "textures", textureIndex);
-        var image = texture.GetProperty("source").GetInt32();
+        var usesDds = texture.TryGetProperty("extensions", out var extensions) &&
+            extensions.TryGetProperty("MSFT_texture_dds", out _);
+        var image = usesDds
+            ? extensions.GetProperty("MSFT_texture_dds").GetProperty("source").GetInt32()
+            : texture.GetProperty("source").GetInt32();
         if ((uint)image >= (uint)context.Model.LogicalImages.Count) throw new InvalidDataException("Invalid glTF texture image index.");
+        if (usesDds && !context.Model.LogicalImages[image].Content.IsDds)
+            throw new InvalidDataException("MSFT_texture_dds must reference a DDS image.");
         return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler))
             { TextureCoordinateSet = coordinates };
     }

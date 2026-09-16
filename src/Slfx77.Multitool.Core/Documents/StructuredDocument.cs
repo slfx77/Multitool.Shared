@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Core.Documents;
 /// navigation state, record objects, readers, or a controller.</remarks>
 public sealed class StructuredDocument
 {
-    /// <summary>Maximum aggregate rows across facts, outgoing references, incoming references, and properties.</summary>
+    /// <summary>Maximum aggregate rows across facts, references, properties, section headers and section properties.</summary>
     public const int MaximumRows = 65_536;
 
     /// <summary>Copies bounded rows and validates every navigable occurrence against the exact document domain.</summary>
@@ -21,6 +21,7 @@ public sealed class StructuredDocument
     /// <param name="properties">Optional detailed name/value rows.</param>
     /// <param name="text">Optional source text or another explicit display expression.</param>
     /// <param name="note">Optional diagnostics or contextual note.</param>
+    /// <param name="sections">Optional named property groups; every header and property consumes the shared row budget.</param>
     /// <exception cref="ArgumentNullException">The domain or title is null.</exception>
     /// <exception cref="ArgumentException">Rows contain nulls or a target belongs to another domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The aggregate row limit is exceeded.</exception>
@@ -29,7 +30,8 @@ public sealed class StructuredDocument
     public StructuredDocument(InspectionDomain domain, DocumentText title, InspectionTarget? target = null,
         DocumentText? caption = null, IEnumerable<DocumentProperty>? facts = null,
         IEnumerable<DocumentReference>? links = null, IEnumerable<DocumentReference>? incoming = null,
-        IEnumerable<DocumentProperty>? properties = null, DocumentText? text = null, DocumentText? note = null)
+        IEnumerable<DocumentProperty>? properties = null, DocumentText? text = null, DocumentText? note = null,
+        IEnumerable<DocumentSection>? sections = null)
     {
         ArgumentNullException.ThrowIfNull(domain);
         ArgumentNullException.ThrowIfNull(title);
@@ -39,6 +41,7 @@ public sealed class StructuredDocument
         Links = CopyRows(links, ref rows, nameof(links));
         Incoming = CopyRows(incoming, ref rows, nameof(incoming));
         Properties = CopyRows(properties, ref rows, nameof(properties));
+        Sections = CopySections(sections, ref rows);
         foreach (var reference in Links) RequireDomain(reference.Target, domain, nameof(links));
         foreach (var reference in Incoming) RequireDomain(reference.Target, domain, nameof(incoming));
         Domain = domain;
@@ -65,6 +68,8 @@ public sealed class StructuredDocument
     public IReadOnlyList<DocumentReference> Incoming { get; }
     /// <summary>Gets copied detailed properties in adapter order.</summary>
     public IReadOnlyList<DocumentProperty> Properties { get; }
+    /// <summary>Gets copied named property groups in adapter order; omitted sections produce an empty collection.</summary>
+    public IReadOnlyList<DocumentSection> Sections { get; }
     /// <summary>Gets optional source text; raw expressions remain invariant across language changes.</summary>
     public DocumentText? Text { get; }
     /// <summary>Gets an optional diagnostic or contextual note.</summary>
@@ -88,6 +93,31 @@ public sealed class StructuredDocument
             if (row is null) throw new ArgumentException("Document collections cannot contain null rows.", parameter);
             copy.Add(row);
             rows++;
+        }
+        return copy.AsReadOnly();
+    }
+
+    /// <summary>Copies named groups while charging both empty headers and every property against the remaining aggregate budget.</summary>
+    /// <param name="sections">Optional ordered immutable groups, including lazy sources.</param>
+    /// <param name="rows">Aggregate rows already admitted across the other document groups.</param>
+    /// <returns>An immutable section list; absent sections preserve the existing empty behavior.</returns>
+    /// <exception cref="ArgumentException">A section is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A section would exceed the remaining document row limit.</exception>
+    private static IReadOnlyList<DocumentSection> CopySections(IEnumerable<DocumentSection>? sections, ref int rows)
+    {
+        if (sections is null) return Array.Empty<DocumentSection>();
+        var copy = new List<DocumentSection>();
+        foreach (var section in sections)
+        {
+            if (rows == MaximumRows)
+                throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
+            if (section is null)
+                throw new ArgumentException("Document collections cannot contain null sections.", nameof(sections));
+            var required = section.Properties.Count + 1;
+            if (required > MaximumRows - rows)
+                throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
+            copy.Add(section);
+            rows += required;
         }
         return copy.AsReadOnly();
     }

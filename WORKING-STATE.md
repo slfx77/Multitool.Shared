@@ -16,27 +16,21 @@ Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 
-## Current increment: AWE shared GLB export adoption
+## Current increment: shared effect export and additive interchange
 
-Shared `0891fcf` owns the extracted position-grouped GLB normal smoother. AWE
-`3ad5f84` removes its copy, pins Shared, and routes ordinary single-scene OMT and
-Granny models through the existing shared scene writer, alongside ASE. Hierarchy,
-mesh instances, skins and standard animation retain their indexed identities.
-Viewer and disk-export entry points retain their names and output conventions.
-Cancellation now reaches shared adaptation, triangle counting, graph construction
-and smoothing.
-
-The compatibility writer remains for effects/additive-image policy, full native
-matrices, extra skin-influence sets, multiple source scenes, repeated animation
-keys, duplicate clip names and damaged-triangle recovery. These are explicit
-remaining migration work, not completed shared adoption. Native previews still
-retain all skin influences. The owned smoother uses 0BSD with scoped provenance;
-SharpGLTF's separate notices remain.
+Shared `0958895` implements `SceneAdditiveInterchange`: the established
+brightness-as-alpha disk approximation now preserves original images, authored
+mip levels and material bindings without changing preview artwork. AWE `8de7319`
+sends ASE/OMT/Granny sky, billboard, flipbook and additive effects through the
+shared scene writer, preserving skins and standard animation. Its small metadata
+adapter emits the aliases required by the retained viewer. Native import rejects
+conflicting aliases and preserves canonical fields absent from partial aliases.
+Export admission is separate from viewport framing requirements.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `0891fcf`, `work/video-batch-v1` | Shared `GltfNormalSmoother`, its tests, Models provenance/README and ownership ledger |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `3ad5f84`, `migration/foundation-integration-v1`; Shared pin `0891fcf` | `GltfModelExporter`, deleted local smoother, OMT XML reference, `SharedGltfExportTests` and Shared pin |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `0958895`, `work/video-batch-v1` | `SceneAdditiveInterchange`, `PngExporter`, focused tests and Media README |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `8de7319`, `migration/foundation-integration-v1`; Shared pin `0958895` | `ModelNeutralSceneAdapter`, `GltfModelExporter`, `AweGltfPresentationMetadata`, `AweGlbMetadataAdapter`, focused effect/legacy tests and Shared pin |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -45,44 +39,59 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-Shared Release and all 18 focused smoothing/export tests pass at `0891fcf`.
-The build has 95 existing warnings and zero errors. Tests check actual accessor
-bytes, UV/index preservation, duplicate weighting, position quantization,
-opposing normals, primitive isolation and pre-cancellation. Bounds maintenance
-after in-flight cancellation is source-reviewed, not experimentally established.
+Shared's 23 focused additive/image/mip checks pass at `dddf751`. Final `0958895`
+only adds test cancellation arguments and builds with 95 existing warnings and
+zero errors. Tests cover source immutability, duplicate image identities, authored
+mips, all material channels, PNG pixels, cancellation and metadata collisions.
 
-AWE Release and all 92 affected tests pass at `3ad5f84` / `0891fcf`, with no skips.
-The build has 26 existing warnings and zero errors; no new diagnostics remain in
-the changed exporter or tests. Production GLBs are reopened and sampled to compare
-world positions, hierarchy/instances, skin deformation and standard animation.
-Coverage also retains ASE, OMT effects, legacy/shared GLB import, recovery behavior,
-prepared models and executable export jobs. The first run's single new assertion
-failure came from assuming fixed skin-slot order; the corrected test checks the
-actual joint-to-weight association. Windows GUI Release also passes at the same
-source and pin, with 13 existing warnings and zero errors.
+All 130 affected AWE tests pass at `7d60550` / `0958895`. Production output is
+reopened and sampled for world geometry, skin deformation, effect presentation,
+forward/backward clocks, material pixels and metadata. Existing export jobs and
+legacy-only imports remain covered. The first run's 12 failures were a new test
+comparing raw clip extras against the importer's metadata envelope; the corrected
+assertion still verifies the complete source extras. The build has 26 existing
+warnings plus S1244 for intentional exact protocol-period comparison. Final
+`8de7319` only documents and suppresses that narrow diagnostic; duplicate format
+declarations require exact equality, not a tolerance for computed measurements.
 
-Ignored receipts are `SharedExportSmoothing*` and `AweSharedExport*` under main's
+Windows GUI Release passes at `8de7319` / `0958895`, with 13 existing warnings
+and zero errors. Actual `AweEffectExportModelsGui03` passes: inspected captures
+show red/green/red, identical repeated viewport pixels and exact posed-triangle
+picks for occurrences 3/4/3 despite equal display names. Navigation stops/resets
+playback, the model/camera survives the return, source bytes are unchanged and
+normal exit/restoration report no errors. Earlier attempts failed the helper's
+summary-label lookup; the final read records the exact owned peer and its visible,
+enabled state while retaining identity/source/hit assertions. No application change
+was needed for those helper failures. This is scoped effect acceptance, not full
+rendering or additive-blend numerical parity.
+
+Receipts are `SharedEffectExport*` and `AweEffectExport*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. No private corpus or application payload
-was copied. This increment has no new desktop interaction claim.
+was copied. The generated GUI fixture is 5,720 bytes from the actual AWE exporter.
 
-## Retained previous increment
+## Retained previous increments
 
-AWE `c3a8aa5` / Shared `8babd80` completed shared native GLB metadata import:
-115 shared checks, 47 consumer checks and Windows Release passed. Actual
-`SharedNativeGlbModelsGui02` showed red/green/red playback, identical repeated
-viewport pixels, distinct exact picks for equal-name occurrences, retained
-source/camera and playback deactivation on navigation. Those observations remain
-tied to that source. Earlier archive streaming, authored mips and legacy GLB
-adapter results remain in the application ledger and Git history.
+Shared `0891fcf` / AWE `3ad5f84` extracted normal smoothing and adopted shared
+ordinary ASE/OMT/Granny exports: 18 shared and 92 consumer tests and Windows
+Release passed. Shared `8babd80` / AWE `c3a8aa5` completed canonical native GLB
+import: 115 shared and 47 consumer checks, Windows Release and actual effect
+playback/inspection passed. Earlier archive streaming, authored mip and native
+rendering evidence remains tied to its source in the workflow ledger and history.
 
 ## Next work and operating constraints
 
-Continue AWE's remaining export compatibility adapters, rendering/domain workflows
-and executable operations. Full legacy-writer retirement, proprietary Granny
-textures, original compressed block retention, broader corpus fidelity and release
-gates remain open. Advance to the next application only after AWE's applicable
-integration gates pass. Current portable tests ran on Windows; Linux/macOS release
-validation remains separate.
+Next: route supported matrix-animation previews through Shared, project compatible
+legacy metadata aliases using the same binary accessors, and reject conflicting
+dual declarations without duplicating imported tracks. Preserve disk-export and
+unsupported rest-matrix behavior until their separate compatibility work passes.
+Extra skin-influence sets, multiple scenes, repeated keys, duplicate clip names,
+damaged-triangle recovery and full legacy-writer retirement remain open, alongside
+remaining AWE rendering/domain workflows and executable operations.
+
+Proprietary Granny textures, original compressed blocks, broader corpus fidelity
+and release gates remain open. Advance to the next application only after AWE's
+applicable integration gates pass. Portable tests currently run on Windows;
+Linux/macOS acceptance remains separate.
 
 Use focused checks at meaningful component boundaries; do not replay unrelated
 accepted probes. Use ordinary Git checkpoints. Routine full backups, new

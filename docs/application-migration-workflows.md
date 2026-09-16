@@ -66,6 +66,32 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The effect-export increment is AWE `8de7319` / Shared `0958895`. ASE, OMT and
+Granny sky, billboard, flipbook and additive-material exports use the shared scene
+writer. Shared prepares disk-only additive artwork, preserving original images,
+authored mip chains and material bindings. AWE emits only the legacy presentation
+aliases needed by its retained viewer; native import validates dual declarations.
+Shared's 23 focused image/additive/mip checks pass. The final Shared build has 95
+existing warnings and no errors. All 130 affected AWE tests pass at `7d60550`,
+including sampled world/skin/effect poses, source metadata, malformed aliases and
+existing export jobs. The first run's 12 failures were a new assertion comparing
+raw source extras against the importer's metadata envelope; the corrected check
+still verifies complete source extras. Final `8de7319` only records a narrow
+S1244 suppression: duplicate protocol declarations require exact period equality,
+not a measurement tolerance. Windows GUI Release at the final source/pin passes
+with 13 existing warnings and zero errors. Actual `AweEffectExportModelsGui03`
+passes: reviewed red/green/red captures, identical repeated viewport pixels, exact
+occurrence picks 3/4/3, stopped/reset playback on departure, retained model/camera,
+unchanged source and normal exit/restoration. Earlier GUI attempts failed the
+helper's summary-label lookup; the final read records the owned peer's visible,
+enabled state while preserving identity/source/hit assertions. No production fix
+was needed. This remains scoped effect evidence, not complete renderer parity.
+Matrix animation/rest matrices, extra skin influences,
+multiple scenes and other documented compatibility cases retain the existing
+writer; full retirement and broader corpus/platform release gates remain open.
+Receipts are `SharedEffectExport*` and `AweEffectExport*` under main's ignored
+`TestOutput/archive-waveform-20260914/`.
+
 The ordinary GLB export increment is AWE `3ad5f84` / Shared `0891fcf`.
 OMT and Granny scenes admitted for both the existing viewer and disk export now
 use the shared graph writer. Hierarchy, repeated mesh placements, skins and

@@ -16,12 +16,23 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `0958895` adds reusable additive-interchange preparation: it appends
+brightness-as-alpha artwork, preserves authored mip levels and all other material
+bindings, and leaves source and preview artwork unchanged. AWE `8de7319` uses
+Shared for ASE/OMT/Granny sky, billboard and flipbook exports, including skinned
+effects. Its small metadata adapter retains the older viewer's aliases; native
+import rejects conflicting declarations and keeps canonical fields omitted by
+partial aliases. This extends actual shared writer adoption without duplicating
+geometry or animation encoding. Matrix protocols, multiple source scenes and the
+other compatibility cases below still retain the application writer. Focused
+consumer acceptance is recorded in the [application checklist](application-migration-workflows.md).
+
 Shared `0891fcf` owns AWE's position-grouped GLB normal smoothing, including its
 quantization, duplicate-vertex weighting, opposing-normal threshold and accessor
 bounds maintenance. AWE `3ad5f84` removes the application copy and uses the shared
 scene writer for ordinary single-scene OMT and Granny geometry and standard
 animation, in addition to ASE. Application admission retains the compatibility
-writer for effects, native matrices, extra skin-influence sets, multiple scenes,
+writer at that checkpoint for effects, native matrices, extra skin-influence sets, multiple scenes,
 repeated animation keys and damaged-triangle recovery. This is incremental
 consumer adoption; complete legacy-writer retirement remains outstanding. The
 owned smoothing extraction uses 0BSD with scoped provenance and retains

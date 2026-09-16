@@ -66,13 +66,34 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The shared native GLB increment is AWE `c3a8aa5` / Shared `8babd80`.
+Shared now reads its own versioned presentation and matrix protocols, preserving
+full affine rest/animated matrices, exact clip slots and associations, duplicate
+names, channel-free flipbook clocks, complete material channels and source extras.
+Tests compare poses through two export/import cycles and cover malformed identity,
+scope, revision, budget and cancellation behavior. All 115 affected shared cases
+pass at `36362ca`; final `8babd80` changes only a test constant allocation and
+builds with 95 existing diagnostics and zero errors. AWE's thumbnail recipe is
+v9. Final `SharedNativeGlbAweBuild02` passes with 26 existing warnings and zero
+errors; `SharedNativeGlbAweTests02` passes all 47 affected consumer cases.
+`SharedNativeGlbGuiBuild01` passes with 13 existing warnings and zero errors.
+Actual `SharedNativeGlbModelsGui02` passes: inspected red/green/red captures have
+identical repeated viewport pixels, and exact posed-triangle picks return
+occurrences 3/4/3 with matching source despite equal display names. Navigation
+deactivates playback and retains model/camera, source bytes remain unchanged,
+normal exit is zero and restoration reports no errors. Gui01's foreground-only
+capture failure remains recorded; Gui02 uses exact-owned read-only WGC capture,
+retaining focus checks for mouse actions. Legacy writer retirement, broader
+rendering/corpus parity and other applications' adoption remain outstanding.
+
 The legacy GLB import increment is AWE `d1c5a61`, retaining Shared `2cdca43`.
 AWE's source extras now restore sky, axial/spherical billboards, flipbook groups,
 additive materials and version-one matrix animation through the existing shared
 scene and renderer. Exact source bytes, standard animation indices, complete
 affine values and endpoint policies survive; additional matrix decoding is capped
 at 128 MiB. The model thumbnail recipe advances to v8. Shared's separate
-`multitool*` protocol import and retirement of the legacy writer remain open.
+`multitool*` protocol import was still pending at this checkpoint; the increment
+above implements it. Retirement of the legacy writer remains open.
 `LegacyGlbAweBuild03` passes with 26 existing warnings and zero errors;
 `LegacyGlbAweTests02` passes all 69 affected import, presentation, matrix,
 malformed-input, ownership and cancellation checks. Initial fixture failures

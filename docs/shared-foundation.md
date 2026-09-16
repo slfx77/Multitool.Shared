@@ -16,15 +16,26 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE's legacy GLB adapter at `d1c5a61` retains Shared pin `2cdca43`. Shared remains
+Shared `8babd80` now imports its own version-one node/material presentation,
+rest-matrix, matrix-animation and presentation-clock metadata. This complements
+standard glTF parsing inside Media, preserves original clip slots independently
+of duplicate names, and supplies Core's existing exact scene contracts to the
+native renderer. Allocation/collection budgets and cancellation cover the new
+protocols; malformed references and unsupported policies remain explicit failures.
+The 115 affected shared checks pass at production-equivalent `36362ca`; the final
+commit only hoists test constants and builds without new diagnostics. AWE
+`c3a8aa5` pins this implementation; consumer acceptance is recorded in the
+[application checklist](application-migration-workflows.md).
+
+AWE's earlier legacy GLB adapter at `d1c5a61` retained Shared pin `2cdca43`. Shared remains
 the owner of standard GLB import, immutable scene contracts, pose evaluation and
 native rendering. The application restores its older `sky`, `billboard`,
 `flipbook`, additive `blend` and `aweMatrixAnimations` metadata after import.
 Matrix keys retain complete affine values and original clip/node identities,
 with a bounded 128 MiB additional decode budget. Original source bytes remain
 unchanged for export. This is an application format adapter, not another renderer
-or animation clock. Shared's separate versioned `multitool*` GLB metadata import
-and retirement of AWE's legacy writer remain outstanding. Consumer verification
+or animation clock. The separate shared `multitool*` protocol import is now
+implemented above; retirement of AWE's legacy writer remains outstanding. Consumer verification
 is recorded in the [application checklist](application-migration-workflows.md).
 
 AWE `ee340bd` adopts existing Shared `2cdca43` operation and I/O implementations

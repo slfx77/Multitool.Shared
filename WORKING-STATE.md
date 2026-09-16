@@ -16,21 +16,25 @@ Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 
-## Current increment: native reimport of AWE GLB effects
+## Current increment: shared native GLB metadata import
 
-AWE `d1c5a61` retains Shared pin `2cdca43`. Its older GLB exports now restore
-sky, billboard, flipbook, additive-blending and full-matrix animation semantics
-after Shared's standard import. The application adapter supplies typed shared
-contracts; pose evaluation, rendering and playback continue using Shared.
-Matrix keys preserve shear, scale, exact clip/node identities and their original
-interpolation, with a 128 MiB additional decode budget. Original GLB bytes remain
-unchanged for export. The model thumbnail recipe advances to v8 to invalidate
-cached appearances produced before this correction.
+Shared `8babd80` implements the version-one metadata written by its own exporter:
+node presentation, additive materials, full rest matrices, matrix animations and
+presentation clocks. Import restores exact source clip ordering independently of
+duplicate names and standard animation indices. It retains shear, singular
+scale, repeated matrix keys, all four matrix interpolation policies, source
+metadata and complete material channels. Known metadata obeys the existing
+allocation/collection limits and cancellation. Malformed associations and
+unsupported policies/revisions fail explicitly.
+
+AWE `c3a8aa5` adopts the exact shared pin through its existing native preparation
+path; original GLB bytes remain unchanged for export. The thumbnail recipe
+advances to v9. Other applications retain their previous pins.
 
 | Checkout | Current source | Active files |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `d1c5a61`, `migration/foundation-integration-v1`; Shared pin `2cdca43` | `AweGlbMetadataAdapter`, `AweGlbMatrixAnimationReader`, `AweGlbMatrixAccessorReader`, `AweFlipbookPlayback`, preview/thumbnail integration and focused tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2cdca43`, `work/video-batch-v1` | Existing shared import, scene and rendering implementations; no source changes in this increment |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `8babd80`, `work/video-batch-v1` | `GlbNativeMetadata`, `GlbNativeNodeReader`, `GlbNativeAnimationReader`, `GlbNativePresentationReader`, existing import integration and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `c3a8aa5`, `migration/foundation-integration-v1`; Shared pin `8babd80` | Shared pin, `ModelThumbnailSource`, `NativeSharedGlbPresentationTests` |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -39,51 +43,54 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-`LegacyGlbAweBuild03` passes at `d1c5a61` with 26 existing warnings and zero
-errors. `LegacyGlbAweTests02` passes all 69 focused checks: actual application
-export/import, complete matrix poses, effects at independent forward/backward
-clock samples, duplicate placements, original-byte retention, malformed and
-unsupported metadata, bounded allocation, cancellation and existing GLB/flipbook
-regressions. Initial build/test failures remain in their receipts; the final
-fixture fixes duplicate armature names rejected by the existing SharpGLTF writer,
-without altering its animation curves or assertions.
+`SharedNativeGlbTests01` passes all 115 affected shared import/export checks at
+`36362ca`. Final Shared `8babd80` differs only by hoisting test protocol names;
+`SharedNativeGlbBuild02` passes with 95 existing diagnostics and zero errors.
+No new diagnostics remain in the changed shared files.
 
-`LegacyGlbGuiBuild01` passes at the same source and pin with 13 existing warnings
-and zero errors. Actual `LegacyGlbModelsGui03` captures visibly show red → green →
-red at 0.25/0.75/0.25 seconds. The repeated native viewport pixels are identical;
-each colored frame has 17,861 matching pixels and no pixels of the opposite color.
-Inspection returns exact posed-triangle hits for distinct node/occurrence 3 and 4,
-both named `same`, with the correct GLB source. Camera/source remain retained,
-the GLB hash is unchanged, and normal exit is zero with no remaining AWE process.
-The overall GUI helper remains **failed**: foreground ownership changed after
-the third exact-owned WGC capture, before the final repeat-inspection click.
-That last click is unverified; the existing images were reviewed offline without
-another desktop run. Gui01/02 retain earlier helper scope/automation-ID failures.
-The genuine application-exporter fixture occupies 4,036 bytes; no private corpus
-or application payload was copied. Ignored receipts are under
-`TestOutput/archive-waveform-20260914/LegacyGlb*` in the main Shared checkout.
+AWE `SharedNativeGlbAweBuild02` passes at `c3a8aa5` with 26 existing warnings
+and zero errors. `SharedNativeGlbAweTests02` passes all 47 focused consumer and
+existing GLB/flipbook cases. The initial fixture's unsupported empty clip was
+replaced by a valid standard transform clip; duplicate names, source ordering
+and full matrix/skin assertions remain intact. `SharedNativeGlbGuiBuild01` passes
+at the same source and pin with 13 existing warnings and zero errors.
+
+Actual `SharedNativeGlbModelsGui02` and visual inspection pass. The shared-exported
+fixture changes red → green → red at 0.25/0.75/0.25 seconds; repeated viewport
+pixels are identical. Exact posed-triangle picks return node/occurrence 3 → 4 → 3
+despite equal names, with the correct source. Navigation deactivates playback and
+retains the model/camera on return. Source bytes are unchanged, normal exit is
+zero, settings restoration reports no errors, and no AWE process remains.
+Gui01 records a capture-helper foreground failure, not a product failure. Gui02
+uses exact-owned read-only WGC capture without requiring foreground focus;
+mouse actions retain their ownership/focus checks. The fixture is 5,540 bytes.
+
+Ignored receipts are under `TestOutput/archive-waveform-20260914/SharedNativeGlb*`
+in the main Shared checkout. No private corpus or application payload was copied.
 
 ## Retained previous increments
 
+- AWE `d1c5a61` / Shared `2cdca43`: AWE's historical GLB metadata adapter preserves
+  legacy effects and matrix animation. All 69 focused cases and Windows build pass.
+  Actual red/green/red captures have identical repeated viewport pixels; exact
+  picks distinguish same-name occurrences 3 and 4. The complete helper remains
+  failed after foreground changed before its final repeated pick. Those narrower
+  observations remain valid; receipts are `LegacyGlb*`.
 - AWE `ee340bd` / Shared `2cdca43`: owned bounded cabinet streams and registered
   `archive.extract` use shared ordering, staged publication and OMT file ranges.
-  Existing CLI naming, overwrite, failures and partial-success behavior remain.
-  Focused portable and actual compressed archive thumbnail/audio/export/source
-  replacement checks passed; receipts are `CabinetStreaming*`.
+  Focused portable and compressed archive GUI checks passed (`CabinetStreaming*`).
 - Shared `2cdca43` / AWE `096bf54`: authored Granny Raw/S3TC mips survive scene
   normalization, exact native upload and DDS-backed GLB with PNG fallback.
-  Focused portable, seven GPU cases and actual Models interaction passed.
-  Receipts are `AuthoredMip*`; original compressed block retention and verified
-  private multi-mip Granny fixtures remain open.
+  Focused portable, seven GPU cases and Models interaction passed (`AuthoredMip*`).
 
 ## Next work and operating constraints
 
 Continue AWE's remaining rendering adapters, domain workflows and executable
-operations. Shared's separate versioned `multitool*` GLB metadata import, legacy
-writer retirement, proprietary Granny textures, broader corpus fidelity and
-release gates remain open. This increment does not establish full private-corpus
-or cross-platform release acceptance. Advance to the next application only after
-AWE's applicable integration gates pass.
+operations. Legacy writer retirement, proprietary Granny textures, original
+compressed block retention, broader corpus fidelity and release gates remain
+open. This increment does not establish full private-corpus or cross-platform
+release acceptance. Advance to the next application only after AWE's applicable
+integration gates pass.
 
 Use focused checks at meaningful component boundaries; do not replay unrelated
 accepted probes. Earlier detailed working-state narratives remain in Git.

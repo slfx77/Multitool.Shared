@@ -4,13 +4,17 @@ using Slfx77.Multitool.Core.Operations;
 namespace Slfx77.Multitool.Core.Playback;
 
 /// <summary>Owns one immutable temporary media file written with a bounded auxiliary buffer.</summary>
-/// <remarks>The caller's encoded bytes or stream remain borrowed until creation completes. This does not bound decoding.</remarks>
+/// <remarks>Encoded inputs remain borrowed until creation completes. Active leases retain the file after its owner retires.
+/// This does not bound decoding.</remarks>
 public sealed class PreparedMediaFile : IAsyncDisposable
 {
     private const int WriteChunkSize = 65536;
     private static readonly SearchValues<char> ExtensionCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
     private readonly string _directory;
-    private bool _disposed;
+    private readonly object _ownership = new();
+    private int _leases;
+    private bool _retired;
+    private bool _deleted;
 
     /// <summary>Captures only the file and directory created by this operation.</summary>
     private PreparedMediaFile(string directory, string filePath)
@@ -19,8 +23,23 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         FilePath = filePath;
     }
 
-    /// <summary>The exact independent file path, valid until disposal.</summary>
+    /// <summary>The exact independent file path, valid until the owner and all acquired leases are disposed.</summary>
     public string FilePath { get; }
+
+    /// <summary>Retains this immutable file for an independent reader until the returned lease is disposed.</summary>
+    /// <returns>A lease that never permits new leases after the original file owner retires.</returns>
+    /// <exception cref="ObjectDisposedException">The original owner has already been disposed.</exception>
+    /// <exception cref="OverflowException">The active lease count cannot be represented.</exception>
+    public IAsyncDisposable AcquireLease()
+    {
+        lock (_ownership)
+        {
+            ObjectDisposedException.ThrowIf(_retired, this);
+            var lease = new PreparedMediaFileLease(this);
+            _leases = checked(_leases + 1);
+            return lease;
+        }
+    }
 
     /// <summary>Writes encoded bytes to a unique file without retaining the input memory afterward.</summary>
     /// <param name="bytes">The already encoded media bytes, borrowed unchanged for this operation.</param>
@@ -108,7 +127,56 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         }
     }
 
-    /// <summary>Rejects path syntax before either preparation path creates storage.</summary>
+    /// <summary>Streams an application-produced encoded payload into an independently owned temporary file.</summary>
+    /// <param name="writeAsync">An awaited producer that writes sequentially to the borrowed, write-only output and retains no pending writes.</param>
+    /// <param name="extension">A period followed by one to sixteen ASCII letters or digits.</param>
+    /// <param name="expectedLength">The exact nonnegative final encoded length, enforced before any write can exceed it.</param>
+    /// <param name="cancellationToken">Cancellation observed by output operations and before returning ownership.</param>
+    /// <returns>A complete file owner; the borrowed output is closed before this task returns.</returns>
+    /// <exception cref="ArgumentException">The extension or expected length is invalid.</exception>
+    /// <exception cref="ArgumentNullException">The producer is null.</exception>
+    /// <exception cref="EndOfStreamException">The producer returns before writing its expected length.</exception>
+    /// <exception cref="InvalidDataException">An output write would exceed the expected length.</exception>
+    /// <exception cref="OperationCanceledException">Preparation is canceled before ownership is returned.</exception>
+    /// <exception cref="IOException">Preparation or cleanup fails.</exception>
+    /// <exception cref="AggregateException">Preparation and owned-output cleanup both fail.</exception>
+    public static async Task<PreparedMediaFile> CreateAsync(Func<Stream, CancellationToken, Task> writeAsync,
+        string extension, long expectedLength, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(writeAsync);
+        ValidateExtension(extension);
+        ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "source" + extension);
+        var created = false;
+        try
+        {
+            await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                             WriteChunkSize, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                created = true;
+                using var borrowed = new PreparedMediaWriteStream(output, expectedLength, cancellationToken);
+                try { await writeAsync(borrowed, cancellationToken).ConfigureAwait(false); }
+                finally { await borrowed.SealAsync().ConfigureAwait(false); }
+                borrowed.ValidateCompletion();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (output.Length != expectedLength)
+                    throw new EndOfStreamException("The producer ended before its expected encoded length.");
+                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            return new PreparedMediaFile(directory, path);
+        }
+        catch (Exception failure)
+        {
+            CleanupFailedPreparation(directory, path, created, failure);
+            throw;
+        }
+    }
+
+    /// <summary>Rejects path syntax before any preparation path creates storage.</summary>
     /// <param name="extension">A period followed by one to sixteen ASCII letters or digits.</param>
     /// <exception cref="ArgumentException">The extension is null, blank, unsafe or malformed.</exception>
     private static void ValidateExtension(string extension)
@@ -135,13 +203,44 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         catch (Exception cleanupFailure) { throw new AggregateException(failure, cleanupFailure); }
     }
 
-    /// <summary>Deletes only this prepared file and its now-empty directory.</summary>
+    /// <summary>Retires lease admission and deletes owned storage when no active lease remains.</summary>
+    /// <returns>Completion after any immediately eligible deletion; active leases defer deletion until their release.</returns>
+    /// <exception cref="IOException">Deletion fails; disposing this owner again retries when no lease remains.</exception>
     public ValueTask DisposeAsync()
     {
-        if (_disposed) return ValueTask.CompletedTask;
+        lock (_ownership)
+        {
+            _retired = true;
+            DeleteRetiredFile();
+        }
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Releases exactly one counted lease and attempts deletion if the original owner has retired.</summary>
+    /// <exception cref="IOException">Final deletion fails; the releasing lease can retry cleanup without decrementing again.</exception>
+    internal void ReleaseLease()
+    {
+        lock (_ownership)
+        {
+            _leases--;
+            DeleteRetiredFile();
+        }
+    }
+
+    /// <summary>Retries a failed final deletion without releasing the same lease twice.</summary>
+    /// <exception cref="IOException">Owned storage still cannot be removed.</exception>
+    internal void RetryRetiredCleanup()
+    {
+        lock (_ownership) DeleteRetiredFile();
+    }
+
+    /// <summary>Deletes eligible owned storage while the ownership lock is held, marking success only after both deletions.</summary>
+    /// <exception cref="IOException">A file or directory deletion fails and remains eligible for retry.</exception>
+    private void DeleteRetiredFile()
+    {
+        if (!_retired || _leases != 0 || _deleted) return;
         File.Delete(FilePath);
         Directory.Delete(_directory);
-        _disposed = true;
-        return ValueTask.CompletedTask;
+        _deleted = true;
     }
 }

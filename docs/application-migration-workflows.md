@@ -66,6 +66,25 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+The matrix-preview export increment is AWE `ce232bb`, retaining Shared `0958895`.
+Supported Granny matrix animation now uses the shared writer. A thin AWE metadata
+adapter reuses exact node/accessor/standard-animation indices for the retained
+viewer; native import validates both protocols without appending duplicate tracks
+or copying key buffers twice. Matrix-only clips before mixed clips retain source
+order. Blank names, raw-matrix child requirements and implicit morph `idle`
+collisions preserve existing rejection. All 123 affected tests and AWE Release
+pass at the final source/pin, with 26 existing warnings and zero errors. Windows
+GUI Release also passes there with 13 existing warnings and zero errors. Tests
+compare skin/joint poses through forward/backward/repeated samples, preserve
+negative/equal/out-of-interval knots and disk output, and reject conflicting
+metadata including durations differing below float precision. Existing legacy-only
+reader tests still remove canonical metadata while retaining the real output's
+binary accessors. The old matrix disk path and other compatibility cases remain;
+the shared strict interchange default is unchanged. No new desktop or retained
+browser-rendering parity is claimed for this metadata-processing increment.
+Receipts are `AweMatrixExport*` beneath main's ignored
+`TestOutput/archive-waveform-20260914/`.
+
 The effect-export increment is AWE `8de7319` / Shared `0958895`. ASE, OMT and
 Granny sky, billboard, flipbook and additive-material exports use the shared scene
 writer. Shared prepares disk-only additive artwork, preserving original images,

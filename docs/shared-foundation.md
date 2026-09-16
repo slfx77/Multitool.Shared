@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `ce232bb`, retaining Shared `0958895`, now routes supported Granny matrix
+animation previews through the shared scene writer. Its compatibility metadata
+adapter references the same binary accessors and explicit standard animation
+indices; native reopening verifies both protocols and retains canonical source
+clip order without duplicate tracks or key-buffer copies. Matrix-only clips
+preceding mixed clips, next-knot/extrapolation behavior and contradictory aliases
+have focused consumer coverage. The old matrix disk path and unsupported rest
+matrices remain separate compatibility work; this does not retire the full writer.
+
 Shared `0958895` adds reusable additive-interchange preparation: it appends
 brightness-as-alpha artwork, preserves authored mip levels and all other material
 bindings, and leaves source and preview artwork unchanged. AWE `8de7319` uses

@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
 internal sealed class ScenePipelineResources : IDisposable
 {
-    /// <summary>Root parameter for the exact forty-eight DWORD values at register b0.</summary>
+    /// <summary>Root parameter for the exact fifty DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
     /// <summary>Root parameter for the single pixel-shader resource descriptor at t0.</summary>
     internal const uint TextureRootParameter = 1;
@@ -39,6 +39,10 @@ internal sealed class ScenePipelineResources : IDisposable
     internal const uint EmissiveTextureRootParameter = 11;
     /// <summary>Emissive sampler table at s5.</summary>
     internal const uint EmissiveSamplerRootParameter = 12;
+    /// <summary>sRGB specular-color resource table at t6.</summary>
+    internal const uint SpecularColorTextureRootParameter = 13;
+    /// <summary>Independent specular-color sampler table at s6.</summary>
+    internal const uint SpecularColorSamplerRootParameter = 14;
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
     internal const int PipelineCount = ScenePipelineVariants.Count;
 
@@ -55,7 +59,8 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 2, Format.R32G32_Float, 80, 0),
         new("TEXCOORD", 3, Format.R32G32_Float, 88, 0),
         new("TEXCOORD", 4, Format.R32G32_Float, 96, 0),
-        new("TEXCOORD", 5, Format.R32G32_Float, 104, 0)
+        new("TEXCOORD", 5, Format.R32G32_Float, 104, 0),
+        new("TEXCOORD", 6, Format.R32G32_Float, 112, 0)
     ];
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
     private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
@@ -167,7 +172,7 @@ internal sealed class ScenePipelineResources : IDisposable
         return _pipelines[ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
     }
 
-    /// <summary>Describes forty-eight constants and twelve independent one-entry tables, within the 64-DWORD root budget.</summary>
+    /// <summary>Describes fifty constants and fourteen independent one-entry tables, exactly the 64-DWORD root budget.</summary>
     /// <returns>A root signature without application-owned static samplers or unbounded descriptor ranges.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
@@ -196,10 +201,15 @@ internal sealed class ScenePipelineResources : IDisposable
             new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 5)), ShaderVisibility.Pixel);
         var emissiveSampler = new RootParameter1(new RootDescriptorTable1(
             new DescriptorRange1(DescriptorRangeType.Sampler, 1, 5)), ShaderVisibility.Pixel);
-        // Forty-eight constants plus twelve one-DWORD tables cost sixty DWORDs.
+        var specularColor = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 6)), ShaderVisibility.Pixel);
+        var specularColorSampler = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 6)), ShaderVisibility.Pixel);
+        // Fifty constants plus fourteen one-DWORD tables cost exactly sixty-four DWORDs.
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
             [constants, texture, sampler, normal, normalSampler, occlusion, occlusionSampler,
-                metalRough, metalRoughSampler, specular, specularSampler, emissive, emissiveSampler]);
+                metalRough, metalRoughSampler, specular, specularSampler, emissive, emissiveSampler,
+                specularColor, specularColorSampler]);
     }
 
     /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>

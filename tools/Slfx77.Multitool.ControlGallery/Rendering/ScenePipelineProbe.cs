@@ -22,6 +22,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _additiveOnly;
     private readonly bool _textureCoordinatesOnly;
     private readonly bool _mipmapsOnly;
+    private readonly bool _specularOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -49,14 +50,16 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="additiveOnly">Runs the bounded additive and wireframe cases; existing frozen suites are unchanged.</param>
     /// <param name="textureCoordinatesOnly">Runs the focused six-slot coordinate suite without replaying the frozen suites.</param>
     /// <param name="mipmapsOnly">Runs the focused native mip-filter and color/data chain suite.</param>
+    /// <param name="specularOnly">Runs the focused specular-color factors and independent binding suite.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
-        bool textureCoordinatesOnly = false, bool mipmapsOnly = false)
+        bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false)
     {
         _trace = trace;
         _output = output;
         _additiveOnly = additiveOnly;
         _textureCoordinatesOnly = textureCoordinatesOnly;
         _mipmapsOnly = mipmapsOnly;
+        _specularOnly = specularOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -67,6 +70,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["device"] = _graphics.Device?.Identity ?? 0, ["adapter"] = _graphics.Device?.Adapter, ["additiveOnly"] = _additiveOnly,
         ["textureCoordinatesOnly"] = _textureCoordinatesOnly,
         ["mipmapsOnly"] = _mipmapsOnly,
+        ["specularOnly"] = _specularOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -121,6 +125,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             return;
         }
         _inputs = new ScenePipelineProbeInputs();
+        if (_specularOnly)
+        {
+            _left = CreateSurface(left, "specular-left", out var specularLease);
+            _lease = specularLease;
+            _right = CreateSurface(right, "specular-right", out _);
+            await CaptureSpecularColorsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var specularDevice = _graphics.Device!;
+            Require(specularDevice.Device.DeviceRemovedReason.Success &&
+                specularDevice.LastCompletedFence >= specularDevice.LastSignaledFence &&
+                specularDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after specular-color readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_mipmapsOnly)
         {
             await VerifyMipBudgetAsync(token);
@@ -203,6 +221,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["captures"] = _addonCaptures.DeepClone()
         });
         await CaptureMaterialsAsync(token);
+        await CaptureSpecularColorsAsync(token);
         await CaptureTextureCoordinatesAsync(token);
         await CaptureMipmapsAsync(token);
         await CaptureDeformedMaterialsAsync(token);
@@ -576,6 +595,21 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         }
     }
 
+    /// <summary>Checks independent analytic specular-color pixels through the production upload and renderer owners.</summary>
+    /// <param name="token">The existing probe lifetime, including encoding, preparation and fenced capture.</param>
+    private async Task CaptureSpecularColorsAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+        var source = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+        foreach (var item in ScenePipelineProbeSpecularInputs.Create(source))
+        {
+            token.ThrowIfCancellationRequested();
+            await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
+                item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers);
+        }
+    }
+
     /// <summary>Checks distinct texels for every map slot and compares selected UV sets with equivalent UV0 renders.</summary>
     /// <param name="token">The existing probe lifetime, including fixture encoding and every fenced capture.</param>
     private async Task CaptureTextureCoordinatesAsync(CancellationToken token)
@@ -751,7 +785,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         var textures = SceneBufferProbeReadback.Field<SceneTextureResources>(renderer, "_textures");
         var resources = SceneBufferProbeReadback.Field<SceneTextureResource[]>(textures, "_textures");
         var map = material.NormalTexture ?? material.OcclusionTexture ?? material.MetallicRoughnessTexture ??
-            material.SpecularTexture ?? material.EmissiveTexture ?? material.Texture
+            material.SpecularTexture ?? material.SpecularColorTexture ?? material.EmissiveTexture ?? material.Texture
             ?? throw new InvalidOperationException("A material capture requires an explicit map.");
         var colorView = textures.GetBinding(map);
         var dataView = textures.GetBinding(map, linear: true);

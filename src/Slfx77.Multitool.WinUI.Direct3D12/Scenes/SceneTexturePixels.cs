@@ -83,6 +83,7 @@ internal sealed class SceneTexturePixels
             AddImage(pose.Document, selected, material.MetallicRoughnessTexture, SceneTextureMipUsage.Data);
             AddImage(pose.Document, selected, material.SpecularTexture, SceneTextureMipUsage.Data);
             AddImage(pose.Document, selected, material.EmissiveTexture, SceneTextureMipUsage.Color);
+            AddImage(pose.Document, selected, material.SpecularColorTexture, SceneTextureMipUsage.Color);
         }
         var images = new Dictionary<int, DecodedImage>();
         var chains = new Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>>();

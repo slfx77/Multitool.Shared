@@ -355,7 +355,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             new Vector4(material?.EmissiveFactor ?? Vector3.Zero,
                 (material?.MetallicRoughnessTexture is not null ? 1 : 0) |
                 (material?.SpecularTexture is not null ? 2 : 0) |
-                (material?.EmissiveTexture is not null ? 4 : 0)));
+                (material?.EmissiveTexture is not null ? 4 : 0) |
+                (material?.SpecularColorTexture is not null ? 8 : 0)),
+            material?.SpecularColorFactor);
         var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
         commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding,
             sky, _parameters.Wireframe));
@@ -379,6 +381,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var emissiveBinding = _textures.GetBinding(material?.EmissiveTexture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveTextureRootParameter, emissiveBinding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveSamplerRootParameter, emissiveBinding.Sampler);
+        var specularColorBinding = _textures.GetBinding(material?.SpecularColorTexture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularColorTextureRootParameter, specularColorBinding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularColorSamplerRootParameter, specularColorBinding.Sampler);
         var vertices = _geometry!.GetVertexView(instanceIndex);
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));

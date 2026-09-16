@@ -16,7 +16,8 @@ public sealed class SceneTextureCoordinateSelectionTests
         var material = new SceneMaterial("maps", Vector4.One, Binding(7), unlit: false)
         {
             NormalTexture = Binding(1), OcclusionTexture = Binding(2),
-            MetallicRoughnessTexture = Binding(3), SpecularTexture = Binding(4), EmissiveTexture = Binding(5)
+            MetallicRoughnessTexture = Binding(3), SpecularTexture = Binding(4), EmissiveTexture = Binding(5),
+            SpecularColorTexture = Binding(6)
         };
         var selection = new SceneTextureCoordinateSelection(source, material);
         for (var index = 0; index < source.Vertices.Count; index++)
@@ -29,6 +30,7 @@ public sealed class SceneTextureCoordinateSelectionTests
             Assert.Equal(Coordinate(3, index), selected.MetallicRoughness);
             Assert.Equal(Coordinate(4, index), selected.Specular);
             Assert.Equal(Coordinate(5, index), selected.Emissive);
+            Assert.Equal(Coordinate(6, index), selected.SpecularColor);
 
             var packed = SceneGpuVertex.FromRigidBasis(vertex, Vector3.One, Vector3.UnitZ,
                 new Vector4(1, 0, 0, -1), Matrix4x4.CreateScale(2, 3, 4), selected);
@@ -38,6 +40,7 @@ public sealed class SceneTextureCoordinateSelectionTests
             Assert.Equal(selected.MetallicRoughness, packed.MetallicRoughnessTexCoord);
             Assert.Equal(selected.Specular, packed.SpecularTexCoord);
             Assert.Equal(selected.Emissive, packed.EmissiveTexCoord);
+            Assert.Equal(selected.SpecularColor, packed.SpecularColorTexCoord);
             Assert.Equal(new Vector3(2, 0, 0), packed.Tangent);
             Assert.Equal(new Vector3(0, -3, 0), packed.Bitangent);
         }
@@ -51,7 +54,7 @@ public sealed class SceneTextureCoordinateSelectionTests
         var selection = new SceneTextureCoordinateSelection(primitive, null);
         var primary = new Vector2(-3.25f, 9.5f);
         var selected = selection.Read(1, primary);
-        Assert.Equal(new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary), selected);
+        Assert.Equal(new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary), selected);
     }
 
     /// <summary>Unvalidated direct callers cannot replace an absent authored coordinate domain with UV0.</summary>

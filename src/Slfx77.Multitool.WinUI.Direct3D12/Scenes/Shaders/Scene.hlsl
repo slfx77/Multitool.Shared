@@ -7,6 +7,7 @@ cbuffer SceneConstants : register(b0)
     row_major float4x4 ViewProjection;
     float4 BaseColor;
     float4 LightDirectionAndIntensity;
+    // XYZ: ambient irradiance; W: linear specular color red, packed into the unused lane.
     float4 AmbientColor;
     // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
     // Z: unlit, W: direct normal contribution undefined for this instance.
@@ -17,8 +18,9 @@ cbuffer SceneConstants : register(b0)
     float4 Pbr;
     // XYZ: eye position for perspective (W=1), or direction toward viewer for orthographic (W=0).
     float4 View;
-    // XYZ: linear emission, W: texture bits (1 metallic-roughness, 2 specular, 4 emissive).
+    // XYZ: linear emission; W: texture bits (1 metallic-roughness, 2 specular strength, 4 emissive, 8 specular color).
     float4 Emission;
+    float2 SpecularColorGB;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
@@ -33,6 +35,8 @@ Texture2D<float4> SpecularTexture : register(t4);
 SamplerState SpecularSampler : register(s4);
 Texture2D<float4> EmissiveTexture : register(t5);
 SamplerState EmissiveSampler : register(s5);
+Texture2D<float4> SpecularColorTexture : register(t6);
+SamplerState SpecularColorSampler : register(s6);
 
 // Selection uses the scene's matrix/color constants, without material or texture sampling.
 float4 VSSelection(float3 position : POSITION0) : SV_POSITION
@@ -59,6 +63,7 @@ struct VertexInput
     float2 MetallicRoughnessTexCoord : TEXCOORD3;
     float2 SpecularTexCoord : TEXCOORD4;
     float2 EmissiveTexCoord : TEXCOORD5;
+    float2 SpecularColorTexCoord : TEXCOORD6;
 };
 
 struct PixelInput
@@ -74,7 +79,8 @@ struct PixelInput
     float2 MetallicRoughnessTexCoord : TEXCOORD3;
     float2 SpecularTexCoord : TEXCOORD4;
     float2 EmissiveTexCoord : TEXCOORD5;
-    float3 WorldPosition : TEXCOORD6;
+    float2 SpecularColorTexCoord : TEXCOORD6;
+    float3 WorldPosition : TEXCOORD7;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -92,6 +98,7 @@ PixelInput VSMain(VertexInput input)
     output.MetallicRoughnessTexCoord = input.MetallicRoughnessTexCoord;
     output.SpecularTexCoord = input.SpecularTexCoord;
     output.EmissiveTexCoord = input.EmissiveTexCoord;
+    output.SpecularColorTexCoord = input.SpecularColorTexCoord;
     output.WorldPosition = input.Position;
     return output;
 }
@@ -142,7 +149,7 @@ float3 ApplyNormalMap(PixelInput input, float3 normal, bool frontFace, float3 ma
 // Direct glTF BRDF: separable Smith visibility and GGX distribution. A finite
 // alpha floor regularizes ideal mirrors for raster pixels; it does not change stored roughness.
 float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
-    float metallic, float roughness, float specularStrength)
+    float metallic, float roughness, float specularStrength, float3 dielectricF0)
 {
     const float pi = 3.14159265358979323846f;
     float nDotL = saturate(dot(normal, LightDirectionAndIntensity.xyz));
@@ -165,9 +172,10 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
             float visibilityV = nDotV + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotV * nDotV);
             float microfacet = distribution / (visibilityL * visibilityV);
             float grazing = pow(1.0f - vDotH, 5.0f);
-            // KHR_materials_specular strength affects the dielectric lobe and its diffuse energy only.
-            float dielectricFresnel = specularStrength * (0.04f + 0.96f * grazing);
-            float3 dielectric = (1.0f - dielectricFresnel) * color / pi + dielectricFresnel * microfacet;
+            // Color changes the dielectric normal-incidence reflectance; strength also scales grazing reflectance.
+            float3 dielectricFresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
+            float diffuseWeight = 1.0f - max(dielectricFresnel.r, max(dielectricFresnel.g, dielectricFresnel.b));
+            float3 dielectric = diffuseWeight * color / pi + dielectricFresnel * microfacet;
             float3 metal = (color + (1.0f - color) * grazing) * microfacet;
             result = lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
         }
@@ -175,7 +183,7 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
     return result;
 }
 
-// Base/emissive RGB decode from sRGB; all lighting parameters use linear UNORM views.
+// Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
 // Missing maps have bound fallback descriptors but do not activate their branches.
 float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
 {
@@ -187,6 +195,7 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     float metallic = Pbr.y;
     float roughness = Pbr.z;
     float specularStrength = Pbr.w;
+    float3 specularColor = float3(AmbientColor.w, SpecularColorGB);
     float3 emission = Emission.rgb;
     uint extraMaps = (uint)Emission.w;
     // These draw-constant branches skip unused fetches without diverging within a quad.
@@ -200,6 +209,7 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     }
     [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
     [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
+    [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
     if (Flags.x == 1.0f)
     {
         clip(surface.a - Flags.y);
@@ -229,9 +239,11 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     if (Pbr.x == 1.0f)
     {
         float3 view = UnitNormalOrZero(View.xyz - View.w * input.WorldPosition);
-        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength);
+        // Color factors may exceed one. Clamp physical F0 before applying the independent strength.
+        float3 dielectricF0 = saturate(0.04f * specularColor) * specularStrength;
+        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0);
         // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
-        float diffuseEnergy = (1.0f - metallic) * (1.0f - 0.04f * specularStrength);
+        float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));
         surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy) + emission;
     }
     else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;

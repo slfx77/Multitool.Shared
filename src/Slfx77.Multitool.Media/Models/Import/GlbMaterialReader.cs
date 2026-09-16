@@ -32,9 +32,6 @@ internal static class GlbMaterialReader
             var extensions = material.TryGetProperty("extensions", out var extensionObject) ? extensionObject : EmptyObject;
             var unlit = extensions.TryGetProperty("KHR_materials_unlit", out _);
             var specular = extensions.TryGetProperty("KHR_materials_specular", out var spec) ? spec : EmptyObject;
-            if (specular.TryGetProperty("specularColorTexture", out _) ||
-                GlbJson.Vector3(specular, "specularColorFactor", Vector3.One) != Vector3.One)
-                throw new NotSupportedException("Colored KHR_materials_specular is not represented by SceneMaterial yet.");
             var alpha = material.TryGetProperty("alphaMode", out var mode) ? mode.GetString() : "OPAQUE";
             var value = new SceneMaterial(GlbJson.Name(material, ""), GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
                 Binding(pbr, "baseColorTexture", context, defaultSampler), alpha switch
@@ -54,10 +51,12 @@ internal static class GlbMaterialReader
                 OcclusionStrength = TextureFactor(material, "occlusionTexture", "strength", 1),
                 SpecularTexture = Binding(specular, "specularTexture", context, defaultSampler),
                 SpecularFactor = GlbJson.Float(specular, "specularFactor", 1),
+                SpecularColorTexture = Binding(specular, "specularColorTexture", context, defaultSampler),
+                SpecularColorFactor = GlbJson.Vector3(specular, "specularColorFactor", Vector3.One),
                 EmissiveTexture = Binding(material, "emissiveTexture", context, defaultSampler),
                 EmissiveFactor = GlbJson.Vector3(material, "emissiveFactor", Vector3.Zero)
             };
-            if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero))
+            if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero || value.SpecularColorFactor != Vector3.One))
                 throw new NotSupportedException("Unlit glTF materials with authored lighting channels cannot be retained by SceneMaterial yet.");
             result.Add(value);
         }

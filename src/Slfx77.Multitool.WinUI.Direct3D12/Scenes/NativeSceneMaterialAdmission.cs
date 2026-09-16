@@ -50,11 +50,14 @@ public static class NativeSceneMaterialAdmission
         {
             if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping in the Lambert profile";
             if (material.SpecularTexture is not null) return "specular texture mapping in the Lambert profile";
+            if (material.SpecularColorTexture is not null) return "specular color texture mapping in the Lambert profile";
             if (!material.Unlit)
             {
                 if (material.MetallicFactor != 0f) return "metallic lighting (MetallicFactor) in the Lambert profile";
                 if (material.RoughnessFactor != 1f) return "roughness-dependent lighting (RoughnessFactor) in the Lambert profile";
                 if (material.SpecularFactor != 1f) return "specular lighting (SpecularFactor) in the Lambert profile";
+                if (material.SpecularColorFactor != System.Numerics.Vector3.One)
+                    return "specular color lighting (SpecularColorFactor) in the Lambert profile";
             }
         }
         return null;

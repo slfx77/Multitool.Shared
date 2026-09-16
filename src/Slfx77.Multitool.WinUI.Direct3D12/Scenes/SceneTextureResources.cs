@@ -194,6 +194,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             AddSampler(material.MetallicRoughnessTexture, result);
             AddSampler(material.SpecularTexture, result);
             AddSampler(material.EmissiveTexture, result);
+            AddSampler(material.SpecularColorTexture, result);
         }
         return result;
     }

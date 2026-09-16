@@ -61,6 +61,10 @@ public sealed class SceneMaterial
     public SceneTextureBinding? SpecularTexture { get; init; }
     /// <summary>Specular strength multiplier.</summary>
     public float SpecularFactor { get; init; } = 1f;
+    /// <summary>The dielectric specular color's sRGB RGB texture; alpha is ignored and its image, sampler and UV domain are independent of strength.</summary>
+    public SceneTextureBinding? SpecularColorTexture { get; init; }
+    /// <summary>Finite nonnegative linear RGB multipliers for dielectric specular color; values above one are retained without clamping.</summary>
+    public Vector3 SpecularColorFactor { get; init; } = Vector3.One;
 
     /// <summary>The ambient-occlusion binding, if any, read from the red channel.</summary>
     public SceneTextureBinding? OcclusionTexture { get; init; }
@@ -75,11 +79,12 @@ public sealed class SceneMaterial
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
-    ///     <see cref="SceneValidation"/> rejects these maps and active emission on an unlit material
+    ///     <see cref="SceneValidation"/> rejects these maps, active specular color and emission on an unlit material
     ///     to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
                                                              || SpecularTexture is not null
+                                                             || SpecularColorTexture is not null
                                                              || OcclusionTexture is not null
                                                              || EmissiveTexture is not null;
 }

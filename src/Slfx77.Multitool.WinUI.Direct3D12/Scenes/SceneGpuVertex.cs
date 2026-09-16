@@ -4,13 +4,13 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Explicit 112-byte native input retaining full Float32 geometry, authored tangent basis and per-map UVs.</summary>
+/// <summary>Explicit 120-byte native input retaining full Float32 geometry, authored tangent basis and per-map UVs.</summary>
 /// <remarks>No source colors, indices, influences or coincident vertices are quantized or merged.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 internal readonly struct SceneGpuVertex
 {
     /// <summary>The complete input-assembler stride in bytes.</summary>
-    internal const int Stride = 112;
+    internal const int Stride = 120;
 
     /// <summary>Copies a coherent posed position and normal alongside unmodified source attributes.</summary>
     /// <param name="position">Position in the shared pose's world coordinates.</param>
@@ -34,6 +34,7 @@ internal readonly struct SceneGpuVertex
         MetallicRoughnessTexCoord = textureCoordinates?.MetallicRoughness ?? texCoord;
         SpecularTexCoord = textureCoordinates?.Specular ?? texCoord;
         EmissiveTexCoord = textureCoordinates?.Emissive ?? texCoord;
+        SpecularColorTexCoord = textureCoordinates?.SpecularColor ?? texCoord;
     }
 
     /// <summary>Packs one rigid vertex using the authored local basis and the exact sampled world matrix.</summary>
@@ -77,4 +78,6 @@ internal readonly struct SceneGpuVertex
     internal readonly Vector2 SpecularTexCoord;
     /// <summary>Emissive coordinates at byte offset one hundred four.</summary>
     internal readonly Vector2 EmissiveTexCoord;
+    /// <summary>Specular-color coordinates at byte offset one hundred twelve.</summary>
+    internal readonly Vector2 SpecularColorTexCoord;
 }

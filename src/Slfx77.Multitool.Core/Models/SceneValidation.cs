@@ -148,8 +148,8 @@ public static class SceneValidation
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
-            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero))
-                Fail("An unlit material cannot carry lighting maps or active emission.");
+            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero || material.SpecularColorFactor != Vector3.One))
+                Fail("An unlit material cannot carry lighting maps, active specular color or emission.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
@@ -158,10 +158,14 @@ public static class SceneValidation
                                                        || !IsUnitFactor(material.EmissiveFactor.Z)
                                                        || !float.IsFinite(material.NormalScale))
                 Fail("Material factors require finite values, and unit range where the format defines one.");
+            if (!IsFinite(material.SpecularColorFactor) || material.SpecularColorFactor.X < 0 ||
+                material.SpecularColorFactor.Y < 0 || material.SpecularColorFactor.Z < 0)
+                Fail("Specular color factors must be finite and nonnegative.");
             RequireBinding(document, material.Texture, "material");
             RequireBinding(document, material.NormalTexture, "material normal");
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");
             RequireBinding(document, material.SpecularTexture, "material specular");
+            RequireBinding(document, material.SpecularColorTexture, "material specular color");
             RequireBinding(document, material.OcclusionTexture, "material occlusion");
             RequireBinding(document, material.EmissiveTexture, "material emissive");
         }
@@ -194,6 +198,7 @@ public static class SceneValidation
             RequireTextureCoordinates(primitive, source.NormalTexture);
             RequireTextureCoordinates(primitive, source.MetallicRoughnessTexture);
             RequireTextureCoordinates(primitive, source.SpecularTexture);
+            RequireTextureCoordinates(primitive, source.SpecularColorTexture);
             RequireTextureCoordinates(primitive, source.OcclusionTexture);
             RequireTextureCoordinates(primitive, source.EmissiveTexture);
         }

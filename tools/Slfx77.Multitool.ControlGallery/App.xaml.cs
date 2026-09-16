@@ -95,6 +95,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], textureCoordinatesOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-mip-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], mipmapsOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-specular-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], specularOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-buffer-probe"
                 ? new Rendering.SceneBufferProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"

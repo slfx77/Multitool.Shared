@@ -13,8 +13,9 @@ internal readonly struct SceneTextureCoordinateSelection
     private readonly IReadOnlyList<Vector2>? _metallicRoughness;
     private readonly IReadOnlyList<Vector2>? _specular;
     private readonly IReadOnlyList<Vector2>? _emissive;
+    private readonly IReadOnlyList<Vector2>? _specularColor;
 
-    /// <summary>Borrows the six map domains from one validated primitive and its exact material.</summary>
+    /// <summary>Borrows the seven map domains from one validated primitive and its exact material.</summary>
     /// <param name="primitive">The source geometry whose extra UV sets match its complete vertex domain.</param>
     /// <param name="material">The bound material, or null for the native default surface.</param>
     /// <exception cref="InvalidDataException">A binding names an absent or negative coordinate set.</exception>
@@ -26,16 +27,18 @@ internal readonly struct SceneTextureCoordinateSelection
         _metallicRoughness = Resolve(primitive, material?.MetallicRoughnessTexture);
         _specular = Resolve(primitive, material?.SpecularTexture);
         _emissive = Resolve(primitive, material?.EmissiveTexture);
+        _specularColor = Resolve(primitive, material?.SpecularColorTexture);
     }
 
-    /// <summary>Reads the six independently selected coordinates for the original vertex identity.</summary>
+    /// <summary>Reads the seven independently selected coordinates for the original vertex identity.</summary>
     /// <param name="vertexIndex">The original vertex index in each validated parallel domain.</param>
     /// <param name="primary">That vertex's unchanged primary coordinates.</param>
     /// <returns>One fixed-size value retaining authored coordinates, including values outside [0,1].</returns>
     internal SceneGpuTextureCoordinates Read(int vertexIndex, Vector2 primary) => new(
         _baseColor?[vertexIndex] ?? primary, _normal?[vertexIndex] ?? primary,
         _occlusion?[vertexIndex] ?? primary, _metallicRoughness?[vertexIndex] ?? primary,
-        _specular?[vertexIndex] ?? primary, _emissive?[vertexIndex] ?? primary);
+        _specular?[vertexIndex] ?? primary, _emissive?[vertexIndex] ?? primary,
+        _specularColor?[vertexIndex] ?? primary);
 
     /// <summary>Finds an authored side channel while keeping the UV0 fast path free of per-vertex searches.</summary>
     /// <param name="primitive">The source primitive borrowing no mutable coordinate arrays.</param>

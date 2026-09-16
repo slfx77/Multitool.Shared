@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Exact 48-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
+/// <summary>Exact 50-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
 /// <remarks>The renderer supplies finite, coherent values. The matrix uses System.Numerics row-vector
 /// order; light direction is already normalized by the renderer. No intensity, color conversion,
 /// normalization or material fallback is introduced by this value type.</remarks>
@@ -11,33 +11,36 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal readonly struct SceneShaderConstants
 {
     /// <summary>The exact root-constant count, independent of descriptor-table parameters.</summary>
-    internal const uint DwordCount = 48;
+    internal const uint DwordCount = 50;
     /// <summary>The exact native constant payload size.</summary>
-    internal const int ByteLength = 192;
+    internal const int ByteLength = 200;
 
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
     /// <param name="baseColor">Linear RGBA material factor multiplied by vertex color and sampled texture.</param>
     /// <param name="lightDirectionAndIntensity">Normalized direction toward the light in XYZ; explicit intensity in W.</param>
-    /// <param name="ambientColor">Explicit linear RGB ambient contribution; W is reserved and ignored.</param>
+    /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">Alpha mode 0/1/2/3, mask cutoff, unlit 0/1 and undefined-normal 0/1.</param>
     /// <param name="maps">Normal enabled, normal XY scale, occlusion enabled and occlusion strength.</param>
     /// <param name="pbr">Lighting model, metalness, roughness and dielectric specular strength.</param>
     /// <param name="view">Eye position with W=1 for perspective, or direction toward the viewer with W=0 for orthographic.</param>
-    /// <param name="emission">Linear emissive RGB and map-enable bits: metallic-roughness 1, specular 2, emissive 4.</param>
+    /// <param name="emission">Linear emissive RGB and map bits: metallic-roughness 1, specular strength 2, emissive 4, specular color 8.</param>
+    /// <param name="specularColor">Linear dielectric specular color, defaulting to white; red occupies ambient W.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
-        Vector4 pbr = default, Vector4 view = default, Vector4 emission = default)
+        Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
         LightDirectionAndIntensity = lightDirectionAndIntensity;
-        AmbientColor = ambientColor;
+        var color = specularColor ?? Vector3.One;
+        AmbientColor = new Vector4(ambientColor.X, ambientColor.Y, ambientColor.Z, color.X);
         Flags = flags;
         Maps = maps;
         Pbr = pbr;
         View = view;
         Emission = emission;
+        SpecularColorGB = new Vector2(color.Y, color.Z);
     }
 
     /// <summary>Row-major matrix at byte offset zero, occupying sixteen DWORDs.</summary>
@@ -46,7 +49,7 @@ internal readonly struct SceneShaderConstants
     internal readonly Vector4 BaseColor;
     /// <summary>World light direction and explicit intensity at byte offset eighty.</summary>
     internal readonly Vector4 LightDirectionAndIntensity;
-    /// <summary>Linear ambient RGB and reserved W at byte offset ninety-six.</summary>
+    /// <summary>Linear ambient RGB and specular color red at byte offset ninety-six.</summary>
     internal readonly Vector4 AmbientColor;
     /// <summary>Alpha mode, cutoff, unlit and undefined-normal flags at byte offset one hundred twelve.</summary>
     internal readonly Vector4 Flags;
@@ -58,4 +61,6 @@ internal readonly struct SceneShaderConstants
     internal readonly Vector4 View;
     /// <summary>Linear emission and additional map-enable bits at byte offset 176.</summary>
     internal readonly Vector4 Emission;
+    /// <summary>Linear specular color green and blue at byte offset 192, keeping the root signature within 64 DWORDs.</summary>
+    internal readonly Vector2 SpecularColorGB;
 }

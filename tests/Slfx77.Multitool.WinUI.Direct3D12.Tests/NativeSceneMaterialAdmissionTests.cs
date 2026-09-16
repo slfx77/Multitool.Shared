@@ -18,6 +18,7 @@ public sealed class NativeSceneMaterialAdmissionTests
             LightingModel = SceneLightingModel.MetallicRoughness,
             MetallicFactor = 0.75f, RoughnessFactor = 0.25f, SpecularFactor = 0.5f,
             MetallicRoughnessTexture = binding, SpecularTexture = binding,
+            SpecularColorTexture = binding, SpecularColorFactor = new Vector3(2, 0.25f, 50),
             EmissiveTexture = binding, EmissiveFactor = new Vector3(0.2f),
             NormalTexture = binding, OcclusionTexture = binding
         };
@@ -60,6 +61,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [InlineData("normal", "normal texture mapping")]
     [InlineData("metallic-roughness", "metallic-roughness texture mapping")]
     [InlineData("specular", "specular texture mapping")]
+    [InlineData("specular-color", "specular color texture mapping")]
     public void LightingMapsReportTheirUnsupportedChannel(string channel, string diagnostic)
     {
         var material = WithMap(channel);
@@ -122,6 +124,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [InlineData("MetallicFactor")]
     [InlineData("RoughnessFactor")]
     [InlineData("SpecularFactor")]
+    [InlineData("SpecularColorFactor")]
     public void NondefaultLitFactorsRequireAnotherRenderer(string factor)
     {
         var material = factor switch
@@ -129,6 +132,7 @@ public sealed class NativeSceneMaterialAdmissionTests
             "MetallicFactor" => new SceneMaterial("metal", Vector4.One, unlit: false) { MetallicFactor = 0.5f },
             "RoughnessFactor" => new SceneMaterial("smooth", Vector4.One, unlit: false) { RoughnessFactor = 0.5f },
             "SpecularFactor" => new SceneMaterial("specular", Vector4.One, unlit: false) { SpecularFactor = 0.5f },
+            "SpecularColorFactor" => new SceneMaterial("colored", Vector4.One, unlit: false) { SpecularColorFactor = new Vector3(1, 0, 0) },
             _ => throw new ArgumentOutOfRangeException(nameof(factor))
         };
 
@@ -247,6 +251,7 @@ public sealed class NativeSceneMaterialAdmissionTests
             "normal" => new SceneMaterial("mapped", Vector4.One, unlit: false) { NormalTexture = binding },
             "metallic-roughness" => new SceneMaterial("mapped", Vector4.One, unlit: false) { MetallicRoughnessTexture = binding },
             "specular" => new SceneMaterial("mapped", Vector4.One, unlit: false) { SpecularTexture = binding },
+            "specular-color" => new SceneMaterial("mapped", Vector4.One, unlit: false) { SpecularColorTexture = binding },
             "occlusion" => new SceneMaterial("mapped", Vector4.One, unlit: false) { OcclusionTexture = binding },
             _ => throw new ArgumentOutOfRangeException(nameof(channel))
         };

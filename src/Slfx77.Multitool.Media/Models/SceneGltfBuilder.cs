@@ -155,8 +155,9 @@ public static class SceneGltfBuilder
             if (source.Unlit) material.InitializeUnlit();
             else
             {
-                // Preserve existing Lambert export; explicit PBR also retains a scalar-only specular override.
-                var hasSpecular = source.SpecularTexture is not null ||
+                // Preserve existing Lambert scalar-only export; explicit color always requires its extension.
+                var hasSpecular = source.SpecularTexture is not null || source.SpecularColorTexture is not null ||
+                    source.SpecularColorFactor != Vector3.One ||
                     source.LightingModel == SceneLightingModel.MetallicRoughness && source.SpecularFactor != 1;
                 if (!hasSpecular) material.InitializePBRMetallicRoughness();
                 else material.InitializePBRMetallicRoughness("Specular");
@@ -183,6 +184,10 @@ public static class SceneGltfBuilder
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
                     if (source.SpecularTexture is { } specularBinding)
                         Bind(model, document, specular, specularBinding);
+                    var specularColor = material.FindChannel("SpecularColor")!.Value;
+                    specularColor.Color = new Vector4(source.SpecularColorFactor, 1);
+                    if (source.SpecularColorTexture is { } colorBinding)
+                        Bind(model, document, specularColor, colorBinding);
                 }
                 if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero)
                 {

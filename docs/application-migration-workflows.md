@@ -66,7 +66,30 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active material-coordinate batch is AWE `895b227` / Shared `9ede5ed`.
+The active mip-filtering batch is AWE `b9a4401` / Shared `39ffb34`. Shared preserves
+all four authored glTF mip minification modes and independent magnification.
+Bounded, cancellable RGBA generation weights odd edges and filters sRGB color in
+linear light, with linear data/alpha. Color/data uses share the CPU base but retain
+separate lower chains within native budgets. Existing `Automatic`, `Nearest` and
+`Linear` remain at mip 0, preserving AWE's atlas behavior. Authored DDS/compressed
+mip adapters, colored specular and game extensions remain open.
+
+Sixteen Core checks pass at `48ae646`; 82 Media and 39 native checks pass at
+`b8f94d1`. Nine initial Media failures were malformed new PNG fixtures and pass
+after encoder correction. At the built `b8f94d1` Gallery, `MaterialMipPixels01`
+passes 18 GPU cases with distinct fractional-LOD colors, and
+`MaterialMipUvRegression01` passes 19 previous UV cases. That build has five
+existing warnings and two new warnings, fixed by the private type/static-helper
+cleanup in `39ffb34`. Final AWE `MaterialMipGuiBuild01` passes at `b9a4401` /
+`39ffb34` with 39 existing warnings and zero errors. The portable AWE build passes
+with 26 existing warnings and zero errors; its five GLB preparation tests pass.
+`MaterialMipModelsGui01` passes actual Models presentation, cached thumbnails,
+mode/search and camera retention, Settings stop/reset and return, and preference
+restoration. The inspected window shows the filtered surface and native controls.
+Exit is zero, graphics leases return to zero and owner cleanup has no failures.
+Broader rendering and release acceptance remain open.
+
+The preceding material-coordinate batch is AWE `895b227` / Shared `9ede5ed`.
 Shared preserves consecutive additional UV sets and each of the six material
 bindings through GLB import/export and native rendering. Missing selected sets
 are rejected; authored tangents remain intact without new tangent generation.
@@ -284,8 +307,10 @@ Window visual acceptance remains open: even Settings captures contain only a bla
 initial WGC frame, including across a two-second pane transition. WORKING-STATE.md
 records the exact commits and the pending environment/visual check. Additional
 UVs were a gap at that checkpoint; the current batch above adds shared support.
-Authored mip filtering, colored specular and unsupported extensions remain explicit
-gaps; this does not finish native rendering or AWE's migration.
+Mip filtering was also a gap at that checkpoint; the current batch above adds
+the glTF sampler modes. Authored DDS/compressed mip adapters, colored specular and
+unsupported extensions remain gaps; this does not finish native rendering or
+AWE's migration.
 
 The preceding structured-details batch moves AWE Scripts properties, references and
 decoded text into Shared's native virtualized `StructuredDetailsView`. AWE retains

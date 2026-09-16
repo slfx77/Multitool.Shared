@@ -13,14 +13,17 @@ file assignments.
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `9ede5ed`, branch `work/video-batch-v1`; committed and clean | Scene texture-coordinate contracts, GLB import/export, native vertex staging/shader and focused fixtures |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `895b227`, branch `migration/foundation-integration-v1`, Shared pin `9ede5ed`; committed and clean | Adoption of shared independent material UV sets |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `39ffb34`, branch `work/video-batch-v1`; committed and clean | Sampler contracts, GLB filtering mappings, `RgbaMipChain`, native mip preparation/upload and focused fixtures |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b9a4401`, branch `migration/foundation-integration-v1`, Shared pin `39ffb34`; committed and clean | Adoption of shared explicit mip filtering |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active material-coordinate batch is committed at AWE `895b227` / Shared
-`9ede5ed`. Focused Core, Media and native checks, both Windows Release builds and
-GPU pixel checks pass. Actual AWE mixed-UV Models interaction and scoped visual
-inspection pass. Continue the remaining AWE native-viewer fidelity and operation
+The active mip-filtering batch is committed at AWE `b9a4401` / Shared `39ffb34`.
+Focused checks, the Gallery and final AWE builds and actual GPU mip/UV checks pass
+at the source checkpoints below. Actual mipped Models interaction and scoped
+visual inspection pass on the final AWE payload.
+The preceding material-coordinate batch at `895b227` / `9ede5ed` passes
+focused checks, both builds, GPU expectations and scoped actual Models visual
+interaction. Continue the remaining AWE native-viewer fidelity and operation
 checklist; the overall six-milestone goal remains active.
 The preceding OMT metadata batch at `6c41fc1` / `9376195` passes ten
 focused checks, both builds, exact built-CLI output comparison and scoped Models
@@ -63,7 +66,36 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: independent material texture coordinates.** Normalized scenes,
+**Active batch: mipmapped filtering.** Shared preserves all four authored glTF
+mip minification modes independently of magnification. `RgbaMipChain` includes
+odd edge area, averages sRGB RGB in linear light and keeps data/alpha linear.
+Color/data uses of one image share the CPU base and retain distinct lower chains;
+preflight and generation are bounded and cancellable, with native CPU/GPU budgets
+enforced before allocation. `Automatic`, `Nearest` and `Linear` retain mip 0,
+preserving AWE's atlas behavior. Native upload uses BMT's documented reference
+while retaining Shared's queue/lifetime; the generator is independently written.
+Provenance is updated without a new license. Authored DDS/compressed mip adapters,
+colored specular and game extensions remain outside this increment.
+
+Sixteen Core checks pass at `48ae646`; 82 Media and 39 native checks pass at
+`b8f94d1`. The first Media run passed 73 of 82; nine new cases had an invalid PNG
+CRC, corrected with encoder-produced fixtures. `MaterialMipPixels01` passes 18
+GPU cases, including distinct fractional-LOD colors, and `MaterialMipUvRegression01`
+passes all 19 previous UV cases. Both use the Gallery built at `b8f94d1`, with
+seven warnings and zero errors; `39ffb34` changes only a private dictionary type
+and a static row-copy helper to fix its two new warnings. Budget coverage rejects
+339 bytes for a required 340 before GPU allocation. Final AWE
+`MaterialMipGuiBuild01` passes at `b9a4401` / `39ffb34` with 39 existing warnings
+and zero errors. `MaterialMipAweBuild01` passes with 26 existing warnings and zero
+errors, and all five GLB preparation tests pass. `MaterialMipModelsGui01` passes
+actual Models presentation, cached-thumbnail generation, List/Thumbnail/search
+and camera retention, Settings stop/reset and return. The inspected window shows
+the filtered surface and native controls from the existing Back view. Preferences
+are restored, shutdown exits zero, graphics leases return to zero and owner
+cleanup reports no failures. Authored source mip payloads, broader renderer
+fidelity and release acceptance remain open.
+
+**Previous batch: independent material texture coordinates.** Normalized scenes,
 GLB import/export and native rendering preserve consecutive authored UV1 and
 higher sets, with independent selections for all six material texture bindings.
 Current files are `Core/Models/SceneTextureCoordinates.cs`, scene validation,
@@ -92,8 +124,9 @@ and graphics leases return to zero with no owner-cleanup failures. The inspected
 window shows the mixed-UV surface and native controls. GUI01 passed interaction
 but the default camera viewed the back of this one-sided triangle; GUI02 uses the
 existing Back view to see its front, on the unchanged source and application.
-This is scoped surface/consumer acceptance. Broader game adapters, authored mip
-filtering, colored specular, renderer fidelity and release gates remain open.
+This is scoped surface/consumer acceptance. Mip filtering remained open at that
+checkpoint; the current batch above adds it. Broader game adapters, colored
+specular, renderer fidelity and release gates remain open.
 
 **Previous batch: OMT metadata streaming.** Models discovery and container
 expansion now use the existing stream directory reader instead of reading the

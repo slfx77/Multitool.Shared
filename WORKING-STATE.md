@@ -9,15 +9,26 @@ six-milestone plan, including TB1–TB6, after reviewing Claude's handoff. The
 One coordinating session owns implementation; supporting agents have separate
 file assignments.
 
+**Latest completed increment: bounded AWE Audio playback.** The checkpoint is AWE
+`058e209` / Shared `30720e6`. Current files are AWE `AudioTab.xaml.cs`,
+`AudioPreviewOperation`, `AudioPreviewSelection`, `AweOperations` and
+`WaveLoopRenderer`, plus Shared `PreparedMediaFile`, `PreparedMediaWriteStream`
+and `PreparedMediaFileLease`. Focused checks, builds and actual Audio interaction
+and file-lifetime checks pass. Next are remaining AWE details/localization,
+native-viewer fidelity and operation adoption; the broader program remains open.
+
 ## Active checkouts
 
 | Location | Current checkpoint | Latest component files |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `39ffb34`, branch `work/video-batch-v1`; committed and clean | Sampler contracts, GLB filtering mappings, `RgbaMipChain`, native mip preparation/upload and focused fixtures |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b9a4401`, branch `migration/foundation-integration-v1`, Shared pin `39ffb34`; committed and clean | Adoption of shared explicit mip filtering |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `30720e6`, branch `work/video-batch-v1`; committed and clean | Bounded prepared-media producer, file leases and focused cleanup/lifetime tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `058e209`, branch `migration/foundation-integration-v1`, Shared pin `30720e6`; committed | Registered audio preparation, retained selection/native files, streamed loop rendering and Audio pane integration; corrected test fixtures and GUI annotations |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application workflow/component ledgers |
 
-The active mip-filtering batch is committed at AWE `b9a4401` / Shared `39ffb34`.
+The bounded Audio increment at `058e209` / `30720e6` passes focused Shared/AWE
+checks, both builds and scoped actual UIA/file-lifetime acceptance. This run does
+not establish waveform pixel appearance or complete AWE migration.
+The preceding mip-filtering batch is AWE `b9a4401` / Shared `39ffb34`.
 Focused checks, the Gallery and final AWE builds and actual GPU mip/UV checks pass
 at the source checkpoints below. Actual mipped Models interaction and scoped
 visual inspection pass on the final AWE payload.
@@ -66,7 +77,39 @@ source. Core, Media, WinUI and DevTools are projects within the tracked Shared
 repository. Main's preexisting `LICENSE.BMT.txt` deletion remains untouched.
 Routine full backups, new clones, worktrees and payload copies remain suspended.
 
-**Active batch: mipmapped filtering.** Shared preserves all four authored glTF
+**Completed increment: bounded selected audio and loop previews.** The registered AWE
+operation streams exact loose/container/recovered sound occurrences into Shared
+prepared files and parses metadata from those same bytes. Audio keeps the original
+file across loop toggles; native playback, loop rendering and independent waveform
+cursors retain their required ownership. Shared's producer enforces exact length,
+cancellation and cleanup; file leases keep retired selections alive until readers
+finish. AWE's loop writer uses one 64 KiB buffer and sequential output instead of
+allocating an expanded RIFF. The existing byte-returning loop API remains for
+compatibility; this increment targets the actual Audio preparation/playback path.
+
+At Shared `30720e6`, `AudioBoundedCoreBuild01` passes and `AudioBoundedCoreTests01`
+passes all 40 focused checks. The first AWE run at `cf80ce6` had 56 passes, six
+new-fixture failures and three explicit skips: the sequential-output fake denied
+the virtual `MemoryStream.Length` used by its own base writer. AWE `b2c94ac`
+changes only two test files, correcting that fixture and asynchronous cancellation.
+`AudioBoundedAweBuild02` passes with 26 existing warnings, zero errors and no
+changed-file diagnostic; `AudioBoundedAweTests02` passes 62 checks with three
+existing explicit skips. The first Windows build had 13 existing warnings and
+two new unnecessary-null-annotation diagnostics. Removing only those annotations
+at `058e209` gives final `AudioBoundedGuiBuild02`: 13 existing warnings, zero errors
+and no new diagnostics. `AudioPreviewGui03` passes on that final payload: the
+12-second mono original plays/seeks, the 306-second loop seeks to 153 seconds,
+and loop toggles preserve the original 96,158-byte file's hash, length and timestamp.
+Turning loops off retires the 2,448,044-byte derived file. Settings stops/resets
+playback while retaining row/control instances; refresh retires old inputs and
+loads a distinct seven-second stereo replacement. Exit is zero, with all three
+observed prepared files and directories removed. GUI01/02 required helper-only
+corrections for a collapsed group and full filename selection; production was
+unchanged. This is UIA/file-lifetime evidence, not waveform pixel acceptance.
+Continue remaining AWE details/localization, fidelity and operations; broader
+media, platform and release gates remain open.
+
+**Previous batch: mipmapped filtering.** Shared preserves all four authored glTF
 mip minification modes independently of magnification. `RgbaMipChain` includes
 odd edge area, averages sRGB RGB in linear light and keeps data/alpha linear.
 Color/data uses of one image share the CPU base and retain distinct lower chains;

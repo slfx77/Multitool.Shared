@@ -66,7 +66,29 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The active mip-filtering batch is AWE `b9a4401` / Shared `39ffb34`. Shared preserves
+The completed bounded Audio increment is AWE `058e209` / Shared `30720e6`. AWE's registered
+`AudioPreviewOperation` and `AudioPreviewSelection` retain exact prepared source
+bytes and metadata; `AudioTab` reuses the original file across loop toggles.
+`WaveLoopRenderer.WriteAsync` uses bounded reads and sequential output. Shared's
+`PreparedMediaFile` producer enforces length/cancellation and cleanup, while file
+leases retain selections through native playback and independent waveform reads.
+The existing byte-returning loop API remains; this change targets Audio playback.
+
+Shared's Release build and 40 focused checks pass at `30720e6`. The initial AWE
+run at `cf80ce6` had 56 passes, six new test-fake failures and three explicit skips.
+The test-only correction at `b2c94ac` leaves production unchanged; its portable
+build passes with 26 existing warnings and zero errors, and 62 checks pass with
+three existing explicit skips. `058e209` only removes two unnecessary GUI null
+annotations; final `AudioBoundedGuiBuild02` passes with 13 existing warnings,
+zero errors and no new diagnostics. `AudioPreviewGui03` passes on the final build:
+original/306-second loop playback and seeking, unchanged original bytes through
+loop toggles, derived-file retirement, Settings stop/reset with retained controls,
+and source refresh to a distinct stereo sound. Exit is zero and all three observed
+prepared files/directories are removed. This is scoped UIA/file-lifetime evidence;
+waveform pixels were not reviewed. Next are remaining AWE details/localization,
+fidelity and operations; broader migration and release gates remain open.
+
+The preceding mip-filtering batch is AWE `b9a4401` / Shared `39ffb34`. Shared preserves
 all four authored glTF mip minification modes and independent magnification.
 Bounded, cancellable RGBA generation weights odd edges and filters sRGB color in
 linear light, with linear data/alpha. Color/data uses share the CPU base but retain
@@ -925,7 +947,7 @@ not automatically duplication to remove.
 | Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
 | Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
 | Added thumbnail modes and search | Extend the accepted image gallery with shared List/Thumbnail modes, full metadata tooltips and persistent caching; adopt artwork/posters and actor adapters where supported | Adopt the same modes, search and cache for supported image/audio/video and actor browsers | Adopt shared modes and resolved idle portraits, retaining actor equipment, label and dump-offset identity | Adopt supported image/audio modes and visibility-only search; preserve category export-check semantics |
-| Audio and video | Audio/Archive/Scripts shared ownership accepted; bounded verified dialogue preparation/export and shared waveform pass focused, actual lifecycle and scoped visual checks at `59d7bfa` / `9376195`. Retain loop/identity semantics and finish remaining buffering | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
+| Audio and video | Audio/Archive/Scripts shared ownership accepted; bounded dialogue and shared waveform checks pass at `59d7bfa` / `9376195`. Selected Audio and loop preparation at `058e209` / `30720e6` pass focused checks and actual UIA/file-lifetime acceptance, retaining original bytes through loop toggles. Remaining callers, visual coverage and backend semantics stay open | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; Scripts passes scoped rendering, seeking and retirement at `59d7bfa` / `9376195`. Complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; map-inspector and scoped Scripts waveform GUI acceptance pass. Finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |

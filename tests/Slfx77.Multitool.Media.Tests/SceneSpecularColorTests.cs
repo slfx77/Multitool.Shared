@@ -118,7 +118,7 @@ public sealed class SceneSpecularColorTests
         });
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(source), root =>
         {
-            root["extensionsUsed"]!.AsArray().Add("KHR_materials_unlit");
+            root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("KHR_materials_unlit"));
             root["materials"]![0]!["extensions"]!["KHR_materials_unlit"] = new JsonObject();
         });
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, "unlit-color",

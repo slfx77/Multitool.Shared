@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `aeada2b`, retaining Shared `2460226`, adapts supported recovered geometry and
+duplicate animation labels to the shared GLB writer. Application adapters retain
+triangle/vertex provenance and browser/CLI name policies; native files retain
+full bindings and independent clip indices. All 277 affected consumer tests and
+portable/Windows GUI Release builds pass. This adds no Shared writer or API. Incomplete attribute
+defaulting, unadapted producers and specialized compatibility output still retain
+application code; writer retirement is unfinished. Final build evidence is in
+[the active-work record](../WORKING-STATE.md).
+
 Shared `2460226` implements per-clip post-TRS affine bases, bounded pose evaluation,
 layer composition and exact versioned GLB round-trip. AWE `7418641` adopts these
 for GR2 root/model placement while retaining browser/CLI compatibility projection

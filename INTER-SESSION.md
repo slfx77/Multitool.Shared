@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2460226`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `7418641`, Shared pin `2460226` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2460226`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `aeada2b`, Shared pin `2460226` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,19 +22,17 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: AWE `7418641`, Shared `2460226`; both checkouts clean.
-- Shared API: `SceneAnimation` has optional trailing `transformBases` and owned
-  `TransformBases`; new `SceneTransformBasis(NodeIndex, PostTransform)` applies
-  affine placement after sampled TRS. Core validation/pose mixing and Media
-  native GLB import/export preserve it through `multitoolTransformBases` v1.
-  Existing callers keep their behavior. Strict interchange requires explicit
-  sidecar intent for this extension. No BMT adoption or pin change is requested.
-- AWE's GR2 reader uses this for exact model/root placement, retaining separate
-  browser/CLI projection and failure behavior. Sparse tracks, placement flags,
-  singular placements and skeleton forests have focused source-format coverage.
-- Validation: 105 Core, 141 Media and 255 AWE tests pass; Shared and AWE portable
-  Release and AWE Windows GUI Release pass. This is not new desktop interaction
-  or private-corpus rendering acceptance. Details: [working state](WORKING-STATE.md).
+- Completed checkpoint: AWE `aeada2b`, unchanged Shared `2460226`; both checkouts clean.
+- AWE files: `AweExportGeometry`, `AweExportAnimationClips`, `ModelNeutralSceneAdapter`,
+  `GltfModelExporter` and focused export tests. Supported damaged triangles and
+  duplicate clip names now use the shared writer. Browser/CLI compatibility and
+  matrix ambiguity errors remain; native files retain independent clip identities
+  and complete skin weights. Recovery metadata preserves original index mappings.
+- Shared API and pin unchanged. The preceding `SceneTransformBasis` integration
+  remains intact. No BMT adoption or pin change is requested.
+- Validation: all 277 affected AWE tests and portable/Windows GUI Release builds
+  pass, with the prior 26/13 warnings. No new desktop or private-corpus rendering
+  acceptance is claimed. Details: [working state](WORKING-STATE.md).
 - Active shared source claims: none after this committed increment. Next AWE
   work remains writer compatibility/retirement and broader rendering/domain
   integration; the full completion plan remains active.

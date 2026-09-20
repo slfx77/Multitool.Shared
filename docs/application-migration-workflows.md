@@ -72,7 +72,20 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current Granny placement increment is AWE `7418641` / Shared `2460226`.
+The current export increment is AWE `aeada2b` / unchanged Shared `2460226`.
+Supported damaged-triangle/empty-primitive recovery now feeds the shared writer,
+retaining complete skin/morph attributes and original-index provenance. Standard
+duplicate labels retain browser/CLI merging and ordering; generated native files
+keep indexed clip identities and full bindings through a separate successful cache.
+Ambiguous matrix labels retain their browser/CLI errors while native files use
+Shared's indexed protocol. All 277 affected tests and both portable and Windows
+GUI Release builds pass, with the prior 26/13 warnings. Exact source and evidence
+are tracked in [WORKING-STATE.md](../WORKING-STATE.md).
+The retained writer still serves incomplete attributes, unadapted producers,
+browser skin projection and legacy rest-transform policies. Native validation,
+remaining migration gates and corpus/rendered acceptance are unchanged.
+
+The preceding Granny placement increment is AWE `7418641` / Shared `2460226`.
 The shared scene pipeline now applies exact per-clip affine bases after TRS
 sampling, retains quaternion interpolation, blends complete affine contributions
 where required and round-trips the versioned `multitoolTransformBases` protocol.
@@ -106,9 +119,9 @@ synthetic records and independent rest/animation points through production
 readers, native preparation, browser/CLI and generated-file output. They also
 cover stored-inverse tolerance and exported limitation provenance. Receipts are
 `AweGrannyBind*` in the existing ignored output directory. New private-corpus and
-rendered comparison remain acceptance gaps. Duplicate clip names,
-damaged-triangle recovery and broader interchange/application writer retirement
-also remain outstanding.
+rendered comparison remain acceptance gaps. Duplicate clip names and damaged
+triangles were still writer gaps at that checkpoint; the current increment above
+adopts supported cases. Broader interchange/application writer retirement remains open.
 
 The preceding rest/implicit-scene increment is AWE `fac321b` / unchanged Shared `21a4de7`.
 Generated prepared GUI exports now use the existing exact native rest-matrix

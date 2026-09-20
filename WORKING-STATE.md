@@ -23,27 +23,25 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: Granny model placement and root animation
+## Current increment: recovered geometry and independent animation clips
 
-AWE `7418641`, adopting Shared `2460226`, retains full GR2 model placement and
-composes animated root transforms in their authored group space. Shared now
-applies `SceneTransformBasis` after sampling local TRS, preserving quaternion
-interpolation without baking rotation into interpolated matrix keys. Clips with
-bases blend complete affine samples; existing clips retain their component blend
-behavior. Native GLB files round-trip this through `multitoolTransformBases` v1.
-Strict interchange rejects the extension unless its sidecar policy is selected.
+AWE `aeada2b`, retaining Shared `2460226`, uses the shared GLB writer for supported
+damaged-triangle recovery and duplicate clip names. Its export adapter removes
+invalid triangles and empty primitives, compacts complete skin/morph attributes
+together, and records original triangle/vertex identities without mutating the
+source. Native source validation remains strict. Empty recovered output and
+incomplete-triangle failures retain their existing behavior.
 
-AWE keeps historical browser/CLI root projections and failures separate from
-native playback. Equal singular placements need no inverse; an unsolvable unequal
-placement remains an explicit native limitation. Empty root records and absent
-records remain distinct. Model placement now honors presence flags, matching the
-animation group reader; multi-root skeletons omit an invalid single-root hint.
-These are explicit source-fidelity repairs, not new game-format coverage.
+Browser/CLI output retains name-based standard clip merging, last-authored keys,
+ordering and ambiguous matrix-name errors. Generated native files preserve
+independent indexed clips and full skin weights, even after warming the browser
+cache. Those files omit the ambiguous name-based AWE matrix alias while retaining
+the canonical indexed Shared protocol. No Shared API or pin changed.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `7418641`, `migration/foundation-integration-v1`; Shared pin `2460226` | `Gr2ModelBuilder`, `GrannyBindCompatibility`, skeletal animation/adaptation/export contracts and Granny placement fixtures/tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | Core `SceneTransformBasis`, animation validation/evaluation/mixing and bounded workspace; Media native GLB protocol and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `aeada2b`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweExportGeometry`, `AweExportAnimationClips`, `ModelNeutralSceneAdapter`, `GltfModelExporter` and focused recovery/clip/prepared-export tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | No source changes in this increment |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -52,21 +50,28 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-Shared Release builds and 105 Core / 141 Media focused tests pass at `2460226`.
-AWE portable and Windows GUI Release builds and 255 affected tests pass at
-`7418641` / `2460226`, with 26 and 13 existing warnings respectively, zero errors
-and no skipped tests. Four new analyzer findings from `f884d2c` were corrected
-before this final pass. Shared builds report 41 Core-test and 69 Media-test
-warnings; no new warning names a transform-basis implementation or test.
-Checks include independent between-key geometry, skinned/rigid attachments,
-flags, empty/absent/split root records, singular placement, multi-root skeletons,
-layer mixing, cancellation, bounded workspace, malformed metadata and exact files.
-Receipts are `SharedTransformBasis*` and `AweRootPlacement*` under main's ignored
-`TestOutput/archive-waveform-20260914/`. Both implementation checkouts are clean.
+AWE portable and Windows GUI Release builds and all 277 affected tests pass at
+`aeada2b` / `2460226`, with 26/13 existing warnings, zero errors and no skipped
+tests. The first run at `99a7290` passed
+276 tests; its remaining test used newly supported duplicate names as a failure
+fixture. It now tests the retained incomplete-skin limitation without weakening
+output-preservation assertions. Nineteen new analyzer findings were corrected.
+Checks include legacy-writer comparisons, independent animated world positions,
+five/ten-influence skins, morph compaction, empty parents, source/cache retention,
+indexed matrix clips, cancellation and preserved output after failure.
+Receipts are `AweRecoveryClip*` under main's ignored
+`TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
+unchanged; unrelated suites were not repeated. Both implementation checkouts are clean.
 No new desktop, private-corpus or retained-browser rendered parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `7418641` / Shared `2460226` integrated exact GR2 model/root placement through
+post-TRS `SceneTransformBasis`, preserving between-key rotations and native GLB
+round-trip. Browser/CLI projection and failure policies remain separate. Its 105
+Core, 141 Media and 255 AWE tests and Release builds passed (`SharedTransformBasis*`,
+`AweRootPlacement*`). Unequal unsolvable singular placement remains unsupported.
 
 AWE `28ce578` / Shared `21a4de7` preserved original Granny 1/2 bone matrices,
 inverse binds and rigid attachments with separate browser/CLI compatibility.
@@ -115,16 +120,16 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Continue removing the application writer by normalizing its rest-matrix,
-duplicate-clip-name and recovery behavior for Shared. This must preserve
-complete influences when those cases occur together. Preserve successful outputs,
-source identities and CLI behavior, recording deliberate fidelity repairs.
+Continue removing the application writer for remaining unadapted source semantics,
+incomplete attribute defaulting, retained browser four-slot skin projection and
+nonportable legacy rest transforms. Preserve successful outputs, source identities
+and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
 its migration is unfinished.
 
 Original bone-bind preservation and GR2 affine root-placement integration are
-implemented. Duplicate clip names, damaged-triangle recovery and broader
-application writer retirement remain open. The existing
+implemented. Supported duplicate clip names and damaged-triangle recovery now use
+Shared; broader application writer retirement remains open. The existing
 private-corpus shear-export result remains historical compatibility evidence;
 new synthetic source-record checks do not replace corpus/rendered acceptance.
 Shared validation remains strict.

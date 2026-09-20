@@ -9649,7 +9649,7 @@
     },
     {
       "id": "G-WORKSPACE-RESTORE",
-      "finding": "Same-source reload can restore the prior primary record source and retain load order. Reconcile this retained behavior with the explicit saved-workspace-only restoration requirement before replacing it.",
+      "finding": "Policy reconciled by the owner on September 20: same-source reload retains the primary record source and load order within the current session. Restoration across sessions requires an explicitly saved workspace. Preserve this distinction during shared workflow adoption; this policy decision does not establish new runtime acceptance.",
       "files": [
         "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
         "src/BethesdaMultitool/App/Tabs/SingleFile/SingleFileTab.LoadOrder.cs"
@@ -9697,7 +9697,7 @@
     },
     {
       "id": "G-POLICY",
-      "finding": "Reconcile input-dependent destinations and saved-workspace selection policy with actual source; see G-CLASSIC-MAPS and G-WORKSPACE-RESTORE."
+      "finding": "Verify input-dependent destinations against actual source (G-CLASSIC-MAPS) and preserve the owner-confirmed distinction between in-session reload retention and explicit saved-workspace restoration (G-WORKSPACE-RESTORE)."
     },
     {
       "id": "G-STREAM",

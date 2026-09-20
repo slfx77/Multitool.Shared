@@ -16,14 +16,25 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `17fe1d1` adopts complete skin bindings for generated GUI exports using the
+existing Shared writer at `3820322`. Presentation material intent and browser
+compatibility are separate choices; additive art and original GLB bytes remain
+unchanged. Ordinary inputs reuse their cache, while extended bindings retain at
+most one separate successful file representation. The existing operation handles
+selected and deferred GUI requests. The 113 focused consumer checks pass, including
+native reopening, independent deformation expectations and cache/cancellation
+behavior. Remaining incompatible source combinations report failure rather than
+silently discarding weights. Scene union and other writer retirement work remain
+open in the [application checklist](application-migration-workflows.md).
+
 Shared `3820322` adds explicit matrix-sidecar interchange using the existing
 matrix writer. Standard bind geometry remains available without reading extras;
 complete matrix playback uses the embedded versioned protocol. Strict interchange
 and nonportable rest rejection remain unchanged. AWE `6f8835e` adopts it for
 supported Granny document disk exports with legacy aliases and additive-artwork
 preparation. Its disk path also retains all skin-influence sets, including sets
-beyond the first two. Prepared GUI exports retain their existing byte policy and
-need separate full-influence adoption. Shared's 98 and AWE's 130 focused checks
+beyond the first two. Prepared GUI exports retained their byte policy at that
+checkpoint. Shared's 98 and AWE's 130 focused checks
 pass; consumer build and remaining compatibility details are in the
 [application checklist](application-migration-workflows.md).
 

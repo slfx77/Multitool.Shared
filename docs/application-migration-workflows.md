@@ -66,14 +66,35 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The matrix-disk export increment is AWE `6f8835e` / Shared `3820322`. The explicit
+The generated-GUI export increment is AWE `17fe1d1` / unchanged Shared `3820322`.
+`ModelPreviewPreparation.GetExportGlb` retains complete generated bindings without
+borrowing the browser's reduced representation. It preserves GUI additive artwork
+and material intent, exact original GLBs, ordinary cache reuse and native admission
+without GLB preparation. Selected and deferred requests reach this method through
+the existing registered operation. Extended bindings cache one separate successful
+file representation, with serialized encoding, distinct counts and retry after
+failure/cancellation. Seven new cases execute registered operations and compare
+actual weight sets, five-/ten-influence deformation, matrix aliases, additive bytes,
+source/cache retention and original-file publication. All 113 affected checks and
+the portable Release build pass, with 26 existing warnings and no errors or skips.
+Windows GUI Release passes at the same source/pin with 13 existing warnings and
+zero errors; no new desktop claim is made.
+Receipts are `AwePreparedExport*` in the existing ignored output directory.
+
+This increment deliberately repairs a remaining fidelity failure: GUI and document
+exports now reject a compatibility fallback that would discard extended bindings,
+preserving previous files. The old browser representation is unchanged. Multiple
+scene union, nonportable rest matrices, repeated keys and recovery geometry still
+need normalization; unsupported combinations are not completed migration.
+
+The preceding matrix-disk increment is AWE `6f8835e` / Shared `3820322`. The explicit
 shared `InterchangeWithMatrixSidecar` mode preserves standard bind geometry and
 complete matrix keys in embedded metadata, without weakening strict interchange
 or admitting nonportable rest matrices. AWE's document/CLI export selects that
 mode and retains its legacy aliases and shared additive-artwork preparation.
 Document disk export also retains complete influences; the four-slot projection
-now applies only to Viewer intent. Generated GUI exports still publish cached
-viewer bytes and require separate adoption; original direct GLBs remain exact.
+applied only to Viewer intent at that checkpoint. Generated GUI exports still
+published cached viewer bytes then; original direct GLBs remained exact.
 Shared's 98 focused checks and AWE's 130 affected checks pass. AWE's final portable
 Release build emits 26 existing warnings and zero errors. Five-/ten-influence
 Granny 1/2 fixtures inspect every joint/weight set, inverse bind and native pose,

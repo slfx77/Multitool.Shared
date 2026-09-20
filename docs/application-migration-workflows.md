@@ -66,7 +66,28 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The rest/implicit-scene increment is AWE `fac321b` / unchanged Shared `21a4de7`.
+The current Granny reader increment is AWE `28ce578` / unchanged Shared `21a4de7`.
+Granny 1 and 2 retain original bone scale/shear, world transforms and inverse
+binds for native preparation and generated native files. GR2 rigid-bone mesh
+attachments retain their matching original inverse. Historical browser and CLI
+output apply a separate projection with original/projected provenance. Previously
+exportable singular original GR2 binds retain explicit compatibility export while
+native admission reports their unresolved inverse. Model-placement shear and
+root-track rebasing remain separately unsupported and recorded, not completed by
+this bone-bind change.
+
+All 240 affected tests and portable Release pass at that source/pin with 26
+existing warnings and zero errors or skips. Windows GUI Release passes at the
+same source/pin with 13 existing warnings and zero errors. Eight new cases use actual-layout
+synthetic records and independent rest/animation points through production
+readers, native preparation, browser/CLI and generated-file output. They also
+cover stored-inverse tolerance and exported limitation provenance. Receipts are
+`AweGrannyBind*` in the existing ignored output directory. New private-corpus and
+rendered comparison remain acceptance gaps. Duplicate clip names,
+damaged-triangle recovery and broader interchange/application writer retirement
+also remain outstanding.
+
+The preceding rest/implicit-scene increment is AWE `fac321b` / unchanged Shared `21a4de7`.
 Generated prepared GUI exports now use the existing exact native rest-matrix
 protocol for shear and singular transforms, including complete bindings and
 matrix playback. Those files require a native matrix-aware consumer; ordinary
@@ -81,13 +102,9 @@ skips. Windows GUI Release passes at the same source/pin with 13 existing warnin
 and zero errors. Receipts are `AweRestScene*` in the existing
 ignored output directory; no new desktop acceptance is claimed.
 
-Reader integration remains a concrete fidelity gap: `GrnModelBuilder.ReadBones`
-and `Gr2ModelBuilder.ReadTransform` still apply `TrsRepresentable` before source
-preparation. Their bind-shear approximation must move out of the native model
-while retaining explicit compatibility output and validating inverse binds and
-animation. The old corpus shear-export test proves its documented approximation,
-not exact matrices. Duplicate clip names, damaged-triangle recovery and broader
-interchange/rest-matrix writer retirement also remain outstanding.
+That checkpoint verified prepared documents, before the reader integration above.
+The old corpus shear-export test proves its documented approximation, not exact
+matrices; its historical evidence remains distinct from the new synthetic checks.
 
 The preceding standard-key increment is AWE `ab823a2` / Shared `21a4de7`.
 Shared `SceneKeyOrder` selects final original indices at each exact timestamp

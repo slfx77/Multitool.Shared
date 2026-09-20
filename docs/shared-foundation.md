@@ -16,12 +16,22 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `28ce578`, retaining Shared `21a4de7`, moves Granny bone-bind approximation
+out of canonical reader output. Native preparation/files now receive original
+bone matrices and inverse binds through existing Shared contracts. Browser/CLI
+compatibility remains an explicit application adapter with source provenance;
+singular original binds and GR2 placement/root-track limitations cannot claim
+native fidelity. The 240 affected consumer checks pass. Reader-specific policies
+remain application-owned; no parallel shared writer was introduced. Corpus and
+rendered acceptance and remaining writer retirement are tracked in the
+[application checklist](application-migration-workflows.md).
+
 AWE `fac321b`, retaining Shared `21a4de7`, adopts the existing native rest-matrix
 writer/importer for generated prepared files, including singular/sheared transforms,
 complete skins and matrix animation. Its implicit export scene adapter also
 restores legacy rigid source-order roots and skinned topological roots. The 168
-affected consumer checks pass. Ordinary interchange and Granny reader bind-shear
-preservation remain open in the [application checklist](application-migration-workflows.md).
+affected consumer checks pass. Reader integration was still open at that
+checkpoint; the current increment above preserves original bone binds.
 
 Shared `21a4de7` supplies cancellable last-key ordering with owned read-only
 indices. AWE `ab823a2` uses it for standard animation export, merging repeated

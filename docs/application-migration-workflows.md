@@ -72,14 +72,24 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current increment is AWE `177cf7b` / unchanged Shared `2460226`: eligible
+The current AWE checkpoint is `e9b7d09` / unchanged Shared `2460226`: export-only
+skin/morph defaults now feed the shared writer, preserve original row provenance
+through triangle recovery and retain complete available bindings. Empty morph
+targets retain authored timing. All 295 affected tests and both Release builds
+pass, with the prior 26/13 warnings. Native admission remains strict; unadapted
+producers and nonportable rest transforms still need application compatibility.
+Shared emissive-strength work for BMT is separately active in
+[WORKING-STATE.md](../WORKING-STATE.md); no consumer pin has moved for it.
+
+The preceding increment is AWE `177cf7b` / unchanged Shared `2460226`: eligible
 browser previews with extended skin bindings use Shared after an explicit
 palette-specific four-slot adapter. Native and file output remain complete;
 rigid/skinned morph placement, clip order and matrix-name errors preserve
 browser compatibility. All 286 affected tests and portable/Windows GUI Release
 builds pass; evidence is tracked in [WORKING-STATE.md](../WORKING-STATE.md).
-The application writer still serves incomplete attributes, unadapted producers
-and legacy rest-transform policies. No Shared source or another application's pin changed.
+At that checkpoint the application writer still served incomplete attributes,
+now addressed above, unadapted producers and legacy rest-transform policies.
+No Shared source or another application's pin changed.
 
 The preceding export increment is AWE `aeada2b` / unchanged Shared `2460226`.
 Supported damaged-triangle/empty-primitive recovery now feeds the shared writer,

@@ -23,24 +23,26 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: shared export for browser skin projection
+## Current increment: shared export for incomplete attributes
 
-AWE `177cf7b`, retaining Shared `2460226`, now uses the shared GLB writer for
-eligible retained-browser previews with more than four skin influences. The
-application adapter reproduces the existing toolkit projection per mesh and skin
-palette, including joint clamping, duplicate merging, slot ordering and weights.
-Rigid instances retain morphs; skinned browser instances retain their historical
-morph omission. Clip ordering, key-derived standard durations and matrix-name
-errors remain compatible. Projection provenance identifies the affected meshes.
+AWE `e9b7d09`, retaining Shared `2460226`, now prepares incomplete skin/morph
+attributes for the shared writer without changing source data or strict native
+admission. Export defaults missing skin rows to palette joint zero at unit weight
+and missing morph rows to zero displacement; surplus rows are discarded. Provenance
+records these decisions before geometry recovery. Existing complete influences
+remain intact in native/file output, while browser compatibility stays explicit.
+Empty morph targets now preserve their authored pose and timing.
 
-Native preparation, generated native files and CLI exports retain complete
-bindings and morphs. The projection borrows source data without mutating it;
-browser and file caches stay separate. No Shared API or pin changed.
+The next active Shared change adds default-one emissive strength, validation,
+GLB export/import and material-copy retention for Bethesda's adapter. Nondefault
+strength remains gated out of native rendering until supported and validated.
+The canonical coordination file records ownership; BMT source and pin stay with
+its separate session.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `177cf7b`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweBrowserSkinProjection`, animation/export adapters, `ModelVertexSkin` documentation and browser-skin/export tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | No source changes in this increment |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `e9b7d09`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweExportAttributeDefaults`, renamed `AweExportSkinProjection`, `GltfModelExporter` and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | Active: material contract/validation, GLB reader/writer/copies, native admission and corresponding tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -49,20 +51,25 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-AWE portable and Windows GUI Release builds and all 286 affected tests pass at
-`177cf7b` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
-tests. Nine new cases compare actual legacy/shared GLBs,
-palette-specific instances, mixed rigid/skinned morphs, source/cache retention,
-complete five/ten-influence native/file output, matrix ambiguity and cancellation.
-The initial `066fe38` pass also passed 286 tests; one new analyzer finding was
-corrected before the final pass.
-Receipts are `AweBrowserSkin*` under main's ignored
+AWE portable and Windows GUI Release builds and all 295 affected tests pass at
+`e9b7d09` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
+tests. The added cases cover missing/excess skin and morph rows, complete weights,
+empty morph timing, combined geometry recovery, cache/source retention and
+cancellation. The old unsupported-partial-binding test now verifies its implemented
+output; separate failure-preservation checks remain intact.
+Receipts are `AweAttributeDefaults*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
-unchanged; unrelated suites were not repeated. Both implementation checkouts are clean.
+unchanged for the AWE checkpoint; unrelated suites were not repeated. AWE is clean;
+the newly claimed Shared material work has no acceptance result yet.
 No new desktop, private-corpus or retained-browser rendered parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `177cf7b` / Shared `2460226` moved eligible extended-skin browser previews to
+the shared writer after palette-specific four-slot projection. Rigid/skinned
+morph behavior, clip ordering and matrix-name errors remained compatible. All 286
+affected tests and both Release builds passed (`AweBrowserSkin*`).
 
 AWE `aeada2b` / Shared `2460226` moved supported damaged-triangle recovery and
 duplicate animation names to Shared. It retained original geometry provenance,
@@ -122,9 +129,9 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Continue removing the application writer for remaining unadapted source semantics,
-incomplete attribute defaulting and nonportable legacy rest transforms. The
-eligible four-slot browser projection now feeds Shared. Preserve successful outputs, source identities
+Continue removing the application writer for remaining unadapted source semantics
+and nonportable legacy rest transforms. Incomplete attribute defaulting and the
+eligible four-slot browser projection now feed Shared. Preserve successful outputs, source identities
 and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
 its migration is unfinished.

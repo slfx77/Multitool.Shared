@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `e9b7d09`, retaining Shared `2460226`, also prepares incomplete skin/morph
+attributes for the shared writer without weakening native validation or mutating
+sources. Complete available influences and original-index provenance survive
+combined geometry recovery. All 295 affected tests and both Release builds pass.
+Remaining specialized writer policies and rendered acceptance are still open.
+Shared emissive strength is the next active contract change, tracked in
+[the working state](../WORKING-STATE.md), with consumer adoption separate.
+
 AWE `177cf7b`, retaining Shared `2460226`, also uses the shared writer for eligible
 retained-browser skin projections. The adapter retains palette-specific legacy
 weights and rigid/skinned morph distinctions; native and file data remain complete.
@@ -27,9 +35,10 @@ AWE `aeada2b`, retaining Shared `2460226`, adapts supported recovered geometry a
 duplicate animation labels to the shared GLB writer. Application adapters retain
 triangle/vertex provenance and browser/CLI name policies; native files retain
 full bindings and independent clip indices. All 277 affected consumer tests and
-portable/Windows GUI Release builds pass. This adds no Shared writer or API. Incomplete attribute
-defaulting, unadapted producers and specialized compatibility output still retain
-application code; writer retirement is unfinished. Final build evidence is in
+portable/Windows GUI Release builds pass. This added no Shared writer or API.
+Incomplete attributes remained a gap at that checkpoint and are addressed above;
+unadapted producers and specialized compatibility still retain application code.
+Writer retirement is unfinished. Final build evidence is in
 [the active-work record](../WORKING-STATE.md).
 
 Shared `2460226` implements per-clip post-TRS affine bases, bounded pose evaluation,

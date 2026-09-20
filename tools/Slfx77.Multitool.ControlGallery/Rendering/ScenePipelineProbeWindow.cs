@@ -28,12 +28,13 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     /// <param name="mipmapsOnly">Selects the generated-mip upload and sampling profile.</param>
     /// <param name="specularOnly">Selects the focused dielectric specular-color profile.</param>
     /// <param name="authoredMipmapsOnly">Selects exact authored lower-level upload and sampling checks.</param>
+    /// <param name="emissiveOnly">Selects linear emission scaling and sRGB sampling checks.</param>
     internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false, bool textureCoordinatesOnly = false,
-        bool mipmapsOnly = false, bool specularOnly = false, bool authoredMipmapsOnly = false)
+        bool mipmapsOnly = false, bool specularOnly = false, bool authoredMipmapsOnly = false, bool emissiveOnly = false)
     {
         _trace = new NativeViewportProbeTrace(tracePath);
         _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!,
-            additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly);
+            additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly, emissiveOnly);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Run pipeline checks", "Run", RunAsync);
         AddCommand(commands, "Read state", "Read", ReadAsync);

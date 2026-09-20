@@ -42,8 +42,6 @@ public static class NativeSceneMaterialAdmission
     /// <returns>A diagnostic feature description, or null for the implemented native profile.</returns>
     private static string? UnsupportedFeature(SceneMaterial material, ScenePrimitive primitive)
     {
-        if (material.EmissiveStrength != 1f)
-            return "nondefault emissive strength (EmissiveStrength)";
         if (material.NormalTexture is not null)
         {
             if (primitive.Tangents is null) return "normal texture mapping without an authored tangent basis";

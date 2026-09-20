@@ -343,6 +343,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             // Evaluate view-dependent reflectance in the same original posed basis as the normal.
             view = Vector3.TransformNormal(perspective ? view - correction.Translation : view, Matrix4x4.Transpose(correction));
         }
+        // The validated RGB factor is in [0, 1], so scaling by a finite strength stays finite.
+        // Keep this linear intensity independent of the shader's sRGB emissive texture and alpha.
+        var emission = material is null ? Vector3.Zero : material.EmissiveFactor * material.EmissiveStrength;
         var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
             light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
@@ -352,7 +355,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             new Vector4((float)(material?.LightingModel ?? SceneLightingModel.Lambert),
                 material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1),
             new Vector4(view, perspective ? 1 : 0),
-            new Vector4(material?.EmissiveFactor ?? Vector3.Zero,
+            new Vector4(emission,
                 (material?.MetallicRoughnessTexture is not null ? 1 : 0) |
                 (material?.SpecularTexture is not null ? 2 : 0) |
                 (material?.EmissiveTexture is not null ? 4 : 0) |

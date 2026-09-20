@@ -5,11 +5,18 @@
 The current shader has explicit metallic-roughness lighting and emissive RGB/maps
 in addition to the original unlit/Lambert path below. The new portable
 `SceneMaterial.EmissiveStrength` defaults to one. Core validates finite nonnegative
-values and Media preserves them through GLB, but native admission rejects every
-nondefault strength on a selected material before image decoding or GPU allocation.
-This includes zero and currently black emission: source parameters are retained
-rather than silently ignored. Unselected materials do not block the active scene.
-Default-one rendering is unchanged. HDR scaling/rendered parity remains outstanding.
+values and Media preserves them through GLB. Native rendering multiplies linear
+emissive RGB by this scalar before the shader samples the sRGB emission texture.
+Both Lambert and metallic-roughness paths support zero, fractional and above-one
+strengths independently of illumination and ambient occlusion. Alpha is unchanged.
+The existing SDR target clamps final radiance; this does not introduce HDR output,
+bloom or Bethesda's tone mapping. Default-one rendering is unchanged. Unlit
+materials cannot carry nondefault emissive strength.
+
+The ControlGallery `--native-scene-emissive-probe` route checks production-renderer
+pixels against independent transfer-curve expectations for both lighting models,
+with mapped/unmapped emission and the maximum finite scalar. Execution evidence
+and consumer adoption are recorded separately in the active work ledger.
 
 ## Original Lambert admission scope
 

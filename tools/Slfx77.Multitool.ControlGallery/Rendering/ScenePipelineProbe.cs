@@ -24,6 +24,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _mipmapsOnly;
     private readonly bool _specularOnly;
     private readonly bool _authoredMipmapsOnly;
+    private readonly bool _emissiveOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -53,9 +54,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="mipmapsOnly">Runs the focused native mip-filter and color/data chain suite.</param>
     /// <param name="specularOnly">Runs the focused specular-color factors and independent binding suite.</param>
     /// <param name="authoredMipmapsOnly">Runs retained authored levels through actual native sampling.</param>
+    /// <param name="emissiveOnly">Runs linear emissive-strength cases through the production renderer.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
-        bool authoredMipmapsOnly = false)
+        bool authoredMipmapsOnly = false, bool emissiveOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -64,6 +66,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _mipmapsOnly = mipmapsOnly;
         _specularOnly = specularOnly;
         _authoredMipmapsOnly = authoredMipmapsOnly;
+        _emissiveOnly = emissiveOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -76,6 +79,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["mipmapsOnly"] = _mipmapsOnly,
         ["specularOnly"] = _specularOnly,
         ["authoredMipmapsOnly"] = _authoredMipmapsOnly,
+        ["emissiveOnly"] = _emissiveOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -130,6 +134,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             return;
         }
         _inputs = new ScenePipelineProbeInputs();
+        if (_emissiveOnly)
+        {
+            _left = CreateSurface(left, "emissive-left", out var emissiveLease);
+            _lease = emissiveLease;
+            _right = CreateSurface(right, "emissive-right", out _);
+            await CaptureEmissiveStrengthAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var emissiveDevice = _graphics.Device!;
+            Require(emissiveDevice.Device.DeviceRemovedReason.Success &&
+                emissiveDevice.LastCompletedFence >= emissiveDevice.LastSignaledFence &&
+                emissiveDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after emissive-strength readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_authoredMipmapsOnly)
         {
             _left = CreateSurface(left, "authored-mip-left", out var authoredMipLease);
@@ -607,6 +625,18 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
                 new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
                     new Vector3(0.05f, 0.01f, 0.1f), item.Light, item.Direct, new Vector3(item.Ambient)), item.Expected, token);
         foreach (var item in ScenePipelineProbePbrInputs.Create())
+        {
+            token.ThrowIfCancellationRequested();
+            var image = _inputs!.Document.Images.Single(image => image.Name == item.Image);
+            await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token, image, item.ExpectedRgb);
+        }
+    }
+
+    /// <summary>Checks linear emissive scaling through production material admission, image upload and native rendering.</summary>
+    /// <param name="token">The existing probe lifetime, retained through all fenced captures.</param>
+    private async Task CaptureEmissiveStrengthAsync(CancellationToken token)
+    {
+        foreach (var item in ScenePipelineProbeEmissiveInputs.Create())
         {
             token.ThrowIfCancellationRequested();
             var image = _inputs!.Document.Images.Single(image => image.Name == item.Image);

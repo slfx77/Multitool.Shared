@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `8832624`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `0f91361`, Shared pin `2460226` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `d6d9a22`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `544479b`, Shared pin `d6d9a22` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,33 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: clean AWE `0f91361`, unchanged Shared pin `2460226`.
-- AWE files: `AweRigidExportProjection`, `GrannyBindCompatibility`,
-  `GltfModelExporter` and focused rest/bind tests. Compatible composed rigid worlds
-  and verified Granny bind projections now feed the shared writer. Instances,
-  morph playback, scene order, full file weights and provenance are preserved.
-  Original native matrices/limitations and separate successful caches remain intact.
-- AWE's Shared pin remains unchanged. The preceding `SceneTransformBasis`
-  integration remains intact.
-- Validation: all 314 affected AWE tests and portable/Windows GUI Release builds
-  pass, with the prior 26/13 warnings. No new desktop or private-corpus rendering
-  acceptance is claimed. Details: [working state](WORKING-STATE.md).
-- Shared `88326240d9603a2092886934eed6d63275fdbcf7` includes the requested
-  default-one `SceneMaterial.EmissiveStrength`, GLB extension round-trip and native
-  rendering. `SceneRenderer` multiplies linear emissive RGB before texture sampling;
-  native admission supports nondefault strengths on Lambert/PBR materials. Core
-  still rejects invalid values and unlit combinations. The viewport remains SDR;
-  HDR output, bloom and BMT tone mapping are not implied.
-- Validation: 49 native admission tests, portable/native gallery Release builds,
-  and 16 production-renderer GPU pixel cases pass. Readbacks cover zero, fractional,
-  default and above-one strengths, mapped/unmapped color and maximum finite SDR
-  clamp. Native cleanup and normal exit pass; six payload assemblies match source.
-  Earlier contract/import/export checks at `fb24416` remain valid. Exact receipts
-  and existing warning counts are in [the working state](WORKING-STATE.md).
-- BMT can deliberately adopt `8832624` and populate the scalar in its adapter;
-  consumer/corpus validation remains with its session. No BMT files or consumer
-  pins changed. Active shared source claims: none after this committed increment.
-  Remaining AWE writer compatibility and broader rendering/domain work stay active.
+- Completed checkpoint: clean AWE `544479b3842f0c4ddd849badfcb3de0c8dc1e885`,
+  deliberately adopting Shared `d6d9a221b6bc74438cb91d276d97e651c9c04f25`.
+- Shared adds `StagedStreamExport.WriteGeneratedAsync(destination, write, overwrite,
+  validateBeforePublish, cancellationToken)`. The callback borrows a seekable
+  output stream and must finish before returning. Copied/generated output now
+  shares one staging, flush, validation, replacement and cleanup implementation.
+  Failure/cancellation preserves existing output; generated results report final
+  file length and no digest. Existing copy/hash behavior remains compatible.
+- AWE adopts it in `ScriptExportOperation`, `ScriptTableExport`, `GamJsonWriter`
+  and Script/GAM CLI callers. JSON streams per row/entity; text streams without
+  joining the complete table. Output fields/order, duplicate properties, named
+  floats, encoding and line endings are preserved. Merged TSV still retains its
+  preassembled string; explicit Audio recovery still loads whole containers.
+- Validation: Shared 53 passing tests plus one symbolic-link privilege skip;
+  AWE 84 passing tests plus seven corpus tests excluded by explicit filtering.
+  Final portable and AWE Windows GUI Release builds pass with existing warnings
+  and none in changed files. [Working state](WORKING-STATE.md) records exact receipts.
+- `d6d9a22` includes emissive-strength contract/GLB/native rendering from `8832624`.
+  The earlier 49 admission/16 GPU checks remain tied to that renderer checkpoint;
+  SDR scaling does not imply HDR, bloom or BMT tone-mapping parity. BMT can adopt
+  a chosen commit deliberately; its adapter/corpus acceptance remains separate.
+- No BMT files or other consumer pins changed. Active shared source claims: none
+  after this committed increment. All remaining M1–M6/TB1–TB6 work stays active.
 - Notification setup and its UTF-8 correction are committed on Shared main at
   `be7d8cf` and `326b598`; both root sessions are registered.
 

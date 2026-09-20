@@ -23,73 +23,65 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: native emissive strength
+## Current increment: staged script and table export
 
-AWE `0f91361`, retaining Shared `2460226`, routes compatible rigid world placements
-and explicitly repaired Granny binds through the shared writer. Rigid browser/CLI
-projection preserves composed geometry, instances, morph timing, first-visit scene
-order and inherited sky; original hierarchy remains in provenance and exact native
-file output. Nonportable emitted world matrices retain their existing failures.
+AWE `544479b` adopts Shared `d6d9a22`. Script/table text, JSON and captured TSV
+exports now use Shared's generated-stream publication instead of writing directly
+to the destination. Cancellation, serialization errors and publication failures
+leave earlier output intact. GUI and CLI share the same implementation; the CLI
+now forwards its cancellation token through serialization and publication.
 
-Granny export clears only the unresolved-bind limitation proven resolved by its
-actual projected skeleton and inverse palette. Source limitations and unrelated
-unsupported behavior remain intact. Complete file influences are preserved; the
-retained browser still uses its explicit four-slot policy. Source data and separate
-successful caches remain unchanged. The application writer is not fully retired.
-
-Shared `8832624` now renders `SceneMaterial.EmissiveStrength` by scaling linear
-emissive RGB before sRGB texture sampling. Lambert and metallic-roughness materials
-support zero, fractional and above-one strength. The existing SDR target clamps
-final radiance; HDR output, bloom and Bethesda tone mapping are separate work.
-The underlying contract, GLB extension and validation from `fb24416` remain intact.
-BMT source and pin remain owned by its separate session; no consumer pin moved.
+Shared's new `StagedStreamExport.WriteGeneratedAsync` reuses the existing copy
+writer's staging, flush, validation, replacement and cleanup implementation. It
+allows seekable encoders to finalize headers and reports final file length.
+Table JSON streams per row; GAM JSON retains only one temporary entity tree.
+Their encoded buffering flushes at 64 KiB plus the largest row/entity. Plain table
+text streams without building its joined string. Parsed source models and the
+CLI's preassembled merged TSV remain retained; this does not complete all buffering
+work. Names, JSON fields/order, duplicate-property behavior, named floats, UTF-8
+encoding and line endings are unchanged.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `0f91361`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweRigidExportProjection`, `GrannyBindCompatibility`, `GltfModelExporter` and focused rest/bind tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `8832624`, `work/video-batch-v1` | `SceneRenderer`, native material admission/tests, emissive GPU probe and admission documentation |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `544479b`, `migration/foundation-integration-v1`; Shared pin `d6d9a22` | `ScriptExportOperation`, `ScriptTableExport`, `GamJsonWriter`, Script/GAM CLI callers and publication tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `d6d9a22`, `work/video-batch-v1` | `StagedStreamExport` and generated-export tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
-above for current application and shared implementation. Core, Media, WinUI and
-DevTools are projects in the Git-tracked Shared repository.
+above for current application and shared implementation. BMT and other consumer
+pins remain untouched. No new backup generation, clone, worktree or payload copy.
 
 ## Verification
 
-AWE's portable and Windows GUI Release builds and all 314 affected tests pass at
-`0f91361` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
-tests. Added cases verify composed world points, morph playback,
-instance/scene ordering, presentation, combined attribute/geometry recovery,
-actual reader bind projection, complete file weights, source/cache retention,
-malformed projection evidence and cancellation.
-Receipts are `AweRestProjection*` under main's ignored
-`TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
-unchanged for the AWE checkpoint; unrelated suites were not repeated.
+Shared `d6d9a22`: portable Release build passes with 41 existing warnings and no
+changed-file diagnostics. Export tests pass 53/54; the remaining symbolic-link
+case skips because this Windows process lacks the privilege. Ten new cases cover
+generation, exact bytes/length, backpatching, cancellation, failure preservation,
+replacement permission, stream disposal and staging cleanup. Ordinary copied and
+hash-verified export regressions also pass (`GeneratedExportCore*`).
 
-Shared `fb24416` passes 27 Core material, 107 Media import/export/additive and 37
-native material-admission tests (171 total, no skips), with all three portable
-Release builds passing. Builds report 41/69/0 warnings respectively, with none in
-the changed files. Receipts are `SharedEmissive*` in the same ignored directory.
-That earlier checkpoint did not claim native shader acceptance.
-
-Shared `8832624` passes all 49 affected native material-admission tests, the portable
-Release build (26 existing dependency warnings) and the native ControlGallery
-Release build (five existing warnings). No warnings occur in changed files.
-`NativeEmissivePixels01` passes 16 actual production-renderer captures on the RTX
-4080, each checked at 16 pixels against independent sRGB expectations. Cases cover
-both lighting models, zero/fractional/default/above-one strength, mapped/unmapped
-emission and the maximum finite multiplier with SDR clamping. All native fences
-completed; both mounted surfaces and all leases were released, and the owned
-window/process exited normally. Six payload assemblies passed source/PDB checks.
-Receipts are `NativeEmissive*` in the same ignored directory. This establishes
-shared synthetic material rendering, not consumer or private-corpus parity.
-
-Both implementation checkouts are clean. No private corpus, application payload,
-backup generation or worktree was copied. AWE's varying higher-degree Granny 1
-scale/shear remains unsupported: current fixtures do not establish its interpolation
-semantics. The remaining writer, rendering and domain work stays in the full plan.
+AWE `544479b` / `d6d9a22`: final portable Release build passes with the prior 26
+warnings. All 84 runnable operation/presentation checks pass; seven corpus checks
+were excluded by explicit-test filtering, not reported missing or passed.
+Six new cases verify real publication failures/cancellation and established
+JSON/text bytes. Final Windows GUI Release build passes with the prior 13 warnings and no changed-file
+diagnostics. Both implementation checkouts are clean. Receipts are
+`AweStagedScript*` under main's ignored `TestOutput/archive-waveform-20260914/`.
+No new desktop, corpus or platform-release acceptance is claimed.
 
 ## Retained previous increments
+
+Shared `8832624` adds native emissive-strength rendering after the contract/GLB
+work in `fb24416`. Its 49 admission tests, 16 actual GPU pixel cases, portable and
+native gallery builds pass (`NativeEmissive*`); six payload assemblies match source,
+all fences retire and the owned window/process exits normally. Lambert/PBR scaled
+emission is supported in SDR; HDR output, bloom and BMT tone mapping remain separate.
+The earlier contract/GLB checkpoint passes 171 focused checks (`SharedEmissive*`).
+
+AWE `0f91361` / Shared `2460226` routes compatible rigid worlds and verified Granny
+bind projections through the shared writer. Original native matrices/limitations,
+full file influences, morphs, scene order and provenance remain intact. All 314
+affected tests and both Release builds pass (`AweRestProjection*`, 26/13 warnings).
 
 AWE `e9b7d09` / Shared `2460226` moved missing/excess skin and morph export rows to
 the shared writer, retaining complete available influences, original-row provenance
@@ -159,14 +151,17 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Continue removing the application writer for remaining unsupported animation and
-compatibility policies. Production readers all declare an explicit supported producer;
-Generic currently provides a retained writer oracle in tests. Compatible rigid
-world placements and verified projected GR2 binds now feed Shared, alongside
-attribute defaults and four-slot browser projection. Preserve successful outputs, source identities
-and CLI behavior, recording deliberate fidelity repairs.
-Continue remaining AWE rendering/domain workflows and executable operations;
-its migration is unfinished.
+Continue AWE's remaining concrete buffering and operation adoption, beginning
+with `AudioTab.RecoverReferences`: explicit audio recovery still reads the entire
+container before `OmtCarver.Carve`. Preserve mixed-asset carving, skip boundaries,
+duplicate/silence classification, cancellation and the retained source lease.
+The CLI's merged TSV assembly also still retains the complete output string.
+
+Remaining writer gates include malformed/unsupported data and retained test
+oracles; current readers do not produce unskinned skeletal clips. Do not remove
+these gates by weakening fidelity checks. Higher-degree Granny 1 scale/shear still
+needs verified interpolation evidence. Broader rendering/domain workflows,
+consumer integration and release acceptance remain unfinished.
 
 Original bone-bind preservation and GR2 affine root-placement integration are
 implemented. Supported duplicate clip names and damaged-triangle recovery now use

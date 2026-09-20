@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `544479b` / Shared `d6d9a22` adopts shared generated-stream publication for
+script/table exports. Table JSON and plain text stream incrementally; GAM output
+retains only one temporary entity tree. Cancellation/failure preserves existing
+output, and GUI/CLI formatting and fields remain compatible. Shared has one
+staging/publication implementation for copied and generated content. Current
+build/test evidence and explicit skips are in [WORKING-STATE.md](../WORKING-STATE.md).
+Remaining whole-container recovery and merged TSV buffering stay open.
+
 AWE `0f91361`, retaining Shared `2460226`, routes compatible composed rigid worlds
 and explicitly verified Granny bind projections through the shared writer. Raw
 native matrices/limitations, complete file influences, morphs, instances and

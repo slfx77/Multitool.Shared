@@ -2,6 +2,8 @@
 
 Source `9f08c55d2631803a5e39f691e0ad71dc93c250cc` with Shared `2d498be3aac356795a983f34088bfddfd93686f8`; application checkout was `clean`. This is the architecture gate inventory, not a new migration or runtime acceptance pass. The full static manifest, inherited mappings and raw source hashes are in [routes-bmt.json](routes-bmt.json).
 
+September 20 continuation delta: BMT `d5cde669` resolves `G-PEX`. Thirteen parser/host-selection cases pass, and the published Windows executable runs bare `pex inspect --help` through the CLI with exit code 0. The historical inventory below and its source hashes remain unchanged. Model Tools responsive layout is implemented and builds, but actual resize/splitter/localization acceptance remains pending because the native computer-use pipe is unavailable. See [the BMT continuation receipt](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/material-resume-20260920.md).
+
 The existing [program](../program.md), [thumbnail additions](../browser-thumbnail-waveform-scope.md) and [serial application migration](../serial-application-migration.md) remain in force. Every route inherits the common compatibility, localization, quality and platform requirements in the JSON; the table adds domain requirements.
 
 ## Coverage
@@ -134,7 +136,7 @@ The JSON preserves each route, registered option and argument token group, facto
 - `version-track`: `version-track`, `version-track inventory`, `version-track extract`, `version-track report`.
 - `build-shader-bytecode-pack`: `build-shader-bytecode-pack`.
 
-The archive, bsa and ba2 subtrees share the same factory implementation. Papyrus adds `pex` and its six descendant spellings. The papyrus factory registers pex, including its six leaves, but Program.CliRootCommandNames omits pex. On Windows bare pex therefore does not select the CLI host; --no-gui pex explicitly selects it. This source defect is inventoried, not repaired.
+The archive, bsa and ba2 subtrees share the same factory implementation. Papyrus adds `pex` and its six descendant spellings. The papyrus factory registers pex, including its six leaves, but Program.CliRootCommandNames omits pex. On Windows bare pex therefore does not select the CLI host; --no-gui pex explicitly selects it. This describes the inventory source; it is repaired in the continuation delta above.
 
 Unregistered command constructor sites are retained separately, not advertised as CLI support: `DialogueDebugCommand.CreateDebugCommand` (`src/BethesdaMultitool/CLI/Commands/Dialogue/DialogueDebugCommand.cs:18`), `DialogueUnattributedCommand.CreateUnattributedCommand` (`src/BethesdaMultitool/CLI/Commands/Dialogue/DialogueUnattributedCommand.cs:14`), `DialogueVerifyCommand.CreateVerifyCommand` (`src/BethesdaMultitool/CLI/Commands/Dialogue/DialogueVerifyCommand.cs:15`), `EsmDiffCommand.CreateDiff3CommandCore` (`src/BethesdaMultitool/CLI/Commands/Esm/EsmDiffCommand.cs:148`). The unused diff3 wrapper is included in the inspected factory count.
 
@@ -151,7 +153,7 @@ These Windows native tools keep their capture assets, source ownership and speci
 
 The existing BMT-2 record matches this application commit and Shared pin: Release GUI build passed with 26 warnings and zero errors; initial shell/settings rendered, responded and closed normally with exit 0. Its executable hash is `8e6d834bc7c1e4106a6dd1e3c53c7d7fc6a8b7b1e446fd0add882b0b26a5cebc`. Build/startup/payload receipt paths and hashes are preserved in the JSON evidence record. No game source was opened for this startup check, so it does not validate the workflows above.
 
-- `G-PEX`: The papyrus factory registers pex, including its six leaves, but Program.CliRootCommandNames omits pex. On Windows bare pex therefore does not select the CLI host; --no-gui pex explicitly selects it. This source defect is inventoried, not repaired.
+- `G-PEX`: The papyrus factory registers pex, including its six leaves, but Program.CliRootCommandNames omits pex. On Windows bare pex therefore does not select the CLI host; --no-gui pex explicitly selects it. This describes the inventory source; it is repaired in the continuation delta above.
 - `G-CLASSIC-MAPS`: Current ExploreTab.UpdateView routes classic/no-record Maps to AssetsBrowser.ShowWorkspaceMaps. Historical M1.1 wording that all classic inputs have no Maps is not authoritative for this source. Per-game availability and rendering remain unverified.
 - `G-WORKSPACE-RESTORE`: Policy reconciled by the owner on September 20: same-source reload retains the primary record source and load order within the current session. Restoration across sessions requires an explicitly saved workspace. Preserve this distinction during shared workflow adoption; this policy decision does not establish new runtime acceptance.
 - `G-CUSTOM-VIDEO`: Retained video readers and constant-rate synchronous frame interface do not prove native synchronized playback. Daggerfall per-frame timing and Interplay display ticks must survive adaptation; Bink audio decoding is absent. Existing GUI timer/frame video does not attach decoded sound. Shared admission must explicitly distinguish supported, absent and unsupported tracks; use one native player clock and bounded decoder workers.

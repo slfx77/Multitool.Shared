@@ -1,6 +1,6 @@
 # Bethesda session handoff
 
-Recorded September 20, 2026 from read-only checkout inspection. Resume BMT in a separate session while the existing session continues Shared/AWE. **The user explicitly authorized this parallel BMT work as an exception to the serial application sequence.** It changes ownership and scheduling, not scope: retain M1–M6, original requirement IDs, TB1–TB6, unfinished workflows and independent release acceptance.
+Originally recorded September 20, 2026 from read-only checkout inspection; continuation status updated after the first implementation batch. Resume BMT in a separate session while the existing session continues Shared/AWE. **The user explicitly authorized this parallel BMT work as an exception to the serial application sequence.** It changes ownership and scheduling, not scope: retain M1–M6, original requirement IDs, TB1–TB6, unfinished workflows and independent release acceptance.
 
 The new **root session's first actions** are to read the canonical `C:/dev/Multitool/Multitool.Shared/INTER-SESSION.md`, then register itself and start notifications:
 
@@ -11,19 +11,36 @@ python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py start
 
 Registration uses the new root session's `CODEX_THREAD_ID`; subagents must not register in its place. See [notification lifecycle](inter-session-coordination.md). This uses the local helper, without changing runtime/global configuration. Use the canonical [INTER-SESSION.md](../INTER-SESSION.md), not an older consumer-pinned copy, and record the checkout and active files there before editing.
 
-The Shared/AWE session owns `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` (`work/video-batch-v1`, `21a4de7`) and `C:/dev/Multitool-validation/20260912-integration/AweMultitool` (`migration/foundation-integration-v1`, `28ce578`). Shared main contains coordination records; it is not the current implementation branch. Do not independently edit those implementation trees or automatically advance BMT's Shared pin.
+The Shared/AWE session owns the Shared implementation branch and AWE migration. Read the canonical [INTER-SESSION.md](../INTER-SESSION.md) for current commits and active file ownership; these advance independently of this handoff. Shared main contains coordination records. Do not edit its implementation tree or move another consumer pin.
 
 ## Resume checkout and preserved work
 
 | Location | Observed state | Use |
 | --- | --- | --- |
-| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Clean `work/bmt-material-preparation-20260912` at `9f08c55d2631803a5e39f691e0ad71dc93c250cc`; clean Shared gitlink/checkout `2d498be3aac356795a983f34088bfddfd93686f8`; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
+| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Committed `work/bmt-material-preparation-20260912` at `cb1432e7`, with original Shared gitlink `2d498be3`; deliberate working adoption of reviewed Shared `88326240d9603a2092886934eed6d63275fdbcf7` is now in progress; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
 | `C:/dev/Multitool/BethesdaMultitool` | `main`, `c94ac2f1c18922919a231f689238bb768e427191`; 255 status entries, including 107 untracked entries | Preserve the primary working tree and index. Its nested Shared checkout is clean at `2d498be3`, but the current index does **not** contain a Shared gitlink. Modified `.gitmodules` is not a committed pin. |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/Xbox360MemoryCarver` | Older detached `c94ac2f1`; 213 status entries, including 79 untracked entries | Historical dirty implementation snapshot. Its nested Shared `.git` points through an obsolete `Xbox360MemoryCarver` path and Git cannot open it. Do not use it for current builds or silently repair/reset it. |
 
 The primary and historical trees contain substantial shell/Explore, actors/equipment, dialogue/LIP/sidecars, native viewport/GPU, media, CHD/disc, export/adapters, localization, test and dependency-lock work. Their deleted files are also intentional working state, not cleanup candidates. Do not reset, clean, mass-copy, overwrite or transfer whole trees. Recheck status before any bounded integration. Other existing BMT worktrees include `bmt-coverage-20260912` and `TestOutput/pending-m2-1/bmt-presnapshot-20260912`; they are not the resume target.
 
 The implementation descends from full-source checkpoint `fb75e345` (`refs/validation/foundation-20260912-build-v2`), followed by `59c63252` (material preparation), `69863e2c` (independent neutral skin placements), and `9f08c55d` (Windows dependency locks). The primary checkout's old HEAD alone does not contain this implementation. Preserve existing recovery snapshots; create no routine clone, worktree, backup generation or payload copy for this handoff.
+
+## September 20 continuation checkpoint
+
+BMT `cb1432e7` records the first batch: portable locks, material/skin fixes and
+textured corpus acceptance, bounded PSP CLUMP graph decoding, asset input
+protection, bare Windows `pex` repair and Model Tools layout. See the authoritative
+[BMT receipt](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/material-resume-20260920.md).
+Portable and Windows GUI/publish builds pass; 99 focused cases and 109 PSP/leaf
+cases pass on Windows and Ubuntu; the final Windows retail/alpha batch passes 60.
+Actual GUI workflow acceptance remains unavailable through the native control pipe.
+The original inspection findings below are historical where this receipt supersedes them.
+
+The next active batch deliberately adopts exact reviewed Shared `8832624`, maps
+prepared emission with its default-one strength contract, updates viewport keyboard
+focus ownership and refreshes both locks. Recheck working status before resuming:
+this handoff does not claim those pending edits/builds have completed. Legacy
+production export dispatch and the full M1–M6/TB1–TB6 program remain active.
 
 ## First work and current boundaries
 
@@ -39,7 +56,7 @@ Start with the existing material/skin candidate, rather than restarting the arch
 | Actor statistics, seeded generated inventory/equipment and corresponding preview/export; TRI/EGM readers; FO3/FNV voice lookup, LIP inspection and native DialogueViews diagrams | Character documents/portraits, EGM render/CLI adoption, synchronized actor facial/body/audio playback, Skyrim FUZ/audio/LIP, and full game/platform coverage. Audio transport or LIP inspection alone is not immersive playback. |
 | Independent recovery/conversion tools and CLI routes | Shared executable operations and presentation, preserving donor ordering, partial success, output identity and provenance; quality, analyzer, performance and release work remain open. |
 
-Use [the BMT route inventory](architecture/routes-bmt.md) and its JSON for concrete destinations and adapters; it is bound to `9f08c55d` / `2d498be3`. Existing implementation is not completion of every route. Retain the known bare-Windows `pex` routing gap (`--no-gui pex` reaches the registered command), Model Tools minimum-width limitation, bounded voice-extraction requirement and incomplete full quality gate. Maintain affected ledger entries instead of replaying old broad verification.
+Use [the BMT route inventory](architecture/routes-bmt.md) and its JSON for concrete destinations and adapters; it is bound to `9f08c55d` / `2d498be3`. Existing implementation is not completion of every route. The historical bare-Windows `pex` routing gap is resolved by the continuation; Model Tools layout is implemented with GUI acceptance pending. Retain the bounded voice-extraction requirement and incomplete full quality gate. Maintain affected ledger entries instead of replaying old broad verification.
 
 ## Build, focused tests and startup
 
@@ -54,16 +71,27 @@ git submodule status
 pwsh -NoProfile -File tools/scripts/build.ps1 -Project tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj -Framework net10.0 -Property RestoreLockedMode=true
 
 # Run only the relevant already-built tests, with bounded concurrency.
-& ./shared/Multitool.Shared/tools/validation/bmt-test.ps1 -Repo (Get-Location).Path -FilterClass '*NifMaterialPreparationTests','*NifNeutralSkinPlacementTests','*NifNeutralSceneAdapterTests' -Label bmt-material-resume -MinimumExpectedTests 27 -MaxThreads 4
+& ./shared/Multitool.Shared/tools/validation/bmt-test.ps1 -Repo (Get-Location).Path -FilterClass '*NifMaterialPreparationTests','*NifNeutralSkinPlacementTests','*NifNeutralSceneAdapterTests' -Label bmt-material-resume -MinimumExpectedTests 57 -MaxThreads 4 -FailSkips
 
 # GUI build keeps ordinary analyzers and shader generation enabled.
-pwsh -NoProfile -File tools/scripts/build.ps1 -Full -Project src/BethesdaMultitool/BethesdaMultitool.csproj -Framework net10.0-windows10.0.19041.0 -Property RestoreLockedMode=true
+& ./tools/scripts/build.ps1 -Full -Project src/BethesdaMultitool/BethesdaMultitool.csproj -Property RestoreLockedMode=true -BuildArgs @('--framework','net10.0-windows10.0.19041.0')
 
 # Launch the built GUI for interactive review; optional --file/--view choose a fixture.
 & ./src/BethesdaMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/BethesdaMultitool.exe
 ```
 
-Capture build output to a file when gathering evidence. Check copy-lock warnings and actual assembly/PDB correspondence before trusting old `bin` contents. Never run BMT tests unfiltered: use the wrapper with a meaningful matching minimum. Retail, GPU and shader tests remain explicit opt-ins; private corpora stay external. Old package-feed commands in `docs/shared-explore-adoption.md` describe historical acceptance, not current source-project consumption. No build or launch was performed for this handoff.
+Capture build output to a file when gathering evidence. Check copy-lock warnings and actual assembly/PDB correspondence before trusting old `bin` contents. Never run BMT tests unfiltered: use the wrapper with a meaningful matching minimum. Retail, GPU and shader tests remain explicit opt-ins; private corpora stay external. Old package-feed commands in `docs/shared-explore-adoption.md` describe historical acceptance, not current source-project consumption. No build or launch was performed for the original read-only handoff; subsequent execution is recorded in BMT's material candidate document and the canonical mailbox.
+
+The September 20 continuation adds `packages.net10.0.lock.json` for the portable
+profile, retaining exactly the original portable dependency entries.
+`packages.lock.json` remains the full graph lock. Both portable and full
+locked restores passed. For Windows, use the native SDK `--framework` argument
+shown above: the pinned wrapper's `-Framework` sets global `TargetFrameworks`
+as well as `TargetFramework`, which leaks the Windows target into portable
+transitive dependencies during restore. The 57-case minimum includes the
+continuation's eight additional material/pose cases; helper and CLI suites run
+separately. The analyzer-memory retry and Windows GUI/publish now pass as recorded in the
+continuation receipt. Actual GUI workflow acceptance remains separate.
 
 ## Fidelity and shared extension boundaries
 

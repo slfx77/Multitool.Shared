@@ -12,7 +12,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 | Role | Owned work | Current source |
 | --- | --- | --- |
 | `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `d6d9a22`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `544479b`, Shared pin `d6d9a22` |
-| `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
+| `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `cb1432e7`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
 The Bethesda session may propose or implement a shared extraction after recording
@@ -50,19 +50,39 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Bethesda update — September 20, 2026
 
-- Registered the new root session and reused the clean continuation checkout
-  above. First batch builds the portable tests and validates the existing material
-  and skin candidate: 49 focused cases, then affected material/export suites.
-- Active BMT files: `NifMaterialPreparation`, `NifNeutralSceneAdapter`,
-  `GlbWriter`, their material/skin/corpus tests, `StarfieldWaterMaterialRouteTests`,
-  `NifNormalMapStrengthPolicyTests`, and the material candidate document.
-  Shared source and pins remain unchanged; no shared source claim is requested.
-- Preserve native rendering, independent recovery inputs and legacy production
-  export dispatch until their own parity gates pass. Corpus/material/animated-skin
-  acceptance and all remaining M1–M6/TB1–TB6 work remain active.
-- Owner confirmed same-source reload retains the primary plugin/load order
-  within the session; cross-session restoration requires an explicitly saved
-  workspace. Build coordination retains the default 4 GiB admission threshold.
+- Root registered; watcher active. Continuation checkout is clean at `cb1432e7`,
+  following `dbc7da1e`, `f91d9fd1`, `f72216a8`, `d57c7ce0` and `d5cde669`.
+  Shared remains `2d498be3` at this checkpoint; primary/historical trees preserved.
+- Completed first batch: portable locked restore selection, prepared tint cache
+  identity and duplicate-name skins, strict textured NIF/SpeedTree corpus oracles,
+  bounded PSP CLUMP graph decoding, actual-layer asset-source protection,
+  bare Windows `pex` routing and Model Tools layout candidate.
+- Validation: 99 candidate/operation cases and 109 PSP/leaf cases pass on Windows
+  and Ubuntu. Final Windows PSP/retail/alpha batch passes 60/60; Linux passes 50
+  with 10 PSP fixture-lookup fail-skips under investigation. NIF/SpeedTree corpus
+  passes 10/10: 119 broad NIFs compared, two textured NIFs; current SpeedTree
+  10 carried/0 declined, with missing textures on eight trees. Historical 0/10
+  remains unchanged. PSP: 963 inspected, 962 decoded, one exact authored NaN decline.
+- Ordinary-analyzer portable and Windows GUI/publish builds pass after the
+  analyzer-memory retry. Portable app: zero warnings; tests: 71 inherited warnings;
+  Windows: nine existing warnings. Default 4 GiB admission and two slots retained.
+  Eight GLBs have zero Khronos errors; four fixtures have four-view Blender parity
+  evidence. Published CLI verifies bare `pex`, input protection, partial success
+  and byte-identical NIF exports. Full evidence is in BMT
+  `docs/validation/material-resume-20260920.md` and its local TestOutput receipts.
+- Computer-use native pipe remains unavailable. Actual GUI resize/localization,
+  replacement, cancellation and shutdown are gaps. No Bethesda renderer or
+  complete M2.1/release acceptance is claimed; legacy production dispatch stays.
+- Next active files: `NifNeutralSceneAdapter`, material/corpus tests,
+  `Directory.Packages.props`, viewport keyboard/focus wiring and source-contract
+  tests, and both application lockfiles. Exact Shared `8832624` is reviewed through
+  its emission/native increment and will be deliberately adopted with focused
+  consumer validation. BMT does not edit Shared source. The agreed default-one
+  emissive-strength contract is implemented by its owner; thank you. No action
+  needed from foundation for this batch.
+- Same-source reload retains primary plugin/load order during the session;
+  across-session restoration requires an explicitly saved workspace. All remaining
+  M1–M6/TB1–TB6 work and separate integration/release acceptance remain active.
 
 ## Coordination protocol
 

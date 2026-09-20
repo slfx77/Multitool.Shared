@@ -6,6 +6,29 @@
   "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
   "sourceCheckout": "C:\\dev\\Multitool-worktrees\\bmt-material-preparation-20260912",
   "statusAtInventory": "clean",
+  "continuationUpdates": [
+    {
+      "date": "2026-09-20",
+      "sourceCommit": "d5cde669",
+      "sharedCommit": "2d498be3",
+      "scope": "Continuation delta; original inventory, coverage and source hashes remain historical.",
+      "changes": [
+        {
+          "id": "G-PEX",
+          "status": "resolved_in_continuation",
+          "implementation": "Program.CliRootCommandNames includes pex; 13 parser/host selection cases pass.",
+          "validation": "Published Windows executable bare pex inspect --help exits 0 through CLI; portable command also passes."
+        },
+        {
+          "id": "MODEL-TOOLS-LAYOUT",
+          "status": "implemented_gui_acceptance_pending",
+          "implementation": "Responsive columns and info panel; batch options follow active tab.",
+          "validation": "Windows build/publish and source accessibility contracts pass. Actual resize, splitters and localization remain untested because native computer-use pipe is unavailable."
+        }
+      ],
+      "receipt": "C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/material-resume-20260920.md"
+    }
+  ],
   "frameworks": [
     "net10.0",
     "net10.0-windows10.0.19041.0"

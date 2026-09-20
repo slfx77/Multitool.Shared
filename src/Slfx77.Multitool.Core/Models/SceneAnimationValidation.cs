@@ -22,6 +22,7 @@ internal static class SceneAnimationValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
+                animation.TransformBases.Count == 0 &&
                 !(hasFlipbook && animation.DurationSeconds is > 0))
                 Fail("Animation clips require at least one channel.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
@@ -59,6 +60,18 @@ internal static class SceneAnimationValidation
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (matrixNodes.Contains(node)) Fail("A clip cannot drive both a full matrix and a transform component on one node.");
+            }
+            var basisNodes = new HashSet<int>();
+            foreach (var basis in animation.TransformBases)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RequireIndex(basis.NodeIndex, document.Nodes.Count, "transform basis node");
+                if (!basisNodes.Add(basis.NodeIndex)) Fail("A clip cannot repeat a node's transform basis.");
+                if (document.Nodes[basis.NodeIndex].LocalTrs is null)
+                    Fail("Transform bases require explicit authored base components; matrix decomposition is not implicit.");
+                if (!IsFiniteAffine(basis.PostTransform)) Fail("Transform bases must be finite and affine.");
+                if (matrixNodes.Contains(basis.NodeIndex))
+                    Fail("A clip cannot drive both a full matrix and a transform basis on one node.");
             }
         }
     }

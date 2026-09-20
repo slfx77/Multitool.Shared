@@ -2,10 +2,13 @@ using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Mixes independently sampled properties in bounded unpublished pose storage.</summary>
+/// <summary>Mixes independently sampled properties or basis-composed local matrices in bounded unpublished storage.</summary>
 internal static class ScenePoseLayerMixer
 {
-    /// <summary>Accumulates normal weights per property, then supplies any missing weight from authored rest.</summary>
+    /// <summary>Marks one node's independently sampled components until its current layer is accumulated.</summary>
+    private const byte LayerSampleReady = 8;
+
+    /// <summary>Accumulates normal property or complete matrix weights, then supplies missing weight from authored rest.</summary>
     /// <param name="document">The validated immutable scene.</param>
     /// <param name="curves">Prepared matrix samplers indexed by original clip and track.</param>
     /// <param name="state">Reset, unpublished output and fixed-capacity scratch.</param>
@@ -21,20 +24,103 @@ internal static class ScenePoseLayerMixer
             if (layer.Weight == 0) continue;
             var clip = document.Animations[layer.ClipIndex];
             foreach (var track in clip.TransformTracks)
-                ApplyTransform(state, track, layer, cancellationToken);
+            {
+                if ((state.LayerTargets[track.NodeIndex] & ScenePoseLayerValidation.TransformBasis) != 0)
+                    SampleLayerTransform(document, state, track, layer.TimeSeconds, cancellationToken);
+                else ApplyTransform(state, track, layer, cancellationToken);
+            }
+            if (state.LayerComponents.Length != 0)
+                CompleteLayerTransforms(document, state, clip, layer.Weight, cancellationToken);
             for (var index = 0; index < clip.MatrixTracks.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var node = clip.MatrixTracks[index].NodeIndex;
                 var sample = curves[layer.ClipIndex][index].Sample(layer.TimeSeconds);
-                ref var weight = ref state.BlendWeights[node].Matrix;
-                state.LocalMatrices[node] = weight == 0 ? sample
-                    : BlendMatrix(state.LocalMatrices[node], sample, layer.Weight / (weight + layer.Weight));
-                weight += layer.Weight;
+                AccumulateMatrix(state, node, sample, layer.Weight);
             }
             foreach (var track in clip.MorphTracks) ApplyMorph(state, track, layer, cancellationToken);
         }
         Complete(document, state, cancellationToken);
+    }
+
+    /// <summary>Starts one node's current layer from authored components, independently of previously mixed layers.</summary>
+    /// <param name="document">Validated authored components.</param>
+    /// <param name="state">The reusable component scratch and per-layer markers.</param>
+    /// <param name="node">The exact component-backed node.</param>
+    private static void PrepareLayerComponents(SceneDocument document, ScenePoseState state, int node)
+    {
+        if ((state.LayerTargets[node] & LayerSampleReady) != 0) return;
+        state.LayerComponents[node] = document.Nodes[node].LocalTrs!.Value;
+        state.LayerTargets[node] |= LayerSampleReady;
+    }
+
+    /// <summary>Samples one component without blending so its layer can compose a complete affine local matrix.</summary>
+    /// <param name="document">Authored rest values for missing component channels.</param>
+    /// <param name="state">The independent component sampling scratch.</param>
+    /// <param name="track">The exact validated source component channel.</param>
+    /// <param name="seconds">Independent absolute clip time.</param>
+    /// <param name="cancellationToken">Cancellation passed through source interpolation.</param>
+    private static void SampleLayerTransform(SceneDocument document, ScenePoseState state, SceneTransformTrack track,
+        float seconds, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var node = track.NodeIndex;
+        PrepareLayerComponents(document, state, node);
+        var components = state.LayerComponents[node];
+        if (track.Property == SceneTransformProperty.Rotation)
+            components = components with { Rotation = ScenePoseChannel.SampleRotation(track, seconds, cancellationToken) };
+        else
+        {
+            Span<float> vector = stackalloc float[3];
+            ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
+            var value = new Vector3(vector[0], vector[1], vector[2]);
+            components = track.Property == SceneTransformProperty.Translation
+                ? components with { Translation = value } : components with { Scale = value };
+        }
+        state.LayerComponents[node] = components;
+    }
+
+    /// <summary>Composes basis and plain component layers once per node before applying their complete matrix weights.</summary>
+    /// <param name="document">Authored components for basis-only node contributions.</param>
+    /// <param name="state">Independent samples and accumulated full-matrix output.</param>
+    /// <param name="clip">The current contributing clip.</param>
+    /// <param name="weight">The positive normal weight, counted once per targeted node.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout both source target lists.</param>
+    private static void CompleteLayerTransforms(SceneDocument document, ScenePoseState state, SceneAnimation clip,
+        float weight, CancellationToken cancellationToken)
+    {
+        foreach (var basis in clip.TransformBases)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = basis.NodeIndex;
+            PrepareLayerComponents(document, state, node);
+            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix() * basis.PostTransform, weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+        }
+        foreach (var track in clip.TransformTracks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = track.NodeIndex;
+            if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
+            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix(), weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+        }
+    }
+
+    /// <summary>Accumulates one finite affine sample with a single normal layer weight.</summary>
+    /// <param name="state">Unpublished local matrices and accumulated weights.</param>
+    /// <param name="node">The exact target node.</param>
+    /// <param name="sample">The complete sampled local matrix, including any transform basis.</param>
+    /// <param name="contribution">The positive layer weight.</param>
+    /// <exception cref="ArithmeticException">The sampled matrix is not finite and affine.</exception>
+    private static void AccumulateMatrix(ScenePoseState state, int node, Matrix4x4 sample, float contribution)
+    {
+        if (!SceneValidation.IsFiniteAffine(sample))
+            throw new ArithmeticException("Animation sampling produced a non-finite affine transform.");
+        ref var weight = ref state.BlendWeights[node].Matrix;
+        state.LocalMatrices[node] = weight == 0 ? sample
+            : BlendMatrix(state.LocalMatrices[node], sample, contribution / (weight + contribution));
+        weight += contribution;
     }
 
     /// <summary>Samples one existing component channel and mixes only that component's accumulated weight.</summary>

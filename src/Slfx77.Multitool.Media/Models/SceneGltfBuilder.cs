@@ -18,15 +18,15 @@ namespace Slfx77.Multitool.Media.Models;
 /// implement these effects without interpreting that metadata.
 /// Additive surfaces retain explicit blend factors in material extras and use standard BLEND only
 /// as an interchange fallback, which does not reproduce their additive appearance.
-/// Matrix animation requires Viewer or explicit InterchangeWithMatrixSidecar intent. The latter retains a
-/// standard bind pose and ordinary animation channels, with full matrices in the embedded versioned protocol.
+/// Matrix animation and constant post-TRS bases require Viewer or explicit InterchangeWithMatrixSidecar intent.
+/// The latter retains a standard bind pose and ordinary channels, with exact matrices in embedded versioned protocols.
 /// </remarks>
 public static class SceneGltfBuilder
 {
     /// <summary>Validates and builds a graph while preserving exact node and mesh index identities.</summary>
     /// <param name="document">The immutable normalized source; no parser-owned buffers are changed.</param>
     /// <param name="intent">Selects strict interchange, native viewer preservation, or explicit interchange with
-    /// an embedded matrix-animation sidecar and a required standard bind pose.</param>
+    /// embedded matrix-animation/transform-basis sidecars and a required standard bind pose.</param>
     /// <param name="cancellationToken">Cancellation observed during source validation and graph construction.</param>
     /// <returns>An owned graph for the shared exporter; complete glTF validation occurs during encoding.</returns>
     /// <exception cref="ArgumentNullException">The source document is null.</exception>
@@ -40,8 +40,9 @@ public static class SceneGltfBuilder
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
-        if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation => animation.MatrixTracks.Count > 0))
-            throw new NotSupportedException("Full matrix animation requires Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
+        if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation =>
+            animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
+            throw new NotSupportedException("Full matrix animation and post-TRS transform bases require Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
         var model = CreateHierarchy(document, intent, cancellationToken);
         AddMaterials(model, document, cancellationToken);
         AddMeshes(model, document, cancellationToken);
@@ -566,7 +567,7 @@ public static class SceneGltfBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = document.Animations[index];
-            if (source.MorphTracks.Count > 0 || source.TransformTracks.Count > 0 || source.MatrixTracks.Count > 0)
+            if (source.MorphTracks.Count > 0 || source.TransformTracks.Count > 0 || source.MatrixTracks.Count > 0 || source.TransformBases.Count > 0)
                 continue;
             var duration = source.DurationSeconds ??
                 throw new InvalidDataException("A presentation animation requires an explicit playback interval.");

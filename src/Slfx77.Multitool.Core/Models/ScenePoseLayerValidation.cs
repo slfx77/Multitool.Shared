@@ -3,6 +3,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Admits timed layers and rejects mixed matrix/component ownership without decomposing matrices.</summary>
 internal static class ScenePoseLayerValidation
 {
+    /// <summary>Marks nodes requiring complete affine sampling across all contributing transform layers.</summary>
+    internal const byte TransformBasis = 4;
+
     /// <summary>Validates each layer and records transform ownership in bounded caller-owned scratch.</summary>
     /// <param name="document">A document whose topology and animation channels already passed scene validation.</param>
     /// <param name="layers">Stable input identities in evaluation order.</param>
@@ -33,6 +36,11 @@ internal static class ScenePoseLayerValidation
                 cancellationToken.ThrowIfCancellationRequested();
                 MarkTarget(targets, track.NodeIndex, 2);
             }
+            foreach (var basis in clip.TransformBases)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                MarkTarget(targets, basis.NodeIndex, 1 | TransformBasis);
+            }
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -40,11 +48,11 @@ internal static class ScenePoseLayerValidation
     /// <summary>Rejects ambiguous ownership when positive layers drive both matrix and component channels.</summary>
     /// <param name="targets">Working ownership flags for the validated node domain.</param>
     /// <param name="nodeIndex">The exact source node.</param>
-    /// <param name="kind">One for component channels or two for a full matrix.</param>
+    /// <param name="kind">Component or full-matrix ownership, optionally including the transform-basis flag.</param>
     private static void MarkTarget(Span<byte> targets, int nodeIndex, byte kind)
     {
         targets[nodeIndex] |= kind;
-        if (targets[nodeIndex] == 3)
+        if ((targets[nodeIndex] & 3) == 3)
             throw new NotSupportedException($"Animation layers drive both a full matrix and transform components on node {nodeIndex}.");
     }
 }

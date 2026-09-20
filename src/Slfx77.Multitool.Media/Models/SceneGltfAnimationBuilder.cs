@@ -15,6 +15,7 @@ internal static class SceneGltfAnimationBuilder
     internal static void AddAnimations(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
     {
         var matrixClips = new JsonArray();
+        var basisClips = new JsonArray();
         for (var clipIndex = 0; clipIndex < document.Animations.Count; clipIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -35,11 +36,21 @@ internal static class SceneGltfAnimationBuilder
             }
             if (source.MatrixTracks.Count > 0)
                 matrixClips.Add(SceneGltfMatrixAnimationBuilder.CreateClip(model, source, clipIndex, animation?.LogicalIndex, cancellationToken));
+            if (source.TransformBases.Count > 0)
+                basisClips.Add(SceneGltfTransformBasisBuilder.CreateClip(source, clipIndex, animation?.LogicalIndex, cancellationToken));
         }
-        if (matrixClips.Count == 0) return;
+        if (matrixClips.Count == 0 && basisClips.Count == 0) return;
         var rootExtras = model.Extras?.AsObject() ?? new JsonObject();
-        if (rootExtras.ContainsKey(SceneGltfMatrixAnimationBuilder.ExtrasName)) throw new InvalidDataException("Source extras contain reserved matrix animation metadata.");
-        rootExtras[SceneGltfMatrixAnimationBuilder.ExtrasName] = new JsonObject { ["version"] = 1, ["clips"] = matrixClips };
+        if (matrixClips.Count > 0)
+        {
+            if (rootExtras.ContainsKey(SceneGltfMatrixAnimationBuilder.ExtrasName)) throw new InvalidDataException("Source extras contain reserved matrix animation metadata.");
+            rootExtras[SceneGltfMatrixAnimationBuilder.ExtrasName] = new JsonObject { ["version"] = 1, ["clips"] = matrixClips };
+        }
+        if (basisClips.Count > 0)
+        {
+            if (rootExtras.ContainsKey(SceneGltfTransformBasisBuilder.ExtrasName)) throw new InvalidDataException("Source extras contain reserved transform basis metadata.");
+            rootExtras[SceneGltfTransformBasisBuilder.ExtrasName] = new JsonObject { ["version"] = 1, ["clips"] = basisClips };
+        }
         model.Extras = rootExtras;
     }
 

@@ -256,6 +256,7 @@ public sealed class ScenePresentationWorkspace
             token.ThrowIfCancellationRequested();
             foreach (var track in clip.TransformTracks) { token.ThrowIfCancellationRequested(); animated[track.NodeIndex] = true; }
             foreach (var track in clip.MatrixTracks) { token.ThrowIfCancellationRequested(); animated[track.NodeIndex] = true; }
+            foreach (var basis in clip.TransformBases) { token.ThrowIfCancellationRequested(); animated[basis.NodeIndex] = true; }
         }
         foreach (var index in _order)
         {

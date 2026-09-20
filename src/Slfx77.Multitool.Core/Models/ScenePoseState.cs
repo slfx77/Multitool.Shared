@@ -9,14 +9,16 @@ internal sealed class ScenePoseState
     /// <param name="document">Validated immutable source.</param>
     /// <param name="instances">The selected scene's exact draw instances.</param>
     /// <param name="maximumAnimationLayers">The preflighted capacity of the published layer identities.</param>
+    /// <param name="hasTransformBases">Whether complete per-layer component sampling requires node scratch.</param>
     /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
-    internal ScenePoseState(SceneDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers,
+    internal ScenePoseState(SceneDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers, bool hasTransformBases,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         LocalMatrices = new Matrix4x4[document.Nodes.Count];
         WorldMatrices = new Matrix4x4[document.Nodes.Count];
         Components = new SceneTrs[document.Nodes.Count];
+        LayerComponents = new SceneTrs[hasTransformBases ? document.Nodes.Count : 0];
         AnimationLayers = new SceneAnimationLayerBuffer(maximumAnimationLayers);
         var animatedNodeCount = document.Animations.Count == 0 ? 0 : document.Nodes.Count;
         BlendWeights = new ScenePoseBlendWeights[animatedNodeCount];
@@ -53,6 +55,8 @@ internal sealed class ScenePoseState
     internal Matrix4x4[] WorldMatrices { get; }
     /// <summary>Working authored components; matrix-only nodes never consume these values.</summary>
     internal SceneTrs[] Components { get; }
+    /// <summary>Independent per-layer component samples, allocated only for documents with transform bases.</summary>
+    internal SceneTrs[] LayerComponents { get; }
     /// <summary>Working node-targeted morph vectors, including nodes outside the selected scene.</summary>
     internal float[][] MorphWeights { get; }
     /// <summary>Inverse-bind times joint-world matrices, in each source palette's order.</summary>
@@ -61,7 +65,7 @@ internal sealed class ScenePoseState
     internal Vector3[][] Positions { get; }
     /// <summary>Private per-node weights reused across layered samples.</summary>
     internal ScenePoseBlendWeights[] BlendWeights { get; }
-    /// <summary>Private per-node matrix/component ownership flags for layer admission.</summary>
+    /// <summary>Private per-node transform ownership flags and transient per-layer sampling markers.</summary>
     internal byte[] LayerTargets { get; }
     /// <summary>Private maximum-width morph channel sampling scratch.</summary>
     internal float[] MorphScratch { get; }

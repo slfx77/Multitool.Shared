@@ -55,10 +55,10 @@ internal static class SceneGltfMatrixAnimationBuilder
     }
 
     /// <summary>Finds the final authored channel key without inferring a frame rate or rewriting explicit duration.</summary>
-    /// <param name="source">A validated nonempty clip.</param>
+    /// <param name="source">A validated clip, optionally containing only constant transform bases.</param>
     /// <param name="cancellationToken">Cancellation checked for every channel.</param>
-    /// <returns>The greatest source key time.</returns>
-    private static float LastKey(SceneAnimation source, CancellationToken cancellationToken)
+    /// <returns>The greatest source key time, or zero when the clip has no sampled channels.</returns>
+    internal static float LastKey(SceneAnimation source, CancellationToken cancellationToken)
     {
         float duration = 0;
         foreach (var track in source.MorphTracks)

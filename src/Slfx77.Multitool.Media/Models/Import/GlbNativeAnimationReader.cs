@@ -6,7 +6,7 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models.Import;
 
-/// <summary>Restores Shared's indexed version-one matrix and presentation clips beside portable glTF channels.</summary>
+/// <summary>Restores Shared's indexed version-one matrix, post-TRS basis and presentation clips beside portable glTF channels.</summary>
 internal static class GlbNativeAnimationReader
 {
     /// <summary>Reconstructs source clip order and merges only the explicitly associated standard animation.</summary>
@@ -20,9 +20,11 @@ internal static class GlbNativeAnimationReader
         context.Check();
         var hasMatrices = GlbNativeMetadata.TryRead(context.Root, "multitoolMatrixAnimations", context, out var matrices);
         var hasPresentation = GlbNativeMetadata.TryRead(context.Root, "multitoolPresentationAnimations", context, out var presentation);
-        if (!hasMatrices && !hasPresentation) return standard;
+        var hasBases = GlbNativeMetadata.TryRead(context.Root, "multitoolTransformBases", context, out var bases);
+        if (!hasMatrices && !hasPresentation && !hasBases) return standard;
         var matrixClips = hasMatrices ? Clips(matrices) : default;
         var presentationClips = hasPresentation ? Clips(presentation) : default;
+        var basisClips = hasBases ? Clips(bases) : default;
         var count = checked(standard.Count + (hasPresentation ? presentationClips.GetArrayLength() : 0));
         if (hasMatrices)
             foreach (var clip in matrixClips.EnumerateArray())
@@ -31,14 +33,17 @@ internal static class GlbNativeAnimationReader
                 RequireObject(clip);
                 if (!clip.TryGetProperty("animation", out _)) count = checked(count + 1);
             }
+        if (hasBases) count = checked(count + StandaloneBasisCount(basisClips, matrixClips, context));
         if (count > context.Limits.MaximumCollectionCount)
             throw new InvalidDataException("Native animation clips exceed the collection limit.");
         // Source references, kind flags, result references and the final document's immutable reference copy.
-        context.Budget.Add(checked(count * 64L));
+        context.Budget.Add(checked(count * (hasBases ? 80L : 64L)));
         var slots = new JsonElement[count];
         var matrixSlots = new bool[count];
+        var basisSlots = hasBases ? new JsonElement[count] : [];
         if (hasMatrices) Assign(matrixClips, slots, matrixSlots, true, context);
         if (hasPresentation) Assign(presentationClips, slots, matrixSlots, false, context);
+        if (hasBases) AssignBases(basisClips, slots, matrixSlots, basisSlots, context);
         var result = new SceneAnimation[count];
         var standardIndex = 0;
         for (var index = 0; index < result.Length; index++)
@@ -52,19 +57,21 @@ internal static class GlbNativeAnimationReader
                 continue;
             }
             var isMatrix = matrixSlots[index];
+            var isBasis = hasBases && basisSlots[index].ValueKind != JsonValueKind.Undefined;
             RequireFields(clip, isMatrix ? ["clip", "name", "duration", "animation", "extras", "tracks"] :
-                ["clip", "name", "duration", "extras"]);
+                isBasis ? ["clip", "name", "duration", "animation", "extras", "bases"] : ["clip", "name", "duration", "extras"]);
             // Admit source text and its immutable metadata copies before decoding strings or serializing the envelope.
             AdmitMetadata(clip, context);
             var name = Required(clip, "name", JsonValueKind.String).GetString()!;
-            var duration = Duration(clip, !isMatrix);
+            var duration = Duration(clip, !isMatrix && !isBasis);
             if (clip.TryGetProperty("extras", out var extras)) RequireObject(extras);
             var tracks = isMatrix ? ReadTracks(clip, context) : [];
+            var transformBases = isBasis ? GlbTransformBasisReader.Read(basisSlots[index], context) : [];
             SceneAnimation? portable = null;
             if (clip.TryGetProperty("animation", out var association))
             {
                 var animation = Index(association, "animation");
-                if (!isMatrix || animation != standardIndex || animation >= standard.Count)
+                if ((!isMatrix && !isBasis) || animation != standardIndex || animation >= standard.Count)
                     throw new InvalidDataException("Native animation association conflicts with source clip order.");
                 portable = standard[standardIndex++];
                 ValidateAssociation(clip, portable, animation, tracks, duration, context);
@@ -74,11 +81,71 @@ internal static class GlbNativeAnimationReader
                 context.Budget.Add(checked((portable.MorphTracks.Count + portable.TransformTracks.Count) * 8L +
                     (metadata?.Length ?? 0) * 8L));
             result[index] = new SceneAnimation(name, portable?.MorphTracks ?? [], metadata,
-                portable?.TransformTracks, tracks, duration);
+                portable?.TransformTracks, tracks, duration, transformBases);
         }
         if (standardIndex != standard.Count) throw new InvalidDataException("Native animation metadata leaves standard clips unassociated.");
         context.Check();
         return result;
+    }
+
+    /// <summary>Counts basis-only clips once even when the same clip also owns full matrix tracks.</summary>
+    /// <param name="bases">The nonempty admitted basis clip collection.</param>
+    /// <param name="matrices">Matrix clips when present, otherwise an undefined JSON value.</param>
+    /// <param name="context">Allocation admission and cancellation for indexed association checks.</param>
+    /// <returns>The number of clips that have neither a standard animation nor a matrix-owned source slot.</returns>
+    private static int StandaloneBasisCount(JsonElement bases, JsonElement matrices, GlbImportContext context)
+    {
+        var matrixIndices = new HashSet<int>();
+        if (matrices.ValueKind != JsonValueKind.Undefined)
+        {
+            context.Budget.Add(checked(matrices.GetArrayLength() * 48L));
+            foreach (var clip in matrices.EnumerateArray())
+            {
+                context.Check();
+                matrixIndices.Add(Index(Required(clip, "clip", JsonValueKind.Number), "clip"));
+            }
+        }
+        var count = 0;
+        foreach (var clip in bases.EnumerateArray())
+        {
+            context.Check();
+            var index = Index(Required(clip, "clip", JsonValueKind.Number), "clip");
+            if (!clip.TryGetProperty("animation", out _) && !matrixIndices.Contains(index)) count = checked(count + 1);
+        }
+        return count;
+    }
+
+    /// <summary>Associates basis metadata by exact source index and checks redundant matrix-clip headers.</summary>
+    /// <param name="clips">Admitted basis metadata records.</param>
+    /// <param name="slots">Existing matrix/presentation slots; unoccupied basis-only slots are added here.</param>
+    /// <param name="matrixSlots">Identifies the only existing slot kind that can also have transform bases.</param>
+    /// <param name="basisSlots">Receives one basis record per original clip identity.</param>
+    /// <param name="context">Cancellation during association and redundant metadata comparisons.</param>
+    /// <exception cref="InvalidDataException">Identities or overlapping clip metadata conflict.</exception>
+    private static void AssignBases(JsonElement clips, JsonElement[] slots, bool[] matrixSlots,
+        JsonElement[] basisSlots, GlbImportContext context)
+    {
+        foreach (var clip in clips.EnumerateArray())
+        {
+            context.Check();
+            RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "bases"]);
+            var index = Index(Required(clip, "clip", JsonValueKind.Number), "clip");
+            if (index >= slots.Length || basisSlots[index].ValueKind != JsonValueKind.Undefined)
+                throw new InvalidDataException("Native transform basis clip indices collide or contain gaps.");
+            if (slots[index].ValueKind == JsonValueKind.Undefined) slots[index] = clip;
+            else
+            {
+                if (!matrixSlots[index]) throw new InvalidDataException("Transform bases conflict with a presentation-only clip.");
+                foreach (var field in new[] { "clip", "name", "duration", "animation", "extras" })
+                {
+                    var hasBasisValue = clip.TryGetProperty(field, out var basisValue);
+                    var hasMatrixValue = slots[index].TryGetProperty(field, out var matrixValue);
+                    if (hasBasisValue != hasMatrixValue || hasBasisValue && !JsonElement.DeepEquals(basisValue, matrixValue))
+                        throw new InvalidDataException("Native transform basis metadata conflicts with its indexed matrix animation.");
+                }
+            }
+            basisSlots[index] = clip;
+        }
     }
 
     /// <summary>Reads the exact nonempty version-one clip collection without treating unknown fields as harmless.</summary>

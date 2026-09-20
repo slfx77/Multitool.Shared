@@ -49,7 +49,8 @@ internal static class GlbNativeMetadata
             token.ThrowIfCancellationRequested();
             var expected = extra.Name switch
             {
-                "multitoolNodeMatrices" or "multitoolMatrixAnimations" or "multitoolPresentationAnimations" => "$",
+                "multitoolNodeMatrices" or "multitoolMatrixAnimations" or "multitoolPresentationAnimations" or
+                    "multitoolTransformBases" => "$",
                 "multitoolNodePresentation" => "nodes",
                 "multitoolMaterialPresentation" => "materials",
                 "multitoolPresentation" or "multitoolBlend" => throw new NotSupportedException(

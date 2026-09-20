@@ -6,7 +6,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Prepares an immutable scene for absolute rest/clip sampling and complete position deformation.</summary>
 /// <remarks>
 /// No implicit looping, name lookup, matrix decomposition, skin-weight normalization or normal
-/// transformation is performed. Layer evaluation mixes each animated property independently.
+/// transformation is performed. Layer evaluation mixes each animated property independently unless
+/// a contributing transform basis requires complete affine local-matrix blending for that node.
 /// Use this evaluator and its workspaces sequentially. Each workspace
 /// belongs to this exact evaluator; its published views expire only after its next successful sample.
 /// </remarks>
@@ -50,6 +51,7 @@ public sealed class ScenePoseEvaluator
         for (var clip = 0; clip < document.Animations.Count; clip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
@@ -59,6 +61,9 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>The validated immutable source, with unchanged identities and authored data.</summary>
     public SceneDocument Document { get; }
+
+    /// <summary>Whether workspace budgeting and allocation include complete per-layer component scratch.</summary>
+    internal bool HasTransformBases { get; }
 
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
@@ -198,6 +203,9 @@ public sealed class ScenePoseEvaluator
     /// Each property uses its own contributing weights. Totals below one blend with authored rest;
     /// larger totals normalize. Rotations use sequential shortest-path spherical interpolation in
     /// input order; matrices blend all elements without decomposition. Skin weights are unchanged.
+    /// If any positive layer supplies a transform basis for a node, every layer driving that node's
+    /// components or basis contributes its complete sampled local matrix, including authored components
+    /// without channels. These matrices use one weight per contributing layer and authored rest residual.
     /// No implicit looping, additive blending or previous-frame accumulation occurs.
     /// </remarks>
     public void EvaluateLayers(ScenePoseWorkspace workspace, IReadOnlyList<SceneAnimationLayer> layers,
@@ -245,6 +253,8 @@ public sealed class ScenePoseEvaluator
     {
         var bytes = checked(2L * Document.Nodes.Count * (2 * Unsafe.SizeOf<Matrix4x4>() + Unsafe.SizeOf<SceneTrs>()));
         bytes = checked(bytes + 2L * layerCapacity * Unsafe.SizeOf<SceneAnimationLayer>());
+        if (HasTransformBases)
+            bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
         var maximumMorphTargets = 0;
         foreach (var node in Document.Nodes)
         {
@@ -350,6 +360,11 @@ public sealed class ScenePoseEvaluator
             }
             state.Components[track.NodeIndex] = components;
             state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
+        }
+        foreach (var basis in clip.TransformBases)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            state.LocalMatrices[basis.NodeIndex] = state.Components[basis.NodeIndex].ToMatrix() * basis.PostTransform;
         }
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {

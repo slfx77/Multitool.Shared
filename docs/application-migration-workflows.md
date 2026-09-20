@@ -72,7 +72,24 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current Granny reader increment is AWE `28ce578` / unchanged Shared `21a4de7`.
+The current Granny placement increment is AWE `7418641` / Shared `2460226`.
+The shared scene pipeline now applies exact per-clip affine bases after TRS
+sampling, retains quaternion interpolation, blends complete affine contributions
+where required and round-trips the versioned `multitoolTransformBases` protocol.
+Ordinary scenes retain their prior component blending. AWE retains raw GR2 model
+placement, keeps native root channels separate from browser/CLI projection, and
+defers historical export failures instead of blocking supported native playback.
+Model placement flags and multi-root skeleton hints are deliberate fidelity
+repairs. Equal singular placements need no inverse; unequal unsolvable corrections
+remain explicit limitations. Eight new source-format cases and the updated static
+placement case cover native and generated-file geometry, sparse/split tracks and
+compatibility exports. Shared checks pass (105 Core, 141 Media); AWE `7418641`
+passes all 255 affected tests and both Release builds, with its prior 26/13 warning
+counts and zero errors or skips. Source verification and current files are in
+[WORKING-STATE.md](../WORKING-STATE.md). New corpus/rendered acceptance
+and remaining writer retirement are still outstanding.
+
+The preceding Granny reader increment is AWE `28ce578` / unchanged Shared `21a4de7`.
 Granny 1 and 2 retain original bone scale/shear, world transforms and inverse
 binds for native preparation and generated native files. GR2 rigid-bone mesh
 attachments retain their matching original inverse. Historical browser and CLI

@@ -16,12 +16,22 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `2460226` implements per-clip post-TRS affine bases, bounded pose evaluation,
+layer composition and exact versioned GLB round-trip. AWE `7418641` adopts these
+for GR2 root/model placement while retaining browser/CLI compatibility projection
+and failure behavior. Static placement shear, sparse root records and matching
+singular placements are supported; unsolvable corrections remain explicit gaps.
+Core and Media focused checks pass (105 and 141). Final consumer verification is
+tracked in [the active-work record](../WORKING-STATE.md). This extends the existing
+scene pipeline and does not replace another application's pin or renderer.
+
 AWE `28ce578`, retaining Shared `21a4de7`, moves Granny bone-bind approximation
 out of canonical reader output. Native preparation/files now receive original
 bone matrices and inverse binds through existing Shared contracts. Browser/CLI
 compatibility remains an explicit application adapter with source provenance;
-singular original binds and GR2 placement/root-track limitations cannot claim
-native fidelity. The 240 affected consumer checks pass. Reader-specific policies
+singular original binds remain explicitly unsupported natively. GR2 placement/root
+animation was a gap at that checkpoint and is addressed above. The 240 affected
+consumer checks passed. Reader-specific policies
 remain application-owned; no parallel shared writer was introduced. Corpus and
 rendered acceptance and remaining writer retirement are tracked in the
 [application checklist](application-migration-workflows.md).

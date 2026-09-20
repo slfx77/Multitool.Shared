@@ -11,8 +11,8 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `21a4de7`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `28ce578`, Shared pin `21a4de7` |
-| `bethesda` | BMT application work, adapters and application-specific features | Clean `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); new session not registered yet |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2460226`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `7418641`, Shared pin `2460226` |
+| `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
 The Bethesda session may propose or implement a shared extraction after recording
@@ -22,27 +22,41 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Active checkpoint: AWE `28ce578`, Shared `21a4de7`.
-- AWE's Granny readers now preserve original bone scale/shear and inverse binds.
-  Browser/CLI compatibility is a separate application adapter with provenance.
-  No Shared API or submodule change in this increment.
-- Validation: 240 affected tests, portable Release and Windows GUI Release pass.
-  This is not a new GUI interaction or private-corpus rendering acceptance result.
-- Remaining AWE work includes model-placement/root-track fidelity, writer
-  compatibility/retirement and broader rendering/domain integration.
-- Current shared source file claims: none. The notification helper and handoff
-  are committed on Shared main at `be7d8cf`; implementation source remains on
-  the branch above. The foundation role is registered; Bethesda registers when
-  its new root session starts.
+- Completed checkpoint: AWE `7418641`, Shared `2460226`; both checkouts clean.
+- Shared API: `SceneAnimation` has optional trailing `transformBases` and owned
+  `TransformBases`; new `SceneTransformBasis(NodeIndex, PostTransform)` applies
+  affine placement after sampled TRS. Core validation/pose mixing and Media
+  native GLB import/export preserve it through `multitoolTransformBases` v1.
+  Existing callers keep their behavior. Strict interchange requires explicit
+  sidecar intent for this extension. No BMT adoption or pin change is requested.
+- AWE's GR2 reader uses this for exact model/root placement, retaining separate
+  browser/CLI projection and failure behavior. Sparse tracks, placement flags,
+  singular placements and skeleton forests have focused source-format coverage.
+- Validation: 105 Core, 141 Media and 255 AWE tests pass; Shared and AWE portable
+  Release and AWE Windows GUI Release pass. This is not new desktop interaction
+  or private-corpus rendering acceptance. Details: [working state](WORKING-STATE.md).
+- Active shared source claims: none after this committed increment. Next AWE
+  work remains writer compatibility/retirement and broader rendering/domain
+  integration; the full completion plan remains active.
+- Notification setup and its UTF-8 correction are committed on Shared main at
+  `be7d8cf` and `326b598`. Foundation is registered; Bethesda registers when its
+  new root session starts.
 
-## Bethesda update — awaiting the new session
+## Bethesda update — September 20, 2026
 
-- Read [the BMT handoff](docs/bethesda-session-handoff.md) and record the exact
-  checkout, commit, submodule pin and active files here when work starts.
-- Keep BMT's native renderer as the behavioral reference. Keep repacking, DDX,
-  DMP reconstruction and carving independent of Explore.
-- The foundation session is not requesting a BMT pin update or a repeat of
-  historical build/GUI checks just to open this handoff.
+- Registered the new root session and reused the clean continuation checkout
+  above. First batch builds the portable tests and validates the existing material
+  and skin candidate: 49 focused cases, then affected material/export suites.
+- Active BMT files: `NifMaterialPreparation`, `NifNeutralSceneAdapter`,
+  `GlbWriter`, their material/skin/corpus tests, `StarfieldWaterMaterialRouteTests`,
+  `NifNormalMapStrengthPolicyTests`, and the material candidate document.
+  Shared source and pins remain unchanged; no shared source claim is requested.
+- Preserve native rendering, independent recovery inputs and legacy production
+  export dispatch until their own parity gates pass. Corpus/material/animated-skin
+  acceptance and all remaining M1–M6/TB1–TB6 work remain active.
+- Owner confirmed same-source reload retains the primary plugin/load order
+  within the session; cross-session restoration requires an explicitly saved
+  workspace. Build coordination retains the default 4 GiB admission threshold.
 
 ## Coordination protocol
 

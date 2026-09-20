@@ -66,7 +66,28 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The matrix-preview export increment is AWE `ce232bb`, retaining Shared `0958895`.
+The matrix-disk export increment is AWE `6f8835e` / Shared `3820322`. The explicit
+shared `InterchangeWithMatrixSidecar` mode preserves standard bind geometry and
+complete matrix keys in embedded metadata, without weakening strict interchange
+or admitting nonportable rest matrices. AWE's document/CLI export selects that
+mode and retains its legacy aliases and shared additive-artwork preparation.
+Document disk export also retains complete influences; the four-slot projection
+now applies only to Viewer intent. Generated GUI exports still publish cached
+viewer bytes and require separate adoption; original direct GLBs remain exact.
+Shared's 98 focused checks and AWE's 130 affected checks pass. AWE's final portable
+Release build emits 26 existing warnings and zero errors. Five-/ten-influence
+Granny 1/2 fixtures inspect every joint/weight set, inverse bind and native pose,
+including animation driven by the final influence, and preserve the existing
+browser-projection test. Matrix fixtures check ordinary bind geometry without
+sidecars, complete reopened poses, additive pixels and source immutability.
+The first consumer run passed 129/130; its new PNG test read an absent fallback
+instead of the primary image. The correction retains all pixel assertions.
+Windows GUI Release passes at the final source/pin with 13 existing warnings and
+zero errors. Receipts are `SharedMatrixDisk*` and
+`AweMatrixDisk*` in the existing ignored output directory. No new desktop claim
+is made; remaining writer compatibility paths and broader migration stay open.
+
+The preceding matrix-preview increment is AWE `ce232bb`, retaining Shared `0958895`.
 Supported Granny matrix animation now uses the shared writer. A thin AWE metadata
 adapter reuses exact node/accessor/standard-animation indices for the retained
 viewer; native import validates both protocols without appending duplicate tracks
@@ -79,7 +100,7 @@ compare skin/joint poses through forward/backward/repeated samples, preserve
 negative/equal/out-of-interval knots and disk output, and reject conflicting
 metadata including durations differing below float precision. Existing legacy-only
 reader tests still remove canonical metadata while retaining the real output's
-binary accessors. The old matrix disk path and other compatibility cases remain;
+binary accessors. At that checkpoint, the old matrix disk path and other compatibility cases remained;
 the shared strict interchange default is unchanged. No new desktop or retained
 browser-rendering parity is claimed for this metadata-processing increment.
 Receipts are `AweMatrixExport*` beneath main's ignored

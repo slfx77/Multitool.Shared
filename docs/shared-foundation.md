@@ -16,14 +16,25 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE `ce232bb`, retaining Shared `0958895`, now routes supported Granny matrix
+Shared `3820322` adds explicit matrix-sidecar interchange using the existing
+matrix writer. Standard bind geometry remains available without reading extras;
+complete matrix playback uses the embedded versioned protocol. Strict interchange
+and nonportable rest rejection remain unchanged. AWE `6f8835e` adopts it for
+supported Granny document disk exports with legacy aliases and additive-artwork
+preparation. Its disk path also retains all skin-influence sets, including sets
+beyond the first two. Prepared GUI exports retain their existing byte policy and
+need separate full-influence adoption. Shared's 98 and AWE's 130 focused checks
+pass; consumer build and remaining compatibility details are in the
+[application checklist](application-migration-workflows.md).
+
+AWE `ce232bb`, retaining Shared `0958895`, routes supported Granny matrix
 animation previews through the shared scene writer. Its compatibility metadata
 adapter references the same binary accessors and explicit standard animation
 indices; native reopening verifies both protocols and retains canonical source
 clip order without duplicate tracks or key-buffer copies. Matrix-only clips
 preceding mixed clips, next-knot/extrapolation behavior and contradictory aliases
-have focused consumer coverage. The old matrix disk path and unsupported rest
-matrices remain separate compatibility work; this does not retire the full writer.
+have focused consumer coverage. The disk path remained local at that checkpoint;
+unsupported rest matrices and other compatibility cases still prevent full writer retirement.
 
 Shared `0958895` adds reusable additive-interchange preparation: it appends
 brightness-as-alpha artwork, preserves authored mip levels and all other material
@@ -32,8 +43,8 @@ Shared for ASE/OMT/Granny sky, billboard and flipbook exports, including skinned
 effects. Its small metadata adapter retains the older viewer's aliases; native
 import rejects conflicting declarations and keeps canonical fields omitted by
 partial aliases. This extends actual shared writer adoption without duplicating
-geometry or animation encoding. Matrix protocols, multiple source scenes and the
-other compatibility cases below still retain the application writer. Focused
+geometry or animation encoding. At that checkpoint, matrix protocols, multiple
+source scenes and the other compatibility cases retained the application writer. Focused
 consumer acceptance is recorded in the [application checklist](application-migration-workflows.md).
 
 Shared `0891fcf` owns AWE's position-grouped GLB normal smoothing, including its

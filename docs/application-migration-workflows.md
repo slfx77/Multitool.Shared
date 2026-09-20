@@ -85,10 +85,11 @@ through triangle recovery and retain complete available bindings. Empty morph
 targets retain authored timing. All 295 affected tests and both Release builds
 pass, with the prior 26/13 warnings. Native admission remains strict; unadapted
 producers and nonportable rest transforms still need application compatibility.
-Shared `fb24416` separately supplies BMT's requested default-one emissive strength,
-GLB round-trip/copy retention and explicit native rejection of nondefault values.
-Its 171 focused checks and portable builds pass; consumer adoption and HDR shader
-parity remain open. See [WORKING-STATE.md](../WORKING-STATE.md); no consumer pin moved.
+Shared `fb24416` separately supplies BMT's requested default-one emissive strength
+and GLB round-trip/copy retention. `8832624` adds native linear intensity scaling,
+verified by 49 admission tests, 16 GPU pixel cases and portable/native gallery
+Release builds. The SDR viewport does not establish HDR/bloom/tone-mapping parity.
+See [WORKING-STATE.md](../WORKING-STATE.md); no consumer pin moved.
 
 The preceding increment is AWE `177cf7b` / unchanged Shared `2460226`: eligible
 browser previews with extended skin bindings use Shared after an explicit

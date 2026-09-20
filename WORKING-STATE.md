@@ -23,7 +23,7 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: rigid and repaired bind export
+## Current increment: native emissive strength
 
 AWE `0f91361`, retaining Shared `2460226`, routes compatible rigid world placements
 and explicitly repaired Granny binds through the shared writer. Rigid browser/CLI
@@ -37,18 +37,17 @@ unsupported behavior remain intact. Complete file influences are preserved; the
 retained browser still uses its explicit four-slot policy. Source data and separate
 successful caches remain unchanged. The application writer is not fully retired.
 
-Shared `fb24416` adds default-one `SceneMaterial.EmissiveStrength`, finite/nonnegative
-validation, GLB `KHR_materials_emissive_strength` export/import and material-copy
-retention for Bethesda's adapter. Zero, fractional and HDR values remain separate
-from bounded emissive RGB. Default-one output omits the extension; malformed and
-unlit extension inputs fail explicitly. Nondefault strength remains gated out of
-native rendering until supported and validated. The tested commit is available
-for deliberate adoption; BMT source and pin stay with its separate session.
+Shared `8832624` now renders `SceneMaterial.EmissiveStrength` by scaling linear
+emissive RGB before sRGB texture sampling. Lambert and metallic-roughness materials
+support zero, fractional and above-one strength. The existing SDR target clamps
+final radiance; HDR output, bloom and Bethesda tone mapping are separate work.
+The underlying contract, GLB extension and validation from `fb24416` remain intact.
+BMT source and pin remain owned by its separate session; no consumer pin moved.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
 | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `0f91361`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweRigidExportProjection`, `GrannyBindCompatibility`, `GltfModelExporter` and focused rest/bind tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `fb24416`, `work/video-batch-v1` | Material contract/validation, GLB reader/writer/copies, native admission and corresponding tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `8832624`, `work/video-batch-v1` | `SceneRenderer`, native material admission/tests, emissive GPU probe and admission documentation |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -71,11 +70,24 @@ Shared `fb24416` passes 27 Core material, 107 Media import/export/additive and 3
 native material-admission tests (171 total, no skips), with all three portable
 Release builds passing. Builds report 41/69/0 warnings respectively, with none in
 the changed files. Receipts are `SharedEmissive*` in the same ignored directory.
-Native admission tests compile the production policy source; they do not claim
-HDR shader or consumer GUI acceptance. Neither application's Shared pin moved.
-Both implementation checkouts are clean.
-No new desktop, private-corpus or retained-browser rendered parity claim is made.
-No private corpus, application payload, backup generation or worktree was copied.
+That earlier checkpoint did not claim native shader acceptance.
+
+Shared `8832624` passes all 49 affected native material-admission tests, the portable
+Release build (26 existing dependency warnings) and the native ControlGallery
+Release build (five existing warnings). No warnings occur in changed files.
+`NativeEmissivePixels01` passes 16 actual production-renderer captures on the RTX
+4080, each checked at 16 pixels against independent sRGB expectations. Cases cover
+both lighting models, zero/fractional/default/above-one strength, mapped/unmapped
+emission and the maximum finite multiplier with SDR clamping. All native fences
+completed; both mounted surfaces and all leases were released, and the owned
+window/process exited normally. Six payload assemblies passed source/PDB checks.
+Receipts are `NativeEmissive*` in the same ignored directory. This establishes
+shared synthetic material rendering, not consumer or private-corpus parity.
+
+Both implementation checkouts are clean. No private corpus, application payload,
+backup generation or worktree was copied. AWE's varying higher-degree Granny 1
+scale/shear remains unsupported: current fixtures do not establish its interpolation
+semantics. The remaining writer, rendering and domain work stays in the full plan.
 
 ## Retained previous increments
 

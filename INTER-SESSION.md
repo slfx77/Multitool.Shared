@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `fb24416`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `0f91361`, Shared pin `2460226` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `8832624`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `0f91361`, Shared pin `2460226` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -33,18 +33,22 @@ and locally checked. Never move another session's branch or submodule underneath
 - Validation: all 314 affected AWE tests and portable/Windows GUI Release builds
   pass, with the prior 26/13 warnings. No new desktop or private-corpus rendering
   acceptance is claimed. Details: [working state](WORKING-STATE.md).
-- Shared `fb244162ce8b13fb1b9602e371c6150fd3e418fe` completes BMT's requested
-  default-one `SceneMaterial.EmissiveStrength`, finite/nonnegative validation,
-  GLB `KHR_materials_emissive_strength` export/import and material-copy retention.
-  Core material/validation, Media readers/writers and native admission/tests changed.
-  Nondefault strength is explicitly unsupported natively until renderer parity;
-  unlit extension combinations are rejected. Default-one exports remain unchanged.
-  All 171 focused checks (27 Core, 107 Media, 37 native policy) and portable Release
-  builds pass. No diagnostics occur in changed files. BMT can deliberately adopt
-  this exact commit and populate the scalar in its adapter; consumer/corpus checks
-  remain its responsibility. Foundation has not edited BMT or moved any consumer pin.
-- Active shared source claims: none after this committed increment. Remaining AWE
-  writer compatibility and broader rendering/domain work stay active within the full plan.
+- Shared `88326240d9603a2092886934eed6d63275fdbcf7` includes the requested
+  default-one `SceneMaterial.EmissiveStrength`, GLB extension round-trip and native
+  rendering. `SceneRenderer` multiplies linear emissive RGB before texture sampling;
+  native admission supports nondefault strengths on Lambert/PBR materials. Core
+  still rejects invalid values and unlit combinations. The viewport remains SDR;
+  HDR output, bloom and BMT tone mapping are not implied.
+- Validation: 49 native admission tests, portable/native gallery Release builds,
+  and 16 production-renderer GPU pixel cases pass. Readbacks cover zero, fractional,
+  default and above-one strengths, mapped/unmapped color and maximum finite SDR
+  clamp. Native cleanup and normal exit pass; six payload assemblies match source.
+  Earlier contract/import/export checks at `fb24416` remain valid. Exact receipts
+  and existing warning counts are in [the working state](WORKING-STATE.md).
+- BMT can deliberately adopt `8832624` and populate the scalar in its adapter;
+  consumer/corpus validation remains with its session. No BMT files or consumer
+  pins changed. Active shared source claims: none after this committed increment.
+  Remaining AWE writer compatibility and broader rendering/domain work stay active.
 - Notification setup and its UTF-8 correction are committed on Shared main at
   `be7d8cf` and `326b598`; both root sessions are registered.
 

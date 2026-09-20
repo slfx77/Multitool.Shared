@@ -29,10 +29,12 @@ sources. Complete available influences and original-index provenance survive
 combined geometry recovery. All 295 affected tests and both Release builds pass.
 Remaining specialized writer policies and rendered acceptance are still open.
 Shared `fb24416` adds default-one emissive strength, finite/nonnegative validation,
-GLB extension round-trip and material-copy retention. Nondefault strengths stay
-explicitly unsupported by native rendering. Its 171 focused tests and portable
-builds pass; consumer adoption and HDR rendering parity remain separate. Exact
-source and evidence are in [the working state](../WORKING-STATE.md).
+GLB extension round-trip and material-copy retention. Shared `8832624` also renders
+that strength through the native Lambert/PBR paths. Its 49 admission tests and
+16 native pixel cases pass, with portable and native gallery Release builds.
+The viewport remains SDR; consumer adoption, HDR output and game-specific lighting
+parity remain separate. Exact source and evidence are in
+[the working state](../WORKING-STATE.md).
 
 AWE `177cf7b`, retaining Shared `2460226`, also uses the shared writer for eligible
 retained-browser skin projections. The adapter retains palette-specific legacy

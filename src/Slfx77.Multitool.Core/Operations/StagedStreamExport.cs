@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Core.Operations;
 
-/// <summary>Copies a borrowed stream through one 64 KiB buffer and publishes only its complete validated payload.</summary>
+/// <summary>Stages copied or generated stream content and publishes only its complete validated payload.</summary>
 /// <remarks>Callers own source lifetime and destination path policy. A sibling temporary keeps incomplete output
 /// away from the destination; this does not prevent concurrent directory replacement or provide durable filesystem transactions.</remarks>
 public static class StagedStreamExport
@@ -62,6 +62,35 @@ public static class StagedStreamExport
             expectedSha256, progress, validateBeforePublish, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Generates content directly into a temporary file and publishes it only after generation succeeds.</summary>
+    /// <param name="destination">The caller's planned output file; its parent is created after argument validation.</param>
+    /// <param name="write">Writes the complete payload to the borrowed output stream. The callback must finish all work
+    /// before returning and must not close or retain the stream.</param>
+    /// <param name="overwrite">Whether complete generated content may replace an existing destination.</param>
+    /// <param name="validateBeforePublish">Optional final path or policy validation after flushing and closing the temporary file.</param>
+    /// <param name="cancellationToken">Cancels generation, flushing and the final prepublication boundary.</param>
+    /// <returns>The committed file length and a null SHA-256 digest; no cancellation check occurs after publication.</returns>
+    /// <exception cref="ArgumentException">The destination is empty.</exception>
+    /// <exception cref="ArgumentNullException">The generation callback is null.</exception>
+    /// <exception cref="IOException">Writing, publication or temporary cleanup fails.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
+    /// <exception cref="AggregateException">Both the operation and removal of its owned temporary file fail.</exception>
+    /// <remarks>No payload copy or whole-content buffer is created here. The callback controls its own allocation and
+    /// cancellation behavior. Callback failures prevent publication and are retained; a cleanup failure is combined with
+    /// the original exception. The output is writable and seekable, allowing formats that finalize headers after writing.</remarks>
+    public static async Task<StagedStreamExportResult> WriteGeneratedAsync(string destination,
+        Func<Stream, CancellationToken, Task> write, bool overwrite = false,
+        Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(destination);
+        ArgumentNullException.ThrowIfNull(write);
+        return await StageAsync(destination, overwrite, false, null, async (output, _, token) =>
+        {
+            await write(output, token).ConfigureAwait(false);
+            return output.Length;
+        }, validateBeforePublish, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Validates digest syntax before an owning caller creates temporary storage.</summary>
     /// <param name="expectedSha256">Exactly 64 ASCII hexadecimal digits.</param>
     /// <exception cref="ArgumentNullException">The expected digest is null.</exception>
@@ -92,6 +121,27 @@ public static class StagedStreamExport
         ArgumentException.ThrowIfNullOrEmpty(destination);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         if (!borrowedSource.CanRead) throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
+        return await StageAsync(destination, overwrite, computeSha256, expectedSha256,
+            (output, hash, token) => CopyAsync(borrowedSource, output, expectedLength, hash, progress, token),
+            validateBeforePublish, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Creates, flushes and publishes one owned temporary file, removing it on any prepublication failure.</summary>
+    /// <param name="destination">The validated destination path, resolved before creating its parent directory.</param>
+    /// <param name="overwrite">Whether complete content may replace an existing file.</param>
+    /// <param name="computeSha256">Whether to provide the producer a digest accumulator and return its final value.</param>
+    /// <param name="expectedSha256">Optional syntax-validated digest checked after closing the temporary file.</param>
+    /// <param name="write">Produces the payload without closing the borrowed stream and returns its completed length.</param>
+    /// <param name="validateBeforePublish">Optional final policy check after content validation and stream closure.</param>
+    /// <param name="cancellationToken">Cancellation observed before publication only.</param>
+    /// <returns>The committed payload length and optional digest.</returns>
+    /// <remarks>Producer, validation and filesystem failures retain their original exception. Cleanup failures are
+    /// combined with an existing failure so neither is lost. Publication is the final cancellation boundary.</remarks>
+    private static async Task<StagedStreamExportResult> StageAsync(string destination, bool overwrite,
+        bool computeSha256, string? expectedSha256,
+        Func<Stream, IncrementalHash?, CancellationToken, Task<long>> write,
+        Action? validateBeforePublish, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         var target = Path.GetFullPath(destination);
         var directory = Path.GetDirectoryName(target)!;
@@ -103,28 +153,12 @@ public static class StagedStreamExport
         try
         {
             using var hash = computeSha256 ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
-            long written = 0;
+            long written;
             await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
                 FileShare.None, bufferSize: 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
                 ownsTemporary = true;
-                var buffer = new byte[BufferSize];
-                while (true)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var count = await borrowedSource.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
-                    if (count < 0 || count > buffer.Length)
-                        throw new InvalidDataException("The source returned an invalid byte count.");
-                    if (count == 0) break;
-                    if (count > expectedLength - written)
-                        throw new InvalidDataException("The source exceeded its expected length.");
-                    await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
-                    written += count;
-                    hash?.AppendData(buffer, 0, count);
-                    progress?.Invoke(written);
-                }
-                if (written != expectedLength)
-                    throw new EndOfStreamException("The source ended before its expected length.");
+                written = await write(output, hash, cancellationToken).ConfigureAwait(false);
                 await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
 
@@ -153,5 +187,39 @@ public static class StagedStreamExport
         }
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
         return result!;
+    }
+
+    /// <summary>Copies an exact payload through one 64 KiB buffer without closing either borrowed stream.</summary>
+    /// <param name="borrowedSource">Readable input positioned at the payload.</param>
+    /// <param name="output">Writable temporary file owned by the staging operation.</param>
+    /// <param name="expectedLength">Exact required number of bytes before EOF.</param>
+    /// <param name="hash">Optional accumulator updated after each successful write.</param>
+    /// <param name="progress">Optional cumulative byte observer, invoked after writing and hashing.</param>
+    /// <param name="cancellationToken">Cancels input reads and output writes.</param>
+    /// <returns>The copied length, which must equal the expected length.</returns>
+    /// <exception cref="EndOfStreamException">The source ends before its expected length.</exception>
+    /// <exception cref="InvalidDataException">The source exceeds its expected length or returns an invalid read count.</exception>
+    private static async Task<long> CopyAsync(Stream borrowedSource, Stream output, long expectedLength,
+        IncrementalHash? hash, Action<long>? progress, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[BufferSize];
+        long written = 0;
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = await borrowedSource.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+            if (count < 0 || count > buffer.Length)
+                throw new InvalidDataException("The source returned an invalid byte count.");
+            if (count == 0) break;
+            if (count > expectedLength - written)
+                throw new InvalidDataException("The source exceeded its expected length.");
+            await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+            written += count;
+            hash?.AppendData(buffer, 0, count);
+            progress?.Invoke(written);
+        }
+        if (written != expectedLength)
+            throw new EndOfStreamException("The source ended before its expected length.");
+        return written;
     }
 }

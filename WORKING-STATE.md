@@ -16,28 +16,22 @@ Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 
-## Current increment: ordered scene unions through shared export
+## Current increment: standard animation keys through shared export
 
-AWE `75d9e97`, retaining Shared `3820322`, normalizes its legacy ordered scene
-union before shared export. Original node indices, transforms, skin palettes,
-animation targets and presentation flags remain intact. Duplicate roots and edges
-use the first depth-first visit; child-first roots retain independent transforms.
-Unused islands remain outside the exported scene, and cannot reparent its roots.
+Shared `21a4de7` owns cancellable exact-time key ordering. AWE `ab823a2` adopts it
+for standard translation, rotation and scale exports. Each node/component merges
+tracks in source order, consumes each component's paired time/value prefix and
+keeps the final authored value at each timestamp. Source arrays, clip duration,
+quaternion values, direct native admission and matrix key semantics are preserved.
 
-The output scene records original scene labels/root lists and changed child lists
-in `aweSceneUnion` metadata. Native source adaptation retains separate authored
-scenes. Shared export now handles a skeleton and mesh in separate source scenes,
-including complete ten-influence bindings and matrix playback. Missing required
-joints remain explicit failures; no reduced skin fallback is introduced.
-
-The final portable build and all 133 affected checks pass without new analyzer
-warnings. Windows GUI Release also passes. No remaining rest-matrix,
-repeated-key or recovery compatibility gate is marked complete by this change.
+This removes the repeated/unordered standard-key compatibility gate while keeping
+complete skin influences in generated GUI and document exports. Negative or
+nonfinite standard times remain explicit failures for full-influence file output.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `75d9e97`, `migration/foundation-integration-v1`; Shared pin `3820322` | New `AweExportSceneUnion`, `ModelNeutralSceneAdapter`, `GltfModelExporter`, new scene-union tests and updated existing export expectations |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `3820322`, `work/video-batch-v1` | Shared source unchanged in this adoption increment |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `ab823a2`, `migration/foundation-integration-v1`; Shared pin `21a4de7` | New `AweExportTransformTracks`, `ModelNeutralSceneAdapter`, `GltfModelExporter`, new transform-export tests and updated existing export expectations |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `21a4de7`, `work/video-batch-v1` | New `SceneKeyOrder` and focused Core tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -46,23 +40,24 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-AWE Release and 133 focused checks pass at `75d9e97` / `3820322`, with no skips,
-26 existing warnings and zero errors. The first source checkpoint also passed;
-final changes remove new analyzer warnings without removing assertions.
-Fourteen new cases cover root/child order, inherited sky, competing parents,
-duplicate references, distinct placements sharing meshes, unreachable geometry,
-source metadata, native source scenes, complete cross-scene skins, empty output,
-cancellation and omitted-joint refusal. Existing prepared/document exports,
-native adapters, materials, animation and job regressions remain in the suite.
-
-Windows GUI Release passes at the final source/pin with 13 existing warnings and
-zero errors. No new
-desktop or retained-browser rendering parity claim is made. Receipts are
-`AweSceneUnion*` under main's ignored `TestOutput/archive-waveform-20260914/`.
-Shared source is unchanged; its previous focused checks were not repeated.
+Shared Core Release and 53 focused tests pass at `21a4de7`, with zero errors or
+skips and 41 existing warnings. AWE portable Release and all 144 affected tests
+pass at `ab823a2` / `21a4de7`, with 26 existing warnings and zero errors or skips.
+Eleven new cases exercise actual export routes, independent native deformation,
+source retention, unequal component lengths, constant curves and mixed matrix
+channels. Windows GUI Release passes at the same source/pin, with 13 existing
+warnings and zero errors. Both source checkouts are clean.
+Receipts are `SharedKeyOrder*` and
+`AweTransformExport*` under main's ignored `TestOutput/archive-waveform-20260914/`.
+No new desktop or retained-browser rendering parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `75d9e97` / Shared `3820322` completed ordered export scene unions while
+retaining authored native scenes and source hierarchy metadata. Its 133 focused
+checks and both Release builds passed, including complete cross-scene skins and
+matrix playback. Receipts are `AweSceneUnion*`.
 
 AWE `17fe1d1` / Shared `3820322` adopted complete generated GUI-export bindings
 while preserving material intent and exact original GLBs. Its 113 focused checks
@@ -91,7 +86,7 @@ remains tied to its source in the workflow ledger and Git history.
 ## Next work and operating constraints
 
 Continue removing the application writer by normalizing its rest-matrix,
-repeated-key and recovery behavior for Shared. This must preserve
+duplicate-clip-name and recovery behavior for Shared. This must preserve
 complete influences when those cases occur together. Preserve successful outputs,
 source identities and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
@@ -101,10 +96,9 @@ The separate no-scene fallback policy remains outstanding: legacy rigid export
 starts from node index order, while skinned export derives topological roots.
 Native source adaptation must remain distinct from these export policies.
 
-Next, normalize exported standard TRS keys using AWE's established ascending order
-and exact-time last-value policy. Shared validation should remain strict; direct
-native adaptation and full-matrix key semantics remain separate. Account for
-repeated node/component tracks and legacy unequal channel lengths explicitly.
+Next, address the remaining rest-matrix export policy before retiring its local
+writer path. Shared validation remains strict; source-native and full-matrix
+semantics remain separate from standard export normalization.
 
 Proprietary Granny textures, original compressed blocks, broader corpus fidelity
 and release gates remain open. Advance to the next application only after AWE's

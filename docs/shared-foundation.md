@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `21a4de7` supplies cancellable last-key ordering with owned read-only
+indices. AWE `ab823a2` uses it for standard animation export, merging repeated
+node/component tracks with its existing paired-prefix and final-authored-value
+policies before strict Shared validation. Complete skin bindings, source arrays,
+clip duration, quaternion values and matrix semantics remain intact. The 53
+Shared and 144 affected consumer checks pass. Other writer compatibility policies
+and broader acceptance remain open in the [application checklist](application-migration-workflows.md).
+
 AWE `75d9e97` adopts Shared export for multiple source scenes through an
 export-only ordered-union adapter. First-visit parent selection preserves legacy
 placement/sky behavior, while exact source indices keep skins, matrix targets and

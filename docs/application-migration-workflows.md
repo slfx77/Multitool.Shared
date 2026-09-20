@@ -66,7 +66,25 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The scene-union increment is AWE `75d9e97` / unchanged Shared `3820322`.
+The standard-key increment is AWE `ab823a2` / Shared `21a4de7`.
+Shared `SceneKeyOrder` selects final original indices at each exact timestamp
+under cancellation. AWE's export adapter uses it to merge repeated node/component
+tracks and sort each component's paired time/value prefix. Values, source arrays,
+clip durations and complete skin influences remain intact. Direct native source
+admission and full-matrix keys remain unchanged; malformed standard times still
+cannot enter full-influence file publication. The 53 focused Shared and 144 AWE
+tests pass, including eleven new consumer cases across ordinary preview bytes,
+document export and registered prepared export, independent native deformation,
+unequal lengths, single keys and mixed matrix channels. Final portable Release
+passes with 26 existing warnings and zero errors. Initial checks also passed;
+two new analyzer warnings were corrected without weakening assertions.
+Receipts are `SharedKeyOrder*` and `AweTransformExport*` in the existing ignored
+output directory. Windows GUI Release passes at the same source/pin, with 13
+existing warnings and zero errors. No new desktop or retained-browser visual
+parity claim is made. Rest matrices, duplicate clip names, recovery geometry and
+no-scene fallback remain open.
+
+The preceding scene-union increment is AWE `75d9e97` / unchanged Shared `3820322`.
 `AweExportSceneUnion` adapts the existing export policy before Shared validates
 and writes the scene. The first depth-first visit selects each node's parent;
 source indices, local transforms, complete skin bindings and animation targets
@@ -84,7 +102,8 @@ analyzer findings without weakening tests. Windows GUI Release passes at the sam
 source/pin with 13 existing warnings and zero errors.
 Receipts are `AweSceneUnion*` in the existing ignored output directory. No new
 desktop or retained-browser visual parity claim is made. Rest matrices, repeated
-TRS keys, recovery geometry and the no-scene fallback policy remain separate work.
+TRS keys, recovery geometry and the no-scene fallback policy were separate work
+at that checkpoint.
 
 The preceding generated-GUI increment is AWE `17fe1d1` / unchanged Shared `3820322`.
 `ModelPreviewPreparation.GetExportGlb` retains complete generated bindings without

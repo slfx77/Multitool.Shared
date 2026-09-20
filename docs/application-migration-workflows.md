@@ -72,7 +72,16 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current export increment is AWE `aeada2b` / unchanged Shared `2460226`.
+The current increment is AWE `177cf7b` / unchanged Shared `2460226`: eligible
+browser previews with extended skin bindings use Shared after an explicit
+palette-specific four-slot adapter. Native and file output remain complete;
+rigid/skinned morph placement, clip order and matrix-name errors preserve
+browser compatibility. All 286 affected tests and portable/Windows GUI Release
+builds pass; evidence is tracked in [WORKING-STATE.md](../WORKING-STATE.md).
+The application writer still serves incomplete attributes, unadapted producers
+and legacy rest-transform policies. No Shared source or another application's pin changed.
+
+The preceding export increment is AWE `aeada2b` / unchanged Shared `2460226`.
 Supported damaged-triangle/empty-primitive recovery now feeds the shared writer,
 retaining complete skin/morph attributes and original-index provenance. Standard
 duplicate labels retain browser/CLI merging and ordering; generated native files
@@ -81,9 +90,9 @@ Ambiguous matrix labels retain their browser/CLI errors while native files use
 Shared's indexed protocol. All 277 affected tests and both portable and Windows
 GUI Release builds pass, with the prior 26/13 warnings. Exact source and evidence
 are tracked in [WORKING-STATE.md](../WORKING-STATE.md).
-The retained writer still serves incomplete attributes, unadapted producers,
-browser skin projection and legacy rest-transform policies. Native validation,
-remaining migration gates and corpus/rendered acceptance are unchanged.
+Browser skin projection was still a writer gap at that checkpoint and is now
+adapted above. Native validation, remaining migration gates and corpus/rendered
+acceptance are unchanged.
 
 The preceding Granny placement increment is AWE `7418641` / Shared `2460226`.
 The shared scene pipeline now applies exact per-clip affine bases after TRS

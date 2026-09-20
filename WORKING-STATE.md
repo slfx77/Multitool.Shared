@@ -23,24 +23,23 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: recovered geometry and independent animation clips
+## Current increment: shared export for browser skin projection
 
-AWE `aeada2b`, retaining Shared `2460226`, uses the shared GLB writer for supported
-damaged-triangle recovery and duplicate clip names. Its export adapter removes
-invalid triangles and empty primitives, compacts complete skin/morph attributes
-together, and records original triangle/vertex identities without mutating the
-source. Native source validation remains strict. Empty recovered output and
-incomplete-triangle failures retain their existing behavior.
+AWE `177cf7b`, retaining Shared `2460226`, now uses the shared GLB writer for
+eligible retained-browser previews with more than four skin influences. The
+application adapter reproduces the existing toolkit projection per mesh and skin
+palette, including joint clamping, duplicate merging, slot ordering and weights.
+Rigid instances retain morphs; skinned browser instances retain their historical
+morph omission. Clip ordering, key-derived standard durations and matrix-name
+errors remain compatible. Projection provenance identifies the affected meshes.
 
-Browser/CLI output retains name-based standard clip merging, last-authored keys,
-ordering and ambiguous matrix-name errors. Generated native files preserve
-independent indexed clips and full skin weights, even after warming the browser
-cache. Those files omit the ambiguous name-based AWE matrix alias while retaining
-the canonical indexed Shared protocol. No Shared API or pin changed.
+Native preparation, generated native files and CLI exports retain complete
+bindings and morphs. The projection borrows source data without mutating it;
+browser and file caches stay separate. No Shared API or pin changed.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `aeada2b`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweExportGeometry`, `AweExportAnimationClips`, `ModelNeutralSceneAdapter`, `GltfModelExporter` and focused recovery/clip/prepared-export tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `177cf7b`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweBrowserSkinProjection`, animation/export adapters, `ModelVertexSkin` documentation and browser-skin/export tests |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | No source changes in this increment |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
@@ -50,22 +49,25 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-AWE portable and Windows GUI Release builds and all 277 affected tests pass at
-`aeada2b` / `2460226`, with 26/13 existing warnings, zero errors and no skipped
-tests. The first run at `99a7290` passed
-276 tests; its remaining test used newly supported duplicate names as a failure
-fixture. It now tests the retained incomplete-skin limitation without weakening
-output-preservation assertions. Nineteen new analyzer findings were corrected.
-Checks include legacy-writer comparisons, independent animated world positions,
-five/ten-influence skins, morph compaction, empty parents, source/cache retention,
-indexed matrix clips, cancellation and preserved output after failure.
-Receipts are `AweRecoveryClip*` under main's ignored
+AWE portable and Windows GUI Release builds and all 286 affected tests pass at
+`177cf7b` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
+tests. Nine new cases compare actual legacy/shared GLBs,
+palette-specific instances, mixed rigid/skinned morphs, source/cache retention,
+complete five/ten-influence native/file output, matrix ambiguity and cancellation.
+The initial `066fe38` pass also passed 286 tests; one new analyzer finding was
+corrected before the final pass.
+Receipts are `AweBrowserSkin*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
 unchanged; unrelated suites were not repeated. Both implementation checkouts are clean.
 No new desktop, private-corpus or retained-browser rendered parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `aeada2b` / Shared `2460226` moved supported damaged-triangle recovery and
+duplicate animation names to Shared. It retained original geometry provenance,
+complete attributes and independent native clips, with historical browser/CLI
+policies. Its 277 affected tests and both Release builds passed (`AweRecoveryClip*`).
 
 AWE `7418641` / Shared `2460226` integrated exact GR2 model/root placement through
 post-TRS `SceneTransformBasis`, preserving between-key rotations and native GLB
@@ -121,8 +123,8 @@ remains tied to its source in the workflow ledger and Git history.
 ## Next work and operating constraints
 
 Continue removing the application writer for remaining unadapted source semantics,
-incomplete attribute defaulting, retained browser four-slot skin projection and
-nonportable legacy rest transforms. Preserve successful outputs, source identities
+incomplete attribute defaulting and nonportable legacy rest transforms. The
+eligible four-slot browser projection now feeds Shared. Preserve successful outputs, source identities
 and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
 its migration is unfinished.

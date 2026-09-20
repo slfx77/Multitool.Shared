@@ -16,6 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `177cf7b`, retaining Shared `2460226`, also uses the shared writer for eligible
+retained-browser skin projections. The adapter retains palette-specific legacy
+weights and rigid/skinned morph distinctions; native and file data remain complete.
+All 286 affected tests and portable/Windows GUI Release builds pass; evidence is
+in [the active-work record](../WORKING-STATE.md). Specialized writer retirement
+remains unfinished.
+
 AWE `aeada2b`, retaining Shared `2460226`, adapts supported recovered geometry and
 duplicate animation labels to the shared GLB writer. Application adapters retain
 triangle/vertex provenance and browser/CLI name policies; native files retain

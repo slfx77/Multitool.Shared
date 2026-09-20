@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2460226`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `aeada2b`, Shared pin `2460226` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2460226`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `177cf7b`, Shared pin `2460226` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `9f08c55d`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,23 +22,23 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: AWE `aeada2b`, unchanged Shared `2460226`; both checkouts clean.
-- AWE files: `AweExportGeometry`, `AweExportAnimationClips`, `ModelNeutralSceneAdapter`,
-  `GltfModelExporter` and focused export tests. Supported damaged triangles and
-  duplicate clip names now use the shared writer. Browser/CLI compatibility and
-  matrix ambiguity errors remain; native files retain independent clip identities
-  and complete skin weights. Recovery metadata preserves original index mappings.
+- Completed checkpoint: AWE `177cf7b`, unchanged Shared `2460226`; both checkouts clean.
+- AWE files: `AweBrowserSkinProjection`, `AweExportAnimationClips`,
+  `ModelNeutralSceneAdapter`, `GltfModelExporter`, `ModelVertexSkin` documentation
+  and focused export tests. Eligible extended-skin browser previews now use the
+  shared writer after a palette-specific four-slot projection. Rigid/skinned morph
+  behavior, clip order and matrix-name errors remain compatible. Native and file
+  bindings stay complete; source data and caches are preserved.
 - Shared API and pin unchanged. The preceding `SceneTransformBasis` integration
   remains intact. No BMT adoption or pin change is requested.
-- Validation: all 277 affected AWE tests and portable/Windows GUI Release builds
+- Validation: all 286 affected AWE tests and portable/Windows GUI Release builds
   pass, with the prior 26/13 warnings. No new desktop or private-corpus rendering
   acceptance is claimed. Details: [working state](WORKING-STATE.md).
 - Active shared source claims: none after this committed increment. Next AWE
   work remains writer compatibility/retirement and broader rendering/domain
   integration; the full completion plan remains active.
 - Notification setup and its UTF-8 correction are committed on Shared main at
-  `be7d8cf` and `326b598`. Foundation is registered; Bethesda registers when its
-  new root session starts.
+  `be7d8cf` and `326b598`; both root sessions are registered.
 
 ## Bethesda update — September 20, 2026
 

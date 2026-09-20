@@ -21,8 +21,11 @@ attributes for the shared writer without weakening native validation or mutating
 sources. Complete available influences and original-index provenance survive
 combined geometry recovery. All 295 affected tests and both Release builds pass.
 Remaining specialized writer policies and rendered acceptance are still open.
-Shared emissive strength is the next active contract change, tracked in
-[the working state](../WORKING-STATE.md), with consumer adoption separate.
+Shared `fb24416` adds default-one emissive strength, finite/nonnegative validation,
+GLB extension round-trip and material-copy retention. Nondefault strengths stay
+explicitly unsupported by native rendering. Its 171 focused tests and portable
+builds pass; consumer adoption and HDR rendering parity remain separate. Exact
+source and evidence are in [the working state](../WORKING-STATE.md).
 
 AWE `177cf7b`, retaining Shared `2460226`, also uses the shared writer for eligible
 retained-browser skin projections. The adapter retains palette-specific legacy

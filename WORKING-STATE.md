@@ -23,7 +23,7 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: shared export for incomplete attributes
+## Current increments: export attributes and emissive strength
 
 AWE `e9b7d09`, retaining Shared `2460226`, now prepares incomplete skin/morph
 attributes for the shared writer without changing source data or strict native
@@ -33,16 +33,18 @@ records these decisions before geometry recovery. Existing complete influences
 remain intact in native/file output, while browser compatibility stays explicit.
 Empty morph targets now preserve their authored pose and timing.
 
-The next active Shared change adds default-one emissive strength, validation,
-GLB export/import and material-copy retention for Bethesda's adapter. Nondefault
-strength remains gated out of native rendering until supported and validated.
-The canonical coordination file records ownership; BMT source and pin stay with
-its separate session.
+Shared `fb24416` adds default-one `SceneMaterial.EmissiveStrength`, finite/nonnegative
+validation, GLB `KHR_materials_emissive_strength` export/import and material-copy
+retention for Bethesda's adapter. Zero, fractional and HDR values remain separate
+from bounded emissive RGB. Default-one output omits the extension; malformed and
+unlit extension inputs fail explicitly. Nondefault strength remains gated out of
+native rendering until supported and validated. The tested commit is available
+for deliberate adoption; BMT source and pin stay with its separate session.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
 | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `e9b7d09`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweExportAttributeDefaults`, renamed `AweExportSkinProjection`, `GltfModelExporter` and focused tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `2460226`, `work/video-batch-v1` | Active: material contract/validation, GLB reader/writer/copies, native admission and corresponding tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `fb24416`, `work/video-batch-v1` | Material contract/validation, GLB reader/writer/copies, native admission and corresponding tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -59,8 +61,15 @@ cancellation. The old unsupported-partial-binding test now verifies its implemen
 output; separate failure-preservation checks remain intact.
 Receipts are `AweAttributeDefaults*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
-unchanged for the AWE checkpoint; unrelated suites were not repeated. AWE is clean;
-the newly claimed Shared material work has no acceptance result yet.
+unchanged for the AWE checkpoint; unrelated suites were not repeated.
+
+Shared `fb24416` passes 27 Core material, 107 Media import/export/additive and 37
+native material-admission tests (171 total, no skips), with all three portable
+Release builds passing. Builds report 41/69/0 warnings respectively, with none in
+the changed files. Receipts are `SharedEmissive*` in the same ignored directory.
+Native admission tests compile the production policy source; they do not claim
+HDR shader or consumer GUI acceptance. Neither application's Shared pin moved.
+Both implementation checkouts are clean.
 No new desktop, private-corpus or retained-browser rendered parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 

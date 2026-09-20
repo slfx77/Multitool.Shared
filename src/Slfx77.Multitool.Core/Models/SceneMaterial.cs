@@ -75,11 +75,13 @@ public sealed class SceneMaterial
     public SceneTextureBinding? EmissiveTexture { get; init; }
     /// <summary>Finite linear RGB emission multipliers in [0,1], defaulting to no emitted light.</summary>
     public Vector3 EmissiveFactor { get; init; } = Vector3.Zero;
+    /// <summary>Finite nonnegative multiplier applied to linear emission after its RGB factor and texture; values above one retain HDR emission.</summary>
+    public float EmissiveStrength { get; init; } = 1f;
 
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
-    ///     <see cref="SceneValidation"/> rejects these maps, active specular color and emission on an unlit material
+    ///     <see cref="SceneValidation"/> rejects these maps, active specular color, emission and nondefault emission strength on an unlit material
     ///     to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null

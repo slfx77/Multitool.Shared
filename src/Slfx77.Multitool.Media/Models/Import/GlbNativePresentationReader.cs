@@ -82,7 +82,8 @@ internal static class GlbNativePresentationReader
             OcclusionTexture = standard.OcclusionTexture,
             OcclusionStrength = standard.OcclusionStrength,
             EmissiveTexture = standard.EmissiveTexture,
-            EmissiveFactor = standard.EmissiveFactor
+            EmissiveFactor = standard.EmissiveFactor,
+            EmissiveStrength = standard.EmissiveStrength
         };
     }
 

@@ -125,7 +125,8 @@ public static class SceneAdditiveInterchange
             OcclusionTexture = source.OcclusionTexture,
             OcclusionStrength = source.OcclusionStrength,
             EmissiveTexture = source.EmissiveTexture,
-            EmissiveFactor = source.EmissiveFactor
+            EmissiveFactor = source.EmissiveFactor,
+            EmissiveStrength = source.EmissiveStrength
         };
 
     /// <summary>Appends narrowly scoped derivation metadata without replacing source properties.</summary>

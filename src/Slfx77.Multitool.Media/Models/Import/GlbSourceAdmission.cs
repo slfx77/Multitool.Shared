@@ -102,6 +102,8 @@ internal static class GlbSourceAdmission
                     var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
                     if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
                         throw new NotSupportedException($"Extension {extension.Name} is only represented on {collection}.");
+                    if (extension.Name == "KHR_materials_emissive_strength")
+                        ValidateEmissiveStrength(member.Value, extension.Value);
                 }
             }
             Walk(member.Value, path + "." + member.Name, limits, cancellationToken);
@@ -111,8 +113,22 @@ internal static class GlbSourceAdmission
     /// <summary>Rejects every unknown extension, including optional extensions that would otherwise lose behavior.</summary>
     private static void RequireExtension(string? name, string path)
     {
-        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "MSFT_texture_dds"))
+        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or "MSFT_texture_dds"))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
+    }
+
+    /// <summary>Checks the extension's nonnegative scalar and its exclusion of unlit materials before schema decoding.</summary>
+    /// <param name="extensions">The owning material's complete extension object.</param>
+    /// <param name="emissive">The authored strength extension, including an empty object for the default value.</param>
+    /// <exception cref="InvalidDataException">The payload is malformed or coexists with the prohibited unlit extension.</exception>
+    private static void ValidateEmissiveStrength(JsonElement extensions, JsonElement emissive)
+    {
+        if (emissive.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("KHR_materials_emissive_strength must be an object.");
+        if (extensions.TryGetProperty("KHR_materials_unlit", out _))
+            throw new InvalidDataException("KHR_materials_emissive_strength cannot coexist with KHR_materials_unlit.");
+        if (GlbJson.Float(emissive, "emissiveStrength", 1) < 0)
+            throw new InvalidDataException("GLB emissiveStrength must be finite and nonnegative.");
     }
 
     /// <summary>Forbids filesystem and network resource resolution while admitting embedded standard data URIs.</summary>

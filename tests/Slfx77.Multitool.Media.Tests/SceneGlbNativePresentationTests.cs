@@ -64,7 +64,7 @@ public sealed class SceneGlbNativePresentationTests
             SpecularTexture = Binding(0, 0, 1), SpecularFactor = .375f,
             SpecularColorTexture = Binding(1, 1, 1), SpecularColorFactor = new Vector3(2f, .5f, .125f),
             OcclusionTexture = Binding(1, 1, 0), OcclusionStrength = .625f,
-            EmissiveTexture = Binding(1, 0, 1), EmissiveFactor = new Vector3(.1f, .3f, .7f)
+            EmissiveTexture = Binding(1, 0, 1), EmissiveFactor = new Vector3(.1f, .3f, .7f), EmissiveStrength = 7.5f
         };
         var source = Document(material: material);
         var restored = Import(GlbImportFixture.Encode(source));
@@ -83,6 +83,7 @@ public sealed class SceneGlbNativePresentationTests
         Assert.Equal(material.SpecularColorFactor, actual.SpecularColorFactor);
         Assert.Equal(material.OcclusionStrength, actual.OcclusionStrength);
         Assert.Equal(material.EmissiveFactor, actual.EmissiveFactor);
+        Assert.Equal(material.EmissiveStrength, actual.EmissiveStrength);
         var expectedBindings = new[] { material.Texture, material.NormalTexture, material.MetallicRoughnessTexture,
             material.SpecularTexture, material.SpecularColorTexture, material.OcclusionTexture, material.EmissiveTexture };
         var actualBindings = new[] { actual.Texture, actual.NormalTexture, actual.MetallicRoughnessTexture,
@@ -104,6 +105,7 @@ public sealed class SceneGlbNativePresentationTests
         AssertSourceExtras(actual.ExtrasJson);
         var secondPass = Import(GlbImportFixture.Encode(restored));
         Assert.Equal(SceneAlphaMode.Additive, secondPass.Materials[0].AlphaMode);
+        Assert.Equal(material.EmissiveStrength, secondPass.Materials[0].EmissiveStrength);
         Assert.Equal(Period, secondPass.Nodes[0].Presentation!.Flipbook!.PeriodSeconds);
     }
 

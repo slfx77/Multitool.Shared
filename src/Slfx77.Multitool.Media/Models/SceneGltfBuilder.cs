@@ -196,10 +196,11 @@ public static class SceneGltfBuilder
                     if (source.SpecularColorTexture is { } colorBinding)
                         Bind(model, document, authoredImages, specularColor, colorBinding);
                 }
-                if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero)
+                if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero || source.EmissiveStrength != 1)
                 {
                     var emissive = material.FindChannel("Emissive")!.Value;
                     emissive.Color = new Vector4(source.EmissiveFactor, 1);
+                    emissive.SetFactor("EmissiveStrength", source.EmissiveStrength);
                     if (source.EmissiveTexture is { } emissiveBinding)
                         Bind(model, document, authoredImages, emissive, emissiveBinding);
                 }

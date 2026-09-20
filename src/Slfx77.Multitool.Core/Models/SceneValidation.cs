@@ -149,8 +149,9 @@ public static class SceneValidation
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
-            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero || material.SpecularColorFactor != Vector3.One))
-                Fail("An unlit material cannot carry lighting maps, active specular color or emission.");
+            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
+                                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One))
+                Fail("An unlit material cannot carry lighting maps, active specular color, emission or nondefault emission strength.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
@@ -162,6 +163,8 @@ public static class SceneValidation
             if (!IsFinite(material.SpecularColorFactor) || material.SpecularColorFactor.X < 0 ||
                 material.SpecularColorFactor.Y < 0 || material.SpecularColorFactor.Z < 0)
                 Fail("Specular color factors must be finite and nonnegative.");
+            if (!float.IsFinite(material.EmissiveStrength) || material.EmissiveStrength < 0)
+                Fail("Emissive strength must be finite and nonnegative.");
             RequireBinding(document, material.Texture, "material");
             RequireBinding(document, material.NormalTexture, "material normal");
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");

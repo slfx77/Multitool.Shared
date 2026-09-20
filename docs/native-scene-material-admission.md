@@ -1,5 +1,21 @@
 # Native scene material admission
 
+## Current material boundary
+
+The current shader has explicit metallic-roughness lighting and emissive RGB/maps
+in addition to the original unlit/Lambert path below. The new portable
+`SceneMaterial.EmissiveStrength` defaults to one. Core validates finite nonnegative
+values and Media preserves them through GLB, but native admission rejects every
+nondefault strength on a selected material before image decoding or GPU allocation.
+This includes zero and currently black emission: source parameters are retained
+rather than silently ignored. Unselected materials do not block the active scene.
+Default-one rendering is unchanged. HDR scaling/rendered parity remains outstanding.
+
+## Original Lambert admission scope
+
+The following describes the initial profile; later lighting, emission, sampler
+and native-presentation increments supersede its narrower contract claims.
+
 The native renderer implements base-color textures, vertex color, authored normal
 maps, occlusion, Lambert or unlit lighting, opaque/masked/blended alpha and one- or
 two-sided triangles. Portable material storage and glTF export support additional

@@ -112,7 +112,7 @@ public sealed class SceneAdditiveInterchangeTests
             SpecularTexture = Binding(3), SpecularFactor = 0.5f,
             SpecularColorTexture = Binding(4), SpecularColorFactor = new Vector3(0.75f, 1.5f, 2.25f),
             OcclusionTexture = Binding(5), OcclusionStrength = 0.625f,
-            EmissiveTexture = Binding(6), EmissiveFactor = new Vector3(0.2f, 0.4f, 0.6f)
+            EmissiveTexture = Binding(6), EmissiveFactor = new Vector3(0.2f, 0.4f, 0.6f), EmissiveStrength = 4.5f
         };
         var source = RichDocument(material);
 
@@ -139,6 +139,7 @@ public sealed class SceneAdditiveInterchangeTests
         Assert.Equal(material.OcclusionStrength, actual.OcclusionStrength);
         Assert.Equal(material.EmissiveTexture, actual.EmissiveTexture);
         Assert.Equal(material.EmissiveFactor, actual.EmissiveFactor);
+        Assert.Equal(material.EmissiveStrength, actual.EmissiveStrength);
         using var sourceExtras = JsonDocument.Parse(material.ExtrasJson!);
         using var resultExtras = JsonDocument.Parse(actual.ExtrasJson!);
         foreach (var property in sourceExtras.RootElement.EnumerateObject())

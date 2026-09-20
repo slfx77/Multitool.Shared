@@ -142,6 +142,70 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Contains(factor, failure.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>The existing emission path remains available when its strength uses the compatible default.</summary>
+    /// <param name="model">Either implemented lit profile.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Lambert)]
+    [InlineData(SceneLightingModel.MetallicRoughness)]
+    public void DefaultEmissiveStrengthRemainsAdmitted(SceneLightingModel model)
+    {
+        var material = new SceneMaterial("emission", Vector4.One, unlit: false)
+        {
+            LightingModel = model, EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f)
+        };
+        var pose = Workspace(Document(material));
+
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1f, material.EmissiveStrength);
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Native admission refuses any nondefault strength instead of showing incorrectly scaled emission.</summary>
+    /// <param name="model">The lit profile requiring unsupported emission scaling.</param>
+    /// <param name="strength">A valid source multiplier outside the native default.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Lambert, 0f)]
+    [InlineData(SceneLightingModel.Lambert, 0.5f)]
+    [InlineData(SceneLightingModel.Lambert, 32f)]
+    [InlineData(SceneLightingModel.MetallicRoughness, 0f)]
+    [InlineData(SceneLightingModel.MetallicRoughness, 0.5f)]
+    [InlineData(SceneLightingModel.MetallicRoughness, 32f)]
+    public void NondefaultEmissiveStrengthRequiresAnotherRenderer(SceneLightingModel model, float strength)
+    {
+        var material = new SceneMaterial("emission", Vector4.One, unlit: false)
+        {
+            LightingModel = model, EmissiveFactor = new Vector3(0.25f), EmissiveStrength = strength
+        };
+        var pose = Workspace(Document(material));
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+
+        Assert.Contains("material 0 ('emission')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("EmissiveStrength", failure.Message, StringComparison.Ordinal);
+        Assert.Equal(strength, material.EmissiveStrength);
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Only selected emission strength is admitted, even when unsupported strength currently multiplies black RGB.</summary>
+    [Fact]
+    public void UnsupportedEmissiveStrengthInAnotherSceneDoesNotBlockTheSelectedScene()
+    {
+        var material = new SceneMaterial("inactive emission", Vector4.One, unlit: false) { EmissiveStrength = 16f };
+        var document = Document(new SceneMaterial("selected", Vector4.One), material);
+
+        NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(Workspace(document, 1), TestContext.Current.CancellationToken));
+
+        Assert.Contains("material 1 ('inactive emission')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("EmissiveStrength", failure.Message, StringComparison.Ordinal);
+        Assert.Same(material, document.Materials[1]);
+    }
+
     /// <summary>Retains scalar values that cannot affect an unlit surface with no lighting maps.</summary>
     [Fact]
     public void InactiveUnlitFactorsDoNotInventALightingRequirement()

@@ -6,6 +6,16 @@ The [direct pose evaluator](scene-pose.md) consumes the same owned document with
 
 ## Preserved data
 
+`SceneMaterial.EmissiveStrength` is a finite nonnegative scalar, defaulting to one,
+applied after the bounded linear `EmissiveFactor` and decoded emissive texture.
+Zero and HDR values are retained without folding them into RGB or clamping them.
+GLB import/export uses
+[`KHR_materials_emissive_strength`](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_emissive_strength);
+default-one output omits the extension. Unlit materials cannot carry the extension.
+Additive interchange and native-presentation copies preserve the scalar. Native
+material admission rejects nondefault strengths until renderer support and parity
+are implemented; a portable material contract does not imply rendering support.
+
 Scenes, nodes, meshes, images, samplers, materials, and animation targets use explicit indices. Names are labels and may repeat. The builder retains child-before-parent node order, hierarchy, local matrices, shared mesh instances, coincident vertices, exact triangle indices, and original encoded PNG bytes. Separate image and sampler identities allow one image to be sampled differently by two materials. Colors explicitly select normalized byte, normalized unsigned short, or floating-point components. Scoped JSON metadata is copied independently of the source.
 
 Morph tracks identify an exact node and carry complete key-major weight vectors, including more than eight targets. Each mesh instance can have its own times. Linear, previous-key step, and cubic spline interpolation are explicit. Cubic keys retain incoming derivative, value, and outgoing derivative in that order. Constructors own their input buffers; exporters cannot mutate parser arrays. The builder does not infer frame rates or join animation by mesh names.

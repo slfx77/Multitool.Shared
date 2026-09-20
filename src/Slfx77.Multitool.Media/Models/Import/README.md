@@ -9,7 +9,10 @@ import; the document owns its data.
 
 Materials retain metallic-roughness, base color, normal, occlusion and emissive
 channels, plus `KHR_materials_unlit` and scalar/alpha-texture
-`KHR_materials_specular`. Embedded PNG is retained; JPEG is normalized to PNG.
+`KHR_materials_specular`. `KHR_materials_emissive_strength` retains a separate
+finite nonnegative emission multiplier, including zero and HDR values above one.
+Its default is one; default-valued exports omit the extension. The extension
+cannot coexist with `KHR_materials_unlit`. Embedded PNG is retained; JPEG is normalized to PNG.
 Source metadata remains attached to the document and corresponding objects.
 
 Unsupported behavior raises `NotSupportedException`: external resources,

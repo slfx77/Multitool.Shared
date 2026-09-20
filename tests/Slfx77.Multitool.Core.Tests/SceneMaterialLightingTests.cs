@@ -21,6 +21,7 @@ public sealed class SceneMaterialLightingTests
         Assert.Equal(SceneLightingModel.Lambert, material.LightingModel);
         Assert.True(material.Unlit);
         Assert.Equal(Vector3.Zero, material.EmissiveFactor);
+        Assert.Equal(1f, material.EmissiveStrength);
         Assert.Null(material.EmissiveTexture);
         Assert.False(material.HasLightingMaps);
     }
@@ -77,6 +78,54 @@ public sealed class SceneMaterialLightingTests
             TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Emission strength retains zero, fractional and HDR multipliers without altering the bounded RGB factor.</summary>
+    /// <param name="strength">A finite nonnegative multiplier, including values beyond the unit RGB range.</param>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(0.5f)]
+    [InlineData(1f)]
+    [InlineData(32f)]
+    [InlineData(float.MaxValue)]
+    public void EmissiveStrengthRetainsTheFullNonnegativeDomain(float strength)
+    {
+        var material = new SceneMaterial("emission", Vector4.One, unlit: false)
+        {
+            EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f), EmissiveStrength = strength
+        };
+        SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken);
+        Assert.Equal(strength, material.EmissiveStrength);
+        Assert.Equal(new Vector3(0.25f, 0.5f, 0.75f), material.EmissiveFactor);
+        Assert.False(material.HasLightingMaps);
+    }
+
+    /// <summary>Malformed scalar strength fails before either an exporter or renderer consumes the material.</summary>
+    /// <param name="strength">A negative or nonfinite multiplier.</param>
+    [Theory]
+    [InlineData(-0.001f)]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    public void InvalidEmissiveStrengthIsRejected(float strength)
+    {
+        var material = new SceneMaterial("emission", Vector4.One, unlit: false) { EmissiveStrength = strength };
+        var error = Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
+        Assert.Contains("Emissive strength", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Even a currently black emission factor cannot hide an unlit strength that interchange would discard.</summary>
+    /// <param name="strength">A valid nondefault strength with no emitted RGB or texture.</param>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(2f)]
+    public void UnlitNondefaultEmissiveStrengthIsRejected(float strength)
+    {
+        var material = new SceneMaterial("baked", Vector4.One) { EmissiveStrength = strength };
+        var error = Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
+        Assert.Contains("unlit", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Active emission is rejected on unlit materials instead of being discarded by interchange export.</summary>
     [Fact]
     public void ActiveUnlitEmissionIsRejected()
@@ -105,7 +154,7 @@ public sealed class SceneMaterialLightingTests
         var retained = new SceneMaterial("surface", Vector4.One, unlit: false)
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
-            EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f)
+            EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f), EmissiveStrength = 8f
         };
         SceneMaterial[] materials = [retained];
         var document = new SceneDocument("fixture", "lighting", [new SceneDefinition("scene", [])], [], [],
@@ -115,6 +164,7 @@ public sealed class SceneMaterialLightingTests
         Assert.Same(retained, document.Materials[0]);
         Assert.Equal(SceneLightingModel.MetallicRoughness, document.Materials[0].LightingModel);
         Assert.Equal(new Vector3(0.25f, 0.5f, 0.75f), document.Materials[0].EmissiveFactor);
+        Assert.Equal(8f, document.Materials[0].EmissiveStrength);
     }
 
     /// <summary>Creates a minimal valid scene that still subjects an unreferenced surface to material validation.</summary>

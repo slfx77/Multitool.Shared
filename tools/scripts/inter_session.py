@@ -163,7 +163,7 @@ def queue_message(thread, message):
     if not executable:
         raise RuntimeError("codex executable was not found on PATH")
     result = subprocess.run([executable, "queue", "--thread", thread, "--message", message],
-                            capture_output=True, text=True, timeout=20, cwd=ROOT,
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, cwd=ROOT,
                             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
     if result.returncode:
         raise RuntimeError(result.stderr.strip()[:300] or f"codex queue exited {result.returncode}")
@@ -234,6 +234,8 @@ def stop(relay):
 
 def main():
     """Expose only the canonical mailbox and explicitly registered foundation/bethesda roles."""
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     registration = commands.add_parser("register", help="Register one role and print the current canonical handoff")

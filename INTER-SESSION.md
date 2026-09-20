@@ -31,7 +31,9 @@ and locally checked. Never move another session's branch or submodule underneath
 - Remaining AWE work includes model-placement/root-track fidelity, writer
   compatibility/retirement and broader rendering/domain integration.
 - Current shared source file claims: none. The notification helper and handoff
-  are being added in Shared main; implementation source remains on the branch above.
+  are committed on Shared main at `be7d8cf`; implementation source remains on
+  the branch above. The foundation role is registered; Bethesda registers when
+  its new root session starts.
 
 ## Bethesda update — awaiting the new session
 

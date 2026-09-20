@@ -67,5 +67,10 @@ python -m unittest discover -s C:/dev/Multitool/Multitool.Shared/tools/scripts -
 
 The command shape was checked against installed `codex-cli 0.154.0-alpha.6.2`.
 A live queue smoke test for the existing foundation thread was accepted during
-setup. The Bethesda recipient cannot be registered or verified until that new
+setup. Seven focused tests pass for registration, two-recipient delivery,
+deduplication, debounce, replacement and failed-recipient retry. Live startup,
+duplicate-start suppression, one actual mailbox change queued to the foundation
+thread, and graceful shutdown were checked. The watcher is restarted after that
+check and remains running. Its current state is available through `status`.
+The Bethesda recipient cannot be registered or verified until that new
 session exists; its handoff instructs it to register itself.

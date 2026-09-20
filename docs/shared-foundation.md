@@ -16,6 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `0f91361`, retaining Shared `2460226`, routes compatible composed rigid worlds
+and explicitly verified Granny bind projections through the shared writer. Raw
+native matrices/limitations, complete file influences, morphs, instances and
+projection provenance remain intact. Its 314 affected tests and both Release builds
+pass; receipts are in [the working state](../WORKING-STATE.md). This adds
+application interpretation adapters, not another shared writer or consumer pin.
+
 AWE `e9b7d09`, retaining Shared `2460226`, also prepares incomplete skin/morph
 attributes for the shared writer without weakening native validation or mutating
 sources. Complete available influences and original-index provenance survive

@@ -72,7 +72,14 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The current AWE checkpoint is `e9b7d09` / unchanged Shared `2460226`: export-only
+The current AWE checkpoint is `0f91361` / unchanged Shared `2460226`: compatible
+rigid world placements and verified projected Granny binds now use the shared
+writer, preserving native source fidelity, complete file bindings and compatibility
+provenance. All 314 affected tests and both Release builds pass, with the prior
+26/13 warnings; see [WORKING-STATE.md](../WORKING-STATE.md). Unsupported
+deformation/animation and remaining writer policies stay explicit gaps.
+
+The preceding AWE checkpoint is `e9b7d09` / unchanged Shared `2460226`: export-only
 skin/morph defaults now feed the shared writer, preserve original row provenance
 through triangle recovery and retain complete available bindings. Empty morph
 targets retain authored timing. All 295 affected tests and both Release builds

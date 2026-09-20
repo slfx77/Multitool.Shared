@@ -23,15 +23,19 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increments: export attributes and emissive strength
+## Current increment: rigid and repaired bind export
 
-AWE `e9b7d09`, retaining Shared `2460226`, now prepares incomplete skin/morph
-attributes for the shared writer without changing source data or strict native
-admission. Export defaults missing skin rows to palette joint zero at unit weight
-and missing morph rows to zero displacement; surplus rows are discarded. Provenance
-records these decisions before geometry recovery. Existing complete influences
-remain intact in native/file output, while browser compatibility stays explicit.
-Empty morph targets now preserve their authored pose and timing.
+AWE `0f91361`, retaining Shared `2460226`, routes compatible rigid world placements
+and explicitly repaired Granny binds through the shared writer. Rigid browser/CLI
+projection preserves composed geometry, instances, morph timing, first-visit scene
+order and inherited sky; original hierarchy remains in provenance and exact native
+file output. Nonportable emitted world matrices retain their existing failures.
+
+Granny export clears only the unresolved-bind limitation proven resolved by its
+actual projected skeleton and inverse palette. Source limitations and unrelated
+unsupported behavior remain intact. Complete file influences are preserved; the
+retained browser still uses its explicit four-slot policy. Source data and separate
+successful caches remain unchanged. The application writer is not fully retired.
 
 Shared `fb24416` adds default-one `SceneMaterial.EmissiveStrength`, finite/nonnegative
 validation, GLB `KHR_materials_emissive_strength` export/import and material-copy
@@ -43,7 +47,7 @@ for deliberate adoption; BMT source and pin stay with its separate session.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `e9b7d09`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweExportAttributeDefaults`, renamed `AweExportSkinProjection`, `GltfModelExporter` and focused tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `0f91361`, `migration/foundation-integration-v1`; Shared pin `2460226` | `AweRigidExportProjection`, `GrannyBindCompatibility`, `GltfModelExporter` and focused rest/bind tests |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `fb24416`, `work/video-batch-v1` | Material contract/validation, GLB reader/writer/copies, native admission and corresponding tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
@@ -53,13 +57,13 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-AWE portable and Windows GUI Release builds and all 295 affected tests pass at
-`e9b7d09` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
-tests. The added cases cover missing/excess skin and morph rows, complete weights,
-empty morph timing, combined geometry recovery, cache/source retention and
-cancellation. The old unsupported-partial-binding test now verifies its implemented
-output; separate failure-preservation checks remain intact.
-Receipts are `AweAttributeDefaults*` under main's ignored
+AWE's portable and Windows GUI Release builds and all 314 affected tests pass at
+`0f91361` / `2460226`, with the prior 26/13 warnings, zero errors and no skipped
+tests. Added cases verify composed world points, morph playback,
+instance/scene ordering, presentation, combined attribute/geometry recovery,
+actual reader bind projection, complete file weights, source/cache retention,
+malformed projection evidence and cancellation.
+Receipts are `AweRestProjection*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. Shared source and its earlier checks are
 unchanged for the AWE checkpoint; unrelated suites were not repeated.
 
@@ -74,6 +78,11 @@ No new desktop, private-corpus or retained-browser rendered parity claim is made
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `e9b7d09` / Shared `2460226` moved missing/excess skin and morph export rows to
+the shared writer, retaining complete available influences, original-row provenance
+and authored empty-morph timing. Its 295 affected tests and both Release builds
+passed with the prior 26/13 warnings (`AweAttributeDefaults*`).
 
 AWE `177cf7b` / Shared `2460226` moved eligible extended-skin browser previews to
 the shared writer after palette-specific four-slot projection. Rigid/skinned
@@ -138,9 +147,11 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Continue removing the application writer for remaining unadapted source semantics
-and nonportable legacy rest transforms. Incomplete attribute defaulting and the
-eligible four-slot browser projection now feed Shared. Preserve successful outputs, source identities
+Continue removing the application writer for remaining unsupported animation and
+compatibility policies. Production readers all declare an explicit supported producer;
+Generic currently provides a retained writer oracle in tests. Compatible rigid
+world placements and verified projected GR2 binds now feed Shared, alongside
+attribute defaults and four-slot browser projection. Preserve successful outputs, source identities
 and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
 its migration is unfinished.

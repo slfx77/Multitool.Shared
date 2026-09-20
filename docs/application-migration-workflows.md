@@ -66,7 +66,27 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The generated-GUI export increment is AWE `17fe1d1` / unchanged Shared `3820322`.
+The scene-union increment is AWE `75d9e97` / unchanged Shared `3820322`.
+`AweExportSceneUnion` adapts the existing export policy before Shared validates
+and writes the scene. The first depth-first visit selects each node's parent;
+source indices, local transforms, complete skin bindings and animation targets
+remain intact. Duplicate roots/edges do not duplicate geometry. Unused islands
+stay outside the default export scene, and original scene labels/root lists and
+changed child lists remain in versioned scene metadata. Native source adaptation
+keeps separate scenes. Fourteen new cases include parent-first/child-first sky
+inheritance, competing parents, shared meshes with separate placements, unchanged
+source data, cancellation, empty unions and explicit omitted-joint refusal.
+Cross-scene mesh/skeleton cases verify ten influences and matrix playback through
+document export and the registered prepared GUI operation. All 133 affected
+checks and the final portable Release build pass, with 26 existing warnings and
+zero errors or skips. The initial build passed too; final changes remove new
+analyzer findings without weakening tests. Windows GUI Release passes at the same
+source/pin with 13 existing warnings and zero errors.
+Receipts are `AweSceneUnion*` in the existing ignored output directory. No new
+desktop or retained-browser visual parity claim is made. Rest matrices, repeated
+TRS keys, recovery geometry and the no-scene fallback policy remain separate work.
+
+The preceding generated-GUI increment is AWE `17fe1d1` / unchanged Shared `3820322`.
 `ModelPreviewPreparation.GetExportGlb` retains complete generated bindings without
 borrowing the browser's reduced representation. It preserves GUI additive artwork
 and material intent, exact original GLBs, ordinary cache reuse and native admission
@@ -85,7 +105,7 @@ This increment deliberately repairs a remaining fidelity failure: GUI and docume
 exports now reject a compatibility fallback that would discard extended bindings,
 preserving previous files. The old browser representation is unchanged. Multiple
 scene union, nonportable rest matrices, repeated keys and recovery geometry still
-need normalization; unsupported combinations are not completed migration.
+needed normalization at that checkpoint; unsupported combinations are not completed migration.
 
 The preceding matrix-disk increment is AWE `6f8835e` / Shared `3820322`. The explicit
 shared `InterchangeWithMatrixSidecar` mode preserves standard bind geometry and

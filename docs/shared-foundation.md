@@ -16,6 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `75d9e97` adopts Shared export for multiple source scenes through an
+export-only ordered-union adapter. First-visit parent selection preserves legacy
+placement/sky behavior, while exact source indices keep skins, matrix targets and
+metadata stable. Original scene labels/root lists and changed child edges remain
+in versioned metadata. Native source adaptation retains authored scenes. The
+133 affected consumer checks pass, including complete ten-influence matrix skins
+whose mesh and skeleton begin in separate scenes. Shared source remains `3820322`;
+consumer evidence and remaining writer work are in the
+[application checklist](application-migration-workflows.md).
+
 AWE `17fe1d1` adopts complete skin bindings for generated GUI exports using the
 existing Shared writer at `3820322`. Presentation material intent and browser
 compatibility are separate choices; additive art and original GLB bytes remain
@@ -24,8 +34,8 @@ most one separate successful file representation. The existing operation handles
 selected and deferred GUI requests. The 113 focused consumer checks pass, including
 native reopening, independent deformation expectations and cache/cancellation
 behavior. Remaining incompatible source combinations report failure rather than
-silently discarding weights. Scene union and other writer retirement work remain
-open in the [application checklist](application-migration-workflows.md).
+silently discarding weights. Scene union remained local at that checkpoint;
+other writer retirement work remains open in the [application checklist](application-migration-workflows.md).
 
 Shared `3820322` adds explicit matrix-sidecar interchange using the existing
 matrix writer. Standard bind geometry remains available without reading extras;

@@ -4,6 +4,11 @@ Updated September 20, 2026. The completion goal is active. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
+The owner has authorized a separate Bethesda session alongside this foundation
+session. Its scope and checkout are in [the BMT handoff](docs/bethesda-session-handoff.md).
+Both sessions coordinate shared changes through the canonical
+[INTER-SESSION.md](INTER-SESSION.md); neither silently advances the other's pin.
+
 ## Tracked plan
 
 - [Completion program](docs/completion-program-2026-09-12.md)
@@ -15,6 +20,8 @@ application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoint
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
+The parallel Bethesda session is an explicit execution exception; all original
+milestones and acceptance requirements remain active.
 
 ## Current increment: original Granny bone binds
 

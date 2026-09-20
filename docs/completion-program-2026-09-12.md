@@ -15,6 +15,11 @@ finish AWE, Neversoft, Bethesda and Oregon Trail in order. The milestones below
 remain the coverage axes for each application pass. All original IDs and TB1–TB6
 remain unchanged.
 
+The owner authorized a parallel Bethesda session on September 20. This narrow
+execution exception is recorded in the [sequencing refinement](serial-application-migration.md)
+and [BMT handoff](bethesda-session-handoff.md); shared changes coordinate through
+[INTER-SESSION.md](../INTER-SESSION.md). All milestone scope remains active.
+
 Earlier process-extraction checkpoints were Shared `d73979f` and NMT `640c6cbe`, with
 that exact Shared commit pinned by the consumer. NMT audio conversion now delegates
 process ownership and bounded diagnostics to Shared. Optional bounded binary

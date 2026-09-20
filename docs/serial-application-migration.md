@@ -1,6 +1,6 @@
 # Architecture planning and one-application-at-a-time migration
 
-This September 14 sequencing refinement, updated September 15, belongs to the
+This September 14 sequencing refinement, updated September 20, belongs to the
 existing Shared Multitool Foundation program. It preserves all six milestones, the original requirement
 identifiers, TB1–TB6, accepted implementation, independent application releases,
 and every unfinished feature and acceptance obligation. It changes how the work
@@ -26,6 +26,14 @@ application concurrently. Read-only compatibility checks may inspect all consume
 The other application checkpoints remain usable and pinned; they do not receive
 routine partial UI migrations while awaiting their turn. An urgent regression can
 receive a narrowly recorded repair without changing the migration order.
+
+**September 20 owner-authorized exception:** Bethesda may proceed in a separate
+session while the foundation session continues Shared/AWE. The BMT session owns
+its application work; Shared API and implementation work is coordinated with the
+foundation owner through [INTER-SESSION.md](../INTER-SESSION.md). Use the
+[BMT handoff](bethesda-session-handoff.md) for exact checkout and pin boundaries.
+Do not advance another session's pin or edit its files without coordination.
+This exception does not complete AWE or remove any application acceptance gate.
 
 The existing milestones remain the coverage axes. An application pass crosses
 shell, browsing/media, viewers, domain presentation and quality as applicable.

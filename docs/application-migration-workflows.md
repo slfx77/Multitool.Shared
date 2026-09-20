@@ -14,6 +14,12 @@ now governs execution: the initial static review of all four applications is
 complete; migrate AWE, Neversoft, Bethesda and Oregon Trail one at a time.
 All existing milestones, requirements, accepted additions and checkpoints remain.
 
+On September 20 the owner authorized a separate BMT session while Shared/AWE
+continues. Follow [the BMT handoff](bethesda-session-handoff.md) and the canonical
+[inter-session file](../INTER-SESSION.md) for checkout ownership and shared API
+coordination. This is an execution exception; it does not declare AWE complete,
+automatically advance any consumer pin or reduce the remaining application gates.
+
 The GUI target is native WinUI, including a shared native rendering surface for
 models, maps and characters. The [native viewer migration](native-viewer-migration.md)
 supersedes the earlier shared WebView rollout. Existing AWT/NMT browser renderers

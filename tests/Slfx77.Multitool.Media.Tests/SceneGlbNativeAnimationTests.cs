@@ -14,11 +14,14 @@ public sealed class SceneGlbNativeAnimationTests
 {
     private static readonly string[] ProtocolNames = ["multitoolMatrixAnimations", "multitoolPresentationAnimations"];
     /// <summary>Equal names, standalone clocks, matrix-only clips and mixed channels retain source order and sampled geometry.</summary>
-    [Fact]
-    public void InterleavedDuplicateNamesPreserveFullCurvesAndPosesAcrossTwoRoundTrips()
+    /// <param name="intent">The explicit policy permitting embedded matrix animation.</param>
+    [Theory]
+    [InlineData(GltfExportIntent.Viewer)]
+    [InlineData(GltfExportIntent.InterchangeWithMatrixSidecar)]
+    public void InterleavedDuplicateNamesPreserveFullCurvesAndPosesAcrossTwoRoundTrips(GltfExportIntent intent)
     {
-        var source = Interleaved();
-        var bytes = Encode(source);
+        var source = Interleaved(portableRest: intent != GltfExportIntent.Viewer);
+        var bytes = Encode(source, intent);
         var imported = SceneGlbImporter.Read(bytes, "imported", cancellationToken: TestContext.Current.CancellationToken);
         Array.Fill(bytes, (byte)0);
         AssertClips(source, imported);
@@ -31,7 +34,7 @@ public sealed class SceneGlbNativeAnimationTests
         using var mixed = JsonDocument.Parse(imported.Animations[3].ExtrasJson!);
         Assert.Equal(1, mixed.RootElement.GetProperty("glTFIndex").GetInt32());
         Assert.Equal(3, mixed.RootElement.GetProperty("glTFExtras").GetProperty("sourceClip").GetInt32());
-        var again = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);
+        var again = SceneGlbImporter.Read(Encode(imported, intent), "again", cancellationToken: TestContext.Current.CancellationToken);
         AssertClips(source, again);
         AssertPoses(source, again);
     }
@@ -55,18 +58,24 @@ public sealed class SceneGlbNativeAnimationTests
     }
 
     /// <summary>All four encoded matrix policies retain exact repeated or endpoint-domain keys when their policy permits them.</summary>
+    /// <param name="policy">The exact source matrix interpolation policy.</param>
+    /// <param name="intent">Viewer or explicit matrix-sidecar interchange policy.</param>
     [Theory]
-    [InlineData(SceneMatrixInterpolation.PreviousKey)]
-    [InlineData(SceneMatrixInterpolation.NextKey)]
-    [InlineData(SceneMatrixInterpolation.LinearClamped)]
-    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd)]
-    public void MatrixOnlyPoliciesPreserveAuthoredDurationAndOriginalKeys(SceneMatrixInterpolation policy)
+    [InlineData(SceneMatrixInterpolation.PreviousKey, GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.NextKey, GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.LinearClamped, GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.PreviousKey, GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.NextKey, GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.LinearClamped, GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, GltfExportIntent.InterchangeWithMatrixSidecar)]
+    public void MatrixOnlyPoliciesPreserveAuthoredDurationAndOriginalKeys(SceneMatrixInterpolation policy, GltfExportIntent intent)
     {
         var native = policy is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd;
         float[] times = native ? [-2, .5f, .5f, 3] : [.5f, 1, 2, 3];
         var track = new SceneMatrixTrack(0, times, [Shear(0), Shear(1), Shear(2), Shear(3)], policy);
-        var source = MatrixScene(track, 1.25f);
-        var imported = SceneGlbImporter.Read(Encode(source), "matrix", cancellationToken: TestContext.Current.CancellationToken);
+        var source = MatrixScene(track, 1.25f, portableRest: intent != GltfExportIntent.Viewer);
+        var imported = SceneGlbImporter.Read(Encode(source, intent), "matrix", cancellationToken: TestContext.Current.CancellationToken);
         var clip = Assert.Single(imported.Animations);
         Assert.Equal(1.25f, clip.DurationSeconds);
         var restored = Assert.Single(clip.MatrixTracks);
@@ -195,7 +204,9 @@ public sealed class SceneGlbNativeAnimationTests
     }
 
     /// <summary>Builds seven equal-name clips whose source identities differ from their three standard animation indices.</summary>
-    private static SceneDocument Interleaved()
+    /// <param name="portableRest">Whether the matrix target uses a standard bind pose instead of the viewer-only sheared rest.</param>
+    /// <returns>The source-ordered native and standard animation fixture.</returns>
+    private static SceneDocument Interleaved(bool portableRest = false)
     {
         var transform = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 4], [2, 0, 0, 6, 0, 0]);
         var morph = new SceneMorphTrack(0, 2, [0, 2], [0, 0, 1, .5f]);
@@ -204,7 +215,7 @@ public sealed class SceneGlbNativeAnimationTests
         var previous = new SceneMatrixTrack(0, [0, 2], [Shear(3), Shear(4)], SceneMatrixInterpolation.PreviousKey);
         var linear = new SceneMatrixTrack(0, [0, 2], [Shear(2), Shear(3)], SceneMatrixInterpolation.LinearClamped);
         return new SceneDocument("fixture", "native clips", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", Shear(0), meshIndex: 0),
+            [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0),
              new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0,
                  presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", 0, 1, 2.125)))],
             [GlbImportFixture.Mesh()], materials: [new SceneMaterial("surface", Vector4.One)], animations:
@@ -217,9 +228,14 @@ public sealed class SceneGlbNativeAnimationTests
              new SceneAnimation("same", [morph], "{\"sourceClip\":6}", [transform], [linear])]);
     }
 
-    /// <summary>Supplies a matrix-only source with a sheared rest transform and no portable animation fallback.</summary>
-    private static SceneDocument MatrixScene(SceneMatrixTrack track, float duration) => new("fixture", "matrix",
-        [new SceneDefinition("scene", [0])], [new SceneNode("same", Shear(0), meshIndex: 0)], [GlbImportFixture.Mesh()],
+    /// <summary>Supplies a matrix-only source with an explicit bind pose and no lossy animation fallback.</summary>
+    /// <param name="track">The full-matrix source channel.</param>
+    /// <param name="duration">The authored duration, independent of the last key time.</param>
+    /// <param name="portableRest">Whether the bind pose fits standard glTF for matrix-sidecar interchange.</param>
+    /// <returns>A scene whose matrix channel is preserved through the embedded protocol.</returns>
+    private static SceneDocument MatrixScene(SceneMatrixTrack track, float duration, bool portableRest = false) => new("fixture", "matrix",
+        [new SceneDefinition("scene", [0])],
+        [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0)], [GlbImportFixture.Mesh()],
         materials: [new SceneMaterial("surface", Vector4.One)],
         animations: [new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: duration)]);
 
@@ -227,9 +243,12 @@ public sealed class SceneGlbNativeAnimationTests
     private static Matrix4x4 Shear(int key) => new(1 - key, 3 + key, 0, 0,
         0, 1, 0, 0, 0, 0, -1, 0, 7 + key, key, 0, 1);
 
-    /// <summary>Uses the real viewer protocol writer and binary exporter for every fixture.</summary>
-    private static byte[] Encode(SceneDocument source) => GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+    /// <summary>Uses the real embedded protocol writer and binary exporter for every fixture.</summary>
+    /// <param name="source">The authored source snapshot.</param>
+    /// <param name="intent">The explicit matrix-capable policy; existing viewer fixtures retain their original behavior.</param>
+    /// <returns>A complete GLB containing the versioned sidecar and its binary accessors.</returns>
+    private static byte[] Encode(SceneDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
+        SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
 
     /// <summary>Compares exact channel order, target identities, durations and authored binary data.</summary>
     private static void AssertClips(SceneDocument source, SceneDocument imported)

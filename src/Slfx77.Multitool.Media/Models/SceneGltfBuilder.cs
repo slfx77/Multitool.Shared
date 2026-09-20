@@ -18,12 +18,15 @@ namespace Slfx77.Multitool.Media.Models;
 /// implement these effects without interpreting that metadata.
 /// Additive surfaces retain explicit blend factors in material extras and use standard BLEND only
 /// as an interchange fallback, which does not reproduce their additive appearance.
+/// Matrix animation requires Viewer or explicit InterchangeWithMatrixSidecar intent. The latter retains a
+/// standard bind pose and ordinary animation channels, with full matrices in the embedded versioned protocol.
 /// </remarks>
 public static class SceneGltfBuilder
 {
     /// <summary>Validates and builds a graph while preserving exact node and mesh index identities.</summary>
     /// <param name="document">The immutable normalized source; no parser-owned buffers are changed.</param>
-    /// <param name="intent">Whether native matrix protocols are permitted for a compatible internal viewer.</param>
+    /// <param name="intent">Selects strict interchange, native viewer preservation, or explicit interchange with
+    /// an embedded matrix-animation sidecar and a required standard bind pose.</param>
     /// <param name="cancellationToken">Cancellation observed during source validation and graph construction.</param>
     /// <returns>An owned graph for the shared exporter; complete glTF validation occurs during encoding.</returns>
     /// <exception cref="ArgumentNullException">The source document is null.</exception>
@@ -38,7 +41,7 @@ public static class SceneGltfBuilder
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
         if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation => animation.MatrixTracks.Count > 0))
-            throw new NotSupportedException("Full matrix animation requires the explicit viewer extension; no interchange fallback is declared.");
+            throw new NotSupportedException("Full matrix animation requires Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
         var model = CreateHierarchy(document, intent, cancellationToken);
         AddMaterials(model, document, cancellationToken);
         AddMeshes(model, document, cancellationToken);
@@ -57,7 +60,7 @@ public static class SceneGltfBuilder
 
     /// <summary>Uses the public schema reader for the small hierarchy so arbitrary source node order survives.</summary>
     /// <param name="document">The validated indexed source graph.</param>
-    /// <param name="intent">Whether exact native rest matrices can use the declared viewer protocol.</param>
+    /// <param name="intent">Only Viewer permits nonportable rest matrices in native metadata; both interchange modes require standard rest transforms.</param>
     /// <param name="cancellationToken">Cancellation observed while copying hierarchy metadata.</param>
     /// <returns>The internal node/skin graph, whose mesh and accessor content is attached by the remaining build steps.</returns>
     private static ModelRoot CreateHierarchy(SceneDocument document, GltfExportIntent intent, CancellationToken cancellationToken)
@@ -94,7 +97,7 @@ public static class SceneGltfBuilder
                     item["matrix"] = MatrixJson(node.LocalTransform);
                 else
                 {
-                    if (intent == GltfExportIntent.Interchange)
+                    if (intent != GltfExportIntent.Viewer)
                         throw new NotSupportedException("This authored local matrix requires the explicit viewer extension; the pinned glTF graph cannot retain it as a standard matrix.");
                     extendedMatrices.Add(new JsonObject { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) });
                 }

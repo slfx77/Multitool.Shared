@@ -7,7 +7,7 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Preserves full matrix channels in an explicit versioned viewer extension.</summary>
+/// <summary>Preserves full matrix channels in a versioned embedded protocol for Viewer or explicit matrix-sidecar interchange.</summary>
 internal static class SceneGltfMatrixAnimationBuilder
 {
     /// <summary>The reserved root extras entry describing binary matrix animation accessors.</summary>

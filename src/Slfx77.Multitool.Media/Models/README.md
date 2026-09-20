@@ -6,9 +6,26 @@ owns final GLB encoding, stream ownership, cancellation checks and atomic file
 commit. Source labels remain operation metadata; existing model extras and
 extensions are serialized without replacement.
 
-NMT and AWT still build their graphs locally. This deliberately retains NMT's
-native pose, PS1 colour and UV-animation carriers, PS2 materials and cameras,
-and AWT's morph/skinned/matrix animation, billboard and additive-image selection policies.
+`GltfExportIntent.Interchange` remains strict: full matrix animation is rejected.
+`InterchangeWithMatrixSidecar` explicitly retains a valid standard glTF bind pose
+and all ordinary channels, with complete full-matrix channels in the same GLB's
+version-1 `multitoolMatrixAnimations` extras and binary accessors. The sidecar
+retains source clip/node indices, standard animation associations, original key
+times, all sixteen matrix components, interpolation policies, duration and extras.
+It is embedded metadata, not a second file. Ordinary glTF consumers can display
+the bind pose and play supported standard channels; full-matrix animation requires
+the declared protocol. No TRS approximation or resampled replacement is generated.
+Both interchange modes reject rest matrices that the standard glTF graph cannot
+retain. Only `Viewer` may retain those rest matrices in `multitoolNodeMatrices`;
+matrix-sidecar interchange never substitutes identity for a nonportable bind pose.
+Existing Viewer/Interchange enum values remain 0/1; the new explicit mode is 2.
+
+Applications can retain specialized graph adapters for source behavior outside
+the normalized pipeline, including NMT's native pose, PS1 color and UV-animation
+carriers, PS2 materials and cameras. AWE's supported ASE/OMT/Granny scenes use the
+shared builder, with application metadata aliases for its retained viewer and
+explicit compatibility paths for remaining source semantics. Consumer migration
+and parity status are tracked separately in the application workflow ledger.
 AWT's position-grouped normal smoothing now resides in `GltfNormalSmoother`;
 applications choose when to invoke it. Their render backends remain local. This
 is a glTF intermediate, not the eventual Core format-neutral mesh contract.

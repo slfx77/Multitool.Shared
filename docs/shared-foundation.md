@@ -16,6 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `fac321b`, retaining Shared `21a4de7`, adopts the existing native rest-matrix
+writer/importer for generated prepared files, including singular/sheared transforms,
+complete skins and matrix animation. Its implicit export scene adapter also
+restores legacy rigid source-order roots and skinned topological roots. The 168
+affected consumer checks pass. Ordinary interchange and Granny reader bind-shear
+preservation remain open in the [application checklist](application-migration-workflows.md).
+
 Shared `21a4de7` supplies cancellable last-key ordering with owned read-only
 indices. AWE `ab823a2` uses it for standard animation export, merging repeated
 node/component tracks with its existing paired-prefix and final-authored-value

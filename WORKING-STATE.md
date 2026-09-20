@@ -16,22 +16,24 @@ Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 
-## Current increment: standard animation keys through shared export
+## Current increment: native rest-matrix files and implicit export scenes
 
-Shared `21a4de7` owns cancellable exact-time key ordering. AWE `ab823a2` adopts it
-for standard translation, rotation and scale exports. Each node/component merges
-tracks in source order, consumes each component's paired time/value prefix and
-keeps the final authored value at each timestamp. Source arrays, clip duration,
-quaternion values, direct native admission and matrix key semantics are preserved.
+AWE `fac321b`, retaining Shared `21a4de7`, exports prepared models' exact raw
+rest matrices through Shared's existing native metadata. This includes shear,
+singular scale, complete skin bindings and matrix animation. Such files require
+a reader of the native matrix protocol. Their successful-result cache is separate
+from browser bytes; browser failures and cancellation do not replace it.
 
-This removes the repeated/unordered standard-key compatibility gate while keeping
-complete skin influences in generated GUI and document exports. Negative or
-nonfinite standard times remain explicit failures for full-influence file output.
+For sources without explicit scenes, rigid export again starts from source node
+order and uses the first depth-first visit. Skinned export retains topological
+roots. Original node indices, local transforms and metadata remain available;
+native source adaptation retains its original hierarchy. Ordinary interchange
+and retained-browser rest-matrix compatibility remain separate unfinished work.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `ab823a2`, `migration/foundation-integration-v1`; Shared pin `21a4de7` | New `AweExportTransformTracks`, `ModelNeutralSceneAdapter`, `GltfModelExporter`, new transform-export tests and updated existing export expectations |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `21a4de7`, `work/video-batch-v1` | New `SceneKeyOrder` and focused Core tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `fac321b`, `migration/foundation-integration-v1`; Shared pin `21a4de7` | `GltfModelExporter`, `ModelPreviewPreparation`, `ModelNeutralSceneAdapter`, `AweExportSceneUnion`, new rest/implicit-scene export tests and updated scene-union cancellation call |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `21a4de7`, `work/video-batch-v1` | Shared source unchanged; its existing native matrix writer/importer are adopted |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
@@ -40,19 +42,23 @@ DevTools are projects in the Git-tracked Shared repository.
 
 ## Verification
 
-Shared Core Release and 53 focused tests pass at `21a4de7`, with zero errors or
-skips and 41 existing warnings. AWE portable Release and all 144 affected tests
-pass at `ab823a2` / `21a4de7`, with 26 existing warnings and zero errors or skips.
-Eleven new cases exercise actual export routes, independent native deformation,
-source retention, unequal component lengths, constant curves and mixed matrix
-channels. Windows GUI Release passes at the same source/pin, with 13 existing
-warnings and zero errors. Both source checkouts are clean.
-Receipts are `SharedKeyOrder*` and
-`AweTransformExport*` under main's ignored `TestOutput/archive-waveform-20260914/`.
+AWE portable Release and all 168 affected tests pass at `fac321b` / `21a4de7`,
+with 26 existing warnings and zero errors or skips. Twelve new cases exercise
+actual prepared/document output, independent rigid and ten-influence world points,
+rest and matrix playback, source retention, cache isolation, cancellation and
+implicit roots. Legacy failure and canceling-shear success are both covered.
+Windows GUI Release passes at the same source/pin with 13 existing warnings and
+zero errors. Both source checkouts are clean. Receipts are `AweRestScene*`
+under main's ignored `TestOutput/archive-waveform-20260914/`.
 No new desktop or retained-browser rendering parity claim is made.
 No private corpus, application payload, backup generation or worktree was copied.
 
 ## Retained previous increments
+
+AWE `ab823a2` / Shared `21a4de7` completed standard export key normalization,
+including repeated components and unequal channel lengths. Its 144 consumer and
+53 Shared tests passed, with both AWE Release builds; receipts are
+`AweTransformExport*` and `SharedKeyOrder*`.
 
 AWE `75d9e97` / Shared `3820322` completed ordered export scene unions while
 retaining authored native scenes and source hierarchy metadata. Its 133 focused
@@ -92,13 +98,14 @@ source identities and CLI behavior, recording deliberate fidelity repairs.
 Continue remaining AWE rendering/domain workflows and executable operations;
 its migration is unfinished.
 
-The separate no-scene fallback policy remains outstanding: legacy rigid export
-starts from node index order, while skinned export derives topological roots.
-Native source adaptation must remain distinct from these export policies.
-
-Next, address the remaining rest-matrix export policy before retiring its local
-writer path. Shared validation remains strict; source-native and full-matrix
-semantics remain separate from standard export normalization.
+Next, preserve original Granny bind shear before native preparation. Current
+`GrnModelBuilder.ReadBones` and `Gr2ModelBuilder.ReadTransform` call
+`TrsRepresentable`, dropping nondecomposable shear before the new export boundary.
+Move this approximation out of native source interpretation while keeping legacy
+output compatibility explicit; verify inverse binds and animated deformation.
+The existing corpus shear-export test documents that approximation and does not
+prove exact source fidelity. This increment verifies prepared documents, not that
+unfinished reader integration. Shared validation remains strict.
 
 Proprietary Granny textures, original compressed blocks, broader corpus fidelity
 and release gates remain open. Advance to the next application only after AWE's

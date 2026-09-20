@@ -66,7 +66,30 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
-The standard-key increment is AWE `ab823a2` / Shared `21a4de7`.
+The rest/implicit-scene increment is AWE `fac321b` / unchanged Shared `21a4de7`.
+Generated prepared GUI exports now use the existing exact native rest-matrix
+protocol for shear and singular transforms, including complete bindings and
+matrix playback. Those files require a native matrix-aware consumer; ordinary
+interchange is not completed. A separate successful-result cache preserves file
+output across browser failures and cancellation. Missing explicit scenes now use
+the legacy rigid source-node-order walk or skinned topological roots, preserving
+first-visit semantics without changing native source hierarchy. Twelve new cases
+verify independent world points, complete ten-influence playback, source/cache
+retention, failure policy and canceling-shear legacy success. All 168 affected
+tests and final portable Release pass, with 26 existing warnings and no errors or
+skips. Windows GUI Release passes at the same source/pin with 13 existing warnings
+and zero errors. Receipts are `AweRestScene*` in the existing
+ignored output directory; no new desktop acceptance is claimed.
+
+Reader integration remains a concrete fidelity gap: `GrnModelBuilder.ReadBones`
+and `Gr2ModelBuilder.ReadTransform` still apply `TrsRepresentable` before source
+preparation. Their bind-shear approximation must move out of the native model
+while retaining explicit compatibility output and validating inverse binds and
+animation. The old corpus shear-export test proves its documented approximation,
+not exact matrices. Duplicate clip names, damaged-triangle recovery and broader
+interchange/rest-matrix writer retirement also remain outstanding.
+
+The preceding standard-key increment is AWE `ab823a2` / Shared `21a4de7`.
 Shared `SceneKeyOrder` selects final original indices at each exact timestamp
 under cancellation. AWE's export adapter uses it to merge repeated node/component
 tracks and sort each component's paired time/value prefix. Values, source arrays,

@@ -23,73 +23,78 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: bounded carving and merged TSV export
+## Current checkpoint: bounded image catalog and texture sources
 
-AWE `bea228f` deliberately adopts Shared `bdb9cd8`. CLI carving now opens one
-container handle, uses the bounded mixed-asset scanner, and routes each recovered
-range through registered `archive.export-recovered`. Raw WAVE/shape outputs use
-Shared staged stream copying. Recovered canvases decode their exact source range
-and use the shared PNG exporter. The source handle and owner cursor remain valid
-until the operation drains. The CLI keeps its options, names, filtering, counters
-and output layout; access-denied item outputs are now reported as failures while
-later outputs continue. Earlier successes remain intact.
+AWE `b14436e6d4ef9378a5881f1dea841c9573658500` retains Shared
+`bdb9cd8708097b67a13ed345013adc3ba8294452`. Canvas discovery reads directory/header
+ranges without loading complete containers or allocating palette colors for
+metadata. Opened OMT texture sources retain a read-only handle and use independent
+bounded cursors. Path replacement preserves the opened input; new preparation
+refreshes live references from its own handle instead of mixing stale scan offsets
+with new bytes. Pixel decoding and full scene composition still allocate their
+outputs; this does not make the entire image pipeline constant-memory.
 
-Merged TSV now streams one parsed table at a time from one source enumeration
-through Shared generated-stream publication. Its header, fields, relative names,
-current-culture indices, tab replacement, LF rows and strict UTF-8/no-BOM encoding
-remain compatible. Legacy `TsvRows` uses the same serializer. There is no merged
-StringBuilder or retained collection of parsed tables. Individual script input
-files and their parsed tables still materialize; this does not complete every
-reader's buffering work. TSV destination/write failures can arise during the
-source pass; completed independent text/JSON outputs remain, and any earlier TSV
-file survives cancellation or failure.
+Textures uses Shared `OwnedPreparation` for source loads, source leases during
+preparation, and deferred source retirement after thumbnail and preview work.
+Canceled or superseded successful loads release their handles. Scene art libraries
+and export caches now own their handles explicitly. The shared export job owns
+cache retirement, so shutdown does not depend on a later UI continuation. GUI PNG
+encoding/publication receives the job cancellation token and preserves earlier
+outputs until replacement succeeds. Names, output folders, collision order and
+per-item failure classification remain compatible.
 
-Shared PNG publication now delegates to `StagedStreamExport.WriteGeneratedAsync`
-instead of maintaining another temporary-file/flush/replacement/cleanup sequence.
-PNG encoding and borrowed pixel ownership remain unchanged. ImageSharp's retained
-compressed IDAT buffer is still documented; this is not a constant-memory encoder.
+Thumbnail caching hashes and decodes one owned leaf, capped at 16 MiB; disabled or
+oversized requests use streamed decoding without that copy or cache access. Existing
+persistent cache recipes, budgets and invalidation remain. Jobs independently open
+source paths through a one-container cache: this increment does not establish a
+frozen snapshot of every unopened file in a multi-container export.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `bea228f`, `migration/foundation-integration-v1`; Shared pin `bdb9cd8` | `CarveCommand`, `ScriptCommand`, `AweOperations`, `CarvedAssetExportOperation/Request`, `ScriptTableExport` and focused tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `bdb9cd8`, `work/video-batch-v1` | `PngExporter` and publication tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b14436e`, `migration/foundation-integration-v1`; Shared pin `bdb9cd8` | `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`, `TextureSourceCache`, `TextureSourcePreparation`, `OmtThumbnailProducer`, texture pane/export lifecycle, scene art ownership and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `bdb9cd8`, `work/video-batch-v1` | No Shared API or source change in this increment |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
-Main does not yet contain all implementation-branch source. Use the checkouts
-above for current application and shared implementation. BMT and other consumer
-pins remain untouched. No new backup generation, clone, worktree or payload copy.
-
-Next related implementation: the AWE image catalog and OMT texture-source cache.
-`CanvasCatalog.Scan` still loads whole OMT files for header facts, and
-`TextureSourceCache` retains a container's bytes. Reuse the bounded OMT/canvas
-readers while preserving preview/job ownership and source replacement. All
-remaining M1–M6/TB1–TB6 work remains active.
+Implementation is committed. Main does not yet contain all implementation-branch
+source; use the checkouts above. BMT and other consumer pins remain untouched. No
+new backup generation, clone, worktree or corpus copy. The remaining AWE workflow,
+native rendering/media and M1–M6/TB1–TB6 gates stay active. Actual GUI source
+replacement/shutdown interaction and frozen multi-input job snapshots remain
+acceptance work; this checkpoint does not claim those broader gates.
 
 ## Verification
 
-Shared `bdb9cd8`: portable Release build and all seven PNG exporter checks pass.
-The build reports 95 existing warnings and none in changed files. Tests include
-actual encoding failure/cancellation after staging begins, earlier-destination
-preservation, temporary cleanup and borrowed pixel ownership
-(`SharedPngPublication*`).
+Feature checkpoint `ae3b12d` passes 118 focused checks with the external Jimmy
+Neutron corpus explicitly enabled and no skips. These cover stream/span metadata,
+1,614 canvas references, existing scene composition, pixel/cache parity, replacement,
+stale preparation, shutdown, source retirement, malformed input, export output and
+cancellation. Synthetic tests also bound sparse metadata reads (1 GiB source gaps,
+100-million-entry declared palettes) and verify oversized leaf thumbnail allocation
+stays below 4 MiB without creating the persistent cache.
 
-AWE implementation `4c2da83`: all 93 affected checks pass, with the existing
-external Jimmy Neutron corpus explicitly enabled; no exclusions or skips.
-Checks cover CLI options/results, exact raw and PNG output, partial output failure,
-source-handle/cursor ownership, single-pass TSV formatting and failure preservation,
-and the 4 MiB carving allocation bound. Final `bea228f` changes only iterator
-comment placement and asynchronous test setup. Its seven affected tests pass
-again; final portable Release build passes with the prior 26 warnings and none
-in changed files. Final Windows GUI Release build also passes with the prior
-13 warnings and none in changed files. Both implementation checkouts are clean.
-Iterator documentation is retained in containing-method XML remarks with local
-comments because the C# compiler rejects XML documentation on local functions.
-
-Receipts are `AweCarveTsv*` and `SharedPngPublication*` under main's ignored
-`TestOutput/archive-waveform-20260914/`. No new desktop interaction, Linux/macOS
-or release acceptance is claimed.
+Final `b14436e` changes test cancellation/cleanup only. Its 76 affected checks pass
+again with no skips. Portable Release passes with 24 existing warnings (previously
+26), no new warnings. Windows GUI Release also passes with the prior 13 warnings.
+Both implementation checkouts are clean; current source and payload are recorded
+in the build receipts.
+Receipts are `AweTextureStreams*` under main's ignored
+`TestOutput/archive-waveform-20260914/`. The first compile caught a missing PNG-writer
+import; `ae3b12d` repaired it. No new desktop, Linux/macOS or release acceptance is
+claimed. Shared source is unchanged, so its prior validation remains attributed
+to the original receipts.
 
 ## Retained previous increments
+
+AWE `bea228f` / Shared `bdb9cd8` streams CLI carving and merged TSV through
+registered processing and shared publication. Raw ranges and recovered canvases
+retain source handles; access-denied outputs report per-item failures and later
+outputs continue. Merged TSV retains formatting, one source/table enumeration,
+prior output and independent text/JSON successes. Shared PNG reuses generated
+stream publication; ImageSharp's compressed IDAT buffer remains. Shared passed
+7 PNG checks; AWE passed 93 focused checks with corpus enabled and 7 after cleanup.
+Final portable/GUI Release builds passed with prior 26/13 warnings
+(`AweCarveTsv*`, `SharedPngPublication*`). Individual script inputs and parsed tables
+still materialize; TSV failures can arise during the source pass.
 
 AWE `3e4d13f` / Shared `3a69e17` moved explicit Audio recovery to bounded reads,
 extracted the shared borrowed binary reader and adapted OMT/WAVE/canvas/shape

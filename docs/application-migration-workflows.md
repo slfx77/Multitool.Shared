@@ -72,6 +72,18 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `b14436e` retains Shared `bdb9cd8` and completes the bounded image-source
+increment: directory/header probes skip whole-container and palette buffering;
+preview/thumbnail/scene reads share retained handles and bounded cursors. Textures
+uses Shared owned preparation to retire stale results. Export jobs own their handle
+cache and use cancellable shared PNG publication. Thumbnail hashing/decoding shares
+one capped leaf copy, with streamed fallback for oversized inputs. Feature checks
+pass 118/118 with corpus enabled; final test cleanup passes 76/76. Portable and
+Windows GUI Release builds pass with 24/13 existing warnings. Actual desktop
+lifecycle checks and unopened multi-container input snapshots remain acceptance
+work; no complete application migration is claimed. See
+[WORKING-STATE.md](../WORKING-STATE.md) for commits, files, receipts and limits.
+
 AWE `bea228f` / Shared `bdb9cd8` adopts bounded CLI carving and streamed merged
 TSV. Recovered ranges use registered processing plus shared raw/PNG publication;
 access-denied item outputs are reported without preventing later successes. TSV

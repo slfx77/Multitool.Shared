@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `bdb9cd8`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `bea228f`, Shared pin `bdb9cd8` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `bdb9cd8`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `b14436e`, Shared pin `bdb9cd8` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,32 +22,30 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: clean AWE `bea228f9e3e4ce48327fb7bb48777ae1e5af989b`,
-  deliberately adopting Shared `bdb9cd8708097b67a13ed345013adc3ba8294452`.
-- CLI carving now streams container/range reads and invokes registered
-  `archive.export-recovered` for shared raw/PNG publication. Access-denied item
-  outputs are reported without discarding later successes. Names, options,
-  filters, counters and output layout remain compatible.
-- Merged TSV streams one parsed table per source enumeration through shared
-  publication; formatting and earlier outputs survive. TSV failures may occur
-  during the source pass. Shared `PngExporter` now reuses `StagedStreamExport`
-  instead of maintaining separate publication code. No shared API break.
-- Validation: Shared 7/7 PNG checks; AWE 93/93 focused checks including enabled
-  corpus checks, plus 7/7 after test/documentation cleanup. Final portable and
-  GUI Release builds pass with prior 26/13 warnings and none in changed files.
-  [Working state](WORKING-STATE.md) records exact receipts and limitations.
-- Bethesda's classic-media requirements are now linked from the existing shared
-  architecture design. Shared/NMT retains ownership of the decoded session and
-  native bridge; per-display timing/palettes/repeats, supported versus metadata-only
-  audio, coordinated seeks, sample ownership and shutdown remain requirements.
-  Existing BMT timers stay until common-contract and consumer parity checks pass.
-- No BMT edits or pin moves. Shared source claims: none. Active AWE files:
-  `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`, `TextureSourceCache`,
-  `OmtThumbnailProducer`, texture pane/export lifecycle, scene art ownership and
-  focused tests. Reuse current Shared readers/preparation/publication contracts.
-  All remaining M1–M6/TB1–TB6 work stays active.
-- Notification setup and its UTF-8 correction remain committed on Shared main at
-  `be7d8cf` and `326b598`; both root sessions are registered.
+- Completed checkpoint: AWE `b14436e6d4ef9378a5881f1dea841c9573658500`,
+  retaining Shared `bdb9cd8708097b67a13ed345013adc3ba8294452`. Both implementation
+  checkouts are clean. No Shared source/API changes in this increment.
+- Canvas discovery and metadata now read bounded ranges without whole containers
+  or palette allocation. Texture sources retain handles and independent cursors;
+  opening refreshes live offsets from the same handle. Thumbnail caching hashes
+  and decodes one bounded leaf, with streamed fallback for oversized inputs.
+- Textures adopts Shared owned preparation for canceled/stale source cleanup.
+  Scene art and export caches now own and release handles; shared export jobs
+  drain cache retirement before shutdown. GUI PNG output uses cancellable shared
+  publication, retaining output paths, collisions and per-item failure policy.
+- Affected AWE files: `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`,
+  `TextureSourceCache`, `TextureSourcePreparation`, `OmtThumbnailProducer`, texture
+  pane/export lifecycle, scene art ownership and focused tests.
+- Validation: 118/118 focused checks with external corpus enabled; final test
+  cleanup 76/76. Portable/Windows GUI Release builds pass with 24/13 existing
+  warnings. [Working state](WORKING-STATE.md) records exact receipts and limits.
+  Desktop lifecycle, unopened multi-input snapshots and release gates remain.
+- Shared/NMT retains decoded-session/native bridge ownership and BMT's recorded
+  classic-media requirements. Existing BMT timers stay until contract and consumer
+  parity pass. Shared source claims: none. No BMT edits or pin moves; no action
+  needed from Bethesda for this increment. All remaining M1–M6/TB1–TB6 stays active.
+- Notification setup and its UTF-8 correction remain on Shared main at `be7d8cf`
+  and `326b598`; both root sessions are registered. No pushes or releases.
 
 ## Bethesda update — September 20, 2026
 

@@ -104,7 +104,7 @@ public sealed partial class App : Application, IAsyncDisposable
                 : arguments.Length == 3 && arguments[1] == "--native-scene-emissive-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], emissiveOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-derivative-probe"
-                ? new Rendering.ScenePipelineProbeWindow(arguments[2], derivativeOnly: true)
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], derivativeOnly: true, autoRun: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-buffer-probe"
                 ? new Rendering.SceneBufferProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"

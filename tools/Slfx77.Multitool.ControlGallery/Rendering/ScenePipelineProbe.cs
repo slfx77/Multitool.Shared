@@ -1123,7 +1123,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             capture["sampleSeconds"] = seconds;
             capture["sampleRevision"] = samples.Revision;
             capture["authoredTangents"] = document.Meshes[0].Primitives[0].Tangents is not null;
-            capture["normalCoordinateSet"] = document.Materials[0].NormalTexture!.TextureCoordinateSet;
+            capture["normalCoordinateSet"] = document.Materials[0].NormalTexture!.Value.TextureCoordinateSet;
             _materialCaptures.Add(capture);
             result.Add(capture);
             if (sample == 2)

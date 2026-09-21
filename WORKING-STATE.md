@@ -23,7 +23,47 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: native standalone billboard and flipbook framing
+## Current checkpoint: Models hierarchy and bounded canvas export
+
+Shared `45a24835547b4a083eee02d02a9e04b1fcd8a34c` and AWE
+`a2e23d8259ed40f2ed3548cc98e62f2d274144cf` are committed and clean; AWE pins
+that exact Shared commit. BMT source and pin remain owned by its separate session.
+
+Shared's existing `BrowserFilterController` now optionally projects cached
+hierarchies. Matching descendants retain their ancestor context even when collapsed;
+expansion reapplies the query instead of exposing unmatched siblings. Search examines
+only indexed children, without source I/O or changing expansion state. Traversal is
+iterative, detects ancestor cycles, preserves repeated occurrences and commits only
+complete evaluations. Original flat callers remain compatible. AWE `ModelsTab`
+uses its single retained visible tile collection; the separate row collection,
+collection-change mirror and membership set are removed. Container expansion keeps
+the selected preview and prepared exports, including when search hides its tile.
+
+AWE `CanvasCommand` retains one file owner and uses existing Shared bounded range
+streams for raw and container canvases. `TextureExportOperation` feeds its borrowed
+stream decoder into the same cancellable PNG publisher used by GUI exports. Names,
+nullable loose-mode defaults, per-item error classification and completed outputs
+remain intact. Loose decoding still uses its existing decoder; cancellation is
+checked before it and during publication. No whole OMT/raw encoded payload is
+copied for canvas export. Decoded pixel storage remains image-sized.
+
+Focused checks pass 44 Shared and 21 AWE with no skips. These include deep/repeated
+hierarchies, callback rollback, metadata refresh, malformed/truncated canvas ranges,
+partial success, exact PNG pixels and cancellation preserving existing output and
+borrowed cursors. A guarded logical multi-GiB stream proves the stream export reads
+only its tiny canvas; no large physical fixture was created. Tests ran at Shared
+`45a2483` and AWE `c83ce7a`. Final AWE `a2e23d8` changes only a private array return
+type to resolve the new analyzer suggestion; its exact-pin Windows GUI build passes
+with the existing 13 warnings. Locked portable builds pass with 41 Shared / 50 AWE
+existing warnings. Receipts are `TestOutput/archive-waveform-20260914/HierarchyCanvas*`.
+
+No build, test or probe remains active. Native Models search/expansion, preview
+retention, keyboard and localization interaction remain acceptance work because
+this session has no desktop interaction runtime. Next implementation is Levels'
+remaining shared browser/search adoption. All M1–M6/TB1–TB6, broader corpus, platform
+and release gates remain active. No BMT changes, pushes, releases or backups.
+
+## Preserved checkpoint: native standalone billboard and flipbook framing
 
 Shared `2362b4912675f392627812c63d5060a3e8fb637a` and AWE
 `2abca4c084a3bb3ee12ec975a4b4a8e72b7eb3db` are committed and clean; AWE pins

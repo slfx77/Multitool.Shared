@@ -72,6 +72,14 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `a2e23d8` pins Shared `45a2483` for cached hierarchical Models filtering.
+Shared owns search/ancestor/expansion projection; the local row-to-tile collection
+mirror is removed and container expansion retains preview focus. AWE canvas export
+also uses bounded source ranges and common cancellable PNG publication. Focused
+checks pass 44 Shared / 21 AWE; the final Windows GUI build restores the existing
+13-warning baseline. Native interaction and broader gates remain open. See
+[WORKING-STATE.md](../WORKING-STATE.md) for exact commits and acceptance boundaries.
+
 AWE `2abca4c` pins Shared `2362b49` for native standalone billboard/flipbook
 previews and thumbnails. Shared adds conservative selected effect bounds while
 preserving ordinary-world framing; all flipbook frames contribute and sky stays

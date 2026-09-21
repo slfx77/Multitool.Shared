@@ -29,7 +29,9 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private readonly List<string> _failures = [];
     private Task? _run;
     private MediaPlaybackSession? _observedPlayback;
+    private MediaPlayer? _observedPlayer;
     private int _nativeSeekCompletions;
+    private int _nativeEnds;
     private bool _completed;
     private bool _released;
 
@@ -82,6 +84,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             var player = _media.Player ?? throw new InvalidOperationException("Native media owner did not adopt a player.");
             _observedPlayback = player.PlaybackSession;
             _observedPlayback.SeekCompleted += OnNativeSeekCompleted;
+            _observedPlayer = player;
+            player.MediaEnded += OnNativeEnded;
             await WaitForAsync(() => player.PlaybackSession.NaturalDuration > TimeSpan.Zero &&
                 _first.VideoReads > 0 && _first.AudioReads > 0, "Opening and both native sample streams");
             Check("native-open", player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(3),
@@ -130,7 +134,17 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
                 finalPosition < TimeSpan.FromSeconds(1), "Latest overlapping native seek and resumed clock");
             Check("overlapping-seek-retains-final-target", true, player.PlaybackSession.Position);
 
-            StopObservingSeeks();
+            await WaitForAsync(() => Volatile.Read(ref _nativeEnds) > 0, "Native finite media end");
+            seeks = _first.SeekCalls;
+            nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
+            _media.Seek(TimeSpan.Zero, resumePlayback: true);
+            await WaitForAsync(() => _first.SeekCalls > seeks &&
+                Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
+                player.PlaybackSession.Position is var replayPosition && replayPosition >= TimeSpan.FromMilliseconds(100) &&
+                replayPosition < TimeSpan.FromSeconds(1), "Native replay after end of stream");
+            Check("replay-after-end", true, player.PlaybackSession.Position);
+
+            StopObservingPlayback();
             await OpenAsync(_second);
             var replacement = _media.Player ?? throw new InvalidOperationException("Replacement native player was not adopted.");
             await WaitForAsync(() => _second.VideoReads > 0 && _second.AudioReads > 0 &&
@@ -209,12 +223,19 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private void OnNativeSeekCompleted(MediaPlaybackSession sender, object args) =>
         Interlocked.Increment(ref _nativeSeekCompletions);
 
+    /// <summary>Records the actual native end event before checking that the same owned source can replay.</summary>
+    /// <param name="sender">The first source's native player.</param>
+    /// <param name="args">The native end notification.</param>
+    private void OnNativeEnded(MediaPlayer sender, object args) => Interlocked.Increment(ref _nativeEnds);
+
     /// <summary>Detaches completion observation before the corresponding native player retires.</summary>
-    private void StopObservingSeeks()
+    private void StopObservingPlayback()
     {
         if (_observedPlayback is not { } session) return;
         _observedPlayback = null;
         session.SeekCompleted -= OnNativeSeekCompleted;
+        if (_observedPlayer is { } player) player.MediaEnded -= OnNativeEnded;
+        _observedPlayer = null;
     }
 
     /// <summary>Records a failed check or cleanup operation without suppressing it from final evidence.</summary>
@@ -231,7 +252,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     {
         _shutdown.Cancel();
         if (_run is not null) await _run;
-        StopObservingSeeks();
+        StopObservingPlayback();
         await _media.DisposeAsync();
         _media.Failed -= OnMediaFailed;
         _preview.Dispose();
@@ -252,6 +273,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             ["probe"] = "decoded-native-media", ["completed"] = _completed, ["released"] = _released,
             ["windowClosed"] = true, ["passed"] = _completed && _released && _failures.Count == 0,
             ["nativeSeekCompletions"] = Volatile.Read(ref _nativeSeekCompletions),
+            ["nativeEndEvents"] = Volatile.Read(ref _nativeEnds),
             ["checks"] = _checks, ["firstDecoder"] = _first.Snapshot(), ["replacementDecoder"] = _second.Snapshot(),
             ["failures"] = failures,
             ["remainingGaps"] = new JsonArray("Rendered pixel readback", "Measured audio/video synchronization precision",

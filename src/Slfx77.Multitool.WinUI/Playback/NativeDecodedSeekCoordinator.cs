@@ -21,10 +21,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     private long _serial;
     private bool _hasStarted;
     private bool _seekPending;
-    private bool _overlapping;
     private bool _completionObserved;
+    private TimeSpan? _completionActual;
     private bool _disposed;
-    private (long Version, TimeSpan Target)? _earlyCompletion;
 
     /// <summary>Attaches command and source observation before a player receives its source.</summary>
     public NativeDecodedSeekCoordinator(DecodedMediaStreamSource source, MediaPlayer player,
@@ -88,9 +87,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             else
             {
                 command = ++_serial;
-                _overlapping = _seekPending;
                 _seekPending = true;
                 _completionObserved = false;
+                _completionActual = null;
                 _commandTarget = position;
                 _minimumVersion = version + 1;
                 _intent = resumePlayback && _preview.IsPresentationActive
@@ -139,14 +138,12 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             var first = !_hasStarted;
             _hasStarted = true;
             var ownCommand = _commandTarget == state.RequestedPosition && state.Version >= _minimumVersion;
-            if (!ownCommand) _overlapping = _seekPending;
             if (ownCommand) _commandTarget = null;
             if (_commandTarget is null && _intent?.Target != state.RequestedPosition) _intent = null;
             _sourceVersion = state.Version;
             _target = state.RequestedPosition;
-            _completionObserved = !_overlapping && _earlyCompletion is { } early &&
-                early.Version == state.Version && early.Target == state.RequestedPosition;
-            _earlyCompletion = null;
+            _completionObserved = false;
+            _completionActual = null;
             _seekPending = !first || ownCommand || _commandTarget is not null;
         }
     }
@@ -167,37 +164,45 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Matches native completion to the current source target and rejects completions from an overlapping older seek.</summary>
     private void OnSeekCompleted(MediaPlaybackSession sender, object args)
     {
+        var before = _source.StartingState;
+        TimeSpan position;
+        try { position = _session.Position; }
+        catch (Exception error)
+        {
+            lock (_gate) { if (_disposed) return; }
+            _reportFailure(error);
+            return;
+        }
         var state = _source.StartingState;
-        if (state is null) return;
+        if (before is null || state is null || state.ActualPosition is not { } actual ||
+            before.Version != state.Version || before.RequestedPosition != state.RequestedPosition ||
+            before.ActualPosition != actual) return;
         long serial;
         lock (_gate)
         {
-            if (_disposed || _commandTarget is not null) return;
-            if (state.Version != _sourceVersion)
-            {
-                if (!_seekPending) _earlyCompletion = (state.Version, state.RequestedPosition);
-                return;
-            }
-            if (!state.IsReady)
-            {
-                _completionObserved = !_overlapping;
-                return;
-            }
+            if (_disposed || _commandTarget is not null || state.Version != _sourceVersion ||
+                state.RequestedPosition != _target) return;
+            // Windows can finish a seek before asking for its target sample, including after another
+            // seek was superseded. Retain only completion observed at this already aligned target.
+            if (!state.IsReady && position != actual) return;
             _completionObserved = true;
+            _completionActual = actual;
+            if (!state.IsReady) return;
             _seekPending = false;
             serial = _serial;
         }
         QueuePlay(serial);
     }
 
-    /// <summary>Joins an early standalone native completion with the exact target sample becoming ready.</summary>
+    /// <summary>Joins an early completion at the aligned target with that exact source version's target sample.</summary>
     private void OnReady(DecodedMediaStreamSource sender, NativeDecodedStartingState state)
     {
         long serial;
         lock (_gate)
         {
             if (_disposed || state.Version != _sourceVersion || _commandTarget is not null ||
-                !_completionObserved || _overlapping) return;
+                state.RequestedPosition != _target || !state.IsReady ||
+                !_completionObserved || _completionActual != state.ActualPosition) return;
             _seekPending = false;
             serial = _serial;
         }
@@ -215,17 +220,31 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         NativeDecodedPlayIntent? intent;
         long version;
+        TimeSpan? actual;
         lock (_gate)
         {
             if (_disposed || serial != _serial || _seekPending || !_completionObserved || _commandTarget is not null) return;
             intent = _intent;
             version = _sourceVersion;
+            actual = _completionActual;
             if (intent is null || intent.Serial != serial || intent.Target != _target) return;
-            _intent = null;
         }
-        if (!_source.IsStartingReady(version) || !_preview.IsPresentationActive ||
+        var state = _source.StartingState;
+        if (state is null || state.Version != version || state.RequestedPosition != intent.Target ||
+            state.ActualPosition != actual || !_source.IsStartingReady(version) || !_preview.IsPresentationActive ||
             intent.PresentationVersion != _preview.PresentationVersion) return;
-        try { _player.Play(); }
+        try
+        {
+            var playing = _session.PlaybackState == MediaPlaybackState.Playing;
+            if (!playing && _session.Position != actual) return;
+            lock (_gate)
+            {
+                if (_disposed || serial != _serial || _intent != intent || _seekPending ||
+                    _sourceVersion != version || _completionActual != actual) return;
+                _intent = null;
+            }
+            if (!playing) _player.Play();
+        }
         catch (Exception error) { _reportFailure(error); }
     }
 

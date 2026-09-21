@@ -47,16 +47,16 @@ public sealed class DecodedMediaSession : IDecodedMediaSession
     public DecodedMediaDescription Description { get; }
 
     /// <inheritdoc />
+    /// <remarks>The getter returns the last successfully aligned immutable selection under the session state lock.</remarks>
     public DecodedMediaTrackSelection Selection
     {
-        /// <summary>Returns the last successfully aligned immutable selection.</summary>
         get { lock (_sync) return _selection; }
     }
 
     /// <inheritdoc />
+    /// <remarks>The getter includes accepted seeks that have not yet finished aligning the decoder.</remarks>
     public long Generation
     {
-        /// <summary>Returns the current request generation, including an in-progress seek.</summary>
         get { lock (_sync) return _generation; }
     }
 

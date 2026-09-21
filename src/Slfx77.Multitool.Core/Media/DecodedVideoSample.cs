@@ -18,7 +18,7 @@ public sealed class DecodedVideoSample : IAsyncDisposable
         TimeSpan timestamp, TimeSpan duration, long generation)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        if (duration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(duration));
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(duration, TimeSpan.Zero);
         Image = new DecodedImage(width, height, owner.Memory[..checked(width * height * 4)]);
         Timestamp = timestamp;
         Duration = duration;

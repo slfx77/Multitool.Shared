@@ -101,18 +101,18 @@ public sealed class ScenePreviewBoundsTests
             presentation.MeasurePreviewBounds(pose, TestContext.Current.CancellationToken)!.Minimum);
     }
 
-    /// <summary>Sky-only or unindexed sources are not advertised as frameable native previews.</summary>
-    /// <param name="sky">Whether geometry exists only below a sky root, rather than having no triangle indices.</param>
+    /// <summary>Sky-only scenes or selected hierarchies without mesh instances have no frameable native preview.</summary>
+    /// <param name="sky">Whether the selected hierarchy contains sky geometry or has no mesh instances.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void SourcesWithoutSelectedIndexedNonSkyGeometryHaveNoPreviewBounds(bool sky)
     {
-        var primitive = sky ? Triangle(0) : new ScenePrimitive("empty", [Vertex(Vector3.One)], []);
         var document = Document([
             new SceneNode("root", Matrix4x4.Identity, [1], presentation: sky ? new(isSky: true) : null),
-            new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
-                presentation: new(billboard: SceneBillboardMode.CameraPlane))], [0], primitive);
+            new SceneNode("card", Matrix4x4.Identity, meshIndex: sky ? 0 : null,
+                presentation: new(billboard: SceneBillboardMode.CameraPlane)),
+            new SceneNode("unselected geometry", Matrix4x4.Identity, meshIndex: 0)], [0]);
         var (_, pose) = Rest(document);
         var presentation = new ScenePresentationWorkspace(document, 0, TestContext.Current.CancellationToken);
         Assert.False(presentation.HasPreviewGeometry);
@@ -144,7 +144,9 @@ public sealed class ScenePreviewBoundsTests
         var presentation = new ScenePresentationWorkspace(document, 0, TestContext.Current.CancellationToken);
         var bounds = presentation.MeasurePreviewBounds(pose, TestContext.Current.CancellationToken);
         Assert.NotNull(bounds);
-        Assert.Equal(new Vector3(-5, 6, 7), bounds.Center);
+        // Outward endpoint rounding can move the representable midpoint by a few Float32 ULPs
+        // at this fixture's scale. Rendered vertices below still require exact containment.
+        Assert.InRange(Vector3.Distance(new Vector3(-5, 6, 7), bounds.Center), 0, .00001f);
         for (var step = 0; step < 12; step++)
         {
             var angle = step * MathF.PI / 6;

@@ -17,7 +17,7 @@ The Shared/AWE session owns the Shared implementation branch and AWE migration. 
 
 | Location | Observed state | Use |
 | --- | --- | --- |
-| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Committed `work/bmt-material-preparation-20260912` at `cb1432e7`, with original Shared gitlink `2d498be3`; deliberate working adoption of reviewed Shared `88326240d9603a2092886934eed6d63275fdbcf7` is now in progress; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
+| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Committed `work/bmt-material-preparation-20260912` at `3abd7ae5`, with deliberately adopted Shared gitlink `88326240d9603a2092886934eed6d63275fdbcf7`; application-owned Shadowkey fidelity and PSP authored-mip work is in progress; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
 | `C:/dev/Multitool/BethesdaMultitool` | `main`, `c94ac2f1c18922919a231f689238bb768e427191`; 255 status entries, including 107 untracked entries | Preserve the primary working tree and index. Its nested Shared checkout is clean at `2d498be3`, but the current index does **not** contain a Shared gitlink. Modified `.gitmodules` is not a committed pin. |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/Xbox360MemoryCarver` | Older detached `c94ac2f1`; 213 status entries, including 79 untracked entries | Historical dirty implementation snapshot. Its nested Shared `.git` points through an obsolete `Xbox360MemoryCarver` path and Git cannot open it. Do not use it for current builds or silently repair/reset it. |
 
@@ -36,11 +36,20 @@ cases pass on Windows and Ubuntu; the final Windows retail/alpha batch passes 60
 Actual GUI workflow acceptance remains unavailable through the native control pipe.
 The original inspection findings below are historical where this receipt supersedes them.
 
-The next active batch deliberately adopts exact reviewed Shared `8832624`, maps
-prepared emission with its default-one strength contract, updates viewport keyboard
-focus ownership and refreshes both locks. Recheck working status before resuming:
-this handoff does not claim those pending edits/builds have completed. Legacy
-production export dispatch and the full M1–M6/TB1–TB6 program remain active.
+The next checkpoint is `3abd7ae5`: reviewed Shared adoption/focus `8a611c5d`,
+prepared emission `a61fb269`, portable corpus locators `48da2936` and classic-media
+requirements. Shared is pinned to exact `88326240`. The
+[emission receipt](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/emission-adoption-20260920.md)
+records portable builds, Windows 111/184/11 and Ubuntu 208 zero-skip checks,
+ten error-free Khronos GLBs and four pixel-identical neon Blender views. Current-pin
+Windows profiler/GUI/publish and native capture remain pending. Linux evidence
+executes Windows-built portable binaries in WSL over NTFS; no Linux source build
+or publish is claimed. The old PSP fixture lookup failure is resolved.
+
+Active application files are ShadowkeyNeutralSceneAdapter and its fidelity tests,
+RwPspTexture and authored-mip tests/source reviews. Recheck current status and the
+canonical mailbox before builds. Legacy production export dispatch and the full
+M1–M6/TB1–TB6 program remain active.
 
 ## First work and current boundaries
 
@@ -71,7 +80,7 @@ git submodule status
 pwsh -NoProfile -File tools/scripts/build.ps1 -Project tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj -Framework net10.0 -Property RestoreLockedMode=true
 
 # Run only the relevant already-built tests, with bounded concurrency.
-& ./shared/Multitool.Shared/tools/validation/bmt-test.ps1 -Repo (Get-Location).Path -FilterClass '*NifMaterialPreparationTests','*NifNeutralSkinPlacementTests','*NifNeutralSceneAdapterTests' -Label bmt-material-resume -MinimumExpectedTests 57 -MaxThreads 4 -FailSkips
+& ./shared/Multitool.Shared/tools/validation/bmt-test.ps1 -Repo (Get-Location).Path -FilterClass '*NifMaterialPreparationTests','*NifNeutralSkinPlacementTests','*NifNeutralSceneAdapterTests' -Label bmt-material-resume -MinimumExpectedTests 69 -MaxThreads 4 -FailSkips
 
 # GUI build keeps ordinary analyzers and shader generation enabled.
 & ./tools/scripts/build.ps1 -Full -Project src/BethesdaMultitool/BethesdaMultitool.csproj -Property RestoreLockedMode=true -BuildArgs @('--framework','net10.0-windows10.0.19041.0')
@@ -85,19 +94,20 @@ Capture build output to a file when gathering evidence. Check copy-lock warnings
 The September 20 continuation adds `packages.net10.0.lock.json` for the portable
 profile, retaining exactly the original portable dependency entries.
 `packages.lock.json` remains the full graph lock. Both portable and full
-locked restores passed. For Windows, use the native SDK `--framework` argument
-shown above: the pinned wrapper's `-Framework` sets global `TargetFrameworks`
-as well as `TargetFramework`, which leaks the Windows target into portable
-transitive dependencies during restore. The 57-case minimum includes the
-continuation's eight additional material/pose cases; helper and CLI suites run
-separately. The analyzer-memory retry and Windows GUI/publish now pass as recorded in the
-continuation receipt. Actual GUI workflow acceptance remains separate.
+locked restores passed. The adopted Shared wrapper's `-Framework` now selects only `TargetFramework`;
+restore rejects `-Framework` because restore requires the declared graph. Use the
+full profile for Windows and preserve `RestoreLockedMode=true`. The 69-case minimum
+covers current material preparation (30), skin placement (17) and adapter (22)
+cases; corpus/helper/CLI suites run separately. Use serial compiler analysis and
+an isolated 12 GiB compiler heap for this checkout's ordinary analyzer build when
+following the recorded retry; machine admission remains 4 GiB and two slots.
+Current-pin Windows GUI/publish and actual GUI workflow acceptance remain separate.
 
 ## Fidelity and shared extension boundaries
 
 Bethesda remains the rendering/camera/animation/inspection reference; AWE remains the native WinUI visual/layout reference. Inspect `App/Controls/BethesdaSceneViewer/`, `Core/Formats/Nif/Rendering/D3D12/Viewer/`, `App/Controls/WorldView3D/`, `WorldMap/`, and the `BethesdaRendererProfiler` / `BethesdaMap2DProfiler` entry points before extraction. Shared host adoption does not replace the Bethesda renderer. Keep direct normalized data and stable occurrence identities; do not require a GLB round-trip for native viewing.
 
-The material candidate reuses one preparation policy for legacy and neutral output, with independent pixel/factor tests. Its pinned Shared contract still cannot represent every emissive/HDR, water/glass or Bethesda shader state; vegetation wind/billboard/LOD and other explicit declines remain. Skin placements retain original node prefixes, independent palettes/binds, complete influences and original mesh-part ordinals. Preserve those contracts and source immutability when extending Shared. Current Shared `21a4de7` has later scene/pose/import/matrix/export work, but its availability is not BMT adoption or rendering parity. Propose reusable contract changes through [INTER-SESSION.md](../INTER-SESSION.md), agree ownership, then adopt an exact reviewed commit with focused consumer evidence.
+The material candidate reuses one preparation policy for legacy and neutral output, with independent pixel/factor tests. Its pinned Shared contract still cannot represent every emissive/HDR, water/glass or Bethesda shader state; vegetation wind/billboard/LOD and other explicit declines remain. Skin placements retain original node prefixes, independent palettes/binds, complete influences and original mesh-part ordinals. Preserve those contracts and source immutability when extending Shared. The adopted `88326240` includes prepared emission transport and later native work, but adoption is not complete BMT rendering parity. Consult the canonical mailbox for newer owner commits; their availability does not change BMT’s pin. Propose reusable contract changes through [INTER-SESSION.md](../INTER-SESSION.md), agree ownership, then adopt an exact reviewed commit with focused consumer evidence.
 
 Keep record/load-order resolution, NIF/game materials, actor generation/seed/equipment, INFO/voice identity and codec revisions in BMT adapters. Shared may own reusable scene, map, character, inspection, decoded-media and executable-operation contracts. Map focus/picks must retain source generation, world/cell, coordinates/units and placement identity; pose evaluation alone does not implement lighting/material/normal parity.
 

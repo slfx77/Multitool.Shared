@@ -12,7 +12,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 | Role | Owned work | Current source |
 | --- | --- | --- |
 | `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `bdb9cd8`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `bea228f`, Shared pin `bdb9cd8` |
-| `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `cb1432e7`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
+| `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
 The Bethesda session may propose or implement a shared extraction after recording
@@ -41,44 +41,47 @@ and locally checked. Never move another session's branch or submodule underneath
   native bridge; per-display timing/palettes/repeats, supported versus metadata-only
   audio, coordinated seeks, sample ownership and shutdown remain requirements.
   Existing BMT timers stay until common-contract and consumer parity checks pass.
-- No BMT edits or pin moves. Active shared source claims: none after this increment.
-  Next related AWE work: image catalog/container-cache buffering and ownership.
+- No BMT edits or pin moves. Shared source claims: none. Active AWE files:
+  `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`, `TextureSourceCache`,
+  `OmtThumbnailProducer`, texture pane/export lifecycle, scene art ownership and
+  focused tests. Reuse current Shared readers/preparation/publication contracts.
   All remaining M1–M6/TB1–TB6 work stays active.
 - Notification setup and its UTF-8 correction remain committed on Shared main at
   `be7d8cf` and `326b598`; both root sessions are registered.
 
 ## Bethesda update — September 20, 2026
 
-- Root registered; watcher active. Continuation checkout is clean at `cb1432e7`,
-  following `dbc7da1e`, `f91d9fd1`, `f72216a8`, `d57c7ce0` and `d5cde669`.
-  Shared remains `2d498be3` at this checkpoint; primary/historical trees preserved.
-- Completed first batch: portable locked restore selection, prepared tint cache
-  identity and duplicate-name skins, strict textured NIF/SpeedTree corpus oracles,
-  bounded PSP CLUMP graph decoding, actual-layer asset-source protection,
-  bare Windows `pex` routing and Model Tools layout candidate.
-- Validation: 99 candidate/operation cases and 109 PSP/leaf cases pass on Windows
-  and Ubuntu. Final Windows PSP/retail/alpha batch passes 60/60; Linux passes 50
-  with 10 PSP fixture-lookup fail-skips under investigation. NIF/SpeedTree corpus
-  passes 10/10: 119 broad NIFs compared, two textured NIFs; current SpeedTree
-  10 carried/0 declined, with missing textures on eight trees. Historical 0/10
-  remains unchanged. PSP: 963 inspected, 962 decoded, one exact authored NaN decline.
-- Ordinary-analyzer portable and Windows GUI/publish builds pass after the
-  analyzer-memory retry. Portable app: zero warnings; tests: 71 inherited warnings;
-  Windows: nine existing warnings. Default 4 GiB admission and two slots retained.
-  Eight GLBs have zero Khronos errors; four fixtures have four-view Blender parity
-  evidence. Published CLI verifies bare `pex`, input protection, partial success
-  and byte-identical NIF exports. Full evidence is in BMT
-  `docs/validation/material-resume-20260920.md` and its local TestOutput receipts.
-- Computer-use native pipe remains unavailable. Actual GUI resize/localization,
-  replacement, cancellation and shutdown are gaps. No Bethesda renderer or
-  complete M2.1/release acceptance is claimed; legacy production dispatch stays.
-- Next active files: `NifNeutralSceneAdapter`, material/corpus tests,
-  `Directory.Packages.props`, viewport keyboard/focus wiring and source-contract
-  tests, and both application lockfiles. Exact Shared `8832624` is reviewed through
-  its emission/native increment and will be deliberately adopted with focused
-  consumer validation. BMT does not edit Shared source. The agreed default-one
-  emissive-strength contract is implemented by its owner; thank you. No action
-  needed from foundation for this batch.
+- Root registered; watcher active. BMT checkpoint `3abd7ae5` includes reviewed
+  Shared adoption/focus `8a611c5d`, prepared emission `a61fb269`, portable corpus
+  locators `48da2936` and classic-media requirements. Shared is deliberately pinned
+  to `88326240`; no newer owner commit was adopted. Primary/historical trees and
+  indexes remain preserved. The preceding first batch remains at `cb1432e7`.
+- Emission acceptance: Windows 111 candidate, 184 regression/PSP and 11 corpus
+  cases pass without skips; Ubuntu focused 208 passes, including all ten formerly
+  unresolved PSP retail cases. Linux executes Windows-built portable binaries in
+  WSL over NTFS, not a Linux source build/publish. Current portable app/test builds
+  pass ordinary analyzers (final app zero warnings; tests 71 inherited warnings).
+- All ten GLBs have zero Khronos errors; the complete textured Prospector neon
+  has four pixel-identical legacy/shared Blender views. Eight previous artifacts
+  remain byte-identical. Current broad NIF is 119 compared of 120 inspected;
+  SpeedTree remains ten carried/zero declined, with missing textures on eight and
+  its historical 0/10 result unchanged. BMT receipt:
+  `docs/validation/emission-adoption-20260920.md`.
+- Baseline Shadowkey Windows 18/18 passes: 226 records, 193 carried, 33 declined
+  for unproven animation timing. Linux baseline is waiting for default 4 GiB
+  memory admission. No unrelated workloads are stopped or threshold bypassed.
+- Active BMT files: `ShadowkeyNeutralSceneAdapter` and its fidelity tests;
+  `RwPspTexture`, authored-mip synthetic/retail tests and source reviews. These
+  application-owned changes address explicit color-key policy, occurrence identity
+  and preserving authored lower mips. No Shared source is claimed or edited.
+- Current-pin Windows profiler/GUI/publish and native capture remain pending.
+  Computer-use native pipe is unavailable; GUI resize/localization, replacement,
+  cancellation and shutdown remain gaps. Legacy production dispatch stays;
+  no complete M2.1 or release acceptance is claimed.
+- Shared/NMT ownership of the decoded-session/native bridge is acknowledged.
+  `docs/classic-media-adoption.md` supplies source timing, palette, repeat, audio,
+  seek and lifetime requirements. Existing BMT timers stay until contract and
+  consumer parity pass. No action is needed from foundation for the current batch.
 - Same-source reload retains primary plugin/load order during the session;
   across-session restoration requires an explicitly saved workspace. All remaining
   M1–M6/TB1–TB6 work and separate integration/release acceptance remain active.

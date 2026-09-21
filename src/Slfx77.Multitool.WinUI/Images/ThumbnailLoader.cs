@@ -1,32 +1,73 @@
 using System.ComponentModel;
 using Microsoft.UI.Dispatching;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Runs AWT's bounded thumbnail pipeline with application-owned decoders and exact references.</summary>
 /// <remarks>Lifecycle and request methods run on the owning UI thread. Decoders never wait for UI dispatch.
-/// Cancellation callbacks execute synchronously and must not wait for this loader's retirement.</remarks>
+/// Cancellation callbacks execute synchronously and must not wait for this loader's retirement.
+/// Cache statistics and pressure trimming may be called from any thread.</remarks>
 public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
     private readonly DispatcherQueue _dispatcher;
     private readonly int _cellPixels;
     private readonly double _deviceScale;
+    private readonly int _maximumCacheEntries;
+    private readonly long _maximumCacheBytes;
+    private readonly ThumbnailSessionRegistry<TReference> _sessions = new();
     private ThumbnailSession<TReference>? _session;
     private bool _disposed;
     private Task _retirement = Task.CompletedTask;
     private int _retirementInvocationDepth;
 
     /// <summary>Creates a loader for one gallery's device-pixel cell size and presentation dispatcher.</summary>
+    /// <param name="dispatcher">The owning UI dispatcher used only to publish completed thumbnails.</param>
+    /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
+    /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
     public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale)
+        : this(dispatcher, cellPixels, deviceScale, 1024, 32L * 1024 * 1024)
+    {
+    }
+
+    /// <summary>Creates a loader with explicit per-source memory limits and the existing bounded request queue.</summary>
+    /// <param name="dispatcher">The owning UI dispatcher used only for completed thumbnail publication.</param>
+    /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
+    /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
+    /// <param name="maximumCacheEntries">Positive resident entry limit per source, including negative results.</param>
+    /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit per source, independent of the disk cache.</param>
+    /// <exception cref="ArgumentNullException">The dispatcher is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A limit or extent is nonpositive, or the scale is nonfinite.</exception>
+    public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale,
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheEntries);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheBytes);
         if (!double.IsFinite(deviceScale) || deviceScale <= 0) throw new ArgumentOutOfRangeException(nameof(deviceScale));
         _dispatcher = dispatcher;
         _cellPixels = cellPixels;
         _deviceScale = deviceScale;
+        _maximumCacheEntries = maximumCacheEntries;
+        _maximumCacheBytes = maximumCacheBytes;
     }
+
+    /// <summary>Gets real resident totals and lifetime lookup/eviction counters, including detached sources awaiting drain.</summary>
+    /// <remarks>Safe on any thread, including after disposal. Each underlying counter is individually atomic;
+    /// this is not a transactional snapshot across counters or concurrent decoding. Successfully retired
+    /// sources contribute only scalar cumulative counters. Failed retirements remain observed and owned.</remarks>
+    public CacheStatistics CacheStatistics => _sessions.Statistics;
+
+    /// <summary>Trims observed source caches toward one combined resident-byte target without changing realized tiles.</summary>
+    /// <param name="targetBytes">Nonnegative total budget for the observed caches; newer sources receive budget first.</param>
+    /// <returns>The sum of actual estimated bytes removed by the underlying synchronized caches during this call.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The target is negative.</exception>
+    /// <remarks>Safe on any thread, without UI dispatch, cancellation or decoding. A concurrent producer may
+    /// repopulate a cache and a newly published session may fall outside this call's snapshot. Zero trims
+    /// every observed cache completely at the time its lock is held. A fully retired loader returns zero.</remarks>
+    public long TrimCacheToBytes(long targetBytes) => _sessions.TrimToBytes(targetBytes);
 
     /// <summary>Publishes a new source before canceling and draining the old source's decoder.</summary>
     /// <param name="decode">Returns a fitted, owned RGBA buffer; expected format failures return null.</param>
@@ -51,7 +92,9 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         ArgumentNullException.ThrowIfNull(decode);
         ObjectDisposedException.ThrowIf(_disposed, this);
         ThrowIfSynchronousRetirementReentry();
-        var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken);
+        var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken,
+            _maximumCacheEntries, _maximumCacheBytes);
+        _sessions.Add(next);
         RetireAsync(Interlocked.Exchange(ref _session, next)).GetAwaiter().GetResult();
     }
 
@@ -92,11 +135,12 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="session">The detached worker and its cache.</param>
     /// <param name="completion">The completion observed by reentrant and overlapping lifecycle calls.</param>
     /// <returns>Completion after its result has been forwarded without depending on UI dispatch.</returns>
-    private static async Task CompleteRetirementAsync(ThumbnailSession<TReference> session, TaskCompletionSource completion)
+    private async Task CompleteRetirementAsync(ThumbnailSession<TReference> session, TaskCompletionSource completion)
     {
         try
         {
             await session.DisposeAsync().ConfigureAwait(false);
+            _sessions.CompleteRetirement(session);
             completion.TrySetResult();
         }
         catch (OperationCanceledException exception)

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Images;
@@ -101,10 +102,10 @@ internal sealed class ThumbnailFailureProbe : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Checks one failure marker, same-session negative reuse and a successful retry after a real source refresh.</summary>
+    /// <summary>Checks negative reuse and eviction, refresh retry, pressure trimming and final counters through actual native publications.</summary>
     /// <param name="label">Stable fixture identifier used in the receipt.</param>
     /// <param name="failure">The exact expected decoder error raised on the dedicated worker.</param>
-    /// <returns>Completion after both failed publications and the replacement's successful publication.</returns>
+    /// <returns>Completion after failed and successful publications, trimming and retirement of both source caches.</returns>
     private async Task CheckExpectedFailureAsync(string label, Exception failure)
     {
         _state.Text = "Checking " + label + " failure and refresh.";
@@ -115,18 +116,44 @@ internal sealed class ThumbnailFailureProbe : Window, IAsyncDisposable
         await RequestPublicationAsync(expectPixels: false);
         Check(label + "-failed-marker", _item.Thumbnail is null && _item.PlaceholderGlyph == "\uE783");
         Check(label + "-decoded-once", Volatile.Read(ref _decodeCalls) == 1);
+        Check(label + "-negative-miss-accounting", _loader!.CacheStatistics == new CacheStatistics(1, 1, 0, 1, 0));
 
         _item.IsRealized = false;
         await RequestPublicationAsync(expectPixels: false);
         Check(label + "-negative-cache-on-realization", Volatile.Read(ref _decodeCalls) == 1);
+        Check(label + "-negative-hit-accounting", _loader.CacheStatistics == new CacheStatistics(1, 1, 1, 1, 0));
+        var negativeTrim = await Task.Run(() => _loader.TrimCacheToBytes(0));
+        Check(label + "-negative-pressure-trim", negativeTrim == 1 &&
+            _loader.CacheStatistics == new CacheStatistics(0, 0, 1, 1, 1));
+        Check(label + "-trim-preserves-failure-visual", _item.IsRealized && _item.Thumbnail is null &&
+            _item.PlaceholderGlyph == "\uE783" && Volatile.Read(ref _decodeCalls) == 1 &&
+            !_lease.Snapshot.CancellationToken.IsCancellationRequested);
+        await RequestPublicationAsync(expectPixels: false);
+        Check(label + "-evicted-negative-retries", Volatile.Read(ref _decodeCalls) == 2 &&
+            _loader.CacheStatistics == new CacheStatistics(1, 1, 1, 2, 1));
 
         _decodeFailure = null;
+        var retiredLoader = _loader;
         await RefreshSourceAsync();
+        Check(label + "-disposed-negative-counters-retained",
+            retiredLoader.CacheStatistics == new CacheStatistics(0, 0, 1, 2, 2) && retiredLoader.TrimCacheToBytes(0) == 0);
         Check(label + "-new-source-generation", _lease!.Snapshot.Generation > generation);
         await RequestPublicationAsync(expectPixels: true);
-        Check(label + "-refresh-retries", Volatile.Read(ref _decodeCalls) == 2);
+        Check(label + "-refresh-retries", Volatile.Read(ref _decodeCalls) == 3);
         Check(label + "-refresh-publishes-pixels", _item.Thumbnail is not null &&
             _item.PlaceholderVisibility == Visibility.Collapsed && _item.PlaceholderGlyph != "\uE783");
+        Check(label + "-positive-cache-accounting", _loader!.CacheStatistics == new CacheStatistics(1, 4, 0, 1, 0));
+        var published = _item.Thumbnail;
+        var positiveTrim = await Task.Run(() => _loader.TrimCacheToBytes(0));
+        Check(label + "-positive-pressure-trim", positiveTrim == 4 &&
+            _loader.CacheStatistics == new CacheStatistics(0, 0, 0, 1, 1));
+        Check(label + "-trim-preserves-realized-bitmap", _item.IsRealized && ReferenceEquals(published, _item.Thumbnail) &&
+            Volatile.Read(ref _decodeCalls) == 3 && !_lease.Snapshot.CancellationToken.IsCancellationRequested);
+        await _loader.ClearSessionAsync();
+        Check(label + "-clear-retains-counters", _loader.CacheStatistics == new CacheStatistics(0, 0, 0, 1, 1));
+        await _loader.DisposeAsync();
+        Check(label + "-dispose-retains-counters", _loader.CacheStatistics == new CacheStatistics(0, 0, 0, 1, 1) &&
+            _loader.TrimCacheToBytes(0) == 0 && ReferenceEquals(published, _item.Thumbnail));
     }
 
     /// <summary>Retires a held failing decoder and verifies it cannot overwrite a replacement or publish after cancellation.</summary>
@@ -173,6 +200,10 @@ internal sealed class ThumbnailFailureProbe : Window, IAsyncDisposable
             Check(label + "-no-stale-failure-marker", _failurePublications == failurePublications);
             Check(label + "-retains-current-visual", ReferenceEquals(published, _item.Thumbnail) &&
                 (replaceSource ? _item.Thumbnail is not null : _item.Thumbnail is null));
+            Check(label + "-retired-cache-has-no-stale-negative",
+                oldLoader.CacheStatistics == new CacheStatistics(0, 0, 0, 1, 0) && oldLoader.TrimCacheToBytes(0) == 0);
+            if (replaceSource)
+                Check(label + "-current-cache-unaffected", _loader!.CacheStatistics == new CacheStatistics(1, 4, 0, 1, 0));
         }
         finally
         {
@@ -195,7 +226,7 @@ internal sealed class ThumbnailFailureProbe : Window, IAsyncDisposable
     private void MountCurrentSource()
     {
         _lease = _browser.AcquireCurrent() ?? throw new InvalidOperationException("The probe source was not published.");
-        _loader = new ThumbnailLoader<int>(DispatcherQueue, 96, 1);
+        _loader = new ThumbnailLoader<int>(DispatcherQueue, 96, 1, 2, 4);
         _loader.BeginSession(DecodeConfigured, _lease.Snapshot.CancellationToken);
     }
 
@@ -305,9 +336,10 @@ internal sealed class ThumbnailFailureProbe : Window, IAsyncDisposable
     {
         var entry = new { stage, expected, error, assertions = _assertions, failures = _failures,
             decodeCalls = Volatile.Read(ref _decodeCalls), failurePublications = _failurePublications,
+            cacheStatistics = _loader?.CacheStatistics,
             processId = Environment.ProcessId, utc = DateTimeOffset.UtcNow,
             uiThread = DispatcherQueue.HasThreadAccess, mounted = _root.XamlRoot is not null,
-            coverage = "native failed marker, session-negative reuse, source refresh, canceled and replaced stale failure" };
+            coverage = "native failed marker, negative cache hit/miss/trim, realized bitmap retention, final cache counters, source refresh, canceled and replaced stale failure" };
         File.AppendAllText(_receipt, JsonSerializer.Serialize(entry) + Environment.NewLine);
     }
 

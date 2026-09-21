@@ -17,6 +17,12 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferReservation.cs" Link="Playback/NativeMediaBufferReservation.cs" />
     <!-- Exercise the exact bounded thumbnail result without constructing a dispatcher or XAML bitmap. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailContent.cs" Link="Images/ThumbnailContent.cs" />
+    <!-- Exercise the real thumbnail worker, cache and tile lifecycle with only Windows presentation boundaries stubbed. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailLoader.cs" Link="Images/ThumbnailLoader.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailSession.cs" Link="Images/ThumbnailSession.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailSessionRegistry.cs" Link="Images/ThumbnailSessionRegistry.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailItem.cs" Link="Images/ThumbnailItem.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailTile.cs" Link="Images/ThumbnailTile.cs" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />

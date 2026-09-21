@@ -9,9 +9,16 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     private readonly CancellationTokenRegistration _sourceCancellation;
 
     /// <summary>Creates one cache and worker for a decoder captured from an exact source snapshot.</summary>
+    /// <param name="decode">The source-owned thumbnail producer.</param>
+    /// <param name="work">The existing realization and publication pipeline.</param>
+    /// <param name="cancellationToken">Source replacement cancellation.</param>
+    /// <param name="maximumCacheEntries">Positive per-source resident entry limit.</param>
+    /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit.</param>
     public ThumbnailSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
-        Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken)
+        Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
     {
+        Cache = new(maximumCacheEntries, maximumCacheBytes, static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
         Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
             capacity: 512, discard: item => item.EndRequest(Identity));
@@ -25,8 +32,7 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
     /// <summary>The session's byte-bounded image and diagnostic cache, including negative results.</summary>
-    public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; } = new(1024, 32L * 1024 * 1024,
-        static content => content?.EstimatedCacheBytes ?? 1);
+    public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; }
     /// <summary>The token retired with this source snapshot.</summary>
     public CancellationToken Token => Worker.CancellationToken;
 

@@ -26,6 +26,9 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
     /// <summary>Cancellation that remains valid until completion.</summary>
     public CancellationToken Token { get; }
 
+    /// <summary>Sample timing published by this request's worker, acknowledged only after its native deferral completes.</summary>
+    internal NativeDecodedTargetSample? TargetSample { get; set; }
+
     /// <summary>Completes only after native deferral completion has been attempted.</summary>
     public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

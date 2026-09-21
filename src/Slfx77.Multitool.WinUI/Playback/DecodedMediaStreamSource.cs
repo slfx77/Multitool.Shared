@@ -98,7 +98,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Publishes explicit native seek identity before the decoder or a native completion can advance it.</summary>
     internal event Action<DecodedMediaStreamSource, NativeDecodedStartingState>? StartingRequested;
 
-    /// <summary>Reports the aligned primary track's first sample after native publication, with its exact seek identity.</summary>
+    /// <summary>Reports the aligned primary track's target only after its native sample deferral completes, with its exact seek identity.</summary>
     internal event Action<DecodedMediaStreamSource, NativeDecodedStartingState>? StartingReady;
 
     /// <summary>The coherent current seek state, or null before the first explicit native start.</summary>
@@ -313,7 +313,16 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Completes native work outside the state lock before signaling that source prerequisites can retire.</summary>
     private void FinishRequest(NativeDecodedMediaRequest request)
     {
-        try { request.Dispose(); }
+        try
+        {
+            request.Dispose();
+            if (request.TargetSample is { } target)
+            {
+                var ready = MarkTrackReady(request, target.Video, target.Timestamp, target.Duration);
+                if (ready is not null) StartingReady?.Invoke(this, ready);
+            }
+        }
+        catch (OperationCanceledException) when (IsObsolete(request)) { }
         catch (Exception error) { ReportFailure(error); }
         lock (_gate)
         {
@@ -354,7 +363,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             var sample = MediaStreamSample.CreateFromBuffer(pixels.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
             sample.Duration = decoded.Duration;
             sample.KeyFrame = true;
-            PublishSample(native, request, sample, reservation, true);
+            PublishSample(native, request, sample, reservation, true, decoded.Timestamp - Description.TimelineOrigin, decoded.Duration);
             reservation = null;
         }
         finally { reservation?.Dispose(); }
@@ -380,7 +389,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             var sample = MediaStreamSample.CreateFromBuffer(pcm.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
             sample.Duration = decoded.Duration;
             sample.KeyFrame = true;
-            PublishSample(native, request, sample, reservation, false);
+            PublishSample(native, request, sample, reservation, false, decoded.Timestamp - Description.TimelineOrigin, decoded.Duration);
             reservation = null;
         }
         finally { reservation?.Dispose(); }
@@ -411,14 +420,13 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private void PublishEnd(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request, bool video)
     {
         ValidateRequest(request);
-        var ready = MarkTrackReady(request, video);
         native.Sample = null;
-        if (ready is not null) StartingReady?.Invoke(this, ready);
+        request.TargetSample = new NativeDecodedTargetSample(video, null, null);
     }
 
     /// <summary>Transfers reservation tracking only after native sample assignment succeeds.</summary>
     private void PublishSample(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request,
-        MediaStreamSample sample, NativeMediaBufferReservation reservation, bool video)
+        MediaStreamSample sample, NativeMediaBufferReservation reservation, bool video, TimeSpan timestamp, TimeSpan duration)
     {
         ValidateRequest(request);
         sample.Processed += OnSampleProcessed;
@@ -431,9 +439,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             }
             // A new native Starting invalidates its earlier sample requests. Never hold the state lock
             // across assignment: Windows may synchronously dispatch Processed on another thread.
-            var ready = MarkTrackReady(request, video, sample.Timestamp, sample.Duration);
             native.Sample = sample;
-            if (ready is not null) StartingReady?.Invoke(this, ready);
+            request.TargetSample = new NativeDecodedTargetSample(video, timestamp, duration);
         }
         catch
         {
@@ -443,7 +450,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
     }
 
-    /// <summary>Publishes current target readiness before a native setter can synchronously raise SeekCompleted.</summary>
+    /// <summary>Publishes target readiness only after its native sample deferral has completed successfully.</summary>
     private NativeDecodedStartingState? MarkTrackReady(NativeDecodedMediaRequest request, bool video,
         TimeSpan? timestamp = null, TimeSpan? duration = null)
     {

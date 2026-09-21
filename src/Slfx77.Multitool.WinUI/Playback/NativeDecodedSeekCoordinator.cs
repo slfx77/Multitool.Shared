@@ -29,6 +29,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     private TimeSpan _issuedTarget;
     private bool _issuedStandalone;
     private bool _provisionalCompletion;
+    private long _playIssuedSerial;
+    private long _pausedRetrySerial;
+    private int _playAttempts;
     private bool _disposed;
 
     /// <summary>Attaches command and source observation before a player receives its source.</summary>
@@ -46,6 +49,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             source.StartingRequested += OnStarting;
             source.StartingReady += OnReady;
             _session.SeekCompleted += OnSeekCompleted;
+            _session.PlaybackStateChanged += OnPlaybackStateChanged;
             _commands.PlayReceived += OnPlayReceived;
             _commands.PauseReceived += OnPauseReceived;
             player.MediaFailed += OnMediaFailed;
@@ -296,7 +300,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         if (!_preview.DispatcherQueue.TryEnqueue(() => ReleasePlay(serial))) CancelIntent();
     }
 
-    /// <summary>Executes one still-current received intent after source readiness, native completion and pane checks.</summary>
+    /// <summary>Requests still-current playback after readiness without consuming intent before native Playing confirmation.</summary>
     private void ReleasePlay(long serial)
     {
         var decision = "owner-mismatch";
@@ -332,13 +336,69 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 decision = "superseded-before-play";
                 if (_disposed || serial != _serial || _intent != intent || _seekPending ||
                     _sourceVersion != version || _completionActual != actual) return;
-                _intent = null;
+                if (playing) _intent = null;
+                else
+                {
+                    if (_playIssuedSerial != serial)
+                    {
+                        _playIssuedSerial = serial;
+                        _pausedRetrySerial = 0;
+                        _playAttempts = 0;
+                    }
+                    _playAttempts++;
+                }
             }
             decision = playing ? "already-playing" : "invoke-play";
             if (!playing) _player.Play();
         }
         catch (Exception error) { decision = "exception:" + error.GetType().Name; _reportFailure(error); }
         finally { TraceState("ReleasePlay", observedPosition, state, $"serial={serial}; state={observedState}; decision={decision}"); }
+    }
+
+    /// <summary>Confirms received Play only at native Playing, or retries it once when a later Paused notification settles the seek.</summary>
+    /// <remarks>Retries require an existing issued intent and matching target; a Paused event cannot create Play intent.
+    /// Only one state-driven retry is allowed per command, so ignored commands cannot produce a callback loop.</remarks>
+    private void OnPlaybackStateChanged(MediaPlaybackSession sender, object args)
+    {
+        MediaPlaybackState playback;
+        TimeSpan position;
+        try
+        {
+            playback = sender.PlaybackState;
+            position = sender.Position;
+        }
+        catch (Exception error)
+        {
+            lock (_gate) { if (_disposed) return; }
+            _reportFailure(error);
+            return;
+        }
+        var source = _source.StartingState;
+        var decision = "observe";
+        long retry = 0;
+        lock (_gate)
+        {
+            if (!_disposed && _intent is { } intent && intent.Serial == _playIssuedSerial &&
+                !_seekPending && _completionObserved && _commandTarget is null &&
+                source is { IsReady: true } && source.Version == _sourceVersion &&
+                source.RequestedPosition == intent.Target && source.ActualPosition == _completionActual &&
+                _preview.IsPresentationActive && intent.PresentationVersion == _preview.PresentationVersion)
+            {
+                if (playback == MediaPlaybackState.Playing)
+                {
+                    _intent = null;
+                    decision = "confirmed-playing";
+                }
+                else if (playback == MediaPlaybackState.Paused && position == _completionActual &&
+                    _pausedRetrySerial != intent.Serial)
+                {
+                    retry = _pausedRetrySerial = intent.Serial;
+                    decision = "retry-settled-paused-once";
+                }
+            }
+        }
+        TraceState("PlaybackStateChanged", position, source, $"state={playback}; decision={decision}");
+        if (retry != 0) QueuePlay(retry);
     }
 
     /// <summary>Invalidates queued and retained Play without pretending the native seek itself has completed.</summary>
@@ -348,6 +408,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         {
             _serial++;
             _intent = null;
+            _playIssuedSerial = 0;
+            _pausedRetrySerial = 0;
+            _playAttempts = 0;
         }
     }
 
@@ -398,6 +461,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TryDetach(() => _source.StartingRequested -= OnStarting, ref failures);
         TryDetach(() => _source.StartingReady -= OnReady, ref failures);
         TryDetach(() => _session.SeekCompleted -= OnSeekCompleted, ref failures);
+        TryDetach(() => _session.PlaybackStateChanged -= OnPlaybackStateChanged, ref failures);
         TryDetach(() => _commands.PlayReceived -= OnPlayReceived, ref failures);
         TryDetach(() => _commands.PauseReceived -= OnPauseReceived, ref failures);
         TryDetach(() => _player.MediaFailed -= OnMediaFailed, ref failures);
@@ -426,6 +490,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 $"version={_sourceVersion} target={_target.Ticks} commandTarget={_commandTarget?.Ticks} minimumVersion={_minimumVersion} " +
                 $"serial={_serial} pending={_seekPending} completed={_completionObserved} completionActual={_completionActual?.Ticks} " +
                 $"issuedCommand={_issuedCommand} issuedTarget={_issuedTarget.Ticks} standalone={_issuedStandalone} provisional={_provisionalCompletion} " +
+                $"playIssuedSerial={_playIssuedSerial} pausedRetrySerial={_pausedRetrySerial} playAttempts={_playAttempts} " +
                 $"intentSerial={_intent?.Serial} intentTarget={_intent?.Target.Ticks} intentPresentation={_intent?.PresentationVersion} " +
                 $"disposed={_disposed} nativePosition={position?.Ticks} sourceVersion={source?.Version} " +
                 $"sourceRequested={source?.RequestedPosition.Ticks} sourceActual={source?.ActualPosition?.Ticks} " +

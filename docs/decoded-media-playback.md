@@ -66,6 +66,9 @@ Native seek completion and source Starting/sample readiness can arrive in either
 order. A standalone owner command retains an early completion until its matching
 source target is ready. Overlapping seeks must still match the current source and
 actual position; Windows does not supply a seek identifier in its completion event.
+Calling native Play is not itself confirmation that playback has resumed. The
+coordinator retains the request until native playback confirms Playing, or a later
+command or presentation change cancels it.
 The native probe checks replay, overlapping targets, immediate Pause and departure;
 it does not establish every codec's seek behavior.
 

@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Coordinates cache mutations across threads and processes using an operating-system file lease.</summary>
-internal static class ThumbnailCacheFileLease
+internal static class DiskCacheFileLease
 {
     /// <summary>Waits at most two seconds for a lease, observing cancellation between attempts.</summary>
     /// <param name="path">A cache-owned lease file; the returned stream releases the lease when disposed.</param>
@@ -15,7 +15,7 @@ internal static class ThumbnailCacheFileLease
     {
         var file = new FileInfo(path);
         if (file.LinkTarget is not null || (file.Exists && (file.Attributes & FileAttributes.ReparsePoint) != 0))
-            throw new IOException("Thumbnail cache lease files cannot be filesystem links.");
+            throw new IOException("Disk cache lease files cannot be filesystem links.");
         var started = Stopwatch.GetTimestamp();
         while (true)
         {
@@ -25,7 +25,7 @@ internal static class ThumbnailCacheFileLease
                 var lease = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
                 if (lease.Length == 0) return lease;
                 lease.Dispose();
-                throw new InvalidDataException("Thumbnail cache lease files must be empty.");
+                throw new InvalidDataException("Disk cache lease files must be empty.");
             }
             catch (IOException) when (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2))
             {

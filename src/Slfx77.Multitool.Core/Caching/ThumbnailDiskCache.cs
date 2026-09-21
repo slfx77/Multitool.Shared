@@ -1,376 +1,73 @@
-using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Persists bounded thumbnail pixels independently of browser generations and native controls.</summary>
-/// <remarks>
-/// Sixteen digest shards each receive an equal byte and entry quota. A shard's OS file lease and
-/// durable mutation token coordinate multiple instances and recover interrupted writes. Ordinary
-/// local operations reuse its bounded LRU catalog; only first use or a foreign/interrupted mutation
-/// rescans that shard. Unused capacity in another shard is deliberately not borrowed.
-/// </remarks>
+/// <remarks>Sixteen digest shards receive equal byte and entry quotas. Their shared storage engine
+/// coordinates processes, recovers interrupted mutations and evicts least-recent entries without
+/// borrowing unused capacity from other shards. Existing thumbnail files remain compatible.</remarks>
 public sealed class ThumbnailDiskCache
 {
-    /// <summary>The initial per-application limit, including bounded internal metadata and temporary entries.</summary>
+    /// <summary>The initial per-application limit, including internal metadata and temporary entries.</summary>
     public const long DefaultMaximumBytes = 512L * 1024 * 1024;
-    /// <summary>The initial total metadata and entry-count bound across all shards.</summary>
+    /// <summary>The initial metadata and entry-count bound across all shards.</summary>
     public const int DefaultMaximumEntries = 16384;
-    private const int ShardCount = 16;
-    private const int MetadataReserve = 1024;
-    private readonly ThumbnailCacheShard[] _shards;
-    private readonly long _shardBytes;
-    private readonly int _shardEntries;
-    private string? _lastError;
-    private long _recoveryScans;
+    private readonly BoundedDiskCache<DecodedImage> _storage;
 
     /// <summary>Opens a dedicated cache directory with recorded, process-consistent quota settings.</summary>
-    /// <param name="directory">The application's cache directory, separate from sources and user exports.</param>
-    /// <param name="maximumBytes">Logical file-byte budget, including 1 KiB reserved for internal metadata.</param>
-    /// <param name="maximumEntries">Total entry bound; each shard receives the rounded-down one-sixteenth share.</param>
-    /// <param name="cancellationToken">Cancels root lease admission and initialization between filesystem operations.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The quotas cannot accommodate sixteen one-pixel entries.</exception>
+    /// <param name="directory">An owned cache directory separate from sources and user exports.</param>
+    /// <param name="maximumBytes">Logical file-byte budget, including 1 KiB reserved for metadata.</param>
+    /// <param name="maximumEntries">Total entry bound, divided evenly across sixteen shards.</param>
+    /// <param name="cancellationToken">Cancels lease admission and initialization between filesystem calls.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Quotas cannot accommodate sixteen one-pixel entries.</exception>
     /// <exception cref="IOException">Storage is unavailable or linked.</exception>
-    /// <exception cref="InvalidDataException">Storage metadata is corrupt or records different quotas.</exception>
-    /// <exception cref="OperationCanceledException">Initialization was canceled; complete prior configuration remains reusable.</exception>
-    /// <remarks>Synchronous filesystem calls cannot be interrupted. For P path characters and C components, directory
-    /// traversal takes O(P*C) string work and O(P) auxiliary storage, plus external filesystem costs; configuration and
-    /// shard initialization have fixed bounds. Root lease contention retains its
-    /// two-second retry budget and observes cancellation between attempts.</remarks>
+    /// <exception cref="InvalidDataException">Recorded configuration is corrupt or uses different quotas.</exception>
+    /// <exception cref="OperationCanceledException">Initialization was canceled.</exception>
     public ThumbnailDiskCache(string directory, long maximumBytes = DefaultMaximumBytes,
         int maximumEntries = DefaultMaximumEntries, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximumBytes,
-            MetadataReserve + ShardCount * (ThumbnailCacheFile.HeaderLength + 4L));
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximumEntries, ShardCount);
-        cancellationToken.ThrowIfCancellationRequested();
-        StoragePath = Path.GetFullPath(directory);
-        MaximumBytes = maximumBytes;
-        MaximumEntries = maximumEntries;
-        _shardBytes = (maximumBytes - MetadataReserve) / ShardCount;
-        _shardEntries = maximumEntries / ShardCount;
-        EnsureDirectory(StoragePath, cancellationToken);
-        using (ThumbnailCacheFileLease.Acquire(Path.Combine(StoragePath, ".lease"), cancellationToken))
-            VerifyConfiguration(cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-        _shards = Enumerable.Range(0, ShardCount)
-            .Select(index => new ThumbnailCacheShard(Path.Combine(StoragePath, index.ToString("x2",
-                System.Globalization.CultureInfo.InvariantCulture)))).ToArray();
+        _storage = new BoundedDiskCache<DecodedImage>(directory, new ThumbnailDiskCacheCodec(),
+            maximumBytes, maximumEntries, cancellationToken);
     }
 
     /// <summary>The absolute directory owned by this cache.</summary>
-    public string StoragePath { get; }
-    /// <summary>The configured total logical file-byte ceiling.</summary>
-    public long MaximumBytes { get; }
-    /// <summary>The configured total entry-count ceiling.</summary>
-    public int MaximumEntries { get; }
-    /// <summary>The number of shard recovery scans performed by this instance, for performance verification.</summary>
-    public long RecoveryScans => Interlocked.Read(ref _recoveryScans);
-    /// <summary>The latest recoverable storage failure; it never retains an exception or a source.</summary>
-    public string? LastError => Volatile.Read(ref _lastError);
+    public string StoragePath => _storage.StoragePath;
+    /// <summary>The total logical file-byte ceiling.</summary>
+    public long MaximumBytes => _storage.MaximumBytes;
+    /// <summary>The total entry-count ceiling.</summary>
+    public int MaximumEntries => _storage.MaximumEntries;
+    /// <summary>The recovery scans performed by this instance.</summary>
+    public long RecoveryScans => _storage.RecoveryScans;
+    /// <summary>The latest optional storage failure without an exception or source reference.</summary>
+    public string? LastError => _storage.LastError;
 
-    /// <summary>Returns newly owned pixels on a valid hit, or null for a missing, corrupt or unavailable entry.</summary>
+    /// <summary>Returns newly owned pixels or null for missing, corrupt or unavailable storage.</summary>
     /// <param name="key">The complete immutable source, companion and recipe identity.</param>
-    /// <param name="cancellationToken">Cancels lease waiting or bounded reads.</param>
-    /// <returns>Fresh caller-owned pixels. The caller must still check its current source and realization before publication.</returns>
-    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    /// <param name="cancellationToken">Cancels admission or bounded reads.</param>
+    /// <returns>Fresh pixels; callers must still verify their source and realization before publication.</returns>
+    /// <exception cref="OperationCanceledException">Reading was canceled.</exception>
     public DecodedImage? TryRead(ThumbnailCacheKey key, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(key);
-        cancellationToken.ThrowIfCancellationRequested();
-        var shard = GetShard(key);
-        FileStream? lease = null;
-        try
-        {
-            EnsureDirectory(shard.Directory);
-            lease = ThumbnailCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
-            EnsureCatalog(shard, cancellationToken);
-            var image = ReadEntry(shard, key, cancellationToken);
-            if (image is null) return null;
-            var epoch = BeginMutation(shard);
-            Touch(shard, key.Digest + ".thumb");
-            CommitMutation(shard, epoch);
-            return image;
-        }
-        catch (Exception error) when (IsStorageFailure(error))
-        {
-            if (lease is not null) shard.Epoch = Guid.Empty;
-            Volatile.Write(ref _lastError, error.Message);
-            return null;
-        }
-        finally { lease?.Dispose(); }
+        return _storage.TryRead(key.StorageKey, cancellationToken);
     }
 
-    /// <summary>Atomically stores a positive result; an existing valid full-key result is retained unchanged.</summary>
-    /// <param name="key">The complete identity; producers must change it when any pixel-producing input changes.</param>
-    /// <param name="image">Straight-alpha RGBA pixels, copied before storage rather than retained from the caller.</param>
-    /// <param name="cancellationToken">Cancels before publication; a valid prior entry for this key is preserved.</param>
-    /// <returns>False when the image exceeds one shard's bound or storage is unavailable; preview success is independent.</returns>
-    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    /// <summary>Atomically stores copied pixels; an existing valid full-key entry is retained.</summary>
+    /// <param name="key">Identity covering every pixel-producing input.</param>
+    /// <param name="image">Straight-alpha RGBA pixels copied before persistence.</param>
+    /// <param name="cancellationToken">Cancels before publication while preserving a valid prior entry.</param>
+    /// <returns>False for oversize data or unavailable storage; preview success remains independent.</returns>
+    /// <exception cref="OperationCanceledException">Writing was canceled.</exception>
     public bool TryStore(ThumbnailCacheKey key, DecodedImage image, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(image);
-        cancellationToken.ThrowIfCancellationRequested();
-        var length = ThumbnailCacheFile.HeaderLength + (long)image.Pixels.Length;
-        if (image.Pixels.Length > ThumbnailCacheFile.MaximumPixelBytes || length > _shardBytes) return false;
-        var shard = GetShard(key);
-        string? pending = null;
-        FileStream? lease = null;
-        try
-        {
-            EnsureDirectory(shard.Directory);
-            lease = ThumbnailCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
-            EnsureCatalog(shard, cancellationToken);
-            if (ReadEntry(shard, key, cancellationToken) is not null) return true;
-            var pixels = image.Pixels.ToArray();
-            cancellationToken.ThrowIfCancellationRequested();
-            var epoch = BeginMutation(shard);
-            Trim(shard, _shardBytes - length, _shardEntries - 1, cancellationToken);
-            pending = Path.Combine(shard.Directory, ".pending-" + Guid.NewGuid().ToString("N") + ".tmp");
-            ThumbnailCacheFile.Write(pending, key, image.Width, image.Height, pixels, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-            var name = key.Digest + ".thumb";
-            var final = Path.Combine(shard.Directory, name);
-            File.Move(pending, final);
-            pending = null;
-            shard.Set(new ThumbnailCacheEntry(name, length, File.GetLastWriteTimeUtc(final).Ticks));
-            Touch(shard, name);
-            CommitMutation(shard, epoch);
-            return true;
-        }
-        catch (Exception error) when (IsStorageFailure(error))
-        {
-            if (lease is not null) shard.Epoch = Guid.Empty;
-            Volatile.Write(ref _lastError, error.Message);
-            return false;
-        }
-        finally
-        {
-            if (pending is not null)
-            {
-                // A canceled or failed mutation remains marked dirty for the next lease holder.
-                shard.Epoch = Guid.Empty;
-                try { File.Delete(pending); }
-                catch (Exception error) when (IsStorageFailure(error))
-                { Volatile.Write(ref _lastError, error.Message); }
-            }
-            lease?.Dispose();
-        }
+        return _storage.TryStore(key.StorageKey, image, cancellationToken);
     }
 
-    /// <summary>Clears committed pixels and pending entries while serializing each shard against other processes.</summary>
-    /// <param name="cancellationToken">Cancels between shard operations; already cleared shards remain cleared.</param>
-    /// <remarks>Concurrent later requests may repopulate a cleared shard. This operation does not retire browser sources.</remarks>
-    /// <exception cref="IOException">An owned cache entry cannot be removed or a lease remains unavailable.</exception>
-    /// <exception cref="InvalidDataException">An owned lease file contains unexpected data.</exception>
-    public void Clear(CancellationToken cancellationToken = default)
-    {
-        foreach (var shard in _shards)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            EnsureDirectory(shard.Directory);
-            using var lease = ThumbnailCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
-            var epoch = BeginMutation(shard);
-            foreach (var path in Directory.EnumerateFiles(shard.Directory))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var name = Path.GetFileName(path);
-                if (IsEntryName(name) || IsPendingName(name)) File.Delete(path);
-            }
-            shard.Reset();
-            CommitMutation(shard, epoch);
-        }
-    }
-
-    /// <summary>Selects a fixed quota shard from the digest, without trusting input paths.</summary>
-    private ThumbnailCacheShard GetShard(ThumbnailCacheKey key) => _shards[key.DigestBytes[0] & (ShardCount - 1)];
-
-    /// <summary>Creates owned path components and refuses a reparse-point redirection.</summary>
-    /// <param name="path">The full cache-owned directory path.</param>
-    /// <param name="cancellationToken">Cancels before filesystem access to the next component.</param>
-    /// <exception cref="OperationCanceledException">The caller canceled between directory operations.</exception>
-    /// <exception cref="IOException">A component is linked or cannot be created.</exception>
-    private static void EnsureDirectory(string path, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var current = Path.GetPathRoot(path)!;
-        foreach (var segment in path[current.Length..].Split(Path.DirectorySeparatorChar,
-                     StringSplitOptions.RemoveEmptyEntries))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            current = Path.Combine(current, segment);
-            if (Directory.Exists(current) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Thumbnail cache directories cannot be filesystem links.");
-            Directory.CreateDirectory(current);
-        }
-    }
-
-    /// <summary>Creates or verifies the fixed configuration under the root lease without publishing a partial file.</summary>
-    /// <param name="cancellationToken">Cancels before reads or publication; a complete existing configuration is preserved.</param>
-    /// <exception cref="OperationCanceledException">The caller canceled between filesystem operations.</exception>
-    /// <exception cref="IOException">Configuration storage is linked or unavailable.</exception>
-    /// <exception cref="InvalidDataException">Existing configuration does not match this cache's bounds.</exception>
-    private void VerifyConfiguration(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        Span<byte> expected = stackalloc byte[28];
-        "MTCFG001"u8.CopyTo(expected);
-        BinaryPrimitives.WriteInt64LittleEndian(expected.Slice(8, 8), MaximumBytes);
-        BinaryPrimitives.WriteInt32LittleEndian(expected.Slice(16, 4), MaximumEntries);
-        BinaryPrimitives.WriteInt32LittleEndian(expected.Slice(20, 4), ShardCount);
-        BinaryPrimitives.WriteInt32LittleEndian(expected.Slice(24, 4), ThumbnailCacheFile.MaximumPixelBytes);
-        var path = Path.Combine(StoragePath, ".configuration");
-        if (File.Exists(path))
-        {
-            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Thumbnail cache configuration cannot be a filesystem link.");
-            using var existing = File.OpenRead(path);
-            cancellationToken.ThrowIfCancellationRequested();
-            Span<byte> actual = stackalloc byte[28];
-            if (existing.Length != actual.Length) throw new InvalidDataException("Thumbnail cache configuration is invalid.");
-            existing.ReadExactly(actual);
-            if (!actual.SequenceEqual(expected)) throw new InvalidDataException("Thumbnail cache configuration does not match its recorded quotas.");
-            return;
-        }
-        cancellationToken.ThrowIfCancellationRequested();
-        var pending = path + ".new";
-        File.Delete(pending);
-        using (var created = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-        {
-            created.Write(expected);
-            created.Flush(flushToDisk: true);
-        }
-        // Cancellation can leave this private pending file; the next holder removes it before creating configuration.
-        cancellationToken.ThrowIfCancellationRequested();
-        File.Move(pending, path);
-    }
-
-    /// <summary>Reuses clean metadata or recovers one bounded shard after an unobserved mutation.</summary>
-    private void EnsureCatalog(ThumbnailCacheShard shard, CancellationToken cancellationToken)
-    {
-        var (epoch, dirty) = ReadState(shard);
-        if (!dirty && epoch != Guid.Empty && shard.Epoch == epoch) return;
-        var next = BeginMutation(shard);
-        shard.Reset();
-        Interlocked.Increment(ref _recoveryScans);
-        foreach (var path in Directory.EnumerateFiles(shard.Directory))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var name = Path.GetFileName(path);
-            if (IsPendingName(name)) { File.Delete(path); continue; }
-            if (!IsEntryName(name)) continue;
-            var file = new FileInfo(path);
-            if ((file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length < ThumbnailCacheFile.HeaderLength + 4 ||
-                file.Length > _shardBytes || file.Length > ThumbnailCacheFile.HeaderLength + ThumbnailCacheFile.MaximumPixelBytes)
-            { File.Delete(path); continue; }
-            shard.Set(new ThumbnailCacheEntry(name, file.Length, file.LastWriteTimeUtc.Ticks));
-            // Enforce both limits during enumeration, rather than retaining unbounded metadata first.
-            Trim(shard, _shardBytes, _shardEntries, cancellationToken);
-        }
-        CommitMutation(shard, next);
-    }
-
-    /// <summary>Reads one indexed entry and removes corrupt cache data without treating it as a source failure.</summary>
-    private DecodedImage? ReadEntry(ThumbnailCacheShard shard, ThumbnailCacheKey key, CancellationToken cancellationToken)
-    {
-        var name = key.Digest + ".thumb";
-        if (!shard.Entries.ContainsKey(name)) return null;
-        try
-        {
-            return ThumbnailCacheFile.Read(Path.Combine(shard.Directory, name), key, _shardBytes, cancellationToken);
-        }
-        catch (Exception error) when (error is InvalidDataException or EndOfStreamException or FileNotFoundException)
-        {
-            var epoch = BeginMutation(shard);
-            File.Delete(Path.Combine(shard.Directory, name));
-            shard.Remove(name);
-            CommitMutation(shard, epoch);
-            return null;
-        }
-    }
-
-    /// <summary>Evicts least-recent entries until reserved write space and metadata limits are available.</summary>
-    private static void Trim(ThumbnailCacheShard shard, long bytes, int entries, CancellationToken cancellationToken)
-    {
-        while (shard.Bytes > bytes || shard.Entries.Count > entries)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var oldest = shard.Order.Min ?? throw new InvalidDataException("Thumbnail cache accounting is inconsistent.");
-            File.Delete(Path.Combine(shard.Directory, oldest.Name));
-            shard.Remove(oldest.Name);
-        }
-    }
-
-    /// <summary>Persists recency independently of the image's content and checksum.</summary>
-    private static void Touch(ThumbnailCacheShard shard, string name)
-    {
-        var previous = shard.Entries[name];
-        var ticks = Math.Min(DateTime.MaxValue.Ticks, Math.Max(DateTime.UtcNow.Ticks, shard.LastUse + 1));
-        var path = Path.Combine(shard.Directory, name);
-        File.SetLastWriteTimeUtc(path, new DateTime(ticks, DateTimeKind.Utc));
-        shard.Set(previous with { LastUse = File.GetLastWriteTimeUtc(path).Ticks });
-    }
-
-    /// <summary>Marks a shard dirty before any destructive or publishing operation can occur.</summary>
-    private static Guid BeginMutation(ThumbnailCacheShard shard)
-    {
-        shard.Epoch = Guid.Empty;
-        var epoch = Guid.NewGuid();
-        WriteState(shard, epoch, dirty: true);
-        return epoch;
-    }
-
-    /// <summary>Publishes a clean token only after disk contents and local accounting agree.</summary>
-    private static void CommitMutation(ThumbnailCacheShard shard, Guid epoch)
-    {
-        WriteState(shard, epoch, dirty: false);
-        shard.Epoch = epoch;
-    }
-
-    /// <summary>Reads a bounded mutation marker; absent or interrupted markers require recovery.</summary>
-    private static (Guid Epoch, bool Dirty) ReadState(ThumbnailCacheShard shard)
-    {
-        var path = Path.Combine(shard.Directory, ".state");
-        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-            return (Guid.Empty, true);
-        using var stream = File.OpenRead(path);
-        Span<byte> bytes = stackalloc byte[25];
-        if (stream.Length != bytes.Length) return (Guid.Empty, true);
-        stream.ReadExactly(bytes);
-        return bytes[..8].SequenceEqual("MTSTATE1"u8) && bytes[24] <= 1
-            ? (new Guid(bytes.Slice(8, 16)), bytes[24] != 0)
-            : (Guid.Empty, true);
-    }
-
-    /// <summary>Flushes a fixed-size marker under the shard lease; incomplete writes are detected on recovery.</summary>
-    private static void WriteState(ThumbnailCacheShard shard, Guid epoch, bool dirty)
-    {
-        Span<byte> bytes = stackalloc byte[25];
-        "MTSTATE1"u8.CopyTo(bytes);
-        epoch.TryWriteBytes(bytes.Slice(8, 16));
-        bytes[24] = dirty ? (byte)1 : (byte)0;
-        var path = Path.Combine(shard.Directory, ".state");
-        var pending = path + ".new";
-        // Unlinking a stale temp never writes through its possible file link. CreateNew rejects races.
-        File.Delete(pending);
-        using (var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-        {
-            stream.Write(bytes);
-            stream.Flush(flushToDisk: true);
-        }
-        File.Move(pending, path, overwrite: true);
-    }
-
-    /// <summary>Recognizes only this format's fixed lowercase digest filenames.</summary>
-    private static bool IsEntryName(string name) => name.Length == 70 && name.EndsWith(".thumb", StringComparison.Ordinal) &&
-        name.AsSpan(0, 64).IndexOfAnyExcept("0123456789abcdef".AsSpan()) < 0;
-
-    /// <summary>Recognizes exclusively cache-owned temporary filenames without following directories.</summary>
-    private static bool IsPendingName(string name) => name.Length == 45 && name.StartsWith(".pending-", StringComparison.Ordinal) &&
-        name.EndsWith(".tmp", StringComparison.Ordinal) && Guid.TryParseExact(name.AsSpan(9, 32), "N", out _);
-
-    /// <summary>Distinguishes recoverable cache-storage failures from cancellation and programming errors.</summary>
-    private static bool IsStorageFailure(Exception error) => error is IOException or UnauthorizedAccessException or InvalidDataException;
+    /// <summary>Clears committed and pending entries; concurrent later producers may repopulate storage.</summary>
+    /// <param name="cancellationToken">Cancels between shard operations; cleared shards remain cleared.</param>
+    /// <exception cref="IOException">An entry cannot be removed or a lease remains unavailable.</exception>
+    /// <exception cref="InvalidDataException">An owned lease contains unexpected data.</exception>
+    public void Clear(CancellationToken cancellationToken = default) => _storage.Clear(cancellationToken);
 }

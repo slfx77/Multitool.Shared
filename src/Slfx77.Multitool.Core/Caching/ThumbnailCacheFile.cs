@@ -20,7 +20,7 @@ internal static class ThumbnailCacheFile
     /// <param name="cancellationToken">Cancels between bounded reads.</param>
     /// <returns>A newly owned image; separate calls never share a mutable pixel buffer.</returns>
     /// <exception cref="InvalidDataException">The header, length, digest or checksum is invalid.</exception>
-    public static DecodedImage Read(string path, ThumbnailCacheKey key, long maximumLength, CancellationToken cancellationToken)
+    public static DecodedImage Read(string path, DiskCacheKey key, long maximumLength, CancellationToken cancellationToken)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
             BlockBytes, FileOptions.SequentialScan);
@@ -56,7 +56,7 @@ internal static class ThumbnailCacheFile
     /// <param name="height">The validated positive height.</param>
     /// <param name="pixels">Owned straight-alpha RGBA pixels retained for this operation.</param>
     /// <param name="cancellationToken">Cancels between writes, before publication.</param>
-    public static void Write(string path, ThumbnailCacheKey key, int width, int height, byte[] pixels,
+    public static void Write(string path, DiskCacheKey key, int width, int height, ReadOnlySpan<byte> pixels,
         CancellationToken cancellationToken)
     {
         Span<byte> header = stackalloc byte[HeaderLength];
@@ -71,7 +71,7 @@ internal static class ThumbnailCacheFile
         for (var offset = 0; offset < pixels.Length; offset += BlockBytes)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            stream.Write(pixels.AsSpan(offset, Math.Min(BlockBytes, pixels.Length - offset)));
+            stream.Write(pixels.Slice(offset, Math.Min(BlockBytes, pixels.Length - offset)));
         }
         cancellationToken.ThrowIfCancellationRequested();
         stream.Flush(flushToDisk: true);

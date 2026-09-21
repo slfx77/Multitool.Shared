@@ -20,7 +20,7 @@ public sealed class ApplicationThumbnailCache
     /// <exception cref="ArgumentException">The application identifier or explicit directory is invalid.</exception>
     public ApplicationThumbnailCache(string applicationId, string? directory = null)
     {
-        ValidateApplicationId(applicationId);
+        ApplicationCacheLocation.ValidateApplicationId(applicationId);
         if (directory is not null) ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         _explicitDirectory = directory is null ? null : Path.GetFullPath(directory);
         ApplicationId = applicationId;
@@ -70,7 +70,7 @@ public sealed class ApplicationThumbnailCache
 
         try
         {
-            var created = new ThumbnailDiskCache(_explicitDirectory ?? DefaultDirectory(ApplicationId),
+            var created = new ThumbnailDiskCache(_explicitDirectory ?? ApplicationCacheLocation.GetDirectory(ApplicationId, "Thumbnails"),
                 cancellationToken: cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             Volatile.Write(ref _cache, created);
@@ -122,49 +122,9 @@ public sealed class ApplicationThumbnailCache
         lock (gate) Monitor.PulseAll(gate);
     }
 
-    /// <summary>Rejects identifiers that could redirect, alias or prevent creation of a child directory.</summary>
-    /// <param name="applicationId">The exact machine identifier, never a localized display name.</param>
-    /// <exception cref="ArgumentException">The identifier is empty, unsafe, too long or a reserved device name.</exception>
-    private static void ValidateApplicationId(string applicationId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(applicationId);
-        const string initial = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        if (applicationId.Length > 64 || !initial.Contains(applicationId[0], StringComparison.Ordinal) ||
-            applicationId.AsSpan().IndexOfAnyExcept((initial + "-_").AsSpan()) >= 0)
-            throw new ArgumentException("Application cache identities require 1 to 64 ASCII letters, digits, hyphens or underscores, beginning with a letter or digit.", nameof(applicationId));
-        var upper = applicationId.ToUpperInvariant();
-        if (upper is "CON" or "PRN" or "AUX" or "NUL" ||
-            upper.Length == 4 && (upper.StartsWith("COM", StringComparison.Ordinal) || upper.StartsWith("LPT", StringComparison.Ordinal)) &&
-            upper[3] is >= '1' and <= '9')
-            throw new ArgumentException("Application cache identities cannot use reserved device names.", nameof(applicationId));
-    }
-
     /// <summary>Distinguishes optional storage failures from cancellation and unrelated programming failures.</summary>
     /// <param name="error">The initialization or clearing failure.</param>
     /// <returns>Whether thumbnail generation can continue without persistence.</returns>
     private static bool IsStorageFailure(Exception error) =>
         error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException;
-
-    /// <summary>Locates application artwork using the platform's per-user cache convention.</summary>
-    /// <param name="applicationId">An already validated application identifier.</param>
-    /// <returns>An absolute dedicated path without performing a filesystem operation.</returns>
-    /// <exception cref="IOException">The runtime supplies no usable per-user directory.</exception>
-    private static string DefaultDirectory(string applicationId)
-    {
-        string root;
-        if (OperatingSystem.IsWindows())
-            root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        else if (OperatingSystem.IsMacOS())
-            root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches");
-        else
-        {
-            var configured = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
-            root = !string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured)
-                ? configured
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
-        }
-        if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root))
-            throw new IOException("No per-user thumbnail cache directory is available.");
-        return Path.Combine(root, "Slfx77", applicationId, "Thumbnails");
-    }
 }

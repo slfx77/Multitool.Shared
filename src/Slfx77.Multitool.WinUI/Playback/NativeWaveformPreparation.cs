@@ -17,14 +17,16 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
     /// <param name="openSource">Opens an independent decoder and retained source lease.</param>
     /// <param name="publish">Awaits one checked presentation or cancellation, without retaining snapshot history.</param>
     /// <param name="sourceLifetime">The selected source lifetime, canceled without waiting for a dispatcher callback.</param>
+    /// <param name="cacheRequest">Optional persistent identity and options, resolved independently of native playback.</param>
     internal NativeWaveformPreparation(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
-        Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, CancellationToken sourceLifetime)
+        Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, CancellationToken sourceLifetime,
+        AudioWaveformCacheRequest? cacheRequest = null)
     {
         ArgumentNullException.ThrowIfNull(openSource);
         ArgumentNullException.ThrowIfNull(publish);
         _cancellation = CancellationTokenSource.CreateLinkedTokenSource(sourceLifetime);
         var token = _cancellation.Token;
-        Completion = Task.Run(() => GenerateAsync(openSource, publish, token), CancellationToken.None);
+        Completion = Task.Run(() => GenerateAsync(openSource, publish, cacheRequest, token), CancellationToken.None);
     }
 
     /// <summary>Completes after generation and decoder cleanup; failures are reported separately from native playback.</summary>
@@ -48,20 +50,33 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
 
     /// <summary>Preserves optional waveform failure while generator disposal completes before the task returns.</summary>
     private async Task GenerateAsync(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
-        Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, CancellationToken token)
+        Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, AudioWaveformCacheRequest? cacheRequest,
+        CancellationToken token)
     {
         try
         {
+            var cached = cacheRequest is null ? null : await cacheRequest.OpenAsync(token).ConfigureAwait(false);
+            if (cached?.TryRead(token) is { } hit)
+            {
+                token.ThrowIfCancellationRequested();
+                await publish(hit, token).ConfigureAwait(false);
+                return;
+            }
+            AudioWaveformEnvelope? final = null;
             await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(async cancellationToken =>
             {
                 var source = await openSource(cancellationToken).ConfigureAwait(false);
                 _source = new NativeWaveformSource(source);
                 return _source;
-            }, cancellationToken: token))
+            }, options: cacheRequest?.Options, cancellationToken: token))
             {
                 token.ThrowIfCancellationRequested();
                 await publish(envelope, token).ConfigureAwait(false);
+                if (envelope.IsFinal) final = envelope;
             }
+            // Iterator disposal must succeed before any result becomes persistent.
+            token.ThrowIfCancellationRequested();
+            if (final is not null) cached?.TryStore(final, token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { Failure = error; }

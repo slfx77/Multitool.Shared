@@ -1,10 +1,10 @@
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Orders entries by persisted use time, with an invariant filename tie breaker.</summary>
-internal sealed class ThumbnailCacheEntryComparer : IComparer<ThumbnailCacheEntry>
+internal sealed class DiskCacheEntryComparer : IComparer<DiskCacheEntry>
 {
     /// <summary>Compares entries without depending on the current language.</summary>
-    public int Compare(ThumbnailCacheEntry? x, ThumbnailCacheEntry? y)
+    public int Compare(DiskCacheEntry? x, DiskCacheEntry? y)
     {
         if (ReferenceEquals(x, y)) return 0;
         if (x is null) return -1;

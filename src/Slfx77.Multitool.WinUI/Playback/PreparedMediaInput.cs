@@ -1,6 +1,7 @@
 using Windows.Media.Core;
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Audio;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -62,15 +63,27 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// Sound-bank, companion and synthesis choices must match the native preparation's actual inputs.</remarks>
     public Func<CancellationToken, ValueTask<IAudioSource>>? OpenWaveformSource { get; private set; }
 
+    /// <summary>Optional deferred persistence for the same retained inputs and decoder used by the waveform source.</summary>
+    public AudioWaveformCacheRequest? WaveformCache { get; private set; }
+
     /// <summary>Attaches optional waveform decoding before transferring this input to a native session.</summary>
     /// <param name="openSource">An independent decoder factory bound to the same already retained input bytes.</param>
     /// <returns>This same owned input; no source, file, bytes or retention owners are copied or transferred.</returns>
     /// <remarks>Configure only during preparation, before adoption. Existing FromWaveAsync behavior is unchanged.</remarks>
     public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource)
+        => WithWaveformSource(openSource, null);
+
+    /// <summary>Attaches waveform decoding and optional deferred persistence before transferring ownership.</summary>
+    /// <param name="openSource">Independent decoder for the same retained native playback inputs.</param>
+    /// <param name="cacheRequest">Complete input identity and envelope options, resolved only on the background scan.</param>
+    /// <returns>This input, with no preparation, hashing or file access performed here.</returns>
+    public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
+        AudioWaveformCacheRequest? cacheRequest)
     {
         ArgumentNullException.ThrowIfNull(openSource);
         ObjectDisposedException.ThrowIf(_disposed, this);
         OpenWaveformSource = openSource;
+        WaveformCache = cacheRequest;
         return this;
     }
 

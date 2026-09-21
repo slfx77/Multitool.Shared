@@ -194,7 +194,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             var waveform = new NativeWaveformPreparation(openWaveform,
-                (envelope, token) => PublishWaveformAsync(player, version, envelope, token), sourceLifetime);
+                (envelope, token) => PublishWaveformAsync(player, version, envelope, token), sourceLifetime,
+                _input.WaveformCache);
             _waveform = waveform;
             _ = ObserveWaveformAsync(waveform, player, version);
         }

@@ -2,23 +2,23 @@ namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Holds one bounded LRU catalog; its disk lease protects every access.</summary>
 /// <param name="directory">The validated shard directory beneath the cache root.</param>
-internal sealed class ThumbnailCacheShard(string directory)
+internal sealed class DiskCacheShard(string directory)
 {
     /// <summary>The shard directory under the cache's validated root.</summary>
     public string Directory { get; } = directory;
     /// <summary>The last clean mutation token incorporated into this catalog.</summary>
     public Guid Epoch { get; set; }
     /// <summary>Metadata indexed by digest filename.</summary>
-    public Dictionary<string, ThumbnailCacheEntry> Entries { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, DiskCacheEntry> Entries { get; } = new(StringComparer.Ordinal);
     /// <summary>Metadata ordered from least to most recently used.</summary>
-    public SortedSet<ThumbnailCacheEntry> Order { get; } = new(new ThumbnailCacheEntryComparer());
+    public SortedSet<DiskCacheEntry> Order { get; } = new(new DiskCacheEntryComparer());
     /// <summary>The combined lengths of committed entry files.</summary>
     public long Bytes { get; private set; }
     /// <summary>The latest use time recorded in the current catalog.</summary>
     public long LastUse { get; private set; }
 
     /// <summary>Adds or replaces metadata after its corresponding file operation succeeds.</summary>
-    public void Set(ThumbnailCacheEntry entry)
+    public void Set(DiskCacheEntry entry)
     {
         Remove(entry.Name);
         Entries.Add(entry.Name, entry);

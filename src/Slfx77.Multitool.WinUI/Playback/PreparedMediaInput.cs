@@ -40,6 +40,9 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <summary>The prepared source borrowed by the session's native player.</summary>
     public MediaSource Source { get; }
 
+    /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
+    internal DecodedMediaStreamSource? DecodedStream { get; private init; }
+
     /// <summary>Connects a custom decoded session to the existing native playback owner without transcoding a file.</summary>
     /// <param name="session">The owning decoder session aligned to its timeline origin with no consumed samples, transferred after successful native bridge creation.</param>
     /// <param name="maximumBufferedSamples">The maximum samples retained by the attached native bridge.</param>
@@ -50,7 +53,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         long maximumBufferedBytes = 128L * 1024 * 1024)
     {
         var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes);
-        return new PreparedMediaInput(bridge.Source, false, [bridge]);
+        return new PreparedMediaInput(bridge.Source, false, [bridge]) { DecodedStream = bridge };
     }
 
     /// <summary>Optionally opens an independent normalized decoder for the exact same retained source bytes.</summary>

@@ -39,6 +39,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private bool _readStarted;
     private bool _closed;
     private Exception? _failure;
+    private NativeDecodedStartingState? _startingState;
+    private bool _videoReady;
+    private bool _audioReady;
 
     /// <summary>Configures native descriptors for a session aligned at TimelineOrigin without transferring ownership on failure.</summary>
     private DecodedMediaStreamSource(IDecodedMediaSession session, int maximumSamples, long maximumBytes)
@@ -91,6 +94,21 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
 
     /// <summary>The original decoder or native request failure, if any, rather than an invented end of stream.</summary>
     public Exception? Failure { get { lock (_gate) return _failure; } }
+
+    /// <summary>Publishes explicit native seek identity before the decoder or a native completion can advance it.</summary>
+    internal event Action<DecodedMediaStreamSource, NativeDecodedStartingState>? StartingRequested;
+
+    /// <summary>Reports the aligned primary track's first sample after native publication, with its exact seek identity.</summary>
+    internal event Action<DecodedMediaStreamSource, NativeDecodedStartingState>? StartingReady;
+
+    /// <summary>The coherent current seek state, or null before the first explicit native start.</summary>
+    internal NativeDecodedStartingState? StartingState { get { lock (_gate) return _startingState; } }
+
+    /// <summary>Checks readiness without accepting samples from an earlier seek or a retired source.</summary>
+    internal bool IsStartingReady(long version)
+    {
+        lock (_gate) return !_closed && _failure is null && _startingState is { IsReady: true } state && state.Version == version;
+    }
 
     /// <summary>Creates the common native bridge, taking session ownership only when construction succeeds.</summary>
     /// <param name="session">An exclusively owned session with all selected tracks aligned at TimelineOrigin and no samples consumed.
@@ -216,6 +234,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         var position = args.Request.StartPosition;
         Task previousReady;
         bool initial;
+        NativeDecodedStartingState? announced = null;
         lock (_gate)
         {
             if (_closed) return;
@@ -226,12 +245,19 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             {
                 _version++;
                 obsolete = [.. _requests];
+                _videoReady = _video is null;
+                _audioReady = _audio is null;
+                announced = _startingState = new NativeDecodedStartingState(_version, position.Value, null, false);
             }
             request = AddRequest(() => deferral?.Complete());
             if (position is not null && request is not null) _ready = request.Completion.Task;
         }
         if (request is null) { ReportRequestLimit(); return; }
-        try { deferral = args.Request.GetDeferral(); }
+        try
+        {
+            deferral = args.Request.GetDeferral();
+            if (announced is not null) StartingRequested?.Invoke(this, announced);
+        }
         catch (Exception error) { ReportFailure(error); FinishRequest(request); return; }
         _ = Task.Run(() => RunRequestAsync(request, async () =>
         {
@@ -255,6 +281,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
                 actual = result.Position - Description.TimelineOrigin;
             }
             ValidateRequest(request);
+            lock (_gate)
+            {
+                ValidateRequest(request);
+                _startingState = _startingState! with { ActualPosition = actual };
+            }
             args.Request.SetActualStartPosition(actual);
         }));
     }
@@ -311,7 +342,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             ValidateRequest(request);
             await using var decoded = await _session.ReadVideoAsync(request.Token).ConfigureAwait(false);
-            if (decoded is null) { PublishEnd(native, request); return; }
+            if (decoded is null) { PublishEnd(native, request, true); return; }
             ValidateSample(request, decoded.Generation);
             if (decoded.Image.Width != format.StoredWidth || decoded.Image.Height != format.StoredHeight)
                 throw new InvalidDataException("A decoded video frame changed the registered canvas geometry.");
@@ -323,7 +354,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             var sample = MediaStreamSample.CreateFromBuffer(pixels.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
             sample.Duration = decoded.Duration;
             sample.KeyFrame = true;
-            PublishSample(native, request, sample, reservation);
+            PublishSample(native, request, sample, reservation, true);
             reservation = null;
         }
         finally { reservation?.Dispose(); }
@@ -339,7 +370,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             ValidateRequest(request);
             await using var decoded = await _session.ReadAudioAsync(AudioFramesPerSample, request.Token).ConfigureAwait(false);
-            if (decoded is null) { PublishEnd(native, request); return; }
+            if (decoded is null) { PublishEnd(native, request, false); return; }
             ValidateSample(request, decoded.Generation);
             if (decoded.Channels != format.Channels || decoded.SampleRate != format.SampleRate ||
                 decoded.FrameCount > AudioFramesPerSample)
@@ -349,7 +380,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             var sample = MediaStreamSample.CreateFromBuffer(pcm.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
             sample.Duration = decoded.Duration;
             sample.KeyFrame = true;
-            PublishSample(native, request, sample, reservation);
+            PublishSample(native, request, sample, reservation, false);
             reservation = null;
         }
         finally { reservation?.Dispose(); }
@@ -377,15 +408,17 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     }
 
     /// <summary>Publishes real end-of-stream only for a current successful decoder read.</summary>
-    private void PublishEnd(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request)
+    private void PublishEnd(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request, bool video)
     {
         ValidateRequest(request);
+        var ready = MarkTrackReady(request, video);
         native.Sample = null;
+        if (ready is not null) StartingReady?.Invoke(this, ready);
     }
 
     /// <summary>Transfers reservation tracking only after native sample assignment succeeds.</summary>
     private void PublishSample(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request,
-        MediaStreamSample sample, NativeMediaBufferReservation reservation)
+        MediaStreamSample sample, NativeMediaBufferReservation reservation, bool video)
     {
         ValidateRequest(request);
         sample.Processed += OnSampleProcessed;
@@ -398,13 +431,33 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             }
             // A new native Starting invalidates its earlier sample requests. Never hold the state lock
             // across assignment: Windows may synchronously dispatch Processed on another thread.
+            var ready = MarkTrackReady(request, video, sample.Timestamp, sample.Duration);
             native.Sample = sample;
+            if (ready is not null) StartingReady?.Invoke(this, ready);
         }
         catch
         {
             lock (_gate) _submitted.Remove(sample);
             sample.Processed -= OnSampleProcessed;
             throw;
+        }
+    }
+
+    /// <summary>Publishes current target readiness before a native setter can synchronously raise SeekCompleted.</summary>
+    private NativeDecodedStartingState? MarkTrackReady(NativeDecodedMediaRequest request, bool video,
+        TimeSpan? timestamp = null, TimeSpan? duration = null)
+    {
+        lock (_gate)
+        {
+            ValidateRequest(request);
+            if (_startingState is not { IsReady: false, ActualPosition: { } actual } state ||
+                state.Version != request.Version) return null;
+            if (timestamp is { } start && (start > actual || duration is not { Ticks: > 0 } length || actual - start >= length))
+                return null;
+            if (video) _videoReady = true;
+            else _audioReady = true;
+            if (!(_video is not null ? _videoReady : _audioReady)) return null;
+            return _startingState = state with { IsReady = true };
         }
     }
 

@@ -86,32 +86,49 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
                 _first.VideoReads > 0 && _first.AudioReads > 0, "Opening and both native sample streams");
             Check("native-open", player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(3),
                 player.PlaybackSession.Position);
-            player.Play();
+            _media.Play();
             await WaitForAsync(() => player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(200), "Native playback clock advancement");
             Check("native-clock", player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing,
                 player.PlaybackSession.Position);
 
-            player.Pause();
+            _media.Pause();
             var seeks = _first.SeekCalls;
             var nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
-            player.PlaybackSession.Position = TimeSpan.FromMilliseconds(1650);
-            player.Play();
+            _media.Seek(TimeSpan.FromMilliseconds(1650), resumePlayback: true);
             await WaitForAsync(() => _first.SeekCalls > seeks &&
                 Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
                 player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing &&
                 player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(1750), "Native explicit seek and resumed clock");
             Check("explicit-seek", true, player.PlaybackSession.Position);
 
-            player.Pause();
+            _media.Pause();
             seeks = _first.SeekCalls;
             nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
-            player.PlaybackSession.Position = TimeSpan.Zero;
-            player.Play();
+            _media.Seek(TimeSpan.Zero, resumePlayback: true);
             await WaitForAsync(() => _first.SeekCalls > seeks &&
                 Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
                 player.PlaybackSession.Position is var position && position >= TimeSpan.FromMilliseconds(100) &&
                 position < TimeSpan.FromSeconds(1), "Native replay from zero");
             Check("replay", true, player.PlaybackSession.Position);
+
+            _media.Pause();
+            nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
+            _media.Seek(TimeSpan.FromSeconds(1), resumePlayback: true);
+            _media.Pause();
+            await WaitForAsync(() => Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
+                player.PlaybackSession.Position >= TimeSpan.FromSeconds(1), "Paused seek cancellation");
+            await Task.Delay(150, _shutdown.Token);
+            Check("pause-cancels-pending-resume", player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused,
+                player.PlaybackSession.Position);
+
+            nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
+            _media.Seek(TimeSpan.FromSeconds(2), resumePlayback: true);
+            _media.Seek(TimeSpan.FromMilliseconds(500), resumePlayback: true);
+            await WaitForAsync(() => Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
+                player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing &&
+                player.PlaybackSession.Position is var finalPosition && finalPosition >= TimeSpan.FromMilliseconds(650) &&
+                finalPosition < TimeSpan.FromSeconds(1), "Latest overlapping native seek and resumed clock");
+            Check("overlapping-seek-retains-final-target", true, player.PlaybackSession.Position);
 
             StopObservingSeeks();
             await OpenAsync(_second);
@@ -121,7 +138,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             Check("replacement-retired-first", !ReferenceEquals(player, replacement) && _first.DisposeCalls == 1,
                 replacement.PlaybackSession.Position);
             var retiredReads = _first.VideoReads + _first.AudioReads;
-            replacement.Play();
+            _media.Play();
             await WaitForAsync(() => replacement.PlaybackSession.Position >= TimeSpan.FromMilliseconds(150), "Replacement native playback");
             Check("retired-source-stays-idle", _first.VideoReads + _first.AudioReads == retiredReads && _first.LateCalls == 0,
                 replacement.PlaybackSession.Position);

@@ -52,6 +52,16 @@ instead of silently substituting a track. Native Starting requests coordinate
 seeks; continuation requests preserve position. The native player remains the
 only playback clock.
 
+Use `NativeMediaSession.Play()`, `Pause()` and `Seek(position, resumePlayback)`
+for application commands. The decoded-input coordinator retains Play intent until
+Windows completes the current seek and the target video sample (or audio sample
+for audio-only input) is ready, or its real EOF is known. The coordinated decoder
+seek aligns both selected track cursors; native playback schedules their samples.
+The same coordinator handles stock Play/Pause commands.
+Pause, Stop, pane departure, source replacement and shutdown cancel pending resume
+intent. A borrowed `Player` remains available for observations; raw `Player.Play()`
+calls cannot express that ownership and may be dropped during a paused native seek.
+
 Native samples receive independent copied buffers. Reservations cover pending and
 submitted samples, with separate audio/video capacity to prevent starvation.
 The byte limit covers logical decoded payloads and native copies; pooled-array

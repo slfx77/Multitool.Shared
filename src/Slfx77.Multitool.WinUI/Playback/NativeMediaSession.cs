@@ -16,6 +16,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private PreparedMediaInput? _input;
     private MediaPlayer? _player;
     private NativeWaveformPreparation? _waveform;
+    private NativeDecodedSeekCoordinator? _seekCommands;
     private CancellationTokenRegistration _sourceRetirement;
     private long _version;
     private bool _disposed;
@@ -34,6 +35,46 @@ public sealed class NativeMediaSession : IAsyncDisposable
 
     /// <summary>Reports native failure on the owning dispatcher only while the originating player is current.</summary>
     public event EventHandler<string>? Failed;
+
+    /// <summary>Requests playback, retaining that intent across a pending custom-codec seek.</summary>
+    /// <remarks>Programmatic callers use this method instead of the borrowed player's Play when seek coordination is required.</remarks>
+    public void Play()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!_preview.IsPresentationActive) return;
+        if (_seekCommands is { } commands) commands.Play();
+        else _player?.Play();
+    }
+
+    /// <summary>Pauses native playback and cancels any Play retained for an unfinished custom-codec seek.</summary>
+    public void Pause()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_seekCommands is { } commands) commands.Pause();
+        else _player?.Pause();
+    }
+
+    /// <summary>Seeks the current native source and optionally resumes once its aligned custom-codec target is ready.</summary>
+    /// <param name="position">Nonnegative elapsed native position, relative to the source timeline origin.
+    /// Custom decoded sources clamp it to their known duration; an unknown duration remains seekable without an invented limit.</param>
+    /// <param name="resumePlayback">Retains explicit Play intent for this target; false preserves ordinary native seek state.</param>
+    /// <exception cref="NotSupportedException">The current native source does not support seeking.</exception>
+    public void Seek(TimeSpan position, bool resumePlayback = false)
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, TimeSpan.Zero);
+        if (_player is not { } player) return;
+        if (_seekCommands is { } commands) commands.Seek(position, resumePlayback);
+        else
+        {
+            if (!player.PlaybackSession.CanSeek) throw new NotSupportedException("The native media source does not support seeking.");
+            player.PlaybackSession.Position = position;
+            if (resumePlayback && _preview.IsPresentationActive) player.Play();
+        }
+    }
 
     /// <summary>Clears the old source, prepares a replacement, and disposes any canceled or superseded result.</summary>
     /// <param name="prepare">Returns an independently owned input. Failed factories must release their partial resources.</param>
@@ -113,9 +154,12 @@ public sealed class NativeMediaSession : IAsyncDisposable
             player.Volume = _preview.Volume;
             player.MediaFailed += OnMediaFailed;
             _player = player;
+            if (input.DecodedStream is { } decoded)
+                _seekCommands = new NativeDecodedSeekCoordinator(decoded, player, _preview,
+                    error => ReportSeekFailure(player, error));
             player.Source = input.Source;
             _preview.SetPlayer(player);
-            if (autoPlay) player.Play();
+            if (autoPlay) Play();
             _input = input;
             return null;
         }
@@ -123,9 +167,13 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             _player = null;
             _input = null;
+            var commands = _seekCommands;
+            _seekCommands = null;
             Exception? retirementFailure = null;
-            try { _preview.SetPlayer(null); }
+            try { commands?.Dispose(); }
             catch (Exception error) { retirementFailure = error; }
+            try { _preview.SetPlayer(null); }
+            catch (Exception error) { retirementFailure = retirementFailure is null ? error : new AggregateException(retirementFailure, error); }
             try { ReleasePlayer(player); }
             catch (Exception error)
             {
@@ -133,7 +181,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
             if (retirementFailure is null) throw;
             var failure = new AggregateException(activationFailure, retirementFailure);
-            _retired.AddFailed(failure, (player, input));
+            _retired.AddFailed(failure, (player, input, commands));
             return failure;
         }
     }
@@ -167,6 +215,12 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 Failed?.Invoke(this, DescribeFailure(message, extendedMessage, error, extendedCode));
         });
     }
+
+    /// <summary>Reports an asynchronous retained command failure only while its originating player remains current.</summary>
+    private void ReportSeekFailure(MediaPlayer player, Exception error) => _preview.DispatcherQueue.TryEnqueue(() =>
+    {
+        if (!_disposed && ReferenceEquals(player, _player)) Failed?.Invoke(this, error.Message);
+    });
 
     /// <summary>Preserves native error text or supplies a localized fallback with the actual native error identity.</summary>
     /// <param name="message">The platform's preferred description, which can be blank for malformed media.</param>
@@ -203,19 +257,23 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var player = _player;
         var input = _input;
         var waveform = _waveform;
+        var commands = _seekCommands;
         _player = null;
         _input = null;
         _waveform = null;
+        _seekCommands = null;
         Exception? failure = null;
-        try { _preview.SetPlayer(null); }
+        try { commands?.Dispose(); }
         catch (Exception ex) { failure = ex; }
+        try { _preview.SetPlayer(null); }
+        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
         if (player is not null)
         {
             try { ReleasePlayer(player); }
             catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
         }
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure);
-        _retired.Add(cleanup, (player, input, waveform));
+        _retired.Add(cleanup, (player, input, waveform, commands));
         return cleanup;
     }
 

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `20e4e2c`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `22c8418`, Shared pin `c2bb244` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a99f403`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `f2e6f05`, Shared pin `a99f403` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -51,9 +51,20 @@ and locally checked. Never move another session's branch or submodule underneath
   retirement/failure probes pass 20/64 assertions with normal drained closure.
   API details are in `docs/thumbnail-cache-observation.md` on that commit; receipts
   are in [working state](WORKING-STATE.md). BMT owns its adapter/adoption checks;
-  no application pin moved. Broader consumer/platform acceptance remains open.
-- All remaining M1–M6/TB1–TB6 and application/release gates remain active. Both
-  source checkouts are clean; the desktop is free. No pushes, releases or backups.
+  BMT's pin remains unchanged. Broader consumer/platform acceptance remains open.
+- **AWE Audio checks implemented:** AWE `f2e6f05` pins Shared `a99f403` for optional
+  `ThumbnailGroup` / `ThumbnailGallery` bank checks. The source-owned audio adapter
+  reuses Shared recursive rules, retained exclusions and deduplication. Checked
+  export captures hidden/live/recovered occurrences before its picker, retains a
+  source lease, and preserves existing selected/container/all actions. Bulk visible
+  checking resolves once. Shared passes 24 focused checks; AWE passes 25, including
+  existing export/CLI cases, at feature commit `2abded4`. Final GUI-only cancellation
+  cleanup `f2e6f05` passes the locked Windows build with its prior 13 warnings.
+  Native click/keyboard/localization/playback interaction remains unverified because
+  the desktop tool is unavailable. Checkouts are clean; no build or probe is active.
+  No BMT source or pin moved; its thumbnail API checkpoint above stays ready.
+- All remaining M1–M6/TB1–TB6 and application/release gates remain active. The
+  desktop is free. No pushes, releases or backups.
   Notification registration remains on main at `be7d8cf` / `326b598`.
 
 ## Bethesda update — September 20, 2026

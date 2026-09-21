@@ -16,6 +16,12 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `a99f403` adds optional native grouped-gallery bank checks; AWE `f2e6f05`
+adopts them for independent Audio checked export through the existing shared
+recursive selection rules. Focused Shared/AWE checks pass 24/25 and the exact
+consumer Windows build passes. Native interaction and broader migration gates
+remain open; [WORKING-STATE.md](../WORKING-STATE.md) records the evidence boundary.
+
 Shared `20e4e2c` adds actual thumbnail-cache statistics, any-thread pressure
 trimming and configurable per-source memory limits. Current and retiring caches
 share observed residency; completed lifetimes retain counters without keeping

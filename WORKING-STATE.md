@@ -23,7 +23,39 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: observable, pressure-trimmable thumbnail memory caches
+## Current increment: independent AWE Audio export checks
+
+AWE is committed and clean at `f2e6f05726913b0593057a07c6595b3badc55b2d`, with
+exact Shared pin `a99f403355557422d4a94012f026e0e4ce82ee7a`; the implementation
+checkout is also clean at that Shared commit. BMT's source and pin are untouched.
+
+Shared `ThumbnailGroup.cs` and `ThumbnailGallery.xaml` provide optional native
+bank checkboxes beside their independent expansion buttons. AWE's
+`Core/Browsing/AudioCheckSelection.cs` maps registered bank/occurrence identities
+into existing Shared recursive selection rules. The Audio row, container, pane,
+export and localization adapters expose bank/leaf checks, Check visible, Clear
+checks, the full hidden-inclusive count and Export checked. Existing selected
+sound/container/all actions retain their behavior. Whole-bank rules include later
+recovered sounds; exact exclusions survive rediscovery. Source comparer rules and
+extent/origin/chunk identity deduplicate aliases without merging duplicate names.
+Bulk checks validate all handles and resolve once. Export captures an immutable
+selection and source lease before the picker, rejecting a replaced source on return.
+This does not freeze every unopened backing file's bytes; that broader job-input
+acceptance remains open, as recorded for the earlier export paths.
+
+Receipts are `TestOutput/archive-waveform-20260914/AudioChecks*`. Shared passes
+24 focused group/selection/reference checks. AWE feature source `2abded4` passes
+25 focused checks, including all 11 new adapter cases plus existing audio export,
+layout and CLI behavior. Both portable builds pass; they emit 41 Shared and 50 AWE
+existing warnings with dependency rebuilds, with none in the new adapter/tests.
+The final GUI-only cancellation cleanup `f2e6f05` passes its exact locked Windows
+build with 13 existing warnings. Native checkbox routing, keyboard, resize,
+pseudo-localization and playback-focus interaction are still pending: the current
+tool set has no desktop interaction runtime. No native acceptance or complete AWE
+migration is claimed. Continue AWE's remaining integration gates and workflow
+extractions; all M1–M6/TB1–TB6 remains active. No new backup or publication.
+
+## Preserved Shared checkpoint: observable, pressure-trimmable thumbnail memory caches
 
 Shared implementation is committed and clean at
 `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684` in the existing

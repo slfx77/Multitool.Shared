@@ -72,6 +72,15 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `f2e6f05` pins Shared `a99f403` for optional native bank checks and independent
+Audio checked export. Live, recovered and hidden rows retain recursive bank rules,
+exact exclusions and deduplicated captures independently of playback focus.
+Existing selected/container/all actions remain. Shared/AWE checks pass 24/25 and
+the final exact-pin Windows build passes with the prior 13 warnings. Native
+click/keyboard/localization/playback acceptance remains pending while the desktop
+runtime is unavailable. See [WORKING-STATE.md](../WORKING-STATE.md); this closes an
+implementation gap without declaring the Audio or application migration complete.
+
 AWE `22c8418` pins Shared `c2bb244` for native normal maps without authored
 tangents. Shared implements guarded derivative bases with independent normal UVs;
 authored skin/morph bases and original exports remain intact. The focused native

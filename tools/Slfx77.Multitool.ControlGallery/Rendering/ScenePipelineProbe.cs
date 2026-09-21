@@ -25,6 +25,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _specularOnly;
     private readonly bool _authoredMipmapsOnly;
     private readonly bool _emissiveOnly;
+    private readonly bool _derivativeOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -55,9 +56,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="specularOnly">Runs the focused specular-color factors and independent binding suite.</param>
     /// <param name="authoredMipmapsOnly">Runs retained authored levels through actual native sampling.</param>
     /// <param name="emissiveOnly">Runs linear emissive-strength cases through the production renderer.</param>
+    /// <param name="derivativeOnly">Runs missing-tangent normal-map cases through actual native sampling.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
-        bool authoredMipmapsOnly = false, bool emissiveOnly = false)
+        bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -67,6 +69,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _specularOnly = specularOnly;
         _authoredMipmapsOnly = authoredMipmapsOnly;
         _emissiveOnly = emissiveOnly;
+        _derivativeOnly = derivativeOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -80,6 +83,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["specularOnly"] = _specularOnly,
         ["authoredMipmapsOnly"] = _authoredMipmapsOnly,
         ["emissiveOnly"] = _emissiveOnly,
+        ["derivativeOnly"] = _derivativeOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -118,6 +122,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private async Task RunCoreAsync(SwapChainPanel left, SwapChainPanel right)
     {
         var token = _cancellation.Token;
+        if (_derivativeOnly)
+        {
+            _left = CreateSurface(left, "derivative-left", out var derivativeLease);
+            _lease = derivativeLease;
+            _right = CreateSurface(right, "derivative-right", out _);
+            await CaptureDerivativeMaterialsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var derivativeDevice = _graphics.Device!;
+            Require(derivativeDevice.Device.DeviceRemovedReason.Success &&
+                derivativeDevice.LastCompletedFence >= derivativeDevice.LastSignaledFence &&
+                derivativeDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after derivative-normal readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_additiveOnly)
         {
             _left = CreateSurface(left, "additive-left", out var additiveLease);
@@ -1009,6 +1027,129 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         });
         return Math.Abs(bytes[offset] - expectedRgb.Z) <= 2 && Math.Abs(bytes[offset + 1] - expectedRgb.Y) <= 2 &&
             Math.Abs(bytes[offset + 2] - expectedRgb.X) <= 2 && bytes[offset + 3] == 255;
+    }
+
+    /// <summary>Compares missing-tangent native pixels with independent lighting expectations and authored controls.</summary>
+    /// <param name="token">Probe lifetime retained through every sample, image preparation and fenced copy.</param>
+    private async Task CaptureDerivativeMaterialsAsync(CancellationToken token)
+    {
+        var comparisons = new JsonArray();
+        foreach (var item in ScenePipelineDerivativeInputs.Create())
+        {
+            token.ThrowIfCancellationRequested();
+            var primitive = item.Document.Meshes[0].Primitives[0];
+            var vertices = primitive.Vertices.ToArray();
+            var indices = primitive.Indices.ToArray();
+            Require(primitive.Tangents is null, item.Id + " source carries no authored tangents");
+            var captures = await CaptureDerivativeDocumentAsync(item.Id, item.Document, item.Light, item.ExpectedGray, token);
+            Require(primitive.Tangents is null && primitive.Vertices.SequenceEqual(vertices) &&
+                primitive.Indices.SequenceEqual(indices), item.Id + " source vertices and indices remain unchanged");
+            if (item.Reference is null) continue;
+            var references = await CaptureDerivativeDocumentAsync(item.Id + "-authored", item.Reference,
+                item.Light, item.ReferenceExpectedGray ?? item.ExpectedGray, token);
+            for (var sample = 0; sample < captures.Count; sample++)
+            {
+                var actual = captures[sample];
+                var reference = references[sample];
+                var equivalent = DerivativeSamplesMatch(actual["center3x3Bgra"]!.AsArray(), reference["center3x3Bgra"]!.AsArray()) &&
+                    DerivativeSamplesMatch(actual["orthographicInteriorBgra"]!.AsArray(), reference["orthographicInteriorBgra"]!.AsArray());
+                var comparison = new JsonObject
+                {
+                    ["caseId"] = actual["caseId"]!.DeepClone(), ["referenceCaseId"] = reference["caseId"]!.DeepClone(),
+                    ["sampleSeconds"] = actual["sampleSeconds"]!.DeepClone(), ["sampledRgbEquivalent"] = equivalent,
+                    ["equivalenceExpected"] = item.ReferenceExpectedGray is null,
+                    ["rgbTolerance"] = 2, ["exactPixelHashMatch"] = actual["pixelSha256"]!.GetValue<string>() ==
+                        reference["pixelSha256"]!.GetValue<string>()
+                };
+                comparisons.Add(comparison);
+                _trace.Write("derivative-authored-comparison", comparison);
+                Require(equivalent == (item.ReferenceExpectedGray is null), item.Id + " sample " + sample +
+                    (item.ReferenceExpectedGray is null ? " matches independently authored native pixels" :
+                        " retains the distinct authored and derivative back-face conventions"));
+            }
+        }
+        WriteJson("derivative-normal-comparisons.json", new JsonObject { ["comparisons"] = comparisons });
+    }
+
+    /// <summary>Evaluates one immutable source through the production renderer, retaining absolute deformed and reseek samples.</summary>
+    /// <param name="identifier">Stable source/control capture prefix.</param><param name="document">Complete bounded source document.</param>
+    /// <param name="light">Independent unit light direction.</param><param name="expected">Expected gray byte per rest or clip sample.</param>
+    /// <param name="token">Probe cancellation retained through all owned resources.</param>
+    /// <returns>Fenced captures with independently checked pixels and exact submitted sample revisions.</returns>
+    private async Task<IReadOnlyList<JsonObject>> CaptureDerivativeDocumentAsync(string identifier, SceneDocument document,
+        Vector3 light, IReadOnlyList<int> expected, CancellationToken token)
+    {
+        var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+        var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
+        if (expected.Count == 1) evaluator.EvaluateRest(samples, token);
+        else evaluator.EvaluateClip(samples, 0, 0, token);
+        var pixels = await SceneTexturePixels.PrepareAsync(samples.Pose, 1024 * 1024, 1024 * 1024, token);
+        token.ThrowIfCancellationRequested();
+        Resize(257, 129);
+        var renderer = new SceneRenderer(samples, pixels,
+            new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024),
+            new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, -Vector3.UnitZ,
+                new Vector3(0.05f, 0.01f, 0.1f), light, 1, Vector3.Zero, perspective: false));
+        _cleanup.Add(renderer, identifier + " renderer");
+        renderer.Initialize(_lease!);
+        var result = new List<JsonObject>();
+        for (var sample = 0; sample < expected.Count; sample++)
+        {
+            token.ThrowIfCancellationRequested();
+            var seconds = sample == 1 ? 1f : 0f;
+            if (sample != 0) evaluator.EvaluateClip(samples, 0, seconds, token);
+            var source = _left!.CurrentTarget().Buffer;
+            var readback = OwnReadback(source);
+            var frame = new NativeViewportFrame(12, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+            if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The derivative-normal renderer did not present.");
+            _frames++;
+            var device = _graphics.Device!;
+            var commands = device.BeginFrame(_right!);
+            readback.Record(commands, source, ResourceStates.Present);
+            commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0, 0, 0, 1));
+            device.Present(_right);
+            _frames++;
+            var captureId = identifier + (expected.Count == 1 ? "" : sample switch
+            {
+                0 => "-initial", 1 => "-deformed", _ => "-reseek"
+            });
+            Require(renderer.PresentedFrames == sample + 1 && renderer.PresentedGeneration == 12 &&
+                renderer.PresentedSampleRevision == samples.Revision && samples.Revision == sample + 1 &&
+                renderer.PresentedPoseVersion == samples.Pose.Version &&
+                samples.Pose.SampleTimeSeconds == seconds && samples.Normals.SampleTimeSeconds == seconds,
+                captureId + " exact native sample publication");
+            var capture = SaveReadback(captureId, readback, includePixelHash: true,
+                inspectPixels: (bytes, metadata) => VerifyPbrPixels(captureId, readback, bytes, metadata, new Vector3(expected[sample])));
+            capture["sampleSeconds"] = seconds;
+            capture["sampleRevision"] = samples.Revision;
+            capture["authoredTangents"] = document.Meshes[0].Primitives[0].Tangents is not null;
+            capture["normalCoordinateSet"] = document.Materials[0].NormalTexture!.TextureCoordinateSet;
+            _materialCaptures.Add(capture);
+            result.Add(capture);
+            if (sample == 2)
+                Require(capture["pixelSha256"]!.GetValue<string>() == result[0]["pixelSha256"]!.GetValue<string>(),
+                    identifier + " reseek restores every rendered pixel without accumulated deformation");
+        }
+        return result;
+    }
+
+    /// <summary>Compares the same bounded sampled pixels without requiring unrelated raster-edge bytes to match exactly.</summary>
+    /// <param name="actual">Derivative-basis pixel observations.</param><param name="reference">Authored-basis observations.</param>
+    /// <returns>True when coordinates and opaque alpha match and each RGB component is within two bytes.</returns>
+    private static bool DerivativeSamplesMatch(JsonArray actual, JsonArray reference)
+    {
+        if (actual.Count != reference.Count) return false;
+        for (var index = 0; index < actual.Count; index++)
+        {
+            var left = actual[index]!.AsObject();
+            var right = reference[index]!.AsObject();
+            if (left["x"]!.GetValue<int>() != right["x"]!.GetValue<int>() ||
+                left["y"]!.GetValue<int>() != right["y"]!.GetValue<int>()) return false;
+            for (var component = 0; component < 4; component++)
+                if (Math.Abs(left["bgra"]![component]!.GetValue<byte>() - right["bgra"]![component]!.GetValue<byte>()) >
+                    (component == 3 ? 0 : 2)) return false;
+        }
+        return true;
     }
 
     /// <summary>Exercises complete skin and authored morph bases using absolute paused samples and the existing pixel oracle.</summary>

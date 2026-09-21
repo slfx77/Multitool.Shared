@@ -12,7 +12,8 @@ cbuffer SceneConstants : register(b0)
     // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
     // Z: unlit, W: direct normal contribution undefined for this instance.
     float4 Flags;
-    // X/Y: normal enabled/XY scale. Z/W: occlusion enabled/strength.
+    // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
+    // Z/W: occlusion enabled/strength.
     float4 Maps;
     // X: model (0 Lambert, 1 metallic-roughness), Y/Z/W: metalness/roughness/specular strength.
     float4 Pbr;
@@ -124,21 +125,80 @@ float3 UnitNormalOrZero(float3 value)
     return result;
 }
 
+// Constructs a cotangent frame from the current posed surface and selected normal-map UVs.
+// The common normalization retains relative UV scale. Orienting by the geometric
+// screen normal makes the result independent of viewport Y direction and reflected
+// placements. Singular UVs or undefined projected geometry leave a zero basis.
+// Derivatives must be evaluated before alpha rejection or other varying branches.
+void DerivativeNormalBasis(PixelInput input, out float3 tangent, out float3 bitangent)
+{
+    float3 dx = ddx(input.WorldPosition);
+    float3 dy = ddy(input.WorldPosition);
+    float2 ux = ddx(input.NormalTexCoord);
+    float2 uy = ddy(input.NormalTexCoord);
+    float3 normal = UnitNormalOrZero(input.Normal);
+    tangent = 0.0f;
+    bitangent = 0.0f;
+    float3 extent = max(abs(dx), abs(dy));
+    float positionScale = max(extent.x, max(extent.y, extent.z));
+    float2 uvExtent = max(abs(ux), abs(uy));
+    float uvScale = max(uvExtent.x, uvExtent.y);
+    if (all(isfinite(dx)) && all(isfinite(dy)) && all(isfinite(ux)) && all(isfinite(uy)) &&
+        positionScale > 0.0f && uvScale > 0.0f && any(normal != 0.0f))
+    {
+        dx /= positionScale;
+        dy /= positionScale;
+        ux /= uvScale;
+        uy /= uvScale;
+        float orientation = dot(cross(dx, dy), normal);
+        float uvDeterminant = ux.x * uy.y - ux.y * uy.x;
+        if (orientation != 0.0f && uvDeterminant != 0.0f)
+        {
+            float3 perpendicularY = cross(dy, normal);
+            float3 perpendicularX = cross(normal, dx);
+            float3 t = (perpendicularY * ux.x + perpendicularX * uy.x) * sign(orientation);
+            float3 b = (perpendicularY * ux.y + perpendicularX * uy.y) * sign(orientation);
+            float3 basisExtent = max(abs(t), abs(b));
+            float basisScale = max(basisExtent.x, max(basisExtent.y, basisExtent.z));
+            if (basisScale > 0.0f)
+            {
+                t /= basisScale;
+                b /= basisScale;
+                float tSquared = dot(t, t);
+                float bSquared = dot(b, b);
+                if (tSquared > 0.0f && bSquared > 0.0f)
+                {
+                    float scale = rsqrt(max(tSquared, bSquared));
+                    tangent = t * scale;
+                    bitangent = b * scale;
+                }
+            }
+        }
+    }
+}
+
 // Uses Bethesda's guarded T/B/N mapping: preserve the authored tangent, flip B and
 // N on a back face, and retain the geometric normal when a basis is degenerate.
 // Normalized scene maps carry their declared tangent convention; no game-specific
 // green-channel inversion or specular-alpha interpretation is introduced here.
-float3 ApplyNormalMap(PixelInput input, float3 normal, bool frontFace, float3 mapped)
+// Derivative bases already have common normalization; do not erase their UV scale.
+// They retain the UV gradient directions on both faces, matching AWE's derivative
+// viewer convention: only the geometric normal reverses on a back face.
+float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool frontFace, float3 mapped)
 {
     float3 result = normal;
-    float tLengthSquared = dot(input.Tangent, input.Tangent);
-    float bLengthSquared = dot(input.Bitangent, input.Bitangent);
-    if (tLengthSquared > 1e-6f && bLengthSquared > 1e-6f &&
+    float tLengthSquared = dot(tangent, tangent);
+    float bLengthSquared = dot(bitangent, bitangent);
+    float minimumLength = Maps.x == 2.0f ? 0.0f : 1e-6f;
+    if (tLengthSquared > minimumLength && bLengthSquared > minimumLength &&
         isfinite(tLengthSquared) && isfinite(bLengthSquared))
     {
-        float3 tangent = input.Tangent * rsqrt(tLengthSquared);
-        float3 bitangent = input.Bitangent * rsqrt(bLengthSquared);
-        if (!frontFace) bitangent = -bitangent;
+        if (Maps.x != 2.0f)
+        {
+            tangent *= rsqrt(tLengthSquared);
+            bitangent *= rsqrt(bLengthSquared);
+        }
+        if (!frontFace && Maps.x != 2.0f) bitangent = -bitangent;
         mapped.xy *= Maps.y;
         float3 candidate = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
         if (any(candidate != 0.0f)) result = candidate;
@@ -198,7 +258,10 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     float3 specularColor = float3(AmbientColor.w, SpecularColorGB);
     float3 emission = Emission.rgb;
     uint extraMaps = (uint)Emission.w;
+    float3 tangent = input.Tangent;
+    float3 bitangent = input.Bitangent;
     // These draw-constant branches skip unused fetches without diverging within a quad.
+    [branch] if (Maps.x == 2.0f) DerivativeNormalBasis(input, tangent, bitangent);
     [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.NormalTexCoord).rgb * 2.0f - 1.0f;
     [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.OcclusionTexCoord).r;
     [branch] if ((extraMaps & 1) != 0)
@@ -230,7 +293,7 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
         if (any(normal != 0.0f))
         {
             if (!frontFace) normal = -normal;
-            if (Maps.x != 0.0f) normal = ApplyNormalMap(input, normal, frontFace, mapped);
+            if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
             direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
         }
     }

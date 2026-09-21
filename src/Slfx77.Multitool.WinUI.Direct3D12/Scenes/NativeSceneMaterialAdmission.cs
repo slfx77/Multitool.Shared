@@ -28,24 +28,19 @@ public static class NativeSceneMaterialAdmission
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             var material = document.Materials[materialIndex];
-            if (UnsupportedFeature(material, primitive) is { } feature)
+            if (UnsupportedFeature(material) is { } feature)
                 throw new NotSupportedException(
                     $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +
-                    "Native materials support unlit, Lambert and explicit metallic-roughness lighting with authored normal maps.");
+                    "Native materials support unlit, Lambert and explicit metallic-roughness lighting with normal maps.");
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Identifies the first unsupported active material feature without simplifying the source.</summary>
     /// <param name="material">An immutable material from the workspace's validated document.</param>
-    /// <param name="primitive">The selected source geometry, including authored tangent and morph data.</param>
     /// <returns>A diagnostic feature description, or null for the implemented native profile.</returns>
-    private static string? UnsupportedFeature(SceneMaterial material, ScenePrimitive primitive)
+    private static string? UnsupportedFeature(SceneMaterial material)
     {
-        if (material.NormalTexture is not null)
-        {
-            if (primitive.Tangents is null) return "normal texture mapping without an authored tangent basis";
-        }
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
             if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping in the Lambert profile";

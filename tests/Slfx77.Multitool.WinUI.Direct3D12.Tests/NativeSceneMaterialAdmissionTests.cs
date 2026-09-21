@@ -58,7 +58,6 @@ public sealed class NativeSceneMaterialAdmissionTests
     /// <param name="channel">The independent unsupported source channel.</param>
     /// <param name="diagnostic">The feature description expected in the preparation failure.</param>
     [Theory]
-    [InlineData("normal", "normal texture mapping")]
     [InlineData("metallic-roughness", "metallic-roughness texture mapping")]
     [InlineData("specular", "specular texture mapping")]
     [InlineData("specular-color", "specular color texture mapping")]
@@ -77,7 +76,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.False(pose.HasPose);
     }
 
-    /// <summary>Admits mapped rigid geometry only when its authored tangent basis is retained.</summary>
+    /// <summary>Admits mapped rigid geometry while retaining its authored tangent basis.</summary>
     [Fact]
     public void AuthoredRigidNormalAndOcclusionMapsAreAdmitted()
     {
@@ -92,14 +91,67 @@ public sealed class NativeSceneMaterialAdmissionTests
             TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Admits authored bases whose skinning and morphing are evaluated by the shared sample owner.</summary>
-    /// <param name="skinned">True for joint deformation, false for morph-capable geometry.</param>
+    /// <summary>Admits normal maps with no authored basis without modifying source geometry or evaluating a pose.</summary>
+    /// <param name="model">Either implemented lighting profile.</param>
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void DeformedNormalMapsAreAdmittedWithAuthoredBases(bool skinned)
+    [InlineData(SceneLightingModel.Lambert)]
+    [InlineData(SceneLightingModel.MetallicRoughness)]
+    public void MissingTangentsUseTheDerivativeNormalProfile(SceneLightingModel model)
     {
-        var source = Document(WithMap("normal"), authoredTangents: true);
+        var material = new SceneMaterial("mapped", Vector4.One, unlit: false)
+        {
+            LightingModel = model, NormalTexture = new SceneTextureBinding(0, 0), NormalScale = 0.5f
+        };
+        var source = Document(material);
+        var primitive = source.Meshes[0].Primitives[0];
+        var pose = Workspace(source);
+
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.Same(primitive, pose.Document.Meshes[0].Primitives[0]);
+        Assert.Null(primitive.Tangents);
+        Assert.False(pose.HasPose);
+        Assert.Equal(0, pose.Version);
+    }
+
+    /// <summary>Admits an independent normal-map coordinate set without inventing or changing source tangents.</summary>
+    [Fact]
+    public void MissingTangentsRetainTheSelectedNormalCoordinateSet()
+    {
+        var material = new SceneMaterial("mapped", Vector4.One, new SceneTextureBinding(0, 0), unlit: false)
+        {
+            NormalTexture = new SceneTextureBinding(0, 0) { TextureCoordinateSet = 1 }
+        };
+        var source = Document(material);
+        var original = source.Meshes[0].Primitives[0];
+        var coordinates = new SceneTextureCoordinates([Vector2.Zero, -Vector2.UnitX, Vector2.UnitY]);
+        var primitive = new ScenePrimitive("mapped", original.Vertices, original.Indices, 0,
+            additionalTextureCoordinates: [coordinates]);
+        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+            [new SceneMesh("mesh", [primitive])], source.Materials, source.Images, source.Samplers);
+        var pose = Workspace(document);
+
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, material.Texture!.Value.TextureCoordinateSet);
+        Assert.Equal(1, material.NormalTexture!.Value.TextureCoordinateSet);
+        Assert.Same(coordinates, primitive.AdditionalTextureCoordinates[0]);
+        Assert.Null(primitive.Tangents);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>Admits deformed normal maps with either retained authored bases or geometry-derived bases.</summary>
+    /// <param name="skinned">True for joint deformation, false for morph-capable geometry.</param>
+    /// <param name="authoredTangents">Whether the source carries a tangent basis.</param>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void DeformedNormalMapsAreAdmitted(bool skinned, bool authoredTangents)
+    {
+        var source = Document(WithMap("normal"), authoredTangents: authoredTangents);
         var original = source.Meshes[0].Primitives[0];
         var primitive = new ScenePrimitive("deformed", original.Vertices, original.Indices, 0,
             morphTargets: skinned ? null : [new SceneMorphTarget("shape", [Vector3.Zero, Vector3.UnitY, Vector3.Zero])],
@@ -272,7 +324,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [Fact]
     public void SceneSelectionControlsWhichMaterialsRequireAdmission()
     {
-        var document = Document(new SceneMaterial("selected", Vector4.One), WithMap("normal"));
+        var document = Document(new SceneMaterial("selected", Vector4.One), WithMap("metallic-roughness"));
 
         NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
         var failure = Assert.Throws<NotSupportedException>(() =>
@@ -285,7 +337,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [Fact]
     public void MissingMaterialRetainsTheWhiteFallback()
     {
-        var document = Document(WithMap("normal"), omitMaterial: true);
+        var document = Document(WithMap("metallic-roughness"), omitMaterial: true);
 
         NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
     }
@@ -295,7 +347,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     public void AdmissionUsesThePosesOwnDocument()
     {
         var supported = Workspace(Document(new SceneMaterial("mapped", Vector4.One, unlit: false)));
-        var unsupported = Workspace(Document(WithMap("normal")));
+        var unsupported = Workspace(Document(WithMap("metallic-roughness")));
 
         NativeSceneMaterialAdmission.Validate(supported, TestContext.Current.CancellationToken);
         Assert.Throws<NotSupportedException>(() =>
@@ -323,7 +375,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [Fact]
     public void CanceledAdmissionCanRetryWithoutChangingTheSource()
     {
-        var pose = Workspace(Document(WithMap("normal")));
+        var pose = Workspace(Document(WithMap("metallic-roughness")));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 

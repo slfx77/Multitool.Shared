@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -106,6 +107,70 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(new Vector4(0.2f, 0.4f, 0.6f, 15), constants.Emission);
         Assert.Equal(new Vector2(0.25f, 2), constants.SpecularColorGB);
     }
+
+    /// <summary>Normal-map mode distinguishes an absent map, an authored basis and a derivative basis.</summary>
+    /// <param name="mapped">Whether the material includes a normal texture.</param>
+    /// <param name="authoredTangents">Whether the source includes complete tangents.</param>
+    /// <param name="expectedMode">The shader's disabled, authored or derivative mode.</param>
+    [Theory]
+    [InlineData(false, false, 0f)]
+    [InlineData(false, true, 0f)]
+    [InlineData(true, true, 1f)]
+    [InlineData(true, false, 2f)]
+    public void MapFlagsSelectTheAvailableNormalBasis(bool mapped, bool authoredTangents, float expectedMode)
+    {
+        var primitive = Triangle(authoredTangents);
+        var material = new SceneMaterial("surface", Vector4.One, unlit: false)
+        {
+            NormalTexture = mapped ? new SceneTextureBinding(0, 0) : null,
+            NormalScale = 0.5f,
+            OcclusionTexture = new SceneTextureBinding(1, 0),
+            OcclusionStrength = 0.25f
+        };
+
+        var maps = SceneShaderConstants.CreateMapFlags(material, primitive);
+
+        Assert.Equal(new Vector4(expectedMode, 0.5f, 1f, 0.25f), maps);
+        Assert.Equal(authoredTangents, primitive.Tangents is not null);
+    }
+
+    /// <summary>Default geometry without a material never activates a normal or occlusion map.</summary>
+    /// <param name="authoredTangents">Whether the source carries an unused tangent basis.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MissingMaterialDisablesMaps(bool authoredTangents)
+    {
+        Assert.Equal(new Vector4(0f, 1f, 0f, 1f),
+            SceneShaderConstants.CreateMapFlags(null, Triangle(authoredTangents)));
+    }
+
+    /// <summary>Derivative mode preserves a zero normal scale without enabling an absent occlusion map.</summary>
+    [Fact]
+    public void ZeroNormalScaleDoesNotChangeTheBasisOrEnableOcclusion()
+    {
+        var material = new SceneMaterial("surface", Vector4.One, unlit: false)
+        {
+            NormalTexture = new SceneTextureBinding(0, 0),
+            NormalScale = 0f,
+            OcclusionStrength = 0.125f
+        };
+
+        Assert.Equal(new Vector4(2f, 0f, 0f, 0.125f),
+            SceneShaderConstants.CreateMapFlags(material, Triangle(false)));
+    }
+
+    /// <summary>Creates exact geometry with an optional complete authored basis for material-flag selection.</summary>
+    /// <param name="authoredTangents">Whether to preserve a source tangent at each vertex.</param>
+    /// <returns>A triangle with stable geometry and optional tangent data.</returns>
+    private static ScenePrimitive Triangle(bool authoredTangents) => new("triangle",
+    [
+        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+    ], [0, 1, 2], tangents: authoredTangents
+        ? new SceneTangents(Enumerable.Repeat(new Vector4(1f, 0f, 0f, 1f), 3))
+        : null);
 
     /// <summary>The root constants contain no uninitialized padding.</summary>
     [Fact]

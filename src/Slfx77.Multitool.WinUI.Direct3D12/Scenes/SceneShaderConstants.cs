@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -21,7 +22,7 @@ internal readonly struct SceneShaderConstants
     /// <param name="lightDirectionAndIntensity">Normalized direction toward the light in XYZ; explicit intensity in W.</param>
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">Alpha mode 0/1/2/3, mask cutoff, unlit 0/1 and undefined-normal 0/1.</param>
-    /// <param name="maps">Normal enabled, normal XY scale, occlusion enabled and occlusion strength.</param>
+    /// <param name="maps">Normal basis (0 disabled, 1 authored, 2 derivatives), normal XY scale, occlusion enabled and strength.</param>
     /// <param name="pbr">Lighting model, metalness, roughness and dielectric specular strength.</param>
     /// <param name="view">Eye position with W=1 for perspective, or direction toward the viewer with W=0 for orthographic.</param>
     /// <param name="emission">Linear emissive RGB and map bits: metallic-roughness 1, specular strength 2, emissive 4, specular color 8.</param>
@@ -43,6 +44,17 @@ internal readonly struct SceneShaderConstants
         SpecularColorGB = new Vector2(color.Y, color.Z);
     }
 
+    /// <summary>Selects the normal basis for this primitive and retains the material's map strengths.</summary>
+    /// <param name="material">Selected material, or null for the unmapped default surface.</param>
+    /// <param name="primitive">Validated geometry whose optional authored tangents take precedence.</param>
+    /// <returns>Normal basis mode, XY scale, occlusion enabled and occlusion strength.</returns>
+    /// <remarks>Derivative mode uses the current deformed position and the normal map's selected UVs.
+    /// It does not generate stored tangents or change exported geometry. Time and auxiliary space are constant.</remarks>
+    internal static Vector4 CreateMapFlags(SceneMaterial? material, ScenePrimitive primitive) => new(
+        material?.NormalTexture is null ? 0 : primitive.Tangents is null ? 2 : 1,
+        material?.NormalScale ?? 1, material?.OcclusionTexture is null ? 0 : 1,
+        material?.OcclusionStrength ?? 1);
+
     /// <summary>Row-major matrix at byte offset zero, occupying sixteen DWORDs.</summary>
     internal readonly Matrix4x4 ViewProjection;
     /// <summary>Linear RGBA material factor at byte offset sixty-four.</summary>
@@ -53,7 +65,7 @@ internal readonly struct SceneShaderConstants
     internal readonly Vector4 AmbientColor;
     /// <summary>Alpha mode, cutoff, unlit and undefined-normal flags at byte offset one hundred twelve.</summary>
     internal readonly Vector4 Flags;
-    /// <summary>Normal enable/scale and occlusion enable/strength at byte offset one hundred twenty-eight.</summary>
+    /// <summary>Normal basis mode/scale and occlusion enable/strength at byte offset one hundred twenty-eight.</summary>
     internal readonly Vector4 Maps;
     /// <summary>Lighting model and metallic/roughness/specular factors at byte offset 144.</summary>
     internal readonly Vector4 Pbr;

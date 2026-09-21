@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `fd4fc9a` implements owning decoded-media contracts, serialized bounded
+samples, PCM indexed seeking and a common MediaStreamSource bridge into the
+existing native player. Native commands retain intent across asynchronous seeks;
+discarded sample tracking retires by source generation. Portable checks pass 51/84
+at their recorded checkpoints, and the current Windows gallery build plus two
+identical-payload native runs pass all 11 scoped cases. Application adapters and
+pins remain unchanged. Codec, rendered-pixel/A-V, native-failure and release gates
+remain open; [WORKING-STATE.md](../WORKING-STATE.md) records source and memory limits.
+
 AWE `b14436e` retains Shared `bdb9cd8` and completes the bounded image-source
 increment: directory/header probes skip whole-container and palette buffering;
 preview/thumbnail/scene reads share retained handles and bounded cursors. Textures

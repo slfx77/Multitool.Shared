@@ -23,7 +23,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: bounded image catalog and texture sources
+## Current Shared checkpoint: owning decoded-media sessions and native playback
+
+Shared implementation `fd4fc9aed0de98bee10f7e48d9b4785291ea96c2` extends the existing audio/video contracts with
+track metadata, owned bounded samples and coordinated seek generations. Media
+owns serialized decoding and complete sample retirement; WinUI supplies one
+`MediaStreamSource` bridge to the existing native player. PCM supports indexed
+complete-frame seeks, including exact advertised EOF. Ordinary native file
+playback remains appropriate for AWE's current audio consumers.
+
+Current files: Core `Media/Decoded*`, `IDecodedMedia*`, `ISeekableAudioSource`,
+`MediaSampleTime`; Media `Playback/*`, `PcmDecodedMediaDecoder`,
+`PcmStreamAudioSource`; WinUI `Playback/DecodedMediaStreamSource`, request/budget
+helpers, `PreparedMediaInput`, `NativeMediaSession` and its decoded seek-command
+coordinator; focused tests and the gallery decoded-media probe. Implementation
+checkout remains `.worktrees/media-process-v1`; AWE
+`b14436e` retains Shared `bdb9cd8`. No BMT/NMT source or pins are being edited.
+
+The portable batch passes 51 Core and 84 Media checks with no skips, at their
+recorded `89ac2e4` / `a18c440` checkpoints. Subsequent production changes are native
+bridge/command handling; two test assertions also received analyzer cleanup. The
+current Windows gallery build passes with 31 existing warnings. Native runs 08
+and 09 pass all 11 checks on the same `fd4fc9a` payload: opening, advancing clock,
+aligned seeking, replay, Pause cancellation, overlapping targets, replay after EOF,
+pane departure/reset without returning autoplay, replacement and drained shutdown.
+Both decoders retire once with zero later calls; both windows/processes exit normally.
+
+The failed runs are retained. They exposed completion arriving before source
+announcement and discarded samples retaining buffer reservations across a seek.
+The bridge now retires old-generation tracking without reusing Windows' private
+buffers, and announces sample readiness only after its deferral completes. Explicit
+Play stays pending until native Playing or cancellation. Logical buffer limits
+cover the active generation; native copies deferred after a seek/closure and
+allocator overhead are additional, so this is not a hard process-memory bound.
+
+Receipts are `DecodedMedia*` under main's ignored
+`TestOutput/archive-waveform-20260914/`; adapter/lifetime documentation is
+`docs/decoded-media-playback.md` in the implementation checkout. Final portable
+test compilation passes (69 emitted test-project warnings; dependencies reused
+from the gallery build), and all 15 affected PCM decoder/time cases pass again
+without skips. These warning counts are scoped to their builds, not a reduced
+whole-repository baseline. Retail codecs, rendered pixels,
+measured A/V precision, injected native failures, other platforms and release
+acceptance remain open. No game playback adapter or application pin was changed.
+Resume the remaining AWE workflow checklist; NMT/BMT codec adoption retains its
+separate fixture and application gates. All M1–M6/TB1–TB6 stays active.
+
+## Current AWE checkpoint: bounded image catalog and texture sources
 
 AWE `b14436e6d4ef9378a5881f1dea841c9573658500` retains Shared
 `bdb9cd8708097b67a13ed345013adc3ba8294452`. Canvas discovery reads directory/header
@@ -52,7 +98,7 @@ frozen snapshot of every unopened file in a multi-container export.
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
 | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `b14436e`, `migration/foundation-integration-v1`; Shared pin `bdb9cd8` | `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`, `TextureSourceCache`, `TextureSourcePreparation`, `OmtThumbnailProducer`, texture pane/export lifecycle, scene art ownership and focused tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `bdb9cd8`, `work/video-batch-v1` | No Shared API or source change in this increment |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | AWE-pinned baseline `bdb9cd8`; newer Shared checkpoint above | No Shared API or source change in the bounded-image increment |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Implementation is committed. Main does not yet contain all implementation-branch

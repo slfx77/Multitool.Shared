@@ -72,6 +72,14 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+Shared `fd4fc9a` supplies the owning custom decoded-media session and native bridge.
+Portable checks pass 51/84 at their recorded checkpoints; the current gallery build
+and two native runs pass 11 checks each, including seek/replay, Pause, pane departure,
+replacement and shutdown. This is shared implementation acceptance within the
+synthetic probe's scope. AWE stays `b14436e` / `bdb9cd8`; NMT/BMT game decoders and
+all consumer pins remain unchanged. Codec fixtures, visual/A-V fidelity and broader
+platform/release gates remain; see [WORKING-STATE.md](../WORKING-STATE.md).
+
 AWE `b14436e` retains Shared `bdb9cd8` and completes the bounded image-source
 increment: directory/header probes skip whole-container and palette buffering;
 preview/thumbnail/scene reads share retained handles and bounded cursors. Textures

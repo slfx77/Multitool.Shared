@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `bdb9cd8`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `b14436e`, Shared pin `bdb9cd8` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `fd4fc9a`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `b14436e`, Shared pin `bdb9cd8` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,28 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: AWE `b14436e6d4ef9378a5881f1dea841c9573658500`,
-  retaining Shared `bdb9cd8708097b67a13ed345013adc3ba8294452`. Both implementation
-  checkouts are clean. No Shared source/API changes in this increment.
-- Canvas discovery and metadata now read bounded ranges without whole containers
-  or palette allocation. Texture sources retain handles and independent cursors;
-  opening refreshes live offsets from the same handle. Thumbnail caching hashes
-  and decodes one bounded leaf, with streamed fallback for oversized inputs.
-- Textures adopts Shared owned preparation for canceled/stale source cleanup.
-  Scene art and export caches now own and release handles; shared export jobs
-  drain cache retirement before shutdown. GUI PNG output uses cancellable shared
-  publication, retaining output paths, collisions and per-item failure policy.
-- Affected AWE files: `CanvasCatalog`, `OmCvDecoder`, `OmtTextureSource`,
-  `TextureSourceCache`, `TextureSourcePreparation`, `OmtThumbnailProducer`, texture
-  pane/export lifecycle, scene art ownership and focused tests.
-- Validation: 118/118 focused checks with external corpus enabled; final test
-  cleanup 76/76. Portable/Windows GUI Release builds pass with 24/13 existing
-  warnings. [Working state](WORKING-STATE.md) records exact receipts and limits.
-  Desktop lifecycle, unopened multi-input snapshots and release gates remain.
-- Shared/NMT retains decoded-session/native bridge ownership and BMT's recorded
-  classic-media requirements. Existing BMT timers stay until contract and consumer
-  parity pass. Shared source claims: none. No BMT edits or pin moves; no action
-  needed from Bethesda for this increment. All remaining M1–M6/TB1–TB6 stays active.
+- Shared `fd4fc9a` implements decoded track/sample/session contracts, serialized
+  bounded decoding, PCM indexed seeking and one native MediaStreamSource bridge.
+  Existing audio/video contracts and ordinary file playback remain compatible.
+  Core/Media checks pass 51/84 at recorded portable checkpoints; final compilation
+  and 15 affected PCM cases pass. Current Windows gallery builds with 31 warnings.
+- Native runs 08/09 pass 11 checks each on the same built payload: opening, clock,
+  seek/replay/EOF, Pause, overlapping targets, departure/reset, replacement and
+  shutdown. Both decoders retire once without late calls. The bridge now retires
+  discarded sample tracking at each seek, avoiding reservation starvation; private
+  native buffers are never reused. Readiness follows sample deferral completion.
+  `NativeMediaSession` owns Play/Pause/Seek intent through native confirmation.
+  Logical limits cover the active generation; deferred native copies are additional.
+- Foundation owns those files plus portable media contracts/coordinator/tests and
+  the decoded-media gallery probe. BMT classic-media requirements remain recorded;
+  existing BMT timers stay until consumer parity. No BMT/NMT edits or pin moves,
+  and no action needed from Bethesda. AWE remains `b14436e` / Shared `bdb9cd8` with
+  its completed bounded texture work and 118/76 checks, Release 24/13 warnings.
+- [Working state](WORKING-STATE.md) records checkouts, files and receipts. Source
+  documentation is `docs/decoded-media-playback.md` in the implementation checkout.
+  Retail codecs, pixels/A-V precision, injected native failures and consumer
+  adoption remain open. Resume the remaining AWE workflow checklist; all remaining
+  M1–M6/TB1–TB6 and application/release gates stay active. Desktop is free.
 - Notification setup and its UTF-8 correction remain on Shared main at `be7d8cf`
   and `326b598`; both root sessions are registered. No pushes or releases.
 

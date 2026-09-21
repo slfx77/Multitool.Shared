@@ -16,13 +16,22 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `3e4d13f` / Shared `3a69e17` moves explicit Audio recovery to bounded stream
+reads. Shared owns the extracted binary reader and nested payload ranges; AWE's
+OMT/WAVE/canvas/shape parsers use it without a duplicate application reader.
+Mixed-asset extents, occurrence identities, duplicates, silence, metadata and source
+lifetime remain intact. All 124 affected checks pass with the corpus enabled;
+36 checks affected by final analyzer cleanup pass again. See
+[WORKING-STATE.md](../WORKING-STATE.md) for source/build receipts. CLI carving still
+loads whole containers, and merged TSV buffering remains open.
+
 AWE `544479b` / Shared `d6d9a22` adopts shared generated-stream publication for
 script/table exports. Table JSON and plain text stream incrementally; GAM output
 retains only one temporary entity tree. Cancellation/failure preserves existing
 output, and GUI/CLI formatting and fields remain compatible. Shared has one
 staging/publication implementation for copied and generated content. Current
 build/test evidence and explicit skips are in [WORKING-STATE.md](../WORKING-STATE.md).
-Remaining whole-container recovery and merged TSV buffering stay open.
+Audio recovery is now streamed at the checkpoint above; CLI carving and merged TSV buffering stay open.
 
 AWE `0f91361`, retaining Shared `2460226`, routes compatible composed rigid worlds
 and explicitly verified Granny bind projections through the shared writer. Raw

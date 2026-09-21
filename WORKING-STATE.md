@@ -23,53 +23,69 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: staged script and table export
+## Current increment: bounded audio recovery
 
-AWE `544479b` adopts Shared `d6d9a22`. Script/table text, JSON and captured TSV
-exports now use Shared's generated-stream publication instead of writing directly
-to the destination. Cancellation, serialization errors and publication failures
-leave earlier output intact. GUI and CLI share the same implementation; the CLI
-now forwards its cancellation token through serialization and publication.
+AWE `3e4d13f` deliberately adopts Shared `3a69e17`. Explicit Audio recovery now
+opens one file cursor and scans with two reusable 64 KiB buffers instead of loading
+the container. Canvas and shape validation read directly from bounded ranges,
+so their consumed extents still hide embedded signatures from the mixed-asset
+carver. RIFF sample uniformity and live-chunk SHA-256 comparisons use bounded reads.
+Decoded image/geometry candidates and catalog metadata still allocate according
+to their contents; the fixed buffers are not a cap on all decoded output memory.
 
-Shared's new `StagedStreamExport.WriteGeneratedAsync` reuses the existing copy
-writer's staging, flush, validation, replacement and cleanup implementation. It
-allows seekable encoders to finalize headers and reports final file length.
-Table JSON streams per row; GAM JSON retains only one temporary entity tree.
-Their encoded buffering flushes at 64 KiB plus the largest row/entity. Plain table
-text streams without building its joined string. Parsed source models and the
-CLI's preassembled merged TSV remain retained; this does not complete all buffering
-work. Names, JSON fields/order, duplicate-property behavior, named floats, UTF-8
-encoding and line endings are unchanged.
+Shared now owns `Core/IO/BorrowedBinaryReader`, extracted from AWE, with validated
+nested slices. AWE removes its copy and uses that implementation in OMT, WAVE,
+canvas, shape and recovery parsing. Span entry points remain and use the same
+parsers as streams. Borrowed streams stay open and restore their incoming cursor
+on success, failure and cancellation. Audio recovery retains its existing source
+lease, expansion/generation checks and duplicate/silent filtering. Impossible
+shape polygon counts are rejected before allocation.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `544479b`, `migration/foundation-integration-v1`; Shared pin `d6d9a22` | `ScriptExportOperation`, `ScriptTableExport`, `GamJsonWriter`, Script/GAM CLI callers and publication tests |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `d6d9a22`, `work/video-batch-v1` | `StagedStreamExport` and generated-export tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `3e4d13f`, `migration/foundation-integration-v1`; Shared pin `3a69e17` | `OmtCarver`, `AudioCatalog`, `AudioTab`, OMT/WAVE/canvas/shape readers and stream tests; removed local `BorrowedBinaryReader` |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `3a69e17`, `work/video-batch-v1` | `Core/IO/BorrowedBinaryReader` and ownership/range tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
 above for current application and shared implementation. BMT and other consumer
 pins remain untouched. No new backup generation, clone, worktree or payload copy.
 
+Next related implementation: migrate the CLI `CarveCommand` caller, which still
+loads whole containers and copies individual recovered payloads. Merged TSV
+buffering and the remaining M1–M6/TB1–TB6 work remain open. This increment completes
+the Audio pane's container-read change, not all recovery/export migration.
+
 ## Verification
 
-Shared `d6d9a22`: portable Release build passes with 41 existing warnings and no
-changed-file diagnostics. Export tests pass 53/54; the remaining symbolic-link
-case skips because this Windows process lacks the privilege. Ten new cases cover
-generation, exact bytes/length, backpatching, cancellation, failure preservation,
-replacement permission, stream disposal and staging cleanup. Ordinary copied and
-hash-verified export regressions also pass (`GeneratedExportCore*`).
+Shared `3a69e17`: portable Release build passes with 41 existing warnings and no
+changed-file diagnostics. All 24 focused borrowed-reader and file-range checks
+pass (`BoundedRecoveryCore*`).
 
-AWE `544479b` / `d6d9a22`: final portable Release build passes with the prior 26
-warnings. All 84 runnable operation/presentation checks pass; seven corpus checks
-were excluded by explicit-test filtering, not reported missing or passed.
-Six new cases verify real publication failures/cancellation and established
-JSON/text bytes. Final Windows GUI Release build passes with the prior 13 warnings and no changed-file
-diagnostics. Both implementation checkouts are clean. Receipts are
-`AweStagedScript*` under main's ignored `TestOutput/archive-waveform-20260914/`.
-No new desktop, corpus or platform-release acceptance is claimed.
+AWE implementation `9915a8d`: all 124 affected checks pass, with the existing
+external Jimmy Neutron corpus explicitly enabled; no exclusions or skips.
+Coverage includes mixed Wave/Canvas/Shape boundaries, complete corpus recovery
+and metadata parity, overlapping free ranges, cross-buffer signatures, duplicate
+and silence classification, malformed input, short reads, cancellation and borrowed
+stream ownership. The final `3e4d13f` changes only the private collection return
+type and test-analyzer cleanup; its 36 affected tests pass again, including corpus
+recovery. Final portable Release build passes with the previous 26 warnings and
+none in changed files. Final Windows GUI Release build also passes with the
+previous 13 warnings and no changed-file diagnostics. Both implementation
+checkouts are clean.
+
+Receipts are `AweBoundedRecovery*` and `BoundedRecoveryCore*` under main's ignored
+`TestOutput/archive-waveform-20260914/`. No new desktop interaction, Linux/macOS
+or release acceptance is claimed.
 
 ## Retained previous increments
+
+AWE `544479b` / Shared `d6d9a22` moved script/table text, JSON and captured TSV
+exports to shared generated-stream publication. Table JSON streams per row; GAM
+JSON retains one temporary entity tree; GUI and CLI retain output compatibility.
+Shared passed 53 tests with one privilege skip; AWE passed 84 with seven explicit
+corpus exclusions. Both Release builds passed (`GeneratedExportCore*`,
+`AweStagedScript*`). Merged TSV still retains its preassembled string.
 
 Shared `8832624` adds native emissive-strength rendering after the contract/GLB
 work in `fb24416`. Its 49 admission tests, 16 actual GPU pixel cases, portable and

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `d6d9a22`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `544479b`, Shared pin `d6d9a22` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `3a69e17`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `3e4d13f`, Shared pin `3a69e17` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `cb1432e7`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,30 +22,27 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: clean AWE `544479b3842f0c4ddd849badfcb3de0c8dc1e885`,
-  deliberately adopting Shared `d6d9a221b6bc74438cb91d276d97e651c9c04f25`.
-- Shared adds `StagedStreamExport.WriteGeneratedAsync(destination, write, overwrite,
-  validateBeforePublish, cancellationToken)`. The callback borrows a seekable
-  output stream and must finish before returning. Copied/generated output now
-  shares one staging, flush, validation, replacement and cleanup implementation.
-  Failure/cancellation preserves existing output; generated results report final
-  file length and no digest. Existing copy/hash behavior remains compatible.
-- AWE adopts it in `ScriptExportOperation`, `ScriptTableExport`, `GamJsonWriter`
-  and Script/GAM CLI callers. JSON streams per row/entity; text streams without
-  joining the complete table. Output fields/order, duplicate properties, named
-  floats, encoding and line endings are preserved. Merged TSV still retains its
-  preassembled string; explicit Audio recovery still loads whole containers.
-- Validation: Shared 53 passing tests plus one symbolic-link privilege skip;
-  AWE 84 passing tests plus seven corpus tests excluded by explicit filtering.
-  Final portable and AWE Windows GUI Release builds pass with existing warnings
-  and none in changed files. [Working state](WORKING-STATE.md) records exact receipts.
-- `d6d9a22` includes emissive-strength contract/GLB/native rendering from `8832624`.
-  The earlier 49 admission/16 GPU checks remain tied to that renderer checkpoint;
-  SDR scaling does not imply HDR, bloom or BMT tone-mapping parity. BMT can adopt
-  a chosen commit deliberately; its adapter/corpus acceptance remains separate.
-- No BMT files or other consumer pins changed. Active shared source claims: none
-  after this committed increment. All remaining M1–M6/TB1–TB6 work stays active.
-- Notification setup and its UTF-8 correction are committed on Shared main at
+- Completed checkpoint: clean AWE `3e4d13f3b4cc0d9d74d4725d4dde323497b446f3`,
+  deliberately adopting Shared `3a69e17220f16b0903769c1f49bff2bec7df5c9b`.
+- Shared now owns `Core/IO/BorrowedBinaryReader`, extracted from AWE, plus
+  validated nested ranges. It borrows spans/seekable streams; callers own stream
+  lifetime and cursor restoration. AWE removes its copy and adopts it in OMT,
+  WAVE, canvas and shape parsers and explicit Audio recovery.
+- Audio recovery scans with fixed 64 KiB buffers, validates mixed-asset extents
+  without loading containers, and streams duplicate hashes/silence checks.
+  Existing span APIs, occurrence identity, metadata and source-lease lifecycle
+  remain. Decoded candidates still allocate according to their contents. CLI
+  carving and merged TSV buffering remain outstanding.
+- Validation: Shared 24/24 focused checks; AWE 124/124 including explicitly
+  enabled corpus checks. Final analyzer cleanup passes its 36 affected checks.
+  Portable and Windows GUI Release builds pass with prior 26/13 warnings and
+  none in changed files. [Working state](WORKING-STATE.md) records exact receipts.
+- Earlier generated-stream publication (`d6d9a22`) and emissive/native rendering
+  (`8832624`) remain included. BMT's planned adoption of its chosen commit is
+  independent. No BMT edits or pin moves; no action needed from Bethesda.
+- Active shared source claims: none after this committed increment. Next related
+  caller is AWE CLI carving. All remaining M1–M6/TB1–TB6 work stays active.
+- Notification setup and its UTF-8 correction remain committed on Shared main at
   `be7d8cf` and `326b598`; both root sessions are registered.
 
 ## Bethesda update — September 20, 2026

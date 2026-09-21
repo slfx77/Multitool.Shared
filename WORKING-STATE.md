@@ -23,7 +23,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Levels browser and retained preview selection
+## Current checkpoint: Scenes and Scripts browser adoption
+
+AWE is committed and clean at `d91d829b17241fc4c5178ecfc33dc1107513f8e1`,
+pinning existing Shared `95852ac336161a5d93c903e596267fcec0a0955d`. Shared source
+is unchanged and clean. Scenes landed at `97fdc9a`; Scripts at `ccb4d12`; the
+final commit only retains constant fixture expectations to resolve two warnings.
+
+Scenes uses Shared's search/filter toolbar and projection directly over original
+scene entries, removing its native row wrapper. Generation checkboxes affect
+visibility only. Filtering retains the selected scene, map and layer state and
+complete-catalog export scope. Row generation captions use live localization.
+`SceneCatalog` enumerates files with cancellation into the final matching-entry
+list, preserving path order, extensions and companion rules without first storing
+all unrelated paths. Six portable cases pass; locked portable and Windows GUI
+builds pass with 24/13 existing warnings. Receipts: `ScenesBrowserAwe{Build,Tests,Gui}01`.
+
+Scripts adopts the same toolbar for files and items and adds file-category
+checkboxes. Both lists retain logical focus when filters hide rows, including
+active dialogue. Explicit reference navigation reveals both file and object,
+including same-level links and Back. Deliberate deselection retires details;
+source replacement clears old identities before discovery. Complete exports
+retain the full parsed catalog. Discovery moves to portable `ScriptBrowserCatalog`.
+`ScriptTableFile.ReadWithHash` borrows a readable stream and uses a bounded 4096-byte
+encoded-line buffer; it shares line decoding with the existing span parser and
+hashes the exact original bytes in the same pass. GUI discovery, CLI inspection/
+export and dialogue resolution adopt it. Decoded text remains table-sized; this
+removes whole encoded-payload buffering, not the retained parsed model.
+
+All 30 affected Script cases pass with no skips: original raw hashes, Windows-1252
+fields, short reads, exact consumption, malformed input, cancellation, mixed file
+identities, existing CLI export bytes/skip conventions and verified dialogue
+matching. Final locked portable and Windows GUI builds pass with 24/13 existing
+warnings. Initial portable build had two new fixture allocation suggestions; both
+are fixed. Receipts are `ScriptsBrowserAweBuild01/02`, `ScriptsBrowserAweTests01/02`
+and `ScriptsBrowserAweGui01` under `TestOutput/archive-waveform-20260914`.
+The final tests and GUI build use `d91d829` with the exact retained Shared pin.
+
+No foundation build, test or probe remains active. Interactive selection,
+playback/navigation retention, keyboard, localization, sizing and shutdown checks
+remain open; this runtime still exposes no desktop interaction tool. The BMT
+session is restoring that connection and has a published window open for the user;
+leave it intact. Next code work is AWE Gen4's remaining browser/search and bounded
+preparation adoption. All M1–M6/TB1–TB6, native fidelity, broader corpus, platform
+and release gates remain active. BMT source/pin and existing main-tree changes
+are preserved. No pushes, releases, backups or new payload copies.
+
+## Preserved checkpoint: Levels browser and retained preview selection
 
 Shared `95852ac336161a5d93c903e596267fcec0a0955d` and AWE
 `a80be0302a0f05a88b916387a503fc3a4dcaa5e8` are committed and clean. AWE pins
@@ -56,9 +102,8 @@ The final `02` runs all use the exact final consumer and pin with clean source.
 
 No build, test or probe remains active. Interactive search/filter selection,
 keyboard, resizing and localization checks remain open because desktop interaction
-tooling is unavailable; compilation does not establish that acceptance. Next code
-work is shared search adoption in AWE `ScenesTab`, preserving map selection, layer
-state and preview focus. All M1–M6/TB1–TB6, broader corpus, platform and release
+tooling is unavailable; compilation does not establish that acceptance. Subsequent Scenes/Scripts
+adoption is recorded in the current checkpoint above. All M1–M6/TB1–TB6, broader corpus, platform and release
 gates remain active. BMT source/pin, other staged work and the existing license
 file deletion remain untouched. No pushes, releases or backups.
 

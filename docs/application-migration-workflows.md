@@ -72,6 +72,15 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `d91d829` retains Shared `95852ac3` and adopts shared search/filter controls
+for Scenes and both Scripts lists. Visibility preserves logical preview focus,
+map/layer state and dialogue; reference navigation reveals hidden targets and
+exports retain the complete catalog. Portable Scripts discovery, CLI and dialogue
+resolution now share bounded table decoding with same-pass original-byte hashing.
+Six Scenes and 30 Scripts checks pass; both Windows GUI builds retain the existing
+13 warnings. Interactive acceptance remains open. [WORKING-STATE.md](../WORKING-STATE.md)
+records exact source, receipts and next Gen4 browser/preparation work.
+
 AWE `a80be03` pins Shared `95852ac3` for Levels search and checkbox category
 filters. The shared toolbar now supports lists without a thumbnail selector;
 AWE retains logical preview selection independently of filtered rows and moves

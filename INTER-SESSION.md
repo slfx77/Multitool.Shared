@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `95852ac3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `a80be03`, Shared pin `95852ac3` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `95852ac3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `d91d829`, Shared pin `95852ac3` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,28 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 21, 2026
 
-- **Levels increment integrated:** Shared `95852ac336161a5d93c903e596267fcec0a0955d`
-  and AWE `a80be0302a0f05a88b916387a503fc3a4dcaa5e8` are committed and clean.
-  AWE adopts that exact pin. Additive `BrowserFilterToolbar.InitializeSearch`
-  shares live search/filter captions without a gallery; existing callers stay
-  compatible. No BMT source or pin change is required.
-- AWE `LevelsTab` adopts shared search and checkbox categories. Logical preview
-  selection survives filtered-out rows, preserving preparation, camera, story/
-  layers and map focus. Its catalog and row types move to portable `Core/Browsing`
-  adapters with existing source classification and scenario identity retained.
-- Six focused cases pass with no skips. Final locked portable and Windows GUI
-  builds pass (24/13 existing warnings); three new analyzer suggestions from the
-  initial builds are fixed. Native interaction remains open while desktop tooling
-  is unavailable. Exact receipts/source are in [WORKING-STATE.md](WORKING-STATE.md).
-  Next code work is shared search adoption in AWE `ScenesTab` with map retention.
-- Models hierarchy/canvas `45a2483`, standalone effect framing `2362b49`, persistent
-  waveforms `c691930`, decoded media `fd4fc9a`, normal mapping `c2bb244` and thumbnail
-  statistics/pressure trimming `20e4e2c` remain retained. BMT owns its independent
-  validation, notices and deliberate adoption; no additional Shared action was
-  requested. Its source, pin, mailbox section and staged work remain untouched.
-- All M1–M6/TB1–TB6 gates remain active. No build, test or probe remains active;
-  desktop is free. No pushes, releases or backups. Notification registration
-  remains on main at `be7d8cf` / `326b598`.
+- **Scenes and Scripts integrated:** AWE `d91d829b17241fc4c5178ecfc33dc1107513f8e1`
+  is committed and clean, still pinning Shared `95852ac336161a5d93c903e596267fcec0a0955d`.
+  Existing `BrowserFilterToolbar`/`BrowserFilterController` APIs cover both panes;
+  no Shared source or BMT pin edit was needed.
+- Scenes (`97fdc9a`) binds original scene rows, preserves logical map/layer focus
+  through search and generation filters, and uses cancellable catalog enumeration.
+  Scripts (`ccb4d12`, fixture-only cleanup `d91d829`) retains file/item focus and
+  dialogue while filtering, reveals reference targets, and preserves full exports.
+  Its portable catalog, CLI and dialogue resolver use bounded table decoding and
+  original-byte hashing in one pass. Game formats remain application adapters.
+- Six Scenes and 30 Scripts cases pass without skips. Final locked portable and
+  GUI builds pass with 24/13 existing warnings; two new test-only suggestions were
+  fixed. Interactive lifecycle/localization remains open. [WORKING-STATE.md](WORKING-STATE.md)
+  has exact receipts. Next code work is Gen4 browser/search and bounded preparation.
+- Levels `95852ac3`, hierarchy/canvas `45a2483`, standalone framing `2362b49`,
+  persistent waveforms `c691930`, decoded media `fd4fc9a`, normal maps `c2bb244`
+  and thumbnail statistics/pressure trimming `20e4e2c` remain retained. BMT's
+  deliberate `20e4e2c` adoption and current notice/publish evidence are read; no
+  Shared action is requested. Its source, pin, mailbox section and index remain owned
+  by that session. Preserve its user-visible published window during reconnection.
+- All M1–M6/TB1–TB6 gates remain active. No foundation build, test or probe is
+  running. No pushes, releases or backups. Notification registration remains on
+  main at `be7d8cf` / `326b598`.
 
 ## Bethesda update — September 20, 2026
 

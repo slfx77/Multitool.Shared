@@ -17,7 +17,8 @@ public sealed class ThumbnailSessionRegistryTests
         await using var older = CreateSession((_, _) =>
         {
             entered.TrySetResult();
-            if (!release.Wait(TimeSpan.FromSeconds(10)))
+            // Keep the detached source blocked despite its retirement token until cleanup releases it.
+            if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None))
                 throw new TimeoutException("The retained source worker was not released.");
         });
         await using var current = CreateSession();
@@ -30,12 +31,12 @@ public sealed class ThumbnailSessionRegistryTests
         Task? retirement = null;
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             retirement = older.DisposeAsync().AsTask();
             Assert.False(retirement.IsCompleted);
             Assert.Equal(new CacheStatistics(2, 12, 0, 0, 0), registry.Statistics);
 
-            Assert.Equal(8, await Task.Run(() => registry.TrimToBytes(5)));
+            Assert.Equal(8, await Task.Run(() => registry.TrimToBytes(5), TestContext.Current.CancellationToken));
             Assert.Equal(new CacheStatistics(1, 4, 0, 0, 1), registry.Statistics);
             Assert.False(older.Cache.Contains(1));
             Assert.True(current.Cache.Contains(2));
@@ -45,7 +46,8 @@ public sealed class ThumbnailSessionRegistryTests
         finally
         {
             release.Set();
-            if (retirement is not null) await retirement.WaitAsync(TimeSpan.FromSeconds(10));
+            // Cancellation of the test does not release its ownership of the source drain.
+            if (retirement is not null) await retirement.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
         }
         registry.CompleteRetirement(older);
         Assert.Equal(new CacheStatistics(1, 4, 0, 0, 1), registry.Statistics);
@@ -81,18 +83,19 @@ public sealed class ThumbnailSessionRegistryTests
                 using var start = new Barrier(2);
                 var observe = Task.Run(() =>
                 {
-                    Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10)));
+                    Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
                     for (var sample = 0; sample < 256; sample++)
                         Assert.Equal(expected, registry.Statistics);
-                });
+                }, TestContext.Current.CancellationToken);
                 var retire = Task.Run(() =>
                 {
-                    Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10)));
+                    Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
                     registry.CompleteRetirement(source);
                     // An already completed membership transfer cannot add the same scalar counters twice.
                     registry.CompleteRetirement(source);
-                });
-                await Task.WhenAll(observe, retire).WaitAsync(TimeSpan.FromSeconds(10));
+                }, TestContext.Current.CancellationToken);
+                // Both cancellable tasks must settle before the shared barrier is disposed.
+                await Task.WhenAll(observe, retire).WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
                 Assert.Equal(expected, registry.Statistics);
             }
             Assert.Equal(0, registry.TrimToBytes(0));
@@ -107,7 +110,7 @@ public sealed class ThumbnailSessionRegistryTests
     /// <param name="work">The callback needed by the test, or an idle callback when no work is queued.</param>
     /// <returns>A production session owned and drained by the calling test.</returns>
     private static ThumbnailSession<int> CreateSession(Action<ThumbnailSession<int>, ThumbnailItem<int>>? work = null) =>
-        new(static (_, _, _) => null, work ?? (static (_, _) => { }), CancellationToken.None);
+        new(static (_, _, _) => null, work ?? (static (_, _) => { }), TestContext.Current.CancellationToken);
 
     /// <summary>Creates a one-row image with a precise four-byte-per-pixel cache charge.</summary>
     /// <param name="width">The pixel count in the image row.</param>

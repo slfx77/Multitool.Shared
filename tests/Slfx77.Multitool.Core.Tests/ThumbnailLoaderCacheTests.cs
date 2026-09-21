@@ -23,7 +23,7 @@ public sealed class ThumbnailLoaderCacheTests
         {
             Interlocked.Increment(ref decoded);
             return reference switch { 1 => Image(2), 2 => null, _ => diagnostic };
-        });
+        }, TestContext.Current.CancellationToken);
 
         var first = await RequestAsync(loader, dispatcher, 1);
         var image = first.Thumbnail;
@@ -37,7 +37,7 @@ public sealed class ThumbnailLoaderCacheTests
         Assert.Equal(3, decoded);
 
         var submitted = dispatcher.Enqueued;
-        Assert.Equal(9, await Task.Run(() => loader.TrimCacheToBytes(diagnostic.EstimatedCacheBytes)));
+        Assert.Equal(9, await Task.Run(() => loader.TrimCacheToBytes(diagnostic.EstimatedCacheBytes), TestContext.Current.CancellationToken));
         Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 3, 3, 2), loader.CacheStatistics);
         Assert.Equal(submitted, dispatcher.Enqueued);
         Assert.Same(image, first.Thumbnail);
@@ -52,7 +52,7 @@ public sealed class ThumbnailLoaderCacheTests
     {
         using var dispatcher = new DispatcherQueue();
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
-        loader.BeginSession((_, _, _) => null);
+        loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken);
         for (var reference = 0; reference <= 1024; reference++)
             await RequestAsync(loader, dispatcher, reference);
         Assert.Equal(new CacheStatistics(1024, 1024, 0, 1025, 1), loader.CacheStatistics);
@@ -72,7 +72,7 @@ public sealed class ThumbnailLoaderCacheTests
     {
         using var dispatcher = new DispatcherQueue();
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1, maximumEntries, maximumBytes);
-        loader.BeginContentSession((_, _, _) => Image(1));
+        loader.BeginContentSession((_, _, _) => Image(1), TestContext.Current.CancellationToken);
         await RequestAsync(loader, dispatcher, 1);
         await RequestAsync(loader, dispatcher, 2);
         Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
@@ -106,18 +106,18 @@ public sealed class ThumbnailLoaderCacheTests
             if (reference == 2)
             {
                 entered.TrySetResult(token);
-                if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test decoder was not released.");
+                if (!release.Wait(TimeSpan.FromSeconds(10), token)) throw new TimeoutException("Test decoder was not released.");
             }
             return Image(reference == 1 ? 2 : 1);
-        });
+        }, TestContext.Current.CancellationToken);
         var first = await RequestAsync(loader, dispatcher, 1);
         var bitmap = first.Thumbnail;
         loader.Request(Item(2));
         try
         {
-            var token = await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var token = await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             var submitted = dispatcher.Enqueued;
-            Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0)));
+            Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
             Assert.Equal(new CacheStatistics(0, 0, 0, 2, 1), loader.CacheStatistics);
             Assert.False(token.IsCancellationRequested);
             Assert.Equal(submitted, dispatcher.Enqueued);
@@ -127,7 +127,7 @@ public sealed class ThumbnailLoaderCacheTests
         {
             release.Set();
         }
-        await dispatcher.DispatchNextAsync();
+        await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
     }
 
@@ -144,32 +144,35 @@ public sealed class ThumbnailLoaderCacheTests
             if (reference == 2)
             {
                 entered.TrySetResult();
-                if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test decoder was not released.");
+                // Source cancellation must leave this callback blocked until the test explicitly releases it.
+                if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None))
+                    throw new TimeoutException("Test decoder was not released.");
             }
             return Image(2);
-        });
+        }, TestContext.Current.CancellationToken);
         await RequestAsync(loader, dispatcher, 1);
         await RequestAsync(loader, dispatcher, 1);
         loader.Request(Item(2));
         Task? clear = null;
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             clear = loader.ClearSessionAsync().AsTask();
             Assert.False(clear.IsCompleted);
-            Assert.Equal(new CacheStatistics(1, 8, 1, 2, 0), await Task.Run(() => loader.CacheStatistics));
-            Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0)));
+            Assert.Equal(new CacheStatistics(1, 8, 1, 2, 0), await Task.Run(() => loader.CacheStatistics, TestContext.Current.CancellationToken));
+            Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
             Assert.False(clear.IsCompleted);
             Assert.Equal(new CacheStatistics(0, 0, 1, 2, 1), loader.CacheStatistics);
         }
         finally
         {
             release.Set();
-            if (clear is not null) await clear.WaitAsync(TimeSpan.FromSeconds(10));
+            // Cleanup must finish even when the test's cancellation caused the assertion path to exit.
+            if (clear is not null) await clear.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
             await loader.DisposeAsync();
         }
         Assert.Equal(new CacheStatistics(0, 0, 1, 2, 1), loader.CacheStatistics);
-        Assert.Equal(0, await Task.Run(() => loader.TrimCacheToBytes(0)));
+        Assert.Equal(0, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
         await loader.DisposeAsync();
         Assert.Equal(new CacheStatistics(0, 0, 1, 2, 1), loader.CacheStatistics);
     }
@@ -180,16 +183,16 @@ public sealed class ThumbnailLoaderCacheTests
     {
         using var dispatcher = new DispatcherQueue();
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
-        loader.BeginContentSession((_, _, _) => Image(2));
+        loader.BeginContentSession((_, _, _) => Image(2), TestContext.Current.CancellationToken);
         var item = Item(1);
         loader.Request(item);
-        await dispatcher.WaitForPendingAsync();
-        loader.BeginContentSession((_, _, _) => Image(1));
+        await dispatcher.WaitForPendingAsync(TestContext.Current.CancellationToken);
+        loader.BeginContentSession((_, _, _) => Image(1), TestContext.Current.CancellationToken);
         Assert.Equal(new CacheStatistics(0, 0, 0, 1, 1), loader.CacheStatistics);
         loader.Request(item);
-        await dispatcher.DispatchNextAsync();
+        await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.Null(item.Thumbnail);
-        await dispatcher.DispatchNextAsync();
+        await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(1d, item.ThumbnailWidth);
         Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
@@ -209,13 +212,13 @@ public sealed class ThumbnailLoaderCacheTests
         {
             if (reference == 2) failure.TrySetResult(loader.ClearSessionAsync().AsTask());
             return Image(2);
-        });
+        }, TestContext.Current.CancellationToken);
         await RequestAsync(loader, dispatcher, 1);
         loader.Request(Item(2));
-        var retirement = await failure.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var retirement = await failure.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidOperationException>(() => retirement);
         Assert.Equal(new CacheStatistics(1, 8, 0, 2, 0), loader.CacheStatistics);
-        Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0)));
+        Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
         Assert.Equal(new CacheStatistics(0, 0, 0, 2, 1), loader.CacheStatistics);
         await Assert.ThrowsAsync<InvalidOperationException>(() => loader.DisposeAsync().AsTask());
         Assert.Equal(new CacheStatistics(0, 0, 0, 2, 1), loader.CacheStatistics);
@@ -248,7 +251,7 @@ public sealed class ThumbnailLoaderCacheTests
     private static WeakReference InstallCollectibleSource(ThumbnailLoader<int> loader)
     {
         var source = new ThumbnailCacheTestDecoder();
-        loader.BeginContentSession(source.Decode);
+        loader.BeginContentSession(source.Decode, TestContext.Current.CancellationToken);
         return new WeakReference(source);
     }
 
@@ -272,7 +275,7 @@ public sealed class ThumbnailLoaderCacheTests
     {
         var item = Item(reference);
         loader.Request(item);
-        await dispatcher.DispatchNextAsync();
+        await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         return item;
     }
 }

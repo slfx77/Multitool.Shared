@@ -3,6 +3,8 @@ using System.Collections.Concurrent;
 namespace Microsoft.UI.Dispatching;
 
 /// <summary>Queues test presentation callbacks without running a Windows dispatcher or invoking callbacks on worker threads.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix",
+    Justification = "The platform stub must match Microsoft.UI.Dispatching.DispatcherQueue so unchanged production source can be linked.")]
 public sealed class DispatcherQueue : IDisposable
 {
     private readonly ConcurrentQueue<Action> _callbacks = new();
@@ -24,21 +26,23 @@ public sealed class DispatcherQueue : IDisposable
     }
 
     /// <summary>Waits until publication is queued without dispatching or consuming the callback.</summary>
+    /// <param name="cancellationToken">The current test's cancellation token.</param>
     /// <returns>Completion when a queued callback is available for a later explicit dispatch.</returns>
     /// <exception cref="TimeoutException">The producer does not queue a callback within ten seconds.</exception>
-    public async Task WaitForPendingAsync()
+    public async Task WaitForPendingAsync(CancellationToken cancellationToken)
     {
-        if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10)))
+        if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken))
             throw new TimeoutException("The thumbnail worker did not queue a callback.");
         _ready.Release();
     }
 
     /// <summary>Waits for one callback and invokes it on the test's presentation path.</summary>
+    /// <param name="cancellationToken">The current test's cancellation token.</param>
     /// <returns>Completion after one callback has run.</returns>
     /// <exception cref="TimeoutException">No worker publication arrives within ten seconds.</exception>
-    public async Task DispatchNextAsync()
+    public async Task DispatchNextAsync(CancellationToken cancellationToken)
     {
-        if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10)))
+        if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken))
             throw new TimeoutException("The thumbnail worker did not publish a callback.");
         if (!_callbacks.TryDequeue(out var callback))
             throw new InvalidOperationException("The presentation signal has no queued callback.");

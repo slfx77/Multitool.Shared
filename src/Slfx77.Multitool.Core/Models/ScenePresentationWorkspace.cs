@@ -86,6 +86,8 @@ public sealed class ScenePresentationWorkspace
     public long BufferByteCount { get; }
     /// <summary>Whether selected indexed geometry remains after excluding complete sky, billboard and flipbook subtrees.</summary>
     public bool HasFrameableGeometry { get; private set; }
+    /// <summary>Whether the selected scene contains indexed non-sky geometry, including billboard and flipbook subtrees.</summary>
+    public bool HasPreviewGeometry { get; private set; }
     /// <summary>The borrowed exact pose of the last successful update, or null before publication.</summary>
     public ScenePoseWorkspace? Pose { get; private set; }
     /// <summary>The exact local pose version sampled by the last successful update.</summary>
@@ -209,6 +211,121 @@ public sealed class ScenePresentationWorkspace
         return bounds;
     }
 
+    /// <summary>Frames ordinary geometry when available, otherwise the complete selected non-sky effects.</summary>
+    /// <param name="pose">A complete borrowed pose of this exact document and scene; serialize measurement with evaluation.</param>
+    /// <param name="cancellationToken">Cancellation checked per instance, ancestor and within indexed geometry.</param>
+    /// <returns>Owned finite bounds, or null when no selected indexed non-sky geometry exists.</returns>
+    /// <exception cref="ArgumentException">The pose belongs to another document or selected scene.</exception>
+    /// <exception cref="InvalidOperationException">The pose is incomplete or changes during measurement.</exception>
+    /// <exception cref="ArithmeticException">A conservative effect envelope cannot fit finite Float32 coordinates.</exception>
+    /// <exception cref="OperationCanceledException">Measurement was canceled; no partial result escapes.</exception>
+    /// <remarks>Every flipbook frame contributes, regardless of the current presentation time. Billboard
+    /// vertices contribute camera-independent spheres about their outermost billboard pivot; nested pivots
+    /// expand the radius by the intervening pivot distances. Source scale is already present in the sampled
+    /// positions. This does not publish presentation, change pose buffers, or include unreferenced vertices.
+    /// Time is O(indices + instances * hierarchy depth), auxiliary space O(1). Bounds follow the supplied
+    /// deformation sample; they are not an envelope over every authored animation time.</remarks>
+    public Bounds3? MeasurePreviewBounds(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
+    {
+        RequirePose(pose);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (HasFrameableGeometry) return MeasureBounds(pose, cancellationToken);
+        var version = pose.Version;
+        var minimum = new Vector3(float.PositiveInfinity);
+        var maximum = new Vector3(float.NegativeInfinity);
+        var found = false;
+        for (var instanceIndex = 0; instanceIndex < pose.Instances.Count; instanceIndex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var instance = pose.Instances[instanceIndex];
+            if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex]) continue;
+            var indices = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
+            if (indices.Count == 0) continue;
+            var positions = pose.GetWorldPositions(instanceIndex).Span;
+            var billboard = _billboard[instance.NodeIndex];
+            var pivots = billboard ? MeasureBillboardPivots(pose, instance.NodeIndex, cancellationToken) : default;
+            var radius = 0d;
+            for (var index = 0; index < indices.Count; index++)
+            {
+                if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var position = positions[indices[index]];
+                if (billboard)
+                    radius = Math.Max(radius, PivotDistance(position, pivots.Nearest) + pivots.Distance);
+                else
+                {
+                    minimum = Vector3.Min(minimum, position);
+                    maximum = Vector3.Max(maximum, position);
+                }
+            }
+            if (billboard)
+            {
+                var center = pivots.Outermost;
+                minimum = Vector3.Min(minimum, new Vector3(PreviewEndpoint(center.X - radius, false),
+                    PreviewEndpoint(center.Y - radius, false), PreviewEndpoint(center.Z - radius, false)));
+                maximum = Vector3.Max(maximum, new Vector3(PreviewEndpoint(center.X + radius, true),
+                    PreviewEndpoint(center.Y + radius, true), PreviewEndpoint(center.Z + radius, true)));
+            }
+            found = true;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        if (pose.Version != version) throw new InvalidOperationException("The pose changed during preview bounds measurement.");
+        return found ? new Bounds3(minimum, maximum) : null;
+    }
+
+    /// <summary>Measures the camera-invariant billboard pivot chain once for one selected draw.</summary>
+    /// <param name="pose">The complete borrowed pose supplying the unmodified world pivots.</param>
+    /// <param name="nodeIndex">The draw node inheriting at least one selected billboard.</param>
+    /// <param name="cancellationToken">Cancellation checked at each ancestor.</param>
+    /// <returns>The nearest and outermost pivots, and the sum of distances between successive billboard pivots.</returns>
+    private (Vector3 Nearest, Vector3 Outermost, double Distance) MeasureBillboardPivots(
+        ScenePoseWorkspace pose, int nodeIndex, CancellationToken cancellationToken)
+    {
+        var nearest = Vector3.Zero;
+        var outermost = Vector3.Zero;
+        var distance = 0d;
+        var found = false;
+        var worlds = pose.WorldMatrices.Span;
+        for (var index = nodeIndex; index >= 0; index = _parents[index])
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!_selected[index] || Document.Nodes[index].Presentation?.Billboard is not
+                (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)) continue;
+            var pivot = worlds[index].Translation;
+            if (found) distance += PivotDistance(outermost, pivot);
+            else nearest = pivot;
+            outermost = pivot;
+            found = true;
+        }
+        return (nearest, outermost, distance);
+    }
+
+    /// <summary>Measures a source-space distance without overflowing Float32 subtraction or squared lengths.</summary>
+    /// <param name="left">One finite posed position or pivot.</param>
+    /// <param name="right">The other finite posed position or pivot.</param>
+    /// <returns>The Euclidean distance calculated in double precision.</returns>
+    private static double PivotDistance(Vector3 left, Vector3 right)
+    {
+        var x = (double)left.X - right.X;
+        var y = (double)left.Y - right.Y;
+        var z = (double)left.Z - right.Z;
+        return Math.Sqrt(x * x + y * y + z * z);
+    }
+
+    /// <summary>Rounds a conservative bound outward and rejects an unrepresentable preview envelope.</summary>
+    /// <param name="value">A double-precision sphere endpoint.</param>
+    /// <param name="upper">Whether this endpoint is an upper bound.</param>
+    /// <returns>The nearest finite Float32 coordinate that does not shrink the envelope.</returns>
+    /// <exception cref="ArithmeticException">The endpoint is nonfinite or lies outside finite Float32 coordinates.</exception>
+    private static float PreviewEndpoint(double value, bool upper)
+    {
+        if (!double.IsFinite(value) || value < -float.MaxValue || value > float.MaxValue)
+            throw new ArithmeticException("The preview effect envelope exceeds finite Float32 coordinates.");
+        var result = (float)value;
+        if (upper && result < value) result = MathF.BitIncrement(result);
+        else if (!upper && result > value) result = MathF.BitDecrement(result);
+        return result;
+    }
+
     /// <summary>Requires a current complete publication before borrowing its camera transforms.</summary>
     /// <exception cref="InvalidOperationException">The workspace is unpublished, updating or stale.</exception>
     internal void RequireCurrent()
@@ -268,11 +385,12 @@ public sealed class ScenePresentationWorkspace
                 (trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0);
             _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
             if (!_selected[index]) continue;
-            if (!_sky[index] && !_billboard[index] && !_flipbook[index] && node.MeshIndex is { } mesh)
+            if (!_sky[index] && node.MeshIndex is { } mesh)
                 foreach (var primitive in Document.Meshes[mesh].Primitives)
                 {
                     token.ThrowIfCancellationRequested();
-                    HasFrameableGeometry |= primitive.Indices.Count > 0;
+                    HasPreviewGeometry |= primitive.Indices.Count > 0;
+                    HasFrameableGeometry |= !_billboard[index] && !_flipbook[index] && primitive.Indices.Count > 0;
                 }
             if (node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)
             {

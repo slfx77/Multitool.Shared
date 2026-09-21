@@ -125,8 +125,9 @@ public sealed class NativeSceneCaptureRequest
     public bool LoopClip { get; init; } = true;
 
     /// <summary>Gets an optional camera policy evaluated at the requested framing pose.</summary>
-    /// <remarks>By default it receives posed bounds excluding sky, billboard and flipbook subtrees
-    /// and the output aspect. MeasureBounds and FrameFromRestPose override those defaults.
+    /// <remarks>By default it receives ordinary posed geometry bounds, or conservative standalone effect
+    /// bounds when only non-sky billboards/flipbooks exist, and the output aspect.
+    /// MeasureBounds and FrameFromRestPose override those defaults.
     /// When null, the appearance camera is used.</remarks>
     public Func<Bounds3?, float, CameraFrame>? FrameCamera { get; init; }
 

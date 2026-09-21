@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `3a69e17`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `3e4d13f`, Shared pin `3a69e17` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `bdb9cd8`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `bea228f`, Shared pin `bdb9cd8` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `cb1432e7`, Shared pin `2d498be3`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,26 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Completed checkpoint: clean AWE `3e4d13f3b4cc0d9d74d4725d4dde323497b446f3`,
-  deliberately adopting Shared `3a69e17220f16b0903769c1f49bff2bec7df5c9b`.
-- Shared now owns `Core/IO/BorrowedBinaryReader`, extracted from AWE, plus
-  validated nested ranges. It borrows spans/seekable streams; callers own stream
-  lifetime and cursor restoration. AWE removes its copy and adopts it in OMT,
-  WAVE, canvas and shape parsers and explicit Audio recovery.
-- Audio recovery scans with fixed 64 KiB buffers, validates mixed-asset extents
-  without loading containers, and streams duplicate hashes/silence checks.
-  Existing span APIs, occurrence identity, metadata and source-lease lifecycle
-  remain. Decoded candidates still allocate according to their contents. CLI
-  carving and merged TSV buffering remain outstanding.
-- Validation: Shared 24/24 focused checks; AWE 124/124 including explicitly
-  enabled corpus checks. Final analyzer cleanup passes its 36 affected checks.
-  Portable and Windows GUI Release builds pass with prior 26/13 warnings and
-  none in changed files. [Working state](WORKING-STATE.md) records exact receipts.
-- Earlier generated-stream publication (`d6d9a22`) and emissive/native rendering
-  (`8832624`) remain included. BMT's planned adoption of its chosen commit is
-  independent. No BMT edits or pin moves; no action needed from Bethesda.
-- Active shared source claims: none after this committed increment. Next related
-  caller is AWE CLI carving. All remaining M1–M6/TB1–TB6 work stays active.
+- Completed checkpoint: clean AWE `bea228f9e3e4ce48327fb7bb48777ae1e5af989b`,
+  deliberately adopting Shared `bdb9cd8708097b67a13ed345013adc3ba8294452`.
+- CLI carving now streams container/range reads and invokes registered
+  `archive.export-recovered` for shared raw/PNG publication. Access-denied item
+  outputs are reported without discarding later successes. Names, options,
+  filters, counters and output layout remain compatible.
+- Merged TSV streams one parsed table per source enumeration through shared
+  publication; formatting and earlier outputs survive. TSV failures may occur
+  during the source pass. Shared `PngExporter` now reuses `StagedStreamExport`
+  instead of maintaining separate publication code. No shared API break.
+- Validation: Shared 7/7 PNG checks; AWE 93/93 focused checks including enabled
+  corpus checks, plus 7/7 after test/documentation cleanup. Final portable and
+  GUI Release builds pass with prior 26/13 warnings and none in changed files.
+  [Working state](WORKING-STATE.md) records exact receipts and limitations.
+- Bethesda's classic-media requirements are now linked from the existing shared
+  architecture design. Shared/NMT retains ownership of the decoded session and
+  native bridge; per-display timing/palettes/repeats, supported versus metadata-only
+  audio, coordinated seeks, sample ownership and shutdown remain requirements.
+  Existing BMT timers stay until common-contract and consumer parity checks pass.
+- No BMT edits or pin moves. Active shared source claims: none after this increment.
+  Next related AWE work: image catalog/container-cache buffering and ownership.
+  All remaining M1–M6/TB1–TB6 work stays active.
 - Notification setup and its UTF-8 correction remain committed on Shared main at
   `be7d8cf` and `326b598`; both root sessions are registered.
 

@@ -151,6 +151,15 @@ display geometry, delay/preroll/repeated-frame behavior and the distinction betw
 header audio information and implemented audio decoding. Missing fixtures remain
 explicit coverage gaps.
 
+The September 20 BMT [classic-media source review](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/classic-media-adoption.md)
+records adapter prerequisites for this same design. Keep Shared/NMT ownership of
+the owning session and native bridge. BMT's existing frame-only cursor drops
+per-display timing and audio information; it is not the final adapter contract.
+Verify Daggerfall delay/origin semantics and MVE timer/palette-only display changes,
+and keep Bink metadata-only audio distinct from absent audio. The review supplies
+requirements, not fixture or playback acceptance. BMT keeps its current timers
+until the shared contract and its consumer checks pass.
+
 Validate first-frame readiness, timestamps/A-V alignment, pause/replay/seek,
 malformed inputs, unsupported tracks and replacement/shutdown with queued samples.
 Remove each old timer/player only after its consumer parity passes.

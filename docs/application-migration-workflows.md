@@ -72,14 +72,23 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `bea228f` / Shared `bdb9cd8` adopts bounded CLI carving and streamed merged
+TSV. Recovered ranges use registered processing plus shared raw/PNG publication;
+access-denied item outputs are reported without preventing later successes. TSV
+uses one table enumeration and the common serializer, retaining formatting and
+completed independent outputs. Shared PNG removes its duplicate publication code.
+Seven shared checks and 93 AWE checks, including the corpus, pass; source/build
+receipts are in [WORKING-STATE.md](../WORKING-STATE.md). Image catalog/container
+cache buffering and remaining application gates stay open.
+
 AWE `3e4d13f` / Shared `3a69e17` moves explicit Audio recovery to bounded stream
 reads. Shared owns the extracted binary reader and nested payload ranges; AWE's
 OMT/WAVE/canvas/shape parsers use it without a duplicate application reader.
 Mixed-asset extents, occurrence identities, duplicates, silence, metadata and source
 lifetime remain intact. All 124 affected checks pass with the corpus enabled;
 36 checks affected by final analyzer cleanup pass again. See
-[WORKING-STATE.md](../WORKING-STATE.md) for source/build receipts. CLI carving still
-loads whole containers, and merged TSV buffering remains open.
+[WORKING-STATE.md](../WORKING-STATE.md) for source/build receipts. CLI carving and merged TSV buffering are addressed
+by the checkpoint above.
 
 AWE `544479b` / Shared `d6d9a22` adopts shared generated-stream publication for
 script/table exports. Table JSON and plain text stream incrementally; GAM output
@@ -87,7 +96,7 @@ retains only one temporary entity tree. Cancellation/failure preserves existing
 output, and GUI/CLI formatting and fields remain compatible. Shared has one
 staging/publication implementation for copied and generated content. Current
 build/test evidence and explicit skips are in [WORKING-STATE.md](../WORKING-STATE.md).
-Audio recovery is now streamed at the checkpoint above; CLI carving and merged TSV buffering stay open.
+Audio recovery, CLI carving and merged TSV now use the later streamed paths above.
 
 The preceding AWE checkpoint is `0f91361` / unchanged Shared `2460226`: compatible
 rigid world placements and verified projected Granny binds now use the shared

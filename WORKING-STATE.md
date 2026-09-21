@@ -23,62 +23,80 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: bounded audio recovery
+## Current increment: bounded carving and merged TSV export
 
-AWE `3e4d13f` deliberately adopts Shared `3a69e17`. Explicit Audio recovery now
-opens one file cursor and scans with two reusable 64 KiB buffers instead of loading
-the container. Canvas and shape validation read directly from bounded ranges,
-so their consumed extents still hide embedded signatures from the mixed-asset
-carver. RIFF sample uniformity and live-chunk SHA-256 comparisons use bounded reads.
-Decoded image/geometry candidates and catalog metadata still allocate according
-to their contents; the fixed buffers are not a cap on all decoded output memory.
+AWE `bea228f` deliberately adopts Shared `bdb9cd8`. CLI carving now opens one
+container handle, uses the bounded mixed-asset scanner, and routes each recovered
+range through registered `archive.export-recovered`. Raw WAVE/shape outputs use
+Shared staged stream copying. Recovered canvases decode their exact source range
+and use the shared PNG exporter. The source handle and owner cursor remain valid
+until the operation drains. The CLI keeps its options, names, filtering, counters
+and output layout; access-denied item outputs are now reported as failures while
+later outputs continue. Earlier successes remain intact.
 
-Shared now owns `Core/IO/BorrowedBinaryReader`, extracted from AWE, with validated
-nested slices. AWE removes its copy and uses that implementation in OMT, WAVE,
-canvas, shape and recovery parsing. Span entry points remain and use the same
-parsers as streams. Borrowed streams stay open and restore their incoming cursor
-on success, failure and cancellation. Audio recovery retains its existing source
-lease, expansion/generation checks and duplicate/silent filtering. Impossible
-shape polygon counts are rejected before allocation.
+Merged TSV now streams one parsed table at a time from one source enumeration
+through Shared generated-stream publication. Its header, fields, relative names,
+current-culture indices, tab replacement, LF rows and strict UTF-8/no-BOM encoding
+remain compatible. Legacy `TsvRows` uses the same serializer. There is no merged
+StringBuilder or retained collection of parsed tables. Individual script input
+files and their parsed tables still materialize; this does not complete every
+reader's buffering work. TSV destination/write failures can arise during the
+source pass; completed independent text/JSON outputs remain, and any earlier TSV
+file survives cancellation or failure.
+
+Shared PNG publication now delegates to `StagedStreamExport.WriteGeneratedAsync`
+instead of maintaining another temporary-file/flush/replacement/cleanup sequence.
+PNG encoding and borrowed pixel ownership remain unchanged. ImageSharp's retained
+compressed IDAT buffer is still documented; this is not a constant-memory encoder.
 
 | Checkout | Current source | Files changed in this increment |
 | --- | --- | --- |
-| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `3e4d13f`, `migration/foundation-integration-v1`; Shared pin `3a69e17` | `OmtCarver`, `AudioCatalog`, `AudioTab`, OMT/WAVE/canvas/shape readers and stream tests; removed local `BorrowedBinaryReader` |
-| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `3a69e17`, `work/video-batch-v1` | `Core/IO/BorrowedBinaryReader` and ownership/range tests |
+| `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `bea228f`, `migration/foundation-integration-v1`; Shared pin `bdb9cd8` | `CarveCommand`, `ScriptCommand`, `AweOperations`, `CarvedAssetExportOperation/Request`, `ScriptTableExport` and focused tests |
+| `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `bdb9cd8`, `work/video-batch-v1` | `PngExporter` and publication tests |
 | `C:/dev/Multitool/Multitool.Shared` | `main` | This record and the application/component ledgers |
 
 Main does not yet contain all implementation-branch source. Use the checkouts
 above for current application and shared implementation. BMT and other consumer
 pins remain untouched. No new backup generation, clone, worktree or payload copy.
 
-Next related implementation: migrate the CLI `CarveCommand` caller, which still
-loads whole containers and copies individual recovered payloads. Merged TSV
-buffering and the remaining M1–M6/TB1–TB6 work remain open. This increment completes
-the Audio pane's container-read change, not all recovery/export migration.
+Next related implementation: the AWE image catalog and OMT texture-source cache.
+`CanvasCatalog.Scan` still loads whole OMT files for header facts, and
+`TextureSourceCache` retains a container's bytes. Reuse the bounded OMT/canvas
+readers while preserving preview/job ownership and source replacement. All
+remaining M1–M6/TB1–TB6 work remains active.
 
 ## Verification
 
-Shared `3a69e17`: portable Release build passes with 41 existing warnings and no
-changed-file diagnostics. All 24 focused borrowed-reader and file-range checks
-pass (`BoundedRecoveryCore*`).
+Shared `bdb9cd8`: portable Release build and all seven PNG exporter checks pass.
+The build reports 95 existing warnings and none in changed files. Tests include
+actual encoding failure/cancellation after staging begins, earlier-destination
+preservation, temporary cleanup and borrowed pixel ownership
+(`SharedPngPublication*`).
 
-AWE implementation `9915a8d`: all 124 affected checks pass, with the existing
+AWE implementation `4c2da83`: all 93 affected checks pass, with the existing
 external Jimmy Neutron corpus explicitly enabled; no exclusions or skips.
-Coverage includes mixed Wave/Canvas/Shape boundaries, complete corpus recovery
-and metadata parity, overlapping free ranges, cross-buffer signatures, duplicate
-and silence classification, malformed input, short reads, cancellation and borrowed
-stream ownership. The final `3e4d13f` changes only the private collection return
-type and test-analyzer cleanup; its 36 affected tests pass again, including corpus
-recovery. Final portable Release build passes with the previous 26 warnings and
-none in changed files. Final Windows GUI Release build also passes with the
-previous 13 warnings and no changed-file diagnostics. Both implementation
-checkouts are clean.
+Checks cover CLI options/results, exact raw and PNG output, partial output failure,
+source-handle/cursor ownership, single-pass TSV formatting and failure preservation,
+and the 4 MiB carving allocation bound. Final `bea228f` changes only iterator
+comment placement and asynchronous test setup. Its seven affected tests pass
+again; final portable Release build passes with the prior 26 warnings and none
+in changed files. Final Windows GUI Release build also passes with the prior
+13 warnings and none in changed files. Both implementation checkouts are clean.
+Iterator documentation is retained in containing-method XML remarks with local
+comments because the C# compiler rejects XML documentation on local functions.
 
-Receipts are `AweBoundedRecovery*` and `BoundedRecoveryCore*` under main's ignored
+Receipts are `AweCarveTsv*` and `SharedPngPublication*` under main's ignored
 `TestOutput/archive-waveform-20260914/`. No new desktop interaction, Linux/macOS
 or release acceptance is claimed.
 
 ## Retained previous increments
+
+AWE `3e4d13f` / Shared `3a69e17` moved explicit Audio recovery to bounded reads,
+extracted the shared borrowed binary reader and adapted OMT/WAVE/canvas/shape
+parsers. Mixed-asset boundaries, duplicate/silence flags and source leases remain.
+Shared passed 24 focused checks; AWE passed 124 with the corpus enabled, then 36
+after analyzer cleanup. Portable/GUI builds passed with prior 26/13 warnings
+(`BoundedRecoveryCore*`, `AweBoundedRecovery*`).
 
 AWE `544479b` / Shared `d6d9a22` moved script/table text, JSON and captured TSV
 exports to shared generated-stream publication. Table JSON streams per row; GAM

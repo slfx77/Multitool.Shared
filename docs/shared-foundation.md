@@ -16,13 +16,24 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `22c8418` pins Shared `c2bb244` for native normal maps without authored
+tangents. Shared implements guarded derivative bases with independent normal UVs;
+authored skin/morph bases and original exports remain intact. The focused native
+suite passes 65 checks, the mounted GPU probe passes 23 captures, and AWE's locked
+Windows build plus actual native CLI captures pass. Fourteen consumer checks pass
+at `ff921ff`; final test-only cleanup at `22c8418` passes its four affected
+cases and restores the prior 24-warning portable build baseline. This closes one native material admission gap, not AWE's complete
+renderer migration. Manual GUI, broader corpus/platform fidelity and remaining
+M1–M6/TB1–TB6 gates remain. Exact source and payload boundaries are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `fd4fc9a` implements owning decoded-media contracts, serialized bounded
 samples, PCM indexed seeking and a common MediaStreamSource bridge into the
 existing native player. Native commands retain intent across asynchronous seeks;
 discarded sample tracking retires by source generation. Portable checks pass 51/84
 at their recorded checkpoints, and the current Windows gallery build plus two
-identical-payload native runs pass all 11 scoped cases. Application adapters and
-pins remain unchanged. Codec, rendered-pixel/A-V, native-failure and release gates
+identical-payload native runs pass all 11 scoped cases. That checkpoint did not change application adapters or
+pins; AWE adoption is recorded above. Codec, rendered-pixel/A-V, native-failure and release gates
 remain open; [WORKING-STATE.md](../WORKING-STATE.md) records source and memory limits.
 
 AWE `b14436e` retains Shared `bdb9cd8` and completes the bounded image-source

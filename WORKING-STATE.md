@@ -23,7 +23,60 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current Shared checkpoint: owning decoded-media sessions and native playback
+## Current increment: AWE native normal maps without authored tangents
+
+Shared `c2bb244c7f07ea39f1bc0cdc0e6d4579a38e5581` is clean in the existing
+`.worktrees/media-process-v1` checkout. AWE now pins that commit; its current
+checkpoint is `22c8418` in the existing integration checkout. No BMT source or pin
+was changed. This adoption also carries the previously verified decoded-media
+bridge; it does not introduce an AWE custom-codec adapter.
+
+Shared owns derivative normal mapping in `Scenes/SceneRenderer`,
+`SceneShaderConstants`, `NativeSceneMaterialAdmission` and `Shaders/Scene.hlsl`.
+It uses the posed surface and the normal map's selected UVs when source tangents
+are absent. Authored bases keep their existing implementation; no source vertices,
+skins, morphs or exports are rewritten. UV gradients retain relative scale and
+have explicit mirrored, reflected, backface and degenerate behavior. This is a
+pixel derivative basis, not generated MikkTSpace or complete browser parity.
+`docs/native-derivative-normal-mapping.md` in the implementation checkout documents
+that boundary. AWE's new `NativeGlbNormalMappingTests` exercises its actual source
+preparation and registered export operation.
+
+Focused evidence under `TestOutput/archive-waveform-20260914/Derivative*`:
+
+- Shared production/test source `680dc12` passes 65 native contract checks. Final
+  gallery source `c2bb244` builds with 31 existing warnings. Its automatic mounted
+  probe passes 23 GPU captures and 11 authored-control comparisons, including UV1,
+  mirrors, reflection, backfaces, singular UVs, zero scale, anisotropy and morph
+  0→1→0. It restores every initial pixel after reseeking and retires both surfaces
+  and all graphics leases before normal process exit.
+- AWE `f04c0f1` / Shared `c2bb244` passes its locked Windows GUI build with 13 existing
+  warnings. Later AWE commits change tests only. The 14 focused preparation/export
+  checks pass at `ff921ff`; final test-only cleanup at `22c8418` passes its four
+  affected checks and the portable build with the prior 24 warnings, no new warnings.
+- Four actual AWE native CLI captures use the recorded `f04c0f1` Windows payload:
+  normal-mapped time zero, time one, repeated zero, and an unmapped control.
+  Mapping changes 4,538 surface pixels. The centroid translates 55 pixels against
+  the independent camera prediction of 54.899; repeated zero PNG bytes match.
+  These are separate CLI invocations, not live GUI seeking. The receipt includes
+  input and assembly hashes. No web renderer is allowed by these commands.
+
+The first gallery build's nullable probe error, initial test assumption about an
+unused default material, and a rejected `--animate` command remain recorded as
+failures; corrected runs have fresh directories. That switch remains Granny-only;
+GLB capture samples its retained clip with the existing `--animation-time` option.
+Computer-use runtime tools are not exposed in this session, so no manual GUI
+interaction is claimed. Broader game-corpus, skin/perspective/skewed-UV pixels,
+platform/publish and remaining renderer capabilities stay open. Continue AWE's
+remaining workflow checklist before NMT; all M1–M6/TB1–TB6 remains active.
+
+The separate BMT session now requests actual thumbnail-cache statistics and
+any-thread pressure trimming. Foundation owns the next Shared-only increment in
+`WinUI/Images/ThumbnailLoader.cs`, `ThumbnailSession.cs` and focused tests. Preserve
+detached/draining owners and cumulative counters; no duplicate cache or BMT pin
+change. The canonical coordination file links the complete consumer requirements.
+
+## Preserved Shared checkpoint: owning decoded-media sessions and native playback
 
 Shared implementation `fd4fc9aed0de98bee10f7e48d9b4785291ea96c2` extends the existing audio/video contracts with
 track metadata, owned bounded samples and coordinated seek generations. Media
@@ -69,7 +122,7 @@ acceptance remain open. No game playback adapter or application pin was changed.
 Resume the remaining AWE workflow checklist; NMT/BMT codec adoption retains its
 separate fixture and application gates. All M1–M6/TB1–TB6 stays active.
 
-## Current AWE checkpoint: bounded image catalog and texture sources
+## Preserved AWE checkpoint: bounded image catalog and texture sources
 
 AWE `b14436e6d4ef9378a5881f1dea841c9573658500` retains Shared
 `bdb9cd8708097b67a13ed345013adc3ba8294452`. Canvas discovery reads directory/header

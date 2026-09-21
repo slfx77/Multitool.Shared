@@ -1482,3 +1482,14 @@ work. M6 receives current PDB/source correspondence and scoped callable reviews;
 broader diagnostics, singular waveform wording, platform acceptance and complete
 quality coverage remain open. Original trees, corpora, prior failures and all six
 milestones remain preserved. No backup generation or publication occurred.
+
+## AWE native derivative normal mapping
+
+Shared `c2bb244` adds normal-map rendering without authored tangents while retaining
+authored bases and immutable geometry. AWE `22c8418` adopts that exact submodule
+commit. Focused native contract checks, 23 GPU captures, consumer preparation/export
+checks, the Windows GUI build and actual AWE native CLI captures provide scoped
+implementation/integration evidence. Remaining GUI interaction, corpus fidelity,
+renderer capabilities and all other M1–M6/TB1–TB6 acceptance remain active.
+[WORKING-STATE.md](../WORKING-STATE.md) records exact tested commits, payload hashes,
+retained failures and limits. No BMT edits, public push or backup generation.

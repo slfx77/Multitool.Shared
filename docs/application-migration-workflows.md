@@ -72,12 +72,23 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `22c8418` pins Shared `c2bb244` for native normal maps without authored
+tangents. Shared implements guarded derivative bases with independent normal UVs;
+authored skin/morph bases and original exports remain intact. The focused native
+suite passes 65 checks, the mounted GPU probe passes 23 captures, and AWE's locked
+Windows build plus actual native CLI captures pass. Fourteen consumer checks pass
+at `ff921ff`; final test-only cleanup at `22c8418` passes its four affected
+cases and restores the prior 24-warning portable build baseline. This closes one native material admission gap, not AWE's complete
+renderer migration. Manual GUI, broader corpus/platform fidelity and remaining
+M1–M6/TB1–TB6 gates remain. Exact source and payload boundaries are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `fd4fc9a` supplies the owning custom decoded-media session and native bridge.
 Portable checks pass 51/84 at their recorded checkpoints; the current gallery build
 and two native runs pass 11 checks each, including seek/replay, Pause, pane departure,
 replacement and shutdown. This is shared implementation acceptance within the
-synthetic probe's scope. AWE stays `b14436e` / `bdb9cd8`; NMT/BMT game decoders and
-all consumer pins remain unchanged. Codec fixtures, visual/A-V fidelity and broader
+synthetic probe's scope. At that checkpoint AWE stayed `b14436e` / `bdb9cd8`; its newer pin is recorded
+above. NMT/BMT game decoders and their pins remain unchanged. Codec fixtures, visual/A-V fidelity and broader
 platform/release gates remain; see [WORKING-STATE.md](../WORKING-STATE.md).
 
 AWE `b14436e` retains Shared `bdb9cd8` and completes the bounded image-source

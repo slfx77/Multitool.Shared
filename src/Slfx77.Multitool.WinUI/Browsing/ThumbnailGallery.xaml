@@ -7,28 +7,42 @@
     xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing">
     <UserControl.Resources>
         <DataTemplate x:Key="GroupHeaderTemplate" x:DataType="browsing:ThumbnailGroup">
-            <Button Click="OnGroupHeaderClick"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                    Margin="0,4" Padding="8,6" Background="Transparent" BorderThickness="0"
-                    AutomationProperties.AutomationId="Gallery.GroupHeader"
-                    AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                    AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="{x:Bind ExpansionGlyph, Mode=OneWay}" FontSize="12"
-                              Visibility="{x:Bind ExpansionVisibility, Mode=OneWay}" />
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{x:Bind Summary, Mode=OneWay}" TextTrimming="CharacterEllipsis"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </Grid>
-            </Button>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{x:Bind IsChecked, Mode=TwoWay}" IsThreeState="False"
+                          Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
+                          Width="32" MinWidth="0" Padding="0" Margin="8,0,0,0"
+                          VerticalAlignment="Center"
+                          AutomationProperties.AutomationId="Gallery.GroupCheck"
+                          AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                          AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
+                          ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}" />
+                <Button Grid.Column="1" Click="OnGroupHeaderClick"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Margin="0,4" Padding="8,6" Background="Transparent" BorderThickness="0"
+                        AutomationProperties.AutomationId="Gallery.GroupHeader"
+                        AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                        AutomationProperties.HelpText="{x:Bind Metadata, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneWay}">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="{x:Bind ExpansionGlyph, Mode=OneWay}" FontSize="12"
+                                  Visibility="{x:Bind ExpansionVisibility, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Summary, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </Grid>
         </DataTemplate>
         <ItemsPanelTemplate x:Key="ThumbnailPanel">
             <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0" />

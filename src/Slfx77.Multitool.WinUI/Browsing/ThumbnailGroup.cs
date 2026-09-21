@@ -18,6 +18,8 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
     private string _metadata = string.Empty;
     private bool _isExpanded;
     private bool _canExpand = true;
+    private bool _canCheck;
+    private bool? _isChecked = false;
 
     /// <summary>Borrows the exact leaf projection without wrapping, enumerating or copying its items.</summary>
     /// <param name="items">A repeatable collection, optionally observable, retaining its own tile identities.</param>
@@ -77,6 +79,39 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
             OnPropertyChanged(nameof(ExpansionVisibility));
         }
     }
+
+    /// <summary>Whether the application exposes group export selection independently of expansion and preview focus.</summary>
+    /// <remarks>Existing groups hide the check control unless their adapter explicitly opts in.</remarks>
+    public bool CanCheck
+    {
+        get => _canCheck;
+        set
+        {
+            if (_canCheck == value) return;
+            _canCheck = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CheckVisibility));
+        }
+    }
+
+    /// <summary>The application's aggregate export selection: checked, unchecked or mixed when null.</summary>
+    /// <remarks>
+    /// Changing this value only notifies the adapter; it does not enumerate, select or mutate leaves.
+    /// The application forwards changes to its operation owner and refreshes this aggregate after leaf changes.
+    /// </remarks>
+    public bool? IsChecked
+    {
+        get => _isChecked;
+        set
+        {
+            if (_isChecked == value) return;
+            _isChecked = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Hides the optional native check control without reserving space for groups that do not support it.</summary>
+    public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>The native chevron representing the application's current expansion intent.</summary>
     public string ExpansionGlyph => IsExpanded ? "\uE70D" : "\uE76C";

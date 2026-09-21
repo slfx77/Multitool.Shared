@@ -180,7 +180,8 @@ public sealed class PcmDecodedMediaDecoderTests
         finally { stream.AllowRead.TrySetResult(); }
         Assert.NotNull(retirement);
         await retirement.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-        Assert.Equal(new[] { "source", "first-lease", "second-lease" }, events);
+        Assert.Collection(events, item => Assert.Equal("source", item),
+            item => Assert.Equal("first-lease", item), item => Assert.Equal("second-lease", item));
         await decoder.DisposeAsync();
         Assert.Equal(1, first.DisposeCalls);
         Assert.Equal(1, second.DisposeCalls);
@@ -205,7 +206,7 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
         Assert.Equal(0, owner.DisposeCalls);
         Assert.Equal(1, stream.DisposeAttempts);
-        Assert.Equal(new[] { "source" }, events);
+        Assert.Equal("source", Assert.Single(events));
         Assert.True(stream.CanRead);
     }
 

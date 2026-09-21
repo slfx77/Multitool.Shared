@@ -42,6 +42,7 @@ public static class PngExporter
     /// <returns>Completion after the encoded file is closed and renamed into place.</returns>
     /// <exception cref="IOException">Encoding, writing or the final move fails; the previous destination remains intact.</exception>
     /// <exception cref="OperationCanceledException">Cancellation wins before the final file move.</exception>
+    /// <exception cref="AggregateException">Both encoding or publication and removal of the owned temporary file fail.</exception>
     public static Task SavePngAsync(DecodedImage image, string path, bool overwrite = true,
         CancellationToken cancellationToken = default)
     {
@@ -210,7 +211,7 @@ public static class PngExporter
         return transparent;
     }
 
-    /// <summary>Writes only a uniquely owned temporary path until the completed file can be committed.</summary>
+    /// <summary>Encodes borrowed pixels through the shared generated-content publisher.</summary>
     /// <param name="image">The borrowed normalized image.</param>
     /// <param name="path">The final destination.</param>
     /// <param name="overwrite">Whether the final rename may replace a completed file.</param>
@@ -218,25 +219,8 @@ public static class PngExporter
     /// <returns>Completion after committing the destination and removing any uncommitted temporary file.</returns>
     private static async Task SaveCoreAsync(DecodedImage image, string path, bool overwrite, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var output = Path.GetFullPath(path);
-        var directory = Path.GetDirectoryName(output)!;
-        Directory.CreateDirectory(directory);
-        var temporary = Path.Combine(directory, ".png-" + Guid.NewGuid().ToString("N") + ".tmp");
-        try
-        {
-            await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                             bufferSize: 65536, options: FileOptions.Asynchronous | FileOptions.SequentialScan))
-            {
-                await WriteAsync(image, stream, cancellationToken).ConfigureAwait(false);
-                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, output, overwrite);
-        }
-        finally
-        {
-            if (File.Exists(temporary)) File.Delete(temporary);
-        }
+        await StagedStreamExport.WriteGeneratedAsync(path,
+            (output, token) => WriteAsync(image, output, token), overwrite,
+            cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 }

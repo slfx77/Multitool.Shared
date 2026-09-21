@@ -98,6 +98,53 @@ public sealed class PngExporterTests
         Assert.Equal(original, pixels);
     }
 
+    /// <summary>A failure or cancellation while reading borrowed pixels preserves the destination and releases the staged file.</summary>
+    /// <param name="cancel">Whether pixel access cancels encoding instead of throwing a source failure.</param>
+    /// <returns>Completion after checking publication, temporary cleanup and retained pixel ownership.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PixelReadFailureDuringSavingPreservesOutputAndOwnership(bool cancel)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "multitool-png-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var token = TestContext.Current.CancellationToken;
+            var path = Path.Combine(root, "capture.png");
+            byte[] previous = [1, 2, 3];
+            await File.WriteAllBytesAsync(path, previous, token);
+            byte[] pixels = [17, 34, 51, 68];
+            var original = pixels.ToArray();
+            using var memory = new RgbaMipChainTestMemory(pixels);
+            var image = new DecodedImage(1, 1, memory.Memory);
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var failure = new InvalidOperationException("Synthetic borrowed-pixel failure.");
+            var accessedDuringStaging = false;
+            memory.WhenRead = () =>
+            {
+                accessedDuringStaging = Directory.GetFiles(root).Length == 2;
+                if (!cancel) throw failure;
+                cancellation.Cancel();
+                cancellation.Token.ThrowIfCancellationRequested();
+            };
+
+            if (cancel)
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                    PngExporter.SavePngAsync(image, path, cancellationToken: cancellation.Token));
+            else
+                Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    PngExporter.SavePngAsync(image, path, cancellationToken: cancellation.Token)));
+
+            Assert.True(accessedDuringStaging);
+            Assert.False(memory.IsDisposed);
+            Assert.Equal(original, pixels);
+            Assert.Equal(previous, await File.ReadAllBytesAsync(path, token));
+            Assert.Equal(path, Assert.Single(Directory.GetFiles(root)));
+        }
+        finally { RemoveFixture(root); }
+    }
+
     /// <summary>Additive-art baking keeps its brightest channel as alpha and encodes that alpha explicitly.</summary>
     [Fact]
     public void BrightnessConversionPreservesSaturatedColorAndMakesBlackTransparent()

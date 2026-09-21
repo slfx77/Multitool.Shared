@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.WinUI.Playback;
 public sealed class PreparedMediaInput : IAsyncDisposable
 {
     private readonly IAsyncDisposable[] _retainedOwners;
+    private readonly bool _disposeNativeSource;
+    private readonly object _retirementGate = new();
+    private Task? _retirement;
     private bool _disposed;
 
     /// <summary>Takes ownership of an already prepared source and a copy of its ordered retention list.</summary>
@@ -16,16 +19,39 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <param name="retainedOwners">Resources disposed in order after the source, for example a file followed by its source lease.</param>
     /// <exception cref="ArgumentNullException">The source, retention list, or one of its elements is null.</exception>
     public PreparedMediaInput(MediaSource source, params IAsyncDisposable[] retainedOwners)
+        : this(source, true, retainedOwners)
+    {
+    }
+
+    /// <summary>Assigns native-source retirement to this input or to its owning decoded bridge.</summary>
+    /// <param name="source">The source borrowed by the native player.</param>
+    /// <param name="disposeNativeSource">Whether this owner closes the source before retained resources.</param>
+    /// <param name="retainedOwners">Ordered owners of the source's prerequisites.</param>
+    private PreparedMediaInput(MediaSource source, bool disposeNativeSource, IAsyncDisposable[] retainedOwners)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(retainedOwners);
         foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
         Source = source;
+        _disposeNativeSource = disposeNativeSource;
         _retainedOwners = [.. retainedOwners];
     }
 
     /// <summary>The prepared source borrowed by the session's native player.</summary>
     public MediaSource Source { get; }
+
+    /// <summary>Connects a custom decoded session to the existing native playback owner without transcoding a file.</summary>
+    /// <param name="session">The owning decoder session aligned to its timeline origin with no consumed samples, transferred after successful native bridge creation.</param>
+    /// <param name="maximumBufferedSamples">The maximum samples retained by the attached native bridge.</param>
+    /// <param name="maximumBufferedBytes">The maximum logical payload bytes charged to queued and native in-flight samples, excluding allocator overhead.</param>
+    /// <returns>An input whose bridge closes native requests and drains decoding before releasing source prerequisites.</returns>
+    /// <remarks>The decoder session must own its source leases; do not attach dependent leases after the bridge as separately disposable owners. Failed native admission leaves session ownership with the caller.</remarks>
+    public static PreparedMediaInput FromDecoded(IDecodedMediaSession session, int maximumBufferedSamples = 8,
+        long maximumBufferedBytes = 128L * 1024 * 1024)
+    {
+        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes);
+        return new PreparedMediaInput(bridge.Source, false, [bridge]);
+    }
 
     /// <summary>Optionally opens an independent normalized decoder for the exact same retained source bytes.</summary>
     /// <remarks>The factory must never return a player-owned stream. It transfers a separate decoder and lease;
@@ -94,18 +120,34 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     }
 
     /// <summary>Releases the native source and every retained resource exactly once.</summary>
-    public async ValueTask DisposeAsync()
+    /// <returns>The same complete retirement for every caller, including any cleanup failures.</returns>
+    public ValueTask DisposeAsync()
     {
-        if (_disposed) return;
-        _disposed = true;
+        TaskCompletionSource completion;
+        lock (_retirementGate)
+        {
+            if (_retirement is not null) return new ValueTask(_retirement);
+            _disposed = true;
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _retirement = completion.Task;
+        }
+        _ = RetireAsync(completion);
+        return new ValueTask(completion.Task);
+    }
+
+    /// <summary>Reports cleanup only after the native source and every ordered owner have retired.</summary>
+    /// <param name="completion">The shared result registered before any owner can reenter disposal.</param>
+    private async Task RetireAsync(TaskCompletionSource completion)
+    {
         List<Exception>? failures = null;
-        try { Source.Dispose(); }
+        try { if (_disposeNativeSource) Source.Dispose(); }
         catch (Exception ex) { (failures ??= []).Add(ex); }
         foreach (var owner in _retainedOwners)
         {
             try { await owner.DisposeAsync(); }
             catch (Exception ex) { (failures ??= []).Add(ex); }
         }
-        if (failures is { Count: > 0 }) throw new AggregateException(failures);
+        if (failures is { Count: > 0 }) completion.TrySetException(new AggregateException(failures));
+        else completion.TrySetResult();
     }
 }

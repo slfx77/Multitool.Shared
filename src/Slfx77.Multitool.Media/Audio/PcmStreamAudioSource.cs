@@ -7,9 +7,10 @@ namespace Slfx77.Multitool.Media.Audio;
 /// <summary>Reads an adapter-identified PCM byte range into complete interleaved frames with bounded memory.</summary>
 /// <remarks>The stream starts at the first sample; it need not seek. Reads never consume bytes beyond the
 /// declared range. Reading and disposal are serialized. A failed or canceled underlying read is terminal
-/// because a forward-only stream may already have consumed part of a frame. Dispose and reopen to retry.
+/// because a forward-only stream may already have consumed part of a frame. Reopen such a source to retry;
+/// a seekable source can recover through an explicit successful seek to a complete sample frame.
 /// The caller owns the stream until construction succeeds, then this source owns it unless leaveOpen is set.</remarks>
-public sealed class PcmStreamAudioSource : IAudioSource
+public sealed class PcmStreamAudioSource : ISeekableAudioSource
 {
     /// <summary>The maximum encoded working buffer, independent of source duration and caller buffer size.</summary>
     public const int MaximumBufferBytes = 64 * 1024;
@@ -20,6 +21,7 @@ public sealed class PcmStreamAudioSource : IAudioSource
     private readonly int _frameBytes;
     private readonly byte[] _encoded;
     private readonly bool _leaveOpen;
+    private readonly long _dataOrigin;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private long _remainingFrames;
     private bool _disposed;
@@ -57,6 +59,8 @@ public sealed class PcmStreamAudioSource : IAudioSource
         if (byteLength % _frameBytes != 0)
             throw new ArgumentException("PCM data must contain complete interleaved frames.", nameof(byteLength));
         _encoded = new byte[MaximumBufferBytes - MaximumBufferBytes % _frameBytes];
+        SeekKind = stream.CanSeek ? DecodedMediaSeekKind.Indexed : DecodedMediaSeekKind.None;
+        _dataOrigin = stream.CanSeek ? stream.Position : 0;
         _stream = stream;
         _encoding = encoding;
         _leaveOpen = leaveOpen;
@@ -72,6 +76,47 @@ public sealed class PcmStreamAudioSource : IAudioSource
     public int Channels { get; }
     /// <summary>The exact frame count implied by the adapter's bounded PCM data range.</summary>
     public long? FrameCount { get; }
+
+    /// <summary>Indexed positioning when the original stream can seek; otherwise None.</summary>
+    public DecodedMediaSeekKind SeekKind { get; }
+
+    /// <summary>The next complete frame after the last successful read or seek.</summary>
+    public long FramePosition => FrameCount!.Value - Interlocked.Read(ref _remainingFrames);
+
+    /// <summary>Seeks within the captured PCM range without decoding or allocating intervening samples.</summary>
+    /// <param name="frameIndex">A complete frame from zero through the exclusive end of the range.</param>
+    /// <param name="cancellationToken">Cancels before seeking; an accepted cursor change completes synchronously.</param>
+    /// <returns>The exact next frame index.</returns>
+    /// <exception cref="NotSupportedException">The original stream is forward-only.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The index is outside the captured data range.</exception>
+    /// <exception cref="ObjectDisposedException">The source is already disposed.</exception>
+    /// <remarks>A successful seek also recovers a partial failed read. Failed underlying positioning leaves further reads unavailable until another seek succeeds.</remarks>
+    public async ValueTask<long> SeekAsync(long frameIndex, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(frameIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(frameIndex, FrameCount!.Value);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (SeekKind == DecodedMediaSeekKind.None) throw new NotSupportedException("The PCM source cannot seek.");
+            cancellationToken.ThrowIfCancellationRequested();
+            var position = checked(_dataOrigin + checked(frameIndex * _frameBytes));
+            try
+            {
+                _stream.Position = position;
+                _remainingFrames = FrameCount.Value - frameIndex;
+                _readFailure = null;
+                return frameIndex;
+            }
+            catch (Exception error)
+            {
+                _readFailure = error;
+                throw;
+            }
+        }
+        finally { _gate.Release(); }
+    }
 
     /// <summary>Reads at most one fixed-size encoded block and returns complete frames without clipping float samples.</summary>
     /// <param name="samples">Caller-owned memory with positive length divisible by Channels.</param>

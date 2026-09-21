@@ -1,0 +1,216 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Media.Playback;
+using Slfx77.Multitool.WinUI.Playback;
+using Slfx77.Multitool.WinUI.Shell;
+using Windows.Graphics;
+using Windows.Media.Playback;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Exercises custom decoded media through the actual stock native player and shared preview owner.</summary>
+/// <remarks>The launcher must enforce a process timeout. Polling observes native state and never advances a presentation clock.</remarks>
+internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
+{
+    private readonly string _reportPath;
+    private readonly ContentControl _root = new();
+    private readonly TextBlock _state = new() { Text = "Opening synthetic decoded media." };
+    private readonly NativeMediaPreview _preview = new() { Volume = 0 };
+    private readonly NativeMediaSession _media;
+    private readonly WindowLifetime _lifetime;
+    private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(45));
+    private readonly DecodedMediaProbeDecoder _first = new();
+    private readonly DecodedMediaProbeDecoder _second = new();
+    private readonly JsonArray _checks = [];
+    private readonly List<string> _failures = [];
+    private Task? _run;
+    private bool _completed;
+    private bool _released;
+
+    /// <summary>Reserves a new evidence file and mounts one production native preview with a single playback owner.</summary>
+    /// <param name="reportPath">A new JSON report path in an existing directory.</param>
+    public DecodedMediaProbeWindow(string reportPath)
+    {
+        _reportPath = Path.GetFullPath(reportPath);
+        using var reservation = File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        _media = new NativeMediaSession(_preview);
+        _media.Failed += OnMediaFailed;
+        var layout = new Grid { Padding = new Thickness(16), RowSpacing = 12 };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition());
+        layout.Children.Add(_state);
+        Grid.SetRow(_preview, 1);
+        layout.Children.Add(_preview);
+        _root.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        _root.VerticalContentAlignment = VerticalAlignment.Stretch;
+        _root.Content = layout;
+        Content = _root;
+        Title = "Decoded native media probe";
+        AutomationProperties.SetAutomationId(_state, "DecodedMediaProbe.State");
+        AutomationProperties.SetAutomationId(_preview, "DecodedMediaProbe.Preview");
+        AppWindow.Resize(new SizeInt32(720, 540));
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _root.Loaded += OnLoaded;
+        Closed += OnClosed;
+    }
+
+    /// <summary>Runs once after the native preview is mounted and then closes through the existing ownership coordinator.</summary>
+    /// <param name="sender">The mounted root.</param>
+    /// <param name="args">The real XAML Loaded notification.</param>
+    private async void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _root.Loaded -= OnLoaded;
+        _run = RunAsync();
+        await _run;
+        await _lifetime.CloseAsync();
+    }
+
+    /// <summary>Observes native sample delivery, elapsed playback, coordinated seeking, replacement and complete input retirement.</summary>
+    /// <returns>Completion of bounded checks, with failures retained for final evidence.</returns>
+    private async Task RunAsync()
+    {
+        try
+        {
+            await WaitForAsync(() => _preview.IsLoaded && _preview.IsPresentationActive, "Preview presentation activation");
+            await OpenAsync(_first);
+            var player = _media.Player ?? throw new InvalidOperationException("Native media owner did not adopt a player.");
+            await WaitForAsync(() => player.PlaybackSession.NaturalDuration > TimeSpan.Zero &&
+                _first.VideoReads > 0 && _first.AudioReads > 0, "Opening and both native sample streams");
+            Check("native-open", player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(3),
+                player.PlaybackSession.Position);
+            player.Play();
+            await WaitForAsync(() => player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(200), "Native playback clock advancement");
+            Check("native-clock", player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing,
+                player.PlaybackSession.Position);
+
+            player.Pause();
+            var seeks = _first.SeekCalls;
+            player.PlaybackSession.Position = TimeSpan.FromMilliseconds(1650);
+            player.Play();
+            await WaitForAsync(() => _first.SeekCalls > seeks &&
+                player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(1500), "Native explicit seek");
+            Check("explicit-seek", true, player.PlaybackSession.Position);
+
+            player.Pause();
+            seeks = _first.SeekCalls;
+            player.PlaybackSession.Position = TimeSpan.Zero;
+            player.Play();
+            await WaitForAsync(() => _first.SeekCalls > seeks &&
+                player.PlaybackSession.Position is var position && position >= TimeSpan.FromMilliseconds(100) &&
+                position < TimeSpan.FromSeconds(1), "Native replay from zero");
+            Check("replay", true, player.PlaybackSession.Position);
+
+            await OpenAsync(_second);
+            var replacement = _media.Player ?? throw new InvalidOperationException("Replacement native player was not adopted.");
+            await WaitForAsync(() => _second.VideoReads > 0 && _second.AudioReads > 0 &&
+                replacement.PlaybackSession.NaturalDuration > TimeSpan.Zero, "Replacement media opening");
+            Check("replacement-retired-first", !ReferenceEquals(player, replacement) && _first.DisposeCalls == 1,
+                replacement.PlaybackSession.Position);
+            var retiredReads = _first.VideoReads + _first.AudioReads;
+            replacement.Play();
+            await WaitForAsync(() => replacement.PlaybackSession.Position >= TimeSpan.FromMilliseconds(150), "Replacement native playback");
+            Check("retired-source-stays-idle", _first.VideoReads + _first.AudioReads == retiredReads && _first.LateCalls == 0,
+                replacement.PlaybackSession.Position);
+            await _media.ClearAsync();
+            Check("clear-drained-second", _second.DisposeCalls == 1 && _second.LateCalls == 0 && _media.Player is null, TimeSpan.Zero);
+            _completed = true;
+            _state.Text = "Decoded native media probe passed; closing.";
+        }
+        catch (Exception error) { ReportFailure(error); }
+    }
+
+    /// <summary>Transfers a bounded decoded session through the production prepared-input factory and native playback owner.</summary>
+    /// <param name="decoder">The synthetic adapter owned only after successful preparation.</param>
+    /// <returns>Completion of native player adoption.</returns>
+    private Task OpenAsync(DecodedMediaProbeDecoder decoder) => _media.ReplaceAsync(async token =>
+    {
+        token.ThrowIfCancellationRequested();
+        var session = new DecodedMediaSession(decoder, new DecodedMediaSessionLimits
+        {
+            MaximumVideoSampleBytes = 64 * 48 * 4, MaximumAudioFrames = 2048,
+            MaximumAudioSampleBytes = 2048 * sizeof(float), MaximumRetainedVideoSamples = 2,
+            MaximumRetainedAudioSamples = 2
+        });
+        try { return PreparedMediaInput.FromDecoded(session, maximumBufferedSamples: 6, maximumBufferedBytes: 256 * 1024); }
+        catch { await session.DisposeAsync(); throw; }
+    }, cancellationToken: _shutdown.Token);
+
+    /// <summary>Polls real native observations with a bounded deadline while allowing the dispatcher and native player to run.</summary>
+    /// <param name="ready">Read-only actual state predicate.</param>
+    /// <param name="description">The required state retained in timeout evidence.</param>
+    /// <returns>Completion when the state is observed, or the actual timeout/cancellation/failure.</returns>
+    private async Task WaitForAsync(Func<bool> ready, string description)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (!ready())
+        {
+            if (_failures.Count != 0) throw new InvalidOperationException(_failures[^1]);
+            if (elapsed.Elapsed > TimeSpan.FromSeconds(10)) throw new TimeoutException(description);
+            await Task.Delay(25, _shutdown.Token);
+        }
+    }
+
+    /// <summary>Records each actual native check and prevents a failed assertion from reaching accepted completion.</summary>
+    /// <param name="name">Stable invariant check identifier.</param>
+    /// <param name="passed">The observed condition.</param>
+    /// <param name="position">The native playback clock position observed with the condition.</param>
+    private void Check(string name, bool passed, TimeSpan position)
+    {
+        _checks.Add(new JsonObject { ["name"] = name, ["passed"] = passed, ["nativePositionTicks"] = position.Ticks });
+        if (!passed) throw new InvalidOperationException("Decoded media probe failed: " + name);
+    }
+
+    /// <summary>Retains actual native playback failures on the preview's dispatcher.</summary>
+    /// <param name="sender">The existing shared native playback owner.</param>
+    /// <param name="message">The original native failure description.</param>
+    private void OnMediaFailed(object? sender, string message) => ReportFailure(new InvalidOperationException(message));
+
+    /// <summary>Records a failed check or cleanup operation without suppressing it from final evidence.</summary>
+    /// <param name="error">The actual observed exception.</param>
+    private void ReportFailure(Exception error)
+    {
+        _failures.Add(error.ToString());
+        _state.Text = error.Message;
+    }
+
+    /// <summary>Cancels active observations and drains the native owner before retiring its mounted preview.</summary>
+    /// <returns>Completion of production player, bridge, decoder and control retirement.</returns>
+    private async Task ReleaseOwnersAsync()
+    {
+        _shutdown.Cancel();
+        if (_run is not null) await _run;
+        await _media.DisposeAsync();
+        _media.Failed -= OnMediaFailed;
+        _preview.Dispose();
+        _shutdown.Dispose();
+        _released = true;
+    }
+
+    /// <summary>Writes final observations only after the native window has actually closed.</summary>
+    /// <param name="sender">This probe's own window.</param>
+    /// <param name="args">The actual native closure notification.</param>
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        var failures = new JsonArray();
+        foreach (var failure in _failures) failures.Add(failure);
+        var report = new JsonObject
+        {
+            ["probe"] = "decoded-native-media", ["completed"] = _completed, ["released"] = _released,
+            ["windowClosed"] = true, ["passed"] = _completed && _released && _failures.Count == 0,
+            ["checks"] = _checks, ["firstDecoder"] = _first.Snapshot(), ["replacementDecoder"] = _second.Snapshot(),
+            ["failures"] = failures,
+            ["remainingGaps"] = new JsonArray("Rendered pixel readback", "Measured audio/video synchronization precision",
+                "Native failure injection", "Game codec and private-corpus parity")
+        };
+        File.WriteAllText(_reportPath, report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>Uses the same mounted window cleanup when the gallery application explicitly retires this probe.</summary>
+    /// <returns>The production window lifetime's existing shutdown operation.</returns>
+    public ValueTask DisposeAsync() => _lifetime.DisposeAsync();
+}

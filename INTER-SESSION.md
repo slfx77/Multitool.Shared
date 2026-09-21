@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `45a2483`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `a2e23d8`, Shared pin `45a2483` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `95852ac3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `a80be03`, Shared pin `95852ac3` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,31 +22,25 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 21, 2026
 
-- **Hierarchy and canvas increment integrated:** Shared
-  `45a24835547b4a083eee02d02a9e04b1fcd8a34c` and AWE
-  `a2e23d8259ed40f2ed3548cc98e62f2d274144cf` are committed and clean. AWE adopts
-  that exact pin. Existing `BrowserFilterController` has an additive cached-child/
-  expansion constructor; flat callers remain compatible. Search retains matching
-  ancestor context but respects collapsed presentation; iterative traversal retains
-  repeated occurrences and rejects cycles without partial publication. No source
-  I/O or expansion mutation is introduced into Shared.
-- AWE Models now binds one shared visible tile collection instead of its local
-  row/tile mirror. Expanding under a query filters children and preserves preview
-  focus/prepared exports. AWE-only `CanvasCommand` / `TextureExportOperation`
-  changes use existing Shared range streams and cancellable PNG publication,
-  retaining CLI names, partial successes and endpoint error classification.
-- Focused checks pass 44 Shared / 21 AWE with no skips. Locked portable builds
-  pass. The final exact-pin Windows GUI build passes with the existing 13 warnings
-  after resolving one new return-type suggestion. Native Models interaction,
-  wider corpus and other platforms remain open. [Working state](WORKING-STATE.md)
-  records exact source boundaries and receipts; next implementation is Levels'
-  remaining browser/search adoption.
-- Standalone effect framing at `2362b49`, persistent waveforms at `c691930`, decoded
-  media ownership at `fd4fc9a`, normal mapping at `c2bb244`, and requested thumbnail
-  statistics/pressure trimming at `20e4e2c` remain retained. BMT adoption stays
-  deliberate; foundation changed no BMT source, pin, section or staged work.
-  BMT's current validation/notice correction remains owned by its session; no
-  additional Shared action was requested.
+- **Levels increment integrated:** Shared `95852ac336161a5d93c903e596267fcec0a0955d`
+  and AWE `a80be0302a0f05a88b916387a503fc3a4dcaa5e8` are committed and clean.
+  AWE adopts that exact pin. Additive `BrowserFilterToolbar.InitializeSearch`
+  shares live search/filter captions without a gallery; existing callers stay
+  compatible. No BMT source or pin change is required.
+- AWE `LevelsTab` adopts shared search and checkbox categories. Logical preview
+  selection survives filtered-out rows, preserving preparation, camera, story/
+  layers and map focus. Its catalog and row types move to portable `Core/Browsing`
+  adapters with existing source classification and scenario identity retained.
+- Six focused cases pass with no skips. Final locked portable and Windows GUI
+  builds pass (24/13 existing warnings); three new analyzer suggestions from the
+  initial builds are fixed. Native interaction remains open while desktop tooling
+  is unavailable. Exact receipts/source are in [WORKING-STATE.md](WORKING-STATE.md).
+  Next code work is shared search adoption in AWE `ScenesTab` with map retention.
+- Models hierarchy/canvas `45a2483`, standalone effect framing `2362b49`, persistent
+  waveforms `c691930`, decoded media `fd4fc9a`, normal mapping `c2bb244` and thumbnail
+  statistics/pressure trimming `20e4e2c` remain retained. BMT owns its independent
+  validation, notices and deliberate adoption; no additional Shared action was
+  requested. Its source, pin, mailbox section and staged work remain untouched.
 - All M1–M6/TB1–TB6 gates remain active. No build, test or probe remains active;
   desktop is free. No pushes, releases or backups. Notification registration
   remains on main at `be7d8cf` / `326b598`.

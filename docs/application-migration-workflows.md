@@ -72,6 +72,13 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `a80be03` pins Shared `95852ac3` for Levels search and checkbox category
+filters. The shared toolbar now supports lists without a thumbnail selector;
+AWE retains logical preview selection independently of filtered rows and moves
+catalog discovery into its portable adapter. Six focused tests and both locked
+portable/Windows GUI builds pass. Interactive acceptance remains open; exact
+source, diagnostics and next Scenes adoption are in [WORKING-STATE.md](../WORKING-STATE.md).
+
 AWE `a2e23d8` pins Shared `45a2483` for cached hierarchical Models filtering.
 Shared owns search/ancestor/expansion projection; the local row-to-tile collection
 mirror is removed and container expansion retains preview focus. AWE canvas export

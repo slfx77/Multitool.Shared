@@ -23,7 +23,46 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Models hierarchy and bounded canvas export
+## Current checkpoint: Levels browser and retained preview selection
+
+Shared `95852ac336161a5d93c903e596267fcec0a0955d` and AWE
+`a80be0302a0f05a88b916387a503fc3a4dcaa5e8` are committed and clean. AWE pins
+that exact Shared commit. The application feature checkpoint is `61007f4`; the
+final commit resolves two null-check suggestions and one test-helper type suggestion.
+
+Shared `BrowserFilterToolbar.InitializeSearch` reuses live search/filter bindings
+without requiring a gallery or exposing unsupported thumbnail controls. Existing
+gallery initialization remains compatible, including unopened filter localization.
+AWE `LevelsTab` uses that toolbar, checkbox category filters and the existing
+`BrowserFilterController`. Logical preview selection is independent of visible
+rows: hiding the selected row retains source, preparation, camera, story/layers
+and map focus; restoring the filter restores the row selection. Source replacement
+clears the logical identity and retires the preview through its existing owners.
+
+AWE moves catalog discovery/classification and row types into matching
+`Core/Browsing/{LevelBrowserCatalog,LevelEntry,ContainerKind}.cs` files. Existing
+installed-root policy, scenario precedence, sky/prop classification, stream reads,
+ordering and original identities are retained. Search covers labels, paths, scenario
+identity and invariant shape identifiers. No new source or navigation owner exists.
+
+Six focused portable cases pass with no skips, exercising real synthetic OMT
+directories, malformed/shapeless entries, duplicate prop IDs, sequel scenario
+pairings, installed-root isolation, cancellation and category/search projection.
+Final locked portable and Windows GUI builds pass with 24 and 13 existing warnings,
+respectively; no diagnostics remain in changed files. Initial builds also passed
+but exposed the three suggestions corrected above. Receipts are
+`TestOutput/archive-waveform-20260914/LevelsBrowserAwe{Build,Tests,Gui}01` and `02`.
+The final `02` runs all use the exact final consumer and pin with clean source.
+
+No build, test or probe remains active. Interactive search/filter selection,
+keyboard, resizing and localization checks remain open because desktop interaction
+tooling is unavailable; compilation does not establish that acceptance. Next code
+work is shared search adoption in AWE `ScenesTab`, preserving map selection, layer
+state and preview focus. All M1–M6/TB1–TB6, broader corpus, platform and release
+gates remain active. BMT source/pin, other staged work and the existing license
+file deletion remain untouched. No pushes, releases or backups.
+
+## Preserved checkpoint: Models hierarchy and bounded canvas export
 
 Shared `45a24835547b4a083eee02d02a9e04b1fcd8a34c` and AWE
 `a2e23d8259ed40f2ed3548cc98e62f2d274144cf` are committed and clean; AWE pins
@@ -59,8 +98,8 @@ existing warnings. Receipts are `TestOutput/archive-waveform-20260914/HierarchyC
 
 No build, test or probe remains active. Native Models search/expansion, preview
 retention, keyboard and localization interaction remain acceptance work because
-this session has no desktop interaction runtime. Next implementation is Levels'
-remaining shared browser/search adoption. All M1–M6/TB1–TB6, broader corpus, platform
+this session has no desktop interaction runtime. Levels' subsequent shared browser
+adoption is recorded in the current checkpoint above. All M1–M6/TB1–TB6, broader corpus, platform
 and release gates remain active. No BMT changes, pushes, releases or backups.
 
 ## Preserved checkpoint: native standalone billboard and flipbook framing

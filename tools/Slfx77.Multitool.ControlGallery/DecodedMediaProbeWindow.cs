@@ -27,6 +27,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private readonly DecodedMediaProbeDecoder _second = new();
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
+    private readonly ConsoleTraceListener _diagnostics = new(useErrorStream: true);
     private Task? _run;
     private MediaPlaybackSession? _observedPlayback;
     private MediaPlayer? _observedPlayer;
@@ -68,6 +69,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private async void OnLoaded(object sender, RoutedEventArgs args)
     {
         _root.Loaded -= OnLoaded;
+        Trace.Listeners.Add(_diagnostics);
         _run = RunAsync();
         await _run;
         await _lifetime.CloseAsync();
@@ -266,6 +268,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
+        Trace.Listeners.Remove(_diagnostics);
+        _diagnostics.Dispose();
         var failures = new JsonArray();
         foreach (var failure in _failures) failures.Add(failure);
         var report = new JsonObject

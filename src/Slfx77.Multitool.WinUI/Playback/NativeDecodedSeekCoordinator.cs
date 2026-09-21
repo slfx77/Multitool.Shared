@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -64,7 +66,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Cancels retained Play even when native Starting has not yet announced a programmatic seek.</summary>
     public void Pause()
     {
+        TraceState("Pause-request");
         CancelIntent();
+        TraceState("Pause-recorded");
         _player.Pause();
     }
 
@@ -75,7 +79,9 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         if (!_session.CanSeek) throw new NotSupportedException("The native media source does not support seeking.");
         if (_source.Description.Duration is { } duration && position > duration) position = duration;
         var currentPosition = _session.Position;
-        var version = _source.StartingState?.Version ?? 0;
+        var starting = _source.StartingState;
+        var version = starting?.Version ?? 0;
+        TraceState("Seek-request", currentPosition, starting, $"requested={position.Ticks}; resume={resumePlayback}");
         long command;
         lock (_gate)
         {
@@ -96,12 +102,17 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                     ? new NativeDecodedPlayIntent(command, _preview.PresentationVersion, position) : null;
             }
         }
+        TraceState("Seek-recorded", currentPosition, starting, $"command={command}; requested={position.Ticks}");
         if (command == 0)
         {
             if (resumePlayback) Play();
             return;
         }
-        try { _session.Position = position; }
+        try
+        {
+            _session.Position = position;
+            TraceState("Seek-assigned", source: _source.StartingState, detail: $"command={command}; requested={position.Ticks}");
+        }
         catch
         {
             lock (_gate)
@@ -132,6 +143,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Associates received commands with the exact source request while preserving a newer programmatic target.</summary>
     private void OnStarting(DecodedMediaStreamSource sender, NativeDecodedStartingState state)
     {
+        TraceState("Starting-enter", source: state);
         lock (_gate)
         {
             if (_disposed) return;
@@ -146,25 +158,34 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             _completionActual = null;
             _seekPending = !first || ownCommand || _commandTarget is not null;
         }
+        TraceState("Starting-recorded", source: state);
     }
 
     /// <summary>Suppresses only a received stock Play whose native seek is incomplete; SDK deferrals cannot preserve that intent.</summary>
     private void OnPlayReceived(MediaPlaybackCommandManager sender, MediaPlaybackCommandManagerPlayReceivedEventArgs args)
     {
+        TraceState("StockPlay-enter");
         try
         {
             if (_preview.IsPresentationActive && HoldPlay()) args.Handled = true;
         }
         catch (ObjectDisposedException) { args.Handled = true; }
+        finally { TraceState("StockPlay-result"); }
     }
 
     /// <summary>Preserves the SDK Pause action while retiring any earlier retained Play.</summary>
-    private void OnPauseReceived(MediaPlaybackCommandManager sender, MediaPlaybackCommandManagerPauseReceivedEventArgs args) => CancelIntent();
+    private void OnPauseReceived(MediaPlaybackCommandManager sender, MediaPlaybackCommandManagerPauseReceivedEventArgs args)
+    {
+        TraceState("StockPause-enter");
+        CancelIntent();
+        TraceState("StockPause-result");
+    }
 
     /// <summary>Matches native completion to the current source target and rejects completions from an overlapping older seek.</summary>
     private void OnSeekCompleted(MediaPlaybackSession sender, object args)
     {
         var before = _source.StartingState;
+        TraceState("Completion-enter", source: before);
         TimeSpan position;
         try { position = _session.Position; }
         catch (Exception error)
@@ -174,39 +195,54 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             return;
         }
         var state = _source.StartingState;
-        if (before is null || state is null || state.ActualPosition is not { } actual ||
-            before.Version != state.Version || before.RequestedPosition != state.RequestedPosition ||
-            before.ActualPosition != actual) return;
-        long serial;
-        lock (_gate)
+        var decision = "incoherent-source";
+        try
         {
-            if (_disposed || _commandTarget is not null || state.Version != _sourceVersion ||
-                state.RequestedPosition != _target) return;
-            // Windows can finish a seek before asking for its target sample, including after another
-            // seek was superseded. Retain only completion observed at this already aligned target.
-            if (!state.IsReady && position != actual) return;
-            _completionObserved = true;
-            _completionActual = actual;
-            if (!state.IsReady) return;
-            _seekPending = false;
-            serial = _serial;
+            if (before is null || state is null || state.ActualPosition is not { } actual ||
+                before.Version != state.Version || before.RequestedPosition != state.RequestedPosition ||
+                before.ActualPosition != actual) return;
+            long serial;
+            lock (_gate)
+            {
+                decision = "owner-mismatch";
+                if (_disposed || _commandTarget is not null || state.Version != _sourceVersion ||
+                    state.RequestedPosition != _target) return;
+                // Windows can finish a seek before asking for its target sample, including after another
+                // seek was superseded. Retain only completion observed at this already aligned target.
+                decision = "native-position-mismatch";
+                if (!state.IsReady && position != actual) return;
+                _completionObserved = true;
+                _completionActual = actual;
+                decision = "waiting-target-sample";
+                if (!state.IsReady) return;
+                _seekPending = false;
+                serial = _serial;
+            }
+            decision = "queue-play";
+            QueuePlay(serial);
         }
-        QueuePlay(serial);
+        finally { TraceState("Completion-result", position, state, decision); }
     }
 
     /// <summary>Joins an early completion at the aligned target with that exact source version's target sample.</summary>
     private void OnReady(DecodedMediaStreamSource sender, NativeDecodedStartingState state)
     {
-        long serial;
-        lock (_gate)
+        var decision = "waiting-or-stale";
+        try
         {
-            if (_disposed || state.Version != _sourceVersion || _commandTarget is not null ||
-                state.RequestedPosition != _target || !state.IsReady ||
-                !_completionObserved || _completionActual != state.ActualPosition) return;
-            _seekPending = false;
-            serial = _serial;
+            long serial;
+            lock (_gate)
+            {
+                if (_disposed || state.Version != _sourceVersion || _commandTarget is not null ||
+                    state.RequestedPosition != _target || !state.IsReady ||
+                    !_completionObserved || _completionActual != state.ActualPosition) return;
+                _seekPending = false;
+                serial = _serial;
+            }
+            decision = "queue-play";
+            QueuePlay(serial);
         }
-        QueuePlay(serial);
+        finally { TraceState("Ready", source: state, detail: decision); }
     }
 
     /// <summary>Returns playback to the owning dispatcher without invoking native methods under a state lock.</summary>
@@ -218,34 +254,46 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Executes one still-current received intent after source readiness, native completion and pane checks.</summary>
     private void ReleasePlay(long serial)
     {
-        NativeDecodedPlayIntent? intent;
-        long version;
-        TimeSpan? actual;
-        lock (_gate)
-        {
-            if (_disposed || serial != _serial || _seekPending || !_completionObserved || _commandTarget is not null) return;
-            intent = _intent;
-            version = _sourceVersion;
-            actual = _completionActual;
-            if (intent is null || intent.Serial != serial || intent.Target != _target) return;
-        }
-        var state = _source.StartingState;
-        if (state is null || state.Version != version || state.RequestedPosition != intent.Target ||
-            state.ActualPosition != actual || !_source.IsStartingReady(version) || !_preview.IsPresentationActive ||
-            intent.PresentationVersion != _preview.PresentationVersion) return;
+        var decision = "owner-mismatch";
+        NativeDecodedStartingState? state = null;
+        TimeSpan? observedPosition = null;
+        MediaPlaybackState? observedState = null;
         try
         {
-            var playing = _session.PlaybackState == MediaPlaybackState.Playing;
-            if (!playing && _session.Position != actual) return;
+            NativeDecodedPlayIntent? intent;
+            long version;
+            TimeSpan? actual;
             lock (_gate)
             {
+                if (_disposed || serial != _serial || _seekPending || !_completionObserved || _commandTarget is not null) return;
+                intent = _intent;
+                version = _sourceVersion;
+                actual = _completionActual;
+                decision = "intent-mismatch";
+                if (intent is null || intent.Serial != serial || intent.Target != _target) return;
+            }
+            state = _source.StartingState;
+            decision = "source-or-presentation-mismatch";
+            if (state is null || state.Version != version || state.RequestedPosition != intent.Target ||
+                state.ActualPosition != actual || !_source.IsStartingReady(version) || !_preview.IsPresentationActive ||
+                intent.PresentationVersion != _preview.PresentationVersion) return;
+            observedState = _session.PlaybackState;
+            var playing = observedState == MediaPlaybackState.Playing;
+            if (!playing) observedPosition = _session.Position;
+            decision = "native-position-mismatch";
+            if (!playing && observedPosition != actual) return;
+            lock (_gate)
+            {
+                decision = "superseded-before-play";
                 if (_disposed || serial != _serial || _intent != intent || _seekPending ||
                     _sourceVersion != version || _completionActual != actual) return;
                 _intent = null;
             }
+            decision = playing ? "already-playing" : "invoke-play";
             if (!playing) _player.Play();
         }
-        catch (Exception error) { _reportFailure(error); }
+        catch (Exception error) { decision = "exception:" + error.GetType().Name; _reportFailure(error); }
+        finally { TraceState("ReleasePlay", observedPosition, state, $"serial={serial}; state={observedState}; decision={decision}"); }
     }
 
     /// <summary>Invalidates queued and retained Play without pretending the native seek itself has completed.</summary>
@@ -259,18 +307,30 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     }
 
     /// <summary>Cancels intent on explicit stock Stop or actual pane departure.</summary>
-    private void OnCancelIntent(object? sender, EventArgs args) => CancelIntent();
+    private void OnCancelIntent(object? sender, EventArgs args)
+    {
+        TraceState("Stop-or-departure-enter");
+        CancelIntent();
+        TraceState("Stop-or-departure-result");
+    }
 
     /// <summary>Prevents a late seek completion from restarting a failed player.</summary>
-    private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args) => CancelIntent();
+    private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
+    {
+        TraceState("MediaFailed-enter");
+        CancelIntent();
+        TraceState("MediaFailed-result");
+    }
 
     /// <summary>Retires completed playback intent without letting an older end notification cancel a new pending seek.</summary>
     private void OnMediaEnded(MediaPlayer sender, object args)
     {
+        TraceState("MediaEnded-enter");
         lock (_gate)
         {
             if (!_seekPending && _commandTarget is null) CancelIntent();
         }
+        TraceState("MediaEnded-result");
     }
 
     /// <summary>Rejects queued callbacks before detaching all borrowed source, player and pane events.</summary>
@@ -301,5 +361,24 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         try { detach(); }
         catch (Exception error) { (failures ??= []).Add(error); }
+    }
+
+    /// <summary>Records finite command state without reading native properties or holding the state lock during listener I/O.</summary>
+    private void TraceState(string name, TimeSpan? position = null,
+        NativeDecodedStartingState? source = null, string? detail = null)
+    {
+        string entry;
+        lock (_gate)
+        {
+            entry = string.Create(CultureInfo.InvariantCulture,
+                $"DecodedSeek ticks={Stopwatch.GetTimestamp()} thread={Environment.CurrentManagedThreadId} event={name} " +
+                $"version={_sourceVersion} target={_target.Ticks} commandTarget={_commandTarget?.Ticks} minimumVersion={_minimumVersion} " +
+                $"serial={_serial} pending={_seekPending} completed={_completionObserved} completionActual={_completionActual?.Ticks} " +
+                $"intentSerial={_intent?.Serial} intentTarget={_intent?.Target.Ticks} intentPresentation={_intent?.PresentationVersion} " +
+                $"disposed={_disposed} nativePosition={position?.Ticks} sourceVersion={source?.Version} " +
+                $"sourceRequested={source?.RequestedPosition.Ticks} sourceActual={source?.ActualPosition?.Ticks} " +
+                $"sourceReady={source?.IsReady} detail={detail}");
+        }
+        Trace.WriteLine(entry);
     }
 }

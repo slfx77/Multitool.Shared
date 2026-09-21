@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `9526033` pins Shared `c691930` for persistent per-channel waveforms in
+Audio, Archive and dialogue previews. Shared reuses one bounded storage engine
+for thumbnails and waveform envelopes, preserving the existing thumbnail format.
+Content/decoder/options identity is resolved after native playback admission;
+hits avoid PCM decoding and only successfully retired scans become persistent.
+Shared passes 154 affected cases (four filesystem-link privilege skips); AWE
+passes all 75 affected cases. Portable and exact Windows GUI builds pass (13 existing GUI warnings). Native interaction and other consumer/platform gates remain open.
+See [WORKING-STATE.md](../WORKING-STATE.md) for the source and acceptance boundary.
+
 Shared `a99f403` adds optional native grouped-gallery bank checks; AWE `f2e6f05`
 adopts them for independent Audio checked export through the existing shared
 recursive selection rules. Focused Shared/AWE checks pass 24/25 and the exact

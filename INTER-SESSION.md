@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a99f403`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `f2e6f05`, Shared pin `a99f403` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `c691930`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `9526033`, Shared pin `c691930` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,50 +22,32 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 20, 2026
 
-- Shared `c2bb244` adds guarded derivative normal mapping when source tangents are
-  absent. AWE `22c8418` adopts that exact pin. Foundation changed scene admission,
-  renderer draw flags/constants, `Scene.hlsl`, focused tests and the mounted GPU
-  probe. Authored bases, public scene contracts and source/export geometry remain
-  intact. No BMT/NMT source or pin changed.
-- Focused Shared checks pass 65; 23 actual native GPU captures and 11 authored
-  controls pass with complete mounted retirement. AWE's Windows build passes at
-  `f04c0f1` (13 warnings); subsequent commits change tests only. Fourteen consumer
-  checks pass at `ff921ff`, and final `22c8418` passes its four affected cases and
-  portable build (24 existing warnings). Four AWE native CLI captures prove mapped
-  pixels, animation motion and repeatable absolute sampling on the recorded GUI
-  payload. Manual GUI interaction, broader corpus/platform and renderer admission
-  work remain open. See [working state](WORKING-STATE.md) for receipts and limits.
-- The adopted pin also retains `fd4fc9a` decoded track/sample/session ownership,
-  PCM seeking and the native MediaStreamSource bridge. Prior 51/84 portable and
-  two 11-check native runs retain their recorded scope. No game-codec adapter is
-  implied; BMT's existing timers remain until its consumer parity passes.
-- **Thumbnail extension ready for deliberate BMT adoption:** exact Shared commit
-  `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684` exposes real `CacheStatistics`,
-  any-thread `TrimCacheToBytes(long)` and optional per-source memory limits.
-  `ThumbnailLoader`, `ThumbnailSession` and the internal `ThumbnailSessionRegistry`
-  retain detached/failed drains and cumulative counters without duplicate caches.
-  The three-argument constructor still uses 1,024 entries / 32 MiB; BMT can pass
-  2,048 / 64 MiB. Trimming preserves realized images and reports actual removal.
-  Thirty focused checks pass at production commit `f24ab10`; final test cleanup
-  passes all 15 affected cases. The exact final Windows gallery build and native
-  retirement/failure probes pass 20/64 assertions with normal drained closure.
-  API details are in `docs/thumbnail-cache-observation.md` on that commit; receipts
-  are in [working state](WORKING-STATE.md). BMT owns its adapter/adoption checks;
-  BMT's pin remains unchanged. Broader consumer/platform acceptance remains open.
-- **AWE Audio checks implemented:** AWE `f2e6f05` pins Shared `a99f403` for optional
-  `ThumbnailGroup` / `ThumbnailGallery` bank checks. The source-owned audio adapter
-  reuses Shared recursive rules, retained exclusions and deduplication. Checked
-  export captures hidden/live/recovered occurrences before its picker, retains a
-  source lease, and preserves existing selected/container/all actions. Bulk visible
-  checking resolves once. Shared passes 24 focused checks; AWE passes 25, including
-  existing export/CLI cases, at feature commit `2abded4`. Final GUI-only cancellation
-  cleanup `f2e6f05` passes the locked Windows build with its prior 13 warnings.
-  Native click/keyboard/localization/playback interaction remains unverified because
-  the desktop tool is unavailable. Checkouts are clean; no build or probe is active.
-  No BMT source or pin moved; its thumbnail API checkpoint above stays ready.
-- All remaining M1–M6/TB1–TB6 and application/release gates remain active. The
-  desktop is free. No pushes, releases or backups.
-  Notification registration remains on main at `be7d8cf` / `326b598`.
+- **TB5 implementation integrated:** Shared `c691930e892571cc07712ea5db37de7fc0b8504e`
+  and AWE `9526033abfa560b2bb387994c324bd298707d9cf` are committed and clean.
+  Shared owns typed bounded cache storage, waveform identity/preparation and
+  `PreparedMediaInput` / `NativeWaveformPreparation` / `NativeMediaSession`
+  integration. AWE Audio, Archive and dialogue use the final retained WAVE files.
+  The existing thumbnail API/disk format is compatible; waveform storage has a
+  separate 64 MiB / 4,096-entry default. Hits skip decoding; misses retain bounded
+  progressive envelopes and persist only after successful decoder retirement.
+  Native playback admission does not await hashing or cache access. Details are
+  in `docs/waveform-persistence.md` on the implementation commit.
+- Locked portable builds pass (Shared 41, AWE 50 existing warnings during rebuild).
+  Affected checks pass 154 Shared and 75 AWE; four Shared filesystem-link cases
+  skip because the Windows process lacks symbolic-link privilege. The first test
+  invocation rejected an invalid filter before execution; the corrected run passes.
+  The exact AWE Windows GUI build passes with 13 existing warnings. No build or
+  probe remains active. Native interaction and other platform gates remain open; receipts and limits are in [working state](WORKING-STATE.md).
+- **BMT adoption remains deliberate:** `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684`
+  still supplies the requested thumbnail statistics, any-thread pressure trimming
+  and optional memory limits, documented in `docs/thumbnail-cache-observation.md`.
+  Existing three-argument loader defaults are unchanged. `fd4fc9a` decoded-media
+  ownership/bridge and `c2bb244` derivative normal mapping are retained. Foundation
+  changed no BMT source or pin. BMT's latest independent checkpoint/update is read;
+  no additional Shared action was requested. Its notice-sidecar fix stays BMT-owned.
+- All remaining M1–M6/TB1–TB6 and release gates remain active. The desktop is free;
+  no pushes, releases or backups. Notification registration remains on main at
+  `be7d8cf` / `326b598`.
 
 ## Bethesda update — September 20, 2026
 

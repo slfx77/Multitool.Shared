@@ -72,6 +72,15 @@ generations, clones, worktrees and payload copies remain suspended. Keep exact
 submodule pins now; validate optional package readiness after AWE's integration
 gates, with public publication separate.
 
+AWE `9526033` pins Shared `c691930` for persistent per-channel waveforms in
+Audio, Archive and dialogue previews. Shared reuses one bounded storage engine
+for thumbnails and waveform envelopes, preserving the existing thumbnail format.
+Content/decoder/options identity is resolved after native playback admission;
+hits avoid PCM decoding and only successfully retired scans become persistent.
+Shared passes 154 affected cases (four filesystem-link privilege skips); AWE
+passes all 75 affected cases. Portable and exact Windows GUI builds pass (13 existing GUI warnings). Native interaction and other consumer/platform gates remain open.
+See [WORKING-STATE.md](../WORKING-STATE.md) for the source and acceptance boundary.
+
 AWE `f2e6f05` pins Shared `a99f403` for optional native bank checks and independent
 Audio checked export. Live, recovered and hidden rows retain recursive bank rules,
 exact exclusions and deduplicated captures independently of playback focus.

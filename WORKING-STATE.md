@@ -23,7 +23,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: independent AWE Audio export checks
+## Current increment: persistent waveform envelopes (TB5)
+
+Shared is committed and clean at `c691930e892571cc07712ea5db37de7fc0b8504e`.
+AWE `9526033abfa560b2bb387994c324bd298707d9cf` adopts that exact pin and is clean.
+BMT owns its separate checkpoint and adoption; foundation changed no BMT source or pin.
+
+Shared extracts the existing thumbnail quota/lease/recovery/eviction implementation
+into typed bounded storage, preserving the thumbnail public API and disk format.
+Final per-channel waveform envelopes have a separate 64 MiB / 4,096-entry default
+budget; the thumbnail budget remains 512 MiB. Checksums cover identity, metadata
+and peaks; corrupt entries become misses and allocations are bounded. Prepared
+media requests defer content hashing and cache access to the native waveform
+worker after playback admission. Hits skip PCM decoding; misses retain progressive
+publication and store only after successful decoder retirement. Input, decoder
+recipe and envelope options invalidate cache identity. A cold miss adds a bounded
+hash pass before scanning; neither pass blocks native playback admission.
+
+AWE Audio, Archive and dialogue adapters identify the actual retained original or
+loop-rendered WAVE. Active code is `Core/Caching`,
+`Media/Audio/AudioWaveformCache*`, `WinUI/Playback/{PreparedMediaInput,
+NativeMediaSession,NativeWaveformPreparation}`, and those four AWE adapter files.
+The implementation checkout's `docs/waveform-persistence.md` describes ownership,
+budgets, identity and adoption limits. No application-specific cache engine was added.
+
+Receipts: `TestOutput/archive-waveform-20260914/WaveformCache*`. Shared's locked
+portable build passes with 41 existing warnings and none in the changed code.
+The affected waveform, retirement and thumbnail storage checks pass 154, with
+four filesystem-link cases skipped because this Windows process lacks symbolic-
+link privilege. AWE's portable build passes with 50 existing warnings during a
+dependency rebuild; all 75 affected PCM, loop and preview cases pass with no skips.
+The first Shared test invocation rejected an invalid filter before executing tests;
+the corrected invocation passes. The exact consumer Windows GUI build passes with
+13 existing warnings and no new diagnostics. No build or probe remains active.
+Native interaction, broader source-replacement stress and other platforms remain
+explicit acceptance work. No complete AWE/TB5 migration is claimed; all remaining
+M1–M6/TB1–TB6 gates stay active. No new backup or publication.
+
+## Preserved checkpoint: independent AWE Audio export checks
 
 AWE is committed and clean at `f2e6f05726913b0593057a07c6595b3badc55b2d`, with
 exact Shared pin `a99f403355557422d4a94012f026e0e4ce82ee7a`; the implementation

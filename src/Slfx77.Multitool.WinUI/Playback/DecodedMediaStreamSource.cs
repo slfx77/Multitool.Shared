@@ -282,7 +282,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Completes native work outside the state lock before signaling that source prerequisites can retire.</summary>
     private void FinishRequest(NativeDecodedMediaRequest request)
     {
-        try { request.Complete(); }
+        try { request.Dispose(); }
         catch (Exception error) { ReportFailure(error); }
         lock (_gate)
         {

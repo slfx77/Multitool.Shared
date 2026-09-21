@@ -28,6 +28,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
     private Task? _run;
+    private MediaPlaybackSession? _observedPlayback;
+    private int _nativeSeekCompletions;
     private bool _completed;
     private bool _released;
 
@@ -78,6 +80,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             await WaitForAsync(() => _preview.IsLoaded && _preview.IsPresentationActive, "Preview presentation activation");
             await OpenAsync(_first);
             var player = _media.Player ?? throw new InvalidOperationException("Native media owner did not adopt a player.");
+            _observedPlayback = player.PlaybackSession;
+            _observedPlayback.SeekCompleted += OnNativeSeekCompleted;
             await WaitForAsync(() => player.PlaybackSession.NaturalDuration > TimeSpan.Zero &&
                 _first.VideoReads > 0 && _first.AudioReads > 0, "Opening and both native sample streams");
             Check("native-open", player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(3),
@@ -89,21 +93,27 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
 
             player.Pause();
             var seeks = _first.SeekCalls;
+            var nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
             player.PlaybackSession.Position = TimeSpan.FromMilliseconds(1650);
             player.Play();
             await WaitForAsync(() => _first.SeekCalls > seeks &&
-                player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(1500), "Native explicit seek");
+                Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
+                player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing &&
+                player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(1750), "Native explicit seek and resumed clock");
             Check("explicit-seek", true, player.PlaybackSession.Position);
 
             player.Pause();
             seeks = _first.SeekCalls;
+            nativeSeeks = Volatile.Read(ref _nativeSeekCompletions);
             player.PlaybackSession.Position = TimeSpan.Zero;
             player.Play();
             await WaitForAsync(() => _first.SeekCalls > seeks &&
+                Volatile.Read(ref _nativeSeekCompletions) > nativeSeeks &&
                 player.PlaybackSession.Position is var position && position >= TimeSpan.FromMilliseconds(100) &&
                 position < TimeSpan.FromSeconds(1), "Native replay from zero");
             Check("replay", true, player.PlaybackSession.Position);
 
+            StopObservingSeeks();
             await OpenAsync(_second);
             var replacement = _media.Player ?? throw new InvalidOperationException("Replacement native player was not adopted.");
             await WaitForAsync(() => _second.VideoReads > 0 && _second.AudioReads > 0 &&
@@ -149,7 +159,14 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
         while (!ready())
         {
             if (_failures.Count != 0) throw new InvalidOperationException(_failures[^1]);
-            if (elapsed.Elapsed > TimeSpan.FromSeconds(10)) throw new TimeoutException(description);
+            if (elapsed.Elapsed > TimeSpan.FromSeconds(10))
+            {
+                var player = _media.Player;
+                throw new TimeoutException($"{description}; state={player?.PlaybackSession.PlaybackState}, " +
+                    $"position={player?.PlaybackSession.Position}, firstVideo={_first.VideoReads}, " +
+                    $"firstAudio={_first.AudioReads}, firstSeeks={_first.SeekCalls}, " +
+                    $"nativeSeekCompletions={Volatile.Read(ref _nativeSeekCompletions)}.");
+            }
             await Task.Delay(25, _shutdown.Token);
         }
     }
@@ -169,6 +186,20 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     /// <param name="message">The original native failure description.</param>
     private void OnMediaFailed(object? sender, string message) => ReportFailure(new InvalidOperationException(message));
 
+    /// <summary>Counts native completion separately from the decoder accepting a new seek target.</summary>
+    /// <param name="sender">The native session used by the first decoded input.</param>
+    /// <param name="args">The native completion notification.</param>
+    private void OnNativeSeekCompleted(MediaPlaybackSession sender, object args) =>
+        Interlocked.Increment(ref _nativeSeekCompletions);
+
+    /// <summary>Detaches completion observation before the corresponding native player retires.</summary>
+    private void StopObservingSeeks()
+    {
+        if (_observedPlayback is not { } session) return;
+        _observedPlayback = null;
+        session.SeekCompleted -= OnNativeSeekCompleted;
+    }
+
     /// <summary>Records a failed check or cleanup operation without suppressing it from final evidence.</summary>
     /// <param name="error">The actual observed exception.</param>
     private void ReportFailure(Exception error)
@@ -183,6 +214,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     {
         _shutdown.Cancel();
         if (_run is not null) await _run;
+        StopObservingSeeks();
         await _media.DisposeAsync();
         _media.Failed -= OnMediaFailed;
         _preview.Dispose();
@@ -202,6 +234,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
         {
             ["probe"] = "decoded-native-media", ["completed"] = _completed, ["released"] = _released,
             ["windowClosed"] = true, ["passed"] = _completed && _released && _failures.Count == 0,
+            ["nativeSeekCompletions"] = Volatile.Read(ref _nativeSeekCompletions),
             ["checks"] = _checks, ["firstDecoder"] = _first.Snapshot(), ["replacementDecoder"] = _second.Snapshot(),
             ["failures"] = failures,
             ["remainingGaps"] = new JsonArray("Rendered pixel readback", "Measured audio/video synchronization precision",

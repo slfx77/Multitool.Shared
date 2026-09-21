@@ -1,7 +1,7 @@
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns cancellation and completion of one native sample or Starting deferral.</summary>
-internal sealed class NativeDecodedMediaRequest
+internal sealed class NativeDecodedMediaRequest : IDisposable
 {
     private readonly object _gate = new();
     private readonly CancellationTokenSource _cancellation;
@@ -51,7 +51,7 @@ internal sealed class NativeDecodedMediaRequest
     }
 
     /// <summary>Completes the deferral and releases cancellation exactly once, including on native failure.</summary>
-    public void Complete()
+    public void Dispose()
     {
         Action? complete;
         bool cleanup;

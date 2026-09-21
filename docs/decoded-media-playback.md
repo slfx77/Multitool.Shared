@@ -73,13 +73,15 @@ The native probe checks replay, overlapping targets, immediate Pause and departu
 it does not establish every codec's seek behavior.
 
 Native samples receive independent copied buffers. Reservations cover pending and
-submitted samples, with separate audio/video capacity to prevent starvation.
-The byte limit covers logical decoded payloads and native copies; pooled-array
-rounding and allocator/native framework overhead are additional bounded costs,
-not a process working-set guarantee.
-`Processed` releases an attached sample's reservation. After native closure,
-Windows may retain its private buffers; shutdown detaches tracking without waiting
-for notifications for samples Windows discarded. Decoder requests and their
+submitted samples in the active seek generation, with separate audio/video capacity
+to prevent starvation. The byte limit covers those logical decoded payloads and
+native copies; pooled-array rounding, allocator/framework overhead and native copies
+temporarily retained after a seek or closure are additional costs. It is not a hard
+process working-set guarantee.
+`Processed` releases an attached sample's reservation. Explicit seeks and native
+closure detach tracking for discarded samples without waiting for notifications
+Windows may not deliver. Windows retains ownership of its private buffers; they
+are never reused. Decoder requests and their
 deferrals drain before decoder inputs retire. No timeout permits early lease
 release. `Failure` retains the original error; decoder errors are not reported as
 normal end of stream.

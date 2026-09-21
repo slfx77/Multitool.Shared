@@ -160,7 +160,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("Starting-enter", source: state);
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed || state.Version <= _sourceVersion) return;
             var first = !_hasStarted;
             _hasStarted = true;
             var ownCommand = _commandTarget == state.RequestedPosition && state.Version >= _minimumVersion;

@@ -10,10 +10,11 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <remarks>
 /// The initially selected track descriptors are fixed. Changing tracks requires a newly prepared input.
 /// Every native sample receives a private buffer; decoded owners are never exposed to Windows. Count and
-/// logical-byte reservations include submitted samples until Processed while attached. Pool bucket rounding,
-/// decoder scratch space, object overhead and garbage-collection timing are outside that logical budget.
-/// Windows may retain its own
-/// private copies after closure; shutdown does not wait for Processed on discarded samples or reuse them.
+/// logical-byte reservations include submitted samples until Processed within the active seek generation.
+/// An explicit start retires tracking for discarded samples; Windows may retain those independent buffers
+/// after a seek or closure without reporting Processed. They are never reused. Those deferred native copies,
+/// pool bucket rounding, decoder scratch space, object overhead and garbage-collection timing are outside
+/// the active-generation logical budget; it is not a hard process-memory limit.
 /// </remarks>
 public sealed class DecodedMediaStreamSource : IAsyncDisposable
 {
@@ -113,8 +114,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Creates the common native bridge, taking session ownership only when construction succeeds.</summary>
     /// <param name="session">An exclusively owned session with all selected tracks aligned at TimelineOrigin and no samples consumed.
     /// The first native zero start preserves that warmed state; callers must reset or seek an already consumed session before adoption.</param>
-    /// <param name="maximumSamples">Maximum decoded, converted and in-flight sample reservations.</param>
-    /// <param name="maximumBytes">Maximum reserved logical sample bytes, including decoded data and its native copy; allocator overhead is additional.</param>
+    /// <param name="maximumSamples">Maximum decoded, converted and active-generation in-flight sample reservations.</param>
+    /// <param name="maximumBytes">Maximum reserved logical sample bytes, including decoded data and its native copy;
+    /// allocator overhead and native copies retained after a seek or closure are additional.</param>
     /// <returns>The owning bridge, disposed after its player detaches.</returns>
     /// <exception cref="NotSupportedException">The selected track is unsupported.</exception>
     public static DecodedMediaStreamSource Create(IDecodedMediaSession session,
@@ -230,6 +232,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         MediaStreamSourceStartingRequestDeferral? deferral = null;
         NativeDecodedMediaRequest[] obsolete = [];
+        KeyValuePair<MediaStreamSample, NativeMediaBufferReservation>[] discarded = [];
         NativeDecodedMediaRequest? request;
         var position = args.Request.StartPosition;
         Task previousReady;
@@ -245,12 +248,21 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             {
                 _version++;
                 obsolete = [.. _requests];
+                discarded = [.. _submitted];
+                _submitted.Clear();
                 _videoReady = _video is null;
                 _audioReady = _audio is null;
                 announced = _startingState = new NativeDecodedStartingState(_version, position.Value, null, false);
             }
             request = AddRequest(() => deferral?.Complete());
             if (position is not null && request is not null) _ready = request.Completion.Task;
+        }
+        if (announced is not null)
+        {
+            var retirementFailure = RetireSubmittedSamples(discarded);
+            System.Diagnostics.Trace.WriteLine(FormattableString.Invariant(
+                $"DecodedSeek Starting-retired version={announced.Version} samples={discarded.Length}"));
+            if (retirementFailure is not null) ReportFailure(retirementFailure);
         }
         if (request is null) { ReportRequestLimit(); return; }
         try
@@ -468,7 +480,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
     }
 
-    /// <summary>Releases capacity only after Windows reports that this private sample buffer is no longer needed.</summary>
+    /// <summary>Releases current-generation capacity when Windows reports that its private buffer is no longer needed.</summary>
     private void OnSampleProcessed(MediaStreamSample sender, object args)
     {
         NativeMediaBufferReservation? reservation;
@@ -534,12 +546,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             submitted = [.. _submitted];
             _submitted.Clear();
         }
-        foreach (var entry in submitted)
-        {
-            try { entry.Key.Processed -= OnSampleProcessed; }
-            catch (Exception error) { closeFailure = closeFailure is null ? error : new AggregateException(closeFailure, error); }
-            finally { entry.Value.Dispose(); }
-        }
+        if (RetireSubmittedSamples(submitted) is { } retirementFailure)
+            closeFailure = Combine(closeFailure, retirementFailure);
         _lifetime.Dispose();
         if (closeFailure is not null)
         {
@@ -548,6 +556,22 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
         try { await _session.DisposeAsync().ConfigureAwait(false); }
         catch (Exception error) { ReportFailure(error); throw; }
+    }
+
+    /// <summary>Retires discarded sample accounting without reusing buffers still independently owned by Windows.</summary>
+    /// <remarks>Seek and closure can discard samples without Processed notifications. Call outside the state lock
+    /// after removing their tracking entries; native event removal can reenter source callbacks.</remarks>
+    private Exception? RetireSubmittedSamples(
+        KeyValuePair<MediaStreamSample, NativeMediaBufferReservation>[] submitted)
+    {
+        Exception? failure = null;
+        foreach (var entry in submitted)
+        {
+            try { entry.Key.Processed -= OnSampleProcessed; }
+            catch (Exception error) { failure = Combine(failure, error); }
+            finally { entry.Value.Dispose(); }
+        }
+        return failure;
     }
 
     /// <summary>Preserves both failures when independent native retirement steps fail.</summary>

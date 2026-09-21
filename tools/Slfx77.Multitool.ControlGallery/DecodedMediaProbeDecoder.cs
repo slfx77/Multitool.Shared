@@ -10,7 +10,7 @@ internal sealed class DecodedMediaProbeDecoder : IDecodedMediaDecoder
     private static readonly int[] FrameMilliseconds = [0, 100, 250, 500, 600, 750, 1000, 1100, 1250,
         1500, 1600, 1750, 2000, 2100, 2250, 2500, 2600, 2750, 3000];
     private readonly byte[] _pixels = new byte[64 * 48 * 4];
-    private readonly ConcurrentQueue<(long Requested, long Actual)> _seeks = new();
+    private readonly ConcurrentQueue<(long Requested, long Actual, int VideoReads, int AudioReads)> _seeks = new();
     private long _audioFrame;
     private int _videoFrame;
     private int _videoReads;
@@ -100,7 +100,7 @@ internal sealed class DecodedMediaProbeDecoder : IDecodedMediaDecoder
         var actual = TimeSpan.FromMilliseconds(FrameMilliseconds[_videoFrame]);
         _audioFrame = MediaSampleTime.ToFrame(actual, 48000);
         Array.Fill(_pixels, (byte)0xA7);
-        _seeks.Enqueue((request.Position.Ticks, (Description.TimelineOrigin + actual).Ticks));
+        _seeks.Enqueue((request.Position.Ticks, (Description.TimelineOrigin + actual).Ticks, VideoReads, AudioReads));
         return ValueTask.FromResult(new DecodedMediaPosition(Description.TimelineOrigin + actual, Selection));
     }
 
@@ -117,8 +117,9 @@ internal sealed class DecodedMediaProbeDecoder : IDecodedMediaDecoder
     public JsonObject Snapshot()
     {
         var seeks = new JsonArray();
-        foreach (var (requested, actual) in _seeks)
-            seeks.Add(new JsonObject { ["requestedTicks"] = requested, ["actualTicks"] = actual });
+        foreach (var (requested, actual, videoReads, audioReads) in _seeks)
+            seeks.Add(new JsonObject { ["requestedTicks"] = requested, ["actualTicks"] = actual,
+                ["videoReadsBeforeSeek"] = videoReads, ["audioReadsBeforeSeek"] = audioReads });
         return new JsonObject
         {
             ["videoReads"] = VideoReads, ["audioReads"] = AudioReads, ["disposeCalls"] = DisposeCalls,

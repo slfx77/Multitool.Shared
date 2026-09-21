@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 20, 2026. The completion goal is active. All six milestones,
+Updated September 21, 2026. The completion goal is active. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -23,7 +23,47 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: persistent waveform envelopes (TB5)
+## Current checkpoint: native standalone billboard and flipbook framing
+
+Shared `2362b4912675f392627812c63d5060a3e8fb637a` and AWE
+`2abca4c084a3bb3ee12ec975a4b4a8e72b7eb3db` are committed and clean; AWE pins
+that exact Shared commit. Foundation changed no BMT source or pin.
+
+Shared `ScenePresentationWorkspace.HasPreviewGeometry` / `MeasurePreviewBounds`
+frames ordinary world geometry first, then effect-only selected non-sky indexed
+geometry. All flipbook frames contribute; conservative billboard bounds include
+nested pivots and nonuniform scale. Existing world-only bounds remain compatible.
+AWE Models, imported GLB and thumbnail adapters use the policy, and the preview
+profile changes to invalidate old thumbnails. Shared default native capture uses
+it too. AWE's explicit legacy CLI capture-composition adapter remains intact.
+Implementation details are in `docs/standalone-effect-framing.md` on the Shared
+implementation checkout. Existing unsupported rendering capabilities still decline.
+
+Focused checks pass 41 Shared and 95 AWE with no skips. The first Shared run exposed
+three new fixture errors (invalid empty triangle indices and exact midpoint equality
+across outward Float32 rounding); the corrected fixtures pass with exact rendered-
+vertex containment checks retained. AWE's 95 cases ran at `0e9ef02` / `9ec400a`;
+the final commits change only those Shared tests and the consumer pin. Locked
+portable builds pass (41 Shared / 50 AWE existing warnings). The final exact-pin
+Windows GUI build passes with 39 warnings: 17 SharpGLTF, nine Shared and the existing
+13 application warnings; none are in changed files.
+
+Five actual native AWE CLI captures pass with normal process exit. Synthetic
+billboards remain visible from automatic and side cameras; a two-frame flipbook
+changes from red to green, preserves the expected relative size, and returns to
+byte-identical PNG output at time zero. Both fixtures contain distant unselected
+geometry; sky geometry is excluded. Receipts and pixel measurements are under
+`TestOutput/archive-waveform-20260914/StandaloneEffects*`. These captures verify
+consumer admission and effect rendering with the existing CLI composition policy;
+they do not exercise interactive viewer/thumbnail lifecycle or Shared's default
+capture framing. The latter bounds are covered by the focused portable checks.
+
+No build or probe remains active. Next AWE acceptance includes native preview and
+thumbnail interaction for these effects when desktop tooling is available; remaining
+AWE extraction and M1–M6/TB1–TB6 implementation continue independently. Wider corpus,
+other platforms and release gates remain open. No pushes, releases or backups.
+
+## Preserved checkpoint: persistent waveform envelopes (TB5)
 
 Shared is committed and clean at `c691930e892571cc07712ea5db37de7fc0b8504e`.
 AWE `9526033abfa560b2bb387994c324bd298707d9cf` adopts that exact pin and is clean.

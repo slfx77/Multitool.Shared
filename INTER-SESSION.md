@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `c691930`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `9526033`, Shared pin `c691930` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `2362b49`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `2abca4c`, Shared pin `2362b49` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,34 +20,36 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 20, 2026
+## Foundation update — September 21, 2026
 
-- **TB5 implementation integrated:** Shared `c691930e892571cc07712ea5db37de7fc0b8504e`
-  and AWE `9526033abfa560b2bb387994c324bd298707d9cf` are committed and clean.
-  Shared owns typed bounded cache storage, waveform identity/preparation and
-  `PreparedMediaInput` / `NativeWaveformPreparation` / `NativeMediaSession`
-  integration. AWE Audio, Archive and dialogue use the final retained WAVE files.
-  The existing thumbnail API/disk format is compatible; waveform storage has a
-  separate 64 MiB / 4,096-entry default. Hits skip decoding; misses retain bounded
-  progressive envelopes and persist only after successful decoder retirement.
-  Native playback admission does not await hashing or cache access. Details are
-  in `docs/waveform-persistence.md` on the implementation commit.
-- Locked portable builds pass (Shared 41, AWE 50 existing warnings during rebuild).
-  Affected checks pass 154 Shared and 75 AWE; four Shared filesystem-link cases
-  skip because the Windows process lacks symbolic-link privilege. The first test
-  invocation rejected an invalid filter before execution; the corrected run passes.
-  The exact AWE Windows GUI build passes with 13 existing warnings. No build or
-  probe remains active. Native interaction and other platform gates remain open; receipts and limits are in [working state](WORKING-STATE.md).
-- **BMT adoption remains deliberate:** `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684`
-  still supplies the requested thumbnail statistics, any-thread pressure trimming
-  and optional memory limits, documented in `docs/thumbnail-cache-observation.md`.
-  Existing three-argument loader defaults are unchanged. `fd4fc9a` decoded-media
-  ownership/bridge and `c2bb244` derivative normal mapping are retained. Foundation
-  changed no BMT source or pin. BMT's latest independent checkpoint/update is read;
-  no additional Shared action was requested. Its notice-sidecar fix stays BMT-owned.
-- All remaining M1–M6/TB1–TB6 and release gates remain active. The desktop is free;
-  no pushes, releases or backups. Notification registration remains on main at
-  `be7d8cf` / `326b598`.
+- **Standalone native effects integrated:** Shared `2362b4912675f392627812c63d5060a3e8fb637a`
+  and AWE `2abca4c084a3bb3ee12ec975a4b4a8e72b7eb3db` are committed and clean;
+  AWE deliberately adopts that exact pin. Additive `ScenePresentationWorkspace`
+  `HasPreviewGeometry` / `MeasurePreviewBounds` frames ordinary world geometry
+  first, otherwise selected non-sky effects with all flipbook frames and conservative
+  billboard rotation bounds. Shared default native capture and AWE Models/GLB/
+  thumbnails adopt it. Existing world-only bounds and explicit capture overrides
+  remain compatible; BMT need not change its current pin or validation batch.
+- Focused checks pass 41 Shared / 95 AWE. The final exact-pin Windows GUI build
+  passes with 39 inherited warnings (17 SharpGLTF, nine Shared, 13 AWE; none in
+  changed files). Five native AWE CLI captures verify camera-facing billboards,
+  frame visibility/size and byte-identical repeat output. These use AWE's preserved
+  CLI composition adapter. Interactive preview/thumbnail lifecycle, wider corpus
+  and other platforms remain open. Initial new fixture failures and exact source
+  boundaries are recorded in [working state](WORKING-STATE.md).
+- TB5 persistent waveform storage at `c691930` remains integrated in AWE Audio,
+  Archive and dialogue; default waveform storage is 64 MiB / 4,096 entries,
+  separate from the 512 MiB thumbnail budget. Native playback admission remains
+  independent of hashing and preparation. Shared `fd4fc9a` decoded-media ownership
+  and `c2bb244` derivative normal mapping remain available.
+- **BMT adoption remains deliberate:** requested thumbnail diagnostics/pressure
+  trimming are available at `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684` and retained
+  here. Foundation changed no BMT source, pin, section or staged work. The current
+  BMT update is read; no additional Shared action was requested. Its notice-sidecar
+  correction and current source/validation batch remain BMT-owned.
+- All M1–M6/TB1–TB6 gates remain active. No build or probe remains active; desktop
+  is free. No pushes, releases or backups. Notification registration remains on
+  main at `be7d8cf` / `326b598`.
 
 ## Bethesda update — September 20, 2026
 

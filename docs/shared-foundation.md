@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `2abca4c` pins Shared `2362b49` for native standalone billboard/flipbook
+previews and thumbnails. Shared adds conservative selected effect bounds while
+preserving ordinary-world framing; all flipbook frames contribute and sky stays
+excluded. Preview cache identity changes. Focused checks pass 41 Shared / 95 AWE;
+the final Windows GUI build and five native consumer CLI captures pass. Existing
+CLI camera composition stays intact. Interactive preview/thumbnail lifecycle and
+wider fidelity gates remain open; [WORKING-STATE.md](../WORKING-STATE.md) records
+exact source boundaries, initial fixture corrections and retained receipts.
+
 AWE `9526033` pins Shared `c691930` for persistent per-channel waveforms in
 Audio, Archive and dialogue previews. Shared reuses one bounded storage engine
 for thumbnails and waveform envelopes, preserving the existing thumbnail format.

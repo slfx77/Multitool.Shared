@@ -9,7 +9,7 @@ using DisplayLocalization = Slfx77.Multitool.WinUI.Localization.Localization;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
-/// <summary>Combines native search, view selection and contextual checkbox content in one compact browser row.</summary>
+/// <summary>Combines native search, optional view selection and contextual checkbox content in one compact browser row.</summary>
 /// <remarks>The caller owns filtering and filter-content localization. All access occurs on the owning UI thread.
 /// Source replacement and navigation never reset the query or recreate the gallery.</remarks>
 public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
@@ -67,6 +67,19 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <summary>Forwards recoverable workflow-setting failures from the existing shared view selector.</summary>
     public event EventHandler<Exception>? SettingsFailed;
 
+    /// <summary>Connects live search and filter captions once for a native list without thumbnail view controls.</summary>
+    /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="InvalidOperationException">The toolbar was already configured in either mode.</exception>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
+    /// <remarks>No gallery or view settings are acquired. The current query and application-owned filter controls
+    /// remain intact, and display-language changes update captions even before the filter flyout first opens.</remarks>
+    public void InitializeSearch(LocalizationController localization)
+    {
+        InitializeCaptions(localization);
+        ViewSelector.Visibility = Visibility.Collapsed;
+    }
+
     /// <summary>Connects the retained gallery and live shared captions once, optionally restoring its view preference.</summary>
     /// <param name="gallery">The existing browser presentation controlled by the view buttons.</param>
     /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
@@ -80,6 +93,18 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(gallery);
+        InitializeCaptions(localization);
+        await ViewSelector.InitializeAsync(gallery, localization, settings);
+    }
+
+    /// <summary>Configures both toolbar modes through the same live bindings without rewriting search or filter state.</summary>
+    /// <param name="localization">The window-owned caption and detached-content localization controller.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="InvalidOperationException">Either toolbar mode was already initialized.</exception>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
+    private void InitializeCaptions(LocalizationController localization)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(localization);
         if (_localization is not null) throw new InvalidOperationException("The browser filter toolbar is already configured.");
         _localization = localization;
@@ -91,7 +116,6 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(FiltersHeading, TextBlock.TextProperty, "Browser.Filters", localization);
         DisplayLocalization.SetContext(FiltersHost, localization);
         if (Filters is { } filters) DisplayLocalization.SetContext(filters, localization);
-        await ViewSelector.InitializeAsync(gallery, localization, settings);
     }
 
     /// <summary>Binds a shared caption directly to a retained target, including unopened flyout content.</summary>

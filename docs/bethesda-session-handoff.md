@@ -17,7 +17,7 @@ The Shared/AWE session owns the Shared implementation branch and AWE migration. 
 
 | Location | Observed state | Use |
 | --- | --- | --- |
-| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Committed `work/bmt-material-preparation-20260912` at `3abd7ae5`, with deliberately adopted Shared gitlink `88326240d9603a2092886934eed6d63275fdbcf7`; application-owned Shadowkey fidelity and PSP authored-mip work is in progress; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
+| `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Committed `work/bmt-material-preparation-20260912` at `f6290ffe`, with deliberately adopted Shared gitlink `88326240d9603a2092886934eed6d63275fdbcf7`; application-owned Shadowkey pack/native preview integration is in progress; DDXConv `805ef26b605be360ff0ca25aa9a54435be51bcfe` | **Current committed BMT implementation and resume location.** Reuse this existing worktree. |
 | `C:/dev/Multitool/BethesdaMultitool` | `main`, `c94ac2f1c18922919a231f689238bb768e427191`; 255 status entries, including 107 untracked entries | Preserve the primary working tree and index. Its nested Shared checkout is clean at `2d498be3`, but the current index does **not** contain a Shared gitlink. Modified `.gitmodules` is not a committed pin. |
 | `C:/dev/Multitool/Multitool.Shared/.worktrees/Xbox360MemoryCarver` | Older detached `c94ac2f1`; 213 status entries, including 79 untracked entries | Historical dirty implementation snapshot. Its nested Shared `.git` points through an obsolete `Xbox360MemoryCarver` path and Git cannot open it. Do not use it for current builds or silently repair/reset it. |
 
@@ -46,10 +46,21 @@ Windows profiler/GUI/publish and native capture remain pending. Linux evidence
 executes Windows-built portable binaries in WSL over NTFS; no Linux source build
 or publish is claimed. The old PSP fixture lookup failure is resolved.
 
-Active application files are ShadowkeyNeutralSceneAdapter and its fidelity tests,
-RwPspTexture and authored-mip tests/source reviews. Recheck current status and the
-canonical mailbox before builds. Legacy production export dispatch and the full
-M1–M6/TB1–TB6 program remain active.
+The following checkpoint is `f6290ffe`: PSP authored mips and Shadowkey neutral
+fidelity. Its [receipt](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/validation/travels-fidelity-20260920.md)
+records 54/54 zero-skip cases on Windows and Ubuntu WSL, a locked portable build
+with zero application warnings and 71 inherited test warnings, exact original
+Shadowkey counts (193 carried / 33 declined / 11 empty) and eight independently
+verified authored PSP mip levels. Both earlier Shadowkey baseline runs also passed.
+
+Active application files now include ShadowkeyPackPreviewSource, AssetBrowserTab
+pack-slot/native UI and lifecycle, ShadowkeyNativePresentation, Explore/MainWindow
+graphics ownership, Windows reference/locks and focused tests/docs. Reviewed source
+changes are applied; their compilation, tests and actual native/GUI acceptance
+remain pending. Source replacement is serialized and native disposal failure keeps
+its window prerequisites retained; the pinned presenter cannot retry disposal.
+Recheck status and the canonical mailbox before builds. Legacy NIF production
+export dispatch and the full M1–M6/TB1–TB6 program remain active.
 
 ## First work and current boundaries
 

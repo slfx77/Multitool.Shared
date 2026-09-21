@@ -25,6 +25,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     private bool _seekPending;
     private bool _completionObserved;
     private TimeSpan? _completionActual;
+    private long _issuedCommand;
+    private TimeSpan _issuedTarget;
+    private bool _issuedStandalone;
+    private bool _provisionalCompletion;
     private bool _disposed;
 
     /// <summary>Attaches command and source observation before a player receives its source.</summary>
@@ -93,6 +97,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             else
             {
                 command = ++_serial;
+                _issuedCommand = command;
+                _issuedTarget = position;
+                _issuedStandalone = !_seekPending && _commandTarget is null;
+                _provisionalCompletion = false;
                 _seekPending = true;
                 _completionObserved = false;
                 _completionActual = null;
@@ -122,6 +130,8 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                     _intent = null;
                     _commandTarget = null;
                     _seekPending = false;
+                    _issuedStandalone = false;
+                    _provisionalCompletion = false;
                 }
             }
             throw;
@@ -151,6 +161,12 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             _hasStarted = true;
             var ownCommand = _commandTarget == state.RequestedPosition && state.Version >= _minimumVersion;
             if (ownCommand) _commandTarget = null;
+            if (state.Version >= _minimumVersion &&
+                (state.Version != _minimumVersion || state.RequestedPosition != _issuedTarget))
+            {
+                _issuedStandalone = false;
+                _provisionalCompletion = false;
+            }
             if (_commandTarget is null && _intent?.Target != state.RequestedPosition) _intent = null;
             _sourceVersion = state.Version;
             _target = state.RequestedPosition;
@@ -195,24 +211,29 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             return;
         }
         var state = _source.StartingState;
-        var decision = "incoherent-source";
+        var provisional = RecordProvisionalCompletion(position, state);
+        var decision = provisional ? "standalone-command-completion" : "incoherent-source";
         try
         {
+            if (provisional && _source.StartingState is { IsReady: true } ready) OnReady(_source, ready);
             if (before is null || state is null || state.ActualPosition is not { } actual ||
                 before.Version != state.Version || before.RequestedPosition != state.RequestedPosition ||
-                before.ActualPosition != actual) return;
+                before.ActualPosition != actual)
+                return;
             long serial;
             lock (_gate)
             {
-                decision = "owner-mismatch";
+                decision = provisional ? "owner-waiting-standalone-marker" : "owner-mismatch";
                 if (_disposed || _commandTarget is not null || state.Version != _sourceVersion ||
                     state.RequestedPosition != _target) return;
                 // Windows can finish a seek before asking for its target sample, including after another
                 // seek was superseded. Retain only completion observed at this already aligned target.
-                decision = "native-position-mismatch";
-                if (!state.IsReady && position != actual) return;
+                decision = provisional ? "standalone-command-completion" : "native-position-mismatch";
+                if (!state.IsReady && position != actual)
+                    return;
                 _completionObserved = true;
                 _completionActual = actual;
+                _provisionalCompletion = false;
                 decision = "waiting-target-sample";
                 if (!state.IsReady) return;
                 _seekPending = false;
@@ -234,8 +255,15 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             lock (_gate)
             {
                 if (_disposed || state.Version != _sourceVersion || _commandTarget is not null ||
-                    state.RequestedPosition != _target || !state.IsReady ||
-                    !_completionObserved || _completionActual != state.ActualPosition) return;
+                    state.RequestedPosition != _target || !state.IsReady) return;
+                if (!_completionObserved && _provisionalCompletion && _issuedStandalone &&
+                    state.Version == _minimumVersion && state.RequestedPosition == _issuedTarget)
+                {
+                    _completionObserved = true;
+                    _completionActual = state.ActualPosition;
+                    _provisionalCompletion = false;
+                }
+                if (!_completionObserved || _completionActual != state.ActualPosition) return;
                 _seekPending = false;
                 serial = _serial;
             }
@@ -243,6 +271,23 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             QueuePlay(serial);
         }
         finally { TraceState("Ready", source: state, detail: decision); }
+    }
+
+    /// <summary>Retains a completion preceding source alignment only for one standalone, explicitly issued native command.</summary>
+    /// <remarks>Windows does not identify completed source generations. An overlapping command cannot use this inference.
+    /// Pause invalidates Play intent separately; the observed operation completion still allows that paused seek to retire.</remarks>
+    private bool RecordProvisionalCompletion(TimeSpan position, NativeDecodedStartingState? state)
+    {
+        lock (_gate)
+        {
+            if (_disposed || !_seekPending || !_issuedStandalone || _issuedCommand == 0 || position != _issuedTarget ||
+                state is { } current && (current.Version > _minimumVersion ||
+                    current.Version == _minimumVersion && current.RequestedPosition != _issuedTarget)) return false;
+            if (_commandTarget != _issuedTarget &&
+                (_sourceVersion != _minimumVersion || _target != _issuedTarget)) return false;
+            _provisionalCompletion = true;
+            return true;
+        }
     }
 
     /// <summary>Returns playback to the owning dispatcher without invoking native methods under a state lock.</summary>
@@ -311,6 +356,12 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         TraceState("Stop-or-departure-enter");
         CancelIntent();
+        lock (_gate)
+        {
+            _commandTarget = null;
+            _issuedStandalone = false;
+            _provisionalCompletion = false;
+        }
         TraceState("Stop-or-departure-result");
     }
 
@@ -374,6 +425,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 $"DecodedSeek ticks={Stopwatch.GetTimestamp()} thread={Environment.CurrentManagedThreadId} event={name} " +
                 $"version={_sourceVersion} target={_target.Ticks} commandTarget={_commandTarget?.Ticks} minimumVersion={_minimumVersion} " +
                 $"serial={_serial} pending={_seekPending} completed={_completionObserved} completionActual={_completionActual?.Ticks} " +
+                $"issuedCommand={_issuedCommand} issuedTarget={_issuedTarget.Ticks} standalone={_issuedStandalone} provisional={_provisionalCompletion} " +
                 $"intentSerial={_intent?.Serial} intentTarget={_intent?.Target.Ticks} intentPresentation={_intent?.PresentationVersion} " +
                 $"disposed={_disposed} nativePosition={position?.Ticks} sourceVersion={source?.Version} " +
                 $"sourceRequested={source?.RequestedPosition.Ticks} sourceActual={source?.ActualPosition?.Ticks} " +

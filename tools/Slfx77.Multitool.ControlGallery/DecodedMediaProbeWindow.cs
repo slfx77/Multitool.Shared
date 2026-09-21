@@ -146,6 +146,17 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
                 replayPosition < TimeSpan.FromSeconds(1), "Native replay after end of stream");
             Check("replay-after-end", true, player.PlaybackSession.Position);
 
+            _media.Seek(TimeSpan.FromSeconds(2), resumePlayback: true);
+            _preview.Visibility = Visibility.Collapsed;
+            await WaitForAsync(() => !_preview.IsPresentationActive &&
+                player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
+                player.PlaybackSession.Position == TimeSpan.Zero, "Pane departure stops and resets native playback");
+            _preview.Visibility = Visibility.Visible;
+            await WaitForAsync(() => _preview.IsPresentationActive, "Retained preview presentation restored");
+            await Task.Delay(150, _shutdown.Token);
+            Check("departure-cancels-pending-resume", player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
+                player.PlaybackSession.Position == TimeSpan.Zero, player.PlaybackSession.Position);
+
             StopObservingPlayback();
             await OpenAsync(_second);
             var replacement = _media.Player ?? throw new InvalidOperationException("Replacement native player was not adopted.");

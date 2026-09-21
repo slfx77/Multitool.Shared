@@ -62,6 +62,13 @@ Pause, Stop, pane departure, source replacement and shutdown cancel pending resu
 intent. A borrowed `Player` remains available for observations; raw `Player.Play()`
 calls cannot express that ownership and may be dropped during a paused native seek.
 
+Native seek completion and source Starting/sample readiness can arrive in either
+order. A standalone owner command retains an early completion until its matching
+source target is ready. Overlapping seeks must still match the current source and
+actual position; Windows does not supply a seek identifier in its completion event.
+The native probe checks replay, overlapping targets, immediate Pause and departure;
+it does not establish every codec's seek behavior.
+
 Native samples receive independent copied buffers. Reservations cover pending and
 submitted samples, with separate audio/video capacity to prevent starvation.
 The byte limit covers logical decoded payloads and native copies; pooled-array
@@ -94,4 +101,5 @@ codec fidelity, rendered-pixel equality or precise audio/video synchronization.
 
 Windows API references: [MediaStreamSource](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsource),
 [sample Processed](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsample.processed),
-and [source Closed](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsource.closed).
+[source Closed](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsource.closed),
+and [native seek completion](https://learn.microsoft.com/en-us/uwp/api/windows.media.playback.mediaplaybacksession.seekcompleted).

@@ -43,8 +43,14 @@ and locally checked. Never move another session's branch or submodule underneath
   Shared action is requested. Its source, pin, mailbox section and index remain owned
   by that session. Preserve its user-visible published window during reconnection.
 - All M1–M6/TB1–TB6 gates remain active. No foundation build, test or probe is
-  running. No pushes, releases or backups. Notification registration remains on
-  main at `be7d8cf` / `326b598`.
+  running. No pushes, releases or backups.
+- **Notification self-delivery repaired:** the maintained watcher now excludes
+  each recipient's own update section and checkpoint row. Ordinary owned edits
+  notify only the other role. For shared protocol edits, use the author-aware
+  `tools/scripts/inter_session.py publish --input DRAFT --expected-sha256 HASH`
+  command from the registered root; it suppresses self-delivery and rejects
+  stale drafts. See [notification instructions](docs/inter-session-coordination.md).
+  This changes coordination only; no consumer source or pin was moved.
 
 ## Bethesda update — September 20, 2026
 

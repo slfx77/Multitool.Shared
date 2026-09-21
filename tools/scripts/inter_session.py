@@ -7,9 +7,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -17,6 +19,31 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCUMENT = ROOT / "INTER-SESSION.md"
 STATE_DIR = ROOT / "TestOutput" / "inter-session"
 ROLES = ("foundation", "bethesda")
+ROUTING = "peer-v1"
+
+
+def notification_hashes(content):
+    """Hash peer and common text for each role, excluding its own update and checkpoint row.
+
+    Section ownership follows the canonical level-two Foundation/Bethesda update
+    headings. Unowned text reaches both roles; publish supplies explicit authorship
+    for changes to that text. Blank lines and platform line endings are immaterial.
+    """
+    lines = {role: [] for role in ROLES}
+    owner = None
+    for line in content.decode("utf-8-sig").splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            update = re.match(r"^(foundation|bethesda) update(?:\s|$)", heading[1], re.IGNORECASE)
+            owner = update[1].lower() if update else None
+        row = re.match(r"^\|\s*`(foundation|bethesda)`\s*\|", line, re.IGNORECASE)
+        line_owner = row[1].lower() if row else owner
+        if line.strip():
+            for role in ROLES:
+                if role != line_owner:
+                    lines[role].append(line)
+    return {role: hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+            for role, parts in lines.items()}
 
 
 @contextmanager
@@ -92,32 +119,93 @@ class Relay:
                 raise ValueError("The two roles must name distinct sessions")
             content = self.document.read_bytes()
             digest = hashlib.sha256(content).hexdigest()
-            data["recipients"][role] = {"thread": thread, "hash": digest}
+            hashes = notification_hashes(content)
+            self.migrate(data, digest, hashes)
+            data["recipients"][role] = {"thread": thread, "hash": hashes[role],
+                                        "document_hash": digest, "routing": ROUTING}
             if data.get("observed_hash") != digest:
                 data.update(observed_hash=digest, observed_at=self.clock())
-            if all(item["hash"] == digest for item in data["recipients"].values()):
+            if all(item["hash"] == hashes[name] for name, item in data["recipients"].items()):
                 data["last_check"] = {"at": self.clock(), "result": "unchanged", "hash": digest}
         return content.decode("utf-8-sig")
 
+    @staticmethod
+    def migrate(data, digest, hashes):
+        """Upgrade acknowledged legacy receipts without replaying old notifications.
+
+        An older, unmatched receipt remains pending because its original contents
+        cannot be reconstructed safely from a digest.
+        """
+        for role, recipient in data["recipients"].items():
+            if recipient.get("routing") != ROUTING:
+                if recipient["hash"] == digest:
+                    recipient.update(hash=hashes[role], document_hash=digest)
+                recipient["routing"] = ROUTING
+
+    def publish(self, thread, content, expected_hash):
+        """Atomically publish a registered author's edit and acknowledge only that author.
+
+        The expected full-document digest prevents replacing a newer peer update.
+        Invalid UTF-8, an unknown session or a stale digest leaves the file unchanged.
+        The watcher retains normal debounce and retry handling for the other role.
+        """
+        thread = str(uuid.UUID(thread))
+        hashes = notification_hashes(content)
+        digest = hashlib.sha256(content).hexdigest()
+        with self.state() as data:
+            role = next((name for name, item in data["recipients"].items()
+                         if item["thread"] == thread), None)
+            if role is None:
+                raise ValueError("Only a registered root session may publish")
+            current = self.document.read_bytes()
+            current_hash = hashlib.sha256(current).hexdigest()
+            if current_hash != expected_hash:
+                raise ValueError("Canonical handoff changed; reread it and reapply your edit")
+            self.migrate(data, current_hash, notification_hashes(current))
+            if current != content:
+                temporary = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=self.document.parent,
+                                                     prefix=self.document.name + ".", suffix=".tmp",
+                                                     delete=False) as output:
+                        temporary = Path(output.name)
+                        output.write(content)
+                    if self.document.read_bytes() != current:
+                        raise ValueError("Canonical handoff changed; reread it and reapply your edit")
+                    temporary.replace(self.document)
+                finally:
+                    if temporary is not None:
+                        temporary.unlink(missing_ok=True)
+            recipient = data["recipients"][role]
+            recipient.update(hash=hashes[role], document_hash=digest, acknowledged_at=self.clock())
+            recipient.pop("error", None)
+            recipient.pop("retry_at", None)
+            if data.get("observed_hash") != digest:
+                data.update(observed_hash=digest, observed_at=self.clock())
+        return digest
+
     def dispatch(self):
-        """Debounce changed contents and advance each recipient's hash only after a successful queue."""
+        """Notify each role of peer/common changes, retaining failed deliveries for retry."""
         with self.state() as data:
             now = self.clock()
             try:
-                digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
-            except OSError as error:
+                content = self.document.read_bytes()
+                digest = hashlib.sha256(content).hexdigest()
+                hashes = notification_hashes(content)
+            except (OSError, UnicodeError) as error:
                 description = str(error)[:300]
                 if data.get("last_check", {}).get("error") != description:
                     data["last_check"] = {"at": now, "result": "file unavailable", "error": description}
                     data.pop("observed_hash", None)
                 return "file unavailable"
+            self.migrate(data, digest, hashes)
             if digest != data.get("observed_hash"):
                 data.update(observed_hash=digest, observed_at=now)
             result = "unchanged"
             attempted = False
             if not data["recipients"]:
                 result = "no recipients registered"
-            elif all(item["hash"] == digest for item in data["recipients"].values()):
+            elif all(item["hash"] == hashes[role] for role, item in data["recipients"].items()):
                 pass
             elif now - data["observed_at"] < self.debounce:
                 result = "debouncing"
@@ -126,12 +214,12 @@ class Relay:
                     if role not in data["recipients"]:
                         continue
                     recipient = data["recipients"][role]
-                    if recipient["hash"] == digest:
+                    if recipient["hash"] == hashes[role]:
                         continue
                     if now < recipient.get("retry_at", 0):
                         result = "retry pending"
                         continue
-                    message = (f"INTER-SESSION.md changed (sha256 {digest}). "
+                    message = (f"INTER-SESSION.md has a peer or shared update (sha256 {digest}). "
                                f"Read the canonical handoff at {self.document}. "
                                f"You are the registered {role} session; use the current file contents.")
                     try:
@@ -141,7 +229,7 @@ class Relay:
                         recipient.update(error=str(error)[:300], attempted_at=now, retry_at=now + 30)
                         result = "retry pending"
                     else:
-                        recipient.update(hash=digest, delivered_at=now)
+                        recipient.update(hash=hashes[role], document_hash=digest, delivered_at=now)
                         recipient.pop("error", None)
                         recipient.pop("retry_at", None)
                         if result != "retry pending":
@@ -241,6 +329,10 @@ def main():
     registration = commands.add_parser("register", help="Register one role and print the current canonical handoff")
     registration.add_argument("--role", choices=ROLES, required=True)
     registration.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
+    publication = commands.add_parser("publish", help="Publish an edit without notifying its registered author")
+    publication.add_argument("--input", type=Path, required=True)
+    publication.add_argument("--expected-sha256", required=True)
+    publication.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
     for command in ("start", "stop", "status", "check", "dispatch", "watch"):
         commands.add_parser(command)
     args = parser.parse_args()
@@ -250,6 +342,12 @@ def main():
             if not args.thread:
                 parser.error("--thread or CODEX_THREAD_ID is required")
             print(relay.register(args.role, args.thread), end="")
+        elif args.command == "publish":
+            if not args.thread:
+                parser.error("--thread or CODEX_THREAD_ID is required")
+            if args.input.resolve() == DOCUMENT.resolve():
+                parser.error("--input must be a draft file, not the canonical handoff")
+            print(relay.publish(args.thread, args.input.read_bytes(), args.expected_sha256))
         elif args.command == "status":
             print(json.dumps({"document": str(DOCUMENT), "running": running(STATE_DIR), **relay.status()}, indent=2))
         elif args.command in ("check", "dispatch"):

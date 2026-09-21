@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("inter_session", Path(__file__).with_name("inter_session.py"))
 relay = importlib.util.module_from_spec(SPEC)
@@ -14,6 +17,23 @@ sys.modules[SPEC.name] = relay
 SPEC.loader.exec_module(relay)
 
 THREADS = ("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222")
+
+
+def role_document(foundation_row="Foundation owns shared work", bethesda_row="Bethesda owns app work",
+                  foundation_update="Foundation is ready", bethesda_update="Bethesda is ready",
+                  shared="Use the current canonical handoff"):
+    """Represent the actual role table, independent update sections and shared protocol."""
+    return ("# Inter-session coordination\n\n"
+            "| Role | Ownership |\n| --- | --- |\n"
+            f"| `foundation` | {foundation_row} |\n"
+            f"| `bethesda` | {bethesda_row} |\n\n"
+            "## Foundation update — current\n"
+            f"{foundation_update}\n"
+            "### Foundation detail\nFoundation details remain owned by Foundation.\n\n"
+            "## Bethesda update — current\n"
+            f"{bethesda_update}\n"
+            "### Bethesda detail\nBethesda details remain owned by Bethesda.\n\n"
+            f"## Shared protocol\n{shared}\n")
 
 
 class RelayTests(unittest.TestCase):
@@ -46,6 +66,18 @@ class RelayTests(unittest.TestCase):
         destination.write_bytes(contents.encode("utf-8"))
         if replace:
             destination.replace(self.document)
+        self.relay.dispatch()
+
+    def register_structured(self):
+        """Baseline both recipients against a small real-shaped coordination document."""
+        self.document.write_bytes(role_document().encode("utf-8"))
+        self.register_both()
+        self.messages.clear()
+        self.attempts.clear()
+
+    def settle(self):
+        """Advance the injected clock to the debounce boundary without sleeping."""
+        self.now += 2
         self.relay.dispatch()
 
     def test_exact_roles_and_registration_validation(self):
@@ -141,6 +173,177 @@ class RelayTests(unittest.TestCase):
         self.assertEqual([thread for thread, _ in self.attempts].count(THREADS[1]), 2)
         self.relay.dispatch()
         self.assertEqual(len(self.attempts), 3)
+
+    def test_owned_sections_notify_only_the_peer_in_both_directions(self):
+        for index, role in enumerate(relay.ROLES):
+            with self.subTest(author=role):
+                self.register_structured()
+                content = role_document(**{f"{role}_update": f"{role} finished another task"})
+                content = content.replace(f"{role.title()} details remain owned by {role.title()}.",
+                                          "An owned nested heading changed too.")
+                self.change(content)
+                self.assertEqual(self.messages, [])
+                self.settle()
+                self.assertEqual([thread for thread, _ in self.messages], [THREADS[1 - index]])
+                self.settle()
+                self.assertEqual(len(self.attempts), 1)
+
+    def test_owned_table_rows_notify_only_the_peer_in_both_directions(self):
+        for index, role in enumerate(relay.ROLES):
+            with self.subTest(author=role):
+                self.register_structured()
+                self.change(role_document(**{f"{role}_row": "Changed ownership and handoff status"}))
+                self.settle()
+                self.assertEqual([thread for thread, _ in self.messages], [THREADS[1 - index]])
+
+    def test_mixed_owned_edits_restart_debounce_and_notify_both(self):
+        self.register_structured()
+        self.change(role_document(foundation_update="Foundation finished"), replace=True)
+        self.now += 1
+        self.change(role_document(foundation_update="Foundation finished", bethesda_update="Bethesda finished"),
+                    replace=True)
+        self.now += 1
+        self.relay.dispatch()
+        self.assertEqual(self.messages, [])
+        self.now += 1
+        self.relay.dispatch()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREADS)
+        self.settle()
+        self.assertEqual(len(self.attempts), 2)
+
+    def test_shared_protocol_after_owned_sections_notifies_both(self):
+        self.register_structured()
+        self.change(role_document(shared="The common handoff protocol changed"))
+        self.settle()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREADS)
+
+    def test_failed_peer_retry_survives_followup_updates_from_both_roles(self):
+        self.register_structured()
+        self.failures.add(THREADS[1])
+        self.change(role_document(foundation_update="Foundation first update"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.attempts], [THREADS[1]])
+        self.assertEqual(self.messages, [])
+
+        self.now += 1
+        self.change(role_document(foundation_update="Foundation second update"))
+        self.settle()
+        self.assertEqual(len(self.attempts), 1)
+        self.change(role_document(foundation_update="Foundation second update", bethesda_update="Bethesda own update"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[0]])
+        self.failures.clear()
+        self.now += 30
+        self.relay.dispatch()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREADS)
+        self.assertEqual([thread for thread, _ in self.attempts].count(THREADS[0]), 1)
+        self.assertEqual([thread for thread, _ in self.attempts].count(THREADS[1]), 2)
+        self.settle()
+        self.assertEqual(len(self.attempts), 3)
+
+    def test_line_endings_and_blank_lines_do_not_notify(self):
+        self.register_structured()
+        self.change(role_document().replace("\n", "\r\n"), replace=True)
+        self.settle()
+        self.assertEqual(self.attempts, [])
+        self.change("\n\n" + role_document().replace("\n", "\n\n") + "\n", replace=True)
+        self.settle()
+        self.assertEqual(self.attempts, [])
+        self.change(role_document(shared="A real common change after formatting"))
+        self.settle()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREADS)
+
+    def test_legacy_matching_hash_migrates_without_notifying_and_mismatch_stays_pending(self):
+        self.document.write_bytes(role_document().encode("utf-8"))
+        digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        stale = hashlib.sha256(b"An older unowned canonical document").hexdigest()
+        with self.relay.state() as data:
+            data.update(recipients={
+                "foundation": {"thread": THREADS[0], "hash": digest},
+                "bethesda": {"thread": THREADS[1], "hash": stale}},
+                observed_hash=digest, observed_at=self.now)
+        self.relay.dispatch()
+        self.assertEqual(self.attempts, [])
+        self.assertIn("routing", self.relay.status()["recipients"]["foundation"])
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[1]])
+        self.assertIn("routing", self.relay.status()["recipients"]["bethesda"])
+        self.change(role_document(foundation_update="Foundation after migration"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[1], THREADS[1]])
+
+    def test_publish_acknowledges_origin_even_for_shared_changes(self):
+        for index, role in enumerate(relay.ROLES):
+            with self.subTest(author=role):
+                self.register_structured()
+                expected_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
+                content = role_document(shared=f"Common protocol updated by {role}").encode("utf-8")
+
+                published = self.relay.publish(THREADS[index], content, expected_hash)
+
+                self.assertEqual(published, hashlib.sha256(content).hexdigest())
+                self.assertEqual(self.document.read_bytes(), content)
+                self.assertEqual(self.attempts, [])
+                self.relay.dispatch()
+                self.assertEqual(self.messages, [])
+                self.settle()
+                self.assertEqual([thread for thread, _ in self.messages], [THREADS[1 - index]])
+                self.settle()
+                self.assertEqual(len(self.attempts), 1)
+
+    def test_publish_conflict_preserves_document_and_state_including_raw_byte_identity(self):
+        self.register_structured()
+        stale_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        self.change(role_document().replace("\n", "\r\n"), replace=True)
+        before_document = self.document.read_bytes()
+        state_file = self.root / "state" / "state.json"
+        before_state = state_file.read_bytes()
+        with self.assertRaises(ValueError):
+            self.relay.publish(THREADS[0], role_document(shared="Stale overwrite").encode("utf-8"), stale_hash)
+        self.assertEqual(self.document.read_bytes(), before_document)
+        self.assertEqual(state_file.read_bytes(), before_state)
+        self.assertEqual(self.attempts, [])
+
+    def test_publish_requires_registered_thread_without_mutating_document_or_state(self):
+        self.register_structured()
+        before_document = self.document.read_bytes()
+        state_file = self.root / "state" / "state.json"
+        before_state = state_file.read_bytes()
+        digest = hashlib.sha256(before_document).hexdigest()
+        with self.assertRaises(ValueError):
+            self.relay.publish("33333333-3333-4333-8333-333333333333", b"Unregistered change\n", digest)
+        self.assertEqual(self.document.read_bytes(), before_document)
+        self.assertEqual(state_file.read_bytes(), before_state)
+        self.assertEqual(self.attempts, [])
+
+    def test_publish_preserves_peer_save_during_temporary_write_and_cleans_temporary(self):
+        self.register_structured()
+        expected_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        state_file = self.root / "state" / "state.json"
+        before_state = state_file.read_bytes()
+        peer_content = role_document(bethesda_update="Peer saved while publication was being prepared").encode("utf-8")
+        author_content = role_document(foundation_update="Author's now-conflicting update").encode("utf-8")
+        original_temporary = relay.tempfile.NamedTemporaryFile
+        temporary_paths = []
+
+        @contextmanager
+        def save_peer_after_temporary_close(*args, **kwargs):
+            """Insert a raw peer save after the real temporary content has been written and closed."""
+            with original_temporary(*args, **kwargs) as output:
+                temporary_paths.append(Path(output.name))
+                yield output
+            self.document.write_bytes(peer_content)
+
+        with patch.object(relay.tempfile, "NamedTemporaryFile", save_peer_after_temporary_close):
+            with self.assertRaises(ValueError):
+                self.relay.publish(THREADS[0], author_content, expected_hash)
+
+        self.assertEqual(self.document.read_bytes(), peer_content)
+        self.assertEqual(state_file.read_bytes(), before_state)
+        self.assertEqual(len(temporary_paths), 1)
+        self.assertFalse(temporary_paths[0].exists())
+        self.assertEqual(list(self.root.glob(self.document.name + ".*.tmp")), [])
+        self.assertEqual(self.attempts, [])
 
 
 if __name__ == "__main__":

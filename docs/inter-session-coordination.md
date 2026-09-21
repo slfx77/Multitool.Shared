@@ -26,10 +26,42 @@ authorized to participate.
 
 The helper watches the file by content hash, debounces editor saves and queues a
 short notification through the installed `codex queue --thread UUID --message TEXT`
-command. Only the two explicitly registered roles receive messages. Repeated
-checks of unchanged content do not queue anything. A failed queue request remains
+command. Each role receives changes to the **other role's update and checkpoint
+row**, excluding its own. Keep the level-two `Foundation update` and `Bethesda
+update` headings and the backtick-delimited role names in the checkpoint table;
+these identify ownership even when a session edits the file directly. Dates in
+the headings may change. Blank-line and line-ending changes do not notify anyone.
+
+Shared text outside those sections has no identifiable author when edited
+directly, so it notifies both roles. Use the publication command below for these
+edits to avoid notifying the author. Only the two explicitly registered roles
+receive messages. Repeated checks of unchanged relevant content do not queue
+anything. A failed queue request remains
 eligible for retry; a successful command records queue acceptance, not proof that
 the recipient read the file.
+
+### Publish a change with explicit authorship
+
+Read the current canonical document and record its SHA-256. Prepare the complete
+updated text in a small temporary draft, preserving the other role's latest work,
+then publish using the registered root session's `CODEX_THREAD_ID`:
+
+```powershell
+python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py publish --input PATH_TO_DRAFT --expected-sha256 HASH_OF_DOCUMENT_YOU_READ
+```
+
+`--thread UUID` is available if the registered root's environment is not inherited.
+Publication rejects unregistered sessions and stale hashes. If the canonical file
+has changed, reread it and reapply the edit; do not substitute a newer hash without
+merging the newer contents. The command atomically replaces the document and
+acknowledges its contents for the author. Only the other role remains eligible for
+notification, including edits to shared protocol text. The watcher and publication
+command share the same state lock. Remove the temporary draft after publication.
+Use this command for all session-authored updates when practical; direct edits to
+owned rows and sections remain supported for existing sessions.
+Concurrent publication commands are serialized. Direct editors do not take the
+state lock: a final recheck detects saves during draft preparation, but cannot
+make an arbitrary external editor participate in the atomic publication protocol.
 
 Notifications do not interrupt an in-flight tool. Codex may deliver a queued
 message at a session boundary or when the session resumes. The helper does not
@@ -65,12 +97,12 @@ run the tests with:
 python -m unittest discover -s C:/dev/Multitool/Multitool.Shared/tools/scripts -p test_inter_session.py
 ```
 
-The command shape was checked against installed `codex-cli 0.154.0-alpha.6.2`.
-A live queue smoke test for the existing foundation thread was accepted during
-setup. Seven focused tests pass for registration, two-recipient delivery,
-deduplication, debounce, replacement and failed-recipient retry. Live startup,
-duplicate-start suppression, one actual mailbox change queued to the foundation
-thread, and graceful shutdown were checked. The watcher is restarted after that
-check and remains running. Its current state is available through `status`.
-The Bethesda recipient cannot be registered or verified until that new
-session exists; its handoff instructs it to register itself.
+The original queue setup was checked against installed `codex-cli
+0.154.0-alpha.6.2`, including an accepted live notification, hidden startup,
+duplicate-start suppression and graceful shutdown. Both root roles are now
+registered. Focused tests cover ownership routing, explicit publication, stale
+draft rejection, legacy state migration, debounce, replacement and failed-peer
+retry without sending test messages to either live session. Upgrading an already
+acknowledged legacy receipt does not replay notifications; an unmatched old
+receipt remains pending because a digest cannot recover the old contents.
+The current watcher and registration state are available through `status`.

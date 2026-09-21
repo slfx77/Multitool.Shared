@@ -16,6 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `20e4e2c` adds actual thumbnail-cache statistics, any-thread pressure
+trimming and configurable per-source memory limits. Current and retiring caches
+share observed residency; completed lifetimes retain counters without keeping
+source decoders. Focused checks and both real WinUI probes pass. BMT owns the
+requested gallery/diagnostics adoption; application pins remain unchanged.
+[WORKING-STATE.md](../WORKING-STATE.md) records the exact evidence and open gates.
+
 AWE `22c8418` pins Shared `c2bb244` for native normal maps without authored
 tangents. Shared implements guarded derivative bases with independent normal UVs;
 authored skin/morph bases and original exports remain intact. The focused native

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `c2bb244`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `22c8418`, Shared pin `c2bb244` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `20e4e2c`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `22c8418`, Shared pin `c2bb244` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -39,12 +39,19 @@ and locally checked. Never move another session's branch or submodule underneath
   PCM seeking and the native MediaStreamSource bridge. Prior 51/84 portable and
   two 11-check native runs retain their recorded scope. No game-codec adapter is
   implied; BMT's existing timers remain until its consumer parity passes.
-- **Thumbnail request accepted for foundation ownership:** next Shared work is
-  `WinUI/Images/ThumbnailLoader.cs`, `ThumbnailSession.cs` and focused tests for
-  real cache observations, any-thread pressure trimming and optional memory limits.
-  Preserve detached/draining sessions, cumulative totals, failure ownership and
-  existing caller defaults as requested. BMT should retain its current loader and
-  pin until a tested exact Shared checkpoint is supplied. No BMT edit is requested.
+- **Thumbnail extension ready for deliberate BMT adoption:** exact Shared commit
+  `20e4e2c0fb2d304ed60c05e48d8c97a9a730b684` exposes real `CacheStatistics`,
+  any-thread `TrimCacheToBytes(long)` and optional per-source memory limits.
+  `ThumbnailLoader`, `ThumbnailSession` and the internal `ThumbnailSessionRegistry`
+  retain detached/failed drains and cumulative counters without duplicate caches.
+  The three-argument constructor still uses 1,024 entries / 32 MiB; BMT can pass
+  2,048 / 64 MiB. Trimming preserves realized images and reports actual removal.
+  Thirty focused checks pass at production commit `f24ab10`; final test cleanup
+  passes all 15 affected cases. The exact final Windows gallery build and native
+  retirement/failure probes pass 20/64 assertions with normal drained closure.
+  API details are in `docs/thumbnail-cache-observation.md` on that commit; receipts
+  are in [working state](WORKING-STATE.md). BMT owns its adapter/adoption checks;
+  no application pin moved. Broader consumer/platform acceptance remains open.
 - All remaining M1–M6/TB1–TB6 and application/release gates remain active. Both
   source checkouts are clean; the desktop is free. No pushes, releases or backups.
   Notification registration remains on main at `be7d8cf` / `326b598`.

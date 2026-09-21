@@ -23,7 +23,39 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: AWE native normal maps without authored tangents
+## Current increment: observable, pressure-trimmable thumbnail memory caches
+
+Shared implementation is committed and clean at
+`20e4e2c0fb2d304ed60c05e48d8c97a9a730b684` in the existing
+`.worktrees/media-process-v1` checkout. AWE remains `22c8418` / Shared `c2bb244`;
+BMT owns adoption from its separate checkout. No application pin moved.
+
+Changed production files are `WinUI/Images/ThumbnailLoader.cs`,
+`ThumbnailSession.cs` and the new internal `ThumbnailSessionRegistry.cs`.
+The public loader exposes actual `CacheStatistics`, any-thread
+`TrimCacheToBytes(long)` and optional per-source entry/byte limits. Existing
+1,024-entry / 32 MiB defaults, the 512-request queue and the independent 512 MiB
+disk budget remain intact. Detached and failed-retirement caches stay observable;
+successful retirement releases registry source references and keeps scalar
+lifetime counters. Trimming returns actual removals and preserves realized images.
+`docs/thumbnail-cache-observation.md` in that checkout documents concurrency and
+failure boundaries. This is shared implementation; BMT's gallery/diagnostics
+adoption and actual consumer checks remain its next step.
+
+Focused evidence is under `TestOutput/archive-waveform-20260914/ThumbnailCache*`.
+Production checkpoint `f24ab10` passes 30 cache/worker checks. Final test-only
+cleanup `20e4e2c` passes all 15 affected checks with no skips and no warnings in
+the new harness; its portable build emits 41 existing warnings. The exact final
+Windows gallery build passes with five existing emitted warnings (dependencies
+reused, not a new whole-repository baseline). Actual native retirement/failure
+probes pass 20/64 assertions, preserve realized bitmaps after off-thread trimming,
+retain source leases until drain, and release their owners before normal process
+exit. Receipts include assembly hashes. No manual GUI interaction or completed
+application migration is implied. All M1–M6/TB1–TB6 and broader platform/release
+gates remain active. Resume AWE's remaining workflow checklist; BMT coordinates
+its independent adoption through the canonical mailbox.
+
+## Preserved AWE checkpoint: native normal maps without authored tangents
 
 Shared `c2bb244c7f07ea39f1bc0cdc0e6d4579a38e5581` is clean in the existing
 `.worktrees/media-process-v1` checkout. AWE now pins that commit; its current
@@ -69,12 +101,6 @@ Computer-use runtime tools are not exposed in this session, so no manual GUI
 interaction is claimed. Broader game-corpus, skin/perspective/skewed-UV pixels,
 platform/publish and remaining renderer capabilities stay open. Continue AWE's
 remaining workflow checklist before NMT; all M1–M6/TB1–TB6 remains active.
-
-The separate BMT session now requests actual thumbnail-cache statistics and
-any-thread pressure trimming. Foundation owns the next Shared-only increment in
-`WinUI/Images/ThumbnailLoader.cs`, `ThumbnailSession.cs` and focused tests. Preserve
-detached/draining owners and cumulative counters; no duplicate cache or BMT pin
-change. The canonical coordination file links the complete consumer requirements.
 
 ## Preserved Shared checkpoint: owning decoded-media sessions and native playback
 

@@ -20,7 +20,15 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 21, 2026
+## Foundation update — September 22, 2026
+
+- **Program handoff:** [September 22 consolidated handoff](docs/foundation-handoff-2026-09-22.md)
+  records exact checkouts/pins, completed slices, open M1–M6/TB1–TB6 work,
+  original notes and later operational tasks. Original input paths are recorded
+  alongside the current `Feedback/npc_thumbs.txt` and `BMT-NMT-AMT_Notes.txt`.
+  BMT's proposed Shared gallery one-way check binding is recorded as pending;
+  foundation has not edited that control or moved any consumer pin. Its route B
+  caption source and pending visual review remain Bethesda-owned.
 
 - **Scenes and Scripts integrated:** AWE `d91d829b17241fc4c5178ecfc33dc1107513f8e1`
   is committed and clean, still pinning Shared `95852ac336161a5d93c903e596267fcec0a0955d`.

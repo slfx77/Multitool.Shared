@@ -11,6 +11,7 @@ Both sessions coordinate shared changes through the canonical
 
 ## Tracked plan
 
+- [Consolidated handoff — September 22, 2026](docs/foundation-handoff-2026-09-22.md): current checkouts, completed slices, outstanding work, original inputs and later support tasks.
 - [Completion program](docs/completion-program-2026-09-12.md)
 - [Serial application migration and accepted revisions](docs/serial-application-migration.md)
 - [Application workflow checklists](docs/application-migration-workflows.md)

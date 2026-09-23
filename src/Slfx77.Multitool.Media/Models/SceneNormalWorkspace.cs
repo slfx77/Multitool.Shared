@@ -79,7 +79,7 @@ public sealed class SceneNormalWorkspace
     /// <summary>The explicit condition policy used for every result in this workspace.</summary>
     public double MinimumReciprocalCondition => Owner.MinimumReciprocalCondition;
 
-    /// <summary>Returns original-order world-space normals; unused, unlit and flagged-draw entries are zero.</summary>
+    /// <summary>Returns original-order world-space normals; unused, unlit, surface-derived and flagged-draw entries are zero.</summary>
     /// <param name="instanceIndex">An exact index into the same instance list as pose positions.</param>
     /// <returns>A borrowed buffer valid until the next successful normal evaluation.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The instance index is outside the selected domain.</exception>
@@ -94,7 +94,7 @@ public sealed class SceneNormalWorkspace
     /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
     /// <returns>Empty memory without authored tangents; otherwise original-order borrowed vectors, valid until next publication.</returns>
     /// <remarks>No normalization or Gram-Schmidt is applied. Unused vertices and unavailable nonfinite
-    /// tangent bases are zero; tangent-only arithmetic failure leaves valid geometric normals intact.</remarks>
+    /// tangent bases are zero; flat primitives retain zero entries because authored tangents are ignored; tangent-only arithmetic failure leaves valid geometric normals intact.</remarks>
     public ReadOnlyMemory<Vector3> GetWorldTangents(int instanceIndex)
     {
         RequireInstance(instanceIndex);
@@ -106,7 +106,8 @@ public sealed class SceneNormalWorkspace
     /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
     /// <returns>Empty memory without authored tangents; otherwise borrowed vectors paired with GetWorldTangents.</returns>
     /// <remarks>Consumers independently normalize and guard their basis. Nonfinite tangent arithmetic
-    /// zeros both basis vectors at that vertex; absent morph directions never trigger reconstruction from positions.</remarks>
+    /// zeros both basis vectors at that vertex; flat primitives retain zero entries. Other absent morph directions
+    /// never trigger reconstruction from positions.</remarks>
     public ReadOnlyMemory<Vector3> GetWorldBitangents(int instanceIndex)
     {
         RequireInstance(instanceIndex);
@@ -127,7 +128,7 @@ public sealed class SceneNormalWorkspace
 
     /// <summary>Returns the deterministic complete-draw status from the current diagnostic.</summary>
     /// <param name="instanceIndex">An exact selected draw index.</param>
-    /// <returns>Defined, explicit unlit bypass, or the first referenced failure in vertex order.</returns>
+    /// <returns>Defined, surface-derived, explicit unlit bypass, or the first referenced failure in vertex order.</returns>
     public SceneNormalStatus GetStatus(int instanceIndex) => GetDiagnostic(instanceIndex).Status;
 
     /// <summary>The exact normal evaluator that owns this workspace.</summary>

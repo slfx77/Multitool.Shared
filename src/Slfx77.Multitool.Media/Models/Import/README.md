@@ -16,11 +16,19 @@ cannot coexist with `KHR_materials_unlit`. Embedded PNG is retained; JPEG is nor
 Source metadata remains attached to the document and corresponding objects.
 
 Unsupported behavior raises `NotSupportedException`: external resources,
-additional UV/color sets, texture transforms, authored mip filtering, missing
-normals, nontriangle topology, cameras/lights, colored specular and unknown
+additional UV/color sets, texture transforms, authored mip filtering, nontriangle topology, cameras/lights, colored specular and unknown
 extensions. Shared's application-specific presentation/matrix extras require
 their adapter. Import admission is distinct from renderer admission; importing
 a scene does not establish support in every rendering backend.
+
+Missing `NORMAL` attributes retain their exact vertex and triangle domains with
+`SceneNormalMode.Flat`. Stored normal placeholders are zero; authored tangents
+and tangent morph deltas remain available for round trips but must not affect
+rendering. The normal evaluator publishes `SurfaceDerived`, leaving direction
+buffers zero so capable renderers derive each face from the fully posed surface.
+Export omits `NORMAL` and preserves valid authored `TANGENT` channels. Normal
+morph deltas without a base normal attribute are rejected. These rules follow the
+[glTF mesh and morph-target specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes).
 
 Malformed input and budget excess raise `InvalidDataException`. Cancellation is
 observed before publication and throughout conversion. Defaults bound input to

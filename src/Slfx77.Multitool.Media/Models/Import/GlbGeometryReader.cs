@@ -115,9 +115,9 @@ internal static class GlbGeometryReader
             }
         }
         var positionAccessor = primitive.GetVertexAccessor("POSITION") ?? throw new InvalidDataException("A glTF triangle primitive has no POSITION accessor.");
-        var normalAccessor = primitive.GetVertexAccessor("NORMAL") ?? throw new NotSupportedException("Missing glTF normals require an explicit flat-normal geometry adapter.");
+        var normalAccessor = primitive.GetVertexAccessor("NORMAL");
         var positions = positionAccessor.AsVector3Array();
-        var normals = normalAccessor.AsVector3Array();
+        var normals = normalAccessor?.AsVector3Array();
         var uv = primitive.GetVertexAccessor("TEXCOORD_0")?.AsVector2Array();
         var colorAccessor = primitive.GetVertexAccessor("COLOR_0");
         var colors3 = colorAccessor?.Dimensions == DimensionType.VEC3 ? colorAccessor.AsVector3Array() : null;
@@ -134,7 +134,7 @@ internal static class GlbGeometryReader
         {
             context.Check(vertex);
             var color = colors4?[vertex] ?? (colors3 is null ? Vector4.One : new Vector4(colors3[vertex], 1));
-            vertices[vertex] = new SceneVertex(positions[vertex], normals[vertex], color, uv?[vertex] ?? Vector2.Zero);
+            vertices[vertex] = new SceneVertex(positions[vertex], normals?[vertex] ?? Vector3.Zero, color, uv?[vertex] ?? Vector2.Zero);
         }
         var morphs = ReadMorphs(primitive, mesh, count, context);
         var encoding = colorAccessor?.Encoding switch
@@ -145,7 +145,8 @@ internal static class GlbGeometryReader
         };
         return new ScenePrimitive("", vertices, triangles, primitive.Material?.LogicalIndex ?? context.Model.LogicalMaterials.Count,
             encoding, morphs, GlbJson.Metadata(json, primitive.LogicalIndex, context), ReadInfluences(primitive, count, context),
-            tangents is null ? null : new SceneTangents(Copy(tangents, context)), additionalCoordinates);
+            tangents is null ? null : new SceneTangents(Copy(tangents, context)), additionalCoordinates,
+            normalAccessor is null ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
     }
 
     /// <summary>Copies every consecutive authored UV set after UV0 without inventing missing intermediate attributes.</summary>

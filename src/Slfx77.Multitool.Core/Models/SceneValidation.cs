@@ -206,6 +206,7 @@ public static class SceneValidation
             RequireTextureCoordinates(primitive, source.OcclusionTexture);
             RequireTextureCoordinates(primitive, source.EmissiveTexture);
         }
+        if (!Enum.IsDefined(primitive.NormalMode)) Fail("Unknown scene normal mode.");
         if (!Enum.IsDefined(primitive.ColorEncoding)) Fail("Unknown vertex color encoding.");
         if (primitive.Vertices.Count == 0 || primitive.Indices.Count == 0 || primitive.Indices.Count % 3 != 0)
             Fail("Triangle primitives require vertices and complete nonempty index triples.");
@@ -225,7 +226,7 @@ public static class SceneValidation
                 Fail("Vertices must be finite, with unit-range portable colors.");
             // Native adapters normalize before this boundary. Permit single-precision roundoff,
             // but never invent a direction for a zero vector or silently rescale authored data.
-            if (MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
+            if (primitive.NormalMode == SceneNormalMode.Vertex && MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
         }
         foreach (var coordinates in primitive.AdditionalTextureCoordinates)
@@ -266,7 +267,10 @@ public static class SceneValidation
         {
             ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
             if (target.NormalDeltas is { } normalDeltas)
+            {
+                if (primitive.NormalMode == SceneNormalMode.Flat) Fail("Flat primitives cannot author normal morph deltas without a base normal domain.");
                 ValidateMorphDeltas(normalDeltas, primitive.Vertices.Count, cancellationToken);
+            }
             if (target.TangentDeltas is { } tangentDeltas)
             {
                 if (primitive.Tangents is null) Fail("Tangent morph deltas require an authored base tangent domain.");

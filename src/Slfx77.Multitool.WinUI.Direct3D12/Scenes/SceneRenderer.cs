@@ -349,7 +349,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
             light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
-                status is SceneNormalStatus.Defined or SceneNormalStatus.Unlit ? 0 : 1),
+                SceneShaderConstants.CreateNormalFlag(status)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
             new Vector4((float)(material?.LightingModel ?? SceneLightingModel.Lambert),
                 material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1),

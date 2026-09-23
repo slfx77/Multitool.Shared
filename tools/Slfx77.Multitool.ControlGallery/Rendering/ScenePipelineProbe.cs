@@ -26,6 +26,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _authoredMipmapsOnly;
     private readonly bool _emissiveOnly;
     private readonly bool _derivativeOnly;
+    private readonly bool _flatNormalsOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -57,9 +58,11 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="authoredMipmapsOnly">Runs retained authored levels through actual native sampling.</param>
     /// <param name="emissiveOnly">Runs linear emissive-strength cases through the production renderer.</param>
     /// <param name="derivativeOnly">Runs missing-tangent normal-map cases through actual native sampling.</param>
+    /// <param name="flatNormalsOnly">Runs analytic face-normal cases through actual posed native geometry.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
-        bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false)
+        bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false,
+        bool flatNormalsOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -70,6 +73,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _authoredMipmapsOnly = authoredMipmapsOnly;
         _emissiveOnly = emissiveOnly;
         _derivativeOnly = derivativeOnly;
+        _flatNormalsOnly = flatNormalsOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -84,6 +88,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["authoredMipmapsOnly"] = _authoredMipmapsOnly,
         ["emissiveOnly"] = _emissiveOnly,
         ["derivativeOnly"] = _derivativeOnly,
+        ["flatNormalsOnly"] = _flatNormalsOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -122,6 +127,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private async Task RunCoreAsync(SwapChainPanel left, SwapChainPanel right)
     {
         var token = _cancellation.Token;
+        if (_flatNormalsOnly)
+        {
+            _left = CreateSurface(left, "flat-normal-left", out var flatNormalLease);
+            _lease = flatNormalLease;
+            _right = CreateSurface(right, "flat-normal-right", out _);
+            await CaptureFlatNormalsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var flatNormalDevice = _graphics.Device!;
+            Require(flatNormalDevice.Device.DeviceRemovedReason.Success &&
+                flatNormalDevice.LastCompletedFence >= flatNormalDevice.LastSignaledFence &&
+                flatNormalDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after flat-normal readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_derivativeOnly)
         {
             _left = CreateSurface(left, "derivative-left", out var derivativeLease);
@@ -1071,13 +1090,59 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         WriteJson("derivative-normal-comparisons.json", new JsonObject { ["comparisons"] = comparisons });
     }
 
+    /// <summary>Checks face-local native lighting without splitting the source vertex or triangle identity domains.</summary>
+    /// <param name="token">Probe cancellation retained through all absolute samples and fenced copies.</param>
+    private async Task CaptureFlatNormalsAsync(CancellationToken token)
+    {
+        foreach (var item in ScenePipelineFlatNormalInputs.Create())
+        {
+            token.ThrowIfCancellationRequested();
+            var primitive = item.Document.Meshes[0].Primitives[0];
+            var vertices = primitive.Vertices.ToArray();
+            var indices = primitive.Indices.ToArray();
+            var expected = item.Pixels[0].ExpectedGray;
+            Require(primitive.NormalMode == SceneNormalMode.Flat && vertices.Length == 4 &&
+                item.Pixels.All(pixel => pixel.ExpectedGray.Count == expected.Count),
+                item.Id + " explicit flat mode and complete analytic sample domain");
+            await CaptureDerivativeDocumentAsync(item.Id, item.Document, item.Light, expected, token, item.Pixels);
+            Require(primitive.Vertices.SequenceEqual(vertices) && primitive.Indices.SequenceEqual(indices),
+                item.Id + " source vertices and triangle identities remain unchanged");
+        }
+        Require(_materialCaptures.Count == 13, "all thirteen flat-normal native captures retained");
+    }
+
+    /// <summary>Compares separated interior face samples against fixed Lambert bytes, including unequal adjacent-face values.</summary>
+    /// <param name="identifier">Stable absolute capture identifier.</param><param name="readback">Fenced native target footprint.</param>
+    /// <param name="bytes">Owned copied BGRA target bytes.</param><param name="capture">Evidence record for this exact frame.</param>
+    /// <param name="pixels">Independent physical sample positions and analytic expectations.</param>
+    /// <param name="sample">Absolute rest or 0-to-1-to-0 sample ordinal.</param>
+    private void VerifyFlatNormalPixels(string identifier, ScenePipelineProbeReadback readback, byte[] bytes,
+        JsonObject capture, IReadOnlyList<ScenePipelineFlatNormalPixel> pixels, int sample)
+    {
+        var observations = new JsonArray();
+        var passed = true;
+        foreach (var pixel in pixels)
+        {
+            var expected = pixel.ExpectedGray[sample];
+            passed &= MatchesPbrPixel(readback, bytes, pixel.X, pixel.Y, new Vector3(expected), observations);
+            observations[^1]!["expectedGray"] = expected;
+        }
+        capture["flatNormalPixels"] = observations;
+        capture["flatNormalPixelsPassed"] = passed;
+        capture["rgbTolerance"] = 2;
+        _trace.Write("flat-normal-pixels", capture);
+        Require(passed, identifier + " analytic Lambert face pixels");
+    }
+
     /// <summary>Evaluates one immutable source through the production renderer, retaining absolute deformed and reseek samples.</summary>
     /// <param name="identifier">Stable source/control capture prefix.</param><param name="document">Complete bounded source document.</param>
     /// <param name="light">Independent unit light direction.</param><param name="expected">Expected gray byte per rest or clip sample.</param>
     /// <param name="token">Probe cancellation retained through all owned resources.</param>
+    /// <param name="flatPixels">Optional face-specific analytic observations; null retains the existing uniform-pixel checks.</param>
     /// <returns>Fenced captures with independently checked pixels and exact submitted sample revisions.</returns>
     private async Task<IReadOnlyList<JsonObject>> CaptureDerivativeDocumentAsync(string identifier, SceneDocument document,
-        Vector3 light, IReadOnlyList<int> expected, CancellationToken token)
+        Vector3 light, IReadOnlyList<int> expected, CancellationToken token,
+        IReadOnlyList<ScenePipelineFlatNormalPixel>? flatPixels = null)
     {
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
         var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
@@ -1119,11 +1184,16 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
                 samples.Pose.SampleTimeSeconds == seconds && samples.Normals.SampleTimeSeconds == seconds,
                 captureId + " exact native sample publication");
             var capture = SaveReadback(captureId, readback, includePixelHash: true,
-                inspectPixels: (bytes, metadata) => VerifyPbrPixels(captureId, readback, bytes, metadata, new Vector3(expected[sample])));
+                inspectPixels: (bytes, metadata) =>
+                {
+                    if (flatPixels is null) VerifyPbrPixels(captureId, readback, bytes, metadata, new Vector3(expected[sample]));
+                    else VerifyFlatNormalPixels(captureId, readback, bytes, metadata, flatPixels, sample);
+                });
             capture["sampleSeconds"] = seconds;
             capture["sampleRevision"] = samples.Revision;
             capture["authoredTangents"] = document.Meshes[0].Primitives[0].Tangents is not null;
-            capture["normalCoordinateSet"] = document.Materials[0].NormalTexture!.Value.TextureCoordinateSet;
+            capture["normalCoordinateSet"] = document.Materials[0].NormalTexture?.TextureCoordinateSet;
+            capture["normalMode"] = document.Meshes[0].Primitives[0].NormalMode.ToString();
             _materialCaptures.Add(capture);
             result.Add(capture);
             if (sample == 2)

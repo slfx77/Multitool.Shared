@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -158,6 +159,40 @@ public sealed class SceneShaderConstantsTests
 
         Assert.Equal(new Vector4(2f, 0f, 0f, 0.125f),
             SceneShaderConstants.CreateMapFlags(material, Triangle(false)));
+    }
+
+    /// <summary>Flat surfaces ignore an authored basis while retaining its immutable source data.</summary>
+    /// <param name="mapped">Whether normal mapping is enabled for this draw.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FlatSurfacesIgnoreAuthoredTangents(bool mapped)
+    {
+        var source = Triangle(true);
+        var primitive = new ScenePrimitive(source.Name, source.Vertices, source.Indices,
+            tangents: source.Tangents, normalMode: SceneNormalMode.Flat);
+        var material = new SceneMaterial("flat", Vector4.One, unlit: false)
+        {
+            NormalTexture = mapped ? new SceneTextureBinding(0, 0) : null
+        };
+        Assert.Equal(mapped ? 2f : 0f, SceneShaderConstants.CreateMapFlags(material, primitive).X);
+        Assert.Same(source.Tangents, primitive.Tangents);
+    }
+
+    /// <summary>Surface-derived mode is distinct from failed authored-normal admission in the shader ABI.</summary>
+    /// <param name="status">A normal sample outcome.</param>
+    /// <param name="expected">The corresponding shader policy value.</param>
+    [Theory]
+    [InlineData(SceneNormalStatus.Defined, 0f)]
+    [InlineData(SceneNormalStatus.Unlit, 0f)]
+    [InlineData(SceneNormalStatus.SurfaceDerived, 2f)]
+    [InlineData(SceneNormalStatus.SingularMap, 1f)]
+    [InlineData(SceneNormalStatus.IllConditionedMap, 1f)]
+    [InlineData(SceneNormalStatus.UndefinedNormalVector, 1f)]
+    [InlineData((SceneNormalStatus)999, 1f)]
+    public void NormalFlagsPreserveAdmissionOutcomes(SceneNormalStatus status, float expected)
+    {
+        Assert.Equal(expected, SceneShaderConstants.CreateNormalFlag(status));
     }
 
     /// <summary>Creates exact geometry with an optional complete authored basis for material-flag selection.</summary>

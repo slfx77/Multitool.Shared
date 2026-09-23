@@ -362,7 +362,8 @@ public static class SceneGltfBuilder
         }
         var view = model.UseBufferView(bytes, byteStride: stride, target: BufferMode.ARRAY_BUFFER);
         output.SetVertexAccessor("POSITION", VertexAccessor(model, view, 0, primitive.Vertices.Count, DimensionType.VEC3));
-        output.SetVertexAccessor("NORMAL", VertexAccessor(model, view, 12, primitive.Vertices.Count, DimensionType.VEC3));
+        if (primitive.NormalMode == SceneNormalMode.Vertex)
+            output.SetVertexAccessor("NORMAL", VertexAccessor(model, view, 12, primitive.Vertices.Count, DimensionType.VEC3));
         var encoding = primitive.ColorEncoding switch
         {
             SceneColorEncoding.UnsignedByteNormalized => EncodingType.UNSIGNED_BYTE,

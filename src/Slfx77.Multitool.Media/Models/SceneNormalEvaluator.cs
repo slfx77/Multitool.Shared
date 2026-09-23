@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 /// This CPU policy blends every authored skin slot before inversion, using the same Float32 palette
 /// multiplication as pose. Authored normal/tangent deltas sample absolutely before transformation;
-/// position-only morphs do not reconstruct surface derivatives. Authored tangents and bitangents use
+/// position-only morphs do not reconstruct surface derivatives for authored vertex normals. Flat primitives
+/// publish SurfaceDerived and zero direction buffers for the renderer to derive from posed triangles. Authored tangents and bitangents use
 /// the complete forward map, without normalization or Gram-Schmidt. Nonfinite tangent arithmetic
 /// zeros that vertex's basis while retaining its otherwise valid geometric normal.
 /// Singular and ill-conditioned referenced maps are per-draw diagnostics, not invalid scene or host failures.
@@ -190,14 +191,15 @@ public sealed class SceneNormalEvaluator
         Array.Clear(tangents);
         Array.Clear(bitangents);
         var unlit = primitive.MaterialIndex is { } material && Document.Materials[material].Unlit;
-        var status = unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;
+        var flat = primitive.NormalMode == SceneNormalMode.Flat;
+        var status = flat ? SceneNormalStatus.SurfaceDerived : unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;
         var referenced = 0; var singular = 0; var conditioned = 0; var undefined = 0; var firstAffected = -1;
         for (var vertex = 0; vertex < references.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (references[vertex] == 0) continue;
             referenced++;
-            if (unlit && primitive.Tangents is null) continue;
+            if (flat || (unlit && primitive.Tangents is null)) continue;
             if (instance.SkinIndex is { } skin)
                 FillSkinMap(primitive.SkinInfluences!, vertex, workspace.Palettes[skin], map, cancellationToken);
             else

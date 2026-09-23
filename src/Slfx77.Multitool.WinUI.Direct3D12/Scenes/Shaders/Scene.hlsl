@@ -10,7 +10,7 @@ cbuffer SceneConstants : register(b0)
     // XYZ: ambient irradiance; W: linear specular color red, packed into the unused lane.
     float4 AmbientColor;
     // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
-    // Z: unlit, W: direct normal contribution undefined for this instance.
+    // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface).
     float4 Flags;
     // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
     // Z/W: occlusion enabled/strength.
@@ -123,6 +123,17 @@ float3 UnitNormalOrZero(float3 value)
         }
     }
     return result;
+}
+
+// Derives a face-facing normal from the current posed surface without splitting shared
+// vertices. D3D viewport Y increases downward, so the cross product uses dy then dx.
+// Normalizing each derivative avoids scale overflow and retains unequal axis magnitudes;
+// projected degenerate surfaces have no defined normal. Evaluate before alpha rejection.
+float3 FlatSurfaceNormal(float3 position)
+{
+    float3 dx = ddx(position);
+    float3 dy = ddy(position);
+    return UnitNormalOrZero(cross(UnitNormalOrZero(dy), UnitNormalOrZero(dx)));
 }
 
 // Constructs a cotangent frame from the current posed surface and selected normal-map UVs.
@@ -247,6 +258,8 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
 // Missing maps have bound fallback descriptors but do not activate their branches.
 float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
 {
+    // The flag is constant across the draw; derivatives precede all varying branches.
+    [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
     float4 surface = BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
     // Sample outside the varying alpha/basis branches so implicit texture derivatives
     // remain defined for neighboring pixels, including masked edge fragments.
@@ -287,12 +300,13 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
 
     float direct = 0.0f;
     float3 normal = 0.0f;
-    if (Flags.w == 0.0f)
+    if (Flags.w != 1.0f)
     {
         normal = UnitNormalOrZero(input.Normal);
         if (any(normal != 0.0f))
         {
-            if (!frontFace) normal = -normal;
+            // Surface derivatives already face the viewer, including reflected placements.
+            if (!frontFace && Flags.w != 2.0f) normal = -normal;
             if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
             direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
         }

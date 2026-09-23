@@ -31,15 +31,17 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     /// <param name="authoredMipmapsOnly">Selects exact authored lower-level upload and sampling checks.</param>
     /// <param name="emissiveOnly">Selects linear emission scaling and sRGB sampling checks.</param>
     /// <param name="derivativeOnly">Selects derivative-normal mapping and authored-basis comparison checks.</param>
+    /// <param name="flatNormalsOnly">Selects posed face-normal lighting and unchanged source-identity checks.</param>
     /// <param name="autoRun">Runs on mount and closes through the normal lifetime after recording the result.</param>
     internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false, bool textureCoordinatesOnly = false,
         bool mipmapsOnly = false, bool specularOnly = false, bool authoredMipmapsOnly = false, bool emissiveOnly = false,
-        bool derivativeOnly = false, bool autoRun = false)
+        bool derivativeOnly = false, bool autoRun = false, bool flatNormalsOnly = false)
     {
         _autoRun = autoRun;
         _trace = new NativeViewportProbeTrace(tracePath);
         _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!,
-            additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly, emissiveOnly, derivativeOnly);
+            additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly, emissiveOnly, derivativeOnly,
+            flatNormalsOnly);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Run pipeline checks", "Run", RunAsync);
         AddCommand(commands, "Read state", "Read", ReadAsync);

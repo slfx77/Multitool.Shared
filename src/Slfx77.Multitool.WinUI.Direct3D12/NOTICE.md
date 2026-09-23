@@ -23,6 +23,15 @@ normalization, bump scale and back-face basis treatment. Game-specific DDS
 conventions, specular masks and lighting routes remain application adapters.
 The existing Bethesda attribution and license above also cover this extraction.
 
+Flat-normal presentation follows the missing-NORMAL rule in the
+[glTF 2.0 geometry specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes).
+`ScenePrimitive.NormalMode` retains this source distinction. The shader derives
+face normals from the current posed world positions, including skin and morph
+deformation, without changing the shared vertex/index domain. Authored tangents
+remain source data but do not drive flat shading. Normal maps use the existing
+derivative basis. Authored-normal transformation and its singular-map admission
+policy remain separate. This is an independent mathematical implementation.
+
 The explicit metallic-roughness profile in `Scenes/Shaders/Scene.hlsl` implements
 the equations in [glTF 2.0 Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#appendix-b-brdf-implementation)
 and the dielectric strength described by

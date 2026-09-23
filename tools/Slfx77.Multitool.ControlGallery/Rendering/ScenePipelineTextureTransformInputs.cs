@@ -112,7 +112,7 @@ internal static class ScenePipelineTextureTransformInputs
     /// <summary>Authors one isolated material channel or a simultaneous seven-map PBR surface.</summary>
     /// <param name="role">The map ordinal, or -1 for all seven.</param><param name="bindings">Per-occurrence mappings copied by the material.</param>
     /// <returns>A material that keeps all inactive channels absent and preserves authored tangent interpretation.</returns>
-    private static SceneMaterial Material(int role, IReadOnlyList<SceneTextureBinding> bindings) => role switch
+    private static SceneMaterial Material(int role, SceneTextureBinding[] bindings) => role switch
     {
         0 => new("base", Vector4.One, bindings[0]),
         1 => new("normal", Vector4.One, unlit: false) { NormalTexture = bindings[1] },
@@ -149,7 +149,7 @@ internal static class ScenePipelineTextureTransformInputs
     /// <param name="id">Stable geometry identity.</param><param name="primary">Unmodified UV0 values.</param>
     /// <param name="additional">Consecutive independent UV sets.</param><param name="authored">Whether to author T=+X, B=+Y.</param>
     /// <returns>The same four positions, normals and triangle identities for source and control scenes.</returns>
-    private static ScenePrimitive Primitive(string id, IReadOnlyList<Vector2> primary,
+    private static ScenePrimitive Primitive(string id, Vector2[] primary,
         IEnumerable<SceneTextureCoordinates> additional, bool authored)
     {
         Vector3[] positions = [new(-0.9f, -0.9f, 0.5f), new(0.9f, -0.9f, 0.5f),

@@ -34,7 +34,7 @@ internal static class GlbSourceAdmission
     internal static void Validate(JsonElement root, SceneGlbImportLimits limits, CancellationToken cancellationToken)
     {
         if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("GLB JSON must be an object.");
-        Walk(root, "$", limits, cancellationToken, GlbSourceLocation.Root);
+        Walk(root, "$", limits, GlbSourceLocation.Root, cancellationToken);
         var asset = root.GetProperty("asset");
         if (asset.GetProperty("version").GetString() != "2.0" ||
             asset.TryGetProperty("minVersion", out var minimum) && minimum.GetString() != "2.0")
@@ -73,8 +73,8 @@ internal static class GlbSourceAdmission
     }
 
     /// <summary>Examines semantic objects without interpreting arbitrary application-owned extras.</summary>
-    private static void Walk(JsonElement value, string path, SceneGlbImportLimits limits, CancellationToken cancellationToken,
-        GlbSourceLocation location)
+    private static void Walk(JsonElement value, string path, SceneGlbImportLimits limits, GlbSourceLocation location,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (value.ValueKind == JsonValueKind.Array)
@@ -82,8 +82,8 @@ internal static class GlbSourceAdmission
             if (value.GetArrayLength() > limits.MaximumCollectionCount)
                 throw new InvalidDataException($"GLB collection {path} exceeds its entry limit.");
             var index = 0;
-            foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits, cancellationToken,
-                location == GlbSourceLocation.Materials ? GlbSourceLocation.Material : GlbSourceLocation.Other);
+            foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits,
+                location == GlbSourceLocation.Materials ? GlbSourceLocation.Material : GlbSourceLocation.Other, cancellationToken);
             return;
         }
         if (value.ValueKind != JsonValueKind.Object) return;
@@ -115,7 +115,7 @@ internal static class GlbSourceAdmission
                         ValidateEmissiveStrength(member.Value, extension.Value);
                 }
             }
-            Walk(member.Value, path + "." + member.Name, limits, cancellationToken, ChildLocation(location, member.Name));
+            Walk(member.Value, path + "." + member.Name, limits, ChildLocation(location, member.Name), cancellationToken);
         }
     }
 

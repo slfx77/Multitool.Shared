@@ -182,8 +182,8 @@ internal static unsafe partial class MfNative
     /// <exception cref="OverflowException">The requested format's native byte-rate attributes cannot fit UINT32.</exception>
     internal static nint CreateAudioType(uint rate, uint channels)
     {
-        if (rate == 0) throw new ArgumentOutOfRangeException(nameof(rate));
-        if (channels == 0) throw new ArgumentOutOfRangeException(nameof(channels));
+        ArgumentOutOfRangeException.ThrowIfZero(rate);
+        ArgumentOutOfRangeException.ThrowIfZero(channels);
         var alignment = checked(channels * 4);
         var averageBytes = checked(rate * alignment);
         var type = RequireOwned(MFCreateMediaType(out var created), created);

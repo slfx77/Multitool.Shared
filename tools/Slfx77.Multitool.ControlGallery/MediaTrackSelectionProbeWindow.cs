@@ -132,8 +132,15 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         var oldSelection = _media.TrackSelection;
         var english = tracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.NativeId == "1" && track.Language == "en");
         var french = tracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.NativeId == "0" && track.Language == "fr");
+        AudioWaveformEnvelope? beforeEnglish = null;
+        if (oldSelection.AudioTrackId != english.Id)
+        {
+            beforeEnglish = _preview.AudioWaveform.Envelope;
+            await _media.SelectTracksAsync(new DecodedMediaTrackSelection(oldSelection.VideoTrackId, english.Id));
+            oldSelection = _media.TrackSelection;
+        }
         Check("native-audio-identities-match-fixture", oldSelection.AudioTrackId == english.Id);
-        var originalWaveform = await WaitForFinalWaveformAsync(null, "Original native AAC waveform");
+        var originalWaveform = await WaitForFinalWaveformAsync(beforeEnglish, "Original native AAC waveform");
         CheckNativeWaveform("native-original-waveform", originalWaveform);
         var selected = new DecodedMediaTrackSelection(
             tracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != oldSelection.VideoTrackId).Id,
@@ -333,8 +340,24 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>Waits for a newly published actual final envelope without substituting a decoded duration or peak estimate.</summary>
     private async Task<AudioWaveformEnvelope> WaitForFinalWaveformAsync(AudioWaveformEnvelope? previous, string description)
     {
-        await WaitForAsync(() => _preview.AudioWaveform.Envelope is { IsFinal: true } current &&
-            !ReferenceEquals(current, previous), description);
+        try
+        {
+            await WaitForAsync(() => _preview.AudioWaveform.Envelope is { IsFinal: true } current &&
+                !ReferenceEquals(current, previous), description);
+        }
+        catch
+        {
+            var captions = (_preview.AudioWaveform.Content as StackPanel)?.Children.OfType<Grid>().LastOrDefault();
+            var status = captions?.Children.OfType<TextBlock>().FirstOrDefault()?.Text ?? "Unavailable";
+            var current = _preview.AudioWaveform.Envelope;
+            _waveformObservations.Add(new JsonObject
+            {
+                ["waitingFor"] = description, ["status"] = status[..Math.Min(status.Length, 1024)],
+                ["audioTrackId"] = _media.TrackSelection.AudioTrackId, ["isFinal"] = current?.IsFinal,
+                ["sampleRate"] = current?.SampleRate, ["processedFrames"] = current?.ProcessedFrames
+            });
+            throw;
+        }
         return _preview.AudioWaveform.Envelope!;
     }
 

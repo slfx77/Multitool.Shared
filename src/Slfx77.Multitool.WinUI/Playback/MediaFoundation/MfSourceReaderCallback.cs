@@ -123,7 +123,7 @@ internal sealed class MfSourceReaderCallback : IDisposable
         {
             if (status < 0)
             {
-                _read?.TrySetException(Marshal.GetExceptionForHR(status) ?? new COMException("Media Foundation read failed.", status));
+                _read?.TrySetException(Marshal.GetExceptionForHR(status)!);
                 return;
             }
             var result = new MfReadSample(stream, flags, timestamp, sample);
@@ -234,7 +234,7 @@ internal sealed class MfSourceReaderCallback : IDisposable
         try
         {
             var status = MfNative.EventStatus(mediaEvent);
-            if (status < 0) target.Failed(Marshal.GetExceptionForHR(status) ?? new COMException("Media Foundation source failed.", status));
+            if (status < 0) target.Failed(Marshal.GetExceptionForHR(status)!);
         }
         catch (Exception error) { target.Failed(error); }
         return 0;

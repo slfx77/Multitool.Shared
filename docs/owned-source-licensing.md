@@ -7,6 +7,30 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: S3TC pixel decoding
+
+The existing owner authorization covers the extracted block decoder in
+`Media/Images/S3tcDecoder.cs`. The reviewed donor is AWE
+`src/AweMultitool/Core/Formats/Granny/Gr2TextureDecoder.cs` at
+`b561e26aa442df2bd5c988fd7be9e90280d82c35`; its exact preserved source hash is in
+the image directory's [NOTICE.md](../src/Slfx77.Multitool.Media/Images/NOTICE.md).
+
+The implementation originated in `efd16d1cddf6a971c76f23084d00f25f3eeee65c`
+and gained bounded cancellation and authored mip handling in
+`6b878b1c81a4dd72c8ae5217ad25b94657679094`, both authored by `slfx77`.
+The introduction/current source and AWE's `THIRD-PARTY-NOTICES.md` were reviewed.
+The extracted scope contains fixed-block traversal, RGB565 expansion, integer
+color interpolation and BC2/BC3 alpha unpacking. No imported implementation,
+source attribution or dependency call was identified within these methods.
+AWE's separately identified Bink, Oodle0/Oodle1 and animation-curve adaptations
+are excluded. Source authorship alone was not used to extend this finding to
+those files or the rest of the application.
+
+The shared adaptation and its new format contract use the root 0BSD license.
+Granny-specific mapping, mip orchestration, raw-pixel decoding and PNG/model
+construction remain application-owned adapters under their existing terms.
+No application-wide relicense, dependency-license change or publication is made.
+
 ## Completed scope: shared image buffer conversion
 
 The owner reiterated ownership of the tools and the requested licensing change

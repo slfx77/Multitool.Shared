@@ -18,3 +18,16 @@ The reviewed adaptation contains the applications' channel conversion and alpha
 premultiplication loops. It includes no third-party decoder, Blender binary or
 Blender helper. The former copied application MIT notices remain in Git history.
 This scoped change does not relicense other source, dependencies or binaries.
+
+## S3TC pixel decoding
+
+`S3tcDecoder.cs` adapts the owned block-to-RGBA implementation in AWE's
+`src/AweMultitool/Core/Formats/Granny/Gr2TextureDecoder.cs` at
+`b561e26aa442df2bd5c988fd7be9e90280d82c35`. The preserved CRLF source SHA-256 is
+`08e5c2e8a4909bbf1efe5535cafb2a64015bc65908ad31c943fc8d148b64a997`.
+The block loops, RGB565 expansion, integer interpolation and BC2/BC3 alpha tables
+are under the root 0BSD license following the scoped ownership review in
+[owned-source licensing](../../../docs/owned-source-licensing.md).
+`S3tcFormat.cs` and the bounded normalized-image interface are newly authored
+Shared code. No Granny container, Oodle, Bink, DDS container or third-party codec
+implementation is included in this extraction.

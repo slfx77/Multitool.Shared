@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Localization;
@@ -128,14 +128,12 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
 
             await OpenActionsAsync(flyout, button);
             Check("native-actions-flyout-opens", flyout.IsOpen && _action.IsLoaded && button.Visibility == Visibility.Visible);
-            _toolbar.Visibility = Visibility.Collapsed;
-            await DrainDispatcherAsync();
+            await CloseActionsAsync(flyout, () => _toolbar.Visibility = Visibility.Collapsed);
             Check("deactivation-dismisses-detached-actions", !flyout.IsOpen && BrowserStateRetained());
             _toolbar.Visibility = Visibility.Visible;
-            await DrainDispatcherAsync();
+            await WaitForLayoutAsync();
             await OpenActionsAsync(flyout, button);
-            _toolbar.Actions = null;
-            await DrainDispatcherAsync();
+            await CloseActionsAsync(flyout, () => _toolbar.Actions = null);
             Check("replacement-dismisses-and-hides-actions", !flyout.IsOpen && button.Visibility == Visibility.Collapsed);
             await CheckRetirementAsync();
         }
@@ -160,6 +158,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         if (_action.IsLoaded) loaded.TrySetResult();
         try
         {
+            _root.UpdateLayout();
             flyout.ShowAt(target);
             await Task.WhenAll(opened.Task, loaded.Task).WaitAsync(TimeSpan.FromSeconds(5));
         }
@@ -177,6 +176,23 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         }
     }
 
+    /// <summary>Waits for the native close transition before reopening or reparenting borrowed flyout content.</summary>
+    /// <param name="flyout">The open action popup whose owner is being changed.</param>
+    /// <param name="deactivate">The actual toolbar visibility or content change under test.</param>
+    /// <returns>Completion after the native Closed event, with a bounded timeout.</returns>
+    private static async Task CloseActionsAsync(Flyout flyout, Action deactivate)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<object> onClosed = (_, _) => closed.TrySetResult();
+        flyout.Closed += onClosed;
+        try
+        {
+            deactivate();
+            await closed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally { flyout.Closed -= onClosed; }
+    }
+
     /// <summary>Remounts the borrowed action and reenters disposal from its enabled native property while storage work remains pending.</summary>
     /// <returns>Completion after the single retirement operation has drained the canceled worker.</returns>
     private async Task CheckRetirementAsync()
@@ -184,7 +200,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(_action, 2);
         _root.Children.Add(_action);
-        await DrainDispatcherAsync();
+        await WaitForLayoutAsync();
         HoldFirstShard();
         var pending = _action.ClearAsync();
         Check("replaced-action-remains-caller-owned", _action.IsLoaded && _action.IsEnabled && !pending.IsCompleted);
@@ -237,14 +253,19 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         _heldLease = null;
     }
 
-    /// <summary>Waits behind normal-priority native visibility and popup work without sleeping the UI thread.</summary>
-    /// <returns>A bounded dispatcher drain completion.</returns>
-    private Task DrainDispatcherAsync()
+    /// <summary>Waits for a real layout frame after restoring or reparenting native controls.</summary>
+    /// <returns>A bounded frame completion without sleeping the UI thread.</returns>
+    private async Task WaitForLayoutAsync()
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => completion.TrySetResult()))
-            completion.TrySetException(new InvalidOperationException("The cache probe dispatcher rejected its marker."));
-        return completion.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        EventHandler<object> onRendering = (_, _) => completion.TrySetResult();
+        CompositionTarget.Rendering += onRendering;
+        try
+        {
+            _root.UpdateLayout();
+            await completion.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally { CompositionTarget.Rendering -= onRendering; }
     }
 
     /// <summary>Records a distinct observed invariant and stops on its first failure.</summary>

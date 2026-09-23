@@ -12,7 +12,9 @@ and all ordinary channels, with complete full-matrix channels in the same GLB's
 version-1 `multitoolMatrixAnimations` extras and binary accessors. The sidecar
 retains source clip/node indices, standard animation associations, original key
 times, all sixteen matrix components, interpolation policies, duration and extras.
-It is embedded metadata, not a second file. Ordinary glTF consumers can display
+For `GRANNY2_QUADRATIC`, each track also retains its own `curveDuration`; this
+terminal-knot interval is independent of clip playback duration. Other policies
+retain their original metadata shape. It is embedded metadata, not a second file. Ordinary glTF consumers can display
 the bind pose and play supported standard channels; full-matrix animation requires
 the declared protocol. No TRS approximation or resampled replacement is generated.
 Both interchange modes reject rest matrices that the standard glTF graph cannot

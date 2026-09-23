@@ -7,15 +7,15 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <summary>Streams selected FFmpeg tracks through the common decoder contract without creating a transcoded file.</summary>
 /// <remarks>The enclosing decoded session serializes calls and retains the immutable input. Each selected track
 /// has its own bounded process pipe so an audio request cannot deadlock behind unread video. Repositioning replays
-/// the source and preserves original packet timestamps. Alternate tracks remain explicitly unadmitted.</remarks>
+/// the source and preserves original packet timestamps. Alternate occurrences are verified sequentially before
+/// exposure, and changing selection retains the source's original common timeline.</remarks>
 public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
 {
     private const int MaximumVideoBytes = 64 * 1024 * 1024;
     private const int MaximumAudioBytes = 4 * 1024 * 1024;
     private readonly string _executable;
     private readonly string _inputPath;
-    private readonly FfmpegMediaProbeTrack? _videoInfo;
-    private readonly FfmpegMediaProbeTrack? _audioInfo;
+    private readonly Dictionary<string, FfmpegAdmittedTrack> _tracks = new(StringComparer.Ordinal);
     private FfmpegDecodedTrack? _video;
     private FfmpegDecodedTrack? _audio;
     private FfmpegDecodedPacket? _pendingVideo;
@@ -32,9 +32,8 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     {
         _executable = executable;
         _inputPath = inputPath;
-        _videoInfo = Select(probe, DecodedMediaKind.Video);
-        _audioInfo = Select(probe, DecodedMediaKind.Audio);
-        Selection = new DecodedMediaTrackSelection(Id(_videoInfo), Id(_audioInfo));
+        Selection = new DecodedMediaTrackSelection(Id(Select(probe, DecodedMediaKind.Video)),
+            Id(Select(probe, DecodedMediaKind.Audio)));
         Description = new DecodedMediaDescription([], TimeSpan.Zero, probe.Duration, DecodedMediaSeekKind.Replay);
     }
 
@@ -42,9 +41,9 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     public DecodedMediaDescription Description { get; private set; }
 
     /// <inheritdoc />
-    public DecodedMediaTrackSelection Selection { get; }
+    public DecodedMediaTrackSelection Selection { get; private set; }
 
-    /// <summary>Actually decodes the first selected packets before admitting the source; metadata recognition alone is insufficient.</summary>
+    /// <summary>Verifies every candidate's decoded output before exposure; a required unavailable default permits provider fallback.</summary>
     /// <param name="ffmpegPath">An explicit installed executable.</param>
     /// <param name="borrowedImmutableInputPath">Input retained unchanged until decoder disposal.</param>
     /// <param name="probe">Bounded metadata for exactly these bytes.</param>
@@ -58,8 +57,8 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (decoder._videoInfo is null && decoder._audioInfo is null) return null;
-            await decoder.OpenTracksAsync(cancellationToken).ConfigureAwait(false);
+            if (decoder.Selection.VideoTrackId is null && decoder.Selection.AudioTrackId is null) return null;
+            await decoder.AdmitTracksAsync(probe, cancellationToken).ConfigureAwait(false);
             decoder.Description = decoder.Describe(probe);
             // Reuse the session's admission rather than maintaining a second format-validation policy.
             _ = DecodedMediaDescriptionValidation.Copy(decoder.Description, new DecodedMediaSessionLimits());
@@ -125,19 +124,20 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(request);
-        if (request.Selection != Selection)
-            throw new NotSupportedException("This decoder admits its initial audio/video selection only.");
+        DecodedMediaDescriptionValidation.Selection(Description, request.Selection);
         if (request.Position < Description.TimelineOrigin) throw new ArgumentOutOfRangeException(nameof(request));
         _ready = false;
-        await CloseTracksAsync().ConfigureAwait(false);
         try
         {
-            await OpenTracksAsync(cancellationToken).ConfigureAwait(false);
+            // Replacement never overlaps the old selection's process or borrowed-input users.
+            await CloseTracksAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            await OpenTracksAsync(request.Selection, cancellationToken).ConfigureAwait(false);
             while (_pendingVideo is { } video && video.Metadata.GetEndTime() <= request.Position)
                 _pendingVideo = await _video!.ReadAsync(cancellationToken).ConfigureAwait(false);
             if (_audio is not null)
             {
-                var format = AudioFormat();
+                var format = AudioFormat(request.Selection);
                 while (_pendingAudio is { } audio)
                 {
                     var count = AudioFrameCount(audio, format);
@@ -156,14 +156,15 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
                 }
             }
             cancellationToken.ThrowIfCancellationRequested();
+            Selection = request.Selection;
             _ready = true;
             return new DecodedMediaPosition(request.Position, Selection);
         }
         catch (Exception failure)
         {
-            _failedTrackRetirement = failure.Data["FfmpegDecodedTrack.Retirement"] as IAsyncDisposable;
+            RetainFailedTrack(failure);
             try { await CloseTracksAsync().ConfigureAwait(false); }
-            catch (Exception retirement) { throw new AggregateException(failure, retirement); }
+            catch (Exception retirement) { failure.Data["FfmpegMediaDecoder.CleanupFailure"] = retirement; }
             throw;
         }
     }
@@ -179,7 +180,7 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     /// <summary>Keeps partial process owners reachable when failed admission cannot yet drain its borrowed input.</summary>
     private async Task RetireAfterFailureAsync(Exception failure)
     {
-        _failedTrackRetirement = failure.Data["FfmpegDecodedTrack.Retirement"] as IAsyncDisposable;
+        RetainFailedTrack(failure);
         try { await DisposeAsync().ConfigureAwait(false); }
         catch (Exception retirement)
         {
@@ -188,21 +189,96 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
         }
     }
 
-    /// <summary>Starts at most one bounded child per selected kind and retains their verified initial packets.</summary>
-    private async Task OpenTracksAsync(CancellationToken cancellationToken)
+    /// <summary>Verifies alternates one at a time, then retains the initial required pair, with at most two live children.</summary>
+    /// <param name="probe">The bounded ordered source occurrences.</param>
+    /// <param name="cancellationToken">Cancels admission while retaining unfinished owners for complete retirement.</param>
+    private async Task AdmitTracksAsync(FfmpegMediaProbeResult probe, CancellationToken cancellationToken)
     {
-        if (_videoInfo is not null)
+        var candidates = probe.Tracks.Where(static item => item.Kind is not null).ToArray();
+        // Detect ambiguous native identities before retaining or starting any process.
+        foreach (var track in candidates)
+            if (!_tracks.TryAdd(Id(track)!, new FfmpegAdmittedTrack(track, null, null, "Track admission has not completed.")))
+                throw new InvalidDataException("FFmpeg source stream identities are not unique.");
+        foreach (var track in candidates.Where(track => !IsSelected(track, Selection)))
+            await AdmitTrackAsync(track, retain: false, cancellationToken).ConfigureAwait(false);
+        foreach (var track in candidates.Where(track => IsSelected(track, Selection)))
+            await AdmitTrackAsync(track, retain: true, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Publishes support only after output-header and first-packet verification; nonselected cursors retire immediately.</summary>
+    /// <param name="track">The exact source occurrence.</param>
+    /// <param name="retain">Whether this required initial occurrence remains open for playback.</param>
+    /// <param name="cancellationToken">Cancels decoding or retirement-dependent admission.</param>
+    private async Task AdmitTrackAsync(FfmpegMediaProbeTrack track, bool retain, CancellationToken cancellationToken)
+    {
+        FfmpegDecodedTrack? cursor = null;
+        try
         {
-            _video = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, _videoInfo, MaximumVideoBytes,
+            cursor = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, track,
+                track.Kind == DecodedMediaKind.Video ? MaximumVideoBytes : MaximumAudioBytes,
                 cancellationToken).ConfigureAwait(false);
+            var packet = await cursor.ReadAsync(cancellationToken).ConfigureAwait(false);
+            var admitted = new FfmpegAdmittedTrack(track, cursor.Header, packet?.Metadata.GetPresentationTime(), null);
+            _tracks[Id(track)!] = admitted;
+            if (retain)
+            {
+                if (track.Kind == DecodedMediaKind.Video) { _video = cursor; _pendingVideo = packet; }
+                else { _audio = cursor; _pendingAudio = packet; }
+                cursor = null;
+            }
+            else
+            {
+                // Keep the exact cursor reachable if disposal cannot yet release its input prerequisites.
+                _failedTrackRetirement = cursor;
+                await cursor.DisposeAsync().ConfigureAwait(false);
+                _failedTrackRetirement = null;
+                cursor = null;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (FfmpegDecoderUnavailableException unavailable) when (!retain && unavailable.TransportCapability is null &&
+            !unavailable.Data.Contains("FfmpegDecodedTrack.Retirement"))
+        {
+            _tracks[Id(track)!] = new FfmpegAdmittedTrack(track, null, null, unavailable.Message);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (Exception failure)
+        {
+            if (cursor is not null) _failedTrackRetirement = cursor;
+            RetainFailedTrack(failure);
+            throw;
+        }
+    }
+
+    /// <summary>Starts the verified requested pair and rejects output changes in the retained immutable source.</summary>
+    /// <param name="selection">A supported same-kind selection already validated against the description.</param>
+    /// <param name="cancellationToken">Cancels both track opening and subsequent replay through their cursor lifetimes.</param>
+    private async Task OpenTracksAsync(DecodedMediaTrackSelection selection, CancellationToken cancellationToken)
+    {
+        if (selection.VideoTrackId is { } videoId)
+        {
+            var admitted = _tracks[videoId];
+            _video = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, admitted.Source, MaximumVideoBytes,
+                cancellationToken).ConfigureAwait(false);
+            if (_video.Header != admitted.Header) throw new InvalidDataException("The admitted video output format changed during replay.");
             _pendingVideo = await _video.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
-        if (_audioInfo is not null)
+        if (selection.AudioTrackId is { } audioId)
         {
-            _audio = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, _audioInfo, MaximumAudioBytes,
+            var admitted = _tracks[audioId];
+            _audio = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, admitted.Source, MaximumAudioBytes,
                 cancellationToken).ConfigureAwait(false);
+            if (_audio.Header != admitted.Header) throw new InvalidDataException("The admitted audio output format changed during replay.");
             _pendingAudio = await _audio.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Retains a partial factory result without dropping an earlier cursor whose cleanup still needs retrying.</summary>
+    /// <param name="failure">The actual cursor failure carrying its exact unfinished owner.</param>
+    private void RetainFailedTrack(Exception failure)
+    {
+        if (failure.Data["FfmpegDecodedTrack.Retirement"] is IAsyncDisposable partial)
+            _failedTrackRetirement ??= partial;
     }
 
     /// <summary>Drains both selected processes before releasing any borrowed input or buffered packet.</summary>
@@ -228,24 +304,26 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
         _audioFrames = 0;
     }
 
-    /// <summary>Creates format metadata only from admitted output headers while retaining unselected source occurrences.</summary>
+    /// <summary>Creates every verified format and one stable source origin, retaining unavailable occurrences and their reasons.</summary>
     private DecodedMediaDescription Describe(FfmpegMediaProbeResult probe)
     {
         var tracks = new List<DecodedMediaTrack>();
         foreach (var track in probe.Tracks.Where(static item => item.Kind is not null))
         {
-            var cursor = track == _videoInfo ? _video : track == _audioInfo ? _audio : null;
-            var header = cursor?.Header;
+            var admitted = _tracks[Id(track)!];
+            var header = admitted.Header;
             tracks.Add(new DecodedMediaTrack(Id(track)!, track.Kind!.Value, track.CodecName ?? "unknown", header is not null,
-                header is null ? "Track was not admitted by this playback selection." : null,
+                admitted.UnsupportedReason,
                 NativeIndex: track.StreamIndex, Video: header?.MediaType == "video" ? VideoFormat(header) : null,
                 Audio: header?.MediaType == "audio" ? new DecodedAudioFormat(header.SampleRate!.Value,
                     track.Channels ?? throw new InvalidDataException("Decoded audio has no declared channel count.")) : null));
         }
-        var starts = new[] { _pendingVideo?.Metadata.GetPresentationTime(), _pendingAudio?.Metadata.GetPresentationTime() }
+        var starts = _tracks.Values.Where(static item => item.Header is not null)
+            .Select(item => FfmpegMediaTimeline.Start(item, probe.StartTime))
             .Where(static value => value.HasValue).Select(static value => value!.Value).ToArray();
         var origin = starts.Length > 0 ? starts.Min() : probe.StartTime ?? TimeSpan.Zero;
-        return new DecodedMediaDescription(tracks.AsReadOnly(), origin, probe.Duration, DecodedMediaSeekKind.Replay);
+        return new DecodedMediaDescription(tracks.AsReadOnly(), origin,
+            FfmpegMediaTimeline.Duration(probe, _tracks.Values, origin), DecodedMediaSeekKind.Replay);
     }
 
     /// <summary>Preserves the actual output canvas and rational aspect as a reduced integer display rectangle.</summary>
@@ -265,7 +343,12 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     }
 
     /// <summary>Finds the selected audio's verified normalized format.</summary>
-    private DecodedAudioFormat AudioFormat() => Description.Tracks.Single(item => item.Id == Selection.AudioTrackId).Audio!;
+    private DecodedAudioFormat AudioFormat() => AudioFormat(Selection);
+
+    /// <summary>Finds a replacement audio's verified format before publishing its successful coordinated selection.</summary>
+    /// <param name="selection">The pending or active selection whose audio occurrence is required.</param>
+    private DecodedAudioFormat AudioFormat(DecodedMediaTrackSelection selection) =>
+        Description.Tracks.Single(item => item.Id == selection.AudioTrackId).Audio!;
 
     /// <summary>Validates whole interleaved frames and exact PCM timing rather than guessing from packet size alone.</summary>
     private static int AudioFrameCount(FfmpegDecodedPacket packet, DecodedAudioFormat format)
@@ -297,6 +380,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     /// <summary>Uses the absolute stream index as a stable identity within these retained input bytes.</summary>
     private static string? Id(FfmpegMediaProbeTrack? track) => track is null ? null :
         "stream:" + track.StreamIndex.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Identifies an initial required occurrence without confusing codec names or same-kind alternatives.</summary>
+    /// <param name="track">The original source occurrence.</param><param name="selection">The required initial pair.</param>
+    private static bool IsSelected(FfmpegMediaProbeTrack track, DecodedMediaTrackSelection selection) =>
+        Id(track) == selection.VideoTrackId || Id(track) == selection.AudioTrackId;
 
     /// <summary>Reduces positive display dimensions without floating-point rounding.</summary>
     private static long GreatestCommonDivisor(long left, long right)

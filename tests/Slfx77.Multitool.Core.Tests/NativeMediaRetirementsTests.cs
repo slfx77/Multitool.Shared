@@ -58,7 +58,7 @@ public sealed class NativeMediaRetirementsTests
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => pending.DrainAsync()));
     }
 
-    /// <summary>A cleanup added while another drain is suspended remains part of the next ownership snapshot.</summary>
+    /// <summary>A failed cleanup added by pending recovery faults the current drain and remains retained for later reporting.</summary>
     [Fact]
     public async Task LaterRetirementIsNotRemovedByAnEarlierSnapshot()
     {
@@ -67,9 +67,31 @@ public sealed class NativeMediaRetirementsTests
         var pending = new NativeMediaRetirements();
         pending.Add(first.Task, new object());
         var earlierDrain = pending.DrainAsync();
-        pending.Add(Task.FromException(failure), new object());
+        pending.AddFailed(failure, new object());
         first.SetResult();
-        await earlierDrain.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => earlierDrain));
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => pending.DrainAsync()));
+    }
+
+    /// <summary>A successful cleanup added during a pending drain must finish before that same drain returns.</summary>
+    [Fact]
+    public async Task SuccessfulWorkAddedDuringDrainIsAlsoAwaited()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        // Default scheduler plus inline completion makes the first await continue before the pending-state assertion.
+        await Task.Run(async () =>
+        {
+            var pending = new NativeMediaRetirements();
+            var first = new TaskCompletionSource();
+            var later = new TaskCompletionSource();
+            pending.Add(first.Task, new object());
+            var drain = pending.DrainAsync();
+            pending.Add(later.Task, new object());
+            first.SetResult();
+            Assert.False(drain.IsCompleted);
+            later.SetResult();
+            await drain.WaitAsync(cancellationToken);
+            Assert.True(pending.DrainAsync().IsCompletedSuccessfully);
+        }, cancellationToken);
     }
 }

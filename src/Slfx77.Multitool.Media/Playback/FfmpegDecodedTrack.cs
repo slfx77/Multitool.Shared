@@ -229,14 +229,18 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         catch (Exception failure) { FailMetadata(failure); }
     }
 
-    /// <summary>Classifies explicit decoder absence only before any protocol data, preserving all malformed-input failures.</summary>
+    /// <summary>Classifies explicit decoder or transport absence only before protocol data, preserving malformed-input and retirement failures.</summary>
     /// <param name="failure">The actual opening or read failure.</param>
     /// <returns>The original error or a narrowly classified unavailable-decoder error.</returns>
-    private Exception Classify(Exception failure) => failure is not OperationCanceledException &&
-        !failure.Data.Contains("FfmpegDecodedTrack.Retirement") &&
-        !_parser.HasProtocolData && _process is not null &&
-        FfmpegDecodedTrackCommand.IsDecoderUnavailable(_process.StandardError, _track)
-        ? new FfmpegDecoderUnavailableException(_track.StreamIndex, _track.CodecName, failure) : failure;
+    private Exception Classify(Exception failure)
+    {
+        if (failure is OperationCanceledException || failure.Data.Contains("FfmpegDecodedTrack.Retirement") ||
+            _parser.HasProtocolData || _process is null) return failure;
+        if (FfmpegDecodedTrackCommand.IsDecoderUnavailable(_process.StandardError, _track))
+            return new FfmpegDecoderUnavailableException(_track.StreamIndex, _track.CodecName, failure, standardError: _process.StandardError);
+        return FfmpegDecodedTrackCommand.TryGetUnavailableTransport(_process.StandardError, _track, out var capability)
+            ? new FfmpegDecoderUnavailableException(_track.StreamIndex, _track.CodecName, failure, capability, _process.StandardError) : failure;
+    }
 
     /// <summary>Restores a public cancellation token without losing failed-retirement ownership attached to the original error.</summary>
     /// <param name="failure">The original processing or linked-token failure.</param>

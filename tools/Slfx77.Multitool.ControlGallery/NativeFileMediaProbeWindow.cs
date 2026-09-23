@@ -24,7 +24,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private readonly string _fixtureDirectory;
     private readonly ContentControl _root = new() { Padding = new Thickness(16) };
     private readonly WindowLifetime _lifetime;
-    private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(45));
+    private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(90));
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
     private Task? _run;
@@ -32,6 +32,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private bool _released;
     private bool _ffmpegFallbackRequested;
     private bool _ffmpegFallbackCompleted;
+    private bool _lateFallbackCompleted;
 
     /// <summary>Reserves fresh evidence and starts the opt-in checks after the native dispatcher mounts.</summary>
     /// <param name="reportPath">A new JSON receipt in an existing output directory.</param>
@@ -83,7 +84,12 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
             await CheckWindowsFirstAsync("short.mp4");
             await CheckWindowsFirstCancellationAsync();
             await CheckWindowsFirstMissingInputAsync();
-            if (File.Exists(Fixture("unsupported-by-Windows.nut"))) await CheckFfmpegFallbackAsync();
+            if (File.Exists(Fixture("unsupported-by-Windows.nut")))
+            {
+                await CheckFfmpegFallbackAsync();
+                await NativeMediaLateFallbackProbe.RunAsync(_root, Fixture("tone.wav"), Check, _shutdown.Token);
+                _lateFallbackCompleted = true;
+            }
             _completed = true;
         }
         catch (Exception error) { ReportFailure(error); }
@@ -353,8 +359,11 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         var report = new { probe = "native-file-media", completed = _completed, released = _released, windowClosed = true,
             passed = _completed && _released && _failures.Count == 0, checks = _checks, failures = _failures,
             optionalFfmpegFallback = new { requested = _ffmpegFallbackRequested, completed = _ffmpegFallbackCompleted },
+            optionalLateFallback = new { requested = _ffmpegFallbackRequested, completed = _lateFallbackCompleted,
+                failureDelivery = "opt-in reflection injection after real Windows opening" },
             limitations = new[] { "Synthetic native PCM/H.264/AAC only", "Pre-canceled requests; no deterministic mid-decode cancellation injection",
-                "No broad codec, private corpus, live playback or consumer adoption claim" } };
+                "Late native failures are explicitly injected; real FFmpeg/native replacement is observed when requested",
+                "No broad codec, private corpus or consumer adoption claim" } };
         File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions));
     }
 

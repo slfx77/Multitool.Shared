@@ -2,11 +2,13 @@ using Windows.Media.Core;
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Audio;
+using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns a prepared native media source and the resources that keep its bytes available.</summary>
-/// <remarks>Disposal releases the source first, then retained owners in the supplied order, including after failures.</remarks>
+/// <remarks>Disposal releases the source first, then retained owners in order. A failure preserves unfinished
+/// prerequisites for explicit retry; a fallback request can retain the same bytes before native retirement begins.</remarks>
 public sealed class PreparedMediaInput : IAsyncDisposable
 {
     private readonly IAsyncDisposable[] _retainedOwners;
@@ -14,6 +16,12 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private readonly object _retirementGate = new();
     private Task? _retirement;
     private bool _disposed;
+    private bool _sourceRetired;
+    private int _nextOwner;
+    private MediaInputOwner? _fallbackOwner;
+    private MediaDecoderInput? _fallbackInput;
+    private DecodedMediaProviderChain? _fallbackProviders;
+    private bool _fallbackRequested;
 
     /// <summary>Takes ownership of an already prepared source and a copy of its ordered retention list.</summary>
     /// <param name="source">The source to attach only after player error observation is ready.</param>
@@ -54,6 +62,42 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     internal Task? Retirement
     {
         get { lock (_retirementGate) return _retirement; }
+    }
+
+    /// <summary>Registers one decoded fallback over the same retained input before native-session adoption.</summary>
+    /// <param name="input">The unchanged prepared-file and source identity.</param><param name="owner">The active root retained by this native input.</param>
+    /// <param name="providers">Providers consulted only after native unsupported-codec failure.</param>
+    /// <exception cref="InvalidOperationException">Fallback is already registered or the input is a decoded bridge.</exception>
+    internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(providers);
+        lock (_retirementGate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_fallbackOwner is not null || DecodedStream is not null)
+                throw new InvalidOperationException("Only an original native input can register one decoded fallback.");
+            _fallbackInput = input;
+            _fallbackOwner = owner;
+            _fallbackProviders = providers;
+        }
+    }
+
+    /// <summary>Acquires a fallback lease synchronously before the owning native input can begin retirement.</summary>
+    /// <returns>A single-use owning preparation request, or null for absent, claimed or retired fallback registration.</returns>
+    /// <remarks>The request snapshots waveform configuration over these same immutable bytes. A decoded replacement
+    /// has no fallback registration, preventing an unsupported decoded source from recursively trying the same providers.</remarks>
+    internal PreparedMediaFallbackRequest? TryCreateFallbackRequest()
+    {
+        lock (_retirementGate)
+        {
+            if (_disposed || _fallbackRequested || _fallbackOwner is null) return null;
+            var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
+                OpenWaveformSource, WaveformCache);
+            _fallbackRequested = true;
+            return request;
+        }
     }
 
     /// <summary>Connects a custom decoded session to the existing native playback owner without transcoding a file.</summary>
@@ -154,14 +198,14 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         }
     }
 
-    /// <summary>Releases the native source and every retained resource exactly once.</summary>
-    /// <returns>The same complete retirement for every caller, including any cleanup failures.</returns>
+    /// <summary>Retires the native source before its prerequisites, sharing active attempts and permitting explicit failure retries.</summary>
+    /// <returns>The current retirement attempt; successful steps are not repeated after a failure.</returns>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion;
         lock (_retirementGate)
         {
-            if (_retirement is not null) return new ValueTask(_retirement);
+            if (_retirement is { IsFaulted: false, IsCanceled: false }) return new ValueTask(_retirement);
             _disposed = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _retirement = completion.Task;
@@ -170,19 +214,24 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         return new ValueTask(completion.Task);
     }
 
-    /// <summary>Reports cleanup only after the native source and every ordered owner have retired.</summary>
+    /// <summary>Stops at the first failed dependent so later input prerequisites remain available for a safe retry.</summary>
     /// <param name="completion">The shared result registered before any owner can reenter disposal.</param>
     private async Task RetireAsync(TaskCompletionSource completion)
     {
-        List<Exception>? failures = null;
-        try { if (_disposeNativeSource) Source.Dispose(); }
-        catch (Exception ex) { (failures ??= []).Add(ex); }
-        foreach (var owner in _retainedOwners)
+        try
         {
-            try { await owner.DisposeAsync(); }
-            catch (Exception ex) { (failures ??= []).Add(ex); }
+            if (!_sourceRetired)
+            {
+                if (_disposeNativeSource) Source.Dispose();
+                _sourceRetired = true;
+            }
+            while (_nextOwner < _retainedOwners.Length)
+            {
+                await _retainedOwners[_nextOwner].DisposeAsync();
+                _nextOwner++;
+            }
+            completion.TrySetResult();
         }
-        if (failures is { Count: > 0 }) completion.TrySetException(new AggregateException(failures));
-        else completion.TrySetResult();
+        catch (Exception error) { completion.TrySetException(new AggregateException(error)); }
     }
 }

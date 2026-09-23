@@ -22,6 +22,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private readonly NativeMediaRetirements _retired = new();
     private PreparedMediaInput? _input;
     private MediaPlayer? _player;
+    private NativeMediaTrackSupport? _trackSupport;
+    private NativeMediaRecoveryState? _recoveryState;
+    private CancellationToken _sourceLifetime;
     private NativeWaveformPreparation? _waveform;
     private NativeDecodedSeekCoordinator? _seekCommands;
     private NativeDecodedPresentation? _decoded;
@@ -53,6 +56,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Reports native failure on the owning dispatcher only while the originating player is current.</summary>
     public event EventHandler<string>? Failed;
 
+    /// <summary>Reports unrecovered native or fallback failures with their structured error and retained cleanup diagnostics.</summary>
+    /// <remarks>The existing Failed text event follows this event. Successful codec fallback is not a terminal failure.</remarks>
+    public event EventHandler<Exception>? FailureReported;
+
     /// <summary>Raised on the dispatcher after a new player has been adopted, including a decoded session re-presented at another scale.</summary>
     /// <remarks>Raised for every adoption, so a plain <see cref="ReplaceAsync" /> caller sees it once per replacement. A
     /// re-presentation raises it before restoring the captured position and Play intent on the new player.
@@ -67,7 +74,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!_preview.IsPresentationActive) return;
         if (_seekCommands is { } commands) commands.Play();
-        else _player?.Play();
+        else { _recoveryState?.SetPlayIntent(true); _player?.Play(); }
     }
 
     /// <summary>Pauses native playback and cancels any Play retained for an unfinished custom-codec seek.</summary>
@@ -76,7 +83,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_seekCommands is { } commands) commands.Pause();
-        else _player?.Pause();
+        else { _recoveryState?.SetPlayIntent(false); _player?.Pause(); }
     }
 
     /// <summary>Seeks the current native source and optionally resumes once its aligned custom-codec target is ready.</summary>
@@ -95,7 +102,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             if (!player.PlaybackSession.CanSeek) throw new NotSupportedException("The native media source does not support seeking.");
             player.PlaybackSession.Position = position;
-            if (resumePlayback && _preview.IsPresentationActive) player.Play();
+            if (resumePlayback && _preview.IsPresentationActive) Play();
         }
     }
 
@@ -224,6 +231,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         bool retainDecoded, CancellationToken cancellationToken)
     {
         var version = ++_version;
+        _sourceLifetime = cancellationToken;
         _sourceRetirement.Dispose();
         _sourceRetirement = cancellationToken.Register(() => _preview.DispatcherQueue.TryEnqueue(() =>
             _ = ClearCancelledSourceAsync(version)));
@@ -302,15 +310,23 @@ public sealed class NativeMediaSession : IAsyncDisposable
             player.AutoPlay = false;
             player.Volume = _preview.Volume;
             player.IsLoopingEnabled = presentation?.Options.Loop ?? false;
-            player.MediaFailed += OnMediaFailed;
             _player = player;
+            if (input.DecodedStream is null) _recoveryState = new NativeMediaRecoveryState(player, _preview);
+            player.MediaFailed += OnMediaFailed;
+            player.MediaOpened += OnMediaOpened;
             if (input.DecodedStream is { } decoded)
             {
                 _seekCommands = new NativeDecodedSeekCoordinator(decoded, player, _preview,
                     error => ReportSeekFailure(player, error));
                 decoded.AttachPresentation(player.PlaybackSession);
             }
-            player.Source = input.Source;
+            if (input.DecodedStream is null)
+            {
+                var item = new MediaPlaybackItem(input.Source);
+                _trackSupport = new NativeMediaTrackSupport(item, error => QueueMediaFailure(player, error));
+                player.Source = item;
+            }
+            else player.Source = input.Source;
             _preview.SetPlayer(player);
             _preview.ApplyVideoPresentation(presentation?.Plan);
             if (presentation is { Format: not null }) ObservePresentation();
@@ -324,9 +340,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _input = null;
             var commands = _seekCommands;
             _seekCommands = null;
+            var tracks = _trackSupport;
+            var recovery = _recoveryState;
+            _trackSupport = null;
+            _recoveryState = null;
             Exception? retirementFailure = null;
-            try { commands?.Dispose(); }
+            try { tracks?.Dispose(); }
             catch (Exception error) { retirementFailure = error; }
+            try { recovery?.Dispose(); }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
+            try { commands?.Dispose(); }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { _preview.ApplyVideoPresentation(null); }
             catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { _preview.SetPlayer(null); }
@@ -341,7 +365,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 _decoded = null;
                 StopObservingPresentation();
             }
-            _retired.AddFailed(failure, (player, input, commands, presentation));
+            _retired.AddFailed(failure, (player, input, commands, tracks, recovery, presentation));
             return failure;
         }
     }
@@ -617,7 +641,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="presentationVersion">The pane epoch captured before asynchronous re-presentation.</param>
     /// <returns>Whether this same player and uninterrupted active presentation still own the restore.</returns>
     private bool CanRestorePresentation(MediaPlayer player, long presentationVersion) =>
-        !_disposed && ReferenceEquals(player, _player) && _preview.IsPresentationActive
+        !_disposed && !_sourceLifetime.IsCancellationRequested && ReferenceEquals(player, _player) && _preview.IsPresentationActive
         && _preview.PresentationVersion == presentationVersion;
 
     /// <summary>Whether a playback session has opened its source, by either signal Windows exposes for it.</summary>
@@ -638,19 +662,121 @@ public sealed class NativeMediaSession : IAsyncDisposable
         finally { _retired.RemoveSuccessful(retirement); }
     }
 
-    /// <summary>Rejects native errors from any retired player before publishing them on the UI thread.</summary>
+    /// <summary>Activates selected-track support checks on the same player that actually presents the source.</summary>
+    private void OnMediaOpened(MediaPlayer sender, object args) => _preview.DispatcherQueue.TryEnqueue(() =>
+    {
+        if (_disposed || !ReferenceEquals(sender, _player) || _sourceLifetime.IsCancellationRequested) return;
+        try { _trackSupport?.Activate(); }
+        catch (Exception failure) { HandleMediaFailure(sender, failure); }
+    });
+
+    /// <summary>Captures the original native category and HRESULT before dispatching a current-source decision.</summary>
     private void OnMediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
     {
         var message = args.ErrorMessage;
         var error = args.Error;
         var extended = args.ExtendedErrorCode;
-        var extendedMessage = extended?.Message;
-        var extendedCode = extended?.HResult;
         _preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && ReferenceEquals(sender, _player))
-                Failed?.Invoke(this, DescribeFailure(message, extendedMessage, error, extendedCode));
+            if (_disposed || !ReferenceEquals(sender, _player) || _sourceLifetime.IsCancellationRequested) return;
+            var description = DescribeFailure(message, extended?.Message, error, extended?.HResult);
+            Exception failure = NativeMediaUnsupportedException.TryCreate((int)error, extended, description)
+                ?? (Exception)new NativeMediaPlaybackException((int)error, extended, description);
+            HandleMediaFailure(sender, failure);
         });
+    }
+
+    /// <summary>Rejects late track failures after source replacement before attempting any fallback work.</summary>
+    private void QueueMediaFailure(MediaPlayer player, Exception failure) =>
+        _preview.DispatcherQueue.TryEnqueue(() => HandleMediaFailure(player, failure));
+
+    /// <summary>Claims at most one decoded fallback while native input ownership is still retained.</summary>
+    private void HandleMediaFailure(MediaPlayer player, Exception failure)
+    {
+        if (_disposed || !ReferenceEquals(player, _player) || _sourceLifetime.IsCancellationRequested) return;
+        PreparedMediaFallbackRequest? request = null;
+        try
+        {
+            if (failure is NativeMediaUnsupportedException) request = _input?.TryCreateFallbackRequest();
+        }
+        catch (Exception preparationFailure) { ReportFailure(new AggregateException(failure, preparationFailure)); return; }
+        if (request is null) { ReportFailure(failure); return; }
+        var state = _recoveryState?.Capture() ?? (TimeSpan.Zero, false);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // This task owns even an unused fallback lease; Clear and shutdown must drain it.
+        _retired.Add(completion.Task, request);
+        _ = RecoverCodecAsync(request, state.Item1, state.Item2, _preview.PresentationVersion,
+            _sourceLifetime, failure, completion);
+    }
+
+    /// <summary>Drains the native source before opening decoded fallback, preserving the current pane's position and intent.</summary>
+    /// <param name="request">A pre-acquired input lease, released here if replacement never invokes its factory.</param>
+    /// <param name="position">The previous native elapsed position.</param>
+    /// <param name="resume">Whether playback was requested before the failure.</param>
+    /// <param name="presentationVersion">The uninterrupted active pane epoch.</param>
+    /// <param name="sourceLifetime">The original source cancellation token.</param>
+    /// <param name="nativeFailure">The original unsupported error retained if all fallback providers fail.</param>
+    /// <param name="completion">The pending lifecycle operation already tracked by this session.</param>
+    private async Task RecoverCodecAsync(PreparedMediaFallbackRequest request, TimeSpan position, bool resume,
+        long presentationVersion, CancellationToken sourceLifetime, Exception nativeFailure, TaskCompletionSource completion)
+    {
+        var replacementVersion = _version + 1;
+        PreparedMediaInput? prepared = null;
+        Exception? failure = null;
+        try
+        {
+            var adopted = await ReplaceCoreAsync(async token =>
+            {
+                try { return prepared = await request.PrepareAsync(token); }
+                catch (Exception error)
+                {
+                    // OwnedPreparation suppresses stale factory errors; retain failed cleanup before that boundary.
+                    RetainPreparationFailure(error);
+                    throw;
+                }
+            }, autoPlay: false, retainDecoded: false, sourceLifetime);
+            if (adopted && replacementVersion == _version && _player is { } replacement)
+            {
+                if (_input?.MediaMetadata?.Duration is { } duration && position > duration) position = duration;
+                RestoreWhenOpened(replacement, position, resume, presentationVersion);
+            }
+        }
+        catch (OperationCanceledException) when (_disposed || sourceLifetime.IsCancellationRequested || replacementVersion != _version) { }
+        catch (Exception error) { failure = new AggregateException(nativeFailure, error); }
+        finally
+        {
+            // A stale returned result is disposed by OwnedPreparation, outside the factory wrapper.
+            // Retain even canceled cleanup, whose exception can coincide with source cancellation.
+            if (!ReferenceEquals(prepared, _input) && prepared?.Retirement is { } retirement &&
+                (retirement.IsFaulted || retirement.IsCanceled))
+                _retired.AddFailed((Exception?)retirement.Exception ??
+                    new OperationCanceledException("Fallback input retirement did not complete."), prepared);
+            try { await request.DisposeAsync(); }
+            catch (Exception error)
+            {
+                _retired.AddFailed(error, request);
+                failure = Combine(failure, error);
+            }
+            completion.TrySetResult();
+            _retired.RemoveSuccessful(completion.Task);
+        }
+        if (failure is not null && !_disposed && replacementVersion == _version && !sourceLifetime.IsCancellationRequested)
+            ReportFailure(failure);
+    }
+
+    /// <summary>Retains failed decoder cleanup even when its obsolete factory exception will not be presented.</summary>
+    /// <param name="failure">A preparation error that may own still-draining native or decoded prerequisites.</param>
+    private void RetainPreparationFailure(Exception failure)
+    {
+        foreach (var key in new[] { "WindowsFirstMediaInput.Retirement", "DecodedMediaProviderChain.Retirement" })
+            if (failure.Data[key] is IAsyncDisposable owner) _retired.AddFailed(failure, owner);
+    }
+
+    /// <summary>Reports the structured error and the compatible current-language text without treating a recovered source as failed.</summary>
+    private void ReportFailure(Exception failure)
+    {
+        FailureReported?.Invoke(this, failure);
+        Failed?.Invoke(this, failure.Message);
     }
 
     /// <summary>Reports an asynchronous retained command failure only while its originating player remains current.</summary>
@@ -697,15 +823,23 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var input = _input;
         var waveform = _waveform;
         var commands = _seekCommands;
+        var tracks = _trackSupport;
+        var recovery = _recoveryState;
         var presentation = _decoded;
         var decoded = retainDecoded ? null : presentation;
         _player = null;
         _input = null;
         _waveform = null;
         _seekCommands = null;
+        _trackSupport = null;
+        _recoveryState = null;
         Exception? failure = null;
-        try { CancelPendingRestore(); }
+        try { tracks?.Dispose(); }
         catch (Exception error) { failure = error; }
+        try { recovery?.Dispose(); }
+        catch (Exception error) { failure = Combine(failure, error); }
+        try { CancelPendingRestore(); }
+        catch (Exception error) { failure = Combine(failure, error); }
         try { input?.DecodedStream?.AttachPresentation(null); }
         catch (Exception ex) { failure = Combine(failure, ex); }
         try { commands?.Dispose(); }
@@ -727,7 +861,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
-        _retired.Add(cleanup, (player, input, waveform, commands, decoded));
+        _retired.Add(cleanup, (player, input, waveform, commands, tracks, recovery, decoded));
         return cleanup;
     }
 
@@ -749,6 +883,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         Exception? failure = null;
         try { player.MediaFailed -= OnMediaFailed; }
         catch (Exception error) { failure = error; }
+        try { player.MediaOpened -= OnMediaOpened; }
+        catch (Exception error) { failure = Combine(failure, error); }
         try { player.Pause(); }
         catch (Exception error) { failure = Combine(failure, error); }
         try { player.Source = null; }

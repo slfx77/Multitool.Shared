@@ -32,11 +32,14 @@ internal sealed class NativeMediaRetirements
             _pending.RemoveAll(entry => ReferenceEquals(entry.Completion, completion));
     }
 
-    /// <summary>Drains the current snapshot and preserves failed owners for subsequent Clear or Dispose reporting.</summary>
+    /// <summary>Drains successive snapshots, including work added by pending recoveries, and preserves failed owners for later reporting.</summary>
     internal async Task DrainAsync()
     {
-        var pending = _pending.Select(entry => entry.Completion).ToArray();
-        try { await Task.WhenAll(pending); }
-        finally { _pending.RemoveAll(entry => entry.Completion.IsCompletedSuccessfully); }
+        while (_pending.Count != 0)
+        {
+            var pending = _pending.Select(entry => entry.Completion).ToArray();
+            try { await Task.WhenAll(pending); }
+            finally { _pending.RemoveAll(entry => entry.Completion.IsCompletedSuccessfully); }
+        }
     }
 }

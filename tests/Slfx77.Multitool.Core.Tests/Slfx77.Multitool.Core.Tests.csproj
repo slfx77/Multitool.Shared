@@ -19,6 +19,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeEndOfStreamGate.cs" Link="Playback/NativeEndOfStreamGate.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferReservation.cs" Link="Playback/NativeMediaBufferReservation.cs" />
     <!-- Exercise the exact bounded thumbnail result without constructing a dispatcher or XAML bitmap. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailContent.cs" Link="Images/ThumbnailContent.cs" />
     <!-- Exercise the real thumbnail worker, cache and tile lifecycle with only Windows presentation boundaries stubbed. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailLoader.cs" Link="Images/ThumbnailLoader.cs" />

@@ -1,5 +1,13 @@
 # Native file metadata and posters
 
+The owner confirmed Windows-first codec selection on September 23: try installed
+Windows codecs, then available Shared FFmpeg support, then registered application
+codecs for audio and video. Shared retains playback and its native controls.
+`NativeMediaUnsupportedException` preserves unsupported admission and its HRESULT
+for fallback; `IsMissingCodec` distinguishes an explicit missing decoder.
+Automatic playback fallback and a streaming FFmpeg provider remain outstanding;
+the existing FFmpeg probe/poster helpers do not implement that playback provider.
+
 `NativeFileMediaProbe.ReadAsync(path, cancellationToken)` and
 `NativeFileVideoPoster.ReadAsync(path, cellPixels, cancellationToken)` inspect a
 borrowed immutable absolute file through the installed Windows media stack.

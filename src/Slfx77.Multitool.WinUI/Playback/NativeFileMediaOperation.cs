@@ -152,7 +152,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
         _surface = new CanvasRenderTarget(_device, _width, _height, 96,
             DirectXPixelFormat.B8G8R8A8UIntNormalized, CanvasAlphaMode.Ignore);
         using var drawing = _surface.CreateDrawingSession();
-        drawing.Clear(Windows.UI.Colors.Black);
+        drawing.Clear(Microsoft.UI.Colors.Black);
     }
 
     /// <summary>Admits subsequent frame notifications only after the requested native seek has completed.</summary>
@@ -215,7 +215,9 @@ internal sealed class NativeFileMediaOperation : IDisposable
         lock (_gate)
         {
             if (Inactive) return;
-            Fail(new InvalidDataException($"Windows media decoding failed ({args.Error}): {args.ErrorMessage}", args.ExtendedErrorCode));
+            var message = $"Windows media decoding failed ({args.Error}): {args.ErrorMessage}";
+            Fail((Exception?)NativeMediaUnsupportedException.TryCreate((int)args.Error, args.ExtendedErrorCode, message)
+                ?? new InvalidDataException(message, args.ExtendedErrorCode));
         }
     }
 

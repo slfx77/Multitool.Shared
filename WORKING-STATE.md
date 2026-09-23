@@ -24,12 +24,34 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: retained inputs and Scenes export ownership
+## Current uncommitted work: mixed morph-target domains
 
-Shared is committed and clean at `f4fc3841a64035e547ed6ab38ae3334b86db4586` in
-`.worktrees/media-process-v1`; AWE is committed and clean at
+September 22, 2026, handoff refresh: the full status and original planning inputs
+are in [the consolidated handoff](docs/foundation-handoff-2026-09-22.md).
+The committed baseline below passed its recorded checks. Both implementation
+checkouts now have additional uncommitted source; those edits have not been built.
+
+Shared `.worktrees/media-process-v1` modifies `Core/Models/ScenePrimitive.cs` and
+adds `SceneMorphDomains.cs` plus `SceneMorphDomainsTests.cs`. It completes missing
+trailing morph targets using cancellable zero position deltas while sharing owned
+geometry and retaining strict authored-data validation. AWE modifies
+`Core/Formats/Mesh/Conversion/ModelNeutralSceneAdapter.cs` and
+`NativeModelPreviewAdmission.cs`, and adds `MixedMorphDomainTests.cs`. The adapter
+uses the largest target domain, preserves explicit times and original counts,
+and increments its admission profile to v11. No shader or lighting change is made.
+
+The tests are written, not executed. AWE's current submodule pin does not contain
+the new helper. Next: review/commit/test Shared, deliberately adopt its exact pin,
+then commit and validate AWE's adapter/export tests and GUI build. No build was
+launched for this documentation refresh. BMT's Shared scaling/playback work and
+application files remain independently owned; see canonical INTER-SESSION.md.
+
+## Last verified checkpoint: retained inputs and Scenes export ownership
+
+Shared was committed and clean at `f4fc3841a64035e547ed6ab38ae3334b86db4586` in
+`.worktrees/media-process-v1`; AWE was committed and clean at
 `419ff551715cb86c6eb59f444f7484a3055d24b3`, pinning that exact Shared source.
-The September 22 handoff's uncommitted Scenes status is superseded by this section.
+This completed the formerly uncommitted Scenes work; the handoff now reflects it.
 
 Shared `RetainedReadOnlySource` owns one file handle or borrows existing memory.
 Independent bounded streams retain admitted reads; retirement rejects new reads

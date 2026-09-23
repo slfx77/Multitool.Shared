@@ -16,7 +16,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0xC00D3E98u, false)]
     public void UnsupportedCodesRetainStructuredFailure(uint code, bool missingCodec)
     {
-        var cause = new COMException("native message", unchecked((int)code));
+        var cause = new ExternalException("native message", unchecked((int)code));
         var failure = NativeMediaUnsupportedException.TryCreate(3, cause, "display");
         Assert.NotNull(failure);
         Assert.Equal(cause.HResult, failure.ExtendedErrorCode);
@@ -35,7 +35,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0x8007000Eu)]
     [InlineData(0xC00D36B4u)]
     public void OperationalFailuresDoNotAdmitFallback(uint code) =>
-        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new COMException("error", unchecked((int)code)), "display"));
+        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new ExternalException("error", unchecked((int)code)), "display"));
 
     /// <summary>The source-not-supported category can admit fallback while generic decoding and network errors cannot.</summary>
     [Fact]

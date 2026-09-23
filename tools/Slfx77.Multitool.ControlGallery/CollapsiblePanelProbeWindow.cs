@@ -1302,6 +1302,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             PreviewHeader = previewHeader, PreviewContent = preview,
             InspectorHeader = inspectorHeader, InspectorContent = inspector
         };
+        var originalPreviewPresenter = ((Border)workspace.FindName("PreviewCard")).Child as ContentPresenter ??
+            throw new InvalidOperationException("The hierarchical workspace's original preview presenter is missing.");
         var retained = new FrameworkElement[] { browserHeader, browser, previewHeader, preview, inspectorHeader, inspector };
         var loads = 0;
         var unloads = 0;
@@ -1337,7 +1339,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             var leftSplitter = (GridSplitter)workspace.FindName("LeftSplitter");
             var rightSplitter = (GridSplitter)workspace.FindName("RightSplitter");
             var previewPanel = workspace.PreviewPanel;
-            var retainedPresenter = (ContentPresenter)workspace.FindName("PreviewPresenter");
+            // The retained presenter changes native namescopes when it moves into CenterPanel.
+            var retainedPresenter = previewPanel.PanelContent as ContentPresenter ??
+                throw new InvalidOperationException("The native center panel is not hosting the retained preview presenter.");
             Require(ReferenceEquals(previewPanel, workspace.FindName("CenterPanel")),
                 "The public preview panel must expose the actual shared native center panel.");
             foreach (var (panel, header, body) in new[]
@@ -1349,10 +1353,11 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             {
                 Require(ReferenceEquals(panel.PanelContent, body) &&
                     ReferenceEquals(Part<ContentPresenter>(panel, "HeaderPresenter").Content, header),
-                    "A hierarchical native panel must retain its exact supplied body and header.");
+                    $"The hierarchical {panel.Name} must retain its exact supplied body and header.");
             }
             var parents = retained.Select(VisualTreeHelper.GetParent).ToArray();
-            Require(ReferenceEquals(parents[3], retainedPresenter) && ReferenceEquals(retainedPresenter.Content, preview) &&
+            Require(ReferenceEquals(originalPreviewPresenter, retainedPresenter) &&
+                ReferenceEquals(parents[3], retainedPresenter) && ReferenceEquals(retainedPresenter.Content, preview) &&
                 ((Border)workspace.FindName("PreviewCard")).Child is null &&
                 ((Border)workspace.FindName("PreviewCard")).Visibility == Visibility.Collapsed,
                 "The retained preview presenter must have exactly one active host; the ordinary card must stay empty.");

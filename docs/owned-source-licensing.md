@@ -7,6 +7,22 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: packed component decoding
+
+`Media/Images/PackedPixelDecoder.cs` extracts raw little-endian pixel traversal
+and nearest-rounded component scaling from AWE's
+`Core/Formats/Granny/Gr2TextureDecoder.cs` at
+`39325db0ebf808d6312af52fdf3ab4fa1d09cf10`. The preserved source hash is in
+[Images/NOTICE.md](../src/Slfx77.Multitool.Media/Images/NOTICE.md).
+The introduction at `efd16d1cddf6a971c76f23084d00f25f3eeee65c`, current source,
+subsequent history and AWE's third-party notices were inspected. These methods
+contain owned pixel/field arithmetic and bounded cancellation, with no separately
+imported implementation identified. The same existing owner authorization applies
+0BSD to this extracted scope and its new bounded `DecodedImage` entry point.
+Granny container/layout interpretation, aggregate mip policy, Bink, Oodle,
+animation curves and DDS mask decoding remain outside this extraction. Application
+root terms and dependency obligations are unchanged.
+
 ## Completed scope: S3TC pixel decoding
 
 The existing owner authorization covers the extracted block decoder in
@@ -27,8 +43,9 @@ are excluded. Source authorship alone was not used to extend this finding to
 those files or the rest of the application.
 
 The shared adaptation and its new format contract use the root 0BSD license.
-Granny-specific mapping, mip orchestration, raw-pixel decoding and PNG/model
-construction remain application-owned adapters under their existing terms.
+Granny-specific mapping, mip orchestration and PNG/model construction remain
+application-owned adapters under their existing terms. Raw-pixel loops were
+subsequently extracted under the separate packed-component scope above.
 No application-wide relicense, dependency-license change or publication is made.
 
 ## Completed scope: shared image buffer conversion

@@ -31,3 +31,13 @@ are under the root 0BSD license following the scoped ownership review in
 `S3tcFormat.cs` and the bounded normalized-image interface are newly authored
 Shared code. No Granny container, Oodle, Bink, DDS container or third-party codec
 implementation is included in this extraction.
+
+## Packed component decoding
+
+`PackedPixelDecoder.cs` extracts the owned raw-pixel traversal and nearest-rounded
+component normalization from the same AWE donor path at
+`39325db0ebf808d6312af52fdf3ab4fa1d09cf10`. Its preserved source SHA-256 is
+`e2f31c3f9069a6ea7dab3fb31ca8c5dae30f54706213f7744e1c72aeb283b9d2`.
+The scoped ownership review in the linked licensing ledger covers these loops
+under the root 0BSD license. Reflected Granny layout/mip policy and DDS container
+or mask interpretation are not included in this helper.

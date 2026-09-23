@@ -30,11 +30,27 @@ The current implementation increment is visible in this main checkout: WinUI/Pla
 NativeMediaSession, NativeMediaPreview, NativeMediaTrackSelector, the native track
 catalog helpers, PreparedMediaInput and NativeDecodedPresentation; common strings;
 and focused ownership/native gallery checks. Track changes now connect the shared
-control to actual native selections and retained decoded sessions. Validation of
-this increment is pending. AWE remains at the verified pin below until adoption.
+control to actual native selections and retained decoded sessions. Runtime is
+committed at `2bf34cb`; focused gallery checks at `eb7a892`. The attempted
+TrackSelectionGalleryBuild01 ended before compilation: default 4 GiB memory
+admission timed out with about 1.9 GiB free. No new build/test pass is claimed;
+all jobs are terminal. AWE remains at the verified pin below until adoption.
+
+Native selections retain the current player and item-scoped occurrence identities.
+Decoded changes drain the old bridge before a coordinated seek, retain the input
+and fixed buffer limits, and restore position only for the same active pane.
+Rollback cannot reuse a decoder with an unfinished or failed prior reader.
+Changing audio clears an unrelated waveform. Unsupported Windows alternate
+selection across providers still needs a verified identity mapping; no per-kind
+Windows index is treated as an FFmpeg stream index.
+
+Next acceptance: build the gallery, run the focused track-selection route and Core
+NativeDecodedPresentationTests, then adopt the exact Shared pin in AWE main and
+build that consumer. The tiny native/decoded fixtures and observational main-folder
+runners are under TestOutput/archive-waveform-20260914. No new worktree or backup.
 
 **Main checkouts are the active implementation and review locations.** Shared
-implementation on main is 95ded32e4dd6037874de1eb66d119a1ce3041800 at
+implementation on main is eb7a89232fe36241bff631765fa82e7b103f6c82 at
 C:/dev/Multitool/Multitool.Shared. AWE main is
 c0d6cebbe73cccd7b98cc1a578c840671d79428b at C:/dev/Multitool/AweMultitool,
 with exact Shared pin 95ded32e4dd6037874de1eb66d119a1ce3041800. AWE and its
@@ -92,8 +108,8 @@ full application migration/release acceptance remain open.
   ValueTask) are repaired in the main merge. The final main AWE build compiles that runtime repair; the test-only
   ValueTask cleanup was not separately rebuilt. Earlier checks keep their actual
   source boundaries.
-- Native alternate-track controls and selection preservation across bridge
-  replacement, FFmpeg waveform/poster provider reuse, actual Archive interaction,
+- Native alternate-track controls and bridge selection preservation are implemented
+  at 2bf34cb with acceptance pending. FFmpeg waveform/poster provider reuse, actual Archive interaction,
   richer seek/playback continuity and broader platform/release acceptance remain
   open. Shared implements decoder selection; that alone does not complete GUI
   track selection or application codec registration.

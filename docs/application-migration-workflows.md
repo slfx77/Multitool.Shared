@@ -15,7 +15,13 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current implementation increment:** Shared runtime fallback and alternate-track
+**Current implementation increment:** Shared main `2bf34cb` connects common native
+track controls to actual Windows selection and retained decoded bridge replacement;
+`eb7a892` adds focused native lifecycle checks. The first gallery build attempt could
+not obtain default 4 GiB memory admission, so compilation, focused checks and AWE
+pin adoption remain pending. The current source is in the main Shared checkout.
+
+**Previous verified increment:** Shared runtime fallback and alternate-track
 decoding pass 94 focused portable and 71 native checks. NativeMediaSession now owns late
 unsupported-codec replacement, retaining the exact input and rejecting stale
 restoration. FFmpeg verifies alternative occurrences and coordinated selection;
@@ -25,7 +31,7 @@ Shared main `95ded32` integrates the accumulated implementation branch. Main fol
 are the active implementation/review locations; isolated work must be integrated
 promptly after each completed checkpoint. The exact-pin main AWE Release build
 passes with 44 warnings and zero errors; prior checks retain their original source
-boundaries. Full GUI track-selection controls,
+boundaries. GUI track-selection acceptance and adoption,
 consumer Archive interaction, independent compressed-audio waveforms and release
 readiness remain outstanding.
 

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main review checkouts current: Shared implementation `95ded32`; AWE main `c0d6ceb` / exact pin `95ded32`. Original AWE source preserved in `787d466`. 94 portable + 71 native checks pass; main AWE Release build passes. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main Shared runtime `2bf34cb`, gallery checks `eb7a892`; build not admitted at default 4 GiB. AWE main `c0d6ceb` / exact pin `95ded32` remains verified. Previous 94 portable + 71 native checks and main AWE Release build pass. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,21 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Native track selection is committed in main; validation awaits memory.**
+  Shared runtime `2bf34cb` and focused gallery checks `eb7a892` implement actual
+  Windows track selection, shared native controls and retained decoded bridge
+  replacement. Input ownership, fixed buffer limits, source cancellation and pane
+  restoration stay with the existing session. A failed prior reader blocks both
+  replacement and rollback decoder access. TrackSelectionGalleryBuild01 timed out
+  before compilation under default 4 GiB admission (about 1.9 GiB free observed).
+  All jobs are terminal; no new build or test pass. AWE main stays `c0d6ceb` / exact
+  Shared `95ded32` until focused checks and deliberate adoption. Runtime/code and
+  fixture paths are now released for coordinated review; upcoming foundation work
+  will validate these exact paths before pin adoption. Unsupported Windows alternate
+  track mapping across providers, waveform/poster reuse and consumer interaction
+  remain acceptance/implementation gaps. Main folders remain active; no BMT edits,
+  pin changes, pushes, backup generations or worktrees.
 
 - **Main checkout integration is complete.** Shared main `95ded32` now contains the
   accumulated implementation history; AWE main at C:/dev/Multitool/AweMultitool

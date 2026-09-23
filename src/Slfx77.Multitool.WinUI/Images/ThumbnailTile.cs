@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
@@ -17,6 +18,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
+    private MediaFileMetadata? _mediaMetadata;
     private IReadOnlyList<DocumentText> _diagnostics = Array.Empty<DocumentText>();
     private IStringCatalog _catalog = SharedStrings.Create();
     private string _displayName = string.Empty;
@@ -65,6 +67,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_catalog))).Where(value => value.Length > 0));
     /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
     public IReadOnlyList<DocumentText> Diagnostics => _diagnostics;
+    /// <summary>Gets inspected metadata retained across bitmap recycling, until the source session changes.</summary>
+    public MediaFileMetadata? MediaMetadata => _mediaMetadata;
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
     /// <summary>Whether the provenance marker occupies space.</summary>
@@ -96,7 +100,12 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     internal object? SessionIdentity
     {
         get => Volatile.Read(ref _sessionIdentity);
-        set => Volatile.Write(ref _sessionIdentity, value);
+        set
+        {
+            if (ReferenceEquals(Volatile.Read(ref _sessionIdentity), value)) return;
+            Volatile.Write(ref _sessionIdentity, value);
+            SetMediaMetadata(null);
+        }
     }
     /// <summary>The thumbnail's device-correct width in DIPs.</summary>
     public double ThumbnailWidth { get; private set; }
@@ -136,10 +145,12 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     protected void NotifyCheckStateChanged() => OnPropertyChanged(nameof(IsChecked));
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
-    internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null)
+    internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null,
+        MediaFileMetadata? mediaMetadata = null)
     {
         _diagnostics = diagnostics ?? Array.Empty<DocumentText>();
-        _broken = source is null;
+        _broken = source is null && mediaMetadata is null;
+        SetMediaMetadata(mediaMetadata);
         if (source is not null && deviceScale > 0)
         {
             ThumbnailWidth = source.PixelWidth / deviceScale;
@@ -172,6 +183,16 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     /// <summary>Retires only the matching generation's request, leaving a replacement request intact.</summary>
     internal void EndRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, null, identity);
+
+    /// <summary>Publishes already generation-checked metadata on the UI thread and refreshes derived adapter labels.</summary>
+    /// <param name="metadata">The current file's inspected metadata, or null after replacement or a failed result.</param>
+    private void SetMediaMetadata(MediaFileMetadata? metadata)
+    {
+        if (Equals(_mediaMetadata, metadata)) return;
+        _mediaMetadata = metadata;
+        OnPropertyChanged(nameof(MediaMetadata));
+        RefreshMetadata();
+    }
 
     /// <summary>Releases published message graphs while the bounded session cache remains their only reusable owner.</summary>
     private void ClearDiagnostics()

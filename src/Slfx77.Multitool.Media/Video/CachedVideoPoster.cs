@@ -8,6 +8,41 @@ namespace Slfx77.Multitool.Media.Video;
 /// <summary>Shares protected input, bounded content hashing and persistent poster storage across format adapters.</summary>
 public static class CachedVideoPoster
 {
+    /// <summary>Reuses a caller's immutable prepared file for validation, hashing and cached poster decoding.</summary>
+    /// <param name="immutablePath">Fully qualified prepared file retained unchanged by the caller through completion.</param>
+    /// <param name="reference">Original source occurrence; temporary file names never replace this identity.</param>
+    /// <param name="originalFileName">Original interpretation basename.</param>
+    /// <param name="cellPixels">Positive square pixel ceiling, at most the shared fitting limit.</param>
+    /// <param name="policy">Immutable decoder and pixel recipes.</param>
+    /// <param name="cache">The application's optional persistent storage owner.</param>
+    /// <param name="validate">Borrows the stream at zero before cache lookup; native readers may also open the same path read-only.</param>
+    /// <param name="decode">Borrows the rewound stream and returns independent bounded RGBA pixels.</param>
+    /// <param name="cancellationToken">Cancels hashing, validation, decoding and cache access.</param>
+    /// <returns>Owned pixels, or null when the admitted input has no poster.</returns>
+    /// <exception cref="ArgumentException">The path, basename, occurrence or pixel limit is invalid.</exception>
+    /// <exception cref="IOException">Prepared input access or callback processing fails.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
+    /// <remarks>No second snapshot is created. The caller owns the file and source lease and guarantees immutable bytes
+    /// on every platform. A FileShare.Read handle additionally prevents ordinary writes and deletion on Windows.
+    /// Callbacks must finish native requests and release their handles before returning, without disposing the borrowed stream.
+    /// Hashing uses bounded buffers; source size and native decoder resource admission remain caller responsibilities.</remarks>
+    public static async ValueTask<DecodedImage?> ReadPreparedFileAsync(string immutablePath, AssetReference reference,
+        string originalFileName, int cellPixels, VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
+        Func<Stream, CancellationToken, ValueTask> validate,
+        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(immutablePath);
+        if (!Path.IsPathFullyQualified(immutablePath))
+            throw new ArgumentException("A prepared media file requires a fully qualified path.", nameof(immutablePath));
+        ValidateArguments(reference, originalFileName, cellPixels, policy, cache, validate, decode);
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var input = new FileStream(immutablePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            VideoPosterContentHash.BufferBytes, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        return await ReadProtectedAsync(input, null, reference, originalFileName, cellPixels, policy, cache,
+            validate, decode, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Validates exact captured bytes, then reuses or decodes an owned poster under a complete pixel identity.</summary>
     /// <param name="source">The caller-leased folder source whose Windows stream prevents ordinary concurrent writes.</param>
     /// <param name="reference">The exact source and relative loose-file occurrence.</param>
@@ -86,16 +121,7 @@ public static class CachedVideoPoster
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(reference);
-        ArgumentNullException.ThrowIfNull(policy);
-        ArgumentNullException.ThrowIfNull(cache);
-        ArgumentNullException.ThrowIfNull(validate);
-        ArgumentNullException.ThrowIfNull(decode);
-        ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
-        if (originalFileName.Contains('/') || originalFileName.Contains('\\'))
-            throw new ArgumentException("A poster source name must be its original basename.", nameof(originalFileName));
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(cellPixels, VideoPoster.MaximumDimension);
+        ValidateArguments(reference, originalFileName, cellPixels, policy, cache, validate, decode);
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, source.Id))
             throw new ArgumentException("The poster reference belongs to another source.", nameof(reference));
@@ -127,6 +153,29 @@ public static class CachedVideoPoster
         failure?.Throw();
         cancellationToken.ThrowIfCancellationRequested();
         return result;
+    }
+
+    /// <summary>Applies the same occurrence, name, pixel and callback admission to every input ownership path.</summary>
+    /// <param name="reference">Exact original occurrence.</param><param name="originalFileName">Interpretation basename.</param>
+    /// <param name="cellPixels">Requested pixel ceiling.</param><param name="policy">Immutable cache recipe.</param>
+    /// <param name="cache">Optional storage owner.</param><param name="validate">Borrowing validator.</param>
+    /// <param name="decode">Borrowing pixel decoder.</param>
+    /// <exception cref="ArgumentException">A required value or bound is invalid.</exception>
+    private static void ValidateArguments(AssetReference reference, string originalFileName, int cellPixels,
+        VideoPosterCachePolicy policy, ApplicationThumbnailCache cache,
+        Func<Stream, CancellationToken, ValueTask> validate,
+        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(policy);
+        ArgumentNullException.ThrowIfNull(cache);
+        ArgumentNullException.ThrowIfNull(validate);
+        ArgumentNullException.ThrowIfNull(decode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
+        if (originalFileName.Contains('/') || originalFileName.Contains('\\'))
+            throw new ArgumentException("A poster source name must be its original basename.", nameof(originalFileName));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(cellPixels, VideoPoster.MaximumDimension);
     }
 
     /// <summary>Uses the same captured bytes for validation, complete identity and decoder input.</summary>

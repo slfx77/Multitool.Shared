@@ -232,6 +232,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         }
         if (session.Token.IsCancellationRequested) { item.EndRequest(session.Identity); return; }
         var diagnostics = content?.Diagnostics;
+        var mediaMetadata = content?.MediaMetadata;
         if (!_dispatcher.TryEnqueue(() =>
         {
             if (session.Token.IsCancellationRequested || !ReferenceEquals(Volatile.Read(ref _session), session)
@@ -239,7 +240,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             { item.EndRequest(session.Identity); return; }
             item.EndRequest(session.Identity);
             item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
-                diagnostics);
+                diagnostics, mediaMetadata);
         })) item.EndRequest(session.Identity);
     }
 }

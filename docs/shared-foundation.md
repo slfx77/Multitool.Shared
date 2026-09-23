@@ -16,7 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE `a6c8611` pins Shared `1d68be3` and uses `SceneMorphDomains` for mixed
+AWE `ce12973` pins Shared `a143c44` and uses `ThumbnailCacheControl` in Textures,
+Models and Archive. Shared owns the native Actions flyout, clear scheduling,
+localized status and retirement; the old Textures handler is removed. Core's 39
+affected cases and 12 final native checks pass. Consumer Release build and actual
+startup/normal close pass; full workflow and cross-consumer acceptance remains.
+[WORKING-STATE.md](../WORKING-STATE.md) keeps exact receipts and fixture corrections.
+
+Earlier AWE `a6c8611` pins Shared `1d68be3` and uses `SceneMorphDomains` for mixed
 static/animated primitives. Shared owns trailing-target completion; AWE retains
 source timing and original primitive domains. Core's 39 affected cases and AWE's
 87 native/export cases pass. This removes one legacy fallback without claiming

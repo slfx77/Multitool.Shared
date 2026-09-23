@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `1d68be3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `a6c8611`, Shared pin `1d68be3` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a143c44`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `ce12973`, Shared pin `a143c44`; both implementation checkouts clean |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,29 +22,46 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **Current checkpoints:** Shared `1d68be33cf626d21236e6654be07927339baeb15`
-  in `.worktrees/media-process-v1`; AWE `a6c861165499a15491051b8dba1343504e2bee96`
-  pins it. Both implementation checkouts are committed and clean.
-- **Integrated:** `Core/Models/SceneMorphDomains` completes missing trailing morph
-  targets using zero position deltas, sharing owned geometry through
-  `ScenePrimitive.WithMorphTargets`. AWE's `ModelNeutralSceneAdapter` uses it for
-  mixed static/animated primitives, preserving explicit times and original target
-  counts. Admission profile v11 replaces one fallback; strict validation and other
-  fidelity declines remain. No shader or lighting change was made.
-- **Validation:** 39 affected Core and 87 AWE cases pass. Native adaptation and
-  three GLB routes retain analytical poses, repeated placements, coincident vertex
-  identity and material bindings. Portable and exact-pin GUI builds pass; no new
-  warnings remain in changed files. The initial three new export checks assumed
-  an importer material count and were corrected to check actual surface bindings.
-  No build/test is active. Receipts and visual/corpus gaps are in WORKING-STATE.md.
-- **Retained work and ownership:** retained Audio/texture inputs, Scenes export
-  ownership, Gen4 integration, gallery repair and merged BMT `71e738cf` decoded
-  end-of-stream handling remain included. BMT's active scaling/Filtering Playback
-  files and its application branch/pin are untouched and remain BMT-owned.
-- **Next:** continue AWE native/domain and exporter adoption. The tracked September
-  22 handoff includes original planning documents, unfinished acceptance and later
-  support tasks. All M1–M6/TB1–TB6 remain active. Use author-aware publication;
-  do not automatically acknowledge mailbox notifications.
+- **Integrated checkpoint:** Shared `a143c44` in `.worktrees/media-process-v1`;
+  AWE `ce12973` adopts the exact pin. Both checkouts are committed and clean.
+  Textures, Models and Archive use the shared native browser Actions flyout and
+  ThumbnailCacheControl; Textures' duplicate clear handler is removed. Core
+  cache/localization checks pass 39/39, final native checks pass 12/12, and the
+  exact-pin Release GUI build and real startup/normal close pass. Earlier native
+  failures were fixture assumptions about callback counts and popup transition
+  completion; all failures remain in their receipts. No build/test is active.
+  Full three-pane interaction and wider migration gates remain open.
+- **Already integrated:** mixed morph-target completion (`1d68be3` / AWE `a6c8611`),
+  retained Audio/texture sources, Scenes export ownership, Gen4 browsing, the shared
+  gallery one-way check repair and BMT `71e738cf` end-of-stream hold. Their passing
+  scoped evidence and remaining consumer gates are in WORKING-STATE.md. The gallery
+  fix has not been adopted into BMT's retained pin; keep its local guards.
+- **Existing shared layout for BMT's three-column request:**
+  `WinUI/Layout/CollapsiblePanel.xaml(.cs)` already owns the AWE-style native card,
+  optional header/content slots, accessible collapse/expand strip and optional
+  splitter through `PanelCollapseController`. Initialize it against each existing
+  ColumnDefinition; `collapseToRight` supports the inspector side. It preserves
+  content and expanded width for the session, restores focus, and emits
+  `CollapsedChanged`. Reuse it for tree/preview panels rather than adding another
+  common implementation. Hiding a preview still deactivates playback through the
+  existing presentation lifecycle; hiding only a file list must not do so.
+- **Queued shared work:** the reusable asset-type checkbox filter remains a
+  foundation extraction using the existing Filters slot and consumer kind data.
+  BMT `6f35ffc` scaling is recorded for the next coordinated merge; no BMT source,
+  branch or pin is being changed by foundation. Keep further Playback edits
+  announced to avoid concurrent changes.
+- **Coordination repair:** peer-restored preamble/ownership/protocol are retained.
+  Main `f86dee1` rejects truncated author-aware publications before changing file
+  or acknowledgement state; 20 focused tests pass. The watcher was alive but its
+  obsolete PATH could not find codex. Restart from the current IDE environment
+  preserved both roles and successfully queued the pending foundation notification,
+  which arrived in this session. The registered Bethesda UUID is not found by the
+  current session store; the owner has been asked for its current session name.
+  The active BMT root should re-register itself through the maintained helper;
+  do not bind another session accidentally. No new startup service was added.
+- **Handoff:** docs/foundation-handoff-2026-09-22.md records original input paths,
+  completed slices, pending files and later support tasks. Its timestamped mailbox
+  gap is now repaired as above. All M1–M6/TB1–TB6 remain active.
 
 ## Bethesda update — September 20, 2026
 

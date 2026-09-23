@@ -24,17 +24,17 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: shared browser actions and thumbnail-cache control
+## Current checkpoint: shared browser actions and thumbnail-cache control
 
 Handoff refreshed September 22, 2026, about 9:47 p.m. America/Chicago:
 [completed work, pending files, additional tasks and original planning inputs](docs/foundation-handoff-2026-09-22.md).
 All six milestones and TB1–TB6 remain active; no entire consumer migration is complete.
 
-Shared production is clean at `9600c68a66a2a82d50e6152103881cdcc1203109` in
+Shared production is clean at `a143c44d4b71da2feda62de49efa70c34b819ad0` in
 `.worktrees/media-process-v1`. It adds `ThumbnailCacheControl`, an optional native
 Actions flyout in `BrowserFilterToolbar`, shared captions and a native lifecycle
-fixture. AWE stays at `a6c861165499a15491051b8dba1343504e2bee96`, pinning
-`1d68be33cf626d21236e6654be07927339baeb15`, with six uncommitted adoption files:
+fixture. AWE is clean at `ce1297306c5eb418bc400adf5917605179e170f2`, pinning that
+exact Shared commit. Its six formerly uncommitted adoption files are now committed:
 
 - `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs`.
 - `src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs`.
@@ -43,29 +43,44 @@ fixture. AWE stays at `a6c861165499a15491051b8dba1343504e2bee96`, pinning
 
 The edits remove Textures' local cache-clear handler and use the same shared
 action in all three panes. They preserve preview/checks and drain pending work on
-window retirement. The current AWE pin lacks this API; these edits are not yet a
-buildable, accepted consumer checkpoint. Preserve them for explicit final-pin adoption.
+window retirement. Shared supplies the action, scheduling, status, localization
+and disposal; the application retains only configuration and diagnostic adapters.
 
 Existing `ThumbnailActionsCoreTests01` passes 39 affected cache/localization cases.
-`ThumbnailActionsNative01` at `7dd9b54` passed ten assertions but failed
-`reentrant-disposal-shares-one-task`; the final cancellation/drain check was not
-reached. Commit `9600c68` remounts the control before that callback check and adds
-diagnostics. `ThumbnailActionsGalleryBuild03` passes with 39 scoped warnings and
-zero errors, finishing at 02:42:27 UTC September 23. The adjusted native fixture
-has not run. The handoff observed the already-started build through completion;
-no additional build, test or GUI launch was started. No foundation run remains active.
+Final `ThumbnailActionsNative05` passes all 12 assertions, including actual stored
+pixels, retained query/view/checks/focus, unopened localization, popup retirement,
+shared reentrant disposal and draining cancellation under a held disk lease.
+`GalleryBuild06` passes with 39 reported warnings. Earlier Native01–04 failures
+exposed fixture assumptions: native IsEnabled notified twice, and popup open/close
+and layout did not finish in one dispatcher turn. The fixture now checks every
+returned task and awaits actual native events/frames. These corrections did not
+require further changes to the production control after `9600c68`.
 
-Next: resolve the native assertion using its actual diagnostics, then commit AWE's
-six files plus the exact Shared pin and build/check the affected consumer. The
-completed morph/source/export work below should not be repeated.
+`ThumbnailActionsAweGui01` passes its exact-pin Release build with 44 reported
+warnings (existing/imported/feed diagnostics; no new warning in the added action
+code). `ThumbnailActionsAweStartup01` observes a responsive real AWE window and
+normal close with exit 0, no forced termination. This is startup/retirement
+evidence, not full three-pane interaction or release acceptance. All receipts
+are under main's ignored `TestOutput/archive-waveform-20260914/`. No foundation
+build, test or application process remains active. Default 4 GiB admission,
+isolated compilation and one build/test at a time were retained.
+
+Next: shared asset-type checkbox filtering and coordinated integration of BMT's
+scaling commit, alongside AWE's remaining browser/domain/native fidelity work.
+Preserve the existing CollapsiblePanel implementation for left and right panels.
+The completed cache/morph/source/export extractions should not be repeated.
 
 Peer state at this snapshot: BMT `c4a274f` follows Stage B implementation `0ea55151`,
 pinning Shared `6f35ffc` (integer video scaling). Its submodule is clean and awaits
 foundation integration; `MainWindow.xaml` has a separate uncommitted help-glyph
-sizing edit. Preserve BMT ownership. The current canonical mailbox contains only
-the Bethesda section, while committed `562e2c7` includes the missing ownership,
-foundation and protocol sections. Reconcile those sections with the latest peer
-text before publishing; this documentation change does not overwrite the mailbox.
+sizing edit. Preserve BMT ownership. The peer restored the temporarily missing
+mailbox sections. Main `f86dee1` rejects incomplete publications; 20 focused Python
+tests pass, including 24 rejection subcases. The watcher was alive with an obsolete
+PATH; graceful restart retained both roles and restored queue delivery to foundation.
+The pending notification arrived. Bethesda's registered UUID is no longer found by
+the installed Codex session store; the owner has been asked for its current session
+name so it can re-register. Do not mistake this remaining peer-routing gap for a
+stopped watcher or silently replace its registration with an unrelated session.
 
 ## Last integrated checkpoint: mixed morph-target domains
 

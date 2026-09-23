@@ -9,7 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-AWE's current scene increment is `a6c8611` / Shared `1d68be3`: mixed static and
+AWE `ce12973` now pins Shared `a143c44`: Textures, Models and Archive use the
+shared native thumbnail-cache action in `BrowserFilterToolbar.Actions`.
+Textures' application-owned clear handler is removed; all three drain the shared
+control before window services retire. Core's 39 affected checks and the final
+12-assertion native fixture pass. The exact-pin Release GUI build and one real
+startup/normal-close check pass. Full workflow interaction and remaining TB3
+consumer/platform gates stay open; [WORKING-STATE.md](../WORKING-STATE.md) preserves
+the earlier fixture failures and exact receipt names.
+
+AWE's earlier scene increment is `a6c8611` / Shared `1d68be3`: mixed static and
 animated primitive domains now use Shared's target completion, preserving explicit
 timing and authored vertex identity. The 39 Core and 87 AWE cases pass; consumer
 build and remaining interaction/fidelity gates are in

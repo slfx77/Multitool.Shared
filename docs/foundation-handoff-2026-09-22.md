@@ -16,26 +16,30 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-**In progress:** Shared's browser Actions flyout and thumbnail-cache control are
-committed at `9600c68`. AWE's Textures/Models/Archive adoption is written in six
-uncommitted files; it still pins `1d68be3` and has not been built with the new
-control. A native disposal assertion remains unresolved after a fixture adjustment;
-the adjusted fixture builds, but has not been rerun. Do not treat this increment
-as accepted or the dirty AWE checkout as independently buildable.
+**Latest integrated checkpoint:** Shared's browser Actions flyout and thumbnail-cache
+control are committed at `a143c44` and adopted by AWE `ce12973` in Textures, Models
+and Archive. Both checkouts are clean. All 12 final native assertions, the exact-pin
+Release GUI build and a real application startup/normal-close check pass. Full
+three-pane interaction and broader TB3 acceptance remain open.
+
+**Next implementation:** shared asset-type checkbox filtering and coordinated
+integration of Bethesda's scaling commit, while continuing AWE's remaining
+browser/domain/native fidelity work. Reuse the existing shared CollapsiblePanel
+for left and right panels rather than implementing another panel controller.
 
 A separate, owner-authorized Bethesda session has committed FLC/CEL Assets Stage B
 and native integer video scaling. Its Shared scaling commit `6f35ffc` is awaiting
 foundation integration. A BMT help-glyph sizing edit is uncommitted. Neversoft and
 Oregon Trail retain their earlier pinned checkpoints.
 
-**Snapshot:** September 22, 2026, approximately 9:47 p.m. America/Chicago. Later
-commits and canonical coordination updates supersede this snapshot. This refresh
-changes documentation only and preserves the unfinished implementation files.
+**Snapshot:** September 22, 2026, refreshed after the 10:06 p.m. application check
+in America/Chicago. Later commits and canonical coordination updates supersede
+this snapshot. Original handoff preparation was at 9:47 p.m.; subsequent cache
+integration and watcher recovery are included here.
 
 This document reconciles tracked records, current Git state and existing receipts.
-The already-started Shared gallery build was observed through its successful
-terminal result; no additional build, test or GUI launch was started for the handoff.
-Results below belong to
+The documentation refresh itself starts no builds or GUI tours; the resumed
+implementation's scoped results are recorded below. Results belong to
 their cited source checkpoints. **Implemented**, **integrated in an application**,
 and **accepted for release** are separate states.
 
@@ -77,7 +81,7 @@ Some records retain superseded next-step prose. For example, the lower “Next w
 section of WORKING-STATE still names Audio recovery and merged TSV buffering;
 later retained increments in that same file already implement those changes.
 Its current-work section and this handoff identify the latest integrated work
-and unfinished cache-control adoption. Older TB tables saying waveforms lack
+and remaining implementation/acceptance work. Older TB tables saying waveforms lack
 persistence or portraits have no implementation are also superseded by the later
 increments below. Do not
 restart completed work from a historical paragraph or total.
@@ -91,9 +95,9 @@ that those commits have been pushed or are publicly retrievable.
 
 | Purpose | Checkout | HEAD and Shared pin at this handoff | Working state |
 | --- | --- | --- | --- |
-| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `562e2c7b553753f8f4b6f6f20a8abcdba9108709` before this documentation refresh | Pre-existing changes in INTER-SESSION.md and docs/bethesda-session-handoff.md; pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. Preserve them. |
-| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `9600c68a66a2a82d50e6152103881cdcc1203109` | Clean. Includes completed morph work plus the new browser/cache controls and native fixture. Latest gallery build passes; native disposal acceptance remains pending. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `a6c861165499a15491051b8dba1343504e2bee96`; Shared `1d68be33cf626d21236e6654be07927339baeb15` | Committed morph checkpoint has passing tests and GUI build. Six uncommitted cache-control adoption files listed below. Submodule clean; the pin does not contain the new control used by those edits. |
+| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `f86dee1` before this record refresh; handoff checkpoint `d029a0e` | Partial-document publication protection committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
+| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `a143c44d4b71da2feda62de49efa70c34b819ad0` | Clean. Browser/cache controls and final native fixture committed; build and all 12 native checks pass. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `ce1297306c5eb418bc400adf5917605179e170f2`; Shared `a143c44d4b71da2feda62de49efa70c34b819ad0` | Clean, including submodule. All six cache-control adoption files are committed. Exact-pin Release build and real startup/normal close pass; full workflow interaction remains. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
 | Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `c4a274f81c1d9201841f86484972507f1d433fa5` (handoff after implementation `0ea55151`); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. Only application edit observed: MainWindow.xaml help glyph, size 10 to 14, uncommitted. Local commits, not pushed. BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
@@ -110,33 +114,34 @@ historical; the current source table and newer Stage B record take precedence.
 Preserve the canonical coordination ownership.
 
 The latest foundation builds, tests and probes have terminal results. No foundation
-build/test remains active. Pending application source is limited to the six AWE
-files below. The notification watcher is a separate helper; do not infer its or
+build/test remains active. The six AWE files below are now committed. The
+notification watcher is a separate helper; do not infer its or
 BMT's process state from old PIDs.
 
-**Coordination gap observed:** the current uncommitted INTER-SESSION.md contains
-only the Bethesda update. Its committed version at `562e2c7` also contains the
-ownership table, foundation section and publishing protocol. This handoff preserves
-the peer's working copy; reconcile the missing shared/foundation sections with the
-peer text before the next mailbox publication. The cause was not investigated here.
+**Coordination recovery:** Bethesda restored the temporarily missing shared and
+foundation sections; its update records an accidental section-only publication.
+Main `f86dee1` now rejects such partial drafts. The watcher was running but could
+not find codex on its old PATH. A graceful restart from the current IDE environment
+retained registrations and restored foundation delivery. Bethesda's recorded UUID
+is not found by the installed session store; the owner has been asked for the current
+session name so that role can re-register. Preserve both roles and pending messages.
 
-### Exact unfinished foundation files
+### Latest foundation files and remaining acceptance
 
 Paths in this table are relative to the named implementation checkout.
 
 | Work | Files | Implementation and next acceptance |
 | --- | --- | --- |
-| Shared browser/cache controls, committed but not fully accepted | `src/Slfx77.Multitool.WinUI/Browsing/ThumbnailCacheControl.cs`, `BrowserFilterToolbar.xaml`, `BrowserFilterToolbar.xaml.cs`, `NOTICE.md`; `src/Slfx77.Multitool.Core/Resources/en-US.json`; `tools/Slfx77.Multitool.ControlGallery/ThumbnailCacheProbeWindow.cs` and `App.xaml.cs` | Commits `c7860fa`, `909477a`, `7dd9b54`, `9600c68`. Optional native ellipsis Actions flyout, shared clear scheduling/status/localization, borrowed cache ownership and async retirement. No storage access on initialization. Native fixture rerun and AWE adoption are still required; see the failure below. |
-| AWE Textures adoption, uncommitted | `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs` | Replaces the local clear button/handler with `ThumbnailCacheControl` in toolbar Actions; preserves preview/checks, reports failures through the workflow and drains retirement. |
-| AWE Models adoption, uncommitted | `src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs` | Adds the same shared action; cache initialization tolerates either workflow/cache setup order and window disposal drains the control. |
-| AWE Archive/resources adoption, uncommitted | `src/AweMultitool/App/Tabs/ArchiveTab.cs`; `src/AweMultitool/Resources/en-US.json` | Adds the shared action, retains caller ownership, drains it on disposal, and removes four application-local captions now supplied by Shared. |
+| Shared browser/cache controls, committed | `src/Slfx77.Multitool.WinUI/Browsing/ThumbnailCacheControl.cs`, `BrowserFilterToolbar.xaml`, `BrowserFilterToolbar.xaml.cs`, `NOTICE.md`; `src/Slfx77.Multitool.Core/Resources/en-US.json`; `tools/Slfx77.Multitool.ControlGallery/ThumbnailCacheProbeWindow.cs` and `App.xaml.cs` | Final checkpoint `a143c44`. Optional native ellipsis Actions flyout, shared clear scheduling/status/localization, borrowed cache ownership and async retirement. No storage access on initialization. All 12 native checks pass; broader consumer acceptance remains. |
+| AWE Textures adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs` | Replaces the local clear button/handler with `ThumbnailCacheControl` in toolbar Actions; preserves preview/checks, reports failures through the workflow and drains retirement. |
+| AWE Models adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs` | Adds the same shared action; cache initialization tolerates either workflow/cache setup order and window disposal drains the control. |
+| AWE Archive/resources adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/ArchiveTab.cs`; `src/AweMultitool/Resources/en-US.json` | Adds the shared action, retains caller ownership, drains it on disposal, and removes four application-local captions now supplied by Shared. |
 
-The six AWE edits currently reference an API absent from their pinned Shared source.
-After resolving the native fixture, adopt the final exact Shared commit, commit all
-six files and the gitlink, then build that actual consumer. Do not discard the edits
-or interpret this temporary pin mismatch as a regression in committed `a6c8611`.
+The former temporary pin mismatch is resolved at `ce12973`. The actual consumer
+build and startup pass. Exercise the real three-pane actions with source/selection
+and localization retained before calling their full interaction acceptance complete.
 
-### Pending cache-control validation
+### Cache-control validation and retained failures
 
 Existing receipts are under main's ignored `TestOutput/archive-waveform-20260914/`:
 
@@ -150,14 +155,20 @@ Existing receipts are under main's ignored `TestOutput/archive-waveform-20260914
   localization, repeated clear requests, retained browser state, flyout deactivation
   and borrowed ownership. It failed `reentrant-disposal-shares-one-task` and exited
   1; the final cancellation/drain check was not reached. This remains an unresolved
-  acceptance failure, not a successful native run.
+  historical failure; it was not a successful native run.
 - `9600c68` remounts the control before checking its disposal callback and adds
   diagnostics. `ThumbnailActionsGalleryBuild03` passes with 39 scoped warnings and
   no errors; it finished at 02:42:27 UTC September 23 (9:42 p.m. local September 22).
-  The adjusted native fixture has **not** run. Check callback/task identity from
-  actual diagnostics before deciding whether the defect is in the fixture or control.
-- No AWE build or interaction check covers these six pending edits. The last
-  passing AWE GUI build belongs to the committed morph checkpoint below.
+  Native02 then observed two callbacks sharing the correct retirement task. The
+  fixture was corrected to check every callback's returned task. Native03/04 exposed
+  popup transition assumptions; it now awaits Opened, Closed, loading and layout.
+- Final `ThumbnailActionsNative05` at `a143c44` passes all 12 checks, including
+  cancellation/drain and retained browser state. `GalleryBuild06` passes with 39
+  reported warnings. No production-control changes followed `9600c68`.
+- `ThumbnailActionsAweGui01` at `ce12973` / `a143c44` passes with 44 reported
+  existing/imported/feed warnings and no errors. `AweStartup01` observes the real,
+  responsive application window and normal close, exit 0, no forced termination.
+  This is scoped startup evidence; broader workflow and platform gates remain.
 
 ### Latest integrated work and evidence
 
@@ -231,7 +242,7 @@ four current applications are fully migrated or release-ready.
 | --- | --- | --- |
 | **TB1** List/Thumbnail/search/tooltips | Shared controls and several AWE, NMT Video and BMT Assets adoptions exist; recent list-only routes reuse search without an inapplicable mode selector | Finish applicable browsers, separate scroll positions, full accessible metadata, hidden checked selection, keyboard/localization and current interaction. BMT's latest request is a reusable asset-type checkbox filter in the Shared toolbar; this reinforces existing category-filter scope and is not yet integrated there. |
 | **TB2** Content tiles | Image/model thumbnails, grouped audio music-note/duration fallback, NMT VID1/STR and FFmpeg poster paths implemented in scoped adapters | Missing artwork and consumer producers; archive/companion identity and poster/playback fidelity |
-| **TB3** Persistent cache | Shared bounded storage; 512 MiB/application thumbnail budget, source/companion/occurrence/recipe identity, cancellation and pressure/statistics APIs. BMT DDS/DDX caching adopted. Shared clear control committed at `9600c68`; AWE Textures/Models/Archive adoption written but uncommitted. | Resolve native disposal assertion, adopt/check the actual AWE consumer, then remaining consumer restart/eviction/corruption/invalidation and platform gates. Preserve earlier failure records. |
+| **TB3** Persistent cache | Shared bounded storage; 512 MiB/application thumbnail budget, source/companion/occurrence/recipe identity, cancellation and pressure/statistics APIs. BMT DDS/DDX caching adopted. Shared clear control adopted in AWE Textures/Models/Archive at `ce12973` / `a143c44`; 12 native checks and consumer build/startup pass. | Full three-pane interaction, remaining consumer restart/eviction/corruption/invalidation and platform gates. Preserve earlier failure records. |
 | **TB4** Cached idle portraits | Native Jimmy/Cindy portrait slice accepted as above | Complete resolved equipment/seed/head-anchor/fallback and 2D/other-application coverage |
 | **TB5** Waveforms | Bounded progressive per-channel envelopes and native-clock seeks; earlier Archive/Scripts native checks. Shared `c691930` / AWE `9526033` adds persistent Audio/Archive/dialogue envelopes, with 154 Shared cases (four privilege skips), 75 AWE cases and builds passing | Latest persistence native interaction, long/unknown-duration stress, physical gestures, other consumers and MIDI sound-bank identity |
 | **TB6** Acceptance | Many component and consumer receipts exist | All applicable additions still require their current-source consumer, CLI and platform gates |
@@ -352,12 +363,12 @@ implementing or operating the program. They do not silently add product scope.
 | Work | Relation to the plan | Status / follow-up |
 | --- | --- | --- |
 | TB1–TB6, native UI instead of common WebView, stock native media, custom decoded sessions, collapsible panels and serial application passes | Later owner-requested additions/refinements, now explicitly included in the consolidated plan | Preserve them; do not treat them as a new program or remove them during handoff |
-| Parallel BMT handoff and inter-session notification system | September 20 operational addition to the serial plan | Implemented. Shared main `c0089ec` repairs self-delivery; 18 focused tests pass. Own-section edits notify the peer; author-aware `publish` handles shared-text edits and stale-draft rejection. Current mailbox content is missing its shared/foundation sections; reconcile that observed working-copy gap before publishing. [Instructions](inter-session-coordination.md) |
+| Parallel BMT handoff and inter-session notification system | September 20 operational addition to the serial plan | Self-delivery repair `c0089ec`; complete-document publication guard `f86dee1`, 20 focused tests pass. Peer restored the truncated document. Restart repaired the watcher's old PATH and foundation delivery; the Bethesda recipient needs re-registration from its current session. [Instructions](inter-session-coordination.md) |
 | Excessive backup/cache storage response | Support task prompted by the owner's disk-space report, not a product feature | Routine full generations suspended; recorded duplicate cleanup completed. Historical receipts report about 3.445 GiB logical backup duplicates and 39.121 GiB allocated Linux package duplicates removed; this is not a claim that the reported 400 GB was fully recovered. [Retention and evidence](storage-retention.md) |
 | Build-speed, SDK and lock failures; memory-pressure crash | Operational investigations and regression repairs; maintained coordination itself is planned | SDK 10.0.400 disappeared during BMT work; 10.0.401 required ILLink.Tasks 10.0.12 in BMT and later AWE locks. NMT/OTV retain their existing checkpoints. A BMT build admitted at 1.64 GB free crashed the machine; current foundation and BMT work uses the default 4 GiB gate, one node and one build at a time. See BMT's handoff for its separate compiler/analyzer exception. Do not refresh every lock speculatively. |
 | BMT's twelve GUI corrections, caption hover/geometry, gallery-check crash and BSA regressions | User feedback and defects discovered during migration; not separate original deliverables | Earlier corrections and route B accepted; help-glyph size remains open. Common gallery repair passes native fixtures and is pinned by AWE; BMT adoption and broader interaction remain. |
 | Decoded final-frame loss and pixel-art video scaling | Final-frame loss is a defect found during planned custom-codec integration; the specific scaling/Filtering workflow is a later BMT owner request | End-of-stream fix integrated in BMT and foundation with native checks; AWE pins it. Scaling/Playback and FLC/CEL Assets Stage B are committed in BMT with helper/portable/native/GUI evidence. Foundation merge, remaining lifecycle/performance findings, publish and DPI acceptance remain. |
-| Reusable asset-type filter and thumbnail-cache action | Refinements of existing TB1/TB3/category-filter requirements, not new product scope | BMT's type-filter request is queued for shared composition. Cache action is committed in Shared, with pending native disposal acceptance and six uncommitted AWE adoption files. |
+| Reusable asset-type filter and thumbnail-cache action | Refinements of existing TB1/TB3/category-filter requirements, not new product scope | BMT's type-filter request is queued for shared composition. Cache action is committed and adopted in AWE; native checks and consumer build/startup pass, full interaction remains. |
 | Native rendering/capture/lifecycle and catalog-race repairs | Necessary implementation defects uncovered by planned fidelity and ownership checks | Many scoped fixes landed: resize/capture retirement, normal/effect framing, catalog stale-result protection, waveform/sample retirement and export compatibility. Preserve regression checks and remaining limitations; no broad engine-fidelity pass implied. |
 | Retail repacker missing update.esp / false-success repair; NMT worldzone compatibility | Specific defects found during planned recovery/CLI work | Recorded repairs preserve original regression expectations; broader repacker corpus and final consumer gates remain. [Repacker](repacker-baseline.md), [completion record](completion-program-2026-09-12.md) |
 | Desktop tooling connection and build evidence helper repairs | Session/environment support, not application functionality | BMT records later automation replay; earlier foundation GUI limitations remain attached to their receipts. Discover currently available tools instead of assuming an old connection failure or claiming unperformed visual checks. |
@@ -370,16 +381,13 @@ implementing or operating the program. They do not silently add product scope.
 1. Read canonical INTER-SESSION.md, this handoff and the top of WORKING-STATE.
    Inspect Git status in the intended checkout; preserve staging, dirty source,
    private fixtures and other-session ownership. Do not create another routine
-   clone, worktree, full backup or payload copy. Reconcile the mailbox's missing
-   shared/foundation sections while preserving the latest peer update before using
-   the author-aware publisher again.
-2. Finish the cache-control increment: run the adjusted native fixture already
-   built at `9600c68`, inspect the reentrant-disposal diagnostics, and fix only an
-   evidenced defect. After native acceptance, adopt the final exact Shared commit
-   in AWE's existing submodule; commit its six adoption files and pin, then build
-   and check the affected Textures/Models/Archive workflows. Do not build the dirty
-   application against its old pin and mistake the absent API for a baseline defect.
-   The committed `a6c8611` / `1d68be3` baseline already has passing builds/tests.
+   clone, worktree, full backup or payload copy. The mailbox structure is repaired;
+   reconnect the Bethesda role only to its actual current session.
+2. Continue from clean `ce12973` / `a143c44`. The cache-control implementation,
+   exact-pin adoption, native checks and consumer build/startup are complete.
+   Preserve the remaining three-pane interaction gate. Next shared implementation
+   is asset-type checkbox filtering and the coordinated scaling merge; neither
+   requires repeating the completed cache fixture or earlier successful suites.
 3. Continue AWE's remaining operation/input ownership, browser/domain composition,
    renderer/export fidelity and interaction gates using its workflow checklist.
    Do not redo the completed architecture survey, Gen4 integration, gallery fixture,

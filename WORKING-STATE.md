@@ -24,13 +24,56 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: mixed morph-target domains
+## Current work: shared browser actions and thumbnail-cache control
+
+Handoff refreshed September 22, 2026, about 9:47 p.m. America/Chicago:
+[completed work, pending files, additional tasks and original planning inputs](docs/foundation-handoff-2026-09-22.md).
+All six milestones and TB1–TB6 remain active; no entire consumer migration is complete.
+
+Shared production is clean at `9600c68a66a2a82d50e6152103881cdcc1203109` in
+`.worktrees/media-process-v1`. It adds `ThumbnailCacheControl`, an optional native
+Actions flyout in `BrowserFilterToolbar`, shared captions and a native lifecycle
+fixture. AWE stays at `a6c861165499a15491051b8dba1343504e2bee96`, pinning
+`1d68be33cf626d21236e6654be07927339baeb15`, with six uncommitted adoption files:
+
+- `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs`.
+- `src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs`.
+- `src/AweMultitool/App/Tabs/ArchiveTab.cs`.
+- `src/AweMultitool/Resources/en-US.json`.
+
+The edits remove Textures' local cache-clear handler and use the same shared
+action in all three panes. They preserve preview/checks and drain pending work on
+window retirement. The current AWE pin lacks this API; these edits are not yet a
+buildable, accepted consumer checkpoint. Preserve them for explicit final-pin adoption.
+
+Existing `ThumbnailActionsCoreTests01` passes 39 affected cache/localization cases.
+`ThumbnailActionsNative01` at `7dd9b54` passed ten assertions but failed
+`reentrant-disposal-shares-one-task`; the final cancellation/drain check was not
+reached. Commit `9600c68` remounts the control before that callback check and adds
+diagnostics. `ThumbnailActionsGalleryBuild03` passes with 39 scoped warnings and
+zero errors, finishing at 02:42:27 UTC September 23. The adjusted native fixture
+has not run. The handoff observed the already-started build through completion;
+no additional build, test or GUI launch was started. No foundation run remains active.
+
+Next: resolve the native assertion using its actual diagnostics, then commit AWE's
+six files plus the exact Shared pin and build/check the affected consumer. The
+completed morph/source/export work below should not be repeated.
+
+Peer state at this snapshot: BMT `c4a274f` follows Stage B implementation `0ea55151`,
+pinning Shared `6f35ffc` (integer video scaling). Its submodule is clean and awaits
+foundation integration; `MainWindow.xaml` has a separate uncommitted help-glyph
+sizing edit. Preserve BMT ownership. The current canonical mailbox contains only
+the Bethesda section, while committed `562e2c7` includes the missing ownership,
+foundation and protocol sections. Reconcile those sections with the latest peer
+text before publishing; this documentation change does not overwrite the mailbox.
+
+## Last integrated checkpoint: mixed morph-target domains
 
 Shared `1d68be33cf626d21236e6654be07927339baeb15` in
 `.worktrees/media-process-v1` is adopted by AWE
 `a6c861165499a15491051b8dba1343504e2bee96` in its existing integration checkout.
-Both are committed and clean. This completes the six formerly uncommitted files
-listed in [the September 22 handoff](docs/foundation-handoff-2026-09-22.md).
+Both were committed and clean when this checkpoint was validated. The mixed
+morph-domain increment is complete; the cache-control edits above are later work.
 
 Shared `SceneMorphDomains` completes missing trailing target ordinals with
 cancellable zero position deltas. `ScenePrimitive` shares already-owned immutable

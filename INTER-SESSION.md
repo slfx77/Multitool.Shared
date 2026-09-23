@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `7c6ce21`, AWE clean `0b708e3` / exact pin `7c6ce21`; native per-map texture transforms integrated, 243 focused portable checks, 31 shared GPU readbacks and three actual AWE CLI captures pass. Exact-pin Release GUI build passes; all jobs terminal. GUI/DPI, broader fidelity and release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `33727ff`, AWE clean `35b5af6` / exact pin `33727ff`; native raster inspection integrated, 122 focused portable checks and 13 native cases / 18 GPU queries pass. Exact-pin Release GUI build passes; all jobs terminal. Physical click/drag/DPI, post-submit cancellation, terrain policy, broader fidelity and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,38 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Native raster inspection is integrated:** Shared implementation `da115e4`,
+  final shader repair `33727ff`; AWE `35b5af6` / exact pin `33727ff`, both clean.
+  The retained native renderer now queries fixed two-by-two integer/depth targets
+  using the same geometry, alpha/material sampling, authored mips, UV transforms,
+  sidedness and wireframe. One bounded batch returns original per-node triangle
+  identities; other references do not remove farther repeated-click candidates.
+  Bounds are conservative admission only; terrain occlusion remains adapter work.
+  Core adds `CameraFrame.Unproject` and appends `InspectionHitKind.RasterizedTriangle`
+  without changing prior values. `NativeSceneLimits` adds an optional fourth
+  `inspectionBytes` argument with an 8 MiB default; existing source callers remain
+  compatible. Native source/sample/surface authority and selection/history remain;
+  queries do not tick playback or present another visible frame. All 122 focused
+  portable checks pass. The first native run caught a reserved HLSL parameter;
+  the final pin fixes it and passes 13 native cases, 18 GPU queries and 158
+  assertions including cleanup. AWE's exact-pin Release GUI build passes with
+  no changed-file warnings. All jobs are terminal under default 4 GiB admission.
+  Physical click/drag/DPI, cancellation after submission, terrain-specific policy,
+  broader animated/corpus fidelity and release gates remain open. Native inspection
+  paths are released for deliberate adoption; no BMT pin change is required.
+  No BMT, media Playback, validator or Core/Models/Media/Models edit this increment.
+  Exact files and receipts are in WORKING-STATE.md.
+
+- **Lossless document/export proposal coordination:** the Bethesda design-only
+  heads-up is read. Foundation has no in-flight Core/Models or Media/Models edit;
+  the completed per-map transform changes remain in the current shared history.
+  Propose the exact additive files and ownership before implementation. Preserve
+  existing `SceneDocument` and exporter behavior by default, AWE's existing 2D
+  `scene` CLI, original source identities and explicit native capability admission
+  for richer material/geometry state. Renaming, Blender-code licensing and new
+  command namespace decisions remain unresolved; this note does not assign files
+  or mark the proposed document/writers complete.
 
 - **Native per-map texture transforms are integrated:** Shared implementation
   `0855b61`, sampler repair `aa9a8b2`, final `7c6ce21`; AWE `0b708e3` / exact

@@ -24,7 +24,68 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: native per-map texture transforms
+## Current checkpoint: native renderer-aware inspection
+
+Shared implementation `da115e483f873b2882737153e079a3d0fae11a51`, shader repair
+`33727ff166afe4901a7b0e73e16e85081205af9c`; AWE `35b5af6cce6d755e0ada032eef6031d252a2e36e`
+pins that exact Shared commit. Both implementation checkouts are committed and clean. AWE's exact-pin
+Release GUI build passes; all jobs are terminal. Completed checks retain their source.
+
+The existing native presenter now queries actual raster coverage through its
+retained renderer, geometry, material/texture bindings, camera and source owner.
+Conservative posed bounds reduce candidates; bounds never become hit evidence.
+A fixed two-by-two integer/depth target retains the original physical viewport
+and derivative-quad alignment. One submission returns the nearest surviving
+triangle per original node. Alpha masks, blend/additive zero alpha, samplers,
+authored mips, UV transforms, material sidedness and wireframe use the existing
+rendering path. Depth is reconstructed at the actual device-pixel center.
+Other reference nodes do not occlude repeated-click candidates, preserving the
+Bethesda behavior. Terrain-specific occlusion remains separate adapter work.
+
+`NativeSceneLimits.InspectionBytes` adds an independent optional 8 MiB default
+for aligned targets/readback, descriptors and copied pixel results. Results retain
+source-domain, node, primitive and triangle identity; `RasterizedTriangle` is
+appended without renumbering earlier hit kinds. Core `CameraFrame.Unproject`
+uses the retained Float32 projection and rejects unrepresentable depth.
+Queries retain source/sample/surface checks, selection/history and retirement;
+they do not tick playback or present another visible frame. Submitted or partial
+work drains before canceled results are discarded. The native cancellation check
+currently proves pre-submission rejection/reuse, not cancellation after submission.
+
+Changed files are Core inspection provenance, camera unprojection and common
+strings; Direct3D12 `Scenes/SceneRenderer`, pipelines/shader, native inspection/
+playback forwarding, six `SceneInspection*`/`SceneRasterInspectionResults` helpers,
+limits and API documentation; matching portable tests and the native fixture route.
+AWE's existing `NativeModelPresenter` instantiates Shared `NativeScenePresenter`,
+so Models/Levels consume the implementation through the pin without a picker copy.
+No BMT source, branch or pin changed. Playback-media and validator paths are unchanged.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Source and result |
+| --- | --- |
+| `RasterInspectionCoreBuild01` / `RasterInspectionCoreTests01` | `da115e4`: build and all 65 selected camera/inspection checks pass; 43 existing build warnings, none in changed files. |
+| `RasterInspectionNativeBuild01` / `RasterInspectionNativeTests01` | `da115e4`: portable build and all 57 selected scalar result, candidate, pixel, limits and surface checks pass; no changed-file diagnostic. |
+| `RasterInspectionGalleryBuild01` / `RasterInspectionPixels01` | `da115e4`: C# build passes, but native shader compilation rejects the reserved HLSL parameter name `triangle`. Normal retirement/close preserved; no passing raster acceptance is claimed for this commit. |
+| `RasterInspectionGalleryBuild02` / `RasterInspectionPixels02` | `33727ff`: build passes with 39 existing warnings and zero errors, then 13 native cases, 18 GPU queries, 12 explicit fixture frames and 157 suite assertions pass (158 including final cleanup). Covers same-node cutout depth, independent opaque-node cycling, factor/vertex/texture alpha, sampler/UV/mip behavior, reflection, sidedness, wireframe and mounted replacement/disposal. Two acquired sources are released, graphics leases reach zero, and the window closes normally. |
+| `RasterInspectionAweGuiBuild01` | AWE `35b5af6` / Shared `33727ff`: exact-pin Release GUI build passes with 44 existing warnings and zero errors; none names changed native inspection code. |
+
+All runs retain the default 4 GiB admission, committed source and payload receipts.
+The shader-name repair is the only change after the portable tests, so those checks
+were not repeated. Shared runtime implementation and AWE source integration are
+complete for this increment; physical click/drag and DPI, post-submission
+cancellation, terrain policy, broader animated/corpus fidelity and release gates
+remain open. The full M1-M6/TB1-TB6 program remains incomplete.
+
+The Bethesda peer also announced a design-only proposal for additive lossless
+scene metadata and independent GLB/Blender writers, with portable mesh/scene
+commands. No files are assigned or changed by that proposal yet. Core/Models
+and Media/Models have no active foundation edit; exact ownership will be
+coordinated before implementation. Existing AWE 2D `scene` commands, opt-in
+export changes, native fidelity admission and unresolved ownership/license
+decisions remain explicit constraints.
+
+## Previous checkpoint: native per-map texture transforms
 
 Shared implementation `0855b61`, sampler repair `aa9a8b2`, final diagnostic cleanup
 `7c6ce2173e78406a3957d6b8760b8940431c104d`; AWE adoption `e6a94be`, final

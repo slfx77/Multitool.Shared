@@ -9,7 +9,26 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `0b708e3be3e57cad02d6ae98ba77c8de6d60d0a3` pins Shared
+Latest AWE `35b5af6cce6d755e0ada032eef6031d252a2e36e` pins Shared
+`33727ff166afe4901a7b0e73e16e85081205af9c`. Its existing native Models/Levels
+presenter now uses Shared renderer-aware inspection without an application
+picker copy. Picks retain actual cutout, sampler/mip/UV, sidedness and wireframe
+coverage, original node/primitive/triangle identities and repeated-click
+selection behind other references. The query preserves the displayed sample,
+camera, source lifetime and selection/history; terrain occlusion remains an
+adapter policy. Raster evidence is distinct from geometric and bounds results.
+
+Both source checkouts are clean. All 122 selected portable checks pass at the
+implementation commit; a reserved HLSL name found by the first native run was
+fixed in the final pin. The final 13 native cases, 18 GPU queries and 158 assertions
+including cleanup pass, as does AWE's exact-pin Release GUI build (44 existing
+warnings, zero errors). No changed-file warning remains. All jobs are terminal.
+Physical click/drag and DPI, cancellation after GPU submission, terrain-specific
+policy, broader animated/corpus fidelity and release gates remain open. Native
+fixture checks do not complete consumer GUI acceptance or the migration.
+[WORKING-STATE.md](../WORKING-STATE.md) records files and exact receipts.
+
+Previous AWE `0b708e3be3e57cad02d6ae98ba77c8de6d60d0a3` pins Shared
 `7c6ce2173e78406a3957d6b8760b8940431c104d`. GLB preparation now admits supported
 `KHR_texture_transform` content through Shared, retaining per-map offset/scale/
 rotation, UV overrides, original geometry/UVs and original export bytes. Existing

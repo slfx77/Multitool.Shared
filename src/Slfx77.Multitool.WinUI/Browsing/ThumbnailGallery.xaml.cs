@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.WinUI.Controls;
 using Slfx77.Multitool.WinUI.Images;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
@@ -163,6 +164,46 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if (_disposed || sender is not FrameworkElement { DataContext: ThumbnailGroup group } ||
             !group.CanExpand || !_groupMembers.ContainsKey(group)) return;
         GroupExpansionRequested?.Invoke(this, group);
+    }
+
+    /// <summary>Initializes mixed checks whose null display value equals the attached property's default.</summary>
+    /// <param name="sender">The realized group or tile checkbox.</param>
+    /// <param name="args">The native loaded notification after template binding.</param>
+    private void OnCheckLoaded(object sender, RoutedEventArgs args)
+    {
+        if (sender is CheckBox checkBox)
+            checkBox.IsChecked = (bool?)CheckBoxState.GetValue(checkBox);
+    }
+
+    /// <summary>Forwards user activation once while source notifications remain display-only.</summary>
+    /// <param name="sender">The current native checkbox; its checked value carries the requested toggle.</param>
+    /// <param name="args">Pointer, keyboard or automation activation, independent of preview focus.</param>
+    /// <remarks>Restore the committed state even when an adapter rejects a stale request or throws.</remarks>
+    private void OnCheckClick(object sender, RoutedEventArgs args)
+    {
+        if (sender is not CheckBox checkBox) return;
+        try
+        {
+            if (_disposed) return;
+            switch (checkBox.DataContext)
+            {
+                case ThumbnailTile tile when tile.CanCheck && _realized.ContainsKey(tile):
+                    tile.IsChecked = checkBox.IsChecked == true;
+                    break;
+                case ThumbnailGroup group when group.CanCheck && _groupMembers.ContainsKey(group):
+                    group.IsChecked = checkBox.IsChecked == true;
+                    break;
+            }
+        }
+        finally
+        {
+            checkBox.IsChecked = checkBox.DataContext switch
+            {
+                ThumbnailTile tile => tile.IsChecked,
+                ThumbnailGroup group => group.IsChecked,
+                _ => (bool?)CheckBoxState.GetValue(checkBox)
+            };
+        }
     }
 
     /// <summary>Snapshots reference membership for bitmap retirement without replacing group or tile objects.</summary>

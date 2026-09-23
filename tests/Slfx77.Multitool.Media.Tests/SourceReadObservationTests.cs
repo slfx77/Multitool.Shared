@@ -148,7 +148,11 @@ public sealed class SourceReadObservationTests
         using var asynchronous = new SourceReadFingerprint();
         using var synchronous = new SourceReadFingerprint();
         await using (var observer = asynchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
-            Assert.Equal(length, await observer.ReadAsync(new byte[length], 0, length));
+        {
+#pragma warning disable CA1835 // Exercises the array overload's delegation to the observed memory read.
+            Assert.Equal(length, await observer.ReadAsync(new byte[length], 0, length, TestContext.Current.CancellationToken));
+#pragma warning restore CA1835
+        }
         using (var observer = synchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
             Assert.Equal(length, observer.Read(new byte[length]));
         Assert.Equal(synchronous.Complete(), asynchronous.Complete());
@@ -202,7 +206,7 @@ public sealed class SourceReadObservationTests
         await using (var observer = fingerprint.ObserveReads("source", source))
         {
             await Assert.ThrowsAsync<OperationCanceledException>(async () =>
-                await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token));
+                Assert.Equal(8, await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token)));
         }
         Assert.Equal(8, source.BytesRead);
         Assert.Equal(1, source.Disposals);

@@ -24,7 +24,61 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: shared browser rows and native GLB topology
+## Current checkpoint: cancellable map exports and executable capability reporting
+
+Shared `d11e45e57dfe1650d452c42f9e2f37734277395e` adds
+`Core/Operations/CapabilityReportWriter.cs`. It snapshots only executable
+registrations, streams versioned JSON in invariant ID order, preserves exact
+resource keys/kinds/platform/dependency strings and flushes each operation.
+Cancellation or output failure leaves the borrowed stream open and preserves
+the original exception without an uncancelable disposal write. This is a
+registration report, not a current-machine availability or format-parity claim.
+
+AWE implementation `20c2662`, final `42a6bc2345828f32faa719ef363a3ba02cb35603`,
+pins that exact Shared commit. `AweMultitool capabilities` reports 14 registered
+processing operations with no banner; its help is in the application catalog.
+Existing commands and output formats remain. The registry now also includes the
+existing audio, image, scene, Gen4 grid and script export handlers.
+
+`SceneExportOperation` and `Gen4GridExportOperation` pass the existing independent
+job token into Shared's PNG encoder and staged publisher. They borrow the same
+pixel arrays, retain relative output names and selected/batch/CLI failure rules,
+and count successfully published files without a post-write cancellation check.
+Scene exports retire only documents they compose; borrowed previews remain usable.
+No renderer capability was relaxed, and no BMT source, pin or reserved validator
+file changed. Both implementation checkouts and the pin are clean; all foundation
+jobs are terminal. No GUI was launched in this increment.
+
+Changed files are AWE's two map operations/tests, `AweOperations`, `Program`, the
+new `CLI/CapabilitiesCommand.cs` and its tests, one help resource and README;
+Shared adds only the report writer and two matching test/stream-helper files.
+Receipts stay under `TestOutput/archive-waveform-20260914/`, using default 4 GiB
+admission, isolated compilation, one node and one foundation job at a time:
+
+| Receipt | Result |
+| --- | --- |
+| `CapabilityMapSharedBuild01` / `CapabilityMapSharedTests01` | Release build and 15/15 report/registry checks pass; 43 build warnings outside changed files. |
+| `CapabilityMapAweBuild02` / `CapabilityMapAweTests02` | Final portable build and 19/19 command/map-operation checks pass; 27 build warnings outside changed files. |
+| `CapabilityMapAweCli01` | Actual built portable CLI exits 0, emits schema version 1 and 14 operations, and leaves stderr empty. This is a Windows build-output check, not published Linux/macOS evidence. |
+| `CapabilityMapAweGui01` | Exact-pin Release GUI build passes with 18 warnings outside changed files. |
+
+The first AWE run passed 17/19. Two new tests incorrectly expected a returned CLI
+exit code for publication failure; the existing CLI propagates output exceptions.
+`42a6bc2` corrects those assertions without changing runtime behavior or existing
+regressions. The failed receipt is retained. Existing Shared PNG tests already
+cover cancellation during encoding; this increment's adapter tests cover staged
+publication failure, unchanged destinations and owned/borrowed source retirement.
+Warning exceptions are not expanded; NuGet vulnerability metadata remained
+unavailable during restore. GUI interaction, rendered fidelity, full publishes
+and platform-specific acceptance remain open.
+
+Continue AWE's remaining common presentation and operation integration and its
+consumer acceptance gates. The source-only rendering review did not establish a
+new shader gap in current ASE/Granny/OMT producers. Singular Granny binds still
+require explicit compatibility/fidelity handling; canonical admission was not
+relaxed to accept a projected approximation.
+
+## Previous checkpoint: shared browser rows and native GLB topology
 
 Shared `ad2193358526bcae87328970f8c49e4cd31fb2cc` includes `5b2e90c`'s
 `BrowserRowView` and `5a1414d`'s bounded GLB triangle-strip/fan import. AWE

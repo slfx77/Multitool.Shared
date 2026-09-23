@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `ad21933`, AWE clean `4dffcf0` / exact pin `ad21933`; seven shared browser rows and native GLB strips/fans adopted. 53 Shared + 13 AWE focused checks and Release GUI build pass. All jobs terminal; actual interaction/rendered parity and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `d11e45e`, AWE clean `42a6bc2` / exact pin `d11e45e`; executable capability JSON and cancellable Scene/Gen4 PNG publication adopted. 15 Shared + 19 AWE checks, actual CLI smoke and Release GUI build pass. All jobs terminal; broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Capability reporting and map-export checkpoint (September 23):** Shared
+  `d11e45e` adds `Core/Operations/CapabilityReportWriter.WriteAsync(registry,
+  output, token)`: only executable entries, fixed versioned JSON, ordinal IDs,
+  per-operation flushing, exact descriptor values and borrowed stream lifetime.
+  No current-machine availability or complete format-parity claim. AWE `42a6bc2`
+  adopts it through `capabilities` (14 operations, no banner) and forwards Scene/
+  Gen4 export tokens through existing shared PNG encoding/publication. Output
+  paths, policies, successful files and preview/source ownership remain. All 15
+  Shared and 19 AWE checks pass; the actual built CLI emits valid JSON and exits 0;
+  portable and Release GUI builds pass with no changed-file warnings (GUI: 18
+  elsewhere). Two initial new-test failures were corrected to preserve the CLI's
+  existing propagated publication errors. All jobs terminal, source/pin clean.
+  No BMT file/pin or reserved validator path changed. The writer is available for
+  deliberate adoption; GUI interaction, publishes and broader acceptance remain
+  open. Exact files/receipts are in WORKING-STATE.md.
 - **Browser-row and GLB topology checkpoint (September 23):** Shared `ad21933`
   includes `5b2e90c`'s native `Browsing/BrowserRowView` and `5a1414d`'s bounded
   `GlbGeometryReader` / `GlbTriangleIndices` import. AWE `4dffcf0` adopts seven row

@@ -16,7 +16,19 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `4dffcf0` pins Shared `ad21933`. Shared `BrowserRowView` replaces
+Latest AWE `42a6bc2` pins Shared `d11e45e`. Shared's new
+`CapabilityReportWriter` streams only executable registry entries as invariant
+versioned JSON, preserving caller stream ownership and cancellation. AWE adds
+`capabilities` without changing prior commands, registers its existing map,
+script, image and audio export handlers, and forwards Scene/Gen4 export tokens
+into Shared PNG encoding/publication. Shared's 15 checks and AWE's 19 checks
+pass; the built portable CLI reports all 14 operations without a banner. The
+Release GUI build passes with 18 warnings outside changed files. Existing
+output policies and preview ownership remain; broader migration/release gates
+remain open. Exact source and receipts
+are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `4dffcf0` pins Shared `ad21933`. Shared `BrowserRowView` replaces
 seven copied row templates across Scripts (files/items), Textures, Models, Levels,
 Scenes and Gen4, retaining application identities, checks, tooltips and live
 summaries. The GLB importer expands indexed/nonindexed triangle strips and fans

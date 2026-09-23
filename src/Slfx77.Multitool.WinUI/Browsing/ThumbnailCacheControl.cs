@@ -90,7 +90,7 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         if (!_pending.IsCompleted) return _pending;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _pending = completion.Task;
-        _ = CompleteClearAsync(cache, _lifetime.Token, completion);
+        _ = CompleteClearAsync(cache, completion, _lifetime.Token);
         return _pending;
     }
 
@@ -99,8 +99,8 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="cancellationToken">The lifetime token captured before any reentrant disposal.</param>
     /// <param name="completion">The single task returned to every caller of this accepted operation.</param>
     /// <returns>Completion after the caller task receives its result or presentation failure.</returns>
-    private async Task CompleteClearAsync(ApplicationThumbnailCache cache, CancellationToken cancellationToken,
-        TaskCompletionSource completion)
+    private async Task CompleteClearAsync(ApplicationThumbnailCache cache, TaskCompletionSource completion,
+        CancellationToken cancellationToken)
     {
         try
         {

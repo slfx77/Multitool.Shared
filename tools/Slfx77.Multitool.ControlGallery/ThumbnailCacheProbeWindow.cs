@@ -136,13 +136,17 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Reenters disposal from a real native property callback while borrowed action storage work remains pending.</summary>
+    /// <summary>Remounts the borrowed action and reenters disposal from its enabled native property while storage work remains pending.</summary>
     /// <returns>Completion after the single retirement operation has drained the canceled worker.</returns>
     private async Task CheckRetirementAsync()
     {
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(_action, 2);
+        _root.Children.Add(_action);
+        await DrainDispatcherAsync();
         HoldFirstShard();
         var pending = _action.ClearAsync();
-        Check("replaced-action-remains-caller-owned", !pending.IsCompleted);
+        Check("replaced-action-remains-caller-owned", _action.IsLoaded && _action.IsEnabled && !pending.IsCompleted);
         Task? nested = null;
         var calls = 0;
         var registration = _action.RegisterPropertyChangedCallback(Control.IsEnabledProperty, (_, _) =>
@@ -154,8 +158,13 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         try
         {
             var retirement = _action.DisposeAsync().AsTask();
-            Check("reentrant-disposal-shares-one-task", calls == 1 && ReferenceEquals(nested, retirement) &&
-                ReferenceEquals(retirement, _action.DisposeAsync().AsTask()));
+            var sameNestedTask = ReferenceEquals(nested, retirement);
+            var sameRepeatedTask = ReferenceEquals(retirement, _action.DisposeAsync().AsTask());
+            if (calls != 1 || !sameNestedTask || !sameRepeatedTask)
+                Record("reentrant-disposal-observation", false,
+                    $"callbacks={calls}; nestedPresent={nested is not null}; sameNestedTask={sameNestedTask}; " +
+                    $"sameRepeatedTask={sameRepeatedTask}; loaded={_action.IsLoaded}; enabled={_action.IsEnabled}");
+            Check("reentrant-disposal-shares-one-task", calls == 1 && sameNestedTask && sameRepeatedTask);
             await retirement.WaitAsync(TimeSpan.FromSeconds(5));
             Check("disposal-drains-canceled-clear", pending.IsCompletedSuccessfully && !_action.IsEnabled &&
                 _cache.LastError is null && BrowserStateRetained());

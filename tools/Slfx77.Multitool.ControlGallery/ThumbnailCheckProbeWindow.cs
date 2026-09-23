@@ -98,6 +98,7 @@ internal sealed class ThumbnailCheckProbeWindow : Window
         _group.IsChecked = null;
         Check($"{mode}-group-mixed", groupBox.IsChecked is null);
         Toggle(groupBox);
+        Record($"{mode}-group-toggle-values", true, $"model={_group.IsChecked}; native={groupBox.IsChecked}");
         Check($"{mode}-group-activation", _group.IsChecked == true && groupBox.IsChecked == true);
         _group.IsChecked = null;
         Toggle(box);

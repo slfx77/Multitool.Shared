@@ -191,7 +191,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                     tile.IsChecked = checkBox.IsChecked == true;
                     break;
                 case ThumbnailGroup group when group.CanCheck && _groupMembers.ContainsKey(group):
-                    group.IsChecked = checkBox.IsChecked == true;
+                    group.IsChecked = group.IsChecked != true;
                     break;
             }
         }

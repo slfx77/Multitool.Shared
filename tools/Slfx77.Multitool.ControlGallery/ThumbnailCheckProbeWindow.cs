@@ -12,7 +12,7 @@ using Windows.Graphics;
 namespace Slfx77.Multitool.ControlGallery;
 
 /// <summary>Exercises actual gallery bindings and native automation toggles without application fixtures.</summary>
-internal sealed class ThumbnailCheckProbeWindow : Window
+internal sealed class ThumbnailCheckProbeWindow : Window, IAsyncDisposable
 {
     private readonly string _receipt;
     private readonly ThumbnailGallery _gallery = new();
@@ -71,11 +71,20 @@ internal sealed class ThumbnailCheckProbeWindow : Window
         }
         finally
         {
-            _gallery.Dispose();
-            _root.Children.Clear();
+            await DisposeAsync();
             Record("completed", passed, $"checks={_checks}");
             Close();
         }
+    }
+
+    /// <summary>Releases the mounted gallery from fixture completion or application shutdown.</summary>
+    /// <returns>Completion after idempotent gallery retirement and removal of its native content.</returns>
+    public ValueTask DisposeAsync()
+    {
+        _root.Loaded -= OnLoaded;
+        _gallery.Dispose();
+        _root.Children.Clear();
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>Checks display updates, accessible user toggles and rejected requests in each production template.</summary>

@@ -106,6 +106,40 @@ preview invokes its deactivation hook.
 
 ## Custom decoded-media input and native bridge
 
+**September 23 owner clarification: Windows first, then FFmpeg, then an
+application-provided codec, for both audio and video.** Minimize external
+dependency use when the installed Windows media stack can handle the input.
+Shared owns provider selection, prepared-input ownership, playback, transport,
+presentation, waveform/poster scheduling and lifecycle. Applications bring their
+format decoders, such as NMT VID1/STR and BMT FLC, through Shared's decoded-frame
+and PCM interfaces; they do not implement another player or playback clock.
+
+Native admission must observe actual open/decode results. File extensions and
+container recognition do not establish codec availability on the user's Windows
+installation. Preserve structured native error and HRESULT information so a
+missing decoder or unsupported media type can select an available fallback.
+Observe AudioTracksChanged/VideoTracksChanged and each track's
+SupportInfo.DecoderStatus and OpenFailed event as well as MediaFailed. Windows
+exposes these APIs before our 19041 minimum compilation target. UnsupportedSubtype
+and UnsupportedEncoderProperties identify unavailable track decoding even when
+another track opens successfully. Degraded remains playable with an explicit
+limitation; unknown support is not proof that a soundtrack is absent. Preserve
+unselected unsupported alternatives rather than silently omitting their identities.
+Cancellation, retired inputs, missing files, permission failures and exhausted
+resource budgets do not silently retry through another provider. A malformed
+input remains a data error unless a provider identifies a supported interpretation.
+Report attempted providers and unsupported tracks without confusing them with
+absent audio. A missing FFmpeg installation proceeds to a registered application
+codec where available; no automatic download or mandatory transcode is implied.
+
+The existing `IDecodedMediaDecoder`, `IDecodedMediaSession`, shared
+`DecodedMediaSession` and `DecodedMediaStreamSource` are the BYOC boundary.
+FFmpeg playback must implement that same boundary, including timestamps, seek,
+bounded sample ownership and selected-track alignment. Existing Shared
+`FfmpegVideoProbe`/`FfmpegVideoPoster` do not constitute a streaming FFmpeg
+playback provider. Automatic provider fallback and that provider remain open
+until actual consumer integration and codec-failure checks pass.
+
 The existing `IAudioSource` and `IVideoSource` remain portable decoder cursors.
 Add an owning decoded-media session alongside them; avoid teaching the native
 transport individual game formats. The session owns prepared input and selected

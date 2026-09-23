@@ -9,7 +9,23 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `299c2bf` pins Shared `bf2127d` and preserves quadratic Granny 2
+**Current media policy (September 23):** use installed Windows codecs first,
+Shared FFmpeg support second, and registered application codecs next, for audio
+and video. Shared retains the native player, controls and ownership. Actual codec
+failure detection and fallback are integration work, not completed by an interface
+or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
+
+Latest AWE `efd33d8` pins Shared `70b51b2`. Archive adopts shared native-file
+metadata and posters, typed gallery duration/track facts, prepared-file reuse and
+native audio/video preview beside existing image/WAVE paths. All 56 focused AWE
+checks pass at implementation `3e7cd3d`; final Release GUI at `efd33d8` passes with
+18 existing warnings and zero errors after label cleanup.
+Shared has 55 passing focused portable checks (one Windows skip) and 31 actual
+native fixture checks. Automatic Windows-to-FFmpeg/application-codec fallback,
+mixed unsupported tracks and actual Archive interaction remain open. Exact source
+and payload boundaries are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `299c2bf` pins Shared `bf2127d` and preserves quadratic Granny 2
 scale/shear through the shared matrix sampler, explicit source-duration metadata,
 normalized export/import and native poses. Existing policies/clip clocks remain.
 All 281 focused portable cases, the retained-viewer mixer check and four

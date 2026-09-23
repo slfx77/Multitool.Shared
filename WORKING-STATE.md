@@ -24,7 +24,73 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: quadratic Granny 2 matrix animation
+## Active work: codec fallback after Archive native media
+
+The owner's September 23 policy is **Windows first, then FFmpeg, then registered
+application codecs**, for audio and video. Shared owns playback and presentation;
+applications provide decoders through the existing decoded-frame/PCM contracts.
+See [the codec selection requirements](docs/architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
+
+Shared runtime `72b28c1b9cf6d0581b7e32a11ed7a22b15205d13` implements native-file
+metadata, bounded video posters and structured unsupported-codec errors. Shared
+`70b51b2fbf7d2c15abe0beb8af8df9cceb5fb26c` records native checks and rearranges only
+a test helper's cancellation parameter. Latest Shared `c455e41a892a9fb4f2d9c698b14f7d4e8efbdc51`
+changes two HRESULT test fixtures from COMException to ExternalException to remove
+an analyzer finding; that fixture-only change was not rebuilt.
+
+AWE implementation `3e7cd3d27054e2d30acc4422429d2f318214fcf2` pins Shared `70b51b2`.
+AWE `efd33d8` simplifies only media label/status expressions after the first GUI
+build's analyzer findings. Its final Release GUI build passes; both implementation checkouts are clean and all jobs are terminal.
+No BMT source/pin, existing shared native session or decoded bridge changed.
+
+Current implementation files:
+
+- Shared Core/Media: `MediaFileMetadata`; WinUI/Images: `ThumbnailContent`,
+  `ThumbnailTile`, `ThumbnailLoader`; Media/Video: `CachedVideoPoster`.
+- Shared WinUI/Playback: `NativeFileMediaProbe`, `NativeFileVideoPoster`,
+  `NativeFileMediaOperation`, `NativeFileMediaResult`, `NativeMediaUnsupportedException`.
+- Shared tests: `ThumbnailMediaMetadataTests`, `NativeMediaUnsupportedTests`,
+  `CachedPreparedVideoPosterTests`; ControlGallery: `NativeFileMediaProbeWindow`.
+- AWE: `ArchiveTab`, `ArchiveGalleryItem`, `ArchiveThumbnailProducer`,
+  `ArchivePreviewOperation`/request/result, `CabinetEntryMaterialization`, type hints,
+  strings and focused archive tests.
+
+Metadata shares the bounded thumbnail cache and the existing source/realization
+guards. Durations survive bitmap recycling; metadata-only audio uses a music note
+rather than a broken-image glyph. AWE reuses one shared prepared file through
+inspection, complete-byte hashing and video poster caching. Native playback still
+uses the existing owning session, retains WAVE waveforms and keeps transport below
+video. Expected probe/poster errors preserve the worker and available metadata.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Result and source |
+| --- | --- |
+| `NativeFileCoreBuild02` / `NativeFileCoreTests02` | 32 checks pass at Shared `70b51b2`: metadata, stale publication/recycling, cache accounting and native error classification. |
+| `NativeFileMediaBuild01` / `NativeFileMediaTests01` | 23 pass, one Unix-only snapshot case skipped on Windows, at Shared `70b51b2`; prepared-file ownership, exact bytes/occurrences, cancellation and existing cache paths. |
+| `NativeFileGalleryBuild02` / `NativeFileProbe01` | Release build and 31 native checks pass at `72b28c1`: actual WAV/H.264/AAC metadata, 0.4-second and capped 1-second posters, bounded pixels, failures, precancellation and file release. Normal window close; about 150 MiB peak observed private memory. |
+| `NativeFileAweBuild01` / `NativeFileAweTests01` | 56 archive operation/materialization/filter/image checks pass at AWE `3e7cd3d` / Shared `70b51b2`. |
+| `NativeFileAweGuiBuild02` | Final Release GUI passes at AWE `efd33d8` / Shared `70b51b2`, with 18 existing warnings and zero errors. The four changed-code label diagnostics from the first build are removed. |
+
+The first native build used the wrong Colors namespace; runtime `72b28c1` fixes
+it. Existing warnings and unavailable NuGet vulnerability data remain. All jobs
+use the coordinator's default 4 GiB admission, one foundation job at a time;
+the native probe also has time/memory guards. No routine backups or pushes.
+
+**Next implementation:** register available decoder providers and connect typed
+native failures to owned, cancellable fallback. Shared has FFmpeg probe/poster
+helpers but no streaming FFmpeg playback decoder. Preserve actual timestamps,
+track selection and source ownership through the existing BYOC interfaces.
+Observe Windows track support/OpenFailed as well as MediaFailed: unsupported audio
+can coexist with playable video, and degraded playback is not missing audio.
+Do not retry cancellation, missing paths, access failures or resource exhaustion.
+
+Automatic fallback, mixed unsupported-track fixtures, compressed-audio waveform/
+embedded-artwork support, actual AWE Archive interaction, in-flight native
+cancellation, broader corpus/DPI and release checks remain open. This increment
+does not complete M3 or the overall program.
+
+## Previous checkpoint: quadratic Granny 2 matrix animation
 
 Shared runtime `22bc7622bdb7300ab2f1595219016200d77b2b9b`, final documentation `bf2127de8cd2091b329f65fc3cb88b68f845f84e`.
 AWE `299c2bfcaa58e9ad26ee9f280e695a132cc28ae8` pins that exact Shared commit. Both implementation checkouts are

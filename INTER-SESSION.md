@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `bf2127d`, AWE clean `299c2bf` / exact pin `bf2127d`; quadratic Granny 2 matrix animation integrated. 281 portable checks, retained-viewer mixer, four native captures and Release GUI build pass. All jobs terminal; broader program remains open. |
+| `foundation` | Shared implementation and AWE migration | Shared `c455e41`, AWE `efd33d8` / exact pin `70b51b2`: native Archive metadata/posters integrated; 111 portable and 31 native checks pass, Release GUI passes. Windows-first automatic FFmpeg/BYOC fallback remains next. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,38 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Owner clarified codec priority: Windows first, then FFmpeg, then application
+  codecs, for audio and video.** Shared owns playback, native controls, preparation,
+  scheduling and the decoded-frame/PCM bridge. Native codec admission must use actual
+  errors; missing codecs may try the next available provider without treating source
+  cancellation, missing files or access failures as unsupported media. Existing
+  IDecodedMediaDecoder/IDecodedMediaSession remain the BYOC contracts for NMT VID1/STR,
+  BMT FLC and other adapters. Shared has FFmpeg probe/poster support, but no streaming
+  FFmpeg playback provider yet; automatic playback fallback remains open. Foundation's
+  current native-first Archive work remains aligned. New scoped WinUI helper
+  NativeMediaUnsupportedException retains HRESULT classification; existing
+  NativeMediaSession/decoded bridge remain unchanged. No BMT pin action required.
+  Authoritative detail: docs/architecture/shared-workflow-design.md.
+
+- **Native-file media and AWE Archive adoption are integrated:** Shared runtime
+  `72b28c1`, later docs/fixture-only commits `70b51b2` and `c455e41`; AWE `efd33d8`
+  pins exact `70b51b2`. Core MediaFileMetadata, shared thumbnail metadata publication,
+  CachedVideoPoster.ReadPreparedFileAsync, native file probe/poster helpers and
+  NativeMediaUnsupportedException now serve Archive. Metadata survives bitmap
+  recycling, exact occurrences/content keep cache identity, and prepared inputs are
+  shared through native requests rather than recopied. AWE keeps WAVE waveforms,
+  image previews, native transport below video and its existing playback ownership.
+  All 111 selected portable checks pass (one Unix-only case skipped on Windows);
+  31 actual native WAV/H.264/AAC metadata/poster/lifetime checks and the final AWE
+  Release GUI build pass. Final test-only error-fixture cleanup was not rebuilt;
+  exact boundaries are in WORKING-STATE.md. Both worktrees are clean and all jobs
+  are terminal under default 4 GiB admission. No BMT or existing shared native
+  session/decoded bridge change. New paths are released for coordinated adoption.
+  Automatic Windows-to-FFmpeg/application-codec fallback remains open, including
+  Windows per-track support checks for mixed supported/unsupported tracks. Shared
+  still needs streaming FFmpeg decoding. Actual Archive interaction, compressed
+  audio artwork/waveforms, in-flight native cancellation and release gates remain.
 
 - **Quadratic Granny 2 matrix animation is integrated:** Shared runtime `22bc762`,
   final docs `bf2127d`; AWE `299c2bf` / exact pin `bf2127d`, both clean.

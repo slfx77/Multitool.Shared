@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `abac4ff8`, AWE clean `9ec2f44` / exact pin `abac4ff8`; native flat-normal GLB adoption passes 84 portable tests, nine GPU cases / 13 readbacks, six actual AWE native captures and the Release GUI build. All jobs terminal; broader GUI/fidelity/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `5353c55`, AWE clean `4f22fc1` / exact pin `5353c55`; bounded OMT scene adoption passes all 85 selected tests and the Release GUI build. All jobs terminal; wider GUI/corpus/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Bounded OMT scene reads are integrated and verified:** Shared runtime
+  `a5ce56e`, final `5353c55`; AWE runtime `60bf36b`, final `4f22fc1` / exact
+  pin `5353c55`. Media `SourceReadFingerprint.ObserveReads` is additive: an
+  owning or borrowed seekable read observer records exact delivered bytes,
+  offsets and cursor/length metadata in bounded storage. Close observers before
+  `Complete`; read/seek/cancellation failures disable persistence. Existing span
+  transcript encoding remains unchanged. AWE's `OmSceneSource`/`OmSceneInput`
+  reuse one shape/material/canvas conversion path for Models, level props,
+  assembled levels, mesh export and capture. Floor placement reuses the retained
+  primary input; companion archives retain handles and converted caches rather
+  than encoded byte arrays. Leaf buffers are 16 KiB; model thumbnail recipe v10
+  accounts for the new transcript. Both portable builds, all 36 Shared and 49 AWE
+  focused tests, and the exact-pin Release GUI build pass. Synthetic geometry,
+  material/texture parity, lifetime, cancellation, thumbnail invalidation and
+  partial exports pass; preparing a padded 2 MiB input allocates 113,952 managed
+  bytes. The final commits repair test comparisons/cancellation, with no runtime
+  change from their implementation commits. Full entity/sky corpus parity and
+  broader GUI/release gates remain open. No Playback, renderer, validator or BMT
+  path changed. The additive Shared IO paths are released for deliberate adoption;
+  no peer action is required. Exact files and receipts are in WORKING-STATE.md.
 
 - **Native flat-normal GLB adoption is verified:** Shared runtime `720c0c8`,
   final `abac4ff8`, AWE `9ec2f44` / exact pin `abac4ff8`, all clean. New

@@ -16,7 +16,19 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `9ec2f44` pins Shared `abac4ff8`, including native flat-normal
+Latest AWE `4f22fc1` pins Shared `5353c55`. Models, level props, assembled
+levels, mesh export and capture prepare OMT scenes through retained sources and
+bounded directory/leaf reads. Shared observes exact decoder reads for cache
+fingerprints; AWE keeps one conversion path, original materials/collision policy,
+companion caches, cancellation and explicit ownership. Model thumbnail recipe v10
+separates the new transcript. Shared's 36 and AWE's 49 focused tests pass, including
+complete synthetic scene/texture parity and partial export preservation. A padded
+2 MiB input uses 113,952 managed allocation bytes during preparation. The final
+Release GUI build also passes; entity/sky corpus parity, GUI interaction and
+release gates remain open. Files and receipts are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `9ec2f44` pins Shared `abac4ff8`, including native flat-normal
 GLB preparation and unchanged original exports. All 84 selected portable tests,
 nine native pixel cases, six actual AWE native CLI captures and the Release GUI
 build pass. The native captures retain deformation, repeatability and resource
@@ -27,8 +39,9 @@ open. Exact files, source boundaries and receipts are in
 Shared `b03b516` integrates the optional glTF validator from Bethesda's
 `95913d4` and `f8fa5c7`, preserving both histories. C# uses the existing process
 runner/cache location; applications retain validation policy. All 44 offline
-Python tests pass on the merged source. Merged .NET validation remains pending
-memory admission; peer C# and Linux evidence retains its original commits.
+Python tests pass on the merged source. The subsequent source-owner checkpoint
+at `a1001b5` passes all 132 merged C# validation tests, including installed-tool
+cases; peer Linux evidence retains its original commits.
 The production dependency ledger records the unresolved payload-notice hold;
 no validator executable was copied or distributed. At that checkpoint AWE remained on `159a233`,
 and other consumers retained their pins. See [WORKING-STATE.md](../WORKING-STATE.md)

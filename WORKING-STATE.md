@@ -24,7 +24,73 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: native flat-normal GLB previews
+## Current checkpoint: bounded OMT scene preparation
+
+Shared runtime `a5ce56e495b9cf3b387d39bd70565236f5806b76`, final
+`5353c55520641a3bfe23a0fe3ab02a9814893fb2`, and AWE runtime
+`60bf36b4e9daba67e854aea98b5237f6278be797`, final
+`4f22fc164955ac704349c9491d98d13080414f3f` / exact pin `5353c55` are committed.
+The final commits correct test comparisons/cancellation; runtime behavior is the
+initial implementation. Shared and AWE source checkouts are clean.
+
+Milestone 3/TB cache integration: Shared `SourceReadFingerprint.ObserveReads`
+records exact successful decoder reads, source offsets and observed cursor/length
+metadata with bounded incremental hashing. It never copies or rereads the payload.
+Streams have explicit ownership, failure/cancellation invalidation and disposal
+ordering; completion requires all observers closed. Existing span transcript
+encoding remains unchanged. Stream reads have a distinct domain; segmentation
+can cause conservative cache misses, never reuse of an unobserved file hash.
+
+AWE `OmSceneSource` retains one opened object and its ordered directory; independent
+leaf cursors have 16 KiB buffers below the observer. `OmSceneInput` keeps one
+shape/material/canvas conversion implementation for stream and span callers.
+Models, level props, assembled levels, mesh export and capture use it. Level floor
+placement reuses the primary source; companions retain handles and converted
+geometry/texture caches instead of whole encoded archives. Handles close on return
+or failure; admitted cursors can finish after source retirement. Parsers receive
+operation cancellation explicitly. Material, collision and source identity rules
+remain, and model thumbnail recipe v10 separates the new read transcript.
+
+Files: Shared `Media/IO/SourceReadFingerprint.cs`, `SourceReadObservationStream.cs`
+and two focused test files. AWE `Mesh/Omt/OmSceneSource.cs`, `OmSceneInput.cs`,
+`OmSceneBuilder.cs`, `OmMaterialFile.cs`, shared shape-link parsing, `CanvasTexture`,
+`OmtTextureSource`, `ModelPreviewBuilder`, `LevelPreviewBuilder`, `LevelAssembler`,
+`MeshCommand`, `CaptureCommand`, `ModelThumbnailSource` and their regression tests.
+No renderer, playback, BMT or other consumer pin changed.
+
+| Receipt under `TestOutput/archive-waveform-20260914/` | Result |
+| --- | --- |
+| `OmtSceneStreamSharedBuild02` / `OmtSceneStreamSharedTests02` | Final Shared build and all 36 fingerprint tests pass. |
+| `OmtSceneStreamAweBuild02` / `OmtSceneStreamAweTests02` | Exact-pin AWE portable build and all 49 focused consumer/parser/thumbnail/CLI tests pass. |
+| `OmtSceneStreamAweGuiBuild01` | Exact-pin Release GUI build passes: 18 existing warnings, zero errors. |
+
+All 85 selected tests pass. The AWE tests compare complete synthetic OMT geometry,
+placement, material policy, encoded texture pixels and metadata; cover collision
+selection, source replacement, independent cursor retirement, malformed input,
+parser cancellation, consumed-byte thumbnail invalidation and retained successful
+exports when a later shape fails. The allocation check prepares a 2,097,280-byte
+container (1,000 bytes before the unreferenced gap) using 113,952 managed bytes;
+this is a bounded synthetic allocation check, not an end-to-end corpus benchmark.
+Shared also exercises sparse 4 TiB virtual input without copying or rereading it.
+
+The initial AWE run passed 43/49. Five new comparisons incorrectly serialized a
+span-valued model property; the final helper compares the actual fields directly.
+The sixth new test confused cursor admission cancellation with parser cancellation;
+it now exercises the existing token-aware parser and separately verifies source
+lifetime cancellation. Runtime code and parity expectations were not changed to
+pass these checks. Three Shared test diagnostics and new AWE test diagnostics
+were corrected. Existing implementation findings remain, including the unchanged
+`OmSceneBuilder.NormalFallbackMetadata` parameter-type suggestion. Final portable
+build totals are 97 Shared and 52 AWE warnings; all compilation errors are zero.
+
+All jobs are terminal and used default 4 GiB admission, isolated compilation, one
+node and one foundation .NET process at a time. The exact-pin Windows GUI build
+passes; existing analyzer findings and unavailable NuGet vulnerability metadata remain. No public push, release, new checkout, backup
+or corpus copy. Full entity/sky companion corpus parity, GUI interaction, platform
+release gates and the remaining six-milestone program remain open. The retained
+native flat-normal evidence below was not redundantly rerun for this IO change.
+
+## Previous checkpoint: native flat-normal GLB previews
 
 Shared runtime `720c0c8117be5daaeff5b35e247bd7844e3a6a7d`, final
 `abac4ff817b330c4167ba972e5ce7b328d400b82`, and AWE

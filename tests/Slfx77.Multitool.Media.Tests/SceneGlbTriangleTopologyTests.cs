@@ -72,10 +72,10 @@ public sealed class SceneGlbTriangleTopologyTests
             tangents: new SceneTangents(Enumerable.Range(0, 6).Select(index => new Vector4(1, 0, 0, index % 2 == 0 ? 1 : -1))),
             additionalTextureCoordinates: [new SceneTextureCoordinates(
                 Enumerable.Range(0, 6).Select(index => new Vector2(-index, index + 1)), TestContext.Current.CancellationToken)]);
-        return new SceneDocument("fixture", "topology", [new SceneDefinition("scene", [0, 1, 2])],
+        return new SceneDocument("fixture", "topology", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
                 skinIndex: 0, morphWeights: [.5f]),
-             new SceneNode("joint-a", Matrix4x4.Identity), new SceneNode("joint-b", Matrix4x4.Identity)],
+             new SceneNode("joint-a", Matrix4x4.Identity, children: [2]), new SceneNode("joint-b", Matrix4x4.Identity)],
             [new SceneMesh("mesh", [primitive], morphWeights: [.25f])],
             materials: [new SceneMaterial("unlit", Vector4.One, unlit: true)],
             skins: [new SceneSkin("skin", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);

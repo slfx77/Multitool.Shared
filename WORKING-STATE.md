@@ -24,7 +24,47 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: authored-scene thumbnails and native cache identity
+## Current checkpoint: shared layer selection
+
+Shared runtime `d8754a9`, native fixture repair `a5df5d25bd55b6afbeadef24f2f226a3512fd725`,
+fixture-only static cleanup `09be4121ef731b5f1644e60c8f2b664d28de561b`. AWE
+`a0ae6e8c4d781b427c7d5b1e0412bcae80c84a75` deliberately pins `a5df5d25bd55b6afbeadef24f2f226a3512fd725`;
+its runtime is identical to the later Shared fixture-only cleanup. Both implementation
+checkouts are committed and clean; all jobs are terminal. No BMT source or pin changed.
+
+Shared now owns `Core/Presentation/LayerSelection` and `LayerSelectionOption`, plus
+`WinUI/Presentation/LayerSelectionControl`. Stable ordinal IDs separate duplicate
+labels; incoming defaults or retained same-source decisions are explicit. Immutable
+snapshots, atomic replacement, bulk changes and reentrancy rules are shared. The
+native control retains checkbox rows, focus, complete metadata, accessibility and
+live localization, with optional bulk commands and counts. User actions notify only
+after selection synchronization finishes; programmatic updates do not recompose.
+
+`MapPreviewControl` adopts this component in its flyout and removes its independent
+visibility set/checkbox construction. Same-domain visibility retention and the
+existing `Map.Layer.<id>` automation identities remain. AWE Scenes adopts it inline,
+removing `SceneLayerRow.cs` and its local template, counts, all/none and binding
+handlers. The three ScenesTab source/XAML files retain exact body-offset mapping,
+separate background composition, render/source ownership and export snapshots.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Source and result |
+| --- | --- |
+| `SharedLayersCoreBuild01` / `SharedLayersCoreTests01` | `d8754a9`: build and all 12 focused state tests pass. 43 existing warnings; none in the new state/tests. |
+| `SharedLayersGalleryBuild01` / `SharedLayersNative01` | `d8754a9`: build passes; the native test passes 17 assertions before its dispatcher-only observation expires during the flyout closing animation. No passing full native acceptance is claimed for that run. |
+| `SharedLayersGalleryBuild02` / `SharedLayersNative02` | `a5df5d2`: build passes; all 23 native assertions pass, including three inline and two flyout user actions, no programmatic echo, metadata/focus/language retention, closed-flyout reuse and disposal. Normal close, exact source/payload receipts and default 4 GiB admission pass. Build has 39 existing warnings plus one fixture-only static-member warning. |
+| `SharedLayersAweGuiBuild01` | AWE `a0ae6e8` / exact Shared pin `a5df5d2`: Release GUI build passes with 44 existing warnings, zero errors and no changed-file diagnostics. |
+
+`09be412` only marks the native fixture's private wait helper static, addressing
+that diagnostic without changing any assertion or runtime. It was not rebuilt;
+the passing native evidence remains attached to `a5df5d2`. Portable checks were not
+repeated after fixture-only edits. AWE retains the exact built pin. Actual AWE
+Scenes layer/export interaction, map visibility interaction, DPI and broad release
+acceptance remain open; native component checks do not close those consumer gates.
+The full M1-M6/TB1-TB6 program remains incomplete.
+
+## Previous checkpoint: authored-scene thumbnails and native cache identity
 
 Shared runtime `07c8005`, final `e4f55f4223e57c233c3960a6b3c2f3195ee46c5c`; AWE
 `94b36a849e9eea8d3f1893d948e3773e2b3f5f5b` pins that exact Shared commit. Both implementation
@@ -1862,6 +1902,11 @@ The shared native Scripts layout suite and exact-pin AWE GUI build pass; actual
 consumer layout, collapse/focus, playback and DPI interaction remain open alongside
 scene replacement/layer and Archive picker/export/source-switch interaction.
 Continue AWE's remaining native/domain integration and input ownership work.
+Scene/map layer checklist extraction is integrated at AWE `a0ae6e8` / Shared
+`a5df5d2`; actual consumer layer/export interaction remains open. A concrete next
+rendering gap is `KHR_materials_ior`: the retained AWE loader supports it, while
+Shared admission rejects it and native dielectric reflectance is fixed. Core/Models
+and Media/Models ownership must be coordinated with the peer proposal before edits.
 The shared validator extraction and process follow-up are integrated in `b03b516`;
 132 C# checks and 44 Python checks pass. BMT adoption remains its own deliberate
 pin change. Native texture-alpha-aware picking is now integrated at `33727ff`;

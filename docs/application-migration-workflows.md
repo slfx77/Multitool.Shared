@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `94b36a849e9eea8d3f1893d948e3773e2b3f5f5b` pins Shared
+Latest AWE `a0ae6e8` pins Shared `a5df5d2` and replaces its scene-layer rows,
+checkbox template, bulk controls, counts and localization handlers with Shared
+`LayerSelectionControl` / `LayerSelection`. Shared MapPreview uses the same
+implementation for visibility choices. AWE retains authored body-offset composition,
+its independent background choice and export snapshots. All 12 portable state checks
+and 23 native component assertions pass; the exact-pin AWE Release GUI build passes.
+Actual consumer layer/export/map interaction and release acceptance remain open.
+Shared `09be412` adds only an unbuilt static-modifier cleanup in the test fixture;
+runtime and passing source boundaries are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `94b36a849e9eea8d3f1893d948e3773e2b3f5f5b` pins Shared
 `e4f55f4223e57c233c3960a6b3c2f3195ee46c5c`. Models thumbnails admit the authored default
 through the same explicit-scene gates used by native preview; all source scenes,
 original GLB bytes and unsupported-content diagnostics remain. Capture and cache

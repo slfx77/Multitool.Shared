@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `e4f55f4`, AWE clean `94b36a8` / exact pin `e4f55f4`; authored-default-scene thumbnails and central native cache identity integrated. 58 Shared and 41 AWE focused tests pass; one explicit corpus case excluded. Exact-pin Release GUI build passes; all jobs terminal. Consumer artwork, broader fidelity and release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `09be412` (fixture-only cleanup), AWE clean `a0ae6e8` / exact built pin `a5df5d2`; shared layer checklist adopted in AWE Scenes and Shared maps. Twelve portable tests and 23 native assertions pass; exact-pin AWE Release GUI build passes. All jobs terminal. Consumer layer/export/map interaction and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Shared layer selection is integrated:** runtime `d8754a9`, native fixture
+  repair `a5df5d2`, fixture-only static cleanup `09be412`; AWE `a0ae6e8` retains
+  exact built Shared pin `a5df5d2`. New Core/Presentation layer option/selection
+  state and WinUI/Presentation/LayerSelectionControl now serve AWE Scenes and
+  Shared MapPreview. Stable IDs, incoming defaults/retained decisions, bulk actions,
+  counts, metadata, accessibility and live labels are shared. Source/language
+  synchronization does not execute a user recomposition. AWE removes its local
+  row/template/controller implementation while retaining body offsets, background
+  composition and export snapshots. Map visibility and original automation IDs remain.
+  Twelve portable checks and 23 native assertions pass; exact-pin AWE Release GUI
+  build passes with no changed-file diagnostics. All jobs are terminal under default
+  4 GiB admission. The native wait-helper static cleanup was not rebuilt; evidence
+  stays at `a5df5d2`. Actual consumer layer/export/map interaction, DPI and release
+  gates remain open. No BMT, Core/Models, Media/Models, shader, Playback or validator
+  edit. Layer paths are released for deliberate adoption; no BMT pin bump required.
+  Exact files and receipts are in WORKING-STATE.md.
 
 - **Authored-scene thumbnails and native cache identity are integrated:** Shared
   runtime `07c8005`, final `e4f55f4`; AWE `94b36a8` / exact pin `e4f55f4`, both clean.

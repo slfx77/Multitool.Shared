@@ -16,6 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `a0ae6e8` pins Shared `a5df5d2` and replaces its scene-layer rows,
+checkbox template, bulk controls, counts and localization handlers with Shared
+`LayerSelectionControl` / `LayerSelection`. Shared MapPreview uses the same
+implementation for visibility choices. AWE retains authored body-offset composition,
+its independent background choice and export snapshots. All 12 portable state checks
+and 23 native component assertions pass; the exact-pin AWE Release GUI build passes.
+Actual consumer layer/export/map interaction and release acceptance remain open.
+Shared `09be412` adds only an unbuilt static-modifier cleanup in the test fixture;
+runtime and passing source boundaries are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `e4f55f4` centralizes native thumbnail renderer revision and fixed
 capture-state cache identity in the existing producer. All consumers get camera,
 lighting, animation, alpha and framing invalidation; application adapters retain

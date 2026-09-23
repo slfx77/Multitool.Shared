@@ -128,6 +128,25 @@ internal static unsafe partial class MfNative
         return RequireOwned(result, value);
     }
 
+    /// <summary>Counts offered source types without requiring the handler to have selected a current type.</summary>
+    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param><returns>The exact supported-type count.</returns>
+    internal static uint OfferedTypeCount(nint handler)
+    {
+        uint value = 0;
+        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(handler)[4])(handler, &value));
+        return value;
+    }
+
+    /// <summary>Obtains one explicitly offered media type without selecting it or configuring a decoder.</summary>
+    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param><param name="index">An index validated against its offered count.</param>
+    /// <returns>An owned IMFMediaType requiring release.</returns>
+    internal static nint OfferedType(nint handler, uint index)
+    {
+        nint value = 0;
+        var result = ((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Table(handler)[5])(handler, index, &value);
+        return RequireOwned(result, value);
+    }
+
     /// <summary>Reads an exact GUID attribute, preserving native missing-attribute and type-mismatch errors.</summary>
     /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param><param name="key">The required attribute key.</param>
     /// <returns>The unchanged GUID value.</returns>

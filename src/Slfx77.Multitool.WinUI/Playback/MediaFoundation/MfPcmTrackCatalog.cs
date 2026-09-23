@@ -24,7 +24,7 @@ internal static class MfPcmTrackCatalog
                 try
                 {
                     handler = MfNative.MediaTypeHandler(descriptor);
-                    type = MfNative.CurrentType(handler);
+                    type = ReadOriginalType(handler);
                     if (MfNative.GetGuid(type, MfNative.MajorType) != MfNative.AudioMajor) continue;
                     tracks.Add(new(MfNative.StreamId(descriptor).ToString(CultureInfo.InvariantCulture), (int)index,
                         ReadLanguage(descriptor), MfNative.GetGuid(type, MfNative.Subtype),
@@ -40,6 +40,24 @@ internal static class MfPcmTrackCatalog
             return tracks.AsReadOnly();
         }
         finally { MfNative.Release(presentation); }
+    }
+
+    /// <summary>Uses the current source type, or its sole offered type when the source has not selected one yet.</summary>
+    /// <remarks>IMFMediaTypeHandler.GetCurrentMediaType documents MF_E_NOT_INITIALIZED when no type is set.
+    /// The offered-type fallback does not select a format or infer a preferred index among alternatives.</remarks>
+    /// <returns>An owned IMFMediaType. The caller retains responsibility for releasing it.</returns>
+    /// <exception cref="NotSupportedException">An uninitialized source has no unique offered type.</exception>
+    private static nint ReadOriginalType(nint handler)
+    {
+        try { return MfNative.CurrentType(handler); }
+        catch (COMException error) when (error.HResult == unchecked((int)0xC00D36B6))
+        {
+            var count = MfNative.OfferedTypeCount(handler);
+            if (count != 1)
+                throw new NotSupportedException(FormattableString.Invariant(
+                    $"The native source has no current media type and offers {count} alternatives; its original format is not uniquely identified."), error);
+            return MfNative.OfferedType(handler, 0);
+        }
     }
 
     /// <summary>Uses only a representable duration declared by the actual native source presentation.</summary>

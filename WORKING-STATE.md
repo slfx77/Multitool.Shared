@@ -26,15 +26,34 @@ milestones and acceptance requirements remain active.
 
 ## Active work: runtime codec fallback and track selection
 
-**Main checkout policy:** completed checkpoints must be visible in the main
-Shared/application checkout for owner review. Accumulated Shared and active AWE
-worktree commits are being integrated now, preserving local changes and existing
-licensing decisions. The parallel Bethesda session owns its own checkout/pin.
+**Main checkouts are the active implementation and review locations.** Shared
+implementation on main is 95ded32e4dd6037874de1eb66d119a1ce3041800 at
+C:/dev/Multitool/Multitool.Shared. AWE main is
+c0d6cebbe73cccd7b98cc1a578c840671d79428b at C:/dev/Multitool/AweMultitool,
+with exact Shared pin 95ded32e4dd6037874de1eb66d119a1ce3041800. AWE and its
+submodule are clean. Shared retains only the peer's existing mailbox/handoff
+changes and Direct3D12 license deletion outside this checkpoint.
 
-Shared implementation 093f91c and test-only followup 1a0f8f7 are being merged
-into the main checkout for owner review. AWE main promotion preserves original
-source in ordinary Git history before adopting the existing completed checkpoint.
-No BMT paths or pins are being edited.
+Future foundation work uses these main folders by default. If isolation is needed,
+record the path and integrate each completed checkpoint promptly; do not leave
+current implementation visible only in a worktree. Other sessions retain ownership
+of their active edits and pins. No BMT checkout, index, branch or pin was changed.
+
+Shared main merges all accumulated implementation history, including runtime
+093f91c and test-only 1a0f8f7, while preserving the newer ownership decisions.
+AWE preservation checkpoint 787d466df16595aae587768c9886a5fff221dd55 retains all
+original main source before promotion; merge 3a753c40d93117f582716f03b8cddcc2b7acae0e
+integrates bf2df55, and c0d6ceb adopts Shared main. AWE source/tests match the
+verified integration checkpoint. Its 0BSD license, external-corpus settings and
+unique documentation remain; obsolete local exception code and the incoming
+local corpus profile stay excluded. No backup generations or clones were made.
+
+AWE's actual main-folder Release build passes at c0d6ceb / Shared95ded32:
+CodecRecoveryAweMainGuiBuild01, default 4 GiB admission, 44 warnings and zero
+errors. Remaining warnings are pre-existing source/dependency findings plus
+unavailable NuGet vulnerability-feed data. All foundation jobs are terminal.
+This build validates the exact committed consumer; live Archive interaction and
+full application migration/release acceptance remain open.
 
 - Core MediaInputOwner/MediaInputLease keep the same prepared file and source lease
   alive across native-to-decoded replacement. Final-reference cleanup remains ordered.
@@ -63,7 +82,9 @@ No BMT paths or pins are being edited.
   CoreTests01, CodecRecoveryGalleryBuild01 and CodecRecoveryNative01 under the
   existing TestOutput/archive-waveform-20260914 folder. All jobs are terminal.
   Two scoped diagnostics (CancellationToken position and one unconsumed test
-  ValueTask) are repaired in the main merge. AWE main exact-pin build is next.
+  ValueTask) are repaired in the main merge. The final main AWE build compiles that runtime repair; the test-only
+  ValueTask cleanup was not separately rebuilt. Earlier checks keep their actual
+  source boundaries.
 - Native alternate-track controls and selection preservation across bridge
   replacement, FFmpeg waveform/poster provider reuse, actual Archive interaction,
   richer seek/playback continuity and broader platform/release acceptance remain

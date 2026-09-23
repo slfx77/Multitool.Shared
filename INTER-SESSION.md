@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime `5b9fa7e`, latest test-only `bad484e`; AWE `bf2df55` / exact pin `5b9fa7e` (Release build at `cbc33ab`). Windows-first streamed FFmpeg/BYOC fallback and Archive adoption implemented; 145 portable and 52 native checks pass. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main review checkouts current: Shared implementation `95ded32`; AWE main `c0d6ceb` / exact pin `95ded32`. Original AWE source preserved in `787d466`. 94 portable + 71 native checks pass; main AWE Release build passes. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Main checkout integration is complete.** Shared main `95ded32` now contains the
+  accumulated implementation history; AWE main at C:/dev/Multitool/AweMultitool
+  is c0d6ceb, pinned to exact Shared `95ded32`. AWE original source is preserved in
+  `787d466` before merge `3a753c4`; its 0BSD license/external-corpus configuration and
+  unique documentation remain. Shared main retains newer scoped ownership
+  decisions plus required imported obligations. No BMT source/index/branch/pin
+  changed, and the peer's existing canonical edits are preserved. Future foundation
+  edits use main folders by default; isolated completed work must integrate promptly.
+  Current media runtime adds late native unsupported-codec fallback with retained
+  input leases, actual player track observation, stale/departure/cancellation guards,
+  bounded FFmpeg alternate admission/selection and recognized-unknown-codec fallback.
+  94 portable checks and 71 native checks pass at `093f91c`/`1a0f8f7` (native late failures
+  explicitly injected into actual Windows-opened playback). Main adds two diagnostic
+  repairs without new behavior. AWE main's exact-pin Release build passes at
+  `c0d6ceb` / `95ded32`: 44 existing/dependency warnings and zero errors, default
+  4 GiB admission. All foundation jobs are terminal; no new scoped runtime warning. Native alternate
+  selection UI/bridge preservation, waveform/poster reuse, real Archive interaction,
+  full A/V continuity and release gates remain open. No pushes/backups/clones. Current shared media paths are released for coordinated
+  adoption; main folders are the foundation defaults. BMT pins remain peer-owned.
 
 - **Owner directive: keep main checkouts current for code review.** Foundation is
   integrating the accumulated committed implementation branch into Shared main

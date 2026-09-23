@@ -19,13 +19,17 @@ or poster helper. See the [BYOC contract and failure policy](architecture/shared
 decoding pass 94 focused portable and 71 native checks. NativeMediaSession now owns late
 unsupported-codec replacement, retaining the exact input and rejecting stale
 restoration. FFmpeg verifies alternative occurrences and coordinated selection;
-recognized unknown codecs can reach game providers. AWE main promotion is in progress, preserving local source in Git and retaining
-its newer licensing/external-corpus documentation. Future completed checkpoints
-remain visible in main checkouts for owner review. Full GUI track-selection controls,
+recognized unknown codecs can reach game providers. AWE main is now c0d6ceb / Shared `95ded32`, preserving original local source in
+787d466 and retaining its newer licensing/external-corpus documentation.
+Shared main `95ded32` integrates the accumulated implementation branch. Main folders
+are the active implementation/review locations; isolated work must be integrated
+promptly after each completed checkpoint. The exact-pin main AWE Release build
+passes with 44 warnings and zero errors; prior checks retain their original source
+boundaries. Full GUI track-selection controls,
 consumer Archive interaction, independent compressed-audio waveforms and release
 readiness remain outstanding.
 
-Latest AWE `bf2df55` pins Shared `5b9fa7e`; runtime/build evidence is at `cbc33ab`. Archive now prepares an actual
+Previous AWE `bf2df55` pins Shared `5b9fa7e`; runtime/build evidence is at `cbc33ab`. Archive now prepares an actual
 Windows-first input once and passes its verified metadata to the existing preview
 operation. The native player retains the same prepared bytes and source lease;
 FFmpeg is discovered only after Windows reports unsupported admission. Existing

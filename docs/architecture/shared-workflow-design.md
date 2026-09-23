@@ -163,8 +163,7 @@ drain, including cancellation or stale preparation.
 
 The increment passes 94 focused portable and 71 actual native checks. Runtime
 native failures are explicitly injected after real Windows opening; replacement
-uses actual FFmpeg and native playback. Consumer main-checkout pin adoption is
-in progress. Native alternate-track controls and selection preservation across
+uses actual FFmpeg and native playback. AWE main `c0d6ceb` adopts Shared main `95ded32`; its Release build passes. Native alternate-track controls and selection preservation across
 bridge replacement, independent FFmpeg waveform
 cursors/poster reuse, and broader A/V synchronization acceptance remain open.
 Consumer integration is tracked separately in the application workflow record.

@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `bf92854` pins Shared `775d1cc` and consumes additive
+material IOR through its existing native GLB adapter. Shared owns strict import,
+normalized export, material-copy retention, PBR shading and thumbnail revision v3.
+All 211 focused portable cases, 10 native pixel cases and three actual AWE
+native CLI captures pass; the exact-pin Release GUI build passes. Original source
+bytes, maps and animation remain. Transmission, broad corpus/GUI and release gates
+remain open; NuGet vulnerability data was unavailable. Exact source and failure/fix
+boundaries are in [WORKING-STATE.md](../WORKING-STATE.md).
+
 AWE `a0ae6e8` pins Shared `a5df5d2` and replaces its scene-layer rows,
 checkbox template, bulk controls, counts and localization handlers with Shared
 `LayerSelectionControl` / `LayerSelection`. Shared MapPreview uses the same

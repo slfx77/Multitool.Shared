@@ -24,7 +24,58 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: shared layer selection
+## Current checkpoint: material index of refraction
+
+Shared implementation `0d119812e46759c0477c6dc27fd12b5672fca9ca`, final shader repair
+`775d1ccc68409463858aa4def3e095cd6ca2a000`. AWE implementation `026a39a`, final test cleanup `bf928545a4fd3b2e590db41c3d1a8562832501e2`
+pins that exact Shared commit. Both implementation checkouts are clean, and all jobs
+are terminal. No BMT source or pin changed; no push, release or backup generation.
+
+Core `SceneMaterial.IndexOfRefraction` is additive, defaulting to 1.5. Validation
+accepts finite zero or values at least one; unlit nondefault values fail. Media
+`GlbMaterialIorReader`, `GlbMaterialReader` and `GlbSourceAdmission` preserve material
+IOR with strict payload/location/incompatibility checks. `SceneGltfBuilder` writes
+nondefaults through the existing patched SharpGLTF API. `GlbNativePresentationReader`
+and `SceneAdditiveInterchange` retain IOR when copying materials. No vendor change.
+
+Direct3D12 `NativeSceneMaterialAdmission`, `SceneShaderConstants`, `SceneRenderer`
+and `Scene.hlsl` implement dielectric IOR in the existing PBR shader. The 50-DWORD
+ABI and independent maps remain; default reflectance is unchanged. High values use
+stable GPU arithmetic. `NativeSceneThumbnailIdentity` advances renderer revision to
+v3. AWE consumes these implementations through its existing adapter, retaining
+animation, maps, source identity and original GLB export bytes. Its only new source
+file is `tests/AweMultitool.Tests/Core/Formats/Mesh/NativeGlbIorTests.cs`.
+
+Focused evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Result |
+| --- | --- |
+| `IorCoreBuild01` / `IorCoreTests01` | 18 Core cases pass at `0d11981`; 43 existing build warnings. |
+| `IorMediaBuild01` / `IorMediaTests02` | 41 import/export and related cases pass at `0d11981`; 71 build warnings. |
+| `IorNativeBuild01` / `IorNativeTests02` | 121 ABI/admission/thumbnail cases pass at `0d11981`; one NuGet audit warning. |
+| `IorGalleryBuild02` / `IorNativePixels02` | `775d1cc`: 10 native cases, 20 submitted frames and 22 assertions pass with fenced captures and normal retirement. 39 build warnings. |
+| `IorAweBuild03` / `IorAweTests02` | `bf92854`: 31 actual consumer preparation/export cases pass. |
+| `IorAweGuiBuild01` / `IorAweCaptures01` | Exact-pin Release GUI build passes (18 warnings, zero errors); three native CLI captures pass. Absent and explicit-default IOR pixels match exactly; zero IOR changes visible triangle pixels. |
+
+The first native run caught incorrect maximum-finite IOR pixels: the direct quotient
+is vulnerable to a GPU reciprocal being flushed to zero. `775d1cc` fixes shader
+arithmetic; the unchanged ten-case suite then passes. Portable tests were not
+repeated after that shader-only change. `IorMediaTests01` and `IorNativeTests01`
+rejected invalid filter syntax before running tests; their corrected runs are above.
+AWE's first test run exposed an incorrect fixture assumption: the importer retains
+an additional explicit fallback sampler. The final fixture checks both samplers
+and every authored binding. Its initial analyzer warning was also removed.
+No changed-file diagnostic remains. NU1900 records unavailable NuGet vulnerability
+data, not a completed vulnerability audit. Existing warnings remain outstanding.
+
+All checks used the maintained coordinator, one foundation job at a time and default
+4 GiB admission. Native runs also used time/memory guards. This closes IOR only;
+transmission/volume rendering, broader material/animation corpus fidelity, live GUI
+interaction/DPI and release/platform acceptance remain open. No new refraction or
+transmission capability is advertised. Continue the remaining AWE native/domain and
+ownership integration; all M1-M6/TB1-TB6 requirements remain active.
+
+## Previous checkpoint: shared layer selection
 
 Shared runtime `d8754a9`, native fixture repair `a5df5d25bd55b6afbeadef24f2f226a3512fd725`,
 fixture-only static cleanup `09be4121ef731b5f1644e60c8f2b664d28de561b`. AWE
@@ -1903,10 +1954,8 @@ consumer layout, collapse/focus, playback and DPI interaction remain open alongs
 scene replacement/layer and Archive picker/export/source-switch interaction.
 Continue AWE's remaining native/domain integration and input ownership work.
 Scene/map layer checklist extraction is integrated at AWE `a0ae6e8` / Shared
-`a5df5d2`; actual consumer layer/export interaction remains open. A concrete next
-rendering gap is `KHR_materials_ior`: the retained AWE loader supports it, while
-Shared admission rejects it and native dielectric reflectance is fixed. Core/Models
-and Media/Models ownership must be coordinated with the peer proposal before edits.
+`a5df5d2`; actual consumer layer/export interaction remains open. IOR is now integrated at AWE `bf92854` / Shared `775d1cc`.
+Coordinate further Core/Models and Media/Models work with the peer document proposal.
 The shared validator extraction and process follow-up are integrated in `b03b516`;
 132 C# checks and 44 Python checks pass. BMT adoption remains its own deliberate
 pin change. Native texture-alpha-aware picking is now integrated at `33727ff`;

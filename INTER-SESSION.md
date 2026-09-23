@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `09be412` (fixture-only cleanup), AWE clean `a0ae6e8` / exact built pin `a5df5d2`; shared layer checklist adopted in AWE Scenes and Shared maps. Twelve portable tests and 23 native assertions pass; exact-pin AWE Release GUI build passes. All jobs terminal. Consumer layer/export/map interaction and release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `775d1cc`, AWE clean `bf92854` / exact pin `775d1cc`; IOR import/export/native rendering integrated. 211 focused portable cases, 10 native pixel cases, three AWE captures and exact-pin Release GUI build pass. All jobs terminal. Broader fidelity, GUI and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Material IOR is integrated:** Shared implementation `0d11981`, final shader
+  repair `775d1cc`; AWE `bf92854` / exact pin `775d1cc`, both clean. Additive
+  `SceneMaterial.IndexOfRefraction` defaults to 1.5; finite zero or >=1 values are
+  preserved. Strict GLB admission/import/export and both native/additive material
+  copy helpers retain it. Native material admission/constants/draw/shader implement
+  dielectric response without growing the 50-DWORD ABI; renderer thumbnail revision
+  is v3. Absent/explicit-default captures match; original AWE GLB export bytes remain. The first
+  GPU run caught a largest-finite arithmetic defect, fixed in `775d1cc` without
+  narrowing the domain. All 211 selected portable checks, ten native cases
+  (22 assertions), three actual AWE native captures and the exact-pin
+  Release GUI build pass. All jobs terminal under default 4 GiB admission; no new
+  changed-file diagnostics. NuGet vulnerability data was unavailable; broader
+  corpus/GUI/release acceptance remains open. No transmission/volume, document rename,
+  Blender writer, Playback, validator or BMT edit. These additive material paths
+  are released for coordinated adoption; no BMT pin bump is required. Propose exact
+  ownership for the peer's still-unassigned document/export work before edits.
+  Exact files, source boundaries and receipts are in WORKING-STATE.md.
 
 - **Shared layer selection is integrated:** runtime `d8754a9`, native fixture
   repair `a5df5d2`, fixture-only static cleanup `09be412`; AWE `a0ae6e8` retains

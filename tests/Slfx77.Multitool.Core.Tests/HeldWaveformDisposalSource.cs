@@ -18,6 +18,8 @@ internal sealed class HeldWaveformDisposalSource : IAudioSource
     internal TaskCompletionSource DisposalStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     /// <summary>The underlying decoder's successful disposal count.</summary>
     internal int DisposeCalls => _source.DisposeCalls;
+    /// <summary>The underlying PCM reads, distinguishing an identity-only cache lookup from decoding.</summary>
+    internal int ReadCalls => _source.ReadCalls;
 
     /// <summary>Reads bounded synthetic PCM through the existing waveform test source.</summary>
     /// <param name="samples">Caller-owned complete-frame destination.</param>

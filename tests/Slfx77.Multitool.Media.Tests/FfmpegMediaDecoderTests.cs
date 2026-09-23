@@ -10,6 +10,31 @@ public sealed class FfmpegMediaDecoderTests
 {
     private const string UnequalFrames = "R0lGODlhBAAEAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEBAAAh+QQACgAAACwAAAAABAAEAAAICQABCBxIsCCAgAAh+QQBRgABACwAAAAABAAEAIEAAP8AAAAAAAAAAAAICQABCBxIsCCAgAA7";
 
+    /// <summary>Actual static FFmpeg identity leaves the independent audio cursor at its original first sample.</summary>
+    /// <remarks>This explicit check requires the configured FFmpeg executable to be a static native build.</remarks>
+    [Fact(Explicit = true)]
+    public async Task StaticBuildIdentityDoesNotReadOrSeekAudio()
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var path = Path.Combine(Path.GetTempPath(), "multitool-ffmpeg-identity-" + Guid.NewGuid().ToString("N") + ".wav");
+        await File.WriteAllBytesAsync(path, Wave(), deadline.Token);
+        try
+        {
+            await using var decoder = await OpenAsync(path, deadline.Token);
+            var identity = Assert.IsAssignableFrom<IAudioAnalysisIdentityProvider>(decoder);
+            Assert.NotNull(await identity.GetAnalysisIdentityAsync(deadline.Token));
+            var buffer = new float[16];
+            var first = await decoder.ReadAudioAsync(buffer, deadline.Token);
+            Assert.Equal(0, first.StartFrame);
+            Assert.Equal(TimeSpan.Zero, first.Timestamp);
+            Assert.Equal(8, first.FrameCount);
+            Assert.Equal(0.25f, buffer[0]);
+            Assert.Equal(-0.5f, buffer[1]);
+        }
+        finally { File.Delete(path); }
+    }
+
     /// <summary>Preserves a short first frame and long final frame, replay position, exact colors and drained end-of-stream.</summary>
     [Fact(Explicit = true)]
     public async Task VariableFrameDurationsAndReplayRetainFinalFrame()

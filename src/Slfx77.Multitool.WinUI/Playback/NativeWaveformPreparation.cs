@@ -18,13 +18,15 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
     /// <param name="publish">Awaits one checked presentation or cancellation, without retaining snapshot history.</param>
     /// <param name="sourceLifetime">The selected source lifetime, canceled without waiting for a dispatcher callback.</param>
     /// <param name="cacheRequest">Optional persistent identity and options, resolved independently of native playback.</param>
+    /// <param name="sourceCache">Optional cache factory requiring the actual independently opened decoder, before any PCM reads.</param>
     internal NativeWaveformPreparation(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
         Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, CancellationToken sourceLifetime,
-        AudioWaveformCacheRequest? cacheRequest = null)
+        AudioWaveformCacheRequest? cacheRequest = null,
+        Func<IAudioSource, AudioWaveformCacheRequest?>? sourceCache = null)
     {
         ArgumentNullException.ThrowIfNull(openSource);
         ArgumentNullException.ThrowIfNull(publish);
-        _job = new NativeMediaAnalysisJob(token => GenerateAsync(openSource, publish, cacheRequest, token),
+        _job = new NativeMediaAnalysisJob(token => GenerateAsync(openSource, publish, cacheRequest, sourceCache, token),
             () => _source?.DisposalFailure ?? _openingRetirementFailure, sourceLifetime);
     }
 
@@ -33,47 +35,76 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
     /// <summary>The optional generation or cleanup failure, available after Completion.</summary>
     internal Exception? Failure => _job.Failure;
 
+    /// <summary>True after a verified persistent hit, false after cache admission/miss, or null while lookup is pending.</summary>
+    internal bool? CacheHit { get; private set; }
+
     /// <summary>Cancels pending publication and drains even a decoder that ignores cooperative cancellation.</summary>
     public ValueTask DisposeAsync() => _job.DisposeAsync();
 
     /// <summary>Publishes bounded waveform snapshots and persists a final envelope only after generator disposal succeeds.</summary>
     private async Task GenerateAsync(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
         Func<AudioWaveformEnvelope, CancellationToken, ValueTask> publish, AudioWaveformCacheRequest? cacheRequest,
-        CancellationToken token)
+        Func<IAudioSource, AudioWaveformCacheRequest?>? sourceCache, CancellationToken token)
     {
-        var cached = cacheRequest is null ? null : await cacheRequest.OpenAsync(token).ConfigureAwait(false);
-        if (cached?.TryRead(token) is { } hit)
+        try
         {
-            token.ThrowIfCancellationRequested();
-            await publish(hit, token).ConfigureAwait(false);
-            return;
-        }
-        AudioWaveformEnvelope? final = null;
-        await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(async cancellationToken =>
-        {
-            try
+            if (sourceCache is not null)
             {
-                var source = await openSource(cancellationToken).ConfigureAwait(false);
-                _source = new NativeWaveformSource(source);
-                return _source;
+                var opened = await OpenOwnedSourceAsync(openSource, token).ConfigureAwait(false);
+                try { cacheRequest = sourceCache(opened.Source); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    cacheRequest = null;
+                }
             }
-            catch (Exception error)
+            var cached = cacheRequest is null ? null : await cacheRequest.OpenAsync(token).ConfigureAwait(false);
+            if (cached?.TryRead(token) is { } hit)
             {
-                // Failed factory cleanup may still borrow the prepared file even before it returns a cursor.
-                if (error.Data.Contains(DecodedMediaAudioSource.RetainedSessionDataKey) ||
-                    error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) ||
-                    error.Data.Contains("WindowsFirstMediaInput.Retirement") ||
-                    error.Data.Contains("NativeFilePcmSource.Retirement")) _openingRetirementFailure = error;
-                throw;
+                // Identity may require native negotiation; even a cache hit drains that source before publishing.
+                if (_source is not null) await _source.DisposeAsync().ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                CacheHit = true;
+                await publish(hit, token).ConfigureAwait(false);
+                return;
             }
-        }, options: cacheRequest?.Options, cancellationToken: token))
-        {
+            CacheHit = false;
+            AudioWaveformEnvelope? final = null;
+            await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(
+                async cancellationToken => await OpenOwnedSourceAsync(openSource, cancellationToken).ConfigureAwait(false),
+                options: cacheRequest?.Options, cancellationToken: token))
+            {
+                token.ThrowIfCancellationRequested();
+                await publish(envelope, token).ConfigureAwait(false);
+                if (envelope.IsFinal) final = envelope;
+            }
             token.ThrowIfCancellationRequested();
-            await publish(envelope, token).ConfigureAwait(false);
-            if (envelope.IsFinal) final = envelope;
+            if (final is not null) cached?.TryStore(final, token);
         }
-        // Iterator disposal must succeed before any result becomes persistent.
-        token.ThrowIfCancellationRequested();
-        if (final is not null) cached?.TryStore(final, token);
+        finally
+        {
+            // Also covers cancellation or identity failure before the generator takes the opened source.
+            if (_source is not null) await _source.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Takes one independent cursor and records unsafe opening cleanup before optional-cache handling can obscure it.</summary>
+    private async ValueTask<NativeWaveformSource> OpenOwnedSourceAsync(
+        Func<CancellationToken, ValueTask<IAudioSource>> openSource, CancellationToken token)
+    {
+        if (_source is not null) return _source;
+        try
+        {
+            var source = await openSource(token).ConfigureAwait(false);
+            _source = new NativeWaveformSource(source);
+            return _source;
+        }
+        catch (Exception error)
+        {
+            if (error.Data.Contains(DecodedMediaAudioSource.RetainedSessionDataKey) ||
+                error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) ||
+                error.Data.Contains("WindowsFirstMediaInput.Retirement") ||
+                error.Data.Contains("NativeFilePcmSource.Retirement")) _openingRetirementFailure = error;
+            throw;
+        }
     }
 }

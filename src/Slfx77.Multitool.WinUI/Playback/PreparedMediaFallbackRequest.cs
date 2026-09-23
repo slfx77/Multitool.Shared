@@ -15,6 +15,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     private readonly DecodedMediaProviderChain _providers;
     private readonly Func<CancellationToken, ValueTask<IAudioSource>>? _waveformSource;
     private readonly AudioWaveformCacheRequest? _waveformCache;
+    private readonly MediaWaveformCacheOptions? _cacheOptions;
     private bool _transferred;
     private bool _disposed;
     private Task? _retirement;
@@ -24,13 +25,16 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     /// <param name="input">The original immutable-file and source context.</param><param name="providers">The ordered fallback providers.</param>
     /// <param name="waveformSource">An independent PCM factory over the same retained bytes, when configured.</param>
     /// <param name="waveformCache">The matching optional waveform cache request.</param>
+    /// <param name="cacheOptions">Application storage for the actual fallback decoder's independent analysis cursor.</param>
     internal PreparedMediaFallbackRequest(MediaInputOwner owner, MediaDecoderInput input, DecodedMediaProviderChain providers,
-        Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, AudioWaveformCacheRequest? waveformCache)
+        Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, AudioWaveformCacheRequest? waveformCache,
+        MediaWaveformCacheOptions? cacheOptions = null)
     {
         _input = input;
         _providers = providers;
         _waveformSource = waveformSource;
         _waveformCache = waveformCache;
+        _cacheOptions = cacheOptions;
         // Acquire last: no later construction step may fail after taking this live reference.
         _lease = owner.AcquireLease();
     }
@@ -59,7 +63,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     /// <returns>The replacement source after its independent waveform factory is configured.</returns>
     private async Task<PreparedMediaInput> PrepareCoreAsync(CancellationToken cancellationToken)
     {
-        var prepared = await WindowsFirstMediaInput.PrepareDecodedAsync(_input, _lease, _providers, cancellationToken).ConfigureAwait(false);
+        var prepared = await WindowsFirstMediaInput.PrepareDecodedAsync(_input, _lease, _providers, _cacheOptions, cancellationToken).ConfigureAwait(false);
         try
         {
             if (_waveformSource is not null) prepared.WithWaveformSource(_waveformSource, _waveformCache);

@@ -7,11 +7,14 @@ public sealed class FfmpegMediaProbeResult
     /// <param name="tracks">Streams in their original probe order.</param>
     /// <param name="startTime">Container start seconds truncated toward zero to ticks, or null when unknown.</param>
     /// <param name="duration">Container duration floored to ticks, or null when unknown.</param>
-    internal FfmpegMediaProbeResult(IEnumerable<FfmpegMediaProbeTrack> tracks, TimeSpan? startTime, TimeSpan? duration)
+    /// <param name="formatName">Optional exact demuxer identity, retained internally for conservative dependency admission.</param>
+    internal FfmpegMediaProbeResult(IEnumerable<FfmpegMediaProbeTrack> tracks, TimeSpan? startTime, TimeSpan? duration,
+        string? formatName = null)
     {
         Tracks = Array.AsReadOnly(tracks.ToArray());
         StartTime = startTime;
         Duration = duration;
+        FormatName = formatName;
     }
 
     /// <summary>All reported streams, including non-audio/video streams needed to preserve absolute identities.</summary>
@@ -22,4 +25,7 @@ public sealed class FfmpegMediaProbeResult
 
     /// <summary>Container duration floored to ticks, or null when unknown; individual tracks retain their own durations.</summary>
     public TimeSpan? Duration { get; }
+
+    /// <summary>The optional probed demuxer identity; it does not change public serialized metadata.</summary>
+    internal string? FormatName { get; }
 }

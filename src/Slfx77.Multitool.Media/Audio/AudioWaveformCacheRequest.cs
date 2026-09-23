@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
+using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Audio;
 
@@ -54,6 +56,35 @@ public sealed class AudioWaveformCacheRequest
             token => HashPreparedFileAsync(preparedPath, token), options);
     }
 
+    /// <summary>Identifies self-contained compressed media, one selected audio occurrence and the exact decoder interpretation.</summary>
+    /// <param name="directory">Dedicated persistent waveform storage.</param>
+    /// <param name="preparedPath">Immutable prepared bytes retained throughout deferred hashing and waveform decoding.</param>
+    /// <param name="selectedAudio">The exact supported selected occurrence from description.</param>
+    /// <param name="description">Original source timing and the complete occurrence catalog; relevant metadata is copied immediately.</param>
+    /// <param name="decoderRecipe">Explicit decoder implementation/runtime revision and interpretation choices.</param>
+    /// <param name="additionalInputIdentity">Optional deferred complete companion, runtime or interpretation fingerprint, resolved on the waveform worker.</param>
+    /// <param name="options">Envelope resolution and bounded read limits.</param>
+    /// <param name="sourceReference">Optional original stable source/path/occurrence identity; never a prepared-file path or session generation.</param>
+    /// <returns>A deferred bounded content-hash request; construction performs no file or cache access.</returns>
+    /// <remarks>Calling without additionalInputIdentity asserts that the prepared file and decoderRecipe completely
+    /// determine decoded audio. Adapters with incomplete companion, sound-bank or synthesis identity must remain uncached.
+    /// NativeId and NativeIndex identify the original occurrence. Without NativeId, Id must be a stable adapter identity;
+    /// volatile native-item IDs and absolute filesystem paths are rejected. Localized labels and temporary paths are never hashed.
+    /// A dependency resolver may throw NotSupportedException when its complete identity is unavailable; OpenAsync then
+    /// disables persistence without disabling waveform generation.</remarks>
+    public static AudioWaveformCacheRequest FromPreparedMediaFile(string directory, string preparedPath,
+        DecodedMediaTrack selectedAudio, DecodedMediaDescription description, string decoderRecipe,
+        Func<CancellationToken, ValueTask<AudioWaveformCacheKey>>? additionalInputIdentity = null,
+        AudioWaveformOptions? options = null, AssetReference? sourceReference = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
+        if (!Path.IsPathFullyQualified(preparedPath))
+            throw new ArgumentException("Prepared waveform input requires an absolute path.", nameof(preparedPath));
+        var track = AudioWaveformPreparedMediaIdentity.Create(selectedAudio, description, sourceReference);
+        return new AudioWaveformCacheRequest(directory, decoderRecipe,
+            token => HashPreparedMediaFileAsync(preparedPath, track, additionalInputIdentity, token), options);
+    }
+
     /// <summary>Opens a bounded cache and resolves its full versioned identity on the caller's background worker.</summary>
     /// <param name="cancellationToken">Cancels storage admission and input fingerprinting.</param>
     /// <returns>An entry handle, or null when optional storage or fingerprinting is unavailable.</returns>
@@ -96,5 +127,29 @@ public sealed class AudioWaveformCacheRequest
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
             65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
         return new AudioWaveformCacheKey(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false));
+    }
+
+    /// <summary>Combines the complete streaming content digest with already copied occurrence/timing metadata.</summary>
+    private static async ValueTask<AudioWaveformCacheKey> HashPreparedMediaFileAsync(string path,
+        AudioWaveformCacheKey track, Func<CancellationToken, ValueTask<AudioWaveformCacheKey>>? additionalInput,
+        CancellationToken token)
+    {
+        AudioWaveformCacheKey? additional = null;
+        if (additionalInput is not null)
+            additional = await additionalInput(token).ConfigureAwait(false) ??
+                throw new NotSupportedException("The complete waveform dependency identity is unavailable.");
+        token.ThrowIfCancellationRequested();
+        var content = await HashPreparedFileAsync(path, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        using var bytes = new MemoryStream();
+        using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write("Multitool.Waveform.PreparedMedia.v1");
+            writer.Write(content.Digest);
+            writer.Write(track.Digest);
+            writer.Write(additional is not null);
+            if (additional is not null) writer.Write(additional.Digest);
+        }
+        return new AudioWaveformCacheKey(bytes.ToArray());
     }
 }

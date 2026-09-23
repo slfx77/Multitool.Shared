@@ -143,7 +143,7 @@ public static class FfmpegMediaProbe
             throw new ArgumentException("The probe input path must be fully qualified.", nameof(inputPath));
         var start = FfmpegVideoProbe.CreateStartInfo(ffprobePath);
         foreach (var argument in new[] { "-v", "error", "-show_entries",
-                     "stream=index,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:format=start_time,duration",
+                     "stream=index,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:format=start_time,duration,format_name",
                      "-of", "json", "-i", inputPath })
             start.ArgumentList.Add(argument);
         return start;
@@ -189,15 +189,17 @@ public static class FfmpegMediaProbe
             }
             TimeSpan? startTime = null;
             TimeSpan? duration = null;
+            string? formatName = null;
             if (Property(root, "format", out var format))
             {
                 if (format.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException("Media probe container metadata must be an object.");
                 startTime = Seconds(format, "start_time", signed: true);
                 duration = Seconds(format, "duration", signed: false);
+                formatName = Text(format, "format_name");
             }
             cancellationToken.ThrowIfCancellationRequested();
-            return new FfmpegMediaProbeResult(tracks, startTime, duration);
+            return new FfmpegMediaProbeResult(tracks, startTime, duration, formatName);
         }
         catch (JsonException error)
         {

@@ -191,6 +191,12 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Reports native failure on the owning dispatcher only while the originating player is current.</summary>
     public event EventHandler<string>? Failed;
 
+    /// <summary>Whether the current waveform used a verified persistent envelope; null while no lookup has completed.</summary>
+    public bool? WaveformCacheHit => _waveform?.CacheHit;
+
+    /// <summary>The current independent waveform failure, kept separate from native playback availability.</summary>
+    public Exception? WaveformFailure => _waveform?.Failure;
+
     /// <summary>Reports unrecovered native or fallback failures with their structured error and retained cleanup diagnostics.</summary>
     /// <remarks>The existing Failed text event follows this event. Successful codec fallback is not a terminal failure.</remarks>
     public event EventHandler<Exception>? FailureReported;
@@ -544,7 +550,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             var waveform = new NativeWaveformPreparation(openWaveform,
                 (envelope, token) => PublishWaveformAsync(player, version, epoch, envelope, token), sourceLifetime,
-                _input.WaveformCache);
+                _input.WaveformCache, _input.WaveformSourceCache);
             _waveform = waveform;
             _ = ObserveWaveformAsync(waveform, player, version, epoch);
         }

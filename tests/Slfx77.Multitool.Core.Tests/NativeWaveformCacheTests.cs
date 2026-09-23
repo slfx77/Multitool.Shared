@@ -260,6 +260,153 @@ public sealed class NativeWaveformCacheTests
         Assert.Equal(1, source.DisposeCalls);
     }
 
+    /// <summary>A source-dependent warm hit opens its identity cursor once and drains it before publishing, without PCM reads.</summary>
+    [Fact]
+    public async Task SourceCacheHitDisposesIdentityCursorBeforePublication()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var request = CreateRequest(folder);
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var expected = new AudioWaveformEnvelope(1000, 1, 20, 20, 20, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
+        Assert.True(entry.TryStore(expected, TestContext.Current.CancellationToken));
+        var source = new HeldWaveformDisposalSource();
+        var opened = 0;
+        var identities = 0;
+        AudioWaveformEnvelope? publication = null;
+        await using var work = new NativeWaveformPreparation(_ =>
+        {
+            opened++;
+            return ValueTask.FromResult<IAudioSource>(source);
+        }, (envelope, _) =>
+        {
+            Assert.Equal(1, source.DisposeCalls);
+            Assert.Equal(0, source.ReadCalls);
+            publication = envelope;
+            return ValueTask.CompletedTask;
+        }, TestContext.Current.CancellationToken, sourceCache: actual =>
+        {
+            Assert.Same(source, actual);
+            Assert.Equal(0, source.ReadCalls);
+            Assert.Equal(0, source.DisposeCalls);
+            identities++;
+            return CreateRequest(folder);
+        });
+        try
+        {
+            await source.DisposalStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
+            Assert.Null(publication);
+            Assert.False(work.Completion.IsCompleted);
+            Assert.Equal(0, source.ReadCalls);
+        }
+        finally { source.ReleaseDisposal(); }
+        await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.True(work.CacheHit);
+        Assert.Null(work.Failure);
+        Assert.Equal(1, opened);
+        Assert.Equal(1, identities);
+        Assert.Equal(20, Assert.IsType<AudioWaveformEnvelope>(publication).ProcessedFrames);
+        await work.DisposeAsync();
+        Assert.Equal(1, source.DisposeCalls);
+    }
+
+    /// <summary>Canceling a source-dependent fingerprint retires its already opened cursor exactly once without decoding or publishing.</summary>
+    [Fact]
+    public async Task SourceCacheIdentityCancellationDrainsOpenedCursorOnce()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new SyntheticWaveformSource(20, (_, _) => .25f);
+        var opened = 0;
+        var publications = 0;
+        await using var work = new NativeWaveformPreparation(_ =>
+        {
+            opened++;
+            return ValueTask.FromResult<IAudioSource>(source);
+        }, (_, _) => { publications++; return ValueTask.CompletedTask; }, lifetime.Token, sourceCache: actual =>
+        {
+            Assert.Same(source, actual);
+            return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1", async token =>
+            {
+                entered.TrySetResult();
+                await Task.Delay(Timeout.Infinite, token);
+                return new AudioWaveformCacheKey([1]);
+            });
+        });
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, source.DisposeCalls);
+        lifetime.Cancel();
+        await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        await work.DisposeAsync();
+        Assert.Equal(1, opened);
+        Assert.Equal(0, publications);
+        Assert.Equal(0, source.ReadCalls);
+        Assert.Equal(1, source.DisposeCalls);
+        Assert.Null(work.Failure);
+    }
+
+    /// <summary>An unexpected identity failure remains visible and drains its opened cursor without starting PCM generation.</summary>
+    [Fact]
+    public async Task SourceCacheIdentityFailureDrainsOpenedCursorOnce()
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var source = new SyntheticWaveformSource(20, (_, _) => .25f);
+        var failure = new InvalidOperationException("Synthetic identity provider failure.");
+        var publications = 0;
+        await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
+            (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken,
+            sourceCache: actual =>
+            {
+                Assert.Same(source, actual);
+                return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1", _ => throw failure);
+            });
+        await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        await work.DisposeAsync();
+        Assert.Same(failure, work.Failure);
+        Assert.Equal(0, publications);
+        Assert.Equal(0, source.ReadCalls);
+        Assert.Equal(1, source.DisposeCalls);
+    }
+
+    /// <summary>Optional source-cache failure at either preparation boundary still generates from the same already opened cursor.</summary>
+    /// <param name="factoryFailure">Whether the synchronous source-cache factory, rather than its deferred fingerprint, declines caching.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OptionalSourceCacheFailureStillGeneratesFromOpenedCursor(bool factoryFailure)
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var source = new SyntheticWaveformSource(20, (_, _) => .25f);
+        var opened = 0;
+        var identities = 0;
+        AudioWaveformEnvelope? final = null;
+        await using var work = new NativeWaveformPreparation(_ =>
+        {
+            opened++;
+            return ValueTask.FromResult<IAudioSource>(source);
+        }, (envelope, _) =>
+        {
+            if (envelope.IsFinal) final = envelope;
+            return ValueTask.CompletedTask;
+        }, TestContext.Current.CancellationToken, sourceCache: actual =>
+        {
+            Assert.Same(source, actual);
+            identities++;
+            if (factoryFailure) throw new NotSupportedException("The source has no complete cache identity.");
+            return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1",
+                _ => throw new NotSupportedException("Decoder dependencies cannot be fingerprinted."));
+        });
+        await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        await work.DisposeAsync();
+        Assert.Null(work.Failure);
+        Assert.False(work.CacheHit);
+        Assert.Equal(1, opened);
+        Assert.Equal(1, identities);
+        Assert.True(source.ReadCalls > 0);
+        Assert.Equal(1, source.DisposeCalls);
+        Assert.Equal(20, Assert.IsType<AudioWaveformEnvelope>(final).ProcessedFrames);
+    }
+
     /// <summary>Creates a deferred stable input identity while keeping each test's cache inside its owned directory.</summary>
     /// <param name="folder">The fixture owning all persistent files.</param>
     /// <param name="options">Optional bounded generation settings included in identity.</param>

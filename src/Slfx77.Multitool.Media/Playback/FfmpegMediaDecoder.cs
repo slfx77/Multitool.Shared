@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Caching;
 
 namespace Slfx77.Multitool.Media.Playback;
 
@@ -9,12 +10,14 @@ namespace Slfx77.Multitool.Media.Playback;
 /// has its own bounded process pipe so an audio request cannot deadlock behind unread video. Repositioning replays
 /// the source and preserves original packet timestamps. Alternate occurrences are verified sequentially before
 /// exposure, and changing selection retains the source's original common timeline.</remarks>
-public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
+public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
 {
     private const int MaximumVideoBytes = 64 * 1024 * 1024;
     private const int MaximumAudioBytes = 4 * 1024 * 1024;
     private readonly string _executable;
     private readonly string _inputPath;
+    private readonly string? _analysisFormatName;
+    private readonly (long Length, long WriteTicks)? _analysisExecutableStamp;
     private readonly Dictionary<string, FfmpegAdmittedTrack> _tracks = new(StringComparer.Ordinal);
     private FfmpegDecodedTrack? _video;
     private FfmpegDecodedTrack? _audio;
@@ -32,6 +35,8 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
     {
         _executable = executable;
         _inputPath = inputPath;
+        _analysisFormatName = probe.FormatName;
+        _analysisExecutableStamp = FfmpegAudioAnalysisIdentity.CaptureExecutableStamp(executable);
         Selection = new DecodedMediaTrackSelection(Id(Select(probe, DecodedMediaKind.Video)),
             Id(Select(probe, DecodedMediaKind.Audio)));
         Description = new DecodedMediaDescription([], TimeSpan.Zero, probe.Duration, DecodedMediaSeekKind.Replay);
@@ -42,6 +47,18 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder
 
     /// <inheritdoc />
     public DecodedMediaTrackSelection Selection { get; private set; }
+
+    /// <summary>Optionally fingerprints this admitted static executable and self-contained source format without reading or seeking media.</summary>
+    /// <param name="cancellationToken">Cancels bounded executable hashing and version discovery before waveform scanning.</param>
+    /// <returns>A complete supported implementation identity, or null when persistence cannot be established.</returns>
+    /// <remarks>The owning analysis session serializes this call. Missing dependencies or changed executable evidence
+    /// disable caching without changing media selection, sample queues, or the original description.</remarks>
+    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_disposed || !_ready || Selection.AudioTrackId is null) return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+        return FfmpegAudioAnalysisIdentity.ReadAsync(_executable, _analysisFormatName, _analysisExecutableStamp, cancellationToken);
+    }
 
     /// <summary>Verifies every candidate's decoded output before exposure; a required unavailable default permits provider fallback.</summary>
     /// <param name="ffmpegPath">An explicit installed executable.</param>

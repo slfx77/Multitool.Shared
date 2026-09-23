@@ -24,6 +24,23 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## In progress in the main folders
+
+Current uncommitted work extends compressed waveform persistence. Shared changes
+are in `Core/Media/IAudioAnalysisIdentityProvider.cs`, Media `Audio/AudioWaveform*`
+and `Playback/{DecodedMedia*,OwnedMediaDecoder,Ffmpeg*}`, and WinUI
+`Playback/{MediaWaveformCacheOptions,NativeWaveform*,NativeFilePcmSource,
+NativeMediaSession,PreparedMedia*,WindowsFirstMediaInput,MediaFoundation/*}`.
+Focused cache and lifecycle tests accompany these changes. Actual decoder identity,
+selected track, input bytes and timing invalidate cached envelopes; unavailable
+identity leaves generation enabled without persistence.
+
+AWE's `src/AweMultitool/App/Tabs/ArchiveTab.cs` is also modified: compressed audio
+uses Shared waveform availability instead of requiring the legacy PCM adapter.
+Cache configuration adoption and actual consumer interaction are next. This work
+is not yet built or accepted; the exact last verified checkpoints follow below.
+No framework source is edited inside consumer submodules.
+
 ## Active work: compressed waveforms adopted in the main checkouts
 
 **Shared runtime `77647efc1aab87bc6bdef4f1d9d91e163d7b53e9`** is committed in

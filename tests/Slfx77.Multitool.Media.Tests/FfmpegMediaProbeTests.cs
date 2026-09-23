@@ -10,6 +10,18 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks all-stream identity and timing without an installed media decoder or process invocation.</summary>
 public sealed class FfmpegMediaProbeTests
 {
+    /// <summary>Retains exact optional demuxer evidence without inventing it from a codec, filename or alias.</summary>
+    [Fact]
+    public void ContainerEvidenceRemainsExactAndOptional()
+    {
+        Assert.Equal("wav", Parse("{\"streams\":[],\"format\":{\"format_name\":\"wav\"}}").FormatName);
+        Assert.Equal("mov,mp4,m4a,3gp,3g2,mj2", Parse("{\"streams\":[],\"format\":{\"format_name\":\"mov,mp4,m4a,3gp,3g2,mj2\"}}").FormatName);
+        Assert.Null(Parse("{\"streams\":[]}").FormatName);
+        Assert.Null(Parse("{\"streams\":[],\"format\":{\"format_name\":\"N/A\"}}").FormatName);
+        Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[],\"format\":{\"format_name\":true}}"));
+        Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[],\"format\":{\"format_name\":\"wav\",\"format_name\":\"hls\"}}"));
+    }
+
     /// <summary>Retains absolute indices, codec names, aspect and unreduced source clock metadata independently of container duration.</summary>
     [Fact]
     public void MixedStreamsPreserveSourceIdentityAndExactClocks()

@@ -1,4 +1,5 @@
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback.MediaFoundation;
 
@@ -7,19 +8,27 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <summary>Opens independent bounded Windows PCM for the exact selected native audio occurrence.</summary>
 /// <remarks>The native reader supplies timestamps to the shared decoded PCM cursor. Gaps, preroll and overlap
 /// use its existing timeline rules. This source has no player or playback clock and never transcodes a file.</remarks>
-public sealed class NativeFilePcmSource : IAudioSource
+public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityProvider
 {
     private readonly DecodedMediaAudioSource _source;
 
     /// <summary>Takes the completed waveform cursor and immutable native identity evidence.</summary>
-    private NativeFilePcmSource(DecodedMediaAudioSource source, NativeFilePcmTrack track)
+    private NativeFilePcmSource(DecodedMediaAudioSource source, NativeFilePcmTrack track, DecodedMediaDescription description)
     {
         _source = source;
         SourceTrack = track;
+        Description = description;
     }
 
     /// <summary>The actual Media Foundation source descriptor bound through complete, unambiguous catalog correspondence.</summary>
     public NativeFilePcmTrack SourceTrack { get; }
+
+    /// <summary>The exact independent reader timeline and source-track metadata used for waveform identity.</summary>
+    public DecodedMediaDescription Description { get; }
+
+    /// <inheritdoc />
+    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default) =>
+        _source.GetAnalysisIdentityAsync(cancellationToken);
 
     /// <inheritdoc />
     public int SampleRate => _source.SampleRate;
@@ -64,7 +73,7 @@ public sealed class NativeFilePcmSource : IAudioSource
             var source = new DecodedMediaAudioSource(session);
             retirement = source;
             cancellationToken.ThrowIfCancellationRequested();
-            return new NativeFilePcmSource(source, decoder.Track);
+            return new NativeFilePcmSource(source, decoder.Track, decoder.Description);
         }
         catch (Exception error)
         {

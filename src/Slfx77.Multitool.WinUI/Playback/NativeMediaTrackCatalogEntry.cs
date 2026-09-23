@@ -14,7 +14,11 @@ internal static class NativeMediaTrackCatalogEntry
     {
         var status = (int)track.SupportInfo.DecoderStatus;
         var encoding = track.GetEncodingProperties();
-        return (Create(id, DecodedMediaKind.Audio, index, track.Id, track.Label, track.Language, encoding?.Subtype, status), status);
+        var entry = Create(id, DecodedMediaKind.Audio, index, track.Id, track.Label, track.Language, encoding?.Subtype, status);
+        if (encoding is { SampleRate: > 0, ChannelCount: > 0 } &&
+            encoding.SampleRate <= int.MaxValue && encoding.ChannelCount <= int.MaxValue)
+            entry = entry with { Audio = new DecodedAudioFormat((int)encoding.SampleRate, (int)encoding.ChannelCount) };
+        return (entry, status);
     }
 
     /// <summary>Copies a video occurrence's original metadata and actual decoder support status.</summary>

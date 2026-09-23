@@ -48,6 +48,8 @@ public static class WindowsFirstMediaInput
             retained = native;
             native.MediaMetadata = metadata;
             native.EnableFallback(input, sharedOwner, fallback);
+            native.WithNativeWaveformSource((track, token) =>
+                NativeFilePcmSource.OpenAsync(input.PreparedPath, track, sharedOwner.AcquireLease(), token));
             retained = null;
             return native;
         }
@@ -92,8 +94,11 @@ public static class WindowsFirstMediaInput
             var decoded = PreparedMediaInput.FromDecoded(session);
             retained = decoded;
             decoded.MediaMetadata = metadata;
+            ValueTask<IDecodedMediaSession> OpenIndependent(CancellationToken token) =>
+                OpenIndependentAsync(input, scanOwner, fallback, token);
+            decoded.WithDecodedWaveformSource(OpenIndependent);
             if (session.Description.Duration is null)
-                decoded.WithTimelineSource(token => OpenIndependentAsync(input, scanOwner, fallback, token));
+                decoded.WithTimelineSource(OpenIndependent);
             retained = null;
             return decoded;
         }

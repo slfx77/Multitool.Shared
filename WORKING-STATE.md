@@ -26,6 +26,22 @@ milestones and acceptance requirements remain active.
 
 ## Active work: native media adoption in the main checkouts
 
+**In progress after the tested checkpoint below:** Shared has selected-track
+waveform factories and Windows Media Foundation PCM-reader work in
+`WinUI/Playback/MediaFoundation` / `NativeFilePcmSource.cs`. The same native player
+remains authoritative. `PreparedMediaInput`, `WindowsFirstMediaInput`,
+`NativeMediaSession`, native catalog metadata and waveform retirement are the
+active integration files. AWE main has pending `AudioTab.xaml.cs` and
+`ScriptsTab.Audio.cs` changes using shared Windows-first preparation.
+
+Portable changes are committed at `e2b8252` / `bb6e776`: 17 selected media tests
+and 24 Core waveform/cache/retirement tests pass. The Windows integration and
+AWE edits are not built or accepted yet. The next gate is the gallery Release
+build and 29 actual native/decoded track and waveform checks, followed by exact
+AWE adoption/build. Existing WAVE caching remains; automatic compressed-waveform
+cache identity and poster reuse remain outstanding. Current verified runtime/pin
+evidence follows.
+
 **Shared runtime is committed at `fef62ab88aeff4b68a65582b988169d3b924c627`** in
 `C:/dev/Multitool/Multitool.Shared`. **AWE main is `62ed508`** in
 `C:/dev/Multitool/AweMultitool`, pinned to that exact Shared commit. Its Release

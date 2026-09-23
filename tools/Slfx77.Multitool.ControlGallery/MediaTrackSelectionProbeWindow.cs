@@ -33,6 +33,10 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly TaskCompletionSource _timelineEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _timelineRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly JsonObject _timelineObservation = new();
+    private readonly JsonArray _waveformObservations = [];
+    private readonly object _waveformGate = new();
+    private readonly List<MediaTrackSelectionProbeDecoder> _waveformDecoders = new(8);
+    private int _waveformFactoryCalls;
     private MediaTrackSelectionProbeDecoder? _timelineDecoder;
     private int _timelineFactoryCalls;
     private int _timelineDecoderOpenCalls;
@@ -95,6 +99,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             Check("all-inputs-drained", _media.Player is null && _decoder is { DisposeCalls: 1, LateCalls: 0 });
             Check("independent-timeline-owner-drained", _timelineDecoder is { DisposeCalls: 1, LateCalls: 0 } &&
                 Volatile.Read(ref _timelineFactoryCalls) == 1 && Volatile.Read(ref _timelineDecoderOpenCalls) == 1);
+            Check("independent-waveform-owners-drained", WaveformDecoders().Length >= 2 &&
+                WaveformDecoders().All(item => item is { DisposeCalls: 1, LateCalls: 0, VideoReads: 0 }));
             using (File.Open(_nativePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
             using (File.Open(_decodedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
             Check("fixture-files-released", true);
@@ -124,12 +130,23 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             Check("native-" + kind.ToString().ToLowerInvariant() + "-collection-indices",
                 tracks.Where(track => track.Kind == kind).Select(track => track.NativeIndex).Order().SequenceEqual(new int?[] { 0, 1 }));
         var oldSelection = _media.TrackSelection;
+        var english = tracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.NativeId == "1" && track.Language == "en");
+        var french = tracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.NativeId == "0" && track.Language == "fr");
+        Check("native-audio-identities-match-fixture", oldSelection.AudioTrackId == english.Id);
+        var originalWaveform = await WaitForFinalWaveformAsync(null, "Original native AAC waveform");
+        CheckNativeWaveform("native-original-waveform", originalWaveform);
         var selected = new DecodedMediaTrackSelection(
             tracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != oldSelection.VideoTrackId).Id,
-            tracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.Id != oldSelection.AudioTrackId).Id);
+            french.Id);
         var player = _media.Player;
         await _media.SelectTracksAsync(selected);
         Check("native-selection-retains-player", ReferenceEquals(player, _media.Player) && _media.TrackSelection == selected);
+        var selectedWaveform = await WaitForFinalWaveformAsync(originalWaveform, "Changed native AAC waveform");
+        CheckNativeWaveform("native-selected-waveform", selectedWaveform);
+        var peakDifference = PeakDifference(originalWaveform, selectedWaveform);
+        Check("native-waveform-changes-with-retained-player", ReferenceEquals(player, _media.Player) &&
+            _media.TrackSelection.AudioTrackId == french.Id && peakDifference > 0.000001f);
+        _waveformObservations.Add(new JsonObject { ["nativePeakDifference"] = peakDifference });
         await OpenNativeAsync();
         await WaitForAsync(() => _media.Tracks.Count == 4 && _media.Player?.PlaybackSession.NaturalDuration > TimeSpan.Zero,
             "Replacement native item tracks");
@@ -156,7 +173,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             {
                 session = new DecodedMediaSession(_decoder);
                 return PreparedMediaInput.FromDecoded(session, maximumBufferedSamples: 6,
-                    maximumBufferedBytes: 1024 * 1024, presentationScale: 16).WithTimelineSource(OpenTimelineAsync);
+                    maximumBufferedBytes: 1024 * 1024, presentationScale: 16).WithTimelineSource(OpenTimelineAsync)
+                    .WithDecodedWaveformSource(OpenWaveformAsync);
             }
             catch
             {
@@ -203,6 +221,14 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         Check("decoded-exact-timeline-published-after-independent-retirement", decoder.Description.Duration is null &&
             _timelineDecoder is { DisposeCalls: 1, LateCalls: 0, VideoReads: > 0, AudioReads: > 0 } &&
             !ReferenceEquals(decoder, _timelineDecoder) && Volatile.Read(ref _timelineDecoderOpenCalls) == 1);
+        var defaultWaveform = await WaitForFinalWaveformAsync(null, "Default decoded stereo waveform");
+        await WaitForAsync(() => WaveformDecoders().Length > 0 && WaveformDecoders().All(item => item.DisposeCalls == 1),
+            "Default waveform decoder retirement");
+        CheckDecodedWaveform("decoded-default-waveform", defaultWaveform, stereo: true);
+        Check("decoded-waveform-is-independent", decoder is { DisposeCalls: 0, LateCalls: 0 } && decoder.Description.Duration is null &&
+            _media.TrackSelection == new DecodedMediaTrackSelection("stream:2", "stream:3") &&
+            WaveformDecoders().All(item => !ReferenceEquals(item, decoder) && !ReferenceEquals(item, _timelineDecoder) &&
+                item is { VideoReads: 0, AudioReads: > 0, DisposeCalls: 1, LateCalls: 0 }));
         var alternate = new DecodedMediaTrackSelection("stream:0", "stream:1");
         await _media.SelectTracksAsync(alternate);
         await WaitForAsync(() => _media.Player is { } replacement && replacement.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
@@ -210,6 +236,11 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         Check("decoded-selection-retains-owner", decoder.DisposeCalls == 0 && decoder.LateCalls == 0 &&
             !ReferenceEquals(originalPlayer, _media.Player) && _media.TrackSelection == alternate);
         Check("decoded-clock-origin-stable", decoder.Description.TimelineOrigin == TimeSpan.FromSeconds(2));
+        var alternateWaveform = await WaitForFinalWaveformAsync(defaultWaveform, "Alternate decoded mono waveform");
+        await WaitForAsync(() => WaveformDecoders().All(item => item.DisposeCalls == 1), "Alternate waveform decoder retirement");
+        CheckDecodedWaveform("decoded-alternate-waveform", alternateWaveform, stereo: false);
+        Check("decoded-waveform-replaced-with-original-owner", !ReferenceEquals(defaultWaveform, alternateWaveform) &&
+            decoder is { DisposeCalls: 0, LateCalls: 0 } && decoder.Description.Duration is null && WaveformDecoders().Length >= 2);
         var audioOnly = new DecodedMediaTrackSelection(null, "stream:1");
         await _media.SelectTracksAsync(audioOnly);
         Check("decoded-one-kind-disabled", _media.TrackSelection == audioOnly && decoder.DisposeCalls == 0 && _preview.IsAudioOnly);
@@ -270,11 +301,123 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         catch { await observed.DisposeAsync().ConfigureAwait(false); throw; }
     }
 
-    /// <summary>Opens the real Windows-supported fixture through the production direct-file factory.</summary>
-    private Task OpenNativeAsync() => _media.ReplaceAsync(token =>
+    /// <summary>Opens one separately owned real waveform decoder without reading any active playback or timeline cursor.</summary>
+    private async ValueTask<IDecodedMediaSession> OpenWaveformAsync(CancellationToken token)
+    {
+        if (Interlocked.Increment(ref _waveformFactoryCalls) > 8)
+            throw new InvalidOperationException("The bounded waveform fixture exceeded eight independent openings.");
+        var actual = await CreateDecodedProvider().TryOpenAsync(
+            new MediaDecoderInput(_decodedPath, Path.GetFileName(_decodedPath)), token).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("The independent waveform decoder did not admit the unchanged fixture.");
+        var observed = new MediaTrackSelectionProbeDecoder(actual);
+        lock (_waveformGate) _waveformDecoders.Add(observed);
+        try { return new DecodedMediaSession(observed); }
+        catch (Exception failure)
+        {
+            try { await observed.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception cleanup)
+            {
+                failure.Data[DecodedMediaProviderChain.RetirementDataKey] = observed;
+                failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey] = cleanup;
+            }
+            throw;
+        }
+    }
+
+    /// <summary>Copies the at-most-eight observed owners so decoder callbacks cannot mutate an enumerated collection.</summary>
+    private MediaTrackSelectionProbeDecoder[] WaveformDecoders()
+    {
+        lock (_waveformGate) return _waveformDecoders.ToArray();
+    }
+
+    /// <summary>Waits for a newly published actual final envelope without substituting a decoded duration or peak estimate.</summary>
+    private async Task<AudioWaveformEnvelope> WaitForFinalWaveformAsync(AudioWaveformEnvelope? previous, string description)
+    {
+        await WaitForAsync(() => _preview.AudioWaveform.Envelope is { IsFinal: true } current &&
+            !ReferenceEquals(current, previous), description);
+        return _preview.AudioWaveform.Envelope!;
+    }
+
+    /// <summary>Checks the unchanged four-second mono sine fixture against actual native PCM coverage and amplitudes.</summary>
+    private void CheckNativeWaveform(string name, AudioWaveformEnvelope envelope)
+    {
+        RecordWaveform(name, envelope);
+        var peaks = PeakBounds(envelope, 0);
+        Check(name, envelope is { IsFinal: true, SampleRate: 16000, Channels: 1, ProcessedFrames: 64000,
+            NonFiniteSamples: 0, ClippedSamples: 0 } && peaks.Minimum is > -0.2f and < -0.08f &&
+            peaks.Maximum is > 0.08f and < 0.2f);
+    }
+
+    /// <summary>Checks exact source-time silence, final duration and independent signed PCM channels for the offset Matroska.</summary>
+    private void CheckDecodedWaveform(string name, AudioWaveformEnvelope envelope, bool stereo)
+    {
+        RecordWaveform(name, envelope);
+        var first = PeakBounds(envelope, 0);
+        var second = envelope.Channels > 1 ? PeakBounds(envelope, 1) : (Minimum: 0f, Maximum: 0f);
+        var amplitudes = stereo
+            ? first.Minimum == -0.5f && first.Maximum == 0 && second.Minimum == 0 && second.Maximum == 0.5f
+            : first.Minimum == 0 && first.Maximum == 0.25f;
+        Check(name, envelope is { IsFinal: true, SampleRate: 8000, DeclaredFrameCount: null, NonFiniteSamples: 0, ClippedSamples: 0 } &&
+            envelope.Channels == (stereo ? 2 : 1) && envelope.ProcessedFrames == (stereo ? 6000 : 4000) && amplitudes);
+    }
+
+    /// <summary>Records bounded per-channel evidence before assertions so a native mismatch remains diagnosable.</summary>
+    private void RecordWaveform(string name, AudioWaveformEnvelope envelope)
+    {
+        var channels = new JsonArray();
+        for (var channel = 0; channel < envelope.Channels; channel++)
+        {
+            var peaks = PeakBounds(envelope, channel);
+            channels.Add(new JsonObject { ["channel"] = channel, ["minimum"] = peaks.Minimum, ["maximum"] = peaks.Maximum });
+        }
+        _waveformObservations.Add(new JsonObject
+        {
+            ["name"] = name, ["audioTrackId"] = _media.TrackSelection.AudioTrackId, ["isFinal"] = envelope.IsFinal,
+            ["sampleRate"] = envelope.SampleRate, ["channels"] = envelope.Channels, ["processedFrames"] = envelope.ProcessedFrames,
+            ["declaredFrames"] = envelope.DeclaredFrameCount, ["durationTicks"] = MediaSampleTime.FromFrames(envelope.ProcessedFrames, envelope.SampleRate).Ticks,
+            ["framesPerBin"] = envelope.FramesPerBin, ["bins"] = envelope.BinCount, ["peaks"] = channels
+        });
+    }
+
+    /// <summary>Finds actual channel extrema without retaining or copying the bounded peak history.</summary>
+    private static (float Minimum, float Maximum) PeakBounds(AudioWaveformEnvelope envelope, int channel)
+    {
+        if (envelope.BinCount == 0) return (0, 0);
+        var bounds = envelope.GetPeak(0, channel);
+        var minimum = bounds.Minimum;
+        var maximum = bounds.Maximum;
+        for (var bin = 1; bin < envelope.BinCount; bin++)
+        {
+            var peak = envelope.GetPeak(bin, channel);
+            minimum = Math.Min(minimum, peak.Minimum);
+            maximum = Math.Max(maximum, peak.Maximum);
+        }
+        return (minimum, maximum);
+    }
+
+    /// <summary>Compares actual corresponding mono peaks to reject a stale waveform reused for the other sine track.</summary>
+    private static float PeakDifference(AudioWaveformEnvelope first, AudioWaveformEnvelope second)
+    {
+        if (first.BinCount != second.BinCount || first.FramesPerBin != second.FramesPerBin)
+            throw new InvalidDataException("Equivalent native waveform layouts did not preserve their frame bins.");
+        var difference = 0f;
+        for (var bin = 0; bin < first.BinCount; bin++)
+        {
+            var left = first.GetPeak(bin, 0);
+            var right = second.GetPeak(bin, 0);
+            difference = Math.Max(difference, Math.Max(Math.Abs(left.Minimum - right.Minimum), Math.Abs(left.Maximum - right.Maximum)));
+        }
+        return difference;
+    }
+
+    /// <summary>Holds the real fixture against mutation while the Windows-first owner retains native playback and independent scans.</summary>
+    private Task OpenNativeAsync() => _media.ReplaceAsync(async token =>
     {
         token.ThrowIfCancellationRequested();
-        return Task.FromResult(PreparedMediaInput.FromFile(_nativePath));
+        var providers = new DecodedMediaProviderChain([CreateDecodedProvider()]);
+        var owner = new MediaInputOwner(File.Open(_nativePath, FileMode.Open, FileAccess.Read, FileShare.Read));
+        return await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(_nativePath, Path.GetFileName(_nativePath)),
+            owner, providers, token);
     }, cancellationToken: _shutdown.Token);
 
     /// <summary>Polls actual native observations with an independent bounded deadline and no presentation-time advancement.</summary>
@@ -319,6 +462,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _decoder?.ReleaseBlockedSeek();
         if (_run is not null) await _run;
         await _media.DisposeAsync();
+        if (WaveformDecoders().Any(item => item is not { DisposeCalls: 1, LateCalls: 0, VideoReads: 0 }))
+            ReportFailure(new InvalidOperationException("Waveform ownership or read isolation failed during native shutdown."));
         _media.FailureReported -= OnMediaFailure;
         _preview.Dispose();
         _decodedLifetime?.Dispose();
@@ -334,6 +479,14 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _diagnostics.Dispose();
         var failures = new JsonArray();
         foreach (var failure in _failures) failures.Add(failure);
+        var waveformOwners = new JsonArray();
+        foreach (var decoder in WaveformDecoders())
+            waveformOwners.Add(new JsonObject
+            {
+                ["audioTrackId"] = decoder.Selection.AudioTrackId, ["videoTrackId"] = decoder.Selection.VideoTrackId,
+                ["originalDurationTicks"] = decoder.Description.Duration?.Ticks, ["disposeCalls"] = decoder.DisposeCalls,
+                ["lateCalls"] = decoder.LateCalls, ["audioReads"] = decoder.AudioReads, ["videoReads"] = decoder.VideoReads
+            });
         var report = new JsonObject
         {
             ["probe"] = "native-media-track-selection", ["completed"] = _completed, ["released"] = _released,
@@ -348,6 +501,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             ["timelineDecoderLateCalls"] = _timelineDecoder?.LateCalls,
             ["timelineVideoReads"] = _timelineDecoder?.VideoReads,
             ["timelineAudioReads"] = _timelineDecoder?.AudioReads,
+            ["waveforms"] = _waveformObservations, ["waveformOwners"] = waveformOwners,
+            ["waveformFactoryCalls"] = Volatile.Read(ref _waveformFactoryCalls),
             ["failures"] = failures,
             ["remainingGaps"] = new JsonArray("Rendered pixel and audio synchronization measurements", "Game/private-corpus track coverage")
         };

@@ -6,6 +6,7 @@ using Microsoft.UI.Dispatching;
 using Windows.Foundation;
 using Windows.Media.Playback;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -36,6 +37,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private CancellationTokenRegistration _sourceRetirement;
     private long _version;
     private long _waveformEpoch;
+    private long _nativeWaveformRequest;
+    private string? _waveformTrackId;
     private bool _presentationObserved;
     private bool _replanOnArrange;
     private bool _representing;
@@ -141,7 +144,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var audioChanged = _trackSnapshot is { Selection.AudioTrackId: not null } prior &&
             prior.Selection.AudioTrackId != snapshot.Selection.AudioTrackId;
         _trackSnapshot = snapshot;
-        if (audioChanged && _waveform is not null) _ = StopWaveformAsync();
+        if (_input?.HasNativeWaveformSource == true) _ = RefreshNativeWaveformAsync();
+        else if (audioChanged && _waveform is not null) _ = StopWaveformAsync();
         PublishTracks();
     }
 
@@ -161,6 +165,27 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         catch (Exception failure) { if (!_disposed) ReportFailure(failure); }
         finally { _retired.RemoveSuccessful(retirement); }
+    }
+
+    /// <summary>Reopens only the actual selected native audio cursor and rejects superseded asynchronous retirement.</summary>
+    private async Task RefreshNativeWaveformAsync()
+    {
+        if (_disposed || _input is not { HasNativeWaveformSource: true } input || _player is null) return;
+        var audioId = _trackSnapshot?.Selection.AudioTrackId;
+        if (_waveformTrackId == audioId && (audioId is null || _waveform is not null)) return;
+        var request = ++_nativeWaveformRequest;
+        var version = _version;
+        await StopWaveformAsync();
+        if (_disposed || version != _version || request != _nativeWaveformRequest ||
+            !ReferenceEquals(input, _input) || _trackSnapshot?.Selection.AudioTrackId != audioId || _waveform is not null) return;
+        try
+        {
+            var selected = _trackSnapshot?.Tracks.SingleOrDefault(track => track.Id == audioId);
+            input.SelectNativeWaveform(selected);
+            _waveformTrackId = audioId;
+            StartWaveform(version, _sourceLifetime);
+        }
+        catch (Exception failure) { _preview.AudioWaveform.SetFailure(failure.Message); }
     }
 
     /// <summary>Reports native failure on the owning dispatcher only while the originating player is current.</summary>
@@ -360,7 +385,16 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
         Exception? activationFailure = null;
-        var adopted = await _preparation.RunAsync(prepare, input =>
+        var adopted = await _preparation.RunAsync(async token =>
+        {
+            try { return await prepare(token); }
+            catch (Exception failure)
+            {
+                // Keep unsafe partial owners before OwnedPreparation suppresses an obsolete factory error.
+                RetainPreparationFailure(failure);
+                throw;
+            }
+        }, input =>
         {
             // Ordinary failure throws and leaves input with preparation. Failed native retirement instead
             // transfers input to our retained failure entry, then reports after this callback returns normally.
@@ -372,7 +406,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
         PublishTracks();
         StartTimeline(version, cancellationToken);
-        StartWaveform(version, cancellationToken);
+        if (_input?.HasNativeWaveformSource == true) await RefreshNativeWaveformAsync();
+        else StartWaveform(version, cancellationToken);
         NativePlayerReplacementNotification.Publish(PlayerReplaced, this,
             () => !_disposed && version == _version && !cancellationToken.IsCancellationRequested,
             error => Failed?.Invoke(this, error.Message));
@@ -502,7 +537,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Starts optional scanning only after input ownership transfers and native playback can proceed independently.</summary>
     private void StartWaveform(long version, CancellationToken sourceLifetime)
     {
-        if (_player is not { } player || _input?.OpenWaveformSource is not { } openWaveform) return;
+        if (_waveform is not null || _player is not { } player || _input?.OpenWaveformSource is not { } openWaveform) return;
         var epoch = ++_waveformEpoch;
         _preview.AudioWaveform.SetAvailable(true);
         try
@@ -935,13 +970,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             var adopted = await ReplaceCoreAsync(async token =>
             {
-                try { return prepared = await request.PrepareAsync(token); }
-                catch (Exception error)
-                {
-                    // OwnedPreparation suppresses stale factory errors; retain failed cleanup before that boundary.
-                    RetainPreparationFailure(error);
-                    throw;
-                }
+                return prepared = await request.PrepareAsync(token);
             }, autoPlay: false, retainDecoded: false, sourceLifetime);
             if (adopted && replacementVersion == _version && _player is { } replacement)
             {
@@ -976,7 +1005,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="failure">A preparation error that may own still-draining native or decoded prerequisites.</param>
     private void RetainPreparationFailure(Exception failure)
     {
-        foreach (var key in new[] { "WindowsFirstMediaInput.Retirement", "DecodedMediaProviderChain.Retirement" })
+        foreach (var key in new[] { "WindowsFirstMediaInput.Retirement", "DecodedMediaProviderChain.Retirement", DecodedMediaAudioSource.RetainedSessionDataKey, "NativeFilePcmSource.Retirement" })
             if (failure.Data[key] is IAsyncDisposable owner) _retired.AddFailed(failure, owner);
     }
 
@@ -1040,6 +1069,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _player = null;
         _input = null;
         _waveform = null;
+        _waveformTrackId = null;
+        _nativeWaveformRequest++;
         _timeline = null;
         _waveformEpoch++;
         _seekCommands = null;

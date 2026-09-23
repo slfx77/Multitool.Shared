@@ -1,0 +1,215 @@
+using Slfx77.Multitool.Core.Media;
+
+namespace Slfx77.Multitool.WinUI.Playback.MediaFoundation;
+
+/// <summary>Decodes one exact native audio occurrence through an independent, forward-only source reader.</summary>
+/// <remarks>The shared decoded session serializes reads and drains them before disposal. This adapter never
+/// shares a player, changes its selection, transcodes a file, or derives timestamps from a timer.</remarks>
+internal sealed class MfPcmDecoder : IDecodedMediaDecoder
+{
+    private const uint MaximumSampleBytes = 4 * 1024 * 1024;
+    private readonly IAsyncDisposable _inputOwner;
+    private readonly object _retirementGate = new();
+    private nint _source;
+    private nint _reader;
+    private bool _started;
+    private bool _sourceShutdown;
+    private FileStream? _fileGuard;
+    private MfSourceReaderCallback? _callback;
+    private MfPcmPacket? _packet;
+    private bool _ended;
+    private long _framesRead;
+    private Task? _retirement;
+    private DecodedMediaDescription? _description;
+    private DecodedMediaTrackSelection? _selection;
+    private NativeFilePcmTrack? _track;
+
+    /// <summary>Takes the retained immutable input before native initialization, including its failure path.</summary>
+    internal MfPcmDecoder(IAsyncDisposable inputOwner) => _inputOwner = inputOwner;
+
+    /// <summary>The actual source descriptor selected through its identifier rather than its list position.</summary>
+    internal NativeFilePcmTrack Track => _track ?? throw new InvalidOperationException("The native PCM source has not opened.");
+
+    /// <inheritdoc />
+    public DecodedMediaDescription Description => _description ?? throw new InvalidOperationException("The native PCM source has not opened.");
+
+    /// <inheritdoc />
+    public DecodedMediaTrackSelection Selection => _selection ?? throw new InvalidOperationException("The native PCM source has not opened.");
+
+    /// <summary>Opens on an initialized COM thread and validates stream identity before enabling PCM conversion.</summary>
+    internal void Open(string path, DecodedMediaTrack selected, CancellationToken token)
+    {
+        using var apartment = new MfComApartment();
+        token.ThrowIfCancellationRequested();
+        _fileGuard = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1, FileOptions.RandomAccess);
+        MfNative.Startup();
+        _started = true;
+        try { _source = MfNative.OpenSource(path); }
+        catch (System.Runtime.InteropServices.COMException error) when (IsUnsupported(error.HResult))
+        {
+            throw new NotSupportedException("Media Foundation cannot open this native audio source.", error);
+        }
+        token.ThrowIfCancellationRequested();
+        var tracks = MfPcmTrackCatalog.Read(_source, out var duration);
+        try { _track = MfPcmTrackCatalog.Resolve(tracks, selected); }
+        catch (NotSupportedException error) { error.Data["NativeFilePcmSource.SourceTracks"] = tracks; throw; }
+        if (Track.SampleRate is not > 0 || Track.Channels is not > 0 or > AudioWaveformEnvelope.MaximumChannels)
+            throw new NotSupportedException("The selected native source does not declare a supported fixed PCM geometry.");
+        _callback = new MfSourceReaderCallback();
+        _reader = MfNative.CreateReader(_source, _callback.Pointer);
+        MfNative.Select(_reader, 0xfffffffe, false);
+        MfNative.Select(_reader, checked((uint)Track.SourceStreamIndex), true);
+        ConfigurePcm(Track.SampleRate.Value, Track.Channels.Value);
+        var track = selected with
+        {
+            IsSupported = true, UnsupportedReason = null, NativeIndex = Track.SourceStreamIndex,
+            NativeId = Track.NativeId, Video = null,
+            Audio = new DecodedAudioFormat(Track.SampleRate.Value, Track.Channels.Value)
+        };
+        _description = new([track], TimeSpan.Zero, duration, DecodedMediaSeekKind.None);
+        _selection = new(null, track.Id);
+        token.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Requests float PCM at the source's rate and channel count, then validates the actual negotiated format.</summary>
+    private void ConfigurePcm(int rate, int channels)
+    {
+        var requested = MfNative.CreateAudioType((uint)rate, (uint)channels);
+        nint actual = 0;
+        try
+        {
+            MfNative.SetType(_reader, (uint)Track.SourceStreamIndex, requested);
+            actual = MfNative.CurrentReaderType(_reader, (uint)Track.SourceStreamIndex);
+            if (MfNative.GetGuid(actual, MfNative.MajorType) != MfNative.AudioMajor ||
+                MfNative.GetGuid(actual, MfNative.Subtype) != MfNative.FloatSubtype ||
+                MfNative.GetUInt32(actual, MfNative.AudioRate) != rate ||
+                MfNative.GetUInt32(actual, MfNative.AudioChannels) != channels ||
+                MfNative.GetUInt32(actual, MfNative.AudioBitsPerSample) != 32 ||
+                MfNative.GetUInt32(actual, MfNative.AudioBlockAlignment) != channels * sizeof(float))
+                throw new NotSupportedException("Windows did not produce unchanged-rate, unchanged-channel float PCM for this track.");
+        }
+        catch (System.Runtime.InteropServices.COMException error) when (IsUnsupported(error.HResult))
+        {
+            throw new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
+        }
+        finally
+        {
+            if (actual != 0) MfNative.Release(actual);
+            MfNative.Release(requested);
+        }
+    }
+
+    /// <summary>Classifies only explicit unsupported type/codec failures; access, corruption and resource failures remain original.</summary>
+    private static bool IsUnsupported(int result) => result is unchecked((int)0xC00D36B4) or
+        unchecked((int)0xC00D5212) or unchecked((int)0xC00D36C4) or unchecked((int)0xC00D3E98);
+
+    /// <inheritdoc />
+    public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples, CancellationToken cancellationToken = default)
+    {
+        var channels = Track.Channels!.Value;
+        var rate = Track.SampleRate!.Value;
+        if (samples.Length == 0 || samples.Length % channels != 0)
+            throw new ArgumentException("Native PCM reads require positive complete-frame memory.", nameof(samples));
+        cancellationToken.ThrowIfCancellationRequested();
+        _callback!.ThrowIfFailed();
+        while (_packet is null && !_ended)
+        {
+            var result = await _callback!.ReadAsync(_reader, (uint)Track.SourceStreamIndex, cancellationToken).ConfigureAwait(false);
+            AcceptSample(result, channels);
+            cancellationToken.ThrowIfCancellationRequested();
+            _callback.ThrowIfFailed();
+        }
+        if (_packet is null) return new(_framesRead, 0, TimeSpan.Zero);
+        using var apartment = new MfComApartment();
+        var packet = _packet;
+        var timestamp = checked((long)((Int128)packet.Timestamp + (Int128)packet.Offset * TimeSpan.TicksPerSecond / rate));
+        var start = _framesRead;
+        var frames = packet.CopyTo(samples, channels);
+        _framesRead = checked(_framesRead + frames);
+        if (packet.Offset == packet.Frames)
+        {
+            _ended = packet.EndsStream;
+            packet.Dispose();
+            _packet = null;
+        }
+        _callback.ThrowIfFailed();
+        return new(start, frames, TimeSpan.FromTicks(timestamp));
+    }
+
+    /// <summary>Processes a callback result synchronously, transferring its ownership before any operation that may fail.</summary>
+    private void AcceptSample(MfReadSample result, int channels)
+    {
+        using var apartment = new MfComApartment();
+        var transferred = false;
+        try
+        {
+            if (result.Stream != Track.SourceStreamIndex || (result.Flags & (1u | 4u | 16u | 32u)) != 0)
+                throw new InvalidDataException("The native PCM reader changed stream identity or media type.");
+            if (result.Sample == 0)
+            {
+                _ended = (result.Flags & 2) != 0;
+                return;
+            }
+            _packet = new MfPcmPacket(result);
+            transferred = true;
+            _packet.Open(channels, MaximumSampleBytes);
+        }
+        finally { if (!transferred) result.Dispose(); }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult<VideoFrame?>(null);
+    }
+
+    /// <summary>Rejects repositioning: each waveform opens an independent cursor already at source origin.</summary>
+    public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        throw new NotSupportedException("The native PCM waveform cursor is forward-only; open another cursor to rescan.");
+    }
+
+    /// <summary>Drains native work and retires prerequisites in order, permitting explicit retries after cleanup failure.</summary>
+    public ValueTask DisposeAsync()
+    {
+        lock (_retirementGate)
+        {
+            if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled) _retirement = RetireAsync();
+            return new ValueTask(_retirement);
+        }
+    }
+
+    /// <summary>Never releases an input lease while an unflushed reader, locked packet or unclosed native source remains.</summary>
+    private async Task RetireAsync()
+    {
+        await Task.Yield();
+        if (_reader != 0 && _callback!.HasRequested)
+        {
+            await _callback.FlushAsync(_reader, (uint)Track.SourceStreamIndex).ConfigureAwait(false);
+            using (new MfComApartment()) _callback.DiscardDrainedRead();
+        }
+        using (new MfComApartment())
+        {
+            _packet?.Dispose();
+            _packet = null;
+            if (_source != 0 && !_sourceShutdown)
+            {
+                MfNative.ShutdownSource(_source);
+                _sourceShutdown = true;
+            }
+            if (_reader != 0) { MfNative.Release(_reader); _reader = 0; }
+            if (_source != 0) { MfNative.Release(_source); _source = 0; }
+            _callback?.Dispose();
+            _callback = null;
+            if (_started) { MfNative.Shutdown(); _started = false; }
+        }
+        if (_fileGuard is not null)
+        {
+            await _fileGuard.DisposeAsync().ConfigureAwait(false);
+            _fileGuard = null;
+        }
+        await _inputOwner.DisposeAsync().ConfigureAwait(false);
+    }
+}

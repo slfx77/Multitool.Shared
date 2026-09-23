@@ -43,3 +43,17 @@ Dependency licenses and genuine imported-code notices retain their own terms.
 Other extracted scopes and application roots still require their recorded
 ownership/distribution reviews before changing their existing terms. An absence
 of package dependencies alone does not establish source ownership.
+
+## External development tools
+
+These tools are separate from the NuGet inventory and application distributions.
+
+| Tool | Exact version / source revision | Recorded declaration and distribution status |
+| --- | --- | --- |
+| Khronos glTF Validator | `2.0.0-dev.3.10` / `bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1` | Apache-2.0 validator with separately licensed embedded runtime components. The pin records incomplete BoringSSL/zlib notices; payload redistribution remains on hold pending notice review. Optional local validation uses a verified per-user cache, outside checkouts and publish outputs. |
+
+The [tool pin and provenance](../tools/vendor/gltf-validator/README.md) record
+platform archive/member hashes and the outstanding notice review. Shared tracks
+the pin, restoration/lookup tooling and report integration, not the executable.
+The [integration notice](../src/Slfx77.Multitool.Media/Validation/NOTICE.md)
+records 0BSD for original integration code; it does not relicense the validator.

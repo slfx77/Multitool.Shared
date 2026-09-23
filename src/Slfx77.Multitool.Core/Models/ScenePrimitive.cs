@@ -37,6 +37,29 @@ public sealed class ScenePrimitive
         AdditionalTextureCoordinates = SceneCollections.Copy(additionalTextureCoordinates ?? []);
     }
 
+    /// <summary>Shares already owned source buffers and metadata while adopting an independently copied target list.</summary>
+    /// <param name="source">The immutable primitive whose geometry and attributes are retained.</param>
+    /// <param name="morphTargets">An already owned immutable target-list snapshot.</param>
+    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets)
+    {
+        Name = source.Name;
+        Vertices = source.Vertices;
+        Indices = source.Indices;
+        MaterialIndex = source.MaterialIndex;
+        ColorEncoding = source.ColorEncoding;
+        MorphTargets = morphTargets;
+        ExtrasJson = source.ExtrasJson;
+        SkinInfluences = source.SkinInfluences;
+        Tangents = source.Tangents;
+        AdditionalTextureCoordinates = source.AdditionalTextureCoordinates;
+    }
+
+    /// <summary>Copies a replacement target list while sharing this primitive's already owned immutable data.</summary>
+    /// <param name="morphTargets">The complete ordered target domain to snapshot.</param>
+    /// <returns>A new primitive retaining every field except its target-list container.</returns>
+    internal ScenePrimitive WithMorphTargets(IEnumerable<SceneMorphTarget> morphTargets) =>
+        new(this, SceneCollections.Copy(morphTargets));
+
     /// <summary>The source primitive label.</summary>
     public string Name { get; }
     /// <summary>Vertices in source order.</summary>

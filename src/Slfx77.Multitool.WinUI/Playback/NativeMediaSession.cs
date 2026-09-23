@@ -552,7 +552,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="presentationVersion">The active pane epoch captured before retiring the old player.</param>
     /// <remarks>A seek is refused until the source has opened (CanSeek reads false before MediaOpened), while Play alone is
     /// accepted early. The restore therefore waits for MediaOpened, or for the first playback state past Opening, and
-    /// re-checks both after subscribing so an opening that completed in between is not missed.</remarks>
+    /// re-checks both after subscribing so an opening that completed in between is not missed.
+    /// The local Detach function removes opening handlers once. The local Restore function detaches them
+    /// before checking the current presentation epoch and restoring playback.</remarks>
     private void RestoreWhenOpened(MediaPlayer player, TimeSpan position, bool resume, long presentationVersion)
     {
         if (!CanRestorePresentation(player, presentationVersion)) return;
@@ -566,7 +568,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         Action? cleanup = null;
         TypedEventHandler<MediaPlayer, object>? opened = null;
         TypedEventHandler<MediaPlaybackSession, object>? stateChanged = null;
-        /// <summary>Detaches this exact pending restore from native opening events once.</summary>
+        // Detach this exact pending restore from native opening events once.
         void Detach()
         {
             if (restored) return;
@@ -579,7 +581,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
             catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException) { }
         }
-        /// <summary>Restores playback only after event retirement and a fresh presentation-epoch check.</summary>
+        // Restore playback only after event retirement and a fresh presentation-epoch check.
         void Restore()
         {
             if (restored) return;

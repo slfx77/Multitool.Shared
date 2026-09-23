@@ -17,6 +17,7 @@ namespace Slfx77.Multitool.ControlGallery;
 internal sealed class DecodedPresentationProbeWindow : Window, IAsyncDisposable
 {
     private const string ExpectedObserverFailure = "Deliberate decoded presentation observer failure.";
+    private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new()
     {
@@ -246,7 +247,7 @@ internal sealed class DecodedPresentationProbeWindow : Window, IAsyncDisposable
             expectedDiagnostics = _expectedDiagnostics, failures = _failures,
             remainingGaps = new[] { "Rendered pixel correspondence at noninteger DPI", "Private-codec parity", "Native detachment failure injection" }
         };
-        File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions));
     }
 
     /// <summary>Uses the same production window shutdown for explicit application retirement.</summary>

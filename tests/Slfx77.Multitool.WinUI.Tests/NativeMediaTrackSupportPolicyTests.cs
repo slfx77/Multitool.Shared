@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Slfx77.Multitool.WinUI.Playback;
 using Xunit;
 
@@ -47,7 +46,7 @@ public sealed class NativeMediaTrackSupportPolicyTests
     [Fact]
     public void ExplicitStatusRetainsOriginalError()
     {
-        var original = new ExternalException("Unsupported encoder properties", unchecked((int)0xC00D36B4));
+        var original = new NativeMediaPolicyTestException("Unsupported encoder properties", unchecked((int)0xC00D36B4));
         var failure = Assert.IsType<NativeMediaUnsupportedException>(
             NativeMediaTrackSupportPolicy.Inspect([new(2, original)], 0, true, "audio"));
         Assert.Same(original, failure.InnerException);
@@ -66,7 +65,7 @@ public sealed class NativeMediaTrackSupportPolicyTests
     [InlineData(unchecked((int)0x8007000E))]
     public void OperationalErrorsDoNotBecomeMissingCodecs(int hresult)
     {
-        var original = new ExternalException("Operational failure", hresult);
+        var original = new NativeMediaPolicyTestException("Operational failure", hresult);
         Assert.Same(original, NativeMediaTrackSupportPolicy.Inspect([new(1, original)], 0, true, "audio"));
         Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(2, original, "diagnostic"));
     }
@@ -80,7 +79,7 @@ public sealed class NativeMediaTrackSupportPolicyTests
         var original = new OperationCanceledException(canceled.Token);
         Assert.Same(original, NativeMediaTrackSupportPolicy.Inspect([new(2, original)], 0, true, "video"));
         Assert.Null(NativeMediaTrackSupportPolicy.Inspect([new(1, original), new(0, null)], 1, true, "video"));
-        var missingCodec = new ExternalException("Missing codec", unchecked((int)0xC00D5212));
+        var missingCodec = new NativeMediaPolicyTestException("Missing codec", unchecked((int)0xC00D5212));
         Assert.True(Assert.IsType<NativeMediaUnsupportedException>(
             NativeMediaTrackSupportPolicy.Inspect([new(0, missingCodec)], 0, true, "audio")).IsMissingCodec);
     }

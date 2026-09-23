@@ -24,7 +24,38 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: scene/grid filters and live captions
+## Current work: portable Archive preview preparation
+
+**Committed:** AWE `3767f8a7200c9ac894072568ed1c160a0b5b2d3a` moves Archive's
+format probing, waveform admission and image preparation from
+`App/Tabs/ArchiveTab.cs` into registered `Core/Operations/ArchivePreviewOperation.cs`,
+with matching request/result types. `AweOperations.cs` supplies the executable
+route; `LocalizedPreviewException.cs` moves from App helpers into portable code
+without changing its catalog keys. The compressed/extended-WAVE fallback reuses
+`WaveFile.Read(Stream, CancellationToken)` instead of loading all sample bytes.
+Existing cabinet materialization, source leases, pixel/record limits and native
+playback retirement remain with their owners. Synchronous image decode now rejects
+a canceled result before returning; image decoder buffering itself is unchanged.
+
+`ArchivePreviewOperationAweBuild01` passes with 27 existing warnings and no new
+diagnostics. `ArchivePreviewOperationAweTests01` passes **19/19**, zero skips:
+eight registered-operation cases plus the existing stream-metadata tests cover
+format tolerance, independent PCM cursors, decoded pixels, pixel limits, localized
+failures, cancellation and caller file ownership. `ArchivePreviewOperationAweGui01`
+passes against that same clean source and exact Shared `908add8` pin, with 18
+existing warnings and no new diagnostics. All foundation build/test processes
+are terminal; AWE and its submodule are clean.
+Receipts are under `TestOutput/archive-waveform-20260914/`. No Shared runtime or
+other consumer pin changed. This increment does not establish new GUI interaction
+or native codec playback coverage.
+
+**Next coding slice:** remove `LooseImageFile`'s whole-file metadata reads and
+non-DDS decode staging through ImageSharp's existing stream overloads. Preserve
+format sniffing, PNG/TGA transparency metadata, failure behavior and decoded RGBA.
+Verify DDS header-only metadata against the current reader before changing that
+branch; keep its existing payload decoder until equivalent behavior is checked.
+
+## Previous scene/grid filters and live captions
 
 **Committed:** AWE `a0a7b17` replaces Scenes' generation and Gen4's grid-category
 checkbox implementations with `BrowserTypeFilterControl` and
@@ -51,12 +82,7 @@ No Shared API or other consumer pin changed. Automation category IDs are now
 selection/localization interaction remains open: the desktop-helper native pipe
 was unavailable, and no application was launched or UI input sent in this attempt.
 
-**Next concrete source change:** Archive's compressed/extended-WAVE fallback still
-loads the complete prepared file solely to validate metadata. Reuse the existing
-`WaveFile.Read(Stream, CancellationToken)` path already used by Audio, preserving
-the tolerant native admission policy. Existing `WaveStreamMetadataTests` cover
-span/stream parity, sparse payloads, malformed input, ownership and cancellation.
-Do not substitute the stricter PCM waveform reader. Renderer review found current
+Renderer review found current
 AWE producers deliberately emit unlit materials; loosening that guard adds no
 current game coverage. Varying Granny 1 degree-greater-than-one scale/shear curves
 remain an explicit source limitation requiring verified interpolation evidence.

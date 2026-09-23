@@ -9,12 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE checkpoint `0797f8c` keeps Shared `908add8` and uses its common type
+Latest AWE checkpoint `3767f8a` keeps Shared `908add8` and routes Archive preview
+preparation through a portable executable operation. WAVE metadata validation
+uses streaming reads, preserving native format tolerance and caller-owned input
+lifetimes. The 19 affected operation/metadata checks pass; exact build results
+and remaining interaction checks are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE checkpoint `0797f8c` keeps Shared `908add8` and uses its common type
 filters in Scenes and Gen4, including complete counts and retained decisions.
 Scene layer/accessibility text and scene/script export captions now bind through
 the shared language owner. The 18 affected existing tests and final Release GUI
 build pass; actual interaction remains open. Exact source/receipt boundaries and
-the next Archive buffering change are in [WORKING-STATE.md](../WORKING-STATE.md).
+the subsequent Archive buffering change are in [WORKING-STATE.md](../WORKING-STATE.md).
 
 Earlier AWE checkpoint `1af9f75` keeps Shared `908add8` and includes `19d9cbf`'s
 ModelDocument scene-selector/capture integration. It preserves authored indices

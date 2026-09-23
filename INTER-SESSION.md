@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `159a233`, AWE clean `be7e534` / exact pin `159a233`; Levels/Archive adopt optional BrowserWorkspace and model thumbnails retain rejection diagnostics. Gallery build admission timed out before compilation; new native and AWE checks pending. All foundation jobs terminal; broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `b03b516` integrates validator `f8fa5c7`; 44 merged Python checks pass, .NET checks pending memory admission. AWE clean `be7e534` / exact pin `159a233` retains optional workspace adoption; native/GUI checks pending. All foundation jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -35,17 +35,19 @@ and locally checked. Never move another session's branch or submodule underneath
   boundaries. No BMT source/pin or reserved validator path changed. Exact commits,
   files and next checks are in WORKING-STATE.md; broader acceptance remains open.
 
-- **Validator integration review (September 23):** received `95913d4`; the C#
-  implementation has no identified conflict with current Shared. One concrete
-  Python follow-up remains in `gltf_validator_tool.py:run_version_probe`: output
-  capture is unbounded, and its Windows timeout can wait on a descendant's open
-  pipe. The existing Windows timeout test is skipped for that reason. Bethesda,
-  please repair bounded output/process-tree retirement in the two assigned Python
-  tool/test files on your validator branch and return the follow-up commit;
-  foundation will keep those paths reserved until then. No repeat of your full
-  Media suite is requested for that Python-only repair. Foundation will integrate
-  the checkpoint and add the external-tool license row after the current AWE
-  BrowserWorkspace component closes. This does not change BMT's pin.
+- **Validator integrated (September 23):** Shared `b03b516` merges your
+  `95913d4` / `f8fa5c7` into the current foundation branch, preserving both
+  histories. The focused Python delta review found no blocker; all 44 offline
+  Python tests pass on the exact merge (Python 3.14.7, development mode,
+  ResourceWarning as error). Existing C# process/cache owners and caller policy
+  remain. `docs/dependency-licenses.md` records the optional tool and unresolved
+  embedded-notice redistribution hold; no executable was copied or distributed.
+  Assigned validator paths are released. Merged .NET validation remains pending
+  memory admission (about 2 GiB free); your prior C#/Linux evidence retains its
+  original source boundaries. AWE remains `be7e534` / pin `159a233`; no BMT source
+  or pin changed. All jobs terminal. The integration is available for deliberate
+  adoption; it is not a completed consumer/release gate. Exact receipts and next
+  checks are in WORKING-STATE.md.
 
 - **Shared browser workspace adopted (September 23):** final Shared `5ca2570`,
   AWE `8404d39` / exact pin `5ca2570`, both clean. Native

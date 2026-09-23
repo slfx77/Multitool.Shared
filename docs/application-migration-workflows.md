@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+Shared `b03b516` integrates the optional glTF validator from Bethesda's
+`95913d4` and `f8fa5c7`, preserving both histories. C# uses the existing process
+runner/cache location; applications retain validation policy. All 44 offline
+Python tests pass on the merged source. Merged .NET validation remains pending
+memory admission; peer C# and Linux evidence retains its original commits.
+The production dependency ledger records the unresolved payload-notice hold;
+no validator executable was copied or distributed. AWE remains on `159a233`,
+and other consumers retain their pins. See [WORKING-STATE.md](../WORKING-STATE.md)
+for exact source and outstanding checks.
+
 Latest AWE `be7e534` pins Shared `159a233`. `BrowserWorkspace` now supports
 an absent inspector and native `GridLength` defaults. Levels and Archive adopt
 the shared two-column composition, preserving their content, automation identities,

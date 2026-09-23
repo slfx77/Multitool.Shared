@@ -24,7 +24,35 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active checkpoint: optional workspace layouts; validation pending
+## Current Shared integration: optional glTF validation
+
+Shared `b03b516738719c934acd82a462bf4f2a131e18f0` merges Bethesda's
+`95913d4` and launcher follow-up `f8fa5c7d8c0e9d6a9827fa76accd690d09b3b80f`
+onto the workspace checkpoint `159a233`. The merge preserves both histories.
+It adds `Media/Validation`, matching tests, the embedded tool pin and
+`tools/vendor/gltf-validator` restoration/lookup tooling. Existing
+`MediaProcessRunner` and `ApplicationCacheLocation` remain the C# process/cache
+owners. Applications retain error/warning policy and optional adoption.
+
+The Python follow-up closes bounded-output and descendant-held-pipe timeout
+failures. `ValidatorPythonMerged01` passes all 44 offline tests on the exact merged
+source with Python 3.14.7, development mode and ResourceWarning treated as an
+error (09:49:38–09:49:49 UTC, September 23). Source remained clean. The focused
+delta review found no remaining blocker. Bethesda reports Windows and WSL passes
+on `f8fa5c7` and the earlier C# Validation/full Media passes on `95913d4`; those
+are peer evidence, not fresh tests of the merge. The macOS process-watch path is
+still untested. No .NET build was attempted in this increment; about 2 GiB free
+memory remained below the default 4 GiB admission threshold.
+
+The production branch's `docs/dependency-licenses.md` now records the optional
+validator and its unresolved embedded-notice distribution hold. No executable
+was copied, restored, committed or published. The assigned validator paths are
+released after integration. AWE stays `be7e534` / Shared `159a233`; Bethesda and
+other consumer source/pins were not changed. All foundation jobs are terminal.
+Next validation also includes a merged Media build and focused Validation tests;
+application adoption and release acceptance remain separate work.
+
+## Active AWE checkpoint: optional workspace layouts; validation pending
 
 Shared `159a2336cb0ad259b1916235831c56bdfc82ffdb` extends the existing
 `WinUI/Layout/BrowserWorkspace.xaml/.cs` with optional inspector composition and
@@ -53,8 +81,8 @@ backup, payload copy, public push or BMT source/pin change occurred.
 
 Next: build the current gallery, run the existing native probe with 17 expected
 cases, and build the exact-pin AWE Release GUI when admission permits. Actual
-consumer interaction and broader migration/release gates remain open. Bethesda's
-two validator Python files remain reserved for its requested launcher repair.
+consumer interaction and broader migration/release gates remain open. The
+validator follow-up is integrated separately above; AWE's pin is unchanged.
 
 ## Previous checkpoint: shared native browser workspace
 

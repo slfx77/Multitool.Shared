@@ -9,6 +9,12 @@ namespace Slfx77.Multitool.Media.Tests.Validation;
 /// <summary>Pins strict report parsing and caller-owned policy against canned reports shaped like 2.0.0-dev.3.10 output.</summary>
 public sealed class GltfValidationReportTests
 {
+    private static readonly string[] ExpectedCodes = ["NODE_SKINNED_MESH_NON_ROOT", "NODE_SKINNED_MESH_NON_ROOT", "NODE_EMPTY"];
+    private static readonly GltfValidationSeverity[] ExpectedSeverities =
+        [GltfValidationSeverity.Warning, GltfValidationSeverity.Warning, GltfValidationSeverity.Information];
+    private static readonly string[] ExpectedPointers = ["/nodes/2", "/nodes/3", "/nodes/4"];
+    private static readonly string[] ExpectedUnicodePointers = ["/nodes/2", "/nodes/\u00E4\u20AC", "/nodes/\U0001F600"];
+
     /// <summary>Two skinned-mesh warnings and one empty-node info, as the validator prints them with -o.</summary>
     private const string WarningReport = """
         {
@@ -81,12 +87,12 @@ public sealed class GltfValidationReportTests
         Assert.Equal("2.0.0-dev.3.10", report.ValidatorVersion);
         Assert.Equal("Errors: 0, Warnings: 2", report.StandardError);
         Assert.Equal(
-            new[] { "NODE_SKINNED_MESH_NON_ROOT", "NODE_SKINNED_MESH_NON_ROOT", "NODE_EMPTY" },
+            ExpectedCodes,
             report.Messages.Select(message => message.Code));
         Assert.Equal(
-            new[] { GltfValidationSeverity.Warning, GltfValidationSeverity.Warning, GltfValidationSeverity.Information },
+            ExpectedSeverities,
             report.Messages.Select(message => message.Severity));
-        Assert.Equal(new[] { "/nodes/2", "/nodes/3", "/nodes/4" }, report.Messages.Select(message => message.Pointer));
+        Assert.Equal(ExpectedPointers, report.Messages.Select(message => message.Pointer));
         Assert.All(report.Messages, message => Assert.Null(message.Offset));
         Assert.Equal("Empty node encountered.", report.Messages[2].Message);
         Assert.True(report.Passes(GltfValidationPolicy.ErrorsFail));
@@ -307,7 +313,7 @@ public sealed class GltfValidationReportTests
         var report = KhronosGltfValidator.ParseReport(Encoding.UTF8.GetBytes(WarningReport
             .Replace("\"/nodes/3\"", "\"/nodes/\u00E4\u20AC\"", StringComparison.Ordinal)
             .Replace("\"/nodes/4\"", "\"/nodes/\\ud83d\\ude00\"", StringComparison.Ordinal)), 0, string.Empty);
-        Assert.Equal(new[] { "/nodes/2", "/nodes/\u00E4\u20AC", "/nodes/\U0001F600" },
+        Assert.Equal(ExpectedUnicodePointers,
             report.Messages.Select(message => message.Pointer));
     }
 

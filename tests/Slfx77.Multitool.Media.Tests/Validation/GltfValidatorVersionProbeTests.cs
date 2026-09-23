@@ -8,6 +8,8 @@ namespace Slfx77.Multitool.Media.Tests.Validation;
 /// <summary>Runs real fake processes through the --version probe: banner placement, versions, deadlines and caching.</summary>
 public sealed class GltfValidatorVersionProbeTests
 {
+    private static readonly string[] ExpectedVersionArguments = ["--version"];
+
     private static readonly GltfValidatorPin Pin =
         GltfValidatorTestTree.CreatePin(Encoding.ASCII.GetBytes("synthetic validator payload"));
 
@@ -22,7 +24,7 @@ public sealed class GltfValidatorVersionProbeTests
         Assert.Equal(GltfValidatorTestTree.TestVersion, lookup.Location!.Version);
         Assert.True(lookup.Location.MatchesPin);
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fake))), lookup.Location.Sha256);
-        Assert.Equal(new[] { "--version" }, GltfValidatorTestTree.ReadArguments(fake));
+        Assert.Equal(ExpectedVersionArguments, GltfValidatorTestTree.ReadArguments(fake));
     }
 
     /// <summary>A banner printed on stdout with exit code zero is accepted too.</summary>

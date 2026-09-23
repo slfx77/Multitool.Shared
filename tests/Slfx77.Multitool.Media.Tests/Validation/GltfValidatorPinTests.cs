@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Media.Tests.Validation;
 /// rather than read from the pin so that an edited pin fails until these are deliberately updated too.</remarks>
 public sealed class GltfValidatorPinTests
 {
+    private static readonly string[] ExpectedRuntimeIdentifiers = ["linux-x64", "osx-x64", "win-x64"];
+
     private const string PinnedVersion = "2.0.0-dev.3.10";
     private const string PinnedCommit = "bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1";
 
@@ -30,7 +32,7 @@ public sealed class GltfValidatorPinTests
         Assert.Equal(PinnedVersion, pin.Version);
         Assert.Equal(PinnedVersion, pin.Tag);
         Assert.Equal(PinnedCommit, pin.Commit);
-        Assert.Equal(new[] { "linux-x64", "osx-x64", "win-x64" }, pin.Platforms.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(ExpectedRuntimeIdentifiers, pin.Platforms.Keys.Order(StringComparer.Ordinal));
     }
 
     /// <summary>Each platform's archive and executable match the independently recorded sizes and digests.</summary>

@@ -10,5 +10,7 @@ public readonly record struct GltfValidationMessage(
     string Code,
     GltfValidationSeverity Severity,
     string Message,
+#pragma warning disable CA1720 // Matches the validator's JSON Pointer location field, not a CLR pointer type.
     string? Pointer,
+#pragma warning restore CA1720
     long? Offset = null);

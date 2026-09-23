@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Layout.BrowserWorkspace"
+    x:Name="WorkspaceRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:layout="using:Slfx77.Multitool.WinUI.Layout"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+    <Grid x:Name="ColumnsGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftColumn" Width="320" MinWidth="220" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition x:Name="CenterColumn" Width="*" MinWidth="320" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="260" />
+        </Grid.ColumnDefinitions>
+        <layout:CollapsiblePanel x:Name="LeftPanel" Grid.Column="0"
+            HeaderContent="{Binding BrowserHeader, ElementName=WorkspaceRoot}"
+            PanelContent="{Binding BrowserContent, ElementName=WorkspaceRoot}" />
+        <controls:GridSplitter x:Name="LeftSplitter" Grid.Column="1"
+            Style="{StaticResource MultitoolColumnSplitterStyle}" />
+        <Border Grid.Column="2" Style="{StaticResource MultitoolCardBorderStyle}">
+            <ContentPresenter Content="{Binding PreviewContent, ElementName=WorkspaceRoot}"
+                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+        <controls:GridSplitter x:Name="RightSplitter" Grid.Column="3"
+            Style="{StaticResource MultitoolColumnSplitterStyle}" />
+        <layout:CollapsiblePanel x:Name="RightPanel" Grid.Column="4"
+            HeaderContent="{Binding InspectorHeader, ElementName=WorkspaceRoot}"
+            PanelContent="{Binding InspectorContent, ElementName=WorkspaceRoot}" />
+    </Grid>
+</UserControl>

@@ -25,7 +25,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 15;
+    private const int ExpectedCases = 16;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -176,7 +176,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs fifteen independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs sixteen independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -197,6 +197,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("responsive-section-selector", CheckResponsiveSelectorAsync);
             await RunCaseAsync("localized-splitter-names", CheckSplitterNamesAsync);
             await RunCaseAsync("splitter-unloaded-binding-lifetime", CheckSplitterLifetimeAsync);
+            await RunCaseAsync("browser-workspace-retained-layout", CheckBrowserWorkspaceAsync);
             await RunCaseAsync("clamp-disposal", CheckClampAsync);
             await RunCaseAsync("panel-disposal", CheckDisposalAsync);
             _completed = true;
@@ -1025,6 +1026,126 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 bindingSourceType = binding?.Source?.GetType().FullName, bindingSourceText = binding?.Source as string });
         }
         return name;
+    }
+
+    /// <summary>Checks the composed workspace's retained native slots and three-column allocation through nested content insets.</summary>
+    /// <returns>Completion after native collapse, language refresh, width restoration and constrained layout settle.</returns>
+    private async Task CheckBrowserWorkspaceAsync()
+    {
+        var layout = _root.Content as Grid ?? throw new InvalidOperationException("The probe layout is not mounted.");
+        var host = new Grid { Padding = new Thickness(19, 8, 31, 8), Margin = new Thickness(11, 0, 17, 0), MaxWidth = 760 };
+        var inset = new Grid { Padding = new Thickness(13, 5, 23, 5), Margin = new Thickness(7, 0, 11, 0) };
+        var browserHeader = new TextBlock { Text = "Browser header", TextWrapping = TextWrapping.Wrap };
+        var browser = new TextBox { Text = "Retained browser", MinWidth = 0 };
+        var preview = new TextBox { Text = "Retained preview", MinWidth = 0 };
+        var inspectorHeader = new TextBlock { Text = "Inspector header", TextWrapping = TextWrapping.Wrap };
+        var inspector = new TextBox { Text = "Retained inspector", MinWidth = 0 };
+        var workspace = new BrowserWorkspace
+        {
+            InitialBrowserWidth = 220, BrowserMinimumWidth = 80, PreviewMinimumWidth = 100,
+            InitialInspectorWidth = 210, InspectorMinimumWidth = 80, Margin = new Thickness(5, 0, 9, 0),
+            BrowserHeader = browserHeader, BrowserContent = browser, PreviewContent = preview,
+            InspectorHeader = inspectorHeader, InspectorContent = inspector
+        };
+        var oldLanguage = _localization.Language.Language;
+        var previewLoads = 0;
+        var previewUnloads = 0;
+        RoutedEventHandler onPreviewLoaded = (_, _) => previewLoads++;
+        RoutedEventHandler onPreviewUnloaded = (_, _) => previewUnloads++;
+        preview.Loaded += onPreviewLoaded;
+        preview.Unloaded += onPreviewUnloaded;
+        try
+        {
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.WorkspaceCase");
+            inset.Children.Add(workspace);
+            host.Children.Add(inset);
+            Grid.SetRow(host, 1);
+            layout.Children.Add(host);
+            await WaitForAsync(() => browserHeader.IsLoaded && browser.IsLoaded && preview.IsLoaded &&
+                inspectorHeader.IsLoaded && inspector.IsLoaded && workspace.ActualWidth > 0,
+                "The workspace's supplied native slots never mounted.");
+            var columns = workspace.FindName("ColumnsGrid") as Grid ??
+                throw new InvalidOperationException("The workspace columns are missing.");
+            var leftSplitter = workspace.FindName("LeftSplitter") as GridSplitter ??
+                throw new InvalidOperationException("The workspace browser splitter is missing.");
+            var rightSplitter = workspace.FindName("RightSplitter") as GridSplitter ??
+                throw new InvalidOperationException("The workspace inspector splitter is missing.");
+            var leftColumn = columns.ColumnDefinitions[0];
+            var centerColumn = columns.ColumnDefinitions[2];
+            var rightColumn = columns.ColumnDefinitions[4];
+            await AdvanceLayoutAsync();
+            Require(ReferenceEquals(workspace.BrowserPanel.PanelContent, browser) &&
+                ReferenceEquals(Part<ContentPresenter>(workspace.BrowserPanel, "HeaderPresenter").Content, browserHeader) &&
+                ReferenceEquals(workspace.InspectorPanel.PanelContent, inspector) &&
+                ReferenceEquals(Part<ContentPresenter>(workspace.InspectorPanel, "HeaderPresenter").Content, inspectorHeader),
+                "The workspace must present the exact supplied browser and inspector content and headers.");
+            var previewParent = VisualTreeHelper.GetParent(preview);
+            Require(previewParent is ContentPresenter presenter && ReferenceEquals(presenter.Content, preview) &&
+                VisualTreeHelper.GetParent(presenter) is Border,
+                "The exact preview must be mounted inside the workspace's native card presenter.");
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(workspace);
+            Require(peer?.GetAutomationControlType() == AutomationControlType.Group &&
+                peer.GetAutomationId() == "PanelProbe.WorkspaceCase.Workspace",
+                "The mounted workspace must expose its stable native group identity.");
+            foreach (var (element, suffix) in new[]
+            {
+                ((FrameworkElement)workspace.BrowserPanel, "BrowserPanel"),
+                (workspace.InspectorPanel, "InspectorPanel"), (leftSplitter, "BrowserSplitter"), (rightSplitter, "InspectorSplitter")
+            })
+            {
+                Require(FrameworkElementAutomationPeer.CreatePeerForElement(element)?.GetAutomationId() == "PanelProbe.WorkspaceCase." + suffix,
+                    "A workspace panel or splitter lost its existing native automation identity.");
+            }
+            Require(columns.ColumnDefinitions[1].Width == new GridLength(8) && columns.ColumnDefinitions[3].Width == new GridLength(8),
+                "The shared workspace must retain both eight-pixel splitter columns.");
+            var leftWidth = leftColumn.Width;
+            var rightWidth = rightColumn.Width;
+            await ClickAsync(workspace.BrowserPanel, "Collapse", true);
+            await ClickAsync(workspace.InspectorPanel, "Collapse", true);
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.WorkspaceCase");
+            _localization.Language.SetLanguage("fr-FR");
+            await AdvanceLayoutAsync();
+            Require(workspace.BrowserPanel.IsCollapsed && workspace.InspectorPanel.IsCollapsed &&
+                Part<TextBlock>(workspace.BrowserPanel, "TitleText").Text == "Biblioth\u00E8que" &&
+                Part<TextBlock>(workspace.InspectorPanel, "TitleText").Text == "Inspecteur",
+                "Repeated initialization and language refresh must preserve collapsed panels while updating their titles.");
+            Require(previewLoads == 1 && previewUnloads == 0 && preview.IsLoaded && IsPresented(preview) &&
+                ReferenceEquals(VisualTreeHelper.GetParent(preview), previewParent) && preview.Text == "Retained preview",
+                "Collapsing either side must keep the exact preview mounted, visible and unchanged.");
+            await ClickAsync(workspace.BrowserPanel, "Expand", false);
+            await ClickAsync(workspace.InspectorPanel, "Expand", false);
+            Require(leftColumn.Width == leftWidth && rightColumn.Width == rightWidth &&
+                ReferenceEquals(workspace.BrowserContent, browser) && ReferenceEquals(workspace.BrowserHeader, browserHeader) &&
+                ReferenceEquals(workspace.PreviewContent, preview) && ReferenceEquals(workspace.InspectorContent, inspector) &&
+                ReferenceEquals(workspace.InspectorHeader, inspectorHeader),
+                "Expansion must restore both captured widths and all five retained application slots.");
+
+            host.MaxWidth = Math.Min(520, host.ActualWidth);
+            leftColumn.Width = new GridLength(5000);
+            rightColumn.Width = new GridLength(5000);
+            // The host's finite maximum prevents an inflated child DesiredSize from becoming the expected allocation.
+            var reserved = host.Padding.Left + host.Padding.Right + inset.Margin.Left + inset.Margin.Right +
+                inset.Padding.Left + inset.Padding.Right + workspace.Margin.Left + workspace.Margin.Right;
+            await WaitForAsync(() => columns.ColumnDefinitions.Sum(column => column.ActualWidth) <= host.ActualWidth - reserved + 1,
+                "The workspace's three columns overflowed their nested padded host after clamping.");
+            Require(host.ActualWidth <= host.MaxWidth + 1 && leftColumn.ActualWidth >= leftColumn.MinWidth &&
+                rightColumn.ActualWidth >= rightColumn.MinWidth && centerColumn.ActualWidth >= centerColumn.MinWidth,
+                "Clamping must fit the allocated host while preserving all three usable column minima.");
+            Require(previewLoads == 1 && previewUnloads == 0 && preview.IsLoaded && IsPresented(preview),
+                "Nested width clamping must not unload or hide the retained preview.");
+        }
+        finally
+        {
+            try { workspace.Dispose(); }
+            finally
+            {
+                preview.Loaded -= onPreviewLoaded;
+                preview.Unloaded -= onPreviewUnloaded;
+                layout.Children.Remove(host);
+                _localization.Language.SetLanguage(oldLanguage);
+                await AdvanceLayoutAsync();
+            }
+        }
     }
 
     /// <summary>Observes actual mounted width clamping, then proves disposal stops subsequent layout-driven mutation.</summary>

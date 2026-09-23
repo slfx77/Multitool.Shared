@@ -92,18 +92,9 @@ public sealed class PanelWidthClamp : IDisposable
         var root = _grid.XamlRoot;
         if (root == null || root.Size.Width <= 0) return;
 
-        // The grid's own ActualWidth is useless as a bound: when the column
-        // minimums exceed the layout slot, XAML arranges the grid (and every
-        // inflated ancestor) at its DESIRED width and clips at the window, so
-        // ActualWidth reports the overflowing size. Anchor on the window's
-        // XamlRoot size instead; the only chrome right of this grid is its
-        // parent's right padding.
-        var origin = _grid.TransformToVisual(null)
-            .TransformPoint(new Windows.Foundation.Point(0, 0));
-        var rightInset = (_grid.Parent as Grid)?.Padding.Right ?? 0;
-        var available = _right is null
-            ? AvailableColumnWidth()
-            : root.Size.Width - origin.X - rightInset;
+        // Retained content slots can add several ancestor insets. Use their
+        // actual allocation for both layouts instead of assuming a direct parent.
+        var available = AvailableColumnWidth();
         if (available <= 0) return;
 
         // A splitter can assign an absolute width to the preview. Keep all extra
@@ -114,7 +105,7 @@ public sealed class PanelWidthClamp : IDisposable
         var fixedGaps = _grid.ColumnDefinitions
             .Where(column => column != _left && column != _middle && column != _right)
             .Sum(column => column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth);
-        if (_right is null) fixedGaps += _grid.ColumnSpacing * Math.Max(0, _grid.ColumnDefinitions.Count - 1);
+        fixedGaps += _grid.ColumnSpacing * Math.Max(0, _grid.ColumnDefinitions.Count - 1);
 
         var leftWidth = _left.Width.IsAbsolute ? _left.Width.Value : _left.ActualWidth;
         var rightWidth = _right is null ? 0 : _right.Width.IsAbsolute ? _right.Width.Value : _right.ActualWidth;

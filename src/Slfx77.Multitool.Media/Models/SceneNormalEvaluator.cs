@@ -7,8 +7,11 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Prepares authored normals from a coherent absolute pose using the inverse transpose of each complete linear map.</summary>
 /// <remarks>
 /// This CPU policy blends every authored skin slot before inversion, using the same Float32 palette
-/// multiplication as pose. It treats weights as locally constant and leaves normals unchanged by
-/// position-only morphs; it does not reconstruct surface derivatives or browser-specific shading.
+/// multiplication as pose. Authored normal/tangent deltas sample absolutely before transformation;
+/// position-only morphs do not reconstruct surface derivatives for authored vertex normals. Flat primitives
+/// publish SurfaceDerived and zero direction buffers for the renderer to derive from posed triangles. Authored tangents and bitangents use
+/// the complete forward map, without normalization or Gram-Schmidt. Nonfinite tangent arithmetic
+/// zeros that vertex's basis while retaining its otherwise valid geometric normal.
 /// Singular and ill-conditioned referenced maps are per-draw diagnostics, not invalid scene or host failures.
 /// The owner must serialize pose sampling, normal evaluation and reads. Ordinary evaluation allocates no arrays.
 /// </remarks>
@@ -67,12 +70,19 @@ public sealed class SceneNormalEvaluator
         cancellationToken.ThrowIfCancellationRequested();
         var bytes = checked(2L * Unsafe.SizeOf<SceneNormalDiagnostic>() * poseWorkspace.Instances.Count +
             (3L * poseWorkspace.Instances.Count + Document.Skins.Count) * IntPtr.Size);
+        var hasTangents = false;
         foreach (var instance in poseWorkspace.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             bytes = checked(bytes + (2L * Unsafe.SizeOf<Vector3>() + sizeof(byte)) * primitive.Vertices.Count);
+            if (primitive.Tangents is not null)
+            {
+                hasTangents = true;
+                bytes = checked(bytes + 4L * Unsafe.SizeOf<Vector3>() * primitive.Vertices.Count);
+            }
         }
+        if (hasTangents) bytes = checked(bytes + 4L * poseWorkspace.Instances.Count * IntPtr.Size);
         foreach (var skin in Document.Skins)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -105,6 +115,7 @@ public sealed class SceneNormalEvaluator
         {
             state.PoseVersion = poseWorkspace.Version;
             state.ClipIndex = poseWorkspace.ClipIndex;
+            state.IsLayeredPose = poseWorkspace.IsLayeredPose;
             state.SampleTimeSeconds = poseWorkspace.SampleTimeSeconds;
             state.AuthoredDurationSeconds = poseWorkspace.AuthoredDurationSeconds;
             var worlds = poseWorkspace.WorldMatrices.Span;
@@ -116,7 +127,10 @@ public sealed class SceneNormalEvaluator
                 var instance = normalWorkspace.Instances[index];
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
                 state.Diagnostics[index] = EvaluateInstance(normalWorkspace, instance, primitive,
-                    normalWorkspace.References[index], worlds[instance.NodeIndex], state.Normals[index], map, cancellationToken);
+                    normalWorkspace.References[index], worlds[instance.NodeIndex], state.Normals[index],
+                    state.Tangents.Length == 0 ? [] : state.Tangents[index],
+                    state.Bitangents.Length == 0 ? [] : state.Bitangents[index],
+                    poseWorkspace.GetMorphWeights(instance.NodeIndex).Span, map, cancellationToken);
             }
             cancellationToken.ThrowIfCancellationRequested();
             if (poseWorkspace.Version != state.PoseVersion)
@@ -162,28 +176,46 @@ public sealed class SceneNormalEvaluator
     /// <param name="references">Fixed unique-reference mask in source vertex order.</param>
     /// <param name="world">The node's rigid pose transform, unused for skinned instances.</param>
     /// <param name="output">The unpublished original-order normal array.</param>
+    /// <param name="tangents">Optional unpublished world tangent output.</param>
+    /// <param name="bitangents">Optional unpublished world bitangent output.</param>
+    /// <param name="weights">Absolute morph weights from the same coherent pose.</param>
     /// <param name="map">Nine reusable Double components, with no per-vertex allocation.</param>
     /// <param name="cancellationToken">Cancellation checked per vertex and within large influence vectors.</param>
     /// <returns>A complete deterministic draw diagnostic.</returns>
     private SceneNormalDiagnostic EvaluateInstance(SceneNormalWorkspace workspace, ScenePoseInstance instance,
-        ScenePrimitive primitive, byte[] references, in Matrix4x4 world, Vector3[] output, Span<double> map,
+        ScenePrimitive primitive, byte[] references, in Matrix4x4 world, Vector3[] output,
+        Vector3[] tangents, Vector3[] bitangents, ReadOnlySpan<float> weights, Span<double> map,
         CancellationToken cancellationToken)
     {
         Array.Clear(output);
+        Array.Clear(tangents);
+        Array.Clear(bitangents);
         var unlit = primitive.MaterialIndex is { } material && Document.Materials[material].Unlit;
-        var status = unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;
+        var flat = primitive.NormalMode == SceneNormalMode.Flat;
+        var status = flat ? SceneNormalStatus.SurfaceDerived : unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;
         var referenced = 0; var singular = 0; var conditioned = 0; var undefined = 0; var firstAffected = -1;
         for (var vertex = 0; vertex < references.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (references[vertex] == 0) continue;
             referenced++;
-            if (unlit) continue;
+            if (flat || (unlit && primitive.Tangents is null)) continue;
             if (instance.SkinIndex is { } skin)
                 FillSkinMap(primitive.SkinInfluences!, vertex, workspace.Palettes[skin], map, cancellationToken);
             else
                 SceneNormalTransform.SetRigid(world, map);
-            var vertexStatus = SceneNormalTransform.Transform(map, primitive.Vertices[vertex].Normal,
+            var normal = MorphDirection(primitive, vertex, primitive.Vertices[vertex].Normal, weights,
+                tangent: false, cancellationToken);
+            if (primitive.Tangents is { } authoredTangents)
+            {
+                var authored = authoredTangents.Values[vertex];
+                var tangent = MorphDirection(primitive, vertex, new Vector3(authored.X, authored.Y, authored.Z),
+                    weights, tangent: true, cancellationToken);
+                SceneNormalTransform.TransformBasis(map, normal, tangent, authored.W,
+                    out tangents[vertex], out bitangents[vertex]);
+            }
+            if (unlit) continue;
+            var vertexStatus = SceneNormalTransform.Transform(map, normal,
                 MinimumReciprocalCondition, out output[vertex]);
             switch (vertexStatus)
             {
@@ -195,8 +227,41 @@ public sealed class SceneNormalEvaluator
             firstAffected = vertex;
             status = vertexStatus;
         }
-        if (firstAffected >= 0) Array.Clear(output);
+        if (firstAffected >= 0)
+        {
+            Array.Clear(output);
+            Array.Clear(tangents);
+            Array.Clear(bitangents);
+        }
         return new SceneNormalDiagnostic(status, referenced, singular, conditioned, undefined, firstAffected);
+    }
+
+    /// <summary>Adds only authored direction deltas to the original local direction in source target order.</summary>
+    /// <param name="primitive">Immutable source morph targets.</param>
+    /// <param name="vertex">Original vertex index.</param>
+    /// <param name="original">Authored base normal or tangent direction.</param>
+    /// <param name="weights">The same absolute pose's complete morph weights.</param>
+    /// <param name="tangent">Whether to select tangent deltas instead of normal deltas.</param>
+    /// <param name="cancellationToken">Cancellation checked during unbounded target traversal.</param>
+    /// <returns>The unnormalized Float32 direction; unrepresentable values become unavailable through existing diagnostics.</returns>
+    private static Vector3 MorphDirection(ScenePrimitive primitive, int vertex, Vector3 original,
+        ReadOnlySpan<float> weights, bool tangent, CancellationToken cancellationToken)
+    {
+        double x = original.X, y = original.Y, z = original.Z;
+        for (var target = 0; target < weights.Length; target++)
+        {
+            if ((target & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var weight = weights[target];
+            if (weight == 0) continue;
+            var source = primitive.MorphTargets[target];
+            var deltas = tangent ? source.TangentDeltas : source.NormalDeltas;
+            if (deltas is null) continue;
+            var delta = deltas[vertex];
+            x += (double)weight * delta.X;
+            y += (double)weight * delta.Y;
+            z += (double)weight * delta.Z;
+        }
+        return new Vector3((float)x, (float)y, (float)z);
     }
 
     /// <summary>Forms the complete per-vertex map in authored slot order, skipping only exactly zero weights as pose does.</summary>

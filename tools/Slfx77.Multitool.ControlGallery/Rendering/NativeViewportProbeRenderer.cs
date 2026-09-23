@@ -14,17 +14,28 @@ internal sealed class NativeViewportProbeRenderer(string host, Color4 color, Nat
     private Direct3D12GraphicsLease? _graphics;
     private bool _disposed;
     private bool _abandonNextFrame;
+    private bool _continuousFrames = true;
     private readonly Vortice.RawRect[] _marker = new Vortice.RawRect[1];
 
     /// <summary>Gets readiness from the actual attached native lease.</summary>
     public NativeViewportRenderState State => _disposed ? NativeViewportRenderState.Empty
         : _graphics is null ? NativeViewportRenderState.Preparing : NativeViewportRenderState.Ready;
     /// <summary>Requests continuous real native frames so the other host's independent progress is observable.</summary>
-    public bool RequiresContinuousFrames => !_disposed;
+    public bool RequiresContinuousFrames => !_disposed && _continuousFrames;
     /// <summary>Reports actual attachment or retirement transitions.</summary>
     public event EventHandler? StateChanged;
     /// <summary>Gets the number of completed native Present calls from this exact renderer.</summary>
     internal long PresentedFrames { get; private set; }
+
+    /// <summary>Models an adapter-owned animation clock stopping on suspension without retiring its scene.</summary>
+    /// <param name="enabled">True requests continuous frames; false retains a static scene until explicitly resumed.</param>
+    internal void SetContinuousFrames(bool enabled)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_continuousFrames == enabled) return;
+        _continuousFrames = enabled;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Gets the exact deliberate exception thrown after recording and before native submission.</summary>
     internal InvalidOperationException? AbandonedFrameFailure { get; private set; }

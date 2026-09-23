@@ -90,6 +90,46 @@ public sealed class GltfExporterTests
         }
     }
 
+    /// <summary>Encoded GLB data uses the same replacement protection and atomic cleanup without changing payload bytes.</summary>
+    [Fact]
+    public void EncodedPublicationIsExactAndRequiresReplacementPermission()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "multitool-gltf-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var encoded = GltfExporter.Encode(CreateDocument(), TestContext.Current.CancellationToken);
+            var output = GltfExporter.SaveEncoded(encoded, directory, "model", cancellationToken: TestContext.Current.CancellationToken);
+            Assert.Equal(encoded, File.ReadAllBytes(output));
+            byte[] original = [1, 2, 3];
+            File.WriteAllBytes(output, original);
+            Assert.Throws<IOException>(() => GltfExporter.SaveEncoded(encoded, directory, "model",
+                cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Equal(original, File.ReadAllBytes(output));
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            Assert.Throws<OperationCanceledException>(() => GltfExporter.SaveEncoded(encoded, directory, "model", true, cancellation.Token));
+            Assert.Equal(original, File.ReadAllBytes(output));
+            GltfExporter.SaveEncoded(encoded, directory, "model", true, TestContext.Current.CancellationToken);
+            Assert.Equal(encoded, File.ReadAllBytes(output));
+            Assert.Single(Directory.GetFiles(directory));
+        }
+        finally { RemoveOwnedFixture(directory); }
+    }
+
+    /// <summary>Encoded bytes cannot bypass the document exporter's portable output-name rules.</summary>
+    [Theory]
+    [InlineData("../escape")]
+    [InlineData("nested\\escape")]
+    [InlineData("NUL")]
+    [InlineData("invalid:name")]
+    public void EncodedPublicationRejectsNonportableOutputNames(string stem)
+    {
+        var encoded = GltfExporter.Encode(CreateDocument(), TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentException>(() => GltfExporter.SaveEncoded(encoded, Path.GetTempPath(), stem,
+            cancellationToken: TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Deletes only the verified, unique fixture directory under this test suite's owned root.</summary>
     private static void RemoveOwnedFixture(string directory)
     {

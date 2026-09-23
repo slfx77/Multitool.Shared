@@ -17,16 +17,33 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     private readonly SwapChainPanel _right = new();
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap, MaxHeight = 210 };
     private readonly WindowLifetime _lifetime;
+    private readonly bool _autoRun;
     private bool _finished;
     private bool _closing;
     private int _failures;
 
     /// <summary>Creates only managed owners before the real native panels mount.</summary>
     /// <param name="tracePath">Fresh trace path beside all immutable GPU evidence artifacts.</param>
-    internal ScenePipelineProbeWindow(string tracePath)
+    /// <param name="additiveOnly">Selects the focused additive profile without replaying retained suites.</param>
+    /// <param name="textureCoordinatesOnly">Selects the bounded per-slot UV profile without replaying retained suites.</param>
+    /// <param name="mipmapsOnly">Selects the generated-mip upload and sampling profile.</param>
+    /// <param name="specularOnly">Selects the focused dielectric specular-color profile.</param>
+    /// <param name="authoredMipmapsOnly">Selects exact authored lower-level upload and sampling checks.</param>
+    /// <param name="emissiveOnly">Selects linear emission scaling and sRGB sampling checks.</param>
+    /// <param name="derivativeOnly">Selects derivative-normal mapping and authored-basis comparison checks.</param>
+    /// <param name="flatNormalsOnly">Selects posed face-normal lighting and unchanged source-identity checks.</param>
+    /// <param name="textureTransformsOnly">Selects independently transformed material maps and normal-map basis comparisons.</param>
+    /// <param name="iorOnly">Selects independent dielectric-index and oblique Fresnel pixel expectations.</param>
+    /// <param name="autoRun">Runs on mount and closes through the normal lifetime after recording the result.</param>
+    internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false, bool textureCoordinatesOnly = false,
+        bool mipmapsOnly = false, bool specularOnly = false, bool authoredMipmapsOnly = false, bool emissiveOnly = false,
+        bool derivativeOnly = false, bool autoRun = false, bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false)
     {
+        _autoRun = autoRun;
         _trace = new NativeViewportProbeTrace(tracePath);
-        _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!);
+        _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!,
+            additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly, emissiveOnly, derivativeOnly,
+            flatNormalsOnly, textureTransformsOnly, iorOnly);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Run pipeline checks", "Run", RunAsync);
         AddCommand(commands, "Read state", "Read", ReadAsync);
@@ -122,13 +139,21 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
         if (!_closing) ReadState();
     }
 
-    /// <summary>Records actual mounted readiness before the test invokes any native allocation.</summary>
+    /// <summary>Records mounted readiness and optionally runs and retires the probe without external UI automation.</summary>
     /// <param name="sender">Owned root.</param>
     /// <param name="args">Actual native Loaded event.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private async void OnLoaded(object sender, RoutedEventArgs args)
     {
         _root.Loaded -= OnLoaded;
         ReadState();
+        if (!_autoRun) return;
+        try { await RunAsync(); }
+        catch (Exception error) { ReportFailure(error); }
+        finally
+        {
+            try { await RequestCloseAsync(); }
+            catch (Exception error) { ReportFailure(error); }
+        }
     }
 
     /// <summary>Cancels and drains pending image preparation, then releases proven-retired native users while panels remain mounted.</summary>
@@ -148,6 +173,7 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     {
         Closed -= OnClosed;
         _trace.Write("closed", new JsonObject { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount });
+        if (_autoRun && (_failures != 0 || _trace.FailureCount != 0)) Environment.ExitCode = 1;
         _trace.Dispose();
     }
 

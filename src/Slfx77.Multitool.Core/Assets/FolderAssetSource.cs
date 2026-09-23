@@ -74,6 +74,7 @@ public sealed class FolderAssetSource : IAssetSource
     /// <returns>A read-only stream owned by the caller.</returns>
     /// <exception cref="ObjectDisposedException">The source has been retired.</exception>
     /// <exception cref="ArgumentException">The reference belongs to another source or has an invalid platform path.</exception>
+    /// <exception cref="NotSupportedException">The reference supplies an occurrence token unsupported by a loose folder.</exception>
     /// <exception cref="IOException">The file is missing, follows a linked descendant, or cannot be opened.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
     public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
@@ -83,6 +84,8 @@ public sealed class FolderAssetSource : IAssetSource
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, Id))
             throw new ArgumentException("The asset belongs to another source.", nameof(reference));
+        if (reference.OccurrenceId is not null)
+            throw new NotSupportedException("A loose folder source does not support occurrence-qualified asset references.");
 
         Stream stream = new FileStream(Resolve(reference.Path), FileMode.Open, FileAccess.Read,
             FileShare.Read, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);

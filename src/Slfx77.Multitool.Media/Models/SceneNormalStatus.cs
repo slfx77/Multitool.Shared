@@ -13,4 +13,6 @@ public enum SceneNormalStatus
     IllConditionedMap,
     /// <summary>A referenced map or transformed normal could not yield a finite nonzero direction.</summary>
     UndefinedNormalVector,
+    /// <summary>Flat shading requires normals derived from each posed triangle; authored normal and tangent buffers are zero.</summary>
+    SurfaceDerived,
 }

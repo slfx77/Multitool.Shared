@@ -75,7 +75,25 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            _window = arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
+            _window = arguments.Length == 3 && arguments[1] == "--native-dialogue-probe"
+                ? new NativeDialogueProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--layer-selection-probe"
+                ? new LayerSelectionProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--browser-type-filter-probe"
+                ? new BrowserTypeFilterProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-check-probe"
+                ? new ThumbnailCheckProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-cache-probe"
+                ? new ThumbnailCacheProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--decoded-media-probe"
+                ? new DecodedMediaProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--decoded-presentation-probe"
+                ? new DecodedPresentationProbeWindow(arguments[2])
+                : arguments.Length == 4 && arguments[1] == "--native-file-media-probe"
+                ? new NativeFileMediaProbeWindow(arguments[2], arguments[3])
+                : arguments.Length == 3 && arguments[1] == "--typed-export-probe"
+                ? new TypedExportProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2], inspection: true)
                 : arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2])
@@ -83,12 +101,38 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.SceneAnimationGalleryWindow(arguments[2])
                 : arguments.Length == 4 && arguments[1] == "--native-scene-view-probe"
                 ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-selection-probe"
+                ? new Rendering.SceneSelectionProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-viewport-visibility-probe"
+                ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2], visibilityOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-lifecycle-probe"
                 ? new Rendering.NativeViewportLifecycleProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-atomic-probe"
                 ? new Rendering.SceneAtomicProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-pipeline-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-additive-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], additiveOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-uv-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], textureCoordinatesOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-mip-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], mipmapsOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-authored-mip-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], authoredMipmapsOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--scene-pipeline-ior"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], iorOnly: true, autoRun: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-specular-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], specularOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-emissive-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], emissiveOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-derivative-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], derivativeOnly: true, autoRun: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-flat-normal-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], flatNormalsOnly: true, autoRun: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-raster-inspection-probe"
+                    ? new Rendering.SceneRasterInspectionProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-texture-transform-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], textureTransformsOnly: true, autoRun: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-buffer-probe"
                 ? new Rendering.SceneBufferProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"
@@ -97,6 +141,16 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.NativeViewportProbeWindow(arguments[2])
                 : arguments.Length == 4 && arguments[1] == "--window-lifetime-probe"
                 ? new WindowLifetimeProbe(arguments[2], arguments[3])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-retirement-probe"
+                ? new ThumbnailRetirementProbe(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-failure-probe"
+                ? new ThumbnailFailureProbe(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--deferred-localization-probe"
+                ? new DeferredLocalizationProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--explore-registration-probe"
+                ? new ExploreRegistrationProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--collapsible-panel-probe"
+                ? new CollapsiblePanelProbeWindow(arguments[2])
                 : new GalleryWindow();
             _window.Activate();
         }

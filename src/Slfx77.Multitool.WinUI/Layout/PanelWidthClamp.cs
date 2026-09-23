@@ -14,13 +14,14 @@ namespace Slfx77.Multitool.WinUI.Layout;
 ///     panel toward its MinWidth. It only ever shrinks — regrowing stays the
 ///     user's call via the splitters.
 /// </summary>
-public sealed class PanelWidthClamp
+public sealed class PanelWidthClamp : IDisposable
 {
     private readonly Grid _grid;
     private readonly ColumnDefinition _left;
     private readonly ColumnDefinition _middle;
     private readonly ColumnDefinition? _right;
     private bool _updating;
+    private bool _disposed;
 
     /// <summary>
     /// Keeps a pixel-sized left panel and a star-sized preview inside their allocated layout slots.
@@ -30,21 +31,34 @@ public sealed class PanelWidthClamp
     /// <param name="grid">The two-pane grid, including any splitter columns.</param>
     /// <param name="left">The pixel-sized column that yields width when space is constrained.</param>
     /// <param name="preview">The flexible preview column, whose minimum reserves accessible controls.</param>
+    /// <exception cref="ArgumentNullException">A required grid or column is null.</exception>
     public PanelWidthClamp(Grid grid, ColumnDefinition left, ColumnDefinition preview)
     {
+        ArgumentNullException.ThrowIfNull(grid);
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(preview);
         _grid = grid;
         _left = left;
         _middle = preview;
-        grid.LayoutUpdated += (_, _) => Apply();
+        grid.LayoutUpdated += OnLayoutUpdated;
     }
 
     /// <summary>Connects the existing layout controls without replacing their content or selection.</summary>
+    /// <param name="grid">The three-panel grid, including its existing gaps and splitters.</param>
+    /// <param name="left">The left column that first yields width toward its minimum.</param>
+    /// <param name="middle">The flexible middle column whose minimum remains reserved.</param>
+    /// <param name="right">The right column that yields remaining overflow toward its minimum.</param>
+    /// <exception cref="ArgumentNullException">A required grid or column is null.</exception>
     public PanelWidthClamp(
         Grid grid,
         ColumnDefinition left,
         ColumnDefinition middle,
         ColumnDefinition right)
     {
+        ArgumentNullException.ThrowIfNull(grid);
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(middle);
+        ArgumentNullException.ThrowIfNull(right);
         _grid = grid;
         _left = left;
         _middle = middle;
@@ -52,28 +66,35 @@ public sealed class PanelWidthClamp
         // LayoutUpdated (not SizeChanged): once the columns overflow, the grid
         // is arranged at its inflated desired width, which no longer changes
         // when the window shrinks further — SizeChanged would stay silent.
-        grid.LayoutUpdated += (_, _) => Apply();
+        grid.LayoutUpdated += OnLayoutUpdated;
+    }
+
+    /// <summary>Applies the existing width calculation after native layout while this owner remains active.</summary>
+    /// <param name="sender">The native layout-event sender.</param>
+    /// <param name="args">The framework layout notification.</param>
+    private void OnLayoutUpdated(object? sender, object args)
+    {
+        if (!_disposed) Apply();
+    }
+
+    /// <summary>Detaches the one native layout subscription without restoring or otherwise changing column widths.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _grid.LayoutUpdated -= OnLayoutUpdated;
     }
 
     /// <summary>Shrinks side columns toward their minima when the available window width decreases.</summary>
     private void Apply()
     {
-        if (_updating) return;
+        if (_disposed || _updating) return;
         var root = _grid.XamlRoot;
         if (root == null || root.Size.Width <= 0) return;
 
-        // The grid's own ActualWidth is useless as a bound: when the column
-        // minimums exceed the layout slot, XAML arranges the grid (and every
-        // inflated ancestor) at its DESIRED width and clips at the window, so
-        // ActualWidth reports the overflowing size. Anchor on the window's
-        // XamlRoot size instead; the only chrome right of this grid is its
-        // parent's right padding.
-        var origin = _grid.TransformToVisual(null)
-            .TransformPoint(new Windows.Foundation.Point(0, 0));
-        var rightInset = (_grid.Parent as Grid)?.Padding.Right ?? 0;
-        var available = _right is null
-            ? AvailableColumnWidth()
-            : root.Size.Width - origin.X - rightInset;
+        // Retained content slots can add several ancestor insets. Use their
+        // actual allocation for both layouts instead of assuming a direct parent.
+        var available = AvailableColumnWidth();
         if (available <= 0) return;
 
         // A splitter can assign an absolute width to the preview. Keep all extra
@@ -84,7 +105,7 @@ public sealed class PanelWidthClamp
         var fixedGaps = _grid.ColumnDefinitions
             .Where(column => column != _left && column != _middle && column != _right)
             .Sum(column => column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth);
-        if (_right is null) fixedGaps += _grid.ColumnSpacing * Math.Max(0, _grid.ColumnDefinitions.Count - 1);
+        fixedGaps += _grid.ColumnSpacing * Math.Max(0, _grid.ColumnDefinitions.Count - 1);
 
         var leftWidth = _left.Width.IsAbsolute ? _left.Width.Value : _left.ActualWidth;
         var rightWidth = _right is null ? 0 : _right.Width.IsAbsolute ? _right.Width.Value : _right.ActualWidth;

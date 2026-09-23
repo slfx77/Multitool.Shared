@@ -48,8 +48,10 @@ public sealed class SceneNormalWorkspace
             cancellationToken.ThrowIfCancellationRequested();
             Palettes[skin] = new Matrix4x4[Document.Skins[skin].JointNodeIndices.Count];
         }
-        _working = new SceneNormalState(pose, cancellationToken);
-        _spare = new SceneNormalState(pose, cancellationToken);
+        var hasTangents = Instances.Any(instance =>
+            Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Tangents is not null);
+        _working = new SceneNormalState(pose, hasTangents, cancellationToken);
+        _spare = new SceneNormalState(pose, hasTangents, cancellationToken);
     }
 
     /// <summary>The exact immutable document retained by the bound pose workspace.</summary>
@@ -68,6 +70,8 @@ public sealed class SceneNormalWorkspace
     public long PoseVersion => _published?.PoseVersion ?? 0;
     /// <summary>The exact sampled clip, or null for rest or before publication.</summary>
     public int? ClipIndex => _published?.ClipIndex;
+    /// <summary>Whether the published normals belong to an explicitly layered pose.</summary>
+    public bool IsLayeredPose => _published?.IsLayeredPose == true;
     /// <summary>The unmodified absolute pose sample time; zero before publication.</summary>
     public float SampleTimeSeconds => _published?.SampleTimeSeconds ?? 0;
     /// <summary>The unmodified authored clip duration, or null for rest, absent duration or before publication.</summary>
@@ -75,7 +79,7 @@ public sealed class SceneNormalWorkspace
     /// <summary>The explicit condition policy used for every result in this workspace.</summary>
     public double MinimumReciprocalCondition => Owner.MinimumReciprocalCondition;
 
-    /// <summary>Returns original-order world-space normals; unused, unlit and flagged-draw entries are zero.</summary>
+    /// <summary>Returns original-order world-space normals; unused, unlit, surface-derived and flagged-draw entries are zero.</summary>
     /// <param name="instanceIndex">An exact index into the same instance list as pose positions.</param>
     /// <returns>A borrowed buffer valid until the next successful normal evaluation.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The instance index is outside the selected domain.</exception>
@@ -84,6 +88,31 @@ public sealed class SceneNormalWorkspace
     {
         RequireInstance(instanceIndex);
         return RequirePublished().Normals[instanceIndex];
+    }
+
+    /// <summary>Returns raw world tangents from the same absolute pose as the normal result.</summary>
+    /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
+    /// <returns>Empty memory without authored tangents; otherwise original-order borrowed vectors, valid until next publication.</returns>
+    /// <remarks>No normalization or Gram-Schmidt is applied. Unused vertices and unavailable nonfinite
+    /// tangent bases are zero; flat primitives retain zero entries because authored tangents are ignored; tangent-only arithmetic failure leaves valid geometric normals intact.</remarks>
+    public ReadOnlyMemory<Vector3> GetWorldTangents(int instanceIndex)
+    {
+        RequireInstance(instanceIndex);
+        var state = RequirePublished();
+        return state.Tangents.Length == 0 ? ReadOnlyMemory<Vector3>.Empty : state.Tangents[instanceIndex];
+    }
+
+    /// <summary>Returns raw world bitangents computed from the morphed local cross(normal,tangent) and authored sign.</summary>
+    /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
+    /// <returns>Empty memory without authored tangents; otherwise borrowed vectors paired with GetWorldTangents.</returns>
+    /// <remarks>Consumers independently normalize and guard their basis. Nonfinite tangent arithmetic
+    /// zeros both basis vectors at that vertex; flat primitives retain zero entries. Other absent morph directions
+    /// never trigger reconstruction from positions.</remarks>
+    public ReadOnlyMemory<Vector3> GetWorldBitangents(int instanceIndex)
+    {
+        RequireInstance(instanceIndex);
+        var state = RequirePublished();
+        return state.Bitangents.Length == 0 ? ReadOnlyMemory<Vector3>.Empty : state.Bitangents[instanceIndex];
     }
 
     /// <summary>Returns the draw outcome paired with the current workspace pose metadata and exact source instance.</summary>
@@ -99,7 +128,7 @@ public sealed class SceneNormalWorkspace
 
     /// <summary>Returns the deterministic complete-draw status from the current diagnostic.</summary>
     /// <param name="instanceIndex">An exact selected draw index.</param>
-    /// <returns>Defined, explicit unlit bypass, or the first referenced failure in vertex order.</returns>
+    /// <returns>Defined, surface-derived, explicit unlit bypass, or the first referenced failure in vertex order.</returns>
     public SceneNormalStatus GetStatus(int instanceIndex) => GetDiagnostic(instanceIndex).Status;
 
     /// <summary>The exact normal evaluator that owns this workspace.</summary>

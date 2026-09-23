@@ -1,0 +1,208 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Settings;
+using Slfx77.Multitool.WinUI.Layout;
+using Slfx77.Multitool.WinUI.Localization;
+using DisplayLocalization = Slfx77.Multitool.WinUI.Localization.Localization;
+
+namespace Slfx77.Multitool.WinUI.Browsing;
+
+/// <summary>Combines native search, optional view selection, filters and contextual actions in one compact browser row.</summary>
+/// <remarks>The caller owns filtering, actions and their content localization. All access occurs on the owning UI thread.
+/// Source replacement and navigation never reset the query or recreate the gallery.</remarks>
+public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
+{
+    private readonly PresentationActivity _activity;
+    private LocalizationController? _localization;
+    private bool _disposed;
+    private Task? _disposeTask;
+
+    /// <summary>Creates retained native controls without reading settings or acquiring a browser source.</summary>
+    public BrowserFilterToolbar()
+    {
+        InitializeComponent();
+        _activity = new PresentationActivity(this, HideFlyouts);
+        ViewSelector.SettingsFailed += OnSettingsFailed;
+        Unloaded += OnUnloaded;
+    }
+
+    /// <summary>The exact user-entered query; display-language changes do not rewrite it.</summary>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and a new value is assigned.</exception>
+    /// <exception cref="ArgumentNullException">A null query is assigned.</exception>
+    public string Query
+    {
+        get => SearchBox.Text;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            ArgumentNullException.ThrowIfNull(value);
+            SearchBox.Text = value;
+        }
+    }
+
+    /// <summary>Optional application-owned filter controls; null removes the dropdown without changing the query.</summary>
+    /// <remarks>Bind each filter's display text through the supplied window localization controller, including
+    /// before its first opening. The toolbar never owns or disposes domain filter controls.</remarks>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and new content is assigned.</exception>
+    public UIElement? Filters
+    {
+        get => FiltersHost.Content as UIElement;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (ReferenceEquals(FiltersHost.Content, value)) return;
+            HideFilters();
+            FiltersHost.Content = value;
+            FiltersButton.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            if (value is not null && _localization is not null)
+                DisplayLocalization.SetContext(value, _localization);
+        }
+    }
+
+    /// <summary>Optional application-owned workflow actions; null removes the action dropdown without changing browser state.</summary>
+    /// <remarks>Bind each action's display text through the supplied window localization controller, including
+    /// before its first opening. Content is borrowed; replacing it or disposing the toolbar never disposes actions.</remarks>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and new content is assigned.</exception>
+    public UIElement? Actions
+    {
+        get => ActionsHost.Content as UIElement;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (ReferenceEquals(ActionsHost.Content, value)) return;
+            HideActions();
+            ActionsHost.Content = value;
+            ActionsButton.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            if (value is not null && _localization is not null)
+                DisplayLocalization.SetContext(value, _localization);
+        }
+    }
+
+    /// <summary>Reports a changed query after native text input or a programmatic assignment.</summary>
+    public event EventHandler? SearchChanged;
+
+    /// <summary>Forwards recoverable workflow-setting failures from the existing shared view selector.</summary>
+    public event EventHandler<Exception>? SettingsFailed;
+
+    /// <summary>Connects live search, filter and action captions once for a native list without thumbnail view controls.</summary>
+    /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="InvalidOperationException">The toolbar was already configured in either mode.</exception>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
+    /// <remarks>No gallery or view settings are acquired. The current query and application-owned controls
+    /// remain intact, and display-language changes update captions even before either flyout first opens.</remarks>
+    public void InitializeSearch(LocalizationController localization)
+    {
+        InitializeCaptions(localization);
+        ViewSelector.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>Connects the retained gallery and live shared captions once, optionally restoring its view preference.</summary>
+    /// <param name="gallery">The existing browser presentation controlled by the view buttons.</param>
+    /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
+    /// <param name="settings">Optional workflow persistence; omitting it leaves the gallery's current view mode intact.</param>
+    /// <returns>Completion of the selector's initial settings read; the search control is enabled without a source.</returns>
+    /// <exception cref="ArgumentNullException">The gallery or localization controller is null.</exception>
+    /// <exception cref="InvalidOperationException">The toolbar was already configured.</exception>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
+    public async Task InitializeAsync(ThumbnailGallery gallery, LocalizationController localization,
+        BrowserViewSettings? settings = null)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(gallery);
+        InitializeCaptions(localization);
+        await ViewSelector.InitializeAsync(gallery, localization, settings);
+    }
+
+    /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>
+    /// <param name="localization">The window-owned caption and detached-content localization controller.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="InvalidOperationException">Either toolbar mode was already initialized.</exception>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
+    private void InitializeCaptions(LocalizationController localization)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(localization);
+        if (_localization is not null) throw new InvalidOperationException("The browser filter toolbar is already configured.");
+        _localization = localization;
+        Bind(SearchBox, TextBox.PlaceholderTextProperty, "Browser.Search", localization);
+        Bind(SearchBox, AutomationProperties.NameProperty, "Browser.Search", localization);
+        Bind(FiltersButton, ContentControl.ContentProperty, "Browser.Filters", localization);
+        Bind(FiltersButton, AutomationProperties.NameProperty, "Browser.Filters", localization);
+        Bind(FiltersButton, ToolTipService.ToolTipProperty, "Browser.Filters", localization);
+        Bind(FiltersHeading, TextBlock.TextProperty, "Browser.Filters", localization);
+        Bind(ActionsButton, AutomationProperties.NameProperty, "Browser.Actions", localization);
+        Bind(ActionsButton, ToolTipService.ToolTipProperty, "Browser.Actions", localization);
+        Bind(ActionsHeading, TextBlock.TextProperty, "Browser.Actions", localization);
+        DisplayLocalization.SetContext(FiltersHost, localization);
+        DisplayLocalization.SetContext(ActionsHost, localization);
+        if (Filters is { } filters) DisplayLocalization.SetContext(filters, localization);
+        if (Actions is { } actions) DisplayLocalization.SetContext(actions, localization);
+    }
+
+    /// <summary>Binds a shared caption directly to a retained target, including unopened flyout content.</summary>
+    /// <param name="target">The native display property owner.</param>
+    /// <param name="property">The display-only dependency property; never the search text.</param>
+    /// <param name="key">The invariant shared resource key.</param>
+    /// <param name="localization">The window's existing language selection and binding owner.</param>
+    private static void Bind(DependencyObject target, DependencyProperty property, string key,
+        LocalizationController localization) => localization.Bind(target, property,
+        catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+
+    /// <summary>Publishes query input without enumerating sources or running decoder work.</summary>
+    /// <param name="sender">The native search field.</param>
+    /// <param name="args">The native text-change notification.</param>
+    private void OnSearchTextChanged(object sender, TextChangedEventArgs args)
+    {
+        if (!_disposed) SearchChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Preserves the selector's failure object while exposing the composed toolbar as sender.</summary>
+    /// <param name="sender">The existing view selector.</param>
+    /// <param name="error">The recoverable read or write failure.</param>
+    private void OnSettingsFailed(object? sender, Exception error)
+    {
+        if (!_disposed) SettingsFailed?.Invoke(this, error);
+    }
+
+    /// <summary>Dismisses the detached filter flyout without resetting retained search or view state.</summary>
+    private void HideFilters() => FiltersFlyout.Hide();
+
+    /// <summary>Dismisses the detached actions flyout without changing application-owned workflow options.</summary>
+    private void HideActions() => ActionsFlyout.Hide();
+
+    /// <summary>Dismisses both detached flyouts when the presentation is deactivated, retaining browser and action state.</summary>
+    private void HideFlyouts()
+    {
+        HideFilters();
+        HideActions();
+    }
+
+    /// <summary>Closes detached filter and action content even when an already hidden toolbar is unloaded.</summary>
+    /// <param name="sender">The retained toolbar.</param>
+    /// <param name="args">The native unload notification.</param>
+    private void OnUnloaded(object sender, RoutedEventArgs args) => HideFlyouts();
+
+    /// <summary>Disables input immediately and drains all accepted view-setting writes once.</summary>
+    /// <returns>The retained shutdown task, including any prior preference-write failure.</returns>
+    public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
+
+    /// <summary>Detaches observers and closes both flyouts before awaiting the existing selector's disposal.</summary>
+    /// <returns>Completion of the underlying selector's queued preference writes.</returns>
+    private async Task DisposeCoreAsync()
+    {
+        _disposed = true;
+        IsEnabled = false;
+        HideFlyouts();
+        _activity.Dispose();
+        Unloaded -= OnUnloaded;
+        SearchBox.TextChanged -= OnSearchTextChanged;
+        ViewSelector.SettingsFailed -= OnSettingsFailed;
+        SearchChanged = null;
+        SettingsFailed = null;
+        _localization = null;
+        await ViewSelector.DisposeAsync();
+    }
+}

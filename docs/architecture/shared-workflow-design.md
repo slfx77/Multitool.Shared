@@ -144,13 +144,30 @@ partial retirement fails retains its input through the documented owning chain.
 
 FFmpeg emits metadata-first framehash and raw RGBA/float PCM through separate
 bounded selected-track pipes. It preserves actual packet timestamps and durations,
-including the final video frame, without writing a transcoded media file. Initial
-admission primes the default/first video and audio tracks; other occurrences remain
-explicitly unadmitted. Seeking replays and aligns the current selection. Alternate
-track admission/switching, late native playback-failure integration, independent
-FFmpeg waveform cursors/poster reuse, and broader A/V synchronization acceptance
-remain open. The actual decoder and native bridge checks pass; consumer integration
-is tracked separately in the application workflow record.
+including the final video frame, without writing a transcoded media file. The
+current increment verifies alternate candidates sequentially, retires unused
+cursors, and retains at most the selected audio/video pair. Selection changes
+replay both tracks on one immutable original timeline. Unsupported occurrences
+retain their identities and reasons; a required default decoder unavailable to
+FFmpeg permits the application provider. Offset container timing without complete
+trustworthy track endpoints yields unknown duration instead of an invented span.
+
+Windows-first inputs now retain a one-use fallback preparation request. It acquires
+a lease before native source retirement and transfers that exact input to the same
+provider chain. The actual native player observes selected-track support as well
+as structured playback failures; ordinary decode/IO/cancellation errors do not
+trigger fallback. Replacement uses the existing session lifecycle and restores
+position/intent only in the uninterrupted active pane. Decoded results have no
+recursive fallback. Native and decoder failures retain prerequisites until safe
+drain, including cancellation or stale preparation.
+
+The increment passes 94 focused portable and 71 actual native checks. Runtime
+native failures are explicitly injected after real Windows opening; replacement
+uses actual FFmpeg and native playback. Consumer main-checkout pin adoption is
+in progress. Native alternate-track controls and selection preservation across
+bridge replacement, independent FFmpeg waveform
+cursors/poster reuse, and broader A/V synchronization acceptance remain open.
+Consumer integration is tracked separately in the application workflow record.
 
 The existing `IAudioSource` and `IVideoSource` remain portable decoder cursors.
 Add an owning decoded-media session alongside them; avoid teaching the native

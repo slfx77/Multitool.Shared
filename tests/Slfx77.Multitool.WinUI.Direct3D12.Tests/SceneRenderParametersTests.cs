@@ -1,4 +1,5 @@
 using System.Numerics;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -15,6 +16,24 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class SceneRenderParametersTests
 {
+    /// <summary>Preserves the camera lens for view-dependent lighting instead of inferring it from a composed matrix.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MaterialViewDirectionUsesTheRetainedCameraLens(bool perspective)
+    {
+        var pose = new CameraPose(new Vector3(3, 4, 10), -Vector3.UnitZ, Vector3.UnitY);
+        var lens = perspective ? CameraLens.Perspective(1, .1f, 100) : CameraLens.Orthographic(8, .1f, 100);
+        var camera = new CameraFrame(pose, lens, 1.5f);
+        var parameters = new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
+
+        Assert.Equal(perspective, parameters.IsPerspective);
+        Assert.Same(camera, parameters.Camera);
+        Assert.Equal(camera.ViewProjection, parameters.ViewProjection);
+        Assert.Equal(pose.Position, parameters.Eye);
+        Assert.Equal(pose.Forward, parameters.Forward);
+    }
+
     /// <summary>Builds parameters with one field overridden, leaving the rest valid.</summary>
     private static SceneRenderParameters Build(
         Matrix4x4? viewProjection = null, Vector3? eye = null, Vector3? forward = null,

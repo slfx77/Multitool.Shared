@@ -16,9 +16,9 @@ public sealed class ScenePlaybackClockTests
         clock.SeekPlayback(1, 1, false, true, 500);
         Assert.Equal(1, clock.Position);
         Assert.True(clock.IsPlaying);
-        Assert.Equal((1f, true), clock.Propose(500));
+        Assert.Equal((1f, true, 1d), clock.Propose(500));
         Assert.True(clock.IsPlaying);
-        clock.Commit(1, true);
+        clock.Commit(1, true, 1);
         Assert.Equal(1, clock.Position);
         Assert.False(clock.IsPlaying);
     }
@@ -30,10 +30,10 @@ public sealed class ScenePlaybackClockTests
         var clock = new ScenePlaybackClock(1000);
         clock.SeekPlayback(1, 1, true, true, 500);
         Assert.Equal(1, clock.Position);
-        Assert.Equal((0f, false), clock.Propose(500));
-        Assert.Equal((.25f, false), clock.Propose(750));
+        Assert.Equal((0f, false, 1d), clock.Propose(500));
+        Assert.Equal((.25f, false, 1.25d), clock.Propose(750));
         Assert.Equal(1, clock.Position);
-        clock.Commit(.25f, false);
+        clock.Commit(.25f, false, 1.25);
         Assert.True(clock.IsPlaying);
         Assert.Equal(.25f, clock.Position);
     }
@@ -50,7 +50,7 @@ public sealed class ScenePlaybackClockTests
         Assert.Equal(1, clock.Position);
         clock.Seek(0);
         clock.Play(1, false, 1);
-        Assert.Equal((.5f, false), clock.Propose(501));
+        Assert.Equal((.5f, false, .5d), clock.Propose(501));
     }
 
     /// <summary>A successful seek reanchors absolute time; an uncommitted proposed sample cannot advance the visible position.</summary>
@@ -59,13 +59,13 @@ public sealed class ScenePlaybackClockTests
     {
         var clock = new ScenePlaybackClock(1000);
         clock.SeekPlayback(.25f, 2, false, true, -500);
-        Assert.Equal((.75f, false), clock.Propose(0));
+        Assert.Equal((.75f, false, .75d), clock.Propose(0));
         clock.Pause();
         Assert.Equal(.25f, clock.Position);
         Assert.Equal(2, clock.IntervalEndSeconds);
         Assert.False(clock.Loop);
         clock.SeekPlayback(.5f, 2, true, true, 1000);
-        Assert.Equal((1f, false), clock.Propose(1500));
+        Assert.Equal((1f, false, 1d), clock.Propose(1500));
         Assert.Equal(.5f, clock.Position);
     }
 
@@ -90,7 +90,7 @@ public sealed class ScenePlaybackClockTests
         Assert.True(clock.IsPlaying);
         Assert.Equal(2, clock.IntervalEndSeconds);
         Assert.True(clock.Loop);
-        Assert.Equal((.75f, false), clock.Propose(600));
+        Assert.Equal((.75f, false, .75d), clock.Propose(600));
     }
 
     /// <summary>Unrestricted paused Seek clears only the interval observation; subsequent explicit playback configures a new policy.</summary>
@@ -115,9 +115,84 @@ public sealed class ScenePlaybackClockTests
     {
         var clock = new ScenePlaybackClock(long.MaxValue);
         clock.SeekPlayback(.25f, 4, false, true, long.MinValue);
-        Assert.Equal((2.25f, false), clock.Propose(long.MaxValue));
+        Assert.Equal((2.25f, false, 2.25d), clock.Propose(long.MaxValue));
         clock.SeekPlayback(0, .5f, true, true, 0);
-        Assert.Equal((0f, false), clock.Propose(long.MaxValue));
+        Assert.Equal((0f, false, 1d), clock.Propose(long.MaxValue));
         Assert.Throws<InvalidOperationException>(() => clock.Propose(-1));
+    }
+
+    /// <summary>Clip wrapping and pause/resume retain one continuous effect phase without another frame timer.</summary>
+    [Fact]
+    public void PresentationPhaseSurvivesClipWrapAndPause()
+    {
+        var clock = new ScenePlaybackClock(1000);
+        clock.Play(1, true, 0);
+        var first = clock.Propose(1100);
+        Assert.Equal(.1f, first.Seconds);
+        Assert.Equal(1.1, first.PresentationSeconds, 12);
+        clock.Commit(first.Seconds, first.Ended, first.PresentationSeconds);
+        clock.Pause();
+        Assert.Equal(1.1, clock.PresentationTimeSeconds, 12);
+        clock.Play(1, true, 5000);
+        var resumed = clock.Propose(5250);
+        Assert.Equal(.35f, resumed.Seconds);
+        Assert.Equal(1.35, resumed.PresentationSeconds, 12);
+        clock.Commit(resumed.Seconds, resumed.Ended, resumed.PresentationSeconds);
+        var later = clock.Propose(9250);
+        Assert.Equal(.35f, later.Seconds);
+        Assert.Equal(5.35, later.PresentationSeconds, 12);
+        Assert.Equal(1.35, clock.PresentationTimeSeconds, 12);
+    }
+
+    /// <summary>Explicit seeking resets both domains, and a fresh source starts with no inherited phase.</summary>
+    [Fact]
+    public void SeekStopAndNewSourceResetPresentationPhase()
+    {
+        var clock = new ScenePlaybackClock(1000);
+        clock.Play(1, true, 0);
+        var proposed = clock.Propose(2400);
+        clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
+        clock.SeekPlayback(.25f, 1, true, true, 3000);
+        Assert.Equal(.25, clock.PresentationTimeSeconds);
+        Assert.Equal((.5f, false, .5d), clock.Propose(3250));
+        clock.Seek(0);
+        Assert.Equal(0, clock.PresentationTimeSeconds);
+        Assert.False(clock.IsPlaying);
+        Assert.Equal(0, new ScenePlaybackClock(1000).PresentationTimeSeconds);
+    }
+
+    /// <summary>Failed sampling cannot advance either domain, and nonlooping playback stops effects at the same endpoint.</summary>
+    [Fact]
+    public void UncommittedFrameAndNonloopEndRetainAlignedTimes()
+    {
+        var clock = new ScenePlaybackClock(1000);
+        clock.Play(1, true, 0);
+        var completed = clock.Propose(1250);
+        clock.Commit(completed.Seconds, completed.Ended, completed.PresentationSeconds);
+        _ = clock.Propose(9000);
+        clock.Pause();
+        Assert.Equal(.25f, clock.Position);
+        Assert.Equal(1.25, clock.PresentationTimeSeconds);
+        clock.Play(1, false, 10000);
+        Assert.Equal((1f, true, 2d), clock.Propose(19000));
+        clock.Commit(1, true, 2);
+        Assert.False(clock.IsPlaying);
+        Assert.Equal(2, clock.PresentationTimeSeconds);
+    }
+
+    /// <summary>Invalid effect times cannot partially publish a proposed clip position or stop playback.</summary>
+    /// <param name="presentationSeconds">The invalid presentation timestamp.</param>
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(-1d)]
+    public void InvalidPresentationCommitPreservesSuccessfulSample(double presentationSeconds)
+    {
+        var clock = new ScenePlaybackClock(1000);
+        clock.SeekPlayback(.25f, 1, true, true, 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => clock.Commit(.75f, true, presentationSeconds));
+        Assert.Equal(.25f, clock.Position);
+        Assert.Equal(.25, clock.PresentationTimeSeconds);
+        Assert.True(clock.IsPlaying);
     }
 }

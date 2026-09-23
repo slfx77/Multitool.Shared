@@ -1,0 +1,95 @@
+using System.Numerics;
+using System.Text;
+using Slfx77.Multitool.Core.Caching;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Combines source identity with the shared renderer revision and exact common capture inputs.</summary>
+/// <remarks>Adapters still identify selected scenes, source/companion bytes, appearance resolution and
+/// custom framing semantics. Delegate identity, localized labels and session generations are never hashed.
+/// Allocation limits govern admission rather than pixels and therefore do not invalidate cached artwork.</remarks>
+internal static class NativeSceneThumbnailIdentity
+{
+    /// <summary>Changes when shared sampling, geometry preparation, materials, shaders or capture output change pixels.</summary>
+    /// <remarks>Revision three includes material index of refraction in native specular rendering.
+    /// Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.</remarks>
+    private const string RendererRevision = "shared-native-scene-thumbnail-v3";
+    /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
+    private const int FixedAllowance = 512;
+    /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>
+    private const int LayerBytes = 12;
+
+    /// <summary>Hashes a complete bounded capture recipe, or disables persistence when its layer identity exceeds the bound.</summary>
+    /// <param name="key">The adapter's complete source, scene, companion and custom recipe digest.</param>
+    /// <param name="request">Immutable capture state; custom callbacks are identified by the adapter without invocation.</param>
+    /// <param name="cancellationToken">Cancellation before allocation, during layer encoding and before publishing the digest.</param>
+    /// <returns>A stable storage key, or null when the complete ordered layer identity cannot fit without truncation.</returns>
+    /// <exception cref="ArgumentNullException">The source key or request is null.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled before the complete identity was published.</exception>
+    /// <remarks>Time and temporary space are O(layers), bounded by the common 64 KiB identity ceiling.
+    /// No source, cache, callback, native device or background task is opened while calculating identity.</remarks>
+    internal static ThumbnailCacheKey? Create(ThumbnailCacheKey key, NativeSceneCaptureRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        var layers = request.AnimationLayers;
+        var count = layers?.Count ?? 0;
+        if (count > (ThumbnailCacheKey.MaximumIdentityBytes - FixedAllowance) / LayerBytes) return null;
+        using var identity = new MemoryStream(FixedAllowance + count * LayerBytes);
+        using (var writer = new BinaryWriter(identity, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(RendererRevision);
+            writer.Write(key.Digest);
+            writer.Write(request.Width);
+            writer.Write(request.Height);
+            var appearance = request.Appearance;
+            WriteVector(writer, appearance.Camera.Position);
+            WriteVector(writer, appearance.Camera.Forward);
+            WriteVector(writer, appearance.Camera.Right);
+            WriteVector(writer, appearance.Camera.Up);
+            writer.Write(appearance.Lens.IsPerspective);
+            writer.Write(appearance.Lens.VerticalExtent);
+            writer.Write(appearance.Lens.Near);
+            writer.Write(appearance.Lens.Far);
+            WriteVector(writer, appearance.Background);
+            WriteVector(writer, appearance.LightDirection);
+            writer.Write(appearance.LightIntensity);
+            WriteVector(writer, appearance.Ambient);
+            writer.Write(appearance.Wireframe);
+            writer.Write(request.BackgroundAlpha);
+            writer.Write(request.IgnoreOutputAlpha);
+            writer.Write(request.ClipIndex ?? -1);
+            writer.Write(request.TimeSeconds);
+            writer.Write(request.LoopClip);
+            writer.Write(request.FrameCamera is not null);
+            writer.Write(request.MeasureBounds is not null);
+            writer.Write(request.FrameFromRestPose);
+            writer.Write(layers?.Count ?? -1);
+            if (layers is not null)
+                for (var index = 0; index < layers.Count; index++)
+                {
+                    if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    var layer = layers[index];
+                    writer.Write(layer.ClipIndex);
+                    writer.Write(layer.TimeSeconds);
+                    writer.Write(layer.Weight);
+                }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    /// <summary>Writes exact finite rendering components independently of locale and display formatting.</summary>
+    /// <param name="writer">The bounded identity writer, borrowed until this method returns.</param>
+    /// <param name="value">An already validated immutable camera or lighting vector.</param>
+    private static void WriteVector(BinaryWriter writer, Vector3 value)
+    {
+        writer.Write(value.X);
+        writer.Write(value.Y);
+        writer.Write(value.Z);
+    }
+}

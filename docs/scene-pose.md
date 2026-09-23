@@ -84,7 +84,11 @@ and magnitudes remain untouched; the sampled quaternion is normalized afterward.
 sampled rotation is an arithmetic error, not an implicit identity rotation.
 
 Matrix channels use the existing exact policies: PreviousKey, strictly later NextKey, LinearClamped
-and LinearExtrapolatedEnd. The latter may sample past both its final key and the authored clip duration.
+and LinearExtrapolatedEnd, plus QuadraticGranny2. The extrapolated linear and quadratic policies may
+sample past both their final key and the authored clip duration. QuadraticGranny2 retains the source
+controls and separate CurveDurationSeconds terminal interval; zero uses the final knot. It uses a
+strict next-knot search without cycling control indices, including repeated/negative source knots.
+The shared sampler preserves all affine components and does not accumulate earlier poses.
 Extrapolation that is not finitely representable fails without publishing. No component channels are
 silently substituted for a matrix channel.
 

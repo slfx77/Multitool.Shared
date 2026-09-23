@@ -31,12 +31,31 @@ and owned adaptations explicitly recorded in [the ownership ledger](owned-source
 The reviewed `Media/Images/PixelBuffers.cs` adaptation is now under 0BSD;
 its copied AWT/NMT MIT notices have been removed while source provenance remains.
 The separately reviewed owned `Core/Inspection` adaptations on Shared main also
-use 0BSD; its Core project now declares that expression and retains their
+use 0BSD; that reviewed Core checkpoint declared that expression and retained their
 provenance notice while removing only its copied Bethesda MIT license. Candidate
-branches with additional Core adaptation notices retain their existing terms and
-metadata. Historical MIT package evidence remains tied to the earlier source
-checkpoints.
+branches and consumer pins require explicit adoption of scoped licensing changes.
+The merged media work also retains the separate ownership reviews for the seven
+portable table/sorting adaptations and two original-export helpers. All three
+scoped provenance notices remain distributed. The ownership ledger records the
+exact scopes and preserved implementation hashes, including main's later 0BSD
+gallery and style reviews. Historical MIT package evidence remains tied to its
+original checkpoints; current package expressions must also account for imported
+code such as the separately licensed [quadratic matrix sampler](../src/Slfx77.Multitool.Core/Models/NOTICE.md).
 Dependency licenses and genuine imported-code notices retain their own terms.
 Other extracted scopes and application roots still require their recorded
 ownership/distribution reviews before changing their existing terms. An absence
 of package dependencies alone does not establish source ownership.
+
+## External development tools
+
+These tools are separate from the NuGet inventory and application distributions.
+
+| Tool | Exact version / source revision | Recorded declaration and distribution status |
+| --- | --- | --- |
+| Khronos glTF Validator | `2.0.0-dev.3.10` / `bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1` | Apache-2.0 validator with separately licensed embedded runtime components. The pin records incomplete BoringSSL/zlib notices; payload redistribution remains on hold pending notice review. Optional local validation uses a verified per-user cache, outside checkouts and publish outputs. |
+
+The [tool pin and provenance](../tools/vendor/gltf-validator/README.md) record
+platform archive/member hashes and the outstanding notice review. Shared tracks
+the pin, restoration/lookup tooling and report integration, not the executable.
+The [integration notice](../src/Slfx77.Multitool.Media/Validation/NOTICE.md)
+records 0BSD for original integration code; it does not relicense the validator.

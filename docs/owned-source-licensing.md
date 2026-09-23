@@ -7,6 +7,47 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: packed component decoding
+
+`Media/Images/PackedPixelDecoder.cs` extracts raw little-endian pixel traversal
+and nearest-rounded component scaling from AWE's
+`Core/Formats/Granny/Gr2TextureDecoder.cs` at
+`39325db0ebf808d6312af52fdf3ab4fa1d09cf10`. The preserved source hash is in
+[Images/NOTICE.md](../src/Slfx77.Multitool.Media/Images/NOTICE.md).
+The introduction at `efd16d1cddf6a971c76f23084d00f25f3eeee65c`, current source,
+subsequent history and AWE's third-party notices were inspected. These methods
+contain owned pixel/field arithmetic and bounded cancellation, with no separately
+imported implementation identified. The same existing owner authorization applies
+0BSD to this extracted scope and its new bounded `DecodedImage` entry point.
+Granny container/layout interpretation, aggregate mip policy, Bink, Oodle,
+animation curves and DDS mask decoding remain outside this extraction. Application
+root terms and dependency obligations are unchanged.
+
+## Completed scope: S3TC pixel decoding
+
+The existing owner authorization covers the extracted block decoder in
+`Media/Images/S3tcDecoder.cs`. The reviewed donor is AWE
+`src/AweMultitool/Core/Formats/Granny/Gr2TextureDecoder.cs` at
+`b561e26aa442df2bd5c988fd7be9e90280d82c35`; its exact preserved source hash is in
+the image directory's [NOTICE.md](../src/Slfx77.Multitool.Media/Images/NOTICE.md).
+
+The implementation originated in `efd16d1cddf6a971c76f23084d00f25f3eeee65c`
+and gained bounded cancellation and authored mip handling in
+`6b878b1c81a4dd72c8ae5217ad25b94657679094`, both authored by `slfx77`.
+The introduction/current source and AWE's `THIRD-PARTY-NOTICES.md` were reviewed.
+The extracted scope contains fixed-block traversal, RGB565 expansion, integer
+color interpolation and BC2/BC3 alpha unpacking. No imported implementation,
+source attribution or dependency call was identified within these methods.
+AWE's separately identified Bink, Oodle0/Oodle1 and animation-curve adaptations
+are excluded. Source authorship alone was not used to extend this finding to
+those files or the rest of the application.
+
+The shared adaptation and its new format contract use the root 0BSD license.
+Granny-specific mapping, mip orchestration and PNG/model construction remain
+application-owned adapters under their existing terms. Raw-pixel loops were
+subsequently extracted under the separate packed-component scope above.
+No application-wide relicense, dependency-license change or publication is made.
+
 ## Completed scope: shared image buffer conversion
 
 The owner reiterated ownership of the tools and the requested licensing change
@@ -115,24 +156,29 @@ donor's LF root license. The donor source, introduction patches and
 attribution for these two adaptations. This finding and the owner authorization
 support this scope; author names alone do not establish ownership elsewhere.
 
-The copied Core inspection MIT license has been removed on the reviewed Shared
-main tree. Its Core package metadata now declares `0BSD` and continues to copy
-the provenance notice to build, publish and package output. At the identified
-main checkpoint, Core has no declared package or project dependencies, and this
-was its sole scoped MIT notice. Candidate branches can contain additional Core
+The copied Core inspection MIT license was removed on the reviewed Shared main
+tree. That checkpoint's Core package metadata declared `0BSD` and continued to
+copy the provenance notice to build, publish and package output. At the identified
+main checkpoint, Core had no declared package or project dependencies, and this
+was its sole scoped MIT notice. Other branches contained additional Core
 adaptations: the media candidate at
 `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47` retains
 `Presentation/LICENSE.NMT.md` and `Operations/LICENSE.AWT.txt`, together with its
-own package declaration and copy entries. Those scopes, candidate branches and
-consumer pins are unchanged by this main-tree update.
+own package declaration and copy entries. The inspection-only main update did
+not change those separate scopes or consumer pins.
 
 The later media candidate `3d6d4ce6f3b8b13128b68ae477336c0fc7a68bf2` explicitly
 adopts the inspection disposition and separately completes the table/sorting and
 original-export reviews. Its own `docs/owned-source-licensing.md` records those
 donor histories, scopes and preserved implementation hashes. NMT adopts that
-exact candidate in `9ff91cd470ef68191be979be54599f6bb67d8caa`. See the current
-checkout paths in [WORKING-STATE.md](../WORKING-STATE.md). The extra source scopes
-exist on that candidate branch; they are not application-wide relicenses.
+exact candidate in `9ff91cd470ef68191be979be54599f6bb67d8caa`. Those separate
+ownership reviews and 0BSD dispositions are retained below as the media work is
+merged into main; all three scoped provenance notices remain distributed. They
+are not application-wide relicenses. Other branches and consumer pins require
+explicit adoption. See [WORKING-STATE.md](../WORKING-STATE.md) for current checkout
+and pin state. Later imported Core code, including the
+[quadratic matrix sampler](../src/Slfx77.Multitool.Core/Models/NOTICE.md), retains
+its own terms and is not covered by these owned-source dispositions.
 
 No application decoder, renderer, game data or third-party dependency terms
 change. Other Shared projects keep their own declarations and distribution
@@ -143,6 +189,151 @@ Historical inspection acceptance records still describe the MIT license and
 source hashes and notice-byte comparisons are preserved. This change received
 static project-XML and source-preservation checks only; no SDK invocation, new
 package, application-wide relicense or publication is claimed.
+
+## Completed scope: portable table projection and sorting
+
+The owner authorization and a separate review cover seven NMT adaptations in
+`Core/Presentation`: `SortedTableView.cs`, `SortGroup.cs`, `KeyedSortGroup.cs`,
+`DisplayValueComparer.cs`, `TablePropertyValue.cs`, `NaturalStringComparer.cs`
+and `IGroupedListEntry.cs`. All seven source files remain byte-identical to the
+media candidate at `a00bf9d4a156ca1aed9d607ece57634a1ba1cd47`.
+
+The review used the exact NMT donor `b342410992723f10ca98211ba2d4188ae729adfb`
+and sixteen historical snapshots across its three source paths:
+
+- `App/Helpers/FileTableBehavior.cs` originated with `slfx77` in
+  `8dcfedf494018c2787935c89318a1205b388d694`. Its five extracted types implement
+  collection projection, ordering, property lookup and display-value parsing.
+- `Core/NaturalStringComparer.cs` originated with `slfx77` in
+  `b33bdcc83b70e8987e267c621254249e6b38db71`; ASCII-digit and prefix-order fixes
+  followed in `e6a11bc39c75b39cc6adcf246dc0469ad3bedc48`. Shared's constructor,
+  comparison and digit-classification bodies match the recorded donor after LF
+  normalization. The implementation uses managed character and span comparisons.
+- `App/Tabs/Models/IListEntry.cs` originated with `slfx77` in
+  `2a25d8689bebcc8cf26b34f33d697285f6205e33`. The extraction preserves its
+  single-property grouping contract.
+
+No separate imported implementation or third-party attribution was identified
+in those sources, introduction patches or histories. The exact donor paths and
+hashes remain in [Presentation/NOTICE.md](../src/Slfx77.Multitool.Core/Presentation/NOTICE.md).
+Existing CRLF working-snapshot hashes in extraction records remain unchanged.
+The reviewed owned code uses 0BSD; its copied NMT license is removed and its
+provenance notice remains in build, publish and package items. The donor's
+Blender distribution paragraph does not describe source in these seven files.
+Blender, `WinUI/Tables`, application sources and dependency terms remain outside
+this review. Historical MIT artifact records retain their original disposition.
+
+## Completed scope: portable original-asset export
+
+The same authorization and a separate source review cover
+`Core/Operations/OriginalAssetExportOperation.cs` and `OriginalAssetExportPath.cs`.
+They adapt AWT's `Core/Browsing/CabinetExportService.cs` and the containment check
+in `Core/Formats/Archives/ArchiveExtractionPath.cs` at exact donor
+`c08963cf985219653bd3ef3f82bbd8160db5b4d3`.
+
+`CabinetExportService` was introduced by `slfx77` in
+`2cf7118eb64c173697bf0d9f890ef83b2b1a50e0`. The path helper originated under
+JimmyPCTool in `5f25952a4535ce7d761c2b0247eac5c0c7c10ecb`, was renamed in
+`224f5484caf72372dd60c83a2b360de437f0296a`, and received portable-path handling
+in `2d8978ab123f05cc275e00abe61706e2b5636a0b`. The source and introduction
+patches contain owned stream copying, hashing and filesystem checks. The donor's
+third-party notices identify other media implementations, with no separate
+override or imported implementation in these two helpers. This extraction does
+not contain their decoders, archive parsers, game assets or sanitizer.
+
+The exact donor source hashes and historical license hashes remain in
+[Operations/NOTICE.md](../src/Slfx77.Multitool.Core/Operations/NOTICE.md).
+The two source headers now identify 0BSD and retained provenance. Every byte after
+those two header lines remains unchanged after LF normalization; its SHA-256 is
+`d891714c4196d11ed6d9e3eb47524763a9870e679da1727721e3ce8782420997`
+for the operation and
+`79bb334748745cf0c3c90e26e327f9a557ee735d1aa04b753cfe34b06b71e0a4`
+for the path helper. Callable hashes remain unchanged; file hashes in the scoped
+review are refreshed for the license comments. The copied AWT license is removed,
+and the provenance notice remains distributed. No behavior test is required for
+this header-only change; existing runtime and consumer acceptance gaps remain.
+
+## Completed scope: catalog-load coordination
+
+`Core/Browsing/BrowserSourceLoad.cs` and its two Core test fixtures are owned AWE
+source introduced in `8504da04378b6b35b05ec0b0cd29b9697caf2bd7`. The source,
+introduction patch and donor third-party notices were reviewed. They contain task
+coordination and Shared session/lease calls without separately imported code.
+The owner's accepted 0BSD instruction applies to these three moved files. Exact
+donor paths and immutable hashes are retained in
+[Browsing/NOTICE.md](../src/Slfx77.Multitool.Core/Browsing/NOTICE.md), distributed
+through the existing Core notice mechanism. This scope adds no copied application
+license and does not change decoder/dependency terms or the AWE root license.
+
+## Completed scope: glTF position-grouped normal smoothing
+
+The same owner authorization and a scoped source review cover
+`Media/Models/GltfNormalSmoother.cs`, adapted from AWE's
+`src/AweMultitool/Core/Formats/Mesh/Conversion/GltfNormalSmoother.cs` at donor
+`c3a8aa57b5154185a81a51cc3f146f3ed296d9f2`. The source path was clean in the
+preserved checkout. Its introduction under JimmyPCTool in
+`5f25952a4535ce7d761c2b0247eac5c0c7c10ecb`, application rename in
+`224f5484caf72372dd60c83a2b360de437f0296a` and comment formatting in
+`2cf7118eb64c173697bf0d9f890ef83b2b1a50e0` were inspected alongside the current
+source and donor third-party notices. The helper contains owned position
+quantization, dictionary grouping and normal averaging, with calls to SharpGLTF;
+no separately imported implementation or attribution was identified in scope.
+
+The extracted helper uses the root 0BSD license under the accepted owned-source
+instruction. Its exact source hash and donor MIT copyright provenance remain in
+[Models/NOTICE.md](../src/Slfx77.Multitool.Media/Models/NOTICE.md), distributed by
+Media's existing notice rule. Shared adds optional cancellation and refreshes
+accessor bounds after interrupted in-place writes. No parser, renderer, decoder
+or third-party source is included in this extraction. SharpGLTF's own MIT terms
+and the Media package's existing license expression remain unchanged.
+
+## Completed scope: native dialogue composite
+
+The owner's accepted 0BSD authorization and a separate source review cover
+`src/Slfx77.Multitool.WinUI/Playback/NativeDialoguePreview.cs`.
+The control adapts the owned AWE dialogue layout and the application orchestration
+that binds captions, composes an existing paused native preview, reports current
+failures and retires its ownership. `NativeDialoguePreviewAutomationPeer.cs` is
+newly authored Shared accessibility code under the root 0BSD license.
+
+The review used AWE donor `137d7d05042d560d6ffdf5b76c0c302cf387acfd` and exactly
+the three source paths in [Playback/NOTICE.md](../src/Slfx77.Multitool.WinUI/Playback/NOTICE.md#owned-native-dialogue-composite).
+Their SHA-256 values were computed from `git cat-file blob` payload bytes at that
+commit: all three contain LF line endings, and no checkout conversion or later
+working edit contributes to these hashes. The Git blob object IDs are
+`9974cbfaae1f4ce6006e1202daa28027e86d86d0` for `ScriptsTab.xaml`,
+`7d28330d7e65e570dba2a8deeb7041376c9ae793` for `ScriptsTab.xaml.cs`, and
+`cde6e8cfd619225ae4c085d320055e61cd153d35` for `ScriptsTab.Audio.cs`.
+
+The inspected path histories, introduction patches and dialogue-layout line
+history identify `slfx77` as author of the relevant owned application work:
+
+- The Scripts pane and its code-behind were introduced in
+  `a1cff0ff5b8b0abd0e25824c6906b6743c678665`.
+- The dialogue audio partial, heading/status/path layout, native-session
+  composition and retirement handling were introduced in
+  `2cf7118eb64c173697bf0d9f890ef83b2b1a50e0`.
+- The waveform presentation and verified preparation adaptation followed in
+  `ebe541b22537f6321fa419a71975c9efa5195965`. Subsequent path history through the
+  exact donor contains owned details, filtering, source-lifetime and waveform
+  integration changes by the same author.
+
+The donor root license identifies `Copyright (c) 2026 slfx77` under MIT. The
+reviewed native layout and orchestration, their introduction patches, the Shared
+composite and its automation peer contain no separately imported implementation
+or third-party source attribution. The donor's `THIRD-PARTY-NOTICES.md` identifies
+image and game-decoder scopes separately; their implementations are not extracted
+here. This source correspondence and the owner authorization support the bounded
+0BSD disposition; author names alone do not establish ownership elsewhere.
+
+No new copied application license is added. Dialogue resolution, report caching,
+table hashes, source snapshots, game-specific preparation and decoding remain
+application responsibilities. Existing `NativeMediaSession.cs` and
+`PreparedMediaInput.cs` retain their MIT disposition, preserved donor hashes and
+adjacent `LICENSE.AWT.txt` distribution obligation. The new composite calls those
+APIs without copying or relicensing their implementations. Other playback code,
+native SDK/dependency terms, package declarations, historical evidence and donor
+application licenses remain unchanged by this scoped review.
 
 ## Remaining ownership and distribution work
 
@@ -209,3 +400,9 @@ retain their own notices pending separate review. This does not relicense any
 whole application or candidate checkout, advance submodule pins, or rewrite
 historical MIT acceptance evidence. No SDK, package, build, publish or release
 operation was needed for this source-preserving metadata change.
+
+Existing build directories still contain the license copies from their earlier
+checkpoints. They were preserved as historical outputs. The current 0BSD Core
+scopes and separately licensed imports still need clean publish/package notice
+validation for the merged payload; source and project
+XML checks do not supply that evidence.

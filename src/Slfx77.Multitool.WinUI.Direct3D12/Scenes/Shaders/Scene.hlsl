@@ -1,19 +1,57 @@
-// Original shared native scene shader. See the repository's zero-clause BSD LICENSE.
-// This explicit Lambert viewer profile is not a browser-renderer parity claim.
+// Shared native scene shader. Tangent-space mapping is adapted from BethesdaMultitool's
+// reference.frag.hlsl at 9f08c55d; see the renderer NOTICE.md for provenance.
+// Explicit glTF metallic-roughness uses GGX/Smith/Schlick alongside the retained Lambert profile.
 
 cbuffer SceneConstants : register(b0)
 {
     row_major float4x4 ViewProjection;
     float4 BaseColor;
     float4 LightDirectionAndIntensity;
+    // XYZ: ambient irradiance; W: linear specular color red, packed into the unused lane.
     float4 AmbientColor;
-    // X: alpha mode (0 opaque, 1 mask, 2 blend), Y: cutoff,
-    // Z: unlit, W: direct normal contribution undefined for this instance.
+    // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
+    // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface).
+    // Inspection repurposes W as query-face policy (0 both, 1 front, 2 back), corrected for rigid winding by its caller.
     float4 Flags;
+    // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
+    // Z/W: occlusion enabled/strength.
+    float4 Maps;
+    // X: 0 Lambert, positive PBR IOR, -1 PBR special IOR zero; Y/Z/W: metalness/roughness/specular strength.
+    float4 Pbr;
+    // XYZ: eye position for perspective (W=1), or direction toward viewer for orthographic (W=0).
+    float4 View;
+    // XYZ: linear emission; W: texture bits (1 metallic-roughness, 2 specular strength, 4 emissive, 8 specular color).
+    float4 Emission;
+    // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
+    float2 SpecularColorGB;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
 SamplerState BaseSampler : register(s0);
+Texture2D<float4> NormalTexture : register(t1);
+SamplerState NormalSampler : register(s1);
+Texture2D<float4> OcclusionTexture : register(t2);
+SamplerState OcclusionSampler : register(s2);
+Texture2D<float4> MetallicRoughnessTexture : register(t3);
+SamplerState MetallicRoughnessSampler : register(s3);
+Texture2D<float4> SpecularTexture : register(t4);
+SamplerState SpecularSampler : register(s4);
+Texture2D<float4> EmissiveTexture : register(t5);
+SamplerState EmissiveSampler : register(s5);
+Texture2D<float4> SpecularColorTexture : register(t6);
+SamplerState SpecularColorSampler : register(s6);
+
+// Selection uses the scene's matrix/color constants, without material or texture sampling.
+float4 VSSelection(float3 position : POSITION0) : SV_POSITION
+{
+    return mul(float4(position, 1.0f), ViewProjection);
+}
+
+// Drawn last with Bethesda's depth-independent line policy.
+float4 PSSelection() : SV_TARGET
+{
+    return BaseColor;
+}
 
 struct VertexInput
 {
@@ -21,6 +59,14 @@ struct VertexInput
     float3 Normal : NORMAL0;
     float4 Color : COLOR0;
     float2 TexCoord : TEXCOORD0;
+    float3 Tangent : TANGENT0;
+    float3 Bitangent : BINORMAL0;
+    float2 NormalTexCoord : TEXCOORD1;
+    float2 OcclusionTexCoord : TEXCOORD2;
+    float2 MetallicRoughnessTexCoord : TEXCOORD3;
+    float2 SpecularTexCoord : TEXCOORD4;
+    float2 EmissiveTexCoord : TEXCOORD5;
+    float2 SpecularColorTexCoord : TEXCOORD6;
 };
 
 struct PixelInput
@@ -29,6 +75,15 @@ struct PixelInput
     float3 Normal : NORMAL0;
     float4 Color : COLOR0;
     float2 TexCoord : TEXCOORD0;
+    float3 Tangent : TANGENT0;
+    float3 Bitangent : BINORMAL0;
+    float2 NormalTexCoord : TEXCOORD1;
+    float2 OcclusionTexCoord : TEXCOORD2;
+    float2 MetallicRoughnessTexCoord : TEXCOORD3;
+    float2 SpecularTexCoord : TEXCOORD4;
+    float2 EmissiveTexCoord : TEXCOORD5;
+    float2 SpecularColorTexCoord : TEXCOORD6;
+    float3 WorldPosition : TEXCOORD7;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -39,6 +94,15 @@ PixelInput VSMain(VertexInput input)
     output.Normal = input.Normal;
     output.Color = input.Color;
     output.TexCoord = input.TexCoord;
+    output.Tangent = input.Tangent;
+    output.Bitangent = input.Bitangent;
+    output.NormalTexCoord = input.NormalTexCoord;
+    output.OcclusionTexCoord = input.OcclusionTexCoord;
+    output.MetallicRoughnessTexCoord = input.MetallicRoughnessTexCoord;
+    output.SpecularTexCoord = input.SpecularTexCoord;
+    output.EmissiveTexCoord = input.EmissiveTexCoord;
+    output.SpecularColorTexCoord = input.SpecularColorTexCoord;
+    output.WorldPosition = input.Position;
     return output;
 }
 
@@ -63,11 +127,146 @@ float3 UnitNormalOrZero(float3 value)
     return result;
 }
 
-// Samples a bound sRGB SRV, whose RGB decode precedes multiplication in linear space.
-// The renderer binds a white fallback texture for an untextured material.
-float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
+// Derives a face-facing normal from the current posed surface without splitting shared
+// vertices. D3D viewport Y increases downward, so the cross product uses dy then dx.
+// Normalizing each derivative avoids scale overflow and retains unequal axis magnitudes;
+// projected degenerate surfaces have no defined normal. Evaluate before alpha rejection.
+float3 FlatSurfaceNormal(float3 position)
 {
-    float4 surface = BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+    float3 dx = ddx(position);
+    float3 dy = ddy(position);
+    return UnitNormalOrZero(cross(UnitNormalOrZero(dy), UnitNormalOrZero(dx)));
+}
+
+// Constructs a cotangent frame from the current posed surface and selected normal-map UVs.
+// The common normalization retains relative UV scale. Orienting by the geometric
+// screen normal makes the result independent of viewport Y direction and reflected
+// placements. Singular UVs or undefined projected geometry leave a zero basis.
+// Derivatives must be evaluated before alpha rejection or other varying branches.
+void DerivativeNormalBasis(PixelInput input, out float3 tangent, out float3 bitangent)
+{
+    float3 dx = ddx(input.WorldPosition);
+    float3 dy = ddy(input.WorldPosition);
+    float2 ux = ddx(input.NormalTexCoord);
+    float2 uy = ddy(input.NormalTexCoord);
+    float3 normal = UnitNormalOrZero(input.Normal);
+    tangent = 0.0f;
+    bitangent = 0.0f;
+    float3 extent = max(abs(dx), abs(dy));
+    float positionScale = max(extent.x, max(extent.y, extent.z));
+    float2 uvExtent = max(abs(ux), abs(uy));
+    float uvScale = max(uvExtent.x, uvExtent.y);
+    if (all(isfinite(dx)) && all(isfinite(dy)) && all(isfinite(ux)) && all(isfinite(uy)) &&
+        positionScale > 0.0f && uvScale > 0.0f && any(normal != 0.0f))
+    {
+        dx /= positionScale;
+        dy /= positionScale;
+        ux /= uvScale;
+        uy /= uvScale;
+        float orientation = dot(cross(dx, dy), normal);
+        float uvDeterminant = ux.x * uy.y - ux.y * uy.x;
+        if (orientation != 0.0f && uvDeterminant != 0.0f)
+        {
+            float3 perpendicularY = cross(dy, normal);
+            float3 perpendicularX = cross(normal, dx);
+            float3 t = (perpendicularY * ux.x + perpendicularX * uy.x) * sign(orientation);
+            float3 b = (perpendicularY * ux.y + perpendicularX * uy.y) * sign(orientation);
+            float3 basisExtent = max(abs(t), abs(b));
+            float basisScale = max(basisExtent.x, max(basisExtent.y, basisExtent.z));
+            if (basisScale > 0.0f)
+            {
+                t /= basisScale;
+                b /= basisScale;
+                float tSquared = dot(t, t);
+                float bSquared = dot(b, b);
+                if (tSquared > 0.0f && bSquared > 0.0f)
+                {
+                    float scale = rsqrt(max(tSquared, bSquared));
+                    tangent = t * scale;
+                    bitangent = b * scale;
+                }
+            }
+        }
+    }
+}
+
+// Uses Bethesda's guarded T/B/N mapping: preserve the authored tangent, flip B and
+// N on a back face, and retain the geometric normal when a basis is degenerate.
+// Normalized scene maps carry their declared tangent convention; no game-specific
+// green-channel inversion or specular-alpha interpretation is introduced here.
+// Derivative bases already have common normalization; do not erase their UV scale.
+// They retain the UV gradient directions on both faces, matching AWE's derivative
+// viewer convention: only the geometric normal reverses on a back face.
+float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool frontFace, float3 mapped)
+{
+    float3 result = normal;
+    float tLengthSquared = dot(tangent, tangent);
+    float bLengthSquared = dot(bitangent, bitangent);
+    float minimumLength = Maps.x == 2.0f ? 0.0f : 1e-6f;
+    if (tLengthSquared > minimumLength && bLengthSquared > minimumLength &&
+        isfinite(tLengthSquared) && isfinite(bLengthSquared))
+    {
+        if (Maps.x != 2.0f)
+        {
+            tangent *= rsqrt(tLengthSquared);
+            bitangent *= rsqrt(bLengthSquared);
+        }
+        if (!frontFace && Maps.x != 2.0f) bitangent = -bitangent;
+        mapped.xy *= Maps.y;
+        float3 candidate = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
+        if (any(candidate != 0.0f)) result = candidate;
+    }
+    return result;
+}
+
+// Direct glTF BRDF: separable Smith visibility and GGX distribution. A finite
+// alpha floor regularizes ideal mirrors for raster pixels; it does not change stored roughness.
+float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
+    float metallic, float roughness, float specularStrength, float3 dielectricF0)
+{
+    const float pi = 3.14159265358979323846f;
+    float nDotL = saturate(dot(normal, LightDirectionAndIntensity.xyz));
+    float nDotV = saturate(dot(normal, view));
+    // One initialized result also satisfies FXC's conservative return-value analysis.
+    float3 result = float3(0.0f, 0.0f, 0.0f);
+    if (nDotL > 0.0f && nDotV > 0.0f)
+    {
+        float3 halfVector = UnitNormalOrZero(view + LightDirectionAndIntensity.xyz);
+        float nDotH = saturate(dot(normal, halfVector));
+        float vDotH = saturate(dot(view, halfVector));
+        if (nDotH > 0.0f && vDotH > 0.0f)
+        {
+            float alpha = max(roughness * roughness, 0.0001f);
+            float alphaSquared = alpha * alpha;
+            // This form retains the small alpha-squared term at the specular peak.
+            float distributionDenominator = (1.0f - nDotH * nDotH) + nDotH * nDotH * alphaSquared;
+            float distribution = alphaSquared / (pi * distributionDenominator * distributionDenominator);
+            float visibilityL = nDotL + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotL * nDotL);
+            float visibilityV = nDotV + sqrt(alphaSquared + (1.0f - alphaSquared) * nDotV * nDotV);
+            float microfacet = distribution / (visibilityL * visibilityV);
+            float grazing = pow(1.0f - vDotH, 5.0f);
+            // Color changes the dielectric normal-incidence reflectance; strength also scales grazing reflectance.
+            float3 dielectricFresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
+            float diffuseWeight = 1.0f - max(dielectricFresnel.r, max(dielectricFresnel.g, dielectricFresnel.b));
+            float3 dielectric = diffuseWeight * color / pi + dielectricFresnel * microfacet;
+            float3 metal = (color + (1.0f - color) * grazing) * microfacet;
+            result = lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
+        }
+    }
+    return result;
+}
+
+// Both visible and inspection passes use identical per-map UV staging, sampling and authored alpha factors.
+// Evaluate this before varying rejection so neighboring quad lanes supply ordinary texture derivatives.
+float4 SampleBaseSurface(PixelInput input)
+{
+    return BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+}
+
+// Keep opaque alpha independent of stored values and preserve the exact inclusive mask cutoff.
+// Visible shading calls this after its other derivative-dependent map reads; inspection needs only the base map.
+void ApplySurfaceAlpha(inout float4 surface)
+{
     if (Flags.x == 1.0f)
     {
         clip(surface.a - Flags.y);
@@ -77,20 +276,89 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     {
         surface.a = 1.0f;
     }
+}
+
+// An integer target preserves exact original instance/triangle identities and native raster depth.
+// Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
+// The caller clears depth between original nodes, retaining the nearest surviving triangle in each node.
+uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool frontFace : SV_IsFrontFace) : SV_TARGET
+{
+    float4 surface = SampleBaseSurface(input);
+    ApplySurfaceAlpha(surface);
+    if (Flags.x >= 2.0f && surface.a <= 0.0f) discard;
+    if ((Flags.w == 1.0f && !frontFace) || (Flags.w == 2.0f && frontFace)) discard;
+    return uint4(asuint(SpecularColorGB.x), triangleId + 1u, asuint(input.Position.z), 0u);
+}
+
+// Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
+// Missing maps have bound fallback descriptors but do not activate their branches.
+float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
+{
+    // The flag is constant across the draw; derivatives precede all varying branches.
+    [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
+    float4 surface = SampleBaseSurface(input);
+    // Sample outside the varying alpha/basis branches so implicit texture derivatives
+    // remain defined for neighboring pixels, including masked edge fragments.
+    float3 mapped = float3(0.0f, 0.0f, 1.0f);
+    float occlusion = 1.0f;
+    float metallic = Pbr.y;
+    float roughness = Pbr.z;
+    float specularStrength = Pbr.w;
+    float3 specularColor = float3(AmbientColor.w, SpecularColorGB);
+    float3 emission = Emission.rgb;
+    uint extraMaps = (uint)Emission.w;
+    float3 tangent = input.Tangent;
+    float3 bitangent = input.Bitangent;
+    // These draw-constant branches skip unused fetches without diverging within a quad.
+    [branch] if (Maps.x == 2.0f) DerivativeNormalBasis(input, tangent, bitangent);
+    [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.NormalTexCoord).rgb * 2.0f - 1.0f;
+    [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.OcclusionTexCoord).r;
+    [branch] if ((extraMaps & 1) != 0)
+    {
+        float4 packed = MetallicRoughnessTexture.Sample(MetallicRoughnessSampler, input.MetallicRoughnessTexCoord);
+        roughness *= packed.g;
+        metallic *= packed.b;
+    }
+    [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
+    [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
+    [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
+    ApplySurfaceAlpha(surface);
 
     if (Flags.z != 0.0f) return surface;
 
     float direct = 0.0f;
-    if (Flags.w == 0.0f)
+    float3 normal = 0.0f;
+    if (Flags.w != 1.0f)
     {
-        float3 normal = UnitNormalOrZero(input.Normal);
+        normal = UnitNormalOrZero(input.Normal);
         if (any(normal != 0.0f))
         {
-            // Back fragments exist only for a double-sided PSO; flip exactly once.
-            if (!frontFace) normal = -normal;
+            // Surface derivatives already face the viewer, including reflected placements.
+            if (!frontFace && Flags.w != 2.0f) normal = -normal;
+            if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
             direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
         }
     }
-    surface.rgb *= AmbientColor.rgb + direct;
+    // Occlusion attenuates ambient illumination, never the direct light or alpha.
+    float ambientScale = Maps.z != 0.0f ? lerp(1.0f, occlusion, Maps.w) : 1.0f;
+    if (Pbr.x != 0.0f)
+    {
+        float3 view = UnitNormalOrZero(View.xyz - View.w * input.WorldPosition);
+        // Color factors may exceed one. Clamp physical F0 before applying the independent strength.
+        // KHR_materials_ior uses zero as infinite IOR. Retain the exact original
+        // 0.04 constant for the default 1.5 material and the existing color/strength order.
+        float ior = max(Pbr.x, 1.0f); // Keep even the unused sentinel calculation finite.
+        // Large-IOR division may use a subnormal reciprocal that the GPU flushes
+        // to zero. This equivalent form tends to one instead; near unity retain
+        // the small numerator so its precision is not lost to subtraction.
+        float iorRatio = ior <= 2.0f ? (ior - 1.0f) / (ior + 1.0f) : 1.0f - 2.0f / (ior + 1.0f);
+        float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
+        float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
+        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0);
+        // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
+        float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));
+        surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy) + emission;
+    }
+    else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;
     return surface;
 }

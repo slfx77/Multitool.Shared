@@ -37,6 +37,22 @@ acquiring locks, executing SDK commands, changing environment variables, retirin
 servers or writing compiler policy. Normal invocation restores the caller's
 working directory and process environment and preserves the SDK exit code.
 
+## Framework selection and locked restore
+
+`-Framework` selects one compilation target for build, test, publish and pack.
+It forwards only `TargetFramework`; the project's declared `TargetFrameworks`
+remains intact. The .NET 10.0.400 CLI
+[removes the selected framework from its separate restore invocation](https://github.com/dotnet/sdk/blob/v10.0.400/src/Cli/dotnet/Commands/Restore/RestoringCommand.cs#L90),
+so restore can validate the complete declared graph against committed lock files.
+The wrapper does not regenerate or relax those locks.
+
+This deliberately repairs the wrapper's previous argument handling, which also
+overrode `TargetFrameworks` and narrowed the restore graph. Explicit
+`-Action restore -Framework ...` is rejected before admission; omit `-Framework`
+to restore the full graph. Single-target test projects already declare their
+framework and ordinarily need no `-Framework` option. Advanced raw properties
+remain the caller's responsibility and can still alter the restore graph.
+
 ## Preserved defaults
 
 | Entry point | Default target/policy |
@@ -81,7 +97,9 @@ mutexes with synthetic PowerShell workers and a fake SDK command. It checks poli
 capacity, same-checkout exclusion, abandoned-owner recovery, low-memory refusal,
 exit/environment retention, compiler policy invalidation, cleanup failures and
 observational dry runs, cross-drive targets and non-Windows isolation policy.
-Fifteen cases are implemented. These checks do not replace
+Seventeen cases are implemented, including selected-framework forwarding to a
+fake SDK, observational framework dry runs and rejection of narrowed explicit
+restores before admission. These checks do not replace
 actual consumer solution/direct-project builds and published-payload validation.
 
 The mutex-pool approach and Bethesda memory thresholds are adapted from the

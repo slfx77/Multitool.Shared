@@ -1,41 +1,165 @@
+using System.ComponentModel;
 using Microsoft.UI.Dispatching;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Runs AWT's bounded thumbnail pipeline with application-owned decoders and exact references.</summary>
-public sealed class ThumbnailLoader<TReference> : IDisposable where TReference : notnull
+/// <remarks>Lifecycle and request methods run on the owning UI thread. Decoders never wait for UI dispatch.
+/// Cancellation callbacks execute synchronously and must not wait for this loader's retirement.
+/// Cache statistics and pressure trimming may be called from any thread.</remarks>
+public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
     private readonly DispatcherQueue _dispatcher;
     private readonly int _cellPixels;
     private readonly double _deviceScale;
+    private readonly int _maximumCacheEntries;
+    private readonly long _maximumCacheBytes;
+    private readonly ThumbnailSessionRegistry<TReference> _sessions = new();
     private ThumbnailSession<TReference>? _session;
     private bool _disposed;
+    private Task _retirement = Task.CompletedTask;
+    private int _retirementInvocationDepth;
 
     /// <summary>Creates a loader for one gallery's device-pixel cell size and presentation dispatcher.</summary>
+    /// <param name="dispatcher">The owning UI dispatcher used only to publish completed thumbnails.</param>
+    /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
+    /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
     public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale)
+        : this(dispatcher, cellPixels, deviceScale, 1024, 32L * 1024 * 1024)
+    {
+    }
+
+    /// <summary>Creates a loader with explicit per-source memory limits and the existing bounded request queue.</summary>
+    /// <param name="dispatcher">The owning UI dispatcher used only for completed thumbnail publication.</param>
+    /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
+    /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
+    /// <param name="maximumCacheEntries">Positive resident entry limit per source, including negative results.</param>
+    /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit per source, independent of the disk cache.</param>
+    /// <exception cref="ArgumentNullException">The dispatcher is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A limit or extent is nonpositive, or the scale is nonfinite.</exception>
+    public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale,
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheEntries);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheBytes);
         if (!double.IsFinite(deviceScale) || deviceScale <= 0) throw new ArgumentOutOfRangeException(nameof(deviceScale));
         _dispatcher = dispatcher;
         _cellPixels = cellPixels;
         _deviceScale = deviceScale;
+        _maximumCacheEntries = maximumCacheEntries;
+        _maximumCacheBytes = maximumCacheBytes;
     }
 
-    /// <summary>Publishes a new source before cancelling and draining the old source's decoder.</summary>
+    /// <summary>Gets real resident totals and lifetime lookup/eviction counters, including detached sources awaiting drain.</summary>
+    /// <remarks>Safe on any thread, including after disposal. Each underlying counter is individually atomic;
+    /// this is not a transactional snapshot across counters or concurrent decoding. Successfully retired
+    /// sources contribute only scalar cumulative counters. Failed retirements remain observed and owned.</remarks>
+    public CacheStatistics CacheStatistics => _sessions.Statistics;
+
+    /// <summary>Trims observed source caches toward one combined resident-byte target without changing realized tiles.</summary>
+    /// <param name="targetBytes">Nonnegative total budget for the observed caches; newer sources receive budget first.</param>
+    /// <returns>The sum of actual estimated bytes removed by the underlying synchronized caches during this call.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The target is negative.</exception>
+    /// <remarks>Safe on any thread, without UI dispatch, cancellation or decoding. A concurrent producer may
+    /// repopulate a cache and a newly published session may fall outside this call's snapshot. Zero trims
+    /// every observed cache completely at the time its lock is held. A fully retired loader returns zero.</remarks>
+    public long TrimCacheToBytes(long targetBytes) => _sessions.TrimToBytes(targetBytes);
+
+    /// <summary>Publishes a new source before canceling and draining the old source's decoder.</summary>
     /// <param name="decode">Returns a fitted, owned RGBA buffer; expected format failures return null.</param>
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     public void BeginSession(Func<TReference, int, CancellationToken, DecodedImage?> decode, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(decode);
+        BeginContentSession((reference, pixels, token) =>
+        {
+            var image = decode(reference, pixels, token);
+            return image is null ? null : new ThumbnailContent(image);
+        }, cancellationToken);
+    }
+
+    /// <summary>Publishes a source whose bounded cached result includes image pixels and immutable diagnostic messages.</summary>
+    /// <param name="decode">Returns fitted pixels and messages, including messages from a persistent image-cache hit; null is a negative result.</param>
+    /// <param name="cancellationToken">The source snapshot's retirement token.</param>
+    /// <remarks>Messages are cached and published under the same source and realization checks as pixels; producers never dispatch UI updates.</remarks>
+    public void BeginContentSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(decode);
         ObjectDisposedException.ThrowIf(_disposed, this);
-        var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken);
-        Interlocked.Exchange(ref _session, next)?.Dispose();
+        ThrowIfSynchronousRetirementReentry();
+        var next = new ThumbnailSession<TReference>(decode, Work, cancellationToken,
+            _maximumCacheEntries, _maximumCacheBytes);
+        _sessions.Add(next);
+        RetireAsync(Interlocked.Exchange(ref _session, next)).GetAwaiter().GetResult();
     }
 
     /// <summary>Stops decoding before the source owner releases its resources.</summary>
-    public void ClearSession() => Interlocked.Exchange(ref _session, null)?.Dispose();
+    public void ClearSession()
+    {
+        ThrowIfSynchronousRetirementReentry();
+        ClearSessionAsync().AsTask().GetAwaiter().GetResult();
+    }
+
+    /// <summary>Detaches and requests cancellation before asynchronously waiting for the decoder to finish.</summary>
+    /// <returns>Completion of this and all previously detached workers, before their sources may be released.</returns>
+    /// <remarks>Cancellation callbacks still execute synchronously; their latency is external to asynchronous worker draining.</remarks>
+    public ValueTask ClearSessionAsync() => new(RetireAsync(Interlocked.Exchange(ref _session, null)));
+
+    /// <summary>Retains every detached worker's completion so overlapping clear and shutdown calls drain all work.</summary>
+    /// <param name="session">The just-detached session, or null when another clear already detached it.</param>
+    /// <returns>The retained worker-drain task, including any previously detached sessions.</returns>
+    private Task RetireAsync(ThumbnailSession<TReference>? session)
+    {
+        if (session is null) return _retirement;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _retirement = Task.WhenAll(_retirement, completion.Task);
+        _retirementInvocationDepth++;
+        try
+        {
+            // Publish the pending ownership boundary before a cancellation callback can reenter this loader.
+            _ = CompleteRetirementAsync(session, completion);
+        }
+        finally
+        {
+            _retirementInvocationDepth--;
+        }
+        return _retirement;
+    }
+
+    /// <summary>Completes the already published ownership boundary after session cleanup finishes or fails.</summary>
+    /// <param name="session">The detached worker and its cache.</param>
+    /// <param name="completion">The completion observed by reentrant and overlapping lifecycle calls.</param>
+    /// <returns>Completion after its result has been forwarded without depending on UI dispatch.</returns>
+    private async Task CompleteRetirementAsync(ThumbnailSession<TReference> session, TaskCompletionSource completion)
+    {
+        try
+        {
+            await session.DisposeAsync().ConfigureAwait(false);
+            _sessions.CompleteRetirement(session);
+            completion.TrySetResult();
+        }
+        catch (OperationCanceledException exception)
+        {
+            completion.TrySetCanceled(exception.CancellationToken);
+        }
+        catch (Exception exception)
+        {
+            completion.TrySetException(exception);
+        }
+    }
+
+    /// <summary>Rejects synchronous waits initiated by a cancellation callback during this loader's own retirement.</summary>
+    /// <exception cref="InvalidOperationException">A callback would synchronously wait for its own completion.</exception>
+    private void ThrowIfSynchronousRetirementReentry()
+    {
+        if (_retirementInvocationDepth != 0)
+            throw new InvalidOperationException("A thumbnail cancellation callback cannot synchronously wait for its own retirement.");
+    }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
     public void Request(ThumbnailItem<TReference> item)
@@ -55,28 +179,42 @@ public sealed class ThumbnailLoader<TReference> : IDisposable where TReference :
     /// <summary>Releases the current worker and all cached decoded images once.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        ThrowIfSynchronousRetirementReentry();
         _disposed = true;
         ClearSession();
     }
 
+    /// <summary>Stops accepting sessions and asynchronously drains every detached decoder before source release.</summary>
+    /// <returns>The retained completion shared with overlapping clear or disposal calls.</returns>
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        return ClearSessionAsync();
+    }
+
     /// <summary>Skips recycled tiles, then decodes and publishes through two source-generation checks.</summary>
+    /// <param name="session">The worker, decoder and bounded cache retained for this exact source generation.</param>
+    /// <param name="item">The realized source occurrence requesting artwork.</param>
+    /// <remarks>Expected data and external-decoder failures retain a null cache result until eviction or source refresh.
+    /// Cancellation never publishes a failure marker. Unexpected faults remain observable through the worker.</remarks>
     private void Work(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
     {
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity))
         { item.EndRequest(session.Identity); return; }
         byte[]? bgra = null;
+        ThumbnailContent? content = null;
         var width = 0;
         var height = 0;
         try
         {
-            if (!session.Cache.TryGet(item.Reference, out var fitted))
+            if (!session.Cache.TryGet(item.Reference, out content))
             {
                 session.Token.ThrowIfCancellationRequested();
-                fitted = session.Decode(item.Reference, _cellPixels, session.Token);
+                content = session.Decode(item.Reference, _cellPixels, session.Token);
                 session.Token.ThrowIfCancellationRequested();
-                session.Cache.Set(item.Reference, fitted);
+                session.Cache.Set(item.Reference, content);
             }
+            var fitted = content?.Image;
             if (fitted is not null)
             {
                 width = fitted.Width;
@@ -86,16 +224,23 @@ public sealed class ThumbnailLoader<TReference> : IDisposable where TReference :
         }
         catch (OperationCanceledException) when (session.Token.IsCancellationRequested)
         { item.EndRequest(session.Identity); return; }
-        catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException or IOException or IndexOutOfRangeException)
-        { /* One bad image retains the existing failed-tile behavior. */ }
+        catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException or IOException
+            or IndexOutOfRangeException or Win32Exception or TimeoutException)
+        {
+            content = null;
+            if (!session.Token.IsCancellationRequested) session.Cache.Set(item.Reference, null);
+        }
         if (session.Token.IsCancellationRequested) { item.EndRequest(session.Identity); return; }
+        var diagnostics = content?.Diagnostics;
+        var mediaMetadata = content?.MediaMetadata;
         if (!_dispatcher.TryEnqueue(() =>
         {
             if (session.Token.IsCancellationRequested || !ReferenceEquals(Volatile.Read(ref _session), session)
                 || !ReferenceEquals(item.SessionIdentity, session.Identity) || !item.IsRealized)
             { item.EndRequest(session.Identity); return; }
             item.EndRequest(session.Identity);
-            item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale);
+            item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
+                diagnostics, mediaMetadata);
         })) item.EndRequest(session.Identity);
     }
 }

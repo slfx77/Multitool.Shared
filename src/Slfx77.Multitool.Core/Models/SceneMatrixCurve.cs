@@ -20,7 +20,7 @@ public sealed class SceneMatrixCurve
     }
 
     /// <summary>Samples the original keys without modifying them or reusing the preceding frame's matrix.</summary>
-    /// <param name="seconds">A finite absolute sample time; negative times use the first source key.</param>
+    /// <param name="seconds">A finite absolute sample time; samples before the first source knot hold its matrix.</param>
     /// <returns>The authored or interpolated local matrix, including shear.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The sample time is not finite.</exception>
     /// <exception cref="ArithmeticException">Explicit end extrapolation overflows finite matrix components.</exception>
@@ -31,6 +31,8 @@ public sealed class SceneMatrixCurve
         var matrices = _track.Matrices;
         if (times.Count == 1) return matrices[0];
         var next = UpperBound(seconds);
+        if (_track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+            return SceneGrannyQuadraticMatrixSampler.Sample(_track, seconds, Math.Min(next, times.Count - 1));
         if (_track.Interpolation == SceneMatrixInterpolation.NextKey)
             return matrices[Math.Min(next, times.Count - 1)];
         if (_track.Interpolation == SceneMatrixInterpolation.PreviousKey)
@@ -40,7 +42,11 @@ public sealed class SceneMatrixCurve
             return matrices[^1];
         var upper = Math.Min(next, times.Count - 1);
         var lower = upper - 1;
-        var amount = (float)(((double)seconds - times[lower]) / ((double)times[upper] - times[lower]));
+        var interval = (double)times[upper] - times[lower];
+        // The native next-knot search clamps to the final slot. An equal final pair therefore
+        // selects the earlier matrix with zero interpolation amount, even after that final knot.
+        if (interval == 0) return matrices[lower];
+        var amount = (float)(((double)seconds - times[lower]) / interval);
         var result = Matrix4x4.Lerp(matrices[lower], matrices[upper], amount);
         if (!SceneValidation.IsFiniteAffine(result)) throw new ArithmeticException("Matrix curve extrapolation is not finite.");
         return result;

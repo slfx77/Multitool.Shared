@@ -21,7 +21,7 @@ public sealed class InspectionResult
         Vector3? position = null, int? primitiveIndex = null, int? triangleIndex = null)
     {
         ArgumentNullException.ThrowIfNull(target);
-        if (kind is < InspectionHitKind.CollisionGeometry or > InspectionHitKind.MapMarker)
+        if (kind is < InspectionHitKind.CollisionGeometry or > InspectionHitKind.RasterizedTriangle)
             throw new ArgumentOutOfRangeException(nameof(kind));
         if (distance is { } length && (!double.IsFinite(length) || length < 0))
             throw new ArgumentOutOfRangeException(nameof(distance));

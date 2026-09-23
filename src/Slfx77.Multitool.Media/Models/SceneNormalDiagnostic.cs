@@ -1,7 +1,7 @@
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>A complete draw's normal outcome, paired with its workspace instance and sampled pose metadata.</summary>
-/// <param name="Status">Defined, unlit, or the first failure in original vertex order.</param>
+/// <param name="Status">Defined, surface-derived, unlit, or the first failure in original vertex order.</param>
 /// <param name="ReferencedVertexCount">Unique vertices addressed by at least one source index.</param>
 /// <param name="SingularVertexCount">Referenced vertices with a singular map.</param>
 /// <param name="IllConditionedVertexCount">Referenced vertices rejected by the explicit condition threshold.</param>

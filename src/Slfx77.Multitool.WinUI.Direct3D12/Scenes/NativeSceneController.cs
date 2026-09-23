@@ -3,7 +3,10 @@ using Microsoft.UI.Xaml.Automation;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Media;
 using System.Numerics;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -35,6 +38,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private bool _active = true;
     private bool _disposed;
     private bool _notificationQueued;
+    private bool _capturing;
     private Task? _shutdown;
 
     /// <summary>Observes the stable host without acquiring a source or graphics device.</summary>
@@ -83,11 +87,77 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 _cleanupFailures.Count + _requests.Sum(static owner => owner.CleanupFailureCount) + _retiredCameraInputs.Count)
             {
                 CanPlay = CanPlay(request),
+                CanCapture = !_capturing && presented && CanPlay(request) &&
+                    viewport?.Session?.Surface is Direct3D12Surface { CanCapture: true },
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
                 PlaybackLoop = playback?.PlaybackLoop,
-                IsSourceCurrent = request is not null && IsCurrent(request)
+                PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
+                IsSourceCurrent = request is not null && IsCurrent(request),
+                Wireframe = playback?.Appearance.Wireframe == true
             };
         }
+    }
+
+    /// <summary>Copies the currently displayed native image without sampling, changing appearance or advancing an independent clock.</summary>
+    /// <param name="cancellationToken">Additional cancellation observed before and after mandatory native retirement.</param>
+    /// <returns>An owned opaque RGBA8 image at the surface's actual physical dimensions.</returns>
+    /// <remarks>The existing source, viewport and surface enclose readback ownership. Native work remains
+    /// on the owning UI thread, uses a non-pumping bounded fence wait, and invokes no diagnostic callbacks.
+    /// The 256 MiB budget covers native readback allocation and the one returned image buffer.</remarks>
+    internal DecodedImage CaptureFrame(CancellationToken cancellationToken)
+    {
+        const long maximumReadbackBytes = 256L * 1024 * 1024;
+        var request = RequirePrepared();
+        cancellationToken.ThrowIfCancellationRequested();
+        var before = Snapshot;
+        if (!before.CanCapture || request.Viewport?.Session?.Surface is not Direct3D12Surface surface)
+            throw new InvalidOperationException("Native frame capture requires a current, active, visible and fully presented scene.");
+        var viewport = request.Viewport;
+        var session = viewport.Session!;
+        var playback = request.Playback!;
+        var frames = playback.PresentedFrames;
+        var width = surface.PixelWidth;
+        var height = surface.PixelHeight;
+        using var linked = cancellationToken.CanBeCanceled
+            ? CancellationTokenSource.CreateLinkedTokenSource(request.Token, cancellationToken) : null;
+        var token = linked?.Token ?? request.Token;
+        token.ThrowIfCancellationRequested();
+        _capturing = true;
+        try
+        {
+            var bgra = surface.CapturePresentedFrame(maximumReadbackBytes, token);
+            var rgba = NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, checked((int)width), checked((int)height), token);
+            token.ThrowIfCancellationRequested();
+            if (!IsCurrent(request) || !CanPlay(request) || !ReferenceEquals(request.Viewport, viewport) ||
+                !ReferenceEquals(viewport.Session, session) || !ReferenceEquals(session.Surface, surface) ||
+                !ReferenceEquals(request.Playback, playback) || surface.PixelWidth != width || surface.PixelHeight != height ||
+                playback.PresentedFrames != frames || playback.PresentedGeneration != before.PresentationGeneration ||
+                playback.PresentedSampleRevision != before.PresentedRevision || !viewport.HasPresentedFrame)
+                throw new OperationCanceledException("The native capture source or presentation changed before image publication.", token);
+            return new DecodedImage(checked((int)width), checked((int)height), rgba);
+        }
+        finally { _capturing = false; }
+    }
+
+    /// <summary>Copies reproducible render state from the exact current acknowledged image without rendering or acquiring pixels.</summary>
+    /// <returns>Immutable source indices, physical dimensions, camera, appearance and independent sampled clocks.</returns>
+    /// <exception cref="InvalidOperationException">The view is not current, visible, active and acknowledged.</exception>
+    /// <exception cref="OperationCanceledException">The source lifetime ended before publication.</exception>
+    /// <remarks>Selection outlines are display-only overlays and are deliberately excluded from reproducible scene state.</remarks>
+    internal SceneCaptureState CaptureState()
+    {
+        var request = RequirePrepared();
+        var snapshot = Snapshot;
+        if (!snapshot.CanCapture || snapshot.PresentedCamera is not { } camera ||
+            request.Viewport?.Session?.Surface is not Direct3D12Surface surface)
+            throw new InvalidOperationException("Native state capture requires a current, active, visible and fully presented scene.");
+        request.Token.ThrowIfCancellationRequested();
+        var appearance = request.Playback!.Appearance;
+        var state = new SceneCaptureState(request.Prepared!.SceneIndex, checked((int)surface.PixelWidth), checked((int)surface.PixelHeight),
+            camera.Pose, camera.Lens, appearance.Background, appearance.LightDirection, appearance.Ambient,
+            appearance.LightIntensity, appearance.Wireframe, snapshot.ClipIndex, snapshot.Position, snapshot.PresentationTimeSeconds);
+        request.Token.ThrowIfCancellationRequested();
+        return state;
     }
 
     /// <summary>Opts in once to bounded geometric selection without preparing a provider or reading a pose.</summary>
@@ -165,7 +235,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
             var token = linked?.Token ?? request.Token;
             token.ThrowIfCancellationRequested();
             var results = inspection.Query(request, pose, poseVersion, click.Snapshot.PresentedCamera!,
-                click.Position, faces, token);
+                click.Position, faces, width, height, token);
             token.ThrowIfCancellationRequested();
             if (!IsInspectionPacketCurrent(click) || !IsInspectionSourceCurrent(request) ||
                 !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||
@@ -185,6 +255,98 @@ internal sealed class NativeSceneController : IAsyncDisposable
         {
             _inspecting = false;
             RefreshInspection();
+            if (inspection.DiffersFrom(previous)) QueueInspectionState();
+        }
+    }
+
+    /// <summary>Copies a bounded map from the coherent current sample under the existing synchronous inspection owner.</summary>
+    /// <param name="coordinates">Explicit world identity, units and plane supplied by the admitted scene adapter.</param>
+    /// <param name="cancellationToken">Additional cancellation observed through preparation and final publication.</param>
+    /// <returns>An owned map sharing the native provider's exact domain and node occurrences.</returns>
+    /// <exception cref="InvalidOperationException">The source, sample or active native surface is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">The source, sample or presentation changes before publication.</exception>
+    internal ScenePlanMapPresentation CreatePlanMap(MapCoordinateSpace coordinates, CancellationToken cancellationToken)
+    {
+        var inspection = RequireInspection();
+        ArgumentNullException.ThrowIfNull(coordinates);
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = RequirePrepared();
+        if (!IsInspectionSourceCurrent(request) || !CanPlay(request) ||
+            request.Viewport?.Session?.Surface is not { } surface || surface.PixelWidth == 0 || surface.PixelHeight == 0)
+            throw new InvalidOperationException("Map projection requires a current active native surface.");
+        RefreshInspection();
+        var previous = inspection.Snapshot();
+        _inspecting = true;
+        try
+        {
+            var prepared = request.Prepared!;
+            var playback = request.Playback!;
+            var viewport = request.Viewport!;
+            var session = viewport.Session!;
+            var appearance = playback.Appearance;
+            var width = surface.PixelWidth;
+            var height = surface.PixelHeight;
+            using var linked = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(request.Token, cancellationToken) : null;
+            var token = linked?.Token ?? request.Token;
+            token.ThrowIfCancellationRequested();
+            // No await, callbacks or message pumping may occur while this current sample is borrowed.
+            if (!IsInspectionSourceCurrent(request))
+                throw new OperationCanceledException("The map source changed before projection.", token);
+            var samples = prepared.Samples;
+            var revision = samples.Revision;
+            var pose = samples.Pose;
+            var normals = samples.Normals;
+            var poseVersion = pose.Version;
+            var normalVersion = normals.Version;
+            if (!samples.HasSample || revision <= 0 || !pose.HasPose || !normals.HasNormals ||
+                poseVersion <= 0 || normalVersion <= 0 || normals.PoseVersion != poseVersion ||
+                !ReferenceEquals(samples.Document, prepared.Document) || samples.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(pose.Document, prepared.Document) || pose.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Document, prepared.Document) || normals.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Instances, pose.Instances))
+                throw new InvalidOperationException("Map projection requires one complete coherent native pose.");
+            var map = inspection.CreatePlanMap(request, pose, coordinates, appearance.CreateFrame(width / (float)height), token);
+            token.ThrowIfCancellationRequested();
+            if (!IsInspectionSourceCurrent(request) || !CanPlay(request) ||
+                !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||
+                !ReferenceEquals(request.Viewport, viewport) || !ReferenceEquals(viewport.Session, session) ||
+                !ReferenceEquals(session.Surface, surface) || surface.PixelWidth != width || surface.PixelHeight != height ||
+                !ReferenceEquals(playback.Appearance, appearance) || !ReferenceEquals(prepared.Samples, samples) ||
+                samples.Revision != revision || !ReferenceEquals(samples.Pose, pose) || !ReferenceEquals(samples.Normals, normals) ||
+                pose.Version != poseVersion || normals.Version != normalVersion || normals.PoseVersion != poseVersion)
+                throw new OperationCanceledException("The map source, pose or camera changed before publication.", token);
+            token.ThrowIfCancellationRequested();
+            return map;
+        }
+        finally
+        {
+            _inspecting = false;
+            RefreshInspection();
+            if (inspection.DiffersFrom(previous)) QueueInspectionState();
+        }
+    }
+
+    /// <summary>Restores a map's exact native selection without reading pose data or replacing the inspection owner.</summary>
+    /// <param name="domain">The domain returned by this source's native map preparation.</param>
+    /// <param name="target">An exact domain occurrence, or null to retain history while selecting nothing.</param>
+    /// <returns>Whether the still-current source accepted the selection; stale or foreign inputs do not mutate it.</returns>
+    internal bool TryRestoreInspection(InspectionDomain domain, InspectionTarget? target)
+    {
+        var inspection = RequireInspection();
+        ArgumentNullException.ThrowIfNull(domain);
+        // Do not refresh stale state here: rejected foreign or queued-cancellation commands have no mutation authority.
+        if (_current is not { } request || !IsInspectionSourceCurrent(request)) return false;
+        var previous = inspection.Snapshot();
+        _inspecting = true;
+        try
+        {
+            if (!IsInspectionSourceCurrent(request)) return false;
+            return inspection.TryRestore(request, domain, target);
+        }
+        finally
+        {
+            _inspecting = false;
             if (inspection.DiffersFrom(previous)) QueueInspectionState();
         }
     }
@@ -363,6 +525,24 @@ internal sealed class NativeSceneController : IAsyncDisposable
             throw new OperationCanceledException("A newer source or camera command superseded this appearance.");
         request.Viewport!.ResetPresentation();
         request.Playback!.SetAppearance(appearance);
+        QueueState();
+    }
+
+    /// <summary>Updates rasterization without rebinding camera input or touching the current sample and clock.</summary>
+    /// <param name="wireframe">Whether to display triangle edges.</param>
+    /// <remarks>The source and selection remain owned. Frame evidence expires until the requested fill
+    /// has actually drawn; an older camera command cannot overwrite the replacement appearance.</remarks>
+    internal void SetWireframe(bool wireframe)
+    {
+        var request = RequirePrepared();
+        var appearance = request.Playback!.Appearance;
+        if (appearance.Wireframe == wireframe) return;
+        var command = ++_cameraCommand;
+        InvalidateInspectionEvidence();
+        if (!IsCurrent(request) || command != _cameraCommand)
+            throw new OperationCanceledException("A newer source or appearance command superseded this fill mode.");
+        request.Viewport!.ResetPresentation();
+        request.Playback.SetAppearance(appearance.WithWireframe(wireframe));
         QueueState();
     }
 
@@ -677,6 +857,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         _notificationQueued = true;
         if (!_host.DispatcherQueue.TryEnqueue(() =>
             {
+                SynchronizeInspectionOutline();
                 _notificationQueued = false;
                 if (StateChanged is not { } handlers) return;
                 foreach (EventHandler handler in handlers.GetInvocationList())
@@ -687,11 +868,23 @@ internal sealed class NativeSceneController : IAsyncDisposable
             })) _notificationQueued = false;
     }
 
+    /// <summary>Copies the live source's existing selection to its renderer after native callbacks finish.</summary>
+    /// <remarks>Source retirement never touches an old renderer. Coalescing keeps this update outside
+    /// sampling and frame recording; selection changes invalidate a frame without restarting playback.</remarks>
+    private void SynchronizeInspectionOutline()
+    {
+        if (_current is not { } request || !IsInspectionSourceCurrent(request) ||
+            request.Playback is not { State: NativeViewportRenderState.Ready } playback) return;
+        try { playback.SetSelection(_inspection?.Snapshot().SelectedNodeIndex); }
+        catch (Exception failure) { _failure = failure; }
+    }
+
     /// <summary>Publishes shutdown before callbacks, retires all requests and drains outstanding operations.</summary>
     /// <returns>The same shutdown task, including any retained cleanup failure.</returns>
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
+        if (_capturing) throw new InvalidOperationException("Native scene retirement cannot reenter frame capture.");
         if (_shutdown is not null) return new ValueTask(_shutdown);
         _disposed = true;
         _cameraCommand++;
@@ -803,6 +996,30 @@ internal sealed class NativeSceneController : IAsyncDisposable
         return new NativeSceneCameraInputDomain(request);
     }
 
+    /// <summary>Creates visual surface queries tied to the exact prepared source.</summary>
+    internal ICameraCollisionProvider CreateGeometryCollisionProvider(float eyeHeight, float maximumStepHeight,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return new NativeSceneGeometryCollisionProvider(this, request, eyeHeight, maximumStepHeight,
+            maximumRayDistance, maximumTriangles, cancellationToken);
+    }
+
+    /// <summary>Borrows the current complete pose for a synchronous collision query on the owning UI thread.</summary>
+    /// <param name="request">Exact source that created the collision provider.</param>
+    /// <param name="cancellationToken">The current camera command cancellation.</param>
+    /// <returns>Borrowed geometry; the caller must not await, pump messages or retain it outside this query.</returns>
+    internal ScenePoseWorkspace GetCollisionPose(NativeSceneRequest request, CancellationToken cancellationToken)
+    {
+        VerifyAlive();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!IsCurrent(request) || request.Prepared is not { } prepared || request.Playback is null ||
+            _failure is not null || !prepared.Samples.HasSample)
+            throw new OperationCanceledException("The collision source is no longer current.", cancellationToken);
+        request.Token.ThrowIfCancellationRequested();
+        return prepared.Samples.Pose;
+    }
+
     /// <summary>Checks source and native owner identity without requiring a freshly presented camera.</summary>
     /// <param name="input">Registered input owner.</param>
     /// <param name="domain">Exact binding identities.</param>
@@ -843,7 +1060,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     internal bool TrySetCamera(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain, long binding,
         CameraNavigationState state)
     {
-        if (!input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
+        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
         var surface = domain.Session.Surface!;
         _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         var appearance = domain.Request.Playback!.Appearance.WithCamera(state.Pose, state.Lens);
@@ -887,7 +1104,12 @@ internal sealed class NativeSceneController : IAsyncDisposable
     }
 
     /// <summary>Rejects new commands after shutdown begins.</summary>
-    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
+    private void VerifyAlive()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_capturing) throw new InvalidOperationException("Native scene commands cannot overlap or reenter frame capture.");
+    }
 
     /// <summary>Requires the actual host's owning WinUI thread.</summary>
     private void VerifyAccess()

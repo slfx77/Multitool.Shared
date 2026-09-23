@@ -1,35 +1,51 @@
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Caching;
-using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Retains one source decoder until its bounded worker finishes.</summary>
-internal sealed class ThumbnailSession<TReference> : IDisposable where TReference : notnull
+internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
     private readonly CancellationTokenRegistration _sourceCancellation;
 
     /// <summary>Creates one cache and worker for a decoder captured from an exact source snapshot.</summary>
-    public ThumbnailSession(Func<TReference, int, CancellationToken, DecodedImage?> decode,
-        Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken)
+    /// <param name="decode">The source-owned thumbnail producer.</param>
+    /// <param name="work">The existing realization and publication pipeline.</param>
+    /// <param name="cancellationToken">Source replacement cancellation.</param>
+    /// <param name="maximumCacheEntries">Positive per-source resident entry limit.</param>
+    /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit.</param>
+    public ThumbnailSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
+        Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
     {
+        Cache = new(maximumCacheEntries, maximumCacheBytes, static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
         Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
             capacity: 512, discard: item => item.EndRequest(Identity));
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 
-    /// <summary>The adapter's decode-and-fit operation; null is an explicit unsupported or malformed image.</summary>
-    public Func<TReference, int, CancellationToken, DecodedImage?> Decode { get; }
+    /// <summary>The adapter's decode-and-fit operation, including immutable diagnostics; null is an unsupported or malformed result.</summary>
+    public Func<TReference, int, CancellationToken, ThumbnailContent?> Decode { get; }
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
     public object Identity { get; } = new();
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
-    /// <summary>The session's byte-bounded positive and negative image cache.</summary>
-    public BoundedLruCache<TReference, DecodedImage?> Cache { get; } = new(1024, 32L * 1024 * 1024,
-        static image => image?.Pixels.Length ?? 1);
+    /// <summary>The session's byte-bounded image and diagnostic cache, including negative results.</summary>
+    public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; }
     /// <summary>The token retired with this source snapshot.</summary>
     public CancellationToken Token => Worker.CancellationToken;
+
+    /// <summary>Requests cancellation and asynchronously drains work before releasing the captured decoder and cache.</summary>
+    /// <returns>Completion after the active callback and source-cancellation callback have returned.</returns>
+    /// <remarks>Cancellation callbacks execute synchronously. They must not wait for worker disposal or UI dispatch.</remarks>
+    public async ValueTask DisposeAsync()
+    {
+        Worker.Cancel();
+        await _sourceCancellation.DisposeAsync().ConfigureAwait(false);
+        await Worker.DisposeAsync().ConfigureAwait(false);
+        Cache.Clear();
+    }
 
     /// <summary>Drains work before releasing the captured decoder and cache.</summary>
     public void Dispose()

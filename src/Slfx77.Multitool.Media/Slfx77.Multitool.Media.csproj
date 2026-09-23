@@ -5,8 +5,12 @@
     <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" />
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../third_party/SharpGLTF/SharpGLTF.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../tools/vendor/gltf-validator/gltf-validator.json" LogicalName="Slfx77.Multitool.Media.Validation.gltf-validator.json" />
   </ItemGroup>
   <ItemGroup>
     <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"

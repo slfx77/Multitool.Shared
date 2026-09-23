@@ -1,20 +1,25 @@
+using System.Diagnostics;
 using System.Numerics;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Windows.Foundation;
 using Windows.System;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns one native scene view's explicit mouse orbit, pan, wheel and stationary-click classification.</summary>
+/// <summary>Owns one native scene view's camera commands, mouse gestures, keyboard motion and stationary-click classification.</summary>
 /// <remarks>All public members run on the view's UI thread. This owner borrows its view and source;
-/// it owns no renderer, source lease, frame clock or GPU resource. Bind observes an already adopted
+/// it owns no renderer, source lease, animation clock or GPU resource. Bind observes an already adopted
 /// camera without sampling. External appearance changes revoke the binding and require explicit rebinding.
-/// Keyboard, touch, inertia, fly/walk, collision and inspection are outside this mouse policy.</remarks>
+/// Movement ticks run only while the native viewport has input focus. Walk borrows an explicit collision
+/// provider; camera motion never changes animation selection, sampling position or playback state.</remarks>
 public sealed class NativeSceneCameraInput : IDisposable
 {
     private readonly NativeSceneView _view;
@@ -24,6 +29,12 @@ public sealed class NativeSceneCameraInput : IDisposable
     private NativeSceneCameraInputDomain? _domain;
     private object _clickContextAuthority = new();
     private CameraNavigationState? _state;
+    private CameraMotionState? _motion;
+    private ICameraCollisionProvider? _collision;
+    private readonly HashSet<VirtualKey> _heldKeys = [];
+    private DispatcherQueueTimer? _motionTimer;
+    private long _motionTimestamp;
+    private float _perspectiveFieldOfView;
     private NativeSceneCameraGesture? _gesture;
     private SwapChainPanel? _capturePanel;
     private Pointer? _capturePointer;
@@ -60,6 +71,12 @@ public sealed class NativeSceneCameraInput : IDisposable
     public CameraNavigationState? State { get { VerifyAccess(); return IsBound ? _state : null; } }
     /// <summary>Gets whether an uncanceled exact source/native binding exists, including while temporarily hidden.</summary>
     public bool IsBound { get { VerifyAccess(); return _domain is { } domain && IsBindingCurrent(domain, _binding); } }
+    /// <summary>Gets the exact input generation for controls that retain a binding across queued callbacks.</summary>
+    public long BindingIdentity { get { VerifyAccess(); return _binding; } }
+    /// <summary>Gets the current navigation mode; an unbound owner reports Orbit.</summary>
+    public CameraMotionMode Mode { get { VerifyAccess(); return IsBound ? _motion!.Mode : CameraMotionMode.Orbit; } }
+    /// <summary>Gets whether the exact current source supplies actual ground queries for walking and jumping.</summary>
+    public bool CanWalk { get { VerifyAccess(); return IsBound && CameraMotion.CanUseMode(CameraMotionMode.Walk, _collision); } }
     /// <summary>Gets the last input, observer or cleanup error; a later successful explicit Bind clears it.</summary>
     public Exception? Failure { get { VerifyAccess(); return _failure ?? Volatile.Read(ref _cancellationDispatchFailure); } }
     /// <summary>Reports queued input state after ownership mutations; subscriber errors are contained and retained.</summary>
@@ -70,13 +87,53 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Observes an adopted exact camera and installs handlers without changing appearance or sample revision.</summary>
     /// <param name="state">Navigation pivot/limits whose pose and lens exactly match the current appearance.</param>
     /// <param name="sourceCancellation">Optional additional binding lifetime; cancellation is checked before every input.</param>
+    /// <remarks>The compatibility overload uses classic-unit movement defaults; adapters with different units
+    /// must use the explicit motion-options overload before exposing Fly or Walk.</remarks>
     /// <exception cref="ArgumentException">The camera, fixed-up basis or polar interval does not match this policy.</exception>
     /// <exception cref="OperationCanceledException">Cancellation or a newer command supersedes the binding.</exception>
     /// <exception cref="InvalidOperationException">No adopted domain exists or prior cleanup is still executing.</exception>
-    public void Bind(CameraNavigationState state, CancellationToken sourceCancellation = default)
+    public void Bind(CameraNavigationState state, CancellationToken sourceCancellation = default) =>
+        Bind(state, new CameraMotionOptions(_options.WorldUp), sourceCancellation: sourceCancellation);
+
+    /// <summary>Observes an adopted camera with explicit movement units and a borrowed source-bound collision provider.</summary>
+    /// <param name="state">Navigation pivot and limits exactly matching the adopted appearance.</param>
+    /// <param name="motionOptions">Movement units, speeds and physics using the same world up as mouse navigation.</param>
+    /// <param name="collision">Optional actual geometry queries; no floor or horizontal collision is inferred.</param>
+    /// <param name="sourceCancellation">Additional exact binding lifetime, observed by keys, gestures and ticks.</param>
+    /// <exception cref="ArgumentException">Camera, axes or polar limits do not match the adopted input policy.</exception>
+    /// <exception cref="InvalidOperationException">The view is unavailable or prior native cleanup remains pending.</exception>
+    public void Bind(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision = null, CancellationToken sourceCancellation = default) =>
+        BindCore(state, motionOptions, collision, CameraMotionMode.Orbit, preserveCamera: false, sourceCancellation);
+
+    /// <summary>Rebinds a previously captured valid camera, including named poles, after a source recomposition.</summary>
+    /// <param name="state">The exact camera captured from this input owner before replacement.</param>
+    /// <param name="motionOptions">Movement distances and speeds in the replacement source's explicit units.</param>
+    /// <param name="collision">The newly source-bound geometry provider.</param>
+    /// <param name="mode">The captured mode, admitted against the replacement provider.</param>
+    /// <param name="sourceCancellation">The replacement selection/source lifetime.</param>
+    /// <remarks>Only the initial orbit-axis and polar restrictions are skipped for this already valid camera.
+    /// Exact appearance, source, frame, thread and capability checks remain; held input and vertical velocity reset.</remarks>
+    internal void BindPreserved(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision, CameraMotionMode mode, CancellationToken sourceCancellation) =>
+        BindCore(state, motionOptions, collision, mode, preserveCamera: true, sourceCancellation);
+
+    /// <summary>Admits one source-bound input state through the same native ownership and subscription path.</summary>
+    /// <param name="state">The camera that must exactly match the newly adopted appearance.</param>
+    /// <param name="motionOptions">Validated explicit world-up and movement policy.</param>
+    /// <param name="collision">Optional collision capabilities belonging to the current native source.</param>
+    /// <param name="mode">The requested initial mode; ordinary new sources always request orbit.</param>
+    /// <param name="preserveCamera">True only when restoring this owner's previously valid named or interactive camera.</param>
+    /// <param name="sourceCancellation">The exact binding cancellation.</param>
+    private void BindCore(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision, CameraMotionMode mode, bool preserveCamera, CancellationToken sourceCancellation)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(motionOptions);
+        if (Vector3.Distance(motionOptions.WorldUp, _options.WorldUp) > 0.000001f)
+            throw new ArgumentException("Movement and mouse navigation must use the same world up.", nameof(motionOptions));
+        var motion = CameraMotion.Create(motionOptions, mode, collision);
         _controller.AdvanceCameraInputCommand(this);
         var binding = RevokeBinding();
         DrainCleanup();
@@ -86,15 +143,21 @@ public sealed class NativeSceneCameraInput : IDisposable
         var appearance = _controller.GetCameraAppearance(this, domain);
         if (!SameCamera(state.Pose, state.Lens, appearance.Camera, appearance.Lens))
             throw new ArgumentException("The navigation camera must exactly match the adopted appearance.", nameof(state));
-        var fixedPose = CameraPose.LookAt(state.Pose.Position, state.Pivot, _options.WorldUp);
-        if (fixedPose.Right != state.Pose.Right || fixedPose.Up != state.Pose.Up)
-            throw new ArgumentException("The navigation basis must use the configured fixed world up.", nameof(state));
-        var polar = Polar(state);
-        if (polar < _options.MinimumPolarAngle || polar > _options.MaximumPolarAngle)
-            throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
+        if (!preserveCamera)
+        {
+            var fixedPose = CameraPose.LookAt(state.Pose.Position, state.Pivot, _options.WorldUp);
+            if (fixedPose.Right != state.Pose.Right || fixedPose.Up != state.Pose.Up)
+                throw new ArgumentException("The navigation basis must use the configured fixed world up.", nameof(state));
+            var polar = Polar(state);
+            if (polar < _options.MinimumPolarAngle || polar > _options.MaximumPolarAngle)
+                throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
+        }
         if (domain.Session.Surface is { } surface) _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         _domain = domain;
         _state = state;
+        _motion = motion;
+        _collision = collision;
+        _perspectiveFieldOfView = state.Lens.IsPerspective ? state.Lens.VerticalExtent : MathF.PI / 3;
         _sourceCancellation = sourceCancellation;
         _retiringSubscriptions = false;
         try
@@ -112,6 +175,95 @@ public sealed class NativeSceneCameraInput : IDisposable
             catch (Exception cleanup) { throw new AggregateException(failure, cleanup); }
             throw;
         }
+    }
+
+    /// <summary>Changes interaction mode without changing the current camera or animation playback.</summary>
+    /// <param name="mode">Orbit, fly, or walk when the bound provider supplies ground queries.</param>
+    public void SetMode(CameraMotionMode mode)
+    {
+        var domain = BeginCameraCommand();
+        var binding = _binding;
+        var previous = _motion!;
+        var motion = CameraMotion.ChangeMode(previous, mode, _collision);
+        RequireCurrent(domain, binding);
+        if (!ReferenceEquals(_motion, previous)) throw new OperationCanceledException("A newer mode command superseded this command.");
+        _motion = motion;
+        RefreshMotionTimer(domain, binding);
+        QueueState();
+    }
+
+    /// <summary>Switches projection at the current pivot-plane scale without changing the sampled scene.</summary>
+    /// <param name="projection">Perspective or orthographic projection.</param>
+    public void SetProjection(CameraProjection projection)
+    {
+        var domain = BeginCameraCommand();
+        PublishCamera(domain, _binding, CameraViewCommands.SetProjection(_state!, projection, _perspectiveFieldOfView));
+    }
+
+    /// <summary>Applies a named orientation, including exact pole views and orthographic isometric/trimetric presets.</summary>
+    /// <param name="view">Orientation relative to the adapter's explicit document front and fixed world up.</param>
+    public void SetNamedView(CameraNamedView view)
+    {
+        var domain = BeginCameraCommand();
+        PublishCamera(domain, _binding, CameraViewCommands.SetView(_state!, view, _options.WorldUp, _options.NamedViewFront));
+    }
+
+    /// <summary>Frames the current coherent pose bounds without resampling animation or replacing its clock.</summary>
+    public void Frame()
+    {
+        var domain = BeginCameraCommand();
+        var binding = _binding;
+        var bounds = ScenePoseBounds.Measure(domain.Request.Prepared!.Samples.Pose, _sourceCancellation)
+            ?? throw new InvalidOperationException("The current scene has no finite geometry to frame.");
+        RequireCurrent(domain, binding);
+        var surface = domain.Session.Surface ?? throw new InvalidOperationException("The viewport has no current surface.");
+        PublishCamera(domain, binding, CameraViewCommands.Frame(_state!, bounds,
+            (float)surface.PixelWidth / surface.PixelHeight, _state!.Limits.MinimumDistance));
+    }
+
+    /// <summary>Applies current-domain map focus through the existing camera command owner, preserving height and lens.</summary>
+    /// <param name="focus">The retained source-bound map center and optional selected placement.</param>
+    /// <param name="coordinates">The current adapter's explicit world/cell/plane declaration.</param>
+    /// <returns>False for stale input, a different frame, an inactive surface or an unrepresentable translation.</returns>
+    internal bool TryRestoreMapFocus(MapFocus focus, MapCoordinateSpace coordinates)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(focus);
+        ArgumentNullException.ThrowIfNull(coordinates);
+        if (_domain is not { } original || !IsBindingCurrent(original, _binding) ||
+            !_controller.CanNavigate(this, original) || _state is not { } previous) return false;
+        var inspection = _view.Inspection;
+        if (inspection.Domain is not { } domain ||
+            !focus.TryApplyToCamera(domain, coordinates, previous, out var candidate)) return false;
+        var input = BeginCameraCommand();
+        if (!ReferenceEquals(input, original) || !ReferenceEquals(previous, _state) ||
+            !ReferenceEquals(domain, _view.Inspection.Domain)) return false;
+        PublishCamera(input, _binding, candidate);
+        return ReferenceEquals(_state, candidate);
+    }
+
+    /// <summary>Retires transient input before admitting a command against the same active source and native surface.</summary>
+    /// <returns>The exact source/native domain retained through the command.</returns>
+    private NativeSceneCameraInputDomain BeginCameraCommand()
+    {
+        VerifyAlive();
+        if (_domain is not { } domain || !IsBindingCurrent(domain, _binding) || !_controller.CanNavigate(this, domain))
+            throw new InvalidOperationException("Camera commands require an active bound native viewport.");
+        var binding = _binding;
+        CancelMotion();
+        CancelGesture();
+        DrainCleanup();
+        RequireCurrent(domain, binding);
+        if (_motion is { Mode: CameraMotionMode.Walk } motion)
+        {
+            var reset = CameraMotion.ChangeMode(CameraMotion.ChangeMode(motion, CameraMotionMode.Orbit),
+                CameraMotionMode.Walk, _collision);
+            RequireCurrent(domain, binding);
+            if (!ReferenceEquals(_motion, motion)) throw new OperationCanceledException("A newer camera command superseded this command.");
+            _motion = reset;
+        }
+        if (HasPendingCleanup) throw new InvalidOperationException("Camera input cleanup remains pending.");
+        return domain;
     }
 
     /// <summary>Revokes input admission before releasing capture and native subscriptions; cleanup failure remains retryable.</summary>
@@ -175,7 +327,7 @@ public sealed class NativeSceneCameraInput : IDisposable
         try
         {
             if (clearBinding) RevokeBinding();
-            else { _clickContextAuthority = new object(); CancelGesture(); }
+            else { _clickContextAuthority = new object(); CancelMotion(); CancelGesture(); }
             DrainCleanup();
             QueueState();
         }
@@ -190,9 +342,12 @@ public sealed class NativeSceneCameraInput : IDisposable
         ++_binding;
         _domain = null;
         _state = null;
+        _motion = null;
+        _collision = null;
         _sourceCancellation = default;
         _retiringSubscriptions = true;
         CancelGesture();
+        CancelMotion();
         _controller.UpdateCameraInputRetention(this);
         return _binding;
     }
@@ -211,6 +366,25 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void InstallHandlers(NativeSceneCameraInputDomain domain, long binding, CancellationToken token)
     {
         var panel = domain.Panel;
+        var timer = _view.DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(16);
+        timer.IsRepeating = true;
+        _motionTimer = timer;
+        TypedEventHandler<DispatcherQueueTimer, object> tick = (_, _) =>
+        { if (OwnsSubscription(domain, binding)) OnMotionTick(domain, binding); };
+        KeyEventHandler keyDown = (sender, args) =>
+        { if (OwnsSubscription(domain, binding)) OnKeyDown(sender, args, domain, binding); };
+        KeyEventHandler keyUp = (_, args) =>
+        { if (OwnsSubscription(domain, binding)) OnKeyUp(args, domain, binding); };
+        RoutedEventHandler lostFocus = (_, _) =>
+        { if (OwnsSubscription(domain, binding)) RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false)); };
+        RoutedEventHandler gotFocus = (_, _) =>
+        { if (OwnsSubscription(domain, binding)) OnMotionFocus(domain, binding); };
+        Install(() => timer.Tick += tick, () => { timer.Stop(); timer.Tick -= tick; }, domain, binding);
+        Install(() => domain.Viewport.KeyDown += keyDown, () => domain.Viewport.KeyDown -= keyDown, domain, binding);
+        Install(() => domain.Viewport.KeyUp += keyUp, () => domain.Viewport.KeyUp -= keyUp, domain, binding);
+        Install(() => domain.Viewport.LostFocus += lostFocus, () => domain.Viewport.LostFocus -= lostFocus, domain, binding);
+        Install(() => domain.Viewport.GotFocus += gotFocus, () => domain.Viewport.GotFocus -= gotFocus, domain, binding);
         var pressed = BindPointerHandler(OnPointerPressed, domain, binding);
         var moved = BindPointerHandler(OnPointerMoved, domain, binding);
         var released = BindPointerHandler(OnPointerReleased, domain, binding);
@@ -396,13 +570,14 @@ public sealed class NativeSceneCameraInput : IDisposable
             { InvalidateForLifecycle(clearBinding: false); return; }
             if (!Inside(point.Position, domain.Panel.ActualWidth, domain.Panel.ActualHeight)) return;
             var pan = button != 1;
-            if (_options.SwapPanWithControlOrShift &&
+            if (Mode == CameraMotionMode.Orbit && _options.SwapPanWithControlOrShift &&
                 (args.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0) pan = !pan;
             var gesture = new NativeSceneCameraGesture(domain, _binding, args.Pointer.PointerId, button, pan,
                 point.Position, _controller.CameraCommand);
             _gesture = gesture;
             args.Handled = true;
             domain.Viewport.Focus(FocusState.Pointer);
+            RefreshMotionTimer(domain, binding);
             if (!GestureCurrent(gesture))
             {
                 if (ReferenceEquals(_gesture, gesture)) CancelGesture();
@@ -445,11 +620,20 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (!gesture.Dragged) return;
             var dx = x - gesture.Last.X; var dy = y - gesture.Last.Y;
             var state = _state!;
+            if (_motion!.Mode != CameraMotionMode.Orbit && !gesture.Pan)
+            {
+                AdvanceMotion(gesture.Domain, gesture.Binding, new CameraMotionInput(Vector3.Zero,
+                    new Vector2((float)(_options.OrbitRadiansPerHeight * dx / gesture.Height),
+                        (float)(-_options.OrbitRadiansPerHeight * dy / gesture.Height))), 0);
+                if (GestureCurrent(gesture)) gesture.Last = point.Position;
+                return;
+            }
             var candidate = gesture.Pan
                 ? CameraNavigation.Pan(state, new Vector2((float)(dx * gesture.PixelWidth / gesture.Width),
                     (float)(dy * gesture.PixelHeight / gesture.Height)), gesture.PixelWidth, gesture.PixelHeight)
                 : Orbit(state, dx, dy, gesture.Height);
-            CommitCamera(gesture.Domain, gesture.Binding, candidate);
+            if (gesture.Pan && IsPole(state)) PublishCamera(gesture.Domain, gesture.Binding, candidate);
+            else CommitCamera(gesture.Domain, gesture.Binding, candidate);
             if (GestureCurrent(gesture)) gesture.Last = point.Position;
         }
         catch (Exception failure) { FailGesture(failure, gesture.Binding); }
@@ -465,8 +649,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         var yaw = -_options.OrbitRadiansPerHeight * dx / height;
         if (!double.IsFinite(yaw) || !float.IsFinite((float)yaw)) throw new ArithmeticException("Orbit yaw is unrepresentable.");
-        var yawed = CameraNavigation.OrbitWithUpHint(state,
-            Quaternion.CreateFromAxisAngle(_options.WorldUp, (float)yaw), _options.WorldUp);
+        var yawRotation = Quaternion.CreateFromAxisAngle(_options.WorldUp, (float)yaw);
+        var yawed = IsPole(state)
+            ? CameraNavigation.Orbit(state, yawRotation)
+            : CameraNavigation.OrbitWithUpHint(state, yawRotation, _options.WorldUp);
         var polar = Polar(yawed);
         var desired = polar - _options.OrbitRadiansPerHeight * dy / height;
         if (!double.IsFinite(desired)) throw new ArithmeticException("Orbit elevation is unrepresentable.");
@@ -498,8 +684,181 @@ public sealed class NativeSceneCameraInput : IDisposable
         candidate = new CameraNavigationState(candidate.Pose.Position, candidate.Pivot, _options.WorldUp,
             candidate.Lens, candidate.Limits);
         candidate = AdmitPolar(candidate);
-        if (_controller.TrySetCamera(this, domain, binding, candidate)) { _state = candidate; QueueState(); }
+        PublishCamera(domain, binding, candidate);
     }
+
+    /// <summary>Publishes a complete camera through the existing appearance owner without touching playback.</summary>
+    /// <param name="domain">Exact current source/native domain.</param>
+    /// <param name="binding">Original input generation.</param>
+    /// <param name="candidate">Validated camera, including the explicit roll of named pole views.</param>
+    private void PublishCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
+    {
+        if (ReferenceEquals(candidate, _state)) return;
+        if (_controller.TrySetCamera(this, domain, binding, candidate))
+        {
+            _state = candidate;
+            if (candidate.Lens.IsPerspective) _perspectiveFieldOfView = candidate.Lens.VerticalExtent;
+            QueueState();
+        }
+    }
+
+    /// <summary>Detects named pole views outside the ordinary fixed-up mouse interval.</summary>
+    /// <param name="state">The current valid camera, possibly using an explicit pole roll.</param>
+    /// <returns>Whether pan/dolly must preserve the supplied basis and orbit must first leave the pole.</returns>
+    private bool IsPole(CameraNavigationState state)
+    {
+        var angle = Polar(state);
+        return angle < _options.MinimumPolarAngle || angle > _options.MaximumPolarAngle;
+    }
+
+    /// <summary>Clears admitted keys before stopping their private movement scheduler.</summary>
+    private void CancelMotion()
+    {
+        _heldKeys.Clear();
+        _motionTimestamp = 0;
+        _motionTimer?.Stop();
+    }
+
+    /// <summary>Checks real focus in this viewport and the foreground native window before admitting keys or ticks.</summary>
+    /// <param name="domain">Exact panel whose containing window must own foreground input.</param>
+    /// <returns>Whether text fields, other panes and background windows cannot consume movement here.</returns>
+    private static bool HasMotionFocus(NativeSceneCameraInputDomain domain)
+    {
+        var root = domain.Panel.XamlRoot;
+        if (root is null || !NativeSceneCameraFocus.IsForeground(root)) return false;
+        var focused = FocusManager.GetFocusedElement(root);
+        return ReferenceEquals(focused, domain.Panel) || ReferenceEquals(focused, domain.Viewport);
+    }
+
+    /// <summary>Starts movement only for held flight keys or supported active walking; focus departure stops it.</summary>
+    /// <param name="domain">Original native/source binding.</param>
+    /// <param name="binding">Exact generation that owns the timer.</param>
+    private void RefreshMotionTimer(NativeSceneCameraInputDomain domain, long binding)
+    {
+        if (!IsBindingCurrent(domain, binding) || HasPendingCleanup || !_controller.CanNavigate(this, domain) ||
+            !HasMotionFocus(domain) || _motion is null || _motion.Mode == CameraMotionMode.Orbit ||
+            (_motion.Mode == CameraMotionMode.Fly && _heldKeys.Count == 0))
+        {
+            CancelMotion();
+            return;
+        }
+        if (_motionTimer is { IsRunning: false } timer)
+        {
+            _motionTimestamp = Stopwatch.GetTimestamp();
+            timer.Start();
+        }
+    }
+
+    /// <summary>Contains focus-triggered scheduler failures before they can escape a native event callback.</summary>
+    /// <param name="domain">Original focus subscription domain.</param>
+    /// <param name="binding">Original binding generation.</param>
+    private void OnMotionFocus(NativeSceneCameraInputDomain domain, long binding)
+    {
+        try { RefreshMotionTimer(domain, binding); }
+        catch (Exception failure) { FailGesture(failure, binding); }
+    }
+
+    /// <summary>Admits movement keys only from the current focused native viewport, retaining physical key identity.</summary>
+    /// <param name="sender">The viewport that owns the routed handler.</param>
+    /// <param name="args">Actual routed key press; repeats do not reset motion time.</param>
+    /// <param name="domain">Original subscription domain.</param>
+    /// <param name="binding">Original input generation.</param>
+    private void OnKeyDown(object sender, KeyRoutedEventArgs args, NativeSceneCameraInputDomain domain, long binding)
+    {
+        try
+        {
+            if (!ReferenceEquals(sender, domain.Viewport) || !IsBindingCurrent(domain, binding) ||
+                HasPendingCleanup || !_controller.CanNavigate(this, domain) || !HasMotionFocus(domain)) return;
+            if (args.Key is VirtualKey.Home or VirtualKey.R) { args.Handled = true; Frame(); return; }
+            if (args.Key == VirtualKey.Escape)
+            {
+                args.Handled = true;
+                InvalidateForLifecycle(clearBinding: false);
+                return;
+            }
+            if (_motion!.Mode == CameraMotionMode.Orbit || !IsMovementKey(args.Key)) return;
+            if (args.Key == VirtualKey.Space && _motion.Mode != CameraMotionMode.Walk) return;
+            args.Handled = true;
+            _heldKeys.Add(args.Key);
+            RefreshMotionTimer(domain, binding);
+        }
+        catch (Exception failure) { FailGesture(failure, binding); }
+    }
+
+    /// <summary>Removes only an admitted key, preventing unrelated key releases from controlling another pane.</summary>
+    /// <param name="args">Actual key release.</param>
+    /// <param name="domain">Original native/source domain.</param>
+    /// <param name="binding">Original input generation.</param>
+    private void OnKeyUp(KeyRoutedEventArgs args, NativeSceneCameraInputDomain domain, long binding)
+    {
+        try
+        {
+            if (!_heldKeys.Remove(args.Key)) return;
+            args.Handled = true;
+            RefreshMotionTimer(domain, binding);
+        }
+        catch (Exception failure) { FailGesture(failure, binding); }
+    }
+
+    /// <summary>Integrates one monotonic movement tick independently of the native animation clock.</summary>
+    /// <param name="domain">Original scheduler source/native domain.</param>
+    /// <param name="binding">Original scheduler generation.</param>
+    private void OnMotionTick(NativeSceneCameraInputDomain domain, long binding)
+    {
+        try
+        {
+            if (!IsBindingCurrent(domain, binding) || HasPendingCleanup || !_controller.CanNavigate(this, domain) ||
+                !HasMotionFocus(domain))
+            {
+                InvalidateForLifecycle(clearBinding: false);
+                return;
+            }
+            // A release outside the panel may never route here; do not keep a stale physical key held.
+            _heldKeys.RemoveWhere(static key => !NativeSceneCameraFocus.IsKeyDown(key));
+            if (_motion!.Mode == CameraMotionMode.Orbit || (_motion.Mode == CameraMotionMode.Fly && _heldKeys.Count == 0))
+            { CancelMotion(); return; }
+            var now = Stopwatch.GetTimestamp();
+            var elapsed = (float)Stopwatch.GetElapsedTime(_motionTimestamp, now).TotalSeconds;
+            _motionTimestamp = now;
+            var movement = new Vector3(KeyAxis(VirtualKey.D, VirtualKey.A),
+                KeyAxis(VirtualKey.E, VirtualKey.Q), KeyAxis(VirtualKey.W, VirtualKey.S));
+            AdvanceMotion(domain, binding, new CameraMotionInput(movement, Vector2.Zero,
+                boost: _heldKeys.Contains(VirtualKey.Shift), slow: _heldKeys.Contains(VirtualKey.Control),
+                jump: _heldKeys.Contains(VirtualKey.Space)), elapsed);
+        }
+        catch (Exception failure) { FailGesture(failure, binding); }
+    }
+
+    /// <summary>Samples portable movement and publishes only if collision callbacks preserved the original camera authority.</summary>
+    /// <param name="domain">Exact source/native owner borrowed by collision queries.</param>
+    /// <param name="binding">Original input generation.</param>
+    /// <param name="input">One already classified motion command.</param>
+    /// <param name="seconds">Elapsed monotonic seconds; zero applies mouse look or speed changes without translation.</param>
+    private void AdvanceMotion(NativeSceneCameraInputDomain domain, long binding, CameraMotionInput input, float seconds)
+    {
+        var camera = _state!;
+        var motion = _motion!;
+        var command = _controller.CameraCommand;
+        var result = CameraMotion.Advance(camera, motion, input, seconds, _collision, _sourceCancellation);
+        if (!IsBindingCurrent(domain, binding) || !_controller.CanNavigate(this, domain) ||
+            !ReferenceEquals(_state, camera) || !ReferenceEquals(_motion, motion) || command != _controller.CameraCommand) return;
+        PublishCamera(domain, binding, result.Camera);
+        if (IsBindingCurrent(domain, binding) && ReferenceEquals(_state, result.Camera))
+            _motion = result.Motion;
+    }
+
+    /// <summary>Computes one signed axis from admitted keys; diagonal normalization belongs to portable motion.</summary>
+    /// <param name="positive">Key that adds one unit.</param>
+    /// <param name="negative">Key that subtracts one unit.</param>
+    /// <returns>Minus one, zero or one.</returns>
+    private int KeyAxis(VirtualKey positive, VirtualKey negative) =>
+        (_heldKeys.Contains(positive) ? 1 : 0) - (_heldKeys.Contains(negative) ? 1 : 0);
+
+    /// <summary>Lists the existing Bethesda movement and modifier keys without capturing arbitrary text input.</summary>
+    /// <param name="key">Actual native virtual key.</param>
+    /// <returns>Whether it participates in shared movement.</returns>
+    private static bool IsMovementKey(VirtualKey key) => key is VirtualKey.W or VirtualKey.A or VirtualKey.S or VirtualKey.D or
+        VirtualKey.Q or VirtualKey.E or VirtualKey.Shift or VirtualKey.Control or VirtualKey.Space;
 
     /// <summary>Retains an admitted camera or selects only an immediate Float32 eye neighbor satisfying all exact bounds.</summary>
     /// <param name="candidate">A fully constructed fixed-up camera whose original eye defines displacement ranking.</param>
@@ -578,8 +937,16 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (point.Properties.IsHorizontalMouseWheel || point.Properties.MouseWheelDelta == 0 ||
                 !Inside(point.Position, domain.Panel.ActualWidth, domain.Panel.ActualHeight)) return;
             args.Handled = true;
+            if (_motion!.Mode != CameraMotionMode.Orbit)
+            {
+                AdvanceMotion(domain, binding, new CameraMotionInput(Vector3.Zero, Vector2.Zero,
+                    point.Properties.MouseWheelDelta / 120f), 0);
+                return;
+            }
             var factor = Math.Pow(_options.WheelFactorPerDetent, point.Properties.MouseWheelDelta / 120d);
-            CommitCamera(domain, _binding, CameraNavigation.Dolly(_state!, factor));
+            var candidate = CameraNavigation.Dolly(_state!, factor);
+            if (IsPole(_state!)) PublishCamera(domain, binding, candidate);
+            else CommitCamera(domain, binding, candidate);
         }
         catch (Exception failure) { FailGesture(failure, binding); }
     }
@@ -683,7 +1050,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         if (_domain is not { } domain) return;
         if (!IsBindingCurrent(domain, _binding)) RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: true));
-        else if (!_controller.CanNavigate(this, domain) && _gesture is not null)
+        else if (!_controller.CanNavigate(this, domain) && (_gesture is not null || _motionTimer?.IsRunning == true))
             RunPlatformCallback(() => InvalidateForLifecycle(clearBinding: false));
     }
 
@@ -743,7 +1110,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="binding">Original command generation; a newer gesture is never canceled by the old failure.</param>
     private void FailGesture(Exception failure, long binding)
     {
-        if (_binding == binding) CancelGesture();
+        if (_binding == binding) { CancelMotion(); CancelGesture(); }
         try { DrainCleanup(); }
         catch (Exception cleanup) { failure = new AggregateException(failure, cleanup); }
         RecordFailure(failure);

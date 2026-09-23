@@ -22,6 +22,28 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneAppearanceTests
 {
+    /// <summary>Camera movement retains wireframe and its material settings until an explicit fill change.</summary>
+    [Fact]
+    public void WireframeSurvivesCameraChangesAndFlowsIntoRenderParameters()
+    {
+        var solid = Appearance();
+        var wireframe = solid.WithWireframe(true);
+        var moved = wireframe.WithCamera(new CameraPose(new Vector3(4, 5, 6), -Vector3.UnitZ,
+            Vector3.UnitY), CameraLens.Orthographic(3, 0.1f, 100));
+        var parameters = moved.CreateParameters(moved.CreateFrame(1.5f), 0.25f);
+
+        Assert.False(solid.Wireframe);
+        Assert.True(parameters.Wireframe);
+        Assert.Equal(0.25f, parameters.BackgroundAlpha);
+        Assert.Equal(solid.Background, moved.Background);
+        Assert.Equal(solid.Ambient, moved.Ambient);
+        Assert.Equal(solid.LightDirection, moved.LightDirection);
+        var filled = moved.WithWireframe(false);
+        Assert.False(filled.CreateParameters(filled.CreateFrame(1.5f)).Wireframe);
+        Assert.Same(moved.Camera, filled.Camera);
+        Assert.Same(moved.Lens, filled.Lens);
+    }
+
     private static CameraPose Pose() => new(new Vector3(0f, 0f, -5f), Vector3.UnitZ, Vector3.UnitY);
 
     private static CameraLens Lens() => CameraLens.Perspective(1f, 0.1f, 100f);

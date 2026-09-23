@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 
@@ -7,7 +8,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Keeps one view's bounded source-domain selection without owning pose or native resources.</summary>
 /// <remarks>The controller serializes every call and clears the source reference before retirement callbacks.
-/// Provider requests borrow positions only inside Query; no workspace, ray request or callback is retained.</remarks>
+/// Queries borrow the current pose and staged renderer synchronously; no vertex buffers or native owners escape.</remarks>
 internal sealed class NativeSceneInspectionState
 {
     private readonly object _sourceIdentity = new();
@@ -15,8 +16,9 @@ internal sealed class NativeSceneInspectionState
     private readonly InspectionSelection _selection;
     private NativeSceneRequest? _request;
     private SceneTriangleInspectionProvider? _provider;
+    private ScenePresentationWorkspace? _presentation;
 
-    /// <summary>Allocates only bounded history and retains the explicit geometric provider limits.</summary>
+    /// <summary>Allocates only bounded history and retains the explicit source-mapping limits.</summary>
     /// <param name="limits">Exact preparation, scan and result bounds.</param>
     /// <param name="historyCapacity">Maximum retained previous targets.</param>
     internal NativeSceneInspectionState(SceneTriangleInspectionLimits limits, int historyCapacity)
@@ -27,7 +29,7 @@ internal sealed class NativeSceneInspectionState
         _selection = new InspectionSelection(historyCapacity, Math.Max(1, limits.MaximumResults));
     }
 
-    /// <summary>Gets the last applied geometric context, containing no source/native owner or pose reference.</summary>
+    /// <summary>Gets the last applied native click context, containing no source/native owner or pose reference.</summary>
     internal NativeSceneCameraClickEventArgs? EvidenceClick { get; private set; }
 
     /// <summary>Copies current target and original-node identity without exposing the mutable controller.</summary>
@@ -49,12 +51,13 @@ internal sealed class NativeSceneInspectionState
         _selection.Bind(null);
         EvidenceClick = null;
         _provider = null;
+        _presentation = null;
         _request = request;
         return changed;
     }
 
     /// <summary>Expires query evidence while retaining stable target/history for the same source.</summary>
-    /// <returns>Whether public geometric evidence changed.</returns>
+    /// <returns>Whether public hit evidence changed.</returns>
     internal bool InvalidateEvidence()
     {
         var changed = _selection.CurrentResult is not null;
@@ -63,31 +66,86 @@ internal sealed class NativeSceneInspectionState
         return changed;
     }
 
-    /// <summary>Prepares the stable mapping lazily and completes a callback-free synchronous geometric read.</summary>
+    /// <summary>Prepares the one stable node mapping and optional rendering corrections for this source.</summary>
+    /// <param name="request">Exact source already validated by the native controller.</param>
+    /// <param name="pose">Borrowed current layout; the provider retains only its immutable mapping.</param>
+    /// <param name="cancellationToken">Combined source and caller cancellation.</param>
+    /// <exception cref="OperationCanceledException">The source changed or preparation was canceled.</exception>
+    internal void EnsureProvider(NativeSceneRequest request, ScenePoseWorkspace pose, CancellationToken cancellationToken)
+    {
+        if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_provider is not null) return;
+        var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
+            cancellationToken);
+        ScenePresentationWorkspace? presentation = null;
+        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
+            presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        _selection.Bind(provider.Domain);
+        _provider = provider;
+        _presentation = presentation;
+    }
+
+    /// <summary>Copies a bounded map using the same node targets and current rendering corrections as native inspection.</summary>
+    /// <param name="request">The current source owner, borrowed for this synchronous operation.</param>
+    /// <param name="pose">The coherent active pose, never retained by the returned map.</param>
+    /// <param name="coordinates">Explicit adapter-supplied world, units and axes.</param>
+    /// <param name="camera">The actual current appearance at the physical surface aspect.</param>
+    /// <param name="cancellationToken">Cancellation during mapping, correction and bounded projection.</param>
+    /// <returns>Owned projected bounds and exact immutable inspection targets.</returns>
+    internal ScenePlanMapPresentation CreatePlanMap(NativeSceneRequest request, ScenePoseWorkspace pose,
+        MapCoordinateSpace coordinates, CameraFrame camera, CancellationToken cancellationToken)
+    {
+        EnsureProvider(request, pose, cancellationToken);
+        if (_presentation is null)
+            return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, cancellationToken);
+        _presentation.Update(pose, camera, cancellationToken);
+        return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, _presentation, cancellationToken);
+    }
+
+    /// <summary>Restores an exact current-domain target without inventing geometric hit evidence.</summary>
+    /// <param name="request">The current native source owner.</param>
+    /// <param name="domain">The exact mapping retained by the source's map.</param>
+    /// <param name="target">The selected source occurrence, or null to select nothing while preserving history.</param>
+    /// <returns>False for a replaced, canceled or foreign mapping before changing selection.</returns>
+    internal bool TryRestore(NativeSceneRequest request, InspectionDomain domain, InspectionTarget? target)
+    {
+        if (!ReferenceEquals(_request, request) || request.Token.IsCancellationRequested ||
+            !ReferenceEquals(domain, _selection.Domain) ||
+            (target is not null && !ReferenceEquals(target.Domain, domain))) return false;
+        _selection.Select(target);
+        EvidenceClick = null;
+        return true;
+    }
+
+    /// <summary>Prepares the stable mapping and queries actual raster coverage without changing the displayed frame.</summary>
     /// <param name="request">Exact source already validated by the native controller.</param>
     /// <param name="pose">Borrowed active position workspace.</param>
     /// <param name="poseVersion">Local version captured with the acknowledged complete pair.</param>
     /// <param name="camera">Actual acknowledged camera.</param>
     /// <param name="position">Accepted normalized release coordinates.</param>
-    /// <param name="faces">Explicit world-winding geometric policy.</param>
+    /// <param name="faces">Additional world-winding restriction after material culling.</param>
+    /// <param name="width">Acknowledged physical surface width, rechecked by the controller after querying.</param>
+    /// <param name="height">Acknowledged physical surface height.</param>
     /// <param name="cancellationToken">Combined source and caller cancellation.</param>
     /// <returns>Privately owned scalar results, with no borrowed vertex memory.</returns>
     internal IReadOnlyList<InspectionResult> Query(NativeSceneRequest request, ScenePoseWorkspace pose,
         long poseVersion, CameraFrame camera, Vector2 position, InspectionTriangleFaces faces,
-        CancellationToken cancellationToken)
+        uint width, uint height, CancellationToken cancellationToken)
     {
-        if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
-        cancellationToken.ThrowIfCancellationRequested();
-        if (_provider is null)
-        {
-            var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
-                cancellationToken);
-            _selection.Bind(provider.Domain);
-            _provider = provider;
-        }
-        var query = new SceneTriangleInspectionRequest(_provider.Domain, pose, poseVersion,
-            camera.CreateRay(position), faces);
-        return _provider.Query(query, cancellationToken);
+        EnsureProvider(request, pose, cancellationToken);
+        _presentation?.Update(pose, camera, cancellationToken);
+        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
+        var provider = _provider!;
+        var location = new SceneInspectionLocation(position, width, height);
+        var candidates = SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
+        var pixels = request.Playback!.Inspect(candidates, location, faces, cancellationToken);
+        var results = SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, camera,
+            location, _limits.MaximumResults, cancellationToken);
+        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
+        return results;
     }
 
     /// <summary>Applies an already completed batch using the existing cancellation and evidence semantics.</summary>

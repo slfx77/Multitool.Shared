@@ -10,23 +10,39 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class SceneMatrixExportFidelityTests
 {
     /// <summary>Matrix-only clips do not create invalid empty standard animations or lose shear and singular scale.</summary>
+    /// <param name="policy">The exact authored interpolation policy.</param>
+    /// <param name="expectedPolicy">Its declared matrix-protocol identifier.</param>
+    /// <param name="intent">Viewer preservation or explicit matrix-sidecar interchange.</param>
     [Theory]
-    [InlineData(SceneMatrixInterpolation.PreviousKey, "STEP_PREVIOUS")]
-    [InlineData(SceneMatrixInterpolation.NextKey, "STEP_NEXT")]
-    [InlineData(SceneMatrixInterpolation.LinearClamped, "LINEAR_CLAMPED")]
-    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END")]
-    public void MatrixOnlyClipRetainsExactBinaryMatricesAndPolicy(SceneMatrixInterpolation policy, string expectedPolicy)
+    [InlineData(SceneMatrixInterpolation.PreviousKey, "STEP_PREVIOUS", GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.NextKey, "STEP_NEXT", GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.LinearClamped, "LINEAR_CLAMPED", GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END", GltfExportIntent.Viewer)]
+    [InlineData(SceneMatrixInterpolation.PreviousKey, "STEP_PREVIOUS", GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.NextKey, "STEP_NEXT", GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.LinearClamped, "LINEAR_CLAMPED", GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END", GltfExportIntent.InterchangeWithMatrixSidecar)]
+    public void MatrixOnlyClipRetainsExactBinaryMatricesAndPolicy(SceneMatrixInterpolation policy, string expectedPolicy,
+        GltfExportIntent intent)
     {
-        var source = Fixture(policy, mixed: false);
-        var model = RoundTrip(source);
+        var source = Fixture(policy, mixed: false, portableRest: intent != GltfExportIntent.Viewer);
+        var model = RoundTrip(source, intent);
         Assert.Empty(model.LogicalAnimations);
-        Assert.Equal(Matrix4x4.Identity, model.LogicalNodes[0].LocalMatrix);
-        var restMatrices = model.Extras!["multitoolNodeMatrices"]!;
-        Assert.Equal(1, restMatrices["version"]!.GetValue<int>());
-        var rest = Assert.Single(restMatrices["nodes"]!.AsArray())!;
-        Assert.Equal(0, rest["node"]!.GetValue<int>());
-        Assert.Equal(new float[] { 1, 3, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 7, 0, 0, 1 },
-            rest["matrix"]!.AsArray().Select(static component => component!.GetValue<float>()));
+        if (intent == GltfExportIntent.Viewer)
+        {
+            Assert.Equal(Matrix4x4.Identity, model.LogicalNodes[0].LocalMatrix);
+            var restMatrices = model.Extras!["multitoolNodeMatrices"]!;
+            Assert.Equal(1, restMatrices["version"]!.GetValue<int>());
+            var rest = Assert.Single(restMatrices["nodes"]!.AsArray())!;
+            Assert.Equal(0, rest["node"]!.GetValue<int>());
+            Assert.Equal(new float[] { 1, 3, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 7, 0, 0, 1 },
+                rest["matrix"]!.AsArray().Select(static component => component!.GetValue<float>()));
+        }
+        else
+        {
+            Assert.Equal(Matrix4x4.CreateTranslation(7, -3, 2), model.LogicalNodes[0].LocalMatrix);
+            Assert.Null(model.Extras!["multitoolNodeMatrices"]);
+        }
         var extension = model.Extras!["multitoolMatrixAnimations"]!;
         Assert.Equal(1, extension["version"]!.GetValue<int>());
         var clip = Assert.Single(extension["clips"]!.AsArray())!;
@@ -47,10 +63,14 @@ public sealed class SceneMatrixExportFidelityTests
     }
 
     /// <summary>Source clip indices remain distinct from actual standard animation indices when labels repeat.</summary>
-    [Fact]
-    public void MixedClipsRetainSourceAndStandardIndexAssociations()
+    /// <param name="intent">The explicit matrix-capable export policy.</param>
+    [Theory]
+    [InlineData(GltfExportIntent.Viewer)]
+    [InlineData(GltfExportIntent.InterchangeWithMatrixSidecar)]
+    public void MixedClipsRetainSourceAndStandardIndexAssociations(GltfExportIntent intent)
     {
-        var model = RoundTrip(Fixture(SceneMatrixInterpolation.LinearClamped, mixed: true));
+        var model = RoundTrip(Fixture(SceneMatrixInterpolation.LinearClamped, mixed: true,
+            portableRest: intent != GltfExportIntent.Viewer), intent);
         Assert.Equal(2, model.LogicalAnimations.Count);
         var clips = model.Extras!["multitoolMatrixAnimations"]!["clips"]!.AsArray();
         Assert.Equal(2, clips.Count);
@@ -65,8 +85,50 @@ public sealed class SceneMatrixExportFidelityTests
             model.LogicalNodes[1].GetLocalTransform(model.LogicalAnimations[1], 3).Matrix));
     }
 
+    /// <summary>Matrix-sidecar interchange never hides a nonportable rest transform behind an identity node.</summary>
+    /// <param name="withAnimation">Whether the scene also carries a full matrix animation.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MatrixSidecarInterchangeRejectsNonportableRestTransforms(bool withAnimation)
+    {
+        var source = Fixture(SceneMatrixInterpolation.PreviousKey, mixed: false);
+        if (!withAnimation)
+            source = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes);
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
+            GltfExportIntent.InterchangeWithMatrixSidecar, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
+            GltfExportIntent.Interchange, TestContext.Current.CancellationToken));
+        Assert.Equal(3, source.Nodes[0].LocalTransform.M12);
+        Assert.Equal(7, source.Nodes[0].LocalTransform.M41);
+    }
+
+    /// <summary>Appending the explicit mode preserves existing values, unknown-intent rejection and cancellation.</summary>
+    [Fact]
+    public void IntentValuesAndCancellationRemainExplicit()
+    {
+        Assert.Equal(0, (int)GltfExportIntent.Viewer);
+        Assert.Equal(1, (int)GltfExportIntent.Interchange);
+        Assert.Equal(2, (int)GltfExportIntent.InterchangeWithMatrixSidecar);
+        var source = Fixture(SceneMatrixInterpolation.LinearClamped, mixed: true, portableRest: true);
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGltfBuilder.Build(source, (GltfExportIntent)99,
+            TestContext.Current.CancellationToken));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => SceneGltfBuilder.Build(source,
+            GltfExportIntent.InterchangeWithMatrixSidecar, canceled.Token));
+        var graph = SceneGltfBuilder.Build(source, GltfExportIntent.InterchangeWithMatrixSidecar,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(GltfExportIntent.InterchangeWithMatrixSidecar, graph.Intent);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GltfDocument(graph.Model, "fixture", "unknown", (GltfExportIntent)99));
+    }
+
     /// <summary>Matrix geometry includes a shear and a singular negative scale that cannot safely be decomposed.</summary>
-    private static SceneDocument Fixture(SceneMatrixInterpolation policy, bool mixed)
+    /// <param name="policy">The exact matrix interpolation policy.</param>
+    /// <param name="mixed">Whether to interleave matrix-only, standard-only and mixed clips with duplicate names.</param>
+    /// <param name="portableRest">Whether the bind pose fits standard glTF while the animation still contains shear.</param>
+    /// <returns>A scene carrying independently authored matrix and optional standard animation channels.</returns>
+    private static SceneDocument Fixture(SceneMatrixInterpolation policy, bool mixed, bool portableRest = false)
     {
         var first = Matrix4x4.Identity;
         first.M12 = 3; first.M41 = 7;
@@ -80,10 +142,14 @@ public sealed class SceneMatrixExportFidelityTests
                new SceneAnimation("same", [], transformTracks: [transform], matrixTracks: [matrix])]
             : [firstClip];
         return new SceneDocument("fixture", "matrix", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", first), new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [], animations: clips);
+            [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : first),
+             new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [], animations: clips);
     }
 
     /// <summary>All assertions inspect the actual binary graph after parsing.</summary>
-    private static ModelRoot RoundTrip(SceneDocument source) => ModelRoot.ParseGLB(GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
+    /// <param name="source">The authored fixture.</param>
+    /// <param name="intent">The explicit matrix-capable export intent.</param>
+    /// <returns>The re-read GLB graph, including embedded sidecar accessors.</returns>
+    private static ModelRoot RoundTrip(SceneDocument source, GltfExportIntent intent) => ModelRoot.ParseGLB(GltfExporter.Encode(
+        SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
 }

@@ -6,6 +6,16 @@ The [direct pose evaluator](scene-pose.md) consumes the same owned document with
 
 ## Preserved data
 
+`SceneMaterial.EmissiveStrength` is a finite nonnegative scalar, defaulting to one,
+applied after the bounded linear `EmissiveFactor` and decoded emissive texture.
+Zero and HDR values are retained without folding them into RGB or clamping them.
+GLB import/export uses
+[`KHR_materials_emissive_strength`](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_emissive_strength);
+default-one output omits the extension. Unlit materials cannot carry the extension.
+Additive interchange and native-presentation copies preserve the scalar. Native
+material admission rejects nondefault strengths until renderer support and parity
+are implemented; a portable material contract does not imply rendering support.
+
 Scenes, nodes, meshes, images, samplers, materials, and animation targets use explicit indices. Names are labels and may repeat. The builder retains child-before-parent node order, hierarchy, local matrices, shared mesh instances, coincident vertices, exact triangle indices, and original encoded PNG bytes. Separate image and sampler identities allow one image to be sampled differently by two materials. Colors explicitly select normalized byte, normalized unsigned short, or floating-point components. Scoped JSON metadata is copied independently of the source.
 
 Morph tracks identify an exact node and carry complete key-major weight vectors, including more than eight targets. Each mesh instance can have its own times. Linear, previous-key step, and cubic spline interpolation are explicit. Cubic keys retain incoming derivative, value, and outgoing derivative in that order. Constructors own their input buffers; exporters cannot mutate parser arrays. The builder does not infer frame rates or join animation by mesh names.
@@ -35,7 +45,9 @@ For a matrix-only static node, the writer tests the pinned `MatrixCheck.LocalTra
 | `multitoolNodeMatrices` | `{ "version": 1, "nodes": [{ "node": 7, "matrix": [16 authored components] }] }`. `node` is the exact logical node index. The standard node carries no replacement transform; the matrix is its preserved local rest transform. |
 | `multitoolMatrixAnimations` | `{ "version": 1, "clips": [{ "clip": 2, "name": "label", "duration": 5, "animation": 1, "tracks": [{ "node": 7, "input": 4, "output": 5, "interpolation": "STEP_NEXT" }] }] }`. `clip` is the exact source clip index. Optional `animation` identifies the standard animation containing that clip's portable channels; a matrix-only clip omits it and creates no invalid empty standard animation. Optional clip `extras` retains source metadata. |
 
-Each matrix-animation `input` references a FLOAT SCALAR accessor containing source seconds; `output` references a FLOAT MAT4 accessor with one complete local matrix per key. Components are written in `Matrix4x4` field order, M11 through M44, matching glTF's column-major representation of the equivalent column-vector transform. Binary values use little-endian single precision. Interpolation identifiers are exactly `STEP_PREVIOUS`, `STEP_NEXT`, `LINEAR_CLAMPED`, and `LINEAR_EXTRAPOLATED_END`; duration is authored when supplied, otherwise the latest time across all channels in that clip. Reserved-key collisions fail rather than overwrite source metadata.
+Each matrix-animation `input` references a FLOAT SCALAR accessor containing source seconds; `output` references a FLOAT MAT4 accessor with one complete local matrix per key. Components are written in `Matrix4x4` field order, M11 through M44, matching glTF's column-major representation of the equivalent column-vector transform. Binary values use little-endian single precision. Interpolation identifiers are `STEP_PREVIOUS`, `STEP_NEXT`, `LINEAR_CLAMPED`, `LINEAR_EXTRAPOLATED_END`, and `GRANNY2_QUADRATIC`; clip duration is authored when supplied, otherwise the latest time across all channels in that clip. Reserved-key collisions fail rather than overwrite source metadata.
+
+`GRANNY2_QUADRATIC` additionally requires a finite nonnegative per-track `curveDuration` in seconds. Zero uses the final source knot. This source duration determines the terminal virtual knot even without control-index cycling; it is independent of the owning clip's playback duration. Knots remain finite and nondecreasing, including negative and repeated values. Controls are retained without linear resampling, and overflow fails explicitly. Other policies reject `curveDuration`, retaining their original four-field declarations. The version remains 1; readers that do not know the policy must reject it. The adapted coefficient calculation retains its [MIT notice](../src/Slfx77.Multitool.Core/Models/NOTICE.md).
 
 These are application protocols stored in `extras`, not registered glTF extensions enforced by `extensionsRequired`. A future compatible viewer must detect them, restore the exact local rest matrix before hierarchy and skin evaluation, apply the selected full-matrix curve as a local-transform replacement, and restore rest state when switching away from a clip that drives that node. It must use source clip/node indices rather than names, retain independent portable channels and authored durations, and reject unsupported protocol versions or policies. A generic viewer may ignore these extras and display an incomplete pose. No generic-viewer fidelity or completed shared playback implementation is claimed.
 

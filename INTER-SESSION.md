@@ -22,6 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 23, 2026
 
+- **Owner directive: keep main checkouts current for code review.** Foundation is
+  integrating the accumulated committed implementation branch into Shared main
+  and promoting the active AWE checkpoint into its main checkout. Local uncommitted
+  changes and the current ownership/licensing decisions are preserved. No BMT
+  checkout, index, branch or pin will be moved; the Bethesda session should keep
+  its own main checkout reviewable through its coordinated handoff. This changes
+  the previous practice of leaving current source only in implementation worktrees.
+  Current runtime is committed at 093f91c (test-only followup 1a0f8f7); 67 focused
+  media checks and the native gallery Release build pass. Further focused native
+  lifecycle checks remain in progress; no .NET jobs overlap.
+
+- **Active scope: Windows-first fallback during actual playback and decoded track selection.**
+  Foundation reserves Core/Media/MediaInputOwner plus its lease helper/tests;
+  Media/Playback/FfmpegMediaDecoder and associated track admission, exact
+  decoder/transport-unavailable classification and focused fixtures; WinUI/Playback/
+  PreparedMediaInput, WindowsFirstMediaInput and NativeMediaSession fallback and
+  track-failure lifecycle helpers. Work remains in media-process-v1; AWE retains
+  bf2df55 / pin 5b9fa7e until deliberate adoption. Existing source ownership and
+  the native player stay authoritative. Unknown codecs may reach app providers;
+  malformed/IO/cancellation failures must not silently fall through. No BMT source
+  or pin changes, public operations, backup generations or concurrent .NET jobs.
+
 - **Windows-first decoder fallback and AWE Archive adoption are integrated.**
   Shared runtime `5b9fa7e` adds IMediaDecoderProvider/MediaDecoderInput, ordered
   owning DecodedMediaProviderChain, optional installed FfmpegDecoderProvider,

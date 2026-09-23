@@ -41,11 +41,13 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-        <TextBlock x:Name="StatusMessage"
-                   TextWrapping="Wrap" Visibility="Collapsed"
-                   Style="{ThemeResource CaptionTextBlockStyle}"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                   AutomationProperties.AutomationId="Application.Status" />
+            <TextBlock x:Name="StatusMessage"
+                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                       IsTextSelectionEnabled="True" Visibility="Collapsed"
+                       ToolTipService.ToolTip="{Binding Text, ElementName=StatusMessage}"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       AutomationProperties.AutomationId="Application.Status" />
             <StackPanel x:Name="ProgressPanel" Grid.Column="1" Orientation="Horizontal"
                         Spacing="8" VerticalAlignment="Center" Visibility="Collapsed">
                 <TextBlock x:Name="ProgressLabel" VerticalAlignment="Center"

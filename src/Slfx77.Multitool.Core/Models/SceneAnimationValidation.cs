@@ -12,10 +12,18 @@ internal static class SceneAnimationValidation
     /// <param name="cancellationToken">Cancellation observed throughout channel and key traversal.</param>
     internal static void Validate(SceneDocument document, int[] targetCounts, CancellationToken cancellationToken)
     {
+        var hasFlipbook = false;
+        foreach (var node in document.Nodes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            hasFlipbook |= node.Presentation?.Flipbook is not null;
+        }
         foreach (var animation in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0)
+            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
+                animation.TransformBases.Count == 0 &&
+                !(hasFlipbook && animation.DurationSeconds is > 0))
                 Fail("Animation clips require at least one channel.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
                 Fail("An authored clip duration must be finite and nonnegative.");
@@ -53,6 +61,18 @@ internal static class SceneAnimationValidation
                 cancellationToken.ThrowIfCancellationRequested();
                 if (matrixNodes.Contains(node)) Fail("A clip cannot drive both a full matrix and a transform component on one node.");
             }
+            var basisNodes = new HashSet<int>();
+            foreach (var basis in animation.TransformBases)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RequireIndex(basis.NodeIndex, document.Nodes.Count, "transform basis node");
+                if (!basisNodes.Add(basis.NodeIndex)) Fail("A clip cannot repeat a node's transform basis.");
+                if (document.Nodes[basis.NodeIndex].LocalTrs is null)
+                    Fail("Transform bases require explicit authored base components; matrix decomposition is not implicit.");
+                if (!IsFiniteAffine(basis.PostTransform)) Fail("Transform bases must be finite and affine.");
+                if (matrixNodes.Contains(basis.NodeIndex))
+                    Fail("A clip cannot drive both a full matrix and a transform basis on one node.");
+            }
         }
     }
 
@@ -62,12 +82,34 @@ internal static class SceneAnimationValidation
     internal static void ValidateMatrixTrack(SceneMatrixTrack track, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
-        ValidateTimes(track.Times, false, cancellationToken);
+        if (!float.IsFinite(track.CurveDurationSeconds) || track.CurveDurationSeconds < 0 ||
+            (track.Interpolation != SceneMatrixInterpolation.QuadraticGranny2 && track.CurveDurationSeconds != 0))
+            Fail("Matrix curve duration must be finite and nonnegative, and zero outside Granny 2 quadratic interpolation.");
+        if (track.Interpolation is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd or
+            SceneMatrixInterpolation.QuadraticGranny2)
+            ValidateNativeMatrixTimes(track.Times, cancellationToken);
+        else
+            ValidateTimes(track.Times, false, cancellationToken);
         if (track.Matrices.Count != track.Times.Count) Fail("A matrix channel requires one complete matrix per key time.");
         foreach (var matrix in track.Matrices)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsFiniteAffine(matrix)) Fail("Matrix animation keys must be finite and affine.");
+        }
+    }
+
+    /// <summary>Preserves finite nondecreasing native knots, including repeated keys and times outside playback.</summary>
+    /// <param name="times">Source knots interpreted by next-key or native final-extrapolation policy.</param>
+    /// <param name="cancellationToken">Cancellation checked during key traversal.</param>
+    private static void ValidateNativeMatrixTimes(IReadOnlyList<float> times, CancellationToken cancellationToken)
+    {
+        if (times.Count == 0) Fail("Native matrix channels require at least one key.");
+        for (var index = 0; index < times.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var time = times[index];
+            if (!float.IsFinite(time) || (index > 0 && time < times[index - 1]))
+                Fail("Native matrix times must be finite and nondecreasing.");
         }
     }
 

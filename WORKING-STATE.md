@@ -24,7 +24,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active work: Windows-first streamed codec fallback
+## Active work: runtime codec fallback and track selection
+
+**Main checkout policy:** completed checkpoints must be visible in the main
+Shared/application checkout for owner review. Accumulated Shared and active AWE
+worktree commits are being integrated now, preserving local changes and existing
+licensing decisions. The parallel Bethesda session owns its own checkout/pin.
+
+Shared implementation 093f91c and test-only followup 1a0f8f7 are being merged
+into the main checkout for owner review. AWE main promotion preserves original
+source in ordinary Git history before adopting the existing completed checkpoint.
+No BMT paths or pins are being edited.
+
+- Core MediaInputOwner/MediaInputLease keep the same prepared file and source lease
+  alive across native-to-decoded replacement. Final-reference cleanup remains ordered.
+- Shared FFmpeg now verifies alternate tracks with bounded sequential admission,
+  supports coordinated selection changes on a stable source timeline, and preserves
+  unknown duration when container timing does not establish an elapsed span.
+- Exact missing-decoder diagnostics for recognized unknown codecs reach application
+  providers. Required transport absence is separate; malformed data and cleanup,
+  cancellation and operational failures remain failures.
+- NativeMediaSession observes the actual playback item's selected-track support and
+  recovers structured unsupported failures using its normal replacement path.
+  PreparedMediaInput acquires a fallback lease before native retirement, preserves
+  waveform configuration, and does not register another fallback on decoded input.
+  Native play intent/position come from the existing player; pane departure and
+  source cancellation prevent stale restoration. Structured terminal errors remain
+  available beside the compatible text event.
+- All 94 selected portable checks pass: 67 media at 093f91c and 27 Core at
+  1a0f8f7. Actual FFmpeg fixtures cover unknown codecs, all-track admission,
+  exact frame/PCM timestamps, alternate selection, cancellation and final duration.
+- The Release gallery build and all 71 native checks pass at 1a0f8f7. Late codec
+  errors are explicitly injected after real Windows opening; real FFmpeg decoding,
+  replacement, exact input retention, duplicate/stale rejection, pane departure,
+  source cancellation and normal cleanup are observed. Peak native private memory
+  was about 174 MiB. This does not claim real codec removal or broad A/V sync.
+- Receipts: CodecRecoveryMediaBuild01/MediaTests01, CodecRecoveryCoreBuild01/
+  CoreTests01, CodecRecoveryGalleryBuild01 and CodecRecoveryNative01 under the
+  existing TestOutput/archive-waveform-20260914 folder. All jobs are terminal.
+  Two scoped diagnostics (CancellationToken position and one unconsumed test
+  ValueTask) are repaired in the main merge. AWE main exact-pin build is next.
+- Native alternate-track controls and selection preservation across bridge
+  replacement, FFmpeg waveform/poster provider reuse, actual Archive interaction,
+  richer seek/playback continuity and broader platform/release acceptance remain
+  open. Shared implements decoder selection; that alone does not complete GUI
+  track selection or application codec registration.
+
+## Previous verified checkpoint: Windows-first streamed codec fallback
 
 Shared implementation `738062c`, fixture/diagnostic repair `938e8de`, and final
 metadata integration `5b9fa7e` implement Windows-first playback admission followed

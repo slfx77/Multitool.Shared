@@ -1,0 +1,237 @@
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Audio;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests;
+
+/// <summary>Verifies normalized PCM session timestamps, seek results and dependent source ownership.</summary>
+public sealed class PcmDecodedMediaDecoderTests
+{
+    /// <summary>Uneven stereo reads derive timestamps from absolute frame indexes instead of rounded chunk durations.</summary>
+    [Fact]
+    public async Task UnevenChunksRetainExactFrameTimelineAndChannelOrder()
+    {
+        var bytes = PcmWaveFixture.Container(
+            PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format(bits: 8, channels: 2, rate: 44100)),
+            PcmWaveFixture.Chunk("data", Enumerable.Repeat(new byte[] { 0, 255 }, 13).SelectMany(pair => pair).ToArray()));
+        using var stream = new PcmWaveTestStream(bytes) { MaximumReadBytes = 3 };
+        var source = await PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
+        var origin = TimeSpan.FromMilliseconds(250);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm-0", "pcm.u8", origin);
+        var chunks = new[] { (1, 0L, 0L), (3, 1L, 226L), (2, 4L, 907L), (7, 6L, 1360L) };
+        foreach (var (frames, start, ticks) in chunks)
+        {
+            var samples = new float[frames * 2];
+            var result = await decoder.ReadAudioAsync(samples, TestContext.Current.CancellationToken);
+            Assert.Equal(new DecodedAudioReadResult(start, frames, origin + TimeSpan.FromTicks(ticks)), result);
+            for (var index = 0; index < samples.Length; index += 2)
+            {
+                Assert.Equal(-1f, samples[index]);
+                Assert.Equal(127 / 128f, samples[index + 1]);
+            }
+        }
+        var end = await decoder.ReadAudioAsync(new float[2], TestContext.Current.CancellationToken);
+        Assert.Equal(new DecodedAudioReadResult(13, 0, origin + TimeSpan.FromTicks(2947)), end);
+        Assert.Equal(TimeSpan.FromTicks(2947), decoder.Description.Duration);
+        Assert.Equal(DecodedMediaSeekKind.Indexed, decoder.Description.SeekKind);
+        var track = Assert.Single(decoder.Description.Tracks);
+        Assert.Equal(DecodedMediaKind.Audio, track.Kind);
+        Assert.Equal("pcm-0", track.Id);
+        Assert.Equal("pcm.u8", track.Codec);
+        Assert.True(track.IsSupported);
+        Assert.Equal(new DecodedAudioFormat(44100, 2), track.Audio);
+    }
+
+    /// <summary>Positions above the exact-integer range of a double retain individual sample boundaries without input-sized allocation.</summary>
+    [Fact]
+    public async Task HighFrameIndexesRetainExactIntegerTimestamps()
+    {
+        const long start = 9_007_199_254_740_993;
+        using var stream = new PcmWaveTestStream(start + 3, (start, new byte[] { 0, 64, 128 }));
+        var source = new PcmStreamAudioSource(stream, 192000, 1, PcmSampleEncoding.Unsigned8, start + 3);
+        await source.SeekAsync(start, TestContext.Current.CancellationToken);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "high", "pcm.u8");
+        var first = new float[1];
+        Assert.Equal(new DecodedAudioReadResult(start, 1, TimeSpan.FromTicks(469_124_961_184_426_718)),
+            await decoder.ReadAudioAsync(first, TestContext.Current.CancellationToken));
+        Assert.Equal(-1f, first[0]);
+        var rest = new float[2];
+        Assert.Equal(new DecodedAudioReadResult(start + 1, 2, TimeSpan.FromTicks(469_124_961_184_426_770)),
+            await decoder.ReadAudioAsync(rest, TestContext.Current.CancellationToken));
+        Assert.Equal(new[] { -0.5f, 0f }, rest);
+        Assert.Equal(new DecodedAudioReadResult(start + 3, 0, TimeSpan.FromTicks(469_124_961_184_426_875)),
+            await decoder.ReadAudioAsync(first, TestContext.Current.CancellationToken));
+        Assert.Equal(3, stream.BytesRead);
+    }
+
+    /// <summary>Seek reports the frame actually reached on the original timeline and replay begins at the correct sample.</summary>
+    [Fact]
+    public async Task IndexedSeekReportsActualFrameAndSupportsReplay()
+    {
+        using var stream = new PcmWaveTestStream(new byte[] { 0, 64, 128, 192 });
+        var source = new PcmStreamAudioSource(stream, 48000, 1, PcmSampleEncoding.Unsigned8, 4);
+        var origin = TimeSpan.FromSeconds(7);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
+        var actual = await decoder.SeekAsync(new(origin + TimeSpan.FromTicks(417), decoder.Selection),
+            TestContext.Current.CancellationToken);
+        Assert.Equal(new DecodedMediaPosition(origin + TimeSpan.FromTicks(416), decoder.Selection), actual);
+        var sample = new float[1];
+        Assert.Equal(new DecodedAudioReadResult(2, 1, actual.Position),
+            await decoder.ReadAudioAsync(sample, TestContext.Current.CancellationToken));
+        Assert.Equal(0f, sample[0]);
+        Assert.Equal(origin, (await decoder.SeekAsync(new(origin, decoder.Selection),
+            TestContext.Current.CancellationToken)).Position);
+        Assert.Equal(new DecodedAudioReadResult(0, 1, origin),
+            await decoder.ReadAudioAsync(sample, TestContext.Current.CancellationToken));
+        Assert.Equal(-1f, sample[0]);
+    }
+
+    /// <summary>The exact advertised duration reaches EOF even when the final frame boundary lies between presentation ticks.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task AdvertisedDurationSeeksToExclusiveEnd(int frames)
+    {
+        using var stream = new PcmWaveTestStream(new byte[frames]);
+        var source = new PcmStreamAudioSource(stream, 48000, 1, PcmSampleEncoding.Unsigned8, frames);
+        var origin = TimeSpan.FromTicks(1000);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
+        var end = origin + decoder.Description.Duration!.Value;
+        Assert.Equal(new DecodedMediaPosition(end, decoder.Selection),
+            await decoder.SeekAsync(new(end, decoder.Selection), TestContext.Current.CancellationToken));
+        Assert.Equal(frames, source.FramePosition);
+        Assert.Equal(new DecodedAudioReadResult(frames, 0, end),
+            await decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken));
+        Assert.Equal(0, stream.BytesRead);
+    }
+
+    /// <summary>Absent video does not consume audio, and unsupported track changes fail without moving the PCM cursor.</summary>
+    [Fact]
+    public async Task AbsentVideoAndUnsupportedSelectionsDoNotConsumeAudio()
+    {
+        using var stream = new PcmWaveTestStream(new byte[] { 0, 128 });
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 2);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8");
+        Assert.Null(await decoder.ReadVideoAsync(TestContext.Current.CancellationToken));
+        Assert.Null(await decoder.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            decoder.ReadVideoAsync(new CancellationToken(true)).AsTask());
+        foreach (var selection in new[]
+        {
+            new DecodedMediaTrackSelection(null, "other"),
+            new DecodedMediaTrackSelection("video", "pcm"),
+            new DecodedMediaTrackSelection(null, null)
+        })
+            await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(
+                new(TimeSpan.Zero, selection), TestContext.Current.CancellationToken).AsTask());
+        Assert.Equal(0, source.FramePosition);
+        Assert.Equal(0, stream.ReadCalls);
+        var sample = new float[1];
+        Assert.Equal(new DecodedAudioReadResult(0, 1, TimeSpan.Zero),
+            await decoder.ReadAudioAsync(sample, TestContext.Current.CancellationToken));
+        Assert.Equal(-1f, sample[0]);
+    }
+
+    /// <summary>A forward-only source admits its unchanged initial position but rejects real seeking without consuming input.</summary>
+    [Fact]
+    public async Task ForwardOnlySourceRejectsRepositioning()
+    {
+        using var stream = new PcmWaveTestStream(new byte[] { 0, 128 }) { SupportsSeek = false };
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 2);
+        var origin = TimeSpan.FromSeconds(1);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
+        Assert.Equal(DecodedMediaSeekKind.None, decoder.Description.SeekKind);
+        Assert.Equal(origin, (await decoder.SeekAsync(new(origin, decoder.Selection),
+            TestContext.Current.CancellationToken)).Position);
+        await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(
+            new(origin + TimeSpan.FromSeconds(1), decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => decoder.SeekAsync(
+            new(origin - TimeSpan.FromTicks(1), decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+        Assert.Equal(0, stream.ReadCalls);
+        Assert.Equal(0, source.FramePosition);
+    }
+
+    /// <summary>Dependent leases remain alive until the real PCM source drains its active read and retires the input.</summary>
+    [Fact]
+    public async Task DependentOwnersRetireInOrderAfterSourceDrain()
+    {
+        var events = new List<string>();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var stream = new PcmDecodedDrainTestStream(new byte[] { 128 }, events) { BlockRead = true };
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 1);
+        var first = new PcmDecodedTestOwner("first-lease", events);
+        var second = new PcmDecodedTestOwner("second-lease", events);
+        await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", default, first, second);
+        var read = decoder.ReadAudioAsync(new float[1], cancellation.Token).AsTask();
+        Task? retirement = null;
+        try
+        {
+            await stream.ReadBlocked.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            retirement = decoder.DisposeAsync().AsTask();
+            Assert.False(retirement.IsCompleted);
+            Assert.Empty(events);
+            Assert.Equal(0, first.DisposeCalls);
+            Assert.Equal(0, second.DisposeCalls);
+            await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+                decoder.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
+        }
+        finally { stream.AllowRead.TrySetResult(); }
+        Assert.NotNull(retirement);
+        await retirement.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Assert.Collection(events, item => Assert.Equal("source", item),
+            item => Assert.Equal("first-lease", item), item => Assert.Equal("second-lease", item));
+        await decoder.DisposeAsync();
+        Assert.Equal(1, first.DisposeCalls);
+        Assert.Equal(1, second.DisposeCalls);
+        Assert.Equal(1, stream.DisposeAttempts);
+    }
+
+    /// <summary>A failed PCM retirement remains visible on every call and cannot release a still-dependent lease.</summary>
+    [Fact]
+    public async Task SourceRetirementFailureRetainsDependentOwners()
+    {
+        var events = new List<string>();
+        var failure = new IOException("Expected decoder input retirement failure.");
+        using var stream = new PcmDecodedDrainTestStream(new byte[] { 128 }, events) { DisposalFailure = failure };
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 1);
+        var owner = new PcmDecodedTestOwner("lease", events);
+        var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", default, owner);
+        var first = decoder.DisposeAsync().AsTask();
+        var second = decoder.DisposeAsync().AsTask();
+        Assert.Same(first, second);
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => first));
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => second));
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
+        Assert.Equal(0, owner.DisposeCalls);
+        Assert.Equal(1, stream.DisposeAttempts);
+        Assert.Equal("source", Assert.Single(events));
+        Assert.True(stream.CanRead);
+    }
+
+    /// <summary>Integer time conversion preserves known boundary values beyond floating-point exact integer precision.</summary>
+    [Theory]
+    [InlineData(1L, 48000, 208L)]
+    [InlineData(44101L, 44100, 10_000_226L)]
+    [InlineData(48001L, 48000, 10_000_208L)]
+    [InlineData(2_147_483_648L, 44100, 486_957_743_310L)]
+    [InlineData(9_007_199_254_740_993L, 192000, 469_124_961_184_426_718L)]
+    public void SampleTimesUseExactIntegerFrameBoundaries(long frames, int rate, long ticks) =>
+        Assert.Equal(TimeSpan.FromTicks(ticks), MediaSampleTime.FromFrames(frames, rate));
+
+    /// <summary>Time-to-frame conversion rounds elapsed time down explicitly and rejects invalid or overflowing ranges.</summary>
+    [Fact]
+    public void SampleTimeBoundsAndFlooringAreExplicit()
+    {
+        Assert.Equal(0, MediaSampleTime.ToFrame(TimeSpan.FromTicks(208), 48000));
+        Assert.Equal(1, MediaSampleTime.ToFrame(TimeSpan.FromTicks(209), 48000));
+        Assert.Equal(172_938_225_691_027, MediaSampleTime.ToFrame(TimeSpan.FromTicks(9_007_199_254_740_993), 192000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MediaSampleTime.FromFrames(-1, 48000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MediaSampleTime.FromFrames(1, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MediaSampleTime.ToFrame(TimeSpan.FromTicks(-1), 48000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MediaSampleTime.ToFrame(TimeSpan.Zero, 0));
+        Assert.Throws<OverflowException>(() => MediaSampleTime.FromFrames(long.MaxValue, 1));
+        Assert.Throws<OverflowException>(() => MediaSampleTime.ToFrame(TimeSpan.MaxValue, int.MaxValue));
+    }
+}

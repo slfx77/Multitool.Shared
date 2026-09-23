@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>One finite native scene camera and explicit linear lighting profile.</summary>
 /// <remarks>The caller keeps the world-to-clip matrix, eye and forward direction coherent.
 /// The matrix uses row-vector order and Direct3D's zero-to-one clip depth. Eye and forward
-/// are used only for transparent draw ordering, without altering source coordinates.</remarks>
+/// drive transparent ordering and view-dependent material lighting without altering source coordinates.</remarks>
 internal sealed class SceneRenderParameters
 {
     /// <summary>Uses one shared camera frame for both the actual clip transform and transparent depth ordering.</summary>
@@ -15,14 +15,18 @@ internal sealed class SceneRenderParameters
     /// <param name="lightDirection">Nonzero finite direction from a surface toward the light.</param>
     /// <param name="lightIntensity">Finite nonnegative directional intensity.</param>
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <param name="backgroundAlpha">Unit-interval clear alpha; ordinary viewport backgrounds remain opaque.</param>
+    /// <param name="wireframe">Draws triangle edges using their existing material instead of filled triangles.</param>
     internal SceneRenderParameters(CameraFrame camera, Vector3 background, Vector3 lightDirection,
-        float lightIntensity, Vector3 ambient)
+        float lightIntensity, Vector3 ambient, float backgroundAlpha = 1, bool wireframe = false)
         : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
-            camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient)
+            camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient,
+            backgroundAlpha, wireframe, camera.Lens.IsPerspective)
     {
+        Camera = camera;
     }
 
-    /// <summary>Validates and retains one complete camera, background and Lambert lighting sample.</summary>
+    /// <summary>Validates and retains one complete camera, background and explicit lighting sample.</summary>
     /// <param name="viewProjection">Finite world-to-clip matrix, already in row-vector multiplication order.</param>
     /// <param name="eye">Finite world-space eye used for transparent depth ordering.</param>
     /// <param name="forward">Nonzero finite world-space view direction, normalized here.</param>
@@ -30,9 +34,13 @@ internal sealed class SceneRenderParameters
     /// <param name="lightDirection">Nonzero finite direction from a surface toward the light, normalized here.</param>
     /// <param name="lightIntensity">Finite nonnegative directional light intensity.</param>
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
+    /// <param name="backgroundAlpha">Finite alpha in [0,1] for the cleared target.</param>
+    /// <param name="wireframe">Draws triangle edges without changing the material or transparent draw ordering.</param>
+    /// <param name="perspective">Whether material view direction comes from the eye rather than constant negative forward.</param>
     /// <exception cref="ArgumentOutOfRangeException">A matrix, direction, color or intensity is outside its stated domain.</exception>
     internal SceneRenderParameters(Matrix4x4 viewProjection, Vector3 eye, Vector3 forward,
-        Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient)
+        Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient,
+        float backgroundAlpha = 1, bool wireframe = false, bool perspective = true)
     {
         if (!Finite(viewProjection)) throw new ArgumentOutOfRangeException(nameof(viewProjection));
         if (!Finite(eye)) throw new ArgumentOutOfRangeException(nameof(eye));
@@ -43,22 +51,35 @@ internal sealed class SceneRenderParameters
             throw new ArgumentOutOfRangeException(nameof(lightIntensity));
         if (!Finite(ambient) || ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0)
             throw new ArgumentOutOfRangeException(nameof(ambient));
+        if (!float.IsFinite(backgroundAlpha) || backgroundAlpha < 0 || backgroundAlpha > 1)
+            throw new ArgumentOutOfRangeException(nameof(backgroundAlpha));
         ViewProjection = viewProjection;
         Eye = eye;
         Forward = Unit(forward, nameof(forward));
         Background = background;
+        BackgroundAlpha = backgroundAlpha;
+        Wireframe = wireframe;
+        IsPerspective = perspective;
         LightDirectionAndIntensity = new Vector4(Unit(lightDirection, nameof(lightDirection)), lightIntensity);
         Ambient = new Vector4(ambient, 0);
     }
 
     /// <summary>Gets the exact finite row-vector clip transform.</summary>
     internal Matrix4x4 ViewProjection { get; }
-    /// <summary>Gets the world-space eye for transparent draw ordering.</summary>
+    /// <summary>Gets the coherent camera basis required by view-dependent geometry, or null for legacy matrix-only callers.</summary>
+    internal CameraFrame? Camera { get; }
+    /// <summary>Gets the world-space eye for depth ordering and perspective reflectance.</summary>
     internal Vector3 Eye { get; }
     /// <summary>Gets a unit world-space forward direction for transparent draw ordering.</summary>
     internal Vector3 Forward { get; }
+    /// <summary>Gets whether reflectance uses the position-dependent eye direction.</summary>
+    internal bool IsPerspective { get; }
     /// <summary>Gets the explicit linear background RGB.</summary>
     internal Vector3 Background { get; }
+    /// <summary>Gets clear alpha, independently of viewport presentation's opaque composition policy.</summary>
+    internal float BackgroundAlpha { get; }
+    /// <summary>Gets whether material-bearing triangle edges replace filled triangles.</summary>
+    internal bool Wireframe { get; }
     /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
     internal Vector4 LightDirectionAndIntensity { get; }
     /// <summary>Gets nonnegative linear RGB ambient light; W is reserved.</summary>

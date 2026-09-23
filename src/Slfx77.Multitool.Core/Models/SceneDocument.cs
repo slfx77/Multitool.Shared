@@ -1,9 +1,13 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>An owned indexed scene snapshot retaining geometry, skins and authored animation channels.</summary>
-/// <remarks>Adapters must reject unsupported native capabilities before constructing this snapshot.</remarks>
+/// <remarks>Renderer capability admission remains separate from source diagnostics. Warnings describe
+/// incomplete source data without replacing scene geometry or claiming missing features are implemented.</remarks>
 public sealed class SceneDocument
 {
+    /// <summary>Maximum diagnostic rows retained by one scene, including lazy adapter enumerations.</summary>
+    public const int MaximumDiagnostics = 4096;
+
     /// <summary>Copies all root collections; child contracts and encoded images are already immutable snapshots.</summary>
     /// <param name="sourceFormat">A nonblank adapter-defined format identifier.</param>
     /// <param name="name">The document's display label.</param>
@@ -18,16 +22,18 @@ public sealed class SceneDocument
     /// <param name="sourceIdentity">An optional exact identity supplied by the adapter, without filename inference.</param>
     /// <param name="extrasJson">Optional object-shaped source metadata copied independently.</param>
     /// <param name="skins">Optional palettes with exact joint indices and authored inverse bind matrices.</param>
+    /// <param name="diagnostics">Optional incomplete-preview warnings, copied in adapter order with an explicit row limit.</param>
     /// <remarks>Construction owns the collections; <see cref="SceneValidation.Validate"/> checks their cross-references and numeric domains.</remarks>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     /// <exception cref="ArgumentException">The source identifier is blank, a collection contains null, or metadata is not an object.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The diagnostic row limit is exceeded; no partial collection is retained.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public SceneDocument(string sourceFormat, string name, IEnumerable<SceneDefinition> scenes,
         IEnumerable<SceneNode> nodes, IEnumerable<SceneMesh> meshes,
         IEnumerable<SceneMaterial>? materials = null, IEnumerable<SceneImage>? images = null,
         IEnumerable<SceneSampler>? samplers = null, IEnumerable<SceneAnimation>? animations = null,
         int defaultSceneIndex = 0, string? sourceIdentity = null, string? extrasJson = null,
-        IEnumerable<SceneSkin>? skins = null)
+        IEnumerable<SceneSkin>? skins = null, IEnumerable<SceneDiagnostic>? diagnostics = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceFormat);
         ArgumentNullException.ThrowIfNull(name);
@@ -41,6 +47,7 @@ public sealed class SceneDocument
         Samplers = SceneCollections.Copy(samplers ?? []);
         Animations = SceneCollections.Copy(animations ?? []);
         Skins = SceneCollections.Copy(skins ?? []);
+        Diagnostics = CopyDiagnostics(diagnostics);
         DefaultSceneIndex = defaultSceneIndex;
         SourceIdentity = sourceIdentity;
         ExtrasJson = SceneCollections.Extras(extrasJson);
@@ -68,8 +75,30 @@ public sealed class SceneDocument
     public IReadOnlyList<SceneAnimation> Animations { get; }
     /// <summary>Exact indexed skin palettes with authored inverse bind matrices.</summary>
     public IReadOnlyList<SceneSkin> Skins { get; }
+    /// <summary>Copied incomplete-preview warnings, independent of capability admission and indexed scene identities.</summary>
+    public IReadOnlyList<SceneDiagnostic> Diagnostics { get; }
     /// <summary>The initially selected scene index.</summary>
     public int DefaultSceneIndex { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
+
+    /// <summary>Snapshots at most the diagnostic budget and rejects null entries without silently truncating lazy sources.</summary>
+    /// <param name="diagnostics">Optional adapter warnings; null supplies an empty collection.</param>
+    /// <returns>An immutable ordered collection owned by this scene.</returns>
+    /// <exception cref="ArgumentException">A yielded diagnostic is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">More than the declared maximum number of rows is yielded.</exception>
+    /// <remarks>Enumeration stops at the first excessive entry, disposes its enumerator and propagates iterator failures.</remarks>
+    private static IReadOnlyList<SceneDiagnostic> CopyDiagnostics(IEnumerable<SceneDiagnostic>? diagnostics)
+    {
+        if (diagnostics is null) return Array.Empty<SceneDiagnostic>();
+        var copy = new List<SceneDiagnostic>();
+        foreach (var diagnostic in diagnostics)
+        {
+            if (copy.Count == MaximumDiagnostics)
+                throw new ArgumentOutOfRangeException(nameof(diagnostics), "The scene exceeds the diagnostic row limit.");
+            if (diagnostic is null) throw new ArgumentException("Scene diagnostics cannot contain null entries.", nameof(diagnostics));
+            copy.Add(diagnostic);
+        }
+        return copy.AsReadOnly();
+    }
 }

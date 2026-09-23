@@ -3,6 +3,9 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
@@ -11,14 +14,61 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 {
     private bool _broken;
     private bool _isRealized;
+    private bool _isChecked;
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
+    private MediaFileMetadata? _mediaMetadata;
+    private IReadOnlyList<DocumentText> _diagnostics = Array.Empty<DocumentText>();
+    private IStringCatalog _catalog = SharedStrings.Create();
+    private string _displayName = string.Empty;
 
-    /// <summary>The source's display label, retained independently of export selection.</summary>
-    public required string DisplayName { get; init; }
+    /// <summary>The source's display label, or the current-language expression supplied through <see cref="DisplayNameText"/>.</summary>
+    /// <remarks>The original required string remains the fallback when no expression is supplied. Neither value is a source identity.</remarks>
+    public required string DisplayName
+    {
+        get => DisplayNameText?.Resolve(_catalog) ?? _displayName;
+        init => _displayName = value;
+    }
+    /// <summary>An optional immutable name expression resolved by the tile's current display catalog.</summary>
+    /// <remarks>Language changes refresh this label without replacing artwork, source identity or selection.</remarks>
+    public DocumentText? DisplayNameText { get; init; }
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
+    /// <summary>Fuller metadata for the native list row; compact thumbnail captions remain independent.</summary>
+    public virtual string ListCaption => Caption;
+    /// <summary>Whether a realized thumbnail should request source artwork.</summary>
+    /// <remarks>Return false when artwork is intentionally unavailable; this is not a decoding failure.</remarks>
+    public virtual bool CanRequestThumbnail => true;
+    /// <summary>Whether this adapter exposes an export check independently of preview focus.</summary>
+    /// <remarks>Existing image and audio adapters remain unchecked presentations unless they opt in.</remarks>
+    public virtual bool CanCheck => false;
+    /// <summary>The adapter's export check, retained when the tile is filtered, recycled or changes layout.</summary>
+    /// <remarks>Override both accessors to forward an existing operation owner's check state; the gallery never selects a preview here.</remarks>
+    public virtual bool IsChecked
+    {
+        get => _isChecked;
+        set
+        {
+            if (_isChecked == value) return;
+            _isChecked = value;
+            NotifyCheckStateChanged();
+        }
+    }
+    /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
+    public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
+    public virtual string NoArtworkGlyph => "\uE91B";
+    /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
+    public virtual string Metadata => string.Join(Environment.NewLine,
+        new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
+    /// <summary>Full adapter metadata followed by current-language diagnostics for native tooltips and assistive technology.</summary>
+    public string PresentationMetadata => _diagnostics.Count == 0 ? Metadata : string.Join(Environment.NewLine,
+        new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_catalog))).Where(value => value.Length > 0));
+    /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
+    public IReadOnlyList<DocumentText> Diagnostics => _diagnostics;
+    /// <summary>Gets inspected metadata retained across bitmap recycling, until the source session changes.</summary>
+    public MediaFileMetadata? MediaMetadata => _mediaMetadata;
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
     /// <summary>Whether the provenance marker occupies space.</summary>
@@ -27,8 +77,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public ImageSource? Thumbnail => _thumbnail;
     /// <summary>Whether the tile should show a pending or failed image marker.</summary>
     public Visibility PlaceholderVisibility => _thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
-    /// <summary>The existing AWT pending and failed image glyphs.</summary>
-    public string PlaceholderGlyph => _broken ? "\uE783" : "\uE91B";
+    /// <summary>The format's artwork marker, or the existing AWT failure marker after a failed request.</summary>
+    public string PlaceholderGlyph => _broken ? "\uE783" : NoArtworkGlyph;
     /// <summary>Whether the gallery currently has this tile on screen; recycling releases its native bitmap.</summary>
     public bool IsRealized
     {
@@ -43,13 +93,19 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
                 OnPropertyChanged(nameof(Thumbnail));
                 OnPropertyChanged(nameof(PlaceholderVisibility));
             }
+            if (!value) ClearDiagnostics();
         }
     }
     /// <summary>An identity-only marker that does not retain the session's decoder or cache.</summary>
     internal object? SessionIdentity
     {
         get => Volatile.Read(ref _sessionIdentity);
-        set => Volatile.Write(ref _sessionIdentity, value);
+        set
+        {
+            if (ReferenceEquals(Volatile.Read(ref _sessionIdentity), value)) return;
+            Volatile.Write(ref _sessionIdentity, value);
+            SetMediaMetadata(null);
+        }
     }
     /// <summary>The thumbnail's device-correct width in DIPs.</summary>
     public double ThumbnailWidth { get; private set; }
@@ -58,10 +114,43 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Notifies the existing template that visual state changed.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
-    internal void SetThumbnail(WriteableBitmap? source, double deviceScale)
+    /// <summary>Refreshes display-only metadata after a language change without discarding decoded artwork.</summary>
+    /// <remarks>Call on the owning UI thread after replacing the adapter's display catalog.</remarks>
+    public void RefreshMetadata()
     {
-        _broken = source is null;
+        OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(Caption));
+        OnPropertyChanged(nameof(ListCaption));
+        OnPropertyChanged(nameof(NoArtworkGlyph));
+        OnPropertyChanged(nameof(PlaceholderGlyph));
+        OnPropertyChanged(nameof(Badge));
+        OnPropertyChanged(nameof(BadgeVisibility));
+        OnPropertyChanged(nameof(Metadata));
+        OnPropertyChanged(nameof(CanCheck));
+        OnPropertyChanged(nameof(CheckVisibility));
+    }
+
+    /// <summary>Refreshes existing bindings and retained name and diagnostic expressions using the window's current catalog.</summary>
+    /// <param name="catalog">The current shared or composed display catalog; no decoder, selection, or bitmap is replaced.</param>
+    /// <remarks>Call on the owning UI thread when a tile is created and after the window changes language.</remarks>
+    public void RefreshMetadata(IStringCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        _catalog = catalog;
+        RefreshMetadata();
+    }
+
+    /// <summary>Refreshes native check bindings after the existing operation owner changes its state.</summary>
+    /// <remarks>Call on the owning UI thread. This does not change source, gallery selection, artwork or playback.</remarks>
+    protected void NotifyCheckStateChanged() => OnPropertyChanged(nameof(IsChecked));
+
+    /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
+    internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null,
+        MediaFileMetadata? mediaMetadata = null)
+    {
+        _diagnostics = diagnostics ?? Array.Empty<DocumentText>();
+        _broken = source is null && mediaMetadata is null;
+        SetMediaMetadata(mediaMetadata);
         if (source is not null && deviceScale > 0)
         {
             ThumbnailWidth = source.PixelWidth / deviceScale;
@@ -73,6 +162,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        OnPropertyChanged(nameof(Diagnostics));
+        OnPropertyChanged(nameof(PresentationMetadata));
     }
 
     /// <summary>Drops the decoded visual without changing source identity or display metadata.</summary>
@@ -81,6 +172,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         _broken = false;
         Interlocked.Exchange(ref _requestIdentity, null);
         _thumbnail = null;
+        ClearDiagnostics();
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
@@ -92,6 +184,32 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Retires only the matching generation's request, leaving a replacement request intact.</summary>
     internal void EndRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, null, identity);
 
-    /// <summary>Raises a property notification on the caller's presentation thread.</summary>
-    private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    /// <summary>Publishes already generation-checked metadata on the UI thread and refreshes derived adapter labels.</summary>
+    /// <param name="metadata">The current file's inspected metadata, or null after replacement or a failed result.</param>
+    private void SetMediaMetadata(MediaFileMetadata? metadata)
+    {
+        if (Equals(_mediaMetadata, metadata)) return;
+        _mediaMetadata = metadata;
+        OnPropertyChanged(nameof(MediaMetadata));
+        RefreshMetadata();
+    }
+
+    /// <summary>Releases published message graphs while the bounded session cache remains their only reusable owner.</summary>
+    private void ClearDiagnostics()
+    {
+        if (_diagnostics.Count == 0) return;
+        _diagnostics = Array.Empty<DocumentText>();
+        OnPropertyChanged(nameof(Diagnostics));
+        OnPropertyChanged(nameof(PresentationMetadata));
+    }
+
+    /// <summary>Raises a display-property notification on the caller's presentation thread.</summary>
+    /// <param name="name">The adapter or shared property that changed, or null to refresh all bindings.</param>
+    /// <remarks>Adapters use this same event when forwarding an existing record's metadata; no second binding owner is created.</remarks>
+    protected void OnPropertyChanged([CallerMemberName] string? name = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (name == nameof(Metadata))
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PresentationMetadata)));
+    }
 }

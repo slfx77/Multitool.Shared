@@ -1,7 +1,10 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Slfx77.Multitool.WinUI.Layout;
 
 namespace Slfx77.Multitool.WinUI.Rendering;
 
@@ -14,8 +17,10 @@ public sealed class NativeViewport : ContentControl, IDisposable
 {
     private NativeViewportSession? _session;
     private INativeViewportRenderer? _renderer;
+    private readonly PresentationActivity _presentation;
     private bool _mounted;
-    private bool _active = true;
+    private bool _requestedActive = true;
+    private bool _reportedActive;
     private bool _disposed;
     private bool _failed;
     private bool _invalidated;
@@ -27,16 +32,22 @@ public sealed class NativeViewport : ContentControl, IDisposable
     /// <summary>Creates the actual native SwapChainPanel without acquiring a device.</summary>
     public NativeViewport()
     {
-        Panel = new SwapChainPanel { IsTabStop = true };
-        IsTabStop = false;
+        Panel = new SwapChainPanel { IsTabStop = false };
+        IsTabStop = true;
+        AutomationProperties.SetAutomationId(this, "NativeViewport.Input");
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
         Content = Panel;
+        _presentation = new PresentationActivity(this, UpdatePresentationActivity, UpdatePresentationActivity);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         Panel.SizeChanged += OnPanelSizeChanged;
         Panel.CompositionScaleChanged += OnPanelCompositionScaleChanged;
     }
+
+    /// <summary>Exposes the actual focusable input control beneath its containing scene or renderer group.</summary>
+    /// <returns>A native peer that focuses this viewport without synthesizing keys or changing window activation.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NativeViewportAutomationPeer(this);
 
     /// <summary>Gets the actual panel for an adapter's native binding and input handlers.</summary>
     public SwapChainPanel Panel { get; }
@@ -44,8 +55,8 @@ public sealed class NativeViewport : ContentControl, IDisposable
     public NativeViewportSession? Session => _session;
     /// <summary>Gets whether this control is mounted.</summary>
     public bool IsMounted => _mounted;
-    /// <summary>Gets the explicit containing-pane activity.</summary>
-    public bool IsPresentationActive => _active;
+    /// <summary>Gets requested activity combined with mounting and current ancestor visibility.</summary>
+    public bool IsPresentationActive => !_disposed && _mounted && _requestedActive && _presentation.IsActive;
     /// <summary>Gets whether the current scene/surface has actually presented.</summary>
     public bool HasPresentedFrame => _session?.HasPresentedFrame == true;
     /// <summary>Raised after current native readiness or presentation proof may have changed.</summary>
@@ -90,13 +101,8 @@ public sealed class NativeViewport : ContentControl, IDisposable
     {
         VerifyAccess();
         if (_disposed) { return; }
-        _active = active;
-        if (!active)
-        {
-            DetachRenderLoop();
-            PresentationSuspended?.Invoke(this, EventArgs.Empty);
-        }
-        else { Invalidate(); }
+        _requestedActive = active;
+        UpdatePresentationActivity();
     }
 
     /// <summary>Requests a native frame, waking a settled static scene.</summary>
@@ -126,7 +132,7 @@ public sealed class NativeViewport : ContentControl, IDisposable
                 DetachRenderLoop();
                 ReleaseSurface();
             }
-            else if (state == NativeViewportRenderState.Ready && _active && IsEffectivelyVisible())
+            else if (state == NativeViewportRenderState.Ready && IsPresentationActive)
             {
                 EnsureSurface();
                 if (session.Surface is not null && (_invalidated || session.RequiresContinuousFrames)) { AttachRenderLoop(); }
@@ -144,7 +150,7 @@ public sealed class NativeViewport : ContentControl, IDisposable
     {
         VerifyAccess();
         var session = _session;
-        if (_disposed || !_mounted || _failed || session is null || !_active) { return false; }
+        if (_failed || session is null || !IsPresentationActive) { return false; }
         var width = PixelSize(Panel.ActualWidth, Panel.CompositionScaleX);
         var height = PixelSize(Panel.ActualHeight, Panel.CompositionScaleY);
         if (width == 0 || height == 0) { return false; }
@@ -189,7 +195,9 @@ public sealed class NativeViewport : ContentControl, IDisposable
         {
             _disposed = true;
             _mounted = false;
+            _reportedActive = false;
             DetachRenderLoop();
+            _presentation.Dispose();
             Loaded -= OnLoaded;
             Unloaded -= OnUnloaded;
             Panel.SizeChanged -= OnPanelSizeChanged;
@@ -203,7 +211,11 @@ public sealed class NativeViewport : ContentControl, IDisposable
     /// <summary>Mounts the existing owner without replacing its device or renderer.</summary>
     /// <param name="sender">The mounted viewport.</param>
     /// <param name="args">Native loaded notification.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args) { _mounted = !_disposed; Invalidate(); }
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _mounted = !_disposed;
+        UpdatePresentationActivity();
+    }
     /// <summary>Unmounts the surface while retaining the reusable native backend.</summary>
     /// <param name="sender">The unmounted viewport.</param>
     /// <param name="args">Native unloaded notification.</param>
@@ -211,8 +223,7 @@ public sealed class NativeViewport : ContentControl, IDisposable
     {
         _mounted = false;
         if (_disposed) { return; }
-        DetachRenderLoop();
-        PresentationSuspended?.Invoke(this, EventArgs.Empty);
+        UpdatePresentationActivity();
         try { ReleaseSurface(); }
         catch (Exception exception) { ReportFailure("unmount native surface", exception); }
     }
@@ -224,6 +235,23 @@ public sealed class NativeViewport : ContentControl, IDisposable
     /// <param name="sender">Actual panel whose DPI scale changed.</param>
     /// <param name="args">Native composition-scale notification.</param>
     private void OnPanelCompositionScaleChanged(SwapChainPanel sender, object args) => Invalidate();
+
+    /// <summary>Suspends one effective departure or requests a fresh visible frame without restarting the adapter's clock.</summary>
+    /// <remarks>The shared attachment coalesces visibility changes and tracks loaded ancestry. Explicit inactivity
+    /// remains authoritative when an ancestor expands; renderers retain their own stopped animation state.</remarks>
+    private void UpdatePresentationActivity()
+    {
+        if (_disposed) { return; }
+        var active = IsPresentationActive;
+        var wasActive = _reportedActive;
+        _reportedActive = active;
+        if (!active)
+        {
+            DetachRenderLoop();
+            if (wasActive) { PresentationSuspended?.Invoke(this, EventArgs.Empty); }
+        }
+        else if (!wasActive) { Invalidate(); }
+    }
 
     /// <summary>Rejects stale backend identities and marshals notifications onto the owning thread.</summary>
     /// <param name="sender">Exact subscribed renderer.</param>
@@ -278,10 +306,11 @@ public sealed class NativeViewport : ContentControl, IDisposable
     private void OnRendering(object? sender, object args)
     {
         var session = _session;
-        if (_disposed || !_mounted || !_active || !IsEffectivelyVisible())
+        if (!IsPresentationActive)
         {
-            DetachRenderLoop();
-            PresentationSuspended?.Invoke(this, EventArgs.Empty);
+            // A visibility-only departure settles through the shared attachment. Keep the subscription
+            // until then so a reentrant hide/show cannot strand a still-active scene without a wake-up.
+            if (_disposed || !_mounted || !_requestedActive || !_reportedActive) { DetachRenderLoop(); }
             return;
         }
         if (session is null || _failed) { DetachRenderLoop(); return; }

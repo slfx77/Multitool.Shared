@@ -4,12 +4,9 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>A normalized portable surface after the app has applied its rendering policy.</summary>
 /// <remarks>
-///     Base color is the only map a surface must have. The normal, metallic-roughness, specular and
-///     occlusion bindings are optional and exist because real material sets carry them: a census of ten
-///     retail SpeedTree materials declined every one on "maps beyond diffuse" while this model could
-///     express only a base color. Each binding maps one-to-one onto a glTF channel the native writers
-///     already emit, so carrying them here is transport, not interpretation - no map is synthesized,
-///     converted between lighting models, or packed by this type.
+///     Texture bindings and factors retain the adapter's interpretation without synthesizing maps or
+///     inferring a lighting model from factor values. Unlit presentation takes precedence over
+///     <see cref="LightingModel"/>. Emissive texture RGB uses sRGB encoding; its factor is linear.
 /// </remarks>
 public sealed class SceneMaterial
 {
@@ -43,6 +40,8 @@ public sealed class SceneMaterial
     public bool DoubleSided { get; }
     /// <summary>Whether lighting has already been baked into the surface.</summary>
     public bool Unlit { get; }
+    /// <summary>The explicit lighting model, defaulting to existing Lambert behavior; ignored when unlit.</summary>
+    public SceneLightingModel LightingModel { get; init; } = SceneLightingModel.Lambert;
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 
@@ -57,24 +56,40 @@ public sealed class SceneMaterial
     public float MetallicFactor { get; init; }
     /// <summary>Roughness multiplier, defaulting to the fully rough value this model has always emitted.</summary>
     public float RoughnessFactor { get; init; } = 1f;
+    /// <summary>The dielectric index of refraction: finite values at least one, or zero for the glTF effective-infinity convention.</summary>
+    /// <remarks>The default 1.5 preserves ordinary glTF dielectric response. Zero does not describe a vacuum or remove reflection.</remarks>
+    public float IndexOfRefraction { get; init; } = 1.5f;
 
     /// <summary>The specular strength binding, if any, read from the alpha channel as `KHR_materials_specular` defines.</summary>
     public SceneTextureBinding? SpecularTexture { get; init; }
     /// <summary>Specular strength multiplier.</summary>
     public float SpecularFactor { get; init; } = 1f;
+    /// <summary>The dielectric specular color's sRGB RGB texture; alpha is ignored and its image, sampler and UV domain are independent of strength.</summary>
+    public SceneTextureBinding? SpecularColorTexture { get; init; }
+    /// <summary>Finite nonnegative linear RGB multipliers for dielectric specular color; values above one are retained without clamping.</summary>
+    public Vector3 SpecularColorFactor { get; init; } = Vector3.One;
 
     /// <summary>The ambient-occlusion binding, if any, read from the red channel.</summary>
     public SceneTextureBinding? OcclusionTexture { get; init; }
     /// <summary>How strongly occlusion is applied.</summary>
     public float OcclusionStrength { get; init; } = 1f;
 
+    /// <summary>The emissive sRGB texture binding, if any; alpha is ignored and a missing texture supplies white RGB.</summary>
+    public SceneTextureBinding? EmissiveTexture { get; init; }
+    /// <summary>Finite linear RGB emission multipliers in [0,1], defaulting to no emitted light.</summary>
+    public Vector3 EmissiveFactor { get; init; } = Vector3.Zero;
+    /// <summary>Finite nonnegative multiplier applied to linear emission after its RGB factor and texture; values above one retain HDR emission.</summary>
+    public float EmissiveStrength { get; init; } = 1f;
+
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
-    ///     An unlit surface has no lighting channels at all, so a normal, metallic-roughness, specular or
-    ///     occlusion map on one is not merely redundant — it would be dropped in export without a word.
-    ///     <see cref="SceneValidation" /> rejects that combination rather than letting it pass silently.
+    ///     An unlit surface has no lighting channels in the supported export path.
+    ///     <see cref="SceneValidation"/> rejects these maps, active specular color, emission, nondefault emission strength
+    ///     and nondefault index of refraction on an unlit material to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
                                                              || SpecularTexture is not null
-                                                             || OcclusionTexture is not null;
+                                                             || SpecularColorTexture is not null
+                                                             || OcclusionTexture is not null
+                                                             || EmissiveTexture is not null;
 }

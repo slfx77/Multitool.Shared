@@ -35,7 +35,7 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         ArgumentNullException.ThrowIfNull(exportIdentity);
         Snapshot = snapshot;
         EnsureCurrent(snapshot);
-        var identities = new HashSet<string>(snapshot.Source.PathComparer);
+        var identities = new HashSet<AssetReference>(new AssetReferenceComparer(snapshot.Source.PathComparer));
         var pending = new Stack<(TNode Node, int Parent, int Exit)>();
         foreach (var root in roots.Reverse()) pending.Push((root, -1, -1));
         while (pending.TryPop(out var next))
@@ -52,7 +52,7 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
                 throw new ArgumentException("A fixed selection tree cannot repeat a node or contain a cycle.", nameof(roots));
             var identity = exportIdentity(next.Node);
             if (identity is not null && (!StringComparer.Ordinal.Equals(identity.SourceId, snapshot.Source.Id) ||
-                                         !identities.Add(identity.Path)))
+                                         !identities.Add(identity)))
                 throw new ArgumentException("Export identities must belong to this source and identify only one attached node.", nameof(exportIdentity));
             var descendants = children(next.Node).ToArray();
             _entries.Add(new Entry(next.Node, next.Parent, identity, descendants.Length));

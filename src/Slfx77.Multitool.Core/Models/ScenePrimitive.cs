@@ -13,6 +13,8 @@ public sealed class ScenePrimitive
     /// <param name="extrasJson">Optional object-shaped source metadata copied independently.</param>
     /// <param name="skinInfluences">An already owned vertex-major influence buffer, or null for rigid geometry.</param>
     /// <param name="tangents">An already owned authored tangent basis, or null when the source authors none.</param>
+    /// <param name="additionalTextureCoordinates">Consecutive already owned sets starting with UV1; null retains only vertex UV0.</param>
+    /// <param name="normalMode">Whether rendering uses authored vertex normals or derives flat normals from posed triangles.</param>
     /// <remarks>Index, material, morph and weight domains are checked by <see cref="SceneValidation.Validate"/>.</remarks>
     /// <exception cref="ArgumentNullException">The name, vertex sequence or index sequence is null.</exception>
     /// <exception cref="ArgumentException">A morph target is null or metadata is not a JSON object.</exception>
@@ -20,7 +22,8 @@ public sealed class ScenePrimitive
     public ScenePrimitive(string name, IEnumerable<SceneVertex> vertices, IEnumerable<int> indices,
         int? materialIndex = null, SceneColorEncoding colorEncoding = SceneColorEncoding.FloatingPoint,
         IEnumerable<SceneMorphTarget>? morphTargets = null, string? extrasJson = null,
-        SceneSkinInfluences? skinInfluences = null, SceneTangents? tangents = null)
+        SceneSkinInfluences? skinInfluences = null, SceneTangents? tangents = null,
+        IEnumerable<SceneTextureCoordinates>? additionalTextureCoordinates = null, SceneNormalMode normalMode = SceneNormalMode.Vertex)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -28,11 +31,37 @@ public sealed class ScenePrimitive
         Indices = SceneCollections.Copy(indices);
         MaterialIndex = materialIndex;
         ColorEncoding = colorEncoding;
+        NormalMode = normalMode;
         MorphTargets = SceneCollections.Copy(morphTargets ?? []);
         ExtrasJson = SceneCollections.Extras(extrasJson);
         SkinInfluences = skinInfluences;
         Tangents = tangents;
+        AdditionalTextureCoordinates = SceneCollections.Copy(additionalTextureCoordinates ?? []);
     }
+
+    /// <summary>Shares already owned source buffers and metadata while adopting an independently copied target list.</summary>
+    /// <param name="source">The immutable primitive whose geometry and attributes are retained.</param>
+    /// <param name="morphTargets">An already owned immutable target-list snapshot.</param>
+    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets)
+    {
+        Name = source.Name;
+        Vertices = source.Vertices;
+        Indices = source.Indices;
+        MaterialIndex = source.MaterialIndex;
+        ColorEncoding = source.ColorEncoding;
+        NormalMode = source.NormalMode;
+        MorphTargets = morphTargets;
+        ExtrasJson = source.ExtrasJson;
+        SkinInfluences = source.SkinInfluences;
+        Tangents = source.Tangents;
+        AdditionalTextureCoordinates = source.AdditionalTextureCoordinates;
+    }
+
+    /// <summary>Copies a replacement target list while sharing this primitive's already owned immutable data.</summary>
+    /// <param name="morphTargets">The complete ordered target domain to snapshot.</param>
+    /// <returns>A new primitive retaining every field except its target-list container.</returns>
+    internal ScenePrimitive WithMorphTargets(IEnumerable<SceneMorphTarget> morphTargets) =>
+        new(this, SceneCollections.Copy(morphTargets));
 
     /// <summary>The source primitive label.</summary>
     public string Name { get; }
@@ -44,12 +73,16 @@ public sealed class ScenePrimitive
     public int? MaterialIndex { get; }
     /// <summary>The requested glTF color component encoding.</summary>
     public SceneColorEncoding ColorEncoding { get; }
+    /// <summary>Whether shading uses authored vertex normals or flat normals derived from the posed triangle surface.</summary>
+    public SceneNormalMode NormalMode { get; }
     /// <summary>Targets in the exact mesh-wide target order.</summary>
     public IReadOnlyList<SceneMorphTarget> MorphTargets { get; }
     /// <summary>Owned vertex-major skin influences, or no skin attributes for rigid geometry.</summary>
     public SceneSkinInfluences? SkinInfluences { get; }
-    /// <summary>The authored tangent basis, or no tangents when the source carries none.</summary>
+    /// <summary>The authored tangent basis, retained but ignored for flat shading, or no tangents when the source carries none.</summary>
     public SceneTangents? Tangents { get; }
+    /// <summary>Consecutive immutable texture-coordinate sets: list ordinal zero represents UV1, followed by UV2 and so on.</summary>
+    public IReadOnlyList<SceneTextureCoordinates> AdditionalTextureCoordinates { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

@@ -1,0 +1,115 @@
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Playback;
+
+namespace Slfx77.Multitool.WinUI.Playback;
+
+/// <summary>Prepares the existing native player from installed Windows codecs before consulting decoded fallback providers.</summary>
+public static class WindowsFirstMediaInput
+{
+    /// <summary>The exception-data key retaining a preparation cleanup failure without replacing the original error.</summary>
+    public const string CleanupFailureDataKey = "WindowsFirstMediaInput.CleanupFailure";
+
+    /// <summary>The exception-data key retaining the owner whose failed cleanup needs an explicit retry.</summary>
+    public const string RetirementDataKey = "WindowsFirstMediaInput.Retirement";
+
+    /// <summary>Transfers one retained input through native admission or the ordered FFmpeg/application decoder chain.</summary>
+    /// <param name="input">Immutable prepared bytes and their existing source identity.</param>
+    /// <param name="inputOwner">Ownership transfers on entry, including after cancellation and failed preparation.</param>
+    /// <param name="fallback">Ordered decoded providers, consulted only after a structured native unsupported-codec failure.</param>
+    /// <param name="cancellationToken">The current source lifetime.</param>
+    /// <returns>A prepared source for NativeMediaSession.ReplaceAsync; its disposal drains playback before releasing input ownership.</returns>
+    /// <remarks>Successful Windows admission never searches for or launches FFmpeg. Missing input, access failures,
+    /// cancellation, native timeouts and ordinary decode errors do not trigger provider fallthrough. The native probe
+    /// includes selected-track support; it does not claim all future packets in a damaged source will decode.</remarks>
+    public static async Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
+        DecodedMediaProviderChain fallback, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(inputOwner);
+        IAsyncDisposable? retained = inputOwner;
+        try
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            ArgumentNullException.ThrowIfNull(fallback);
+            cancellationToken.ThrowIfCancellationRequested();
+            var sharedOwner = new MediaInputOwner(inputOwner);
+            retained = sharedOwner;
+            MediaFileMetadata metadata;
+            try
+            {
+                metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
+            }
+            catch (NativeMediaUnsupportedException)
+            {
+                retained = null;
+                return await PrepareDecodedAsync(input, sharedOwner, fallback, cancellationToken).ConfigureAwait(false);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            var native = PreparedMediaInput.FromFile(input.PreparedPath, sharedOwner);
+            retained = native;
+            native.MediaMetadata = metadata;
+            native.EnableFallback(input, sharedOwner, fallback);
+            retained = null;
+            return native;
+        }
+        catch (Exception failure)
+        {
+            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>Transfers the same retained input to the decoded chain for initial or late native unsupported-codec failure.</summary>
+    /// <param name="input">The unchanged prepared path and original asset identity.</param>
+    /// <param name="inputOwner">A root or acquired lease, transferred on entry even when preparation fails or is canceled.</param>
+    /// <param name="fallback">The ordered decoded providers.</param><param name="cancellationToken">Current preparation lifetime.</param>
+    /// <returns>A prepared decoded bridge with verified metadata and no further fallback registration.</returns>
+    /// <remarks>Each construction step becomes the retained cleanup owner before the next step starts. Failed cleanup
+    /// remains attached to the original exception through the documented retirement keys.</remarks>
+    internal static async Task<PreparedMediaInput> PrepareDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
+        DecodedMediaProviderChain fallback, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(inputOwner);
+        IAsyncDisposable? retained = inputOwner;
+        try
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            ArgumentNullException.ThrowIfNull(fallback);
+            cancellationToken.ThrowIfCancellationRequested();
+            // OpenAsync assumes ownership before its first cancellation or provider check.
+            retained = null;
+            var decoder = await fallback.OpenAsync(input, inputOwner, cancellationToken).ConfigureAwait(false);
+            retained = decoder;
+            var session = new DecodedMediaSession(decoder);
+            retained = session;
+            var selection = session.Selection;
+            var video = session.Description.Tracks.FirstOrDefault(track => track.Id == selection.VideoTrackId)?.Video;
+            var metadata = new MediaFileMetadata(session.Description.Duration, selection.AudioTrackId is null ? 0 : 1,
+                selection.VideoTrackId is null ? 0 : 1, video?.StoredWidth, video?.StoredHeight);
+            cancellationToken.ThrowIfCancellationRequested();
+            var decoded = PreparedMediaInput.FromDecoded(session);
+            retained = decoded;
+            decoded.MediaMetadata = metadata;
+            retained = null;
+            return decoded;
+        }
+        catch (Exception failure)
+        {
+            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>Attempts prerequisite-safe cleanup without replacing an opening, configuration or cancellation error.</summary>
+    /// <param name="retained">The current owner of all still-borrowed input prerequisites.</param>
+    /// <param name="failure">The original exception receiving any failed cleanup owner and error.</param>
+    /// <returns>Completion after cleanup was attempted and any unfinished ownership was made explicit.</returns>
+    internal static async Task RetireAfterFailureAsync(IAsyncDisposable retained, Exception failure)
+    {
+        try { await retained.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception retirement)
+        {
+            failure.Data[CleanupFailureDataKey] = retirement;
+            failure.Data[RetirementDataKey] = retained;
+        }
+    }
+}

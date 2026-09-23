@@ -5,8 +5,10 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Prepares an immutable scene for absolute rest/clip sampling and complete position deformation.</summary>
 /// <remarks>
-/// No looping, clip mixing, name lookup, matrix decomposition, weight normalization or normal
-/// transformation is performed. Use this evaluator and its workspaces sequentially. Each workspace
+/// No implicit looping, name lookup, matrix decomposition, skin-weight normalization or normal
+/// transformation is performed. Layer evaluation mixes each animated property independently unless
+/// a contributing transform basis requires complete affine local-matrix blending for that node.
+/// Use this evaluator and its workspaces sequentially. Each workspace
 /// belongs to this exact evaluator; its published views expire only after its next successful sample.
 /// </remarks>
 public sealed class ScenePoseEvaluator
@@ -49,6 +51,7 @@ public sealed class ScenePoseEvaluator
         for (var clip = 0; clip < document.Animations.Count; clip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
@@ -58,6 +61,14 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>The validated immutable source, with unchanged identities and authored data.</summary>
     public SceneDocument Document { get; }
+
+    /// <summary>Whether workspace budgeting and allocation include complete per-layer component scratch.</summary>
+    internal bool HasTransformBases { get; }
+
+    /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
+    /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
+    /// <returns>The original parent index, or minus one for a root.</returns>
+    internal int GetParentIndex(int nodeIndex) => _parents[nodeIndex];
 
     /// <summary>Creates unpopulated double buffers using the default numeric payload budget.</summary>
     /// <param name="sceneIndex">Exact source scene selecting reachable draw instances.</param>
@@ -70,17 +81,23 @@ public sealed class ScenePoseEvaluator
     /// <param name="sceneIndex">Exact source scene; matrices still cover all document nodes and joint ancestors.</param>
     /// <param name="maxBufferBytes">Nonnegative limit on both banks' numeric arrays; excludes managed headers and source/preparation storage.</param>
     /// <param name="cancellationToken">Cancellation checked during preflight and allocation.</param>
+    /// <param name="maximumAnimationLayers">Optional layer capacity, defaulting to the source clip count; animated documents require at least one.</param>
     /// <returns>A workspace whose exact numeric payload is reported by <see cref="ScenePoseWorkspace.BufferByteCount"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The scene index or budget is invalid.</exception>
     /// <exception cref="InvalidOperationException">The required numeric payload exceeds the caller's budget.</exception>
     /// <exception cref="OverflowException">The selected instance domain or byte count is not representable.</exception>
     /// <exception cref="OperationCanceledException">Creation was canceled.</exception>
-    public ScenePoseWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes, CancellationToken cancellationToken = default)
+    public ScenePoseWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes, CancellationToken cancellationToken = default,
+        int? maximumAnimationLayers = null)
     {
         if ((uint)sceneIndex >= (uint)Document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
         ArgumentOutOfRangeException.ThrowIfNegative(maxBufferBytes);
+        var layerCapacity = maximumAnimationLayers ?? Document.Animations.Count;
+        ArgumentOutOfRangeException.ThrowIfNegative(layerCapacity, nameof(maximumAnimationLayers));
+        if (layerCapacity == 0 && Document.Animations.Count != 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumAnimationLayers), "Animated documents require at least one layer slot.");
         cancellationToken.ThrowIfCancellationRequested();
-        var bytes = BaseBufferBytes(cancellationToken);
+        var bytes = BaseBufferBytes(layerCapacity, cancellationToken);
         RequireBudget(bytes, maxBufferBytes);
         var selected = new bool[Document.Nodes.Count];
         foreach (var root in Document.Scenes[sceneIndex].RootNodeIndices) selected[root] = true;
@@ -108,7 +125,7 @@ public sealed class ScenePoseEvaluator
             for (var primitive = 0; primitive < Document.Meshes[mesh].Primitives.Count; primitive++)
                 instances[cursor++] = new ScenePoseInstance(node, mesh, primitive, Document.Nodes[node].SkinIndex);
         }
-        return new ScenePoseWorkspace(this, sceneIndex, instances, bytes, cancellationToken);
+        return new ScenePoseWorkspace(this, sceneIndex, instances, bytes, layerCapacity, cancellationToken);
     }
 
     /// <summary>Restores every authored local matrix, zero morph weights and complete rest-pose positions.</summary>
@@ -119,7 +136,7 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArithmeticException">Composition or deformation produces a non-finite result.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the previous pose is unchanged.</exception>
     public void EvaluateRest(ScenePoseWorkspace workspace, CancellationToken cancellationToken = default) =>
-        Evaluate(workspace, null, 0, cancellationToken);
+        Evaluate(workspace, null, 0, 0, cancellationToken);
 
     /// <summary>Samples one exact clip at a finite nonnegative absolute time, without implicit looping or duration clamping.</summary>
     /// <param name="workspace">Workspace created by this exact evaluator.</param>
@@ -132,25 +149,125 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArithmeticException">A sampled rotation is undefined or composition/deformation is non-finite.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the previous pose is unchanged.</exception>
     public void EvaluateClip(ScenePoseWorkspace workspace, int clipIndex, float absoluteSeconds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        EvaluateClip(workspace, clipIndex, absoluteSeconds, absoluteSeconds, cancellationToken);
+
+    /// <summary>Samples clip channels at one time while atomically retaining an independent presentation clock.</summary>
+    /// <param name="workspace">Workspace created by this exact evaluator.</param>
+    /// <param name="clipIndex">Original animation index, independent of display names.</param>
+    /// <param name="absoluteSeconds">Finite nonnegative clip-local time; channel endpoint policies remain unchanged.</param>
+    /// <param name="presentationSeconds">Finite nonnegative absolute presentation time, without implicit looping or clamping.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout sampling and immediately before publication.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The clip index or either time is invalid.</exception>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="InvalidOperationException">The workspace is already being evaluated.</exception>
+    /// <exception cref="ArithmeticException">A sampled rotation is undefined or composition/deformation is non-finite.</exception>
+    /// <exception cref="OperationCanceledException">Sampling was canceled; both times and the previous vectors remain unchanged.</exception>
+    public void EvaluateClip(ScenePoseWorkspace workspace, int clipIndex, float absoluteSeconds,
+        double presentationSeconds, CancellationToken cancellationToken = default)
     {
         if ((uint)clipIndex >= (uint)Document.Animations.Count) throw new ArgumentOutOfRangeException(nameof(clipIndex));
         if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0) throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
-        Evaluate(workspace, clipIndex, absoluteSeconds, cancellationToken);
+        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0) throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
-    /// <summary>Counts both banks' node, morph and joint numeric arrays using checked arithmetic.</summary>
+    /// <summary>Validates simultaneous layer domains and conflicting transform ownership before allocating pose or GPU resources.</summary>
+    /// <param name="document">An immutable source whose topology and channels have passed <see cref="SceneValidation.Validate"/>.</param>
+    /// <param name="layers">Stable clip identities, independent times and normal weights.</param>
+    /// <param name="cancellationToken">Cancellation checked during layer and track traversal.</param>
+    /// <exception cref="ArgumentNullException">The document or layers are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A clip index, time or weight is invalid.</exception>
+    /// <exception cref="NotSupportedException">Positive layers drive both a matrix and transform components on one node.</exception>
+    /// <remarks>Uses one temporary ownership byte per source node; does not sample channels or mutate the source.</remarks>
+    public static void ValidateLayers(SceneDocument document, IReadOnlyList<SceneAnimationLayer> layers,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(layers);
+        cancellationToken.ThrowIfCancellationRequested();
+        ScenePoseLayerValidation.Validate(document, layers, new byte[document.Nodes.Count], cancellationToken);
+    }
+
+    /// <summary>Samples simultaneous clips with independent times and normal per-property blending, then publishes atomically.</summary>
+    /// <param name="workspace">Workspace created by this evaluator with capacity for every supplied layer.</param>
+    /// <param name="layers">Ordered immutable values; repeated clip indices and zero weights retain their source identity.</param>
+    /// <param name="presentationSeconds">Finite nonnegative presentation clock shared by the complete mixed pose.</param>
+    /// <param name="cancellationToken">Cancellation checked while copying, sampling, deforming and before publication.</param>
+    /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The capacity, clip identity, time or weight is invalid.</exception>
+    /// <exception cref="NotSupportedException">Positive layers mix matrix and component ownership on one node.</exception>
+    /// <exception cref="ArithmeticException">A channel, transform or deformation is not finite and representable.</exception>
+    /// <exception cref="OperationCanceledException">Evaluation was canceled; the previous published pose remains unchanged.</exception>
+    /// <remarks>
+    /// Each property uses its own contributing weights. Totals below one blend with authored rest;
+    /// larger totals normalize. Rotations use sequential shortest-path spherical interpolation in
+    /// input order; matrices blend all elements without decomposition. Skin weights are unchanged.
+    /// If any positive layer supplies a transform basis for a node, every layer driving that node's
+    /// components or basis contributes its complete sampled local matrix, including authored components
+    /// without channels. These matrices use one weight per contributing layer and authored rest residual.
+    /// No implicit looping, additive blending or previous-frame accumulation occurs.
+    /// </remarks>
+    public void EvaluateLayers(ScenePoseWorkspace workspace, IReadOnlyList<SceneAnimationLayer> layers,
+        double presentationSeconds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        ArgumentNullException.ThrowIfNull(layers);
+        if (!ReferenceEquals(workspace.Owner, this)) throw new ArgumentException("The pose workspace belongs to another evaluator.", nameof(workspace));
+        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        if (layers.Count > workspace.MaxAnimationLayers)
+            throw new ArgumentOutOfRangeException(nameof(layers), $"Pose workspace admits at most {workspace.MaxAnimationLayers} animation layers.");
+        cancellationToken.ThrowIfCancellationRequested();
+        var state = workspace.BeginEvaluation();
+        try
+        {
+            var count = layers.Count;
+            for (var index = 0; index < count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                state.AnimationLayers.Set(index, layers[index]);
+            }
+            state.AnimationLayers.Count = count;
+            ScenePoseLayerValidation.Validate(Document, state.AnimationLayers, state.LayerTargets, cancellationToken);
+            Reset(state, cancellationToken);
+            if (Document.Animations.Count != 0) ScenePoseLayerMixer.Apply(Document, _matrixCurves, state, cancellationToken);
+            ComposeWorlds(state, cancellationToken);
+            Deform(state, workspace.Instances, cancellationToken);
+            state.ClipIndex = null;
+            state.SampleTimeSeconds = 0;
+            state.PresentationTimeSeconds = presentationSeconds;
+            state.AuthoredDurationSeconds = null;
+            state.IsLayeredPose = true;
+            cancellationToken.ThrowIfCancellationRequested();
+            workspace.Publish();
+        }
+        finally { workspace.EndEvaluation(); }
+    }
+
+    /// <summary>Counts both banks' node, morph, layer, scratch and joint numeric arrays using checked arithmetic.</summary>
+    /// <param name="layerCapacity">Maximum copied layer identities in each bank.</param>
     /// <param name="cancellationToken">Cancellation checked across the source domains.</param>
     /// <returns>Numeric bytes before selected-instance position buffers are added.</returns>
-    private long BaseBufferBytes(CancellationToken cancellationToken)
+    private long BaseBufferBytes(int layerCapacity, CancellationToken cancellationToken)
     {
         var bytes = checked(2L * Document.Nodes.Count * (2 * Unsafe.SizeOf<Matrix4x4>() + Unsafe.SizeOf<SceneTrs>()));
+        bytes = checked(bytes + 2L * layerCapacity * Unsafe.SizeOf<SceneAnimationLayer>());
+        if (HasTransformBases)
+            bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
+        var maximumMorphTargets = 0;
         foreach (var node in Document.Nodes)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (node.MeshIndex is { } mesh)
+            {
                 bytes = checked(bytes + 2L * sizeof(float) * Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
+                maximumMorphTargets = Math.Max(maximumMorphTargets, Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
+            }
         }
+        if (Document.Animations.Count != 0)
+            bytes = checked(bytes + 2L * Document.Nodes.Count * (Unsafe.SizeOf<ScenePoseBlendWeights>() + sizeof(byte))
+                + 2L * sizeof(float) * maximumMorphTargets);
         foreach (var skin in Document.Skins)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -171,8 +288,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="workspace">Exact owner-associated workspace.</param>
     /// <param name="clipIndex">A validated source clip index, or null for rest.</param>
     /// <param name="seconds">Validated absolute time.</param>
+    /// <param name="presentationSeconds">Validated independent presentation time, or zero for rest.</param>
     /// <param name="cancellationToken">Cancellation throughout evaluation.</param>
-    private void Evaluate(ScenePoseWorkspace workspace, int? clipIndex, float seconds, CancellationToken cancellationToken)
+    private void Evaluate(ScenePoseWorkspace workspace, int? clipIndex, float seconds, double presentationSeconds,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         if (!ReferenceEquals(workspace.Owner, this)) throw new ArgumentException("The pose workspace belongs to another evaluator.", nameof(workspace));
@@ -186,7 +305,11 @@ public sealed class ScenePoseEvaluator
             Deform(state, workspace.Instances, cancellationToken);
             state.ClipIndex = clipIndex;
             state.SampleTimeSeconds = seconds;
+            state.PresentationTimeSeconds = presentationSeconds;
             state.AuthoredDurationSeconds = clipIndex is { } index ? Document.Animations[index].DurationSeconds : null;
+            state.IsLayeredPose = false;
+            state.AnimationLayers.Count = clipIndex.HasValue ? 1 : 0;
+            if (clipIndex is { } layerClip) state.AnimationLayers.Set(0, new SceneAnimationLayer(layerClip, seconds));
             cancellationToken.ThrowIfCancellationRequested();
             workspace.Publish();
         }
@@ -203,7 +326,13 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
             state.Components[node] = Document.Nodes[node].LocalTrs.GetValueOrDefault();
-            Array.Clear(state.MorphWeights[node]);
+            var destination = state.MorphWeights[node];
+            if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
+            else for (var target = 0; target < destination.Length; target++)
+            {
+                if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                destination[target] = defaults[target];
+            }
         }
     }
 
@@ -231,6 +360,11 @@ public sealed class ScenePoseEvaluator
             }
             state.Components[track.NodeIndex] = components;
             state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
+        }
+        foreach (var basis in clip.TransformBases)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            state.LocalMatrices[basis.NodeIndex] = state.Components[basis.NodeIndex].ToMatrix() * basis.PostTransform;
         }
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {

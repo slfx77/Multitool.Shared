@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "tool": "gltf-validator",
+  "displayName": "Khronos glTF Validator",
+  "upstream": "https://github.com/KhronosGroup/glTF-Validator",
+  "version": "2.0.0-dev.3.10",
+  "tag": "2.0.0-dev.3.10",
+  "tagKind": "lightweight",
+  "commit": "bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1",
+  "releaseId": 181161523,
+  "releasePublished": "2024-10-22T12:06:31Z",
+  "prerelease": true,
+  "toolchain": "Dart 2.19.6 (stable)",
+  "copyrightHolder": "The Khronos Group Inc.",
+  "license": "Apache-2.0",
+  "embeddedNoticesIncomplete": true,
+  "embeddedNoticesNote": "The executables also embed BoringSSL and zlib, whose notices the upstream NOTICES file omits.",
+  "redistribution": "forbidden pending notice review",
+  "digestSource": "Upstream publishes no digests; every size and SHA-256 below was measured by Multitool.",
+  "measuredOn": "2026-09-23",
+  "platforms": {
+    "win-x64": {
+      "archive": "gltf_validator-2.0.0-dev.3.10-win64.zip",
+      "url": "https://github.com/KhronosGroup/glTF-Validator/releases/download/2.0.0-dev.3.10/gltf_validator-2.0.0-dev.3.10-win64.zip",
+      "assetId": 200903724,
+      "bytes": 2320898,
+      "sha256": "c5068f51205deedc28acc3529ee7e11ee60e853454f673093398eba80142202c",
+      "members": {
+        "gltf_validator.exe": {
+          "bytes": 5520896,
+          "sha256": "4388a152ff90b68c6430ae03862e05e257a9d50a500ed7d0eb1cd420dc75ff96",
+          "executable": true
+        },
+        "LICENSE": {
+          "bytes": 11560,
+          "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+          "executable": false
+        },
+        "NOTICES": {
+          "bytes": 22286,
+          "sha256": "933f161ca1e7b3ead5a6cf93ebb3bf6cb67f0e79b38e08d2046f8cdc41cb78a3",
+          "executable": false
+        },
+        "docs/config-example.yaml": {
+          "bytes": 359,
+          "sha256": "ccd7ce5fa3be516711ecc8d523fe95bb1e4642f57cff0699efc87198dc6375ae",
+          "executable": false
+        },
+        "docs/validation.schema.json": {
+          "bytes": 11107,
+          "sha256": "e33db4da1e907481a5fc056d2daab40be1a603620d8f4a1c81919120f3340365",
+          "executable": false
+        }
+      }
+    },
+    "linux-x64": {
+      "archive": "gltf_validator-2.0.0-dev.3.10-linux64.tar.xz",
+      "url": "https://github.com/KhronosGroup/glTF-Validator/releases/download/2.0.0-dev.3.10/gltf_validator-2.0.0-dev.3.10-linux64.tar.xz",
+      "assetId": 200903719,
+      "bytes": 2082740,
+      "sha256": "168eba887964125abe17ae97899b38d0b3cfd73c266c78424c194929ddcbc522",
+      "members": {
+        "gltf_validator": {
+          "bytes": 6718376,
+          "sha256": "5cba1e097935c9efd929d24a49610824259b030f0ae45672273bfbcbb5b87a62",
+          "executable": true
+        },
+        "LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "executable": false
+        },
+        "NOTICES": {
+          "bytes": 21851,
+          "sha256": "d7a1cefe85110c1308632d0384b7a67a18c125193e54175c50d1982d8c81a2f4",
+          "executable": false
+        },
+        "docs/config-example.yaml": {
+          "bytes": 346,
+          "sha256": "74e593fa4f6aeeb84f5e1161dd2d274e9104b4c15440437f0843fb36607e3d4e",
+          "executable": false
+        },
+        "docs/validation.schema.json": {
+          "bytes": 10842,
+          "sha256": "336fb87518f4df34ea6240c4d0159329ea1c46121897dfeadac6876d4eabe0ca",
+          "executable": false
+        }
+      }
+    },
+    "osx-x64": {
+      "archive": "gltf_validator-2.0.0-dev.3.10-macos64.tar.xz",
+      "url": "https://github.com/KhronosGroup/glTF-Validator/releases/download/2.0.0-dev.3.10/gltf_validator-2.0.0-dev.3.10-macos64.tar.xz",
+      "assetId": 200903722,
+      "bytes": 1824740,
+      "sha256": "bce89ceea00b4d3191a8779018f41744b84a4539b127465d63ba83ad0f243fef",
+      "members": {
+        "gltf_validator": {
+          "bytes": 5655296,
+          "sha256": "4751098c84469231c4e06e2ba0f2fe472f3143a35725c7a168b595d2110d7eef",
+          "executable": true
+        },
+        "LICENSE": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "executable": false
+        },
+        "NOTICES": {
+          "bytes": 21851,
+          "sha256": "d7a1cefe85110c1308632d0384b7a67a18c125193e54175c50d1982d8c81a2f4",
+          "executable": false
+        },
+        "docs/config-example.yaml": {
+          "bytes": 346,
+          "sha256": "74e593fa4f6aeeb84f5e1161dd2d274e9104b4c15440437f0843fb36607e3d4e",
+          "executable": false
+        },
+        "docs/validation.schema.json": {
+          "bytes": 10842,
+          "sha256": "336fb87518f4df34ea6240c4d0159329ea1c46121897dfeadac6876d4eabe0ca",
+          "executable": false
+        }
+      }
+    }
+  }
+}

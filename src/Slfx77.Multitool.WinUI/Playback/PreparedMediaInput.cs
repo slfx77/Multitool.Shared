@@ -1,30 +1,154 @@
 using Windows.Media.Core;
 using Slfx77.Multitool.Core.Playback;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Audio;
+using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns a prepared native media source and the resources that keep its bytes available.</summary>
-/// <remarks>Disposal releases the source first, then retained owners in the supplied order, including after failures.</remarks>
+/// <remarks>Disposal releases the source first, then retained owners in order. A failure preserves unfinished
+/// prerequisites for explicit retry; a fallback request can retain the same bytes before native retirement begins.</remarks>
 public sealed class PreparedMediaInput : IAsyncDisposable
 {
     private readonly IAsyncDisposable[] _retainedOwners;
+    private readonly bool _disposeNativeSource;
+    private readonly object _retirementGate = new();
+    private Task? _retirement;
     private bool _disposed;
+    private bool _sourceRetired;
+    private int _nextOwner;
+    private MediaInputOwner? _fallbackOwner;
+    private MediaDecoderInput? _fallbackInput;
+    private DecodedMediaProviderChain? _fallbackProviders;
+    private bool _fallbackRequested;
 
     /// <summary>Takes ownership of an already prepared source and a copy of its ordered retention list.</summary>
     /// <param name="source">The source to attach only after player error observation is ready.</param>
     /// <param name="retainedOwners">Resources disposed in order after the source, for example a file followed by its source lease.</param>
     /// <exception cref="ArgumentNullException">The source, retention list, or one of its elements is null.</exception>
     public PreparedMediaInput(MediaSource source, params IAsyncDisposable[] retainedOwners)
+        : this(source, true, retainedOwners)
+    {
+    }
+
+    /// <summary>Assigns native-source retirement to this input or to its owning decoded bridge.</summary>
+    /// <param name="source">The source borrowed by the native player.</param>
+    /// <param name="disposeNativeSource">Whether this owner closes the source before retained resources.</param>
+    /// <param name="retainedOwners">Ordered owners of the source's prerequisites.</param>
+    private PreparedMediaInput(MediaSource source, bool disposeNativeSource, IAsyncDisposable[] retainedOwners)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(retainedOwners);
         foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
         Source = source;
+        _disposeNativeSource = disposeNativeSource;
         _retainedOwners = [.. retainedOwners];
     }
 
     /// <summary>The prepared source borrowed by the session's native player.</summary>
     public MediaSource Source { get; }
+
+    /// <summary>Verified playback metadata when preparation admitted native or fallback tracks; null for older direct factories.</summary>
+    /// <remarks>Windows-first preparation publishes this before adoption so consumers need not reopen the input for metadata.</remarks>
+    public MediaFileMetadata? MediaMetadata { get; internal set; }
+
+    /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
+    internal DecodedMediaStreamSource? DecodedStream { get; private init; }
+
+    /// <summary>The started disposal task, or null while this input may still be borrowed by native playback.</summary>
+    /// <remarks>Observing this task never starts disposal. Decoded parents register this dependency before
+    /// adoption so a failed stale-result cleanup cannot release the decoder that the bridge still uses.</remarks>
+    internal Task? Retirement
+    {
+        get { lock (_retirementGate) return _retirement; }
+    }
+
+    /// <summary>Registers one decoded fallback over the same retained input before native-session adoption.</summary>
+    /// <param name="input">The unchanged prepared-file and source identity.</param><param name="owner">The active root retained by this native input.</param>
+    /// <param name="providers">Providers consulted only after native unsupported-codec failure.</param>
+    /// <exception cref="InvalidOperationException">Fallback is already registered or the input is a decoded bridge.</exception>
+    internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(providers);
+        lock (_retirementGate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_fallbackOwner is not null || DecodedStream is not null)
+                throw new InvalidOperationException("Only an original native input can register one decoded fallback.");
+            _fallbackInput = input;
+            _fallbackOwner = owner;
+            _fallbackProviders = providers;
+        }
+    }
+
+    /// <summary>Acquires a fallback lease synchronously before the owning native input can begin retirement.</summary>
+    /// <returns>A single-use owning preparation request, or null for absent, claimed or retired fallback registration.</returns>
+    /// <remarks>The request snapshots waveform configuration over these same immutable bytes. A decoded replacement
+    /// has no fallback registration, preventing an unsupported decoded source from recursively trying the same providers.</remarks>
+    internal PreparedMediaFallbackRequest? TryCreateFallbackRequest()
+    {
+        lock (_retirementGate)
+        {
+            if (_disposed || _fallbackRequested || _fallbackOwner is null) return null;
+            var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
+                OpenWaveformSource, WaveformCache);
+            _fallbackRequested = true;
+            return request;
+        }
+    }
+
+    /// <summary>Connects a custom decoded session to the existing native playback owner without transcoding a file.</summary>
+    /// <param name="session">The owning decoder session aligned to its timeline origin with no consumed samples, transferred after successful native bridge creation.</param>
+    /// <param name="maximumBufferedSamples">The maximum samples retained by the attached native bridge.</param>
+    /// <param name="maximumBufferedBytes">The maximum logical payload bytes charged to queued and native in-flight samples, excluding allocator overhead.
+    /// Each video sample is charged its stored bytes plus its enlarged native copy (<see cref="VideoPresentationFit.SampleBytes" />).</param>
+    /// <param name="presentationScale">The positive whole factor by which the bridge enlarges each stored frame, nearest-neighbor, before Windows sees it.</param>
+    /// <param name="ownsSession">Whether the bridge disposes the session on shutdown. False keeps the session alive for a
+    /// re-presentation through another bridge; the owner must seek it back to TimelineOrigin before adopting it again.</param>
+    /// <returns>An input whose bridge closes native requests and drains decoding before releasing source prerequisites.</returns>
+    /// <remarks>The decoder session must own its source leases; do not attach dependent leases after the bridge as separately disposable owners.
+    /// For direct callers, failed native admission leaves session ownership with the caller. Through
+    /// <see cref="NativeMediaSession.PresentDecodedAsync" /> ownership instead transfers to the native session as soon as
+    /// the consumer's factory returns, and that owner disposes the session on every later failure.</remarks>
+    public static PreparedMediaInput FromDecoded(IDecodedMediaSession session, int maximumBufferedSamples = 8,
+        long maximumBufferedBytes = 128L * 1024 * 1024, int presentationScale = 1, bool ownsSession = true)
+    {
+        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes, presentationScale, ownsSession);
+        return new PreparedMediaInput(bridge.Source, false, [bridge]) { DecodedStream = bridge };
+    }
+
+    /// <summary>Optionally opens an independent normalized decoder for the exact same retained source bytes.</summary>
+    /// <remarks>The factory must never return a player-owned stream. It transfers a separate decoder and lease;
+    /// failed factories release partial resources. NativeMediaSession drains its scan before disposing this input.
+    /// Sound-bank, companion and synthesis choices must match the native preparation's actual inputs.</remarks>
+    public Func<CancellationToken, ValueTask<IAudioSource>>? OpenWaveformSource { get; private set; }
+
+    /// <summary>Optional deferred persistence for the same retained inputs and decoder used by the waveform source.</summary>
+    public AudioWaveformCacheRequest? WaveformCache { get; private set; }
+
+    /// <summary>Attaches optional waveform decoding before transferring this input to a native session.</summary>
+    /// <param name="openSource">An independent decoder factory bound to the same already retained input bytes.</param>
+    /// <returns>This same owned input; no source, file, bytes or retention owners are copied or transferred.</returns>
+    /// <remarks>Configure only during preparation, before adoption. Existing FromWaveAsync behavior is unchanged.</remarks>
+    public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource)
+        => WithWaveformSource(openSource, null);
+
+    /// <summary>Attaches waveform decoding and optional deferred persistence before transferring ownership.</summary>
+    /// <param name="openSource">Independent decoder for the same retained native playback inputs.</param>
+    /// <param name="cacheRequest">Complete input identity and envelope options, resolved only on the background scan.</param>
+    /// <returns>This input, with no preparation, hashing or file access performed here.</returns>
+    public PreparedMediaInput WithWaveformSource(Func<CancellationToken, ValueTask<IAudioSource>> openSource,
+        AudioWaveformCacheRequest? cacheRequest)
+    {
+        ArgumentNullException.ThrowIfNull(openSource);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        OpenWaveformSource = openSource;
+        WaveformCache = cacheRequest;
+        return this;
+    }
 
     /// <summary>Creates a file source, taking retention ownership only when construction succeeds.</summary>
     /// <param name="path">The absolute prepared-file path, owned independently of mutable source paths.</param>
@@ -74,19 +198,40 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         }
     }
 
-    /// <summary>Releases the native source and every retained resource exactly once.</summary>
-    public async ValueTask DisposeAsync()
+    /// <summary>Retires the native source before its prerequisites, sharing active attempts and permitting explicit failure retries.</summary>
+    /// <returns>The current retirement attempt; successful steps are not repeated after a failure.</returns>
+    public ValueTask DisposeAsync()
     {
-        if (_disposed) return;
-        _disposed = true;
-        List<Exception>? failures = null;
-        try { Source.Dispose(); }
-        catch (Exception ex) { (failures ??= []).Add(ex); }
-        foreach (var owner in _retainedOwners)
+        TaskCompletionSource completion;
+        lock (_retirementGate)
         {
-            try { await owner.DisposeAsync(); }
-            catch (Exception ex) { (failures ??= []).Add(ex); }
+            if (_retirement is { IsFaulted: false, IsCanceled: false }) return new ValueTask(_retirement);
+            _disposed = true;
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _retirement = completion.Task;
         }
-        if (failures is { Count: > 0 }) throw new AggregateException(failures);
+        _ = RetireAsync(completion);
+        return new ValueTask(completion.Task);
+    }
+
+    /// <summary>Stops at the first failed dependent so later input prerequisites remain available for a safe retry.</summary>
+    /// <param name="completion">The shared result registered before any owner can reenter disposal.</param>
+    private async Task RetireAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            if (!_sourceRetired)
+            {
+                if (_disposeNativeSource) Source.Dispose();
+                _sourceRetired = true;
+            }
+            while (_nextOwner < _retainedOwners.Length)
+            {
+                await _retainedOwners[_nextOwner].DisposeAsync();
+                _nextOwner++;
+            }
+            completion.TrySetResult();
+        }
+        catch (Exception error) { completion.TrySetException(new AggregateException(error)); }
     }
 }

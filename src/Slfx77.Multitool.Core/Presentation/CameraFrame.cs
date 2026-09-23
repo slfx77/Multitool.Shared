@@ -89,4 +89,31 @@ public sealed class CameraFrame
             CameraMath.Scalar(Pose.Position.Z + right.Z * x + up.Z * y));
         return new CameraRay(origin, forward, Lens.Near, Lens.Far);
     }
+
+    /// <summary>Recovers a document-space point from a normalized viewport location and its rendered Direct3D depth.</summary>
+    /// <param name="position">Finite coordinates in [0,1], measured right and down from the top-left viewport edge.</param>
+    /// <param name="depth">Finite sampled depth in [0,1], with zero at the near plane and one at the far plane.</param>
+    /// <returns>The finite world-space point represented by this frame's ray and actual Float32 projection.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The location or depth is outside its normalized range or non-finite.</exception>
+    /// <exception cref="ArithmeticException">The retained projection cannot recover a finite forward position or the point exceeds Float32.</exception>
+    /// <remarks>Pixel-center mapping is explicit, as for <see cref="CreateRay"/>. Depth is solved from the
+    /// actual projection coefficients rather than an inverse matrix or the original lens distances. A far
+    /// endpoint lost to Float32 projection rounding fails explicitly; no synthetic clipping-plane point is
+    /// returned. Raster depth does not establish a continuous CPU ray-triangle intersection or remove depth bias.</remarks>
+    public Vector3 Unproject(Vector2 position, float depth)
+    {
+        if (!float.IsFinite(depth) || depth < 0 || depth > 1)
+            throw new ArgumentOutOfRangeException(nameof(depth));
+        var ray = CreateRay(position);
+        var forwardDistance = Lens.IsPerspective
+            ? Projection.M43 / ((double)depth + Projection.M33)
+            : (Projection.M43 - (double)depth) / Projection.M33;
+        var cosine = CameraMath.Dot(ray.Direction, Pose.Forward);
+        if (!double.IsFinite(forwardDistance) || forwardDistance <= 0 || !double.IsFinite(cosine) || cosine <= 0)
+            throw new ArithmeticException("The sampled depth cannot be recovered as a finite forward camera position.");
+        var distance = forwardDistance / cosine;
+        return new Vector3(CameraMath.Scalar(ray.Origin.X + ray.Direction.X * distance),
+            CameraMath.Scalar(ray.Origin.Y + ray.Direction.Y * distance),
+            CameraMath.Scalar(ray.Origin.Z + ray.Direction.Z * distance));
+    }
 }

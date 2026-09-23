@@ -35,6 +35,22 @@ public sealed class CameraNavigationState
         Distance = distance;
     }
 
+    /// <summary>Validates translated endpoints while retaining the source's already normalized viewing basis exactly.</summary>
+    /// <param name="source">The valid camera supplying unchanged orientation, lens and limits.</param>
+    /// <param name="eye">The translated, admitted Float32 eye.</param>
+    /// <param name="pivot">The translated Float32 pivot.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Rounded endpoints violate existing limits or change the source direction beyond Float32 basis tolerance.</exception>
+    internal CameraNavigationState(CameraNavigationState source, Vector3 eye, Vector3 pivot)
+        : this(eye, pivot, source.Pose.Up, source.Lens, source.Limits)
+    {
+        var expected = source.Pose.Forward;
+        var actual = Pose.Forward;
+        if (Math.Abs((double)expected.X - actual.X) > .00001 ||
+            Math.Abs((double)expected.Y - actual.Y) > .00001 || Math.Abs((double)expected.Z - actual.Z) > .00001)
+            throw new ArgumentOutOfRangeException(nameof(eye), "Translated endpoints cannot retain the original viewing direction.");
+        Pose = CameraPose.FromBasis(eye, expected, source.Pose.Right, source.Pose.Up);
+    }
+
     /// <summary>Gets the derived target-facing pose, including the exact supplied eye position.</summary>
     public CameraPose Pose { get; }
     /// <summary>Gets the explicit orbit target in document coordinates.</summary>

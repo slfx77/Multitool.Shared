@@ -1,6 +1,10 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -23,11 +27,48 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         _controller.StateChanged += OnControllerStateChanged;
     }
 
+    /// <summary>Exposes the retained viewport as an accessible group while preserving native descendant peers.</summary>
+    /// <returns>A peer associated with this view and its application-provided automation properties.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NativeSceneViewAutomationPeer(this);
+
     /// <summary>Gets a copy of current source/sample state and exact successful-frame proof.</summary>
     public NativeSceneViewSnapshot Snapshot => _controller.Snapshot;
+
+    /// <summary>Captures the exact current native presentation, including camera, pose, wireframe and selection outlines.</summary>
+    /// <param name="cancellationToken">Cancellation checked around the mandatory GPU completion and pixel conversion.</param>
+    /// <returns>An owned opaque RGBA8 image at the current physical viewport dimensions.</returns>
+    /// <exception cref="InvalidOperationException">The view is inactive, hidden, stale, busy, unpresented or off its owning UI thread,
+    /// or native retirement remains uncertain; failed readback owners stay retained with the viewport.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The captured size exceeds the 256 MiB combined readback and image budget.</exception>
+    /// <exception cref="OperationCanceledException">The source ended or capture was canceled before image publication.</exception>
+    /// <remarks>Runs on the existing native owner thread and copies the last successfully presented buffer.
+    /// It creates no device, window, renderer or source, and preserves playback intent and its current sampled time.</remarks>
+    public DecodedImage CaptureFrame(CancellationToken cancellationToken = default) => _controller.CaptureFrame(cancellationToken);
+
+    /// <summary>Copies the exact acknowledged camera, appearance, source indices and sampled times for a reproducible scene command.</summary>
+    /// <returns>An immutable portable state using the current physical viewport dimensions.</returns>
+    /// <exception cref="InvalidOperationException">The view is hidden, inactive, stale, unpresented, busy or off its owning thread.</exception>
+    /// <exception cref="OperationCanceledException">The source ended before state publication.</exception>
+    /// <remarks>No readback, rendering or clock change occurs. The caller must identify the source separately.
+    /// Inspector overlays are excluded from scene reproduction; <see cref="CaptureFrame"/> saves their actual displayed pixels.</remarks>
+    public SceneCaptureState CaptureState() => _controller.CaptureState();
     /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
-    /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
+    /// <remarks>Reading expires stale hit evidence once and queues a notification only if state changed.</remarks>
     public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;
+    /// <summary>Creates source-bound visual ground and ceiling queries for an already adopted scene.</summary>
+    /// <param name="eyeHeight">Positive adapter-selected eye height in document units.</param>
+    /// <param name="maximumStepHeight">Height above the feet from which the downward floor ray begins.</param>
+    /// <param name="maximumRayDistance">Positive finite query length in document units.</param>
+    /// <param name="maximumTriangles">Explicit complete-scene scan budget; geometry is never truncated.</param>
+    /// <param name="cancellationToken">Cancellation during provider preparation.</param>
+    /// <returns>A borrowed provider that rejects queries after source replacement or retirement.</returns>
+    /// <remarks>Visual geometry is an explicit application policy. This does not provide authored collision,
+    /// material transparency tests, horizontal wall collision or an independent source lifetime.</remarks>
+    public ICameraCollisionProvider CreateGeometryCollisionProvider(float eyeHeight, float maximumStepHeight,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken = default) =>
+        _controller.CreateGeometryCollisionProvider(eyeHeight, maximumStepHeight, maximumRayDistance,
+            maximumTriangles, cancellationToken);
+
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController => _controller;
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
@@ -37,8 +78,8 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="graphics">Shared provider whose lifetime encloses this view and its retained failed owners.</param>
     public void Configure(Direct3D12Graphics graphics) => _controller.Configure(graphics);
 
-    /// <summary>Opts this view into bounded geometric inspection once, without sampling or acquiring a source.</summary>
-    /// <param name="limits">Exact preparation, scan and result limits; zero-result policy remains enforced.</param>
+    /// <summary>Opts this view into bounded raster inspection once, without sampling or acquiring a source.</summary>
+    /// <param name="limits">Exact source-mapping and result limits; zero-result policy remains enforced.</param>
     /// <param name="historyCapacity">Nonnegative maximum retained previous targets.</param>
     /// <exception cref="InvalidOperationException">Inspection was already configured or the thread is wrong.</exception>
     /// <exception cref="ArgumentNullException">The limits are null.</exception>
@@ -48,19 +89,41 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
 
     /// <summary>Queries an actual current click against the acknowledged active pose and publishes selection.</summary>
     /// <param name="click">Actual packet minted by this view's current registered camera input.</param>
-    /// <param name="faces">Explicit ordered world-triangle winding policy, independent of renderer culling.</param>
-    /// <param name="missBehavior">Selection policy for an accepted empty geometric result.</param>
+    /// <param name="faces">Additional ordered world-triangle winding policy; material culling still applies.</param>
+    /// <param name="missBehavior">Selection policy for an accepted empty raster result.</param>
     /// <param name="cancellationToken">Additional synchronous query/publication cancellation.</param>
     /// <returns>True for a complete accepted batch, including a miss; false for foreign, stale or consumed authority.</returns>
-    /// <remarks>No alpha, occlusion or rendered-pixel parity is claimed. Failure leaves target/history and click
-    /// consumption unchanged; cancellation after BeginQuery may clear CurrentResult under the existing Core contract.</remarks>
+    /// <remarks>Queries the acknowledged device pixel with the same prepared geometry, texture sampling, alpha and
+    /// rasterization as the visible scene. Results identify the nearest surviving triangle per source node; other
+    /// nodes do not occlude repeated-click candidates. Terrain-specific occlusion remains an adapter policy.
+    /// Failure leaves target/history and click consumption unchanged; cancellation after BeginQuery may clear
+    /// CurrentResult under the existing Core contract. No visible presentation or playback tick occurs.</remarks>
     /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy, exceeds a budget or is off-thread.</exception>
     /// <exception cref="ArgumentException">A required input or face/miss policy is invalid.</exception>
-    /// <exception cref="ArithmeticException">Geometric evidence is unrepresentable.</exception>
+    /// <exception cref="ArithmeticException">Raster depth cannot be represented as a world position.</exception>
     /// <exception cref="OperationCanceledException">The admitted query was canceled before publication.</exception>
     public bool TryInspect(NativeSceneCameraClickEventArgs click, InspectionTriangleFaces faces,
         InspectionMissBehavior missBehavior, CancellationToken cancellationToken = default) =>
         _controller.TryInspect(click, faces, missBehavior, cancellationToken);
+
+    /// <summary>Copies an owned bounded overview from the current coherent pose and exact native inspection mapping.</summary>
+    /// <param name="coordinates">The adapter's explicit world identity, units and plane axes.</param>
+    /// <param name="cancellationToken">Cancellation throughout projection and final source validation.</param>
+    /// <returns>Owned projected bounds and targets; no pose, provider, source lease or native resource escapes.</returns>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured or busy, or the native source/surface is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">The source, pose or camera changes before publication.</exception>
+    /// <remarks>Runs synchronously on the owning UI thread. The caller controls playback before capture;
+    /// current sky, billboard and flipbook presentation corrections are applied using the actual camera.</remarks>
+    public ScenePlanMapPresentation CreatePlanMap(MapCoordinateSpace coordinates, CancellationToken cancellationToken = default) =>
+        _controller.CreatePlanMap(coordinates, cancellationToken);
+
+    /// <summary>Restores a map selection to this exact live inspection domain, retaining bounded native selection history.</summary>
+    /// <param name="domain">The exact domain returned by this source's map projection.</param>
+    /// <param name="target">The selected occurrence, or null to select nothing while retaining history.</param>
+    /// <returns>False without mutation for canceled, replaced or foreign source mappings.</returns>
+    /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy or off the owning UI thread.</exception>
+    public bool TryRestoreInspection(InspectionDomain domain, InspectionTarget? target) =>
+        _controller.TryRestoreInspection(domain, target);
 
     /// <summary>Restores the latest previous target in the same exact source domain without resampling.</summary>
     /// <returns>Whether a previous target was restored.</returns>
@@ -90,6 +153,11 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Changes camera and lighting without replacing the source, sample or native resource graph.</summary>
     /// <param name="appearance">Complete immutable settings for the actual surface aspect.</param>
     public void SetAppearance(NativeSceneAppearance appearance) => _controller.SetAppearance(appearance);
+
+    /// <summary>Changes surface fill while retaining the source, camera input, animation and inspection selection.</summary>
+    /// <param name="wireframe">True renders triangle edges; false restores filled surfaces.</param>
+    /// <exception cref="InvalidOperationException">There is no usable prepared scene.</exception>
+    public void SetWireframe(bool wireframe) => _controller.SetWireframe(wireframe);
 
     /// <summary>Samples rest state and stops the previous animation.</summary>
     /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>

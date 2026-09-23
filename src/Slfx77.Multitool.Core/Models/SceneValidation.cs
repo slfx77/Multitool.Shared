@@ -20,13 +20,36 @@ public static class SceneValidation
             var mesh = document.Meshes[meshIndex];
             if (mesh.Primitives.Count == 0) Fail($"Mesh {meshIndex} has no primitives.");
             targetCounts[meshIndex] = mesh.Primitives[0].MorphTargets.Count;
+            ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
-                ValidatePrimitive(primitive, document.Materials.Count, targetCounts[meshIndex], cancellationToken);
+                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], cancellationToken);
         }
 
+        foreach (var node in document.Nodes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (node.MorphWeights is not null && node.MeshIndex is null)
+                Fail("Node morph defaults require a mesh placement.");
+            ValidateRestWeights(node.MorphWeights, node.MeshIndex is { } mesh ? targetCounts[mesh] : 0, cancellationToken);
+        }
         SceneSkinValidation.Validate(document, cancellationToken);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Checks complete finite authored weights without restricting extrapolating morphs to unit range.</summary>
+    /// <param name="weights">An optional copied rest vector.</param>
+    /// <param name="targetCount">The exact mesh-wide target count.</param>
+    /// <param name="cancellationToken">Cancellation observed throughout long vectors.</param>
+    private static void ValidateRestWeights(IReadOnlyList<float>? weights, int targetCount, CancellationToken cancellationToken)
+    {
+        if (weights is null) return;
+        if (weights.Count != targetCount) Fail("Morph rest weights must match the complete mesh target domain.");
+        for (var index = 0; index < weights.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!float.IsFinite(weights[index])) Fail("Morph rest weights must be finite.");
+        }
     }
 
     /// <summary>Counts triangle instances reachable from any declared scene without double-counting shared roots.</summary>
@@ -107,6 +130,7 @@ public static class SceneValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!image.HasPngSignature()) Fail("This scene increment requires encoded PNG images.");
+            image.ValidateMipLevels(cancellationToken);
         }
         foreach (var sampler in document.Samplers)
         {
@@ -114,6 +138,8 @@ public static class SceneValidation
             if (!Enum.IsDefined(sampler.WrapU) || !Enum.IsDefined(sampler.WrapV) ||
                 !Enum.IsDefined(sampler.MinFilter) || !Enum.IsDefined(sampler.MagFilter))
                 Fail("Unknown texture sampling policy.");
+            if (sampler.MagFilter is not (SceneTextureFilter.Automatic or SceneTextureFilter.Nearest or SceneTextureFilter.Linear))
+                Fail("Magnification cannot use mip-level filtering.");
         }
         foreach (var material in document.Materials)
         {
@@ -121,20 +147,35 @@ public static class SceneValidation
             if (!IsUnitColor(material.BaseColor) || !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
-            // An unlit surface has no lighting channels, so a normal, metallic-roughness, specular or
-            // occlusion map on one would be discarded during export without any diagnostic at all.
-            if (material.Unlit && material.HasLightingMaps)
-                Fail("An unlit material cannot carry normal, metallic-roughness, specular or occlusion maps.");
+            if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
+            // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
+            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
+                                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
+                                  material.IndexOfRefraction != 1.5f))
+                Fail("An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength or index of refraction.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
+                                                       || !IsUnitFactor(material.EmissiveFactor.X)
+                                                       || !IsUnitFactor(material.EmissiveFactor.Y)
+                                                       || !IsUnitFactor(material.EmissiveFactor.Z)
                                                        || !float.IsFinite(material.NormalScale))
                 Fail("Material factors require finite values, and unit range where the format defines one.");
+            if (!IsFinite(material.SpecularColorFactor) || material.SpecularColorFactor.X < 0 ||
+                material.SpecularColorFactor.Y < 0 || material.SpecularColorFactor.Z < 0)
+                Fail("Specular color factors must be finite and nonnegative.");
+            if (!float.IsFinite(material.EmissiveStrength) || material.EmissiveStrength < 0)
+                Fail("Emissive strength must be finite and nonnegative.");
+            if (!float.IsFinite(material.IndexOfRefraction) ||
+                material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1)
+                Fail("Index of refraction must be finite and either zero or at least one.");
             RequireBinding(document, material.Texture, "material");
             RequireBinding(document, material.NormalTexture, "material normal");
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");
             RequireBinding(document, material.SpecularTexture, "material specular");
+            RequireBinding(document, material.SpecularColorTexture, "material specular color");
             RequireBinding(document, material.OcclusionTexture, "material occlusion");
+            RequireBinding(document, material.EmissiveTexture, "material emissive");
         }
     }
 
@@ -144,6 +185,8 @@ public static class SceneValidation
         if (binding is not { } texture) return;
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
         RequireIndex(texture.SamplerIndex, document.Samplers.Count, role + " sampler");
+        if (texture.TextureCoordinateSet < 0) Fail($"Invalid {role} texture-coordinate set {texture.TextureCoordinateSet}.");
+        if (texture.Transform is { } transform) _ = transform.ToMatrix();
     }
 
     /// <summary>Whether a scalar material factor is finite and within the unit range the formats define.</summary>
@@ -153,10 +196,22 @@ public static class SceneValidation
     }
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>
-    private static void ValidatePrimitive(ScenePrimitive primitive, int materialCount, int targetCount,
+    private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials, int targetCount,
         CancellationToken cancellationToken)
     {
-        if (primitive.MaterialIndex is { } material) RequireIndex(material, materialCount, "primitive material");
+        if (primitive.MaterialIndex is { } material)
+        {
+            RequireIndex(material, materials.Count, "primitive material");
+            var source = materials[material];
+            RequireTextureCoordinates(primitive, source.Texture);
+            RequireTextureCoordinates(primitive, source.NormalTexture);
+            RequireTextureCoordinates(primitive, source.MetallicRoughnessTexture);
+            RequireTextureCoordinates(primitive, source.SpecularTexture);
+            RequireTextureCoordinates(primitive, source.SpecularColorTexture);
+            RequireTextureCoordinates(primitive, source.OcclusionTexture);
+            RequireTextureCoordinates(primitive, source.EmissiveTexture);
+        }
+        if (!Enum.IsDefined(primitive.NormalMode)) Fail("Unknown scene normal mode.");
         if (!Enum.IsDefined(primitive.ColorEncoding)) Fail("Unknown vertex color encoding.");
         if (primitive.Vertices.Count == 0 || primitive.Indices.Count == 0 || primitive.Indices.Count % 3 != 0)
             Fail("Triangle primitives require vertices and complete nonempty index triples.");
@@ -176,8 +231,21 @@ public static class SceneValidation
                 Fail("Vertices must be finite, with unit-range portable colors.");
             // Native adapters normalize before this boundary. Permit single-precision roundoff,
             // but never invent a direction for a zero vector or silently rescale authored data.
-            if (MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
+            if (primitive.NormalMode == SceneNormalMode.Vertex && MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
+        }
+        foreach (var coordinates in primitive.AdditionalTextureCoordinates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (coordinates.Values.Count != primitive.Vertices.Count)
+                Fail("Texture-coordinate sets must match the exact primitive vertex domain.");
+            for (var index = 0; index < coordinates.Values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var coordinate = coordinates.Values[index];
+                if (!float.IsFinite(coordinate.X) || !float.IsFinite(coordinate.Y))
+                    Fail("Texture-coordinate sets must be finite.");
+            }
         }
         if (primitive.Tangents is { } tangents)
         {
@@ -202,13 +270,40 @@ public static class SceneValidation
         }
         foreach (var target in primitive.MorphTargets)
         {
-            if (target.PositionDeltas.Count != primitive.Vertices.Count)
-                Fail("Morph deltas must match the exact primitive vertex domain.");
-            for (var index = 0; index < target.PositionDeltas.Count; index++)
+            ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
+            if (target.NormalDeltas is { } normalDeltas)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                if (!IsFinite(target.PositionDeltas[index])) Fail("Morph deltas must be finite.");
+                if (primitive.NormalMode == SceneNormalMode.Flat) Fail("Flat primitives cannot author normal morph deltas without a base normal domain.");
+                ValidateMorphDeltas(normalDeltas, primitive.Vertices.Count, cancellationToken);
             }
+            if (target.TangentDeltas is { } tangentDeltas)
+            {
+                if (primitive.Tangents is null) Fail("Tangent morph deltas require an authored base tangent domain.");
+                ValidateMorphDeltas(tangentDeltas, primitive.Vertices.Count, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>Requires each material slot to address an existing set on every primitive using that material.</summary>
+    /// <param name="primitive">The exact vertex and additional coordinate domain.</param>
+    /// <param name="binding">An optional already validated material slot.</param>
+    private static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
+    {
+        if (binding is { } texture && texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
+            Fail($"Texture-coordinate set {texture.EffectiveTextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
+    }
+
+    /// <summary>Validates one optional or required morph direction domain without inventing missing values.</summary>
+    /// <param name="deltas">The copied source position, normal or tangent deltas.</param>
+    /// <param name="vertexCount">The exact primitive vertex count.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout validation.</param>
+    private static void ValidateMorphDeltas(IReadOnlyList<Vector3> deltas, int vertexCount, CancellationToken cancellationToken)
+    {
+        if (deltas.Count != vertexCount) Fail("Morph deltas must match the exact primitive vertex domain.");
+        for (var index = 0; index < deltas.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!IsFinite(deltas[index])) Fail("Morph deltas must be finite.");
         }
     }
 

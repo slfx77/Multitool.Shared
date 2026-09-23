@@ -7,7 +7,7 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Preserves full matrix channels in an explicit versioned viewer extension.</summary>
+/// <summary>Preserves full matrix channels in a versioned embedded protocol for Viewer or explicit matrix-sidecar interchange.</summary>
 internal static class SceneGltfMatrixAnimationBuilder
 {
     /// <summary>The reserved root extras entry describing binary matrix animation accessors.</summary>
@@ -35,7 +35,7 @@ internal static class SceneGltfMatrixAnimationBuilder
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            tracks.Add(new JsonObject
+            var encoded = new JsonObject
             {
                 ["node"] = track.NodeIndex,
                 ["input"] = TimeAccessor(model, track.Times, cancellationToken).LogicalIndex,
@@ -46,19 +46,23 @@ internal static class SceneGltfMatrixAnimationBuilder
                     SceneMatrixInterpolation.NextKey => "STEP_NEXT",
                     SceneMatrixInterpolation.LinearClamped => "LINEAR_CLAMPED",
                     SceneMatrixInterpolation.LinearExtrapolatedEnd => "LINEAR_EXTRAPOLATED_END",
+                    SceneMatrixInterpolation.QuadraticGranny2 => "GRANNY2_QUADRATIC",
                     _ => throw new InvalidDataException("Unknown matrix animation interpolation.")
                 }
-            });
+            };
+            if (track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+                encoded["curveDuration"] = track.CurveDurationSeconds;
+            tracks.Add(encoded);
         }
         clip["tracks"] = tracks;
         return clip;
     }
 
     /// <summary>Finds the final authored channel key without inferring a frame rate or rewriting explicit duration.</summary>
-    /// <param name="source">A validated nonempty clip.</param>
+    /// <param name="source">A validated clip, optionally containing only constant transform bases.</param>
     /// <param name="cancellationToken">Cancellation checked for every channel.</param>
-    /// <returns>The greatest source key time.</returns>
-    private static float LastKey(SceneAnimation source, CancellationToken cancellationToken)
+    /// <returns>The greatest source key time, or zero when the clip has no sampled channels.</returns>
+    internal static float LastKey(SceneAnimation source, CancellationToken cancellationToken)
     {
         float duration = 0;
         foreach (var track in source.MorphTracks)

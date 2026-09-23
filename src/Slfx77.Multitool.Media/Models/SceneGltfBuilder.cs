@@ -7,16 +7,26 @@ using SharpGLTF.Schema2;
 using SharpGLTF.Transforms;
 using SharpGLTF.Validation;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Images;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Builds an indexed glTF graph with exact skin, morph, transform and matrix-channel source identities.</summary>
-/// <remarks>No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.</remarks>
+/// <remarks>
+/// No native material fallback, coordinate conversion, smoothing or vertex deduplication occurs here.
+/// Sky, billboard and flipbook presentation is retained in versioned node extras; ordinary glTF viewers do not
+/// implement these effects without interpreting that metadata.
+/// Additive surfaces retain explicit blend factors in material extras and use standard BLEND only
+/// as an interchange fallback, which does not reproduce their additive appearance.
+/// Matrix animation and constant post-TRS bases require Viewer or explicit InterchangeWithMatrixSidecar intent.
+/// The latter retains a standard bind pose and ordinary channels, with exact matrices in embedded versioned protocols.
+/// </remarks>
 public static class SceneGltfBuilder
 {
     /// <summary>Validates and builds a graph while preserving exact node and mesh index identities.</summary>
     /// <param name="document">The immutable normalized source; no parser-owned buffers are changed.</param>
-    /// <param name="intent">Whether native matrix protocols are permitted for a compatible internal viewer.</param>
+    /// <param name="intent">Selects strict interchange, native viewer preservation, or explicit interchange with
+    /// embedded matrix-animation/transform-basis sidecars and a required standard bind pose.</param>
     /// <param name="cancellationToken">Cancellation observed during source validation and graph construction.</param>
     /// <returns>An owned graph for the shared exporter; complete glTF validation occurs during encoding.</returns>
     /// <exception cref="ArgumentNullException">The source document is null.</exception>
@@ -30,8 +40,9 @@ public static class SceneGltfBuilder
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
-        if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation => animation.MatrixTracks.Count > 0))
-            throw new NotSupportedException("Full matrix animation requires the explicit viewer extension; no interchange fallback is declared.");
+        if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation =>
+            animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
+            throw new NotSupportedException("Full matrix animation and post-TRS transform bases require Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
         var model = CreateHierarchy(document, intent, cancellationToken);
         AddMaterials(model, document, cancellationToken);
         AddMeshes(model, document, cancellationToken);
@@ -43,13 +54,14 @@ public static class SceneGltfBuilder
         }
         SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
         SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
+        AddPresentationAnimations(model, document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new GltfDocument(model, document.SourceFormat, document.Name, intent);
     }
 
     /// <summary>Uses the public schema reader for the small hierarchy so arbitrary source node order survives.</summary>
     /// <param name="document">The validated indexed source graph.</param>
-    /// <param name="intent">Whether exact native rest matrices can use the declared viewer protocol.</param>
+    /// <param name="intent">Only Viewer permits nonportable rest matrices in native metadata; both interchange modes require standard rest transforms.</param>
     /// <param name="cancellationToken">Cancellation observed while copying hierarchy metadata.</param>
     /// <returns>The internal node/skin graph, whose mesh and accessor content is attached by the remaining build steps.</returns>
     private static ModelRoot CreateHierarchy(SceneDocument document, GltfExportIntent intent, CancellationToken cancellationToken)
@@ -59,6 +71,13 @@ public static class SceneGltfBuilder
             ["asset"] = new JsonObject { ["version"] = "2.0" },
             ["scene"] = document.DefaultSceneIndex
         };
+        if (document.Materials.Any(RequiresTextureTransform))
+        {
+            // Original UVs are retained, so a consumer must implement this extension to reproduce these bindings.
+            root["extensionsUsed"] = new JsonArray("KHR_texture_transform");
+            root["extensionsRequired"] = new JsonArray("KHR_texture_transform");
+        }
+        if (document.Samplers.Count > 0) root["samplers"] = CreateSamplers(document, cancellationToken);
         var extras = CloneExtras(document.ExtrasJson);
         AddReserved(extras, "multitoolSceneSource", new JsonObject
         {
@@ -86,14 +105,20 @@ public static class SceneGltfBuilder
                     item["matrix"] = MatrixJson(node.LocalTransform);
                 else
                 {
-                    if (intent == GltfExportIntent.Interchange)
+                    if (intent != GltfExportIntent.Viewer)
                         throw new NotSupportedException("This authored local matrix requires the explicit viewer extension; the pinned glTF graph cannot retain it as a standard matrix.");
                     extendedMatrices.Add(new JsonObject { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) });
                 }
             }
             if (node.SkinIndex is { } skin) item["skin"] = skin;
+            if (node.MorphWeights is { } weights)
+            {
+                var values = new JsonArray();
+                foreach (var weight in weights) values.Add(JsonValue.Create(weight));
+                item["weights"] = values;
+            }
             if (node.Children.Count > 0) item["children"] = IntArray(node.Children);
-            if (node.ExtrasJson is not null) item["extras"] = CloneExtras(node.ExtrasJson);
+            if (CreateNodeExtras(node) is { } nodeExtras) item["extras"] = nodeExtras;
             nodes.Add(item);
         }
         if (nodes.Count > 0) root["nodes"] = nodes;
@@ -113,12 +138,33 @@ public static class SceneGltfBuilder
         using var json = new MemoryStream(Encoding.UTF8.GetBytes(SceneJson.Serialize(root)));
         var context = ReadContext.Create(static _ => throw new InvalidDataException("The hierarchy has no external resources."));
         // This trusted internal skeleton precedes mesh/accessor construction. Seeding
-        // node.skin also preserves valid local transforms that the public setter rejects.
+        // Node skin and complete morph overrides precede their referenced mesh data here.
         // GltfExporter validates the completed graph during final encoding.
-        if (document.Skins.Count > 0) context.Validation = ValidationMode.Skip;
+        if (document.Skins.Count > 0 || document.Nodes.Any(static node => node.MorphWeights is { Count: > 0 }))
+            context.Validation = ValidationMode.Skip;
         var model = context.ReadTextSchema2(json);
         cancellationToken.ThrowIfCancellationRequested();
         return model;
+    }
+
+    /// <summary>Seeds one sampler per source index so aliases and distinct equal-valued identities remain intact.</summary>
+    /// <param name="document">The validated source sampling table, including explicit default-valued entries.</param>
+    /// <param name="cancellationToken">Cancellation observed while copying each source sampler.</param>
+    /// <returns>The source-ordered schema array consumed by every later material binding.</returns>
+    /// <remarks>Per-channel sampler factories can duplicate automatic filters or merge distinct source identities.
+    /// Seeding the existing graph retains exact identity without changing or normalizing the source table.</remarks>
+    private static JsonArray CreateSamplers(SceneDocument document, CancellationToken cancellationToken)
+    {
+        var samplers = new JsonArray();
+        foreach (var sampler in document.Samplers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var item = new JsonObject { ["wrapS"] = (int)Wrap(sampler.WrapU), ["wrapT"] = (int)Wrap(sampler.WrapV) };
+            if (sampler.MinFilter != SceneTextureFilter.Automatic) item["minFilter"] = (int)MinFilter(sampler.MinFilter);
+            if (sampler.MagFilter != SceneTextureFilter.Automatic) item["magFilter"] = (int)MagFilter(sampler.MagFilter);
+            samplers.Add(item);
+        }
+        return samplers;
     }
 
     /// <summary>Copies encoded images and binds independent sampling policies without matching labels.</summary>
@@ -134,6 +180,8 @@ public static class SceneGltfBuilder
             image.Content = new MemoryImage(source.CopyContent());
             if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
         }
+        // PNG image indices remain source ordered. DDS alternatives follow them and retain the original top PNG as fallback.
+        var authoredImages = AddAuthoredMipImages(model, document, cancellationToken);
         foreach (var source in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -141,63 +189,130 @@ public static class SceneGltfBuilder
             if (source.Unlit) material.InitializeUnlit();
             else
             {
-                // The specular extension is declared only when a specular map is actually carried, so a
-                // document that uses none of these maps still emits exactly the material it always did.
-                if (source.SpecularTexture is null) material.InitializePBRMetallicRoughness();
+                // Preserve existing Lambert scalar-only export; explicit color always requires its extension.
+                var hasSpecular = source.SpecularTexture is not null || source.SpecularColorTexture is not null ||
+                    source.SpecularColorFactor != Vector3.One ||
+                    source.LightingModel == SceneLightingModel.MetallicRoughness && source.SpecularFactor != 1;
+                if (!hasSpecular) material.InitializePBRMetallicRoughness();
                 else material.InitializePBRMetallicRoughness("Specular");
+                if (source.IndexOfRefraction != 1.5f) material.IndexOfRefraction = source.IndexOfRefraction;
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
                 if (source.MetallicRoughnessTexture is { } lightingBinding)
-                    Bind(model, document, lighting, lightingBinding);
+                    Bind(model, authoredImages, lighting, lightingBinding);
                 if (source.NormalTexture is { } normalBinding)
                 {
                     var normal = material.FindChannel("Normal")!.Value;
                     normal.SetFactor("NormalScale", source.NormalScale);
-                    Bind(model, document, normal, normalBinding);
+                    Bind(model, authoredImages, normal, normalBinding);
                 }
                 if (source.OcclusionTexture is { } occlusionBinding)
                 {
                     var occlusion = material.FindChannel("Occlusion")!.Value;
                     occlusion.SetFactor("OcclusionStrength", source.OcclusionStrength);
-                    Bind(model, document, occlusion, occlusionBinding);
+                    Bind(model, authoredImages, occlusion, occlusionBinding);
                 }
-                if (source.SpecularTexture is { } specularBinding)
+                if (hasSpecular)
                 {
                     var specular = material.FindChannel("SpecularFactor")!.Value;
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
-                    Bind(model, document, specular, specularBinding);
+                    if (source.SpecularTexture is { } specularBinding)
+                        Bind(model, authoredImages, specular, specularBinding);
+                    var specularColor = material.FindChannel("SpecularColor")!.Value;
+                    specularColor.Color = new Vector4(source.SpecularColorFactor, 1);
+                    if (source.SpecularColorTexture is { } colorBinding)
+                        Bind(model, authoredImages, specularColor, colorBinding);
+                }
+                if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero || source.EmissiveStrength != 1)
+                {
+                    var emissive = material.FindChannel("Emissive")!.Value;
+                    emissive.Color = new Vector4(source.EmissiveFactor, 1);
+                    emissive.SetFactor("EmissiveStrength", source.EmissiveStrength);
+                    if (source.EmissiveTexture is { } emissiveBinding)
+                        Bind(model, authoredImages, emissive, emissiveBinding);
                 }
             }
             var color = material.FindChannel("BaseColor")!.Value;
             color.Color = source.BaseColor;
-            if (source.Texture is { } binding) Bind(model, document, color, binding);
+            if (source.Texture is { } binding) Bind(model, authoredImages, color, binding);
             material.Alpha = source.AlphaMode switch
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
                 SceneAlphaMode.Mask => AlphaMode.MASK,
-                SceneAlphaMode.Blend => AlphaMode.BLEND,
+                SceneAlphaMode.Blend or SceneAlphaMode.Additive => AlphaMode.BLEND,
                 _ => throw new InvalidDataException("Unsupported alpha mode.")
             };
             material.AlphaCutoff = source.AlphaCutoff;
             material.DoubleSided = source.DoubleSided;
-            if (source.ExtrasJson is not null) material.Extras = CloneExtras(source.ExtrasJson);
+            if (CreateMaterialExtras(source) is { } materialExtras) material.Extras = materialExtras;
         }
     }
 
+    /// <summary>Appends DDS alternatives under a 512 MiB aggregate conversion working-payload ceiling.</summary>
+    /// <param name="model">The graph already containing every original top PNG in source order.</param>
+    /// <param name="document">The admitted source images and their optional authored lower levels.</param>
+    /// <param name="cancellationToken">Cancellation during decoding and bounded copies.</param>
+    /// <returns>Source-indexed DDS alternatives, or null where the original PNG needs no alternative.</returns>
+    /// <exception cref="InvalidDataException">Conversion exceeds its conservative working-payload ceiling.</exception>
+    private static SharpGLTF.Schema2.Image?[] AddAuthoredMipImages(ModelRoot model, SceneDocument document,
+        CancellationToken cancellationToken)
+    {
+        var result = new SharpGLTF.Schema2.Image?[document.Images.Count];
+        long remaining = 512L * 1024 * 1024;
+        Action<long> reserve = bytes =>
+        {
+            if (bytes < 0 || bytes > remaining)
+                throw new InvalidDataException("Authored DDS conversion exceeds its 512 MiB working-payload limit.");
+            remaining -= bytes;
+        };
+        for (var index = 0; index < document.Images.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = document.Images[index];
+            if (source.MipLevels.Count == 0) continue;
+            var encoded = RgbaDdsMipChain.Encode(source, reserve, cancellationToken);
+            var image = model.CreateImage(source.Name);
+            image.Content = new MemoryImage(encoded);
+            if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
+            result[index] = image;
+        }
+        return result;
+    }
+
     /// <summary>Points one material channel at the image and sampler its binding names.</summary>
-    /// <param name="model">The graph whose logical images the binding indexes.</param>
-    /// <param name="document">The validated source carrying the sampler the binding names.</param>
+    /// <param name="model">The graph whose source-ordered logical images and samplers the binding indexes.</param>
+    /// <param name="authoredImages">Optional DDS alternatives indexed by original image identity.</param>
     /// <param name="channel">The channel receiving the texture.</param>
     /// <param name="binding">The exact image and sampler indices, already validated to be in range.</param>
-    private static void Bind(ModelRoot model, SceneDocument document, MaterialChannel channel,
+    private static void Bind(ModelRoot model, SharpGLTF.Schema2.Image?[] authoredImages, MaterialChannel channel,
         SceneTextureBinding binding)
     {
-        var sampler = document.Samplers[binding.SamplerIndex];
-        var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
-            MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
-        channel.SetTexture(0, model.UseTexture(model.LogicalImages[binding.ImageIndex], gltfSampler));
+        var gltfSampler = model.LogicalTextureSamplers[binding.SamplerIndex];
+        var fallback = model.LogicalImages[binding.ImageIndex];
+        var texture = authoredImages[binding.ImageIndex] is { } authored
+            ? model.UseTexture(authored, fallback, gltfSampler)
+            : model.UseTexture(fallback, gltfSampler);
+        channel.SetTexture(binding.TextureCoordinateSet, texture);
+        if (binding.Transform is { } transform)
+            channel.SetTransform(transform.Offset, transform.Scale, transform.Rotation, transform.TextureCoordinateOverride);
     }
+
+    /// <summary>Requires transform-aware consumers whenever the encoded binding cannot use its untouched UVs alone.</summary>
+    /// <param name="material">The validated surface whose seven independent texture occurrences are inspected.</param>
+    /// <returns>Whether SharpGLTF will emit at least one nondefault transform extension.</returns>
+    /// <remarks>The pinned writer normalizes an explicit identity without an override to an absent extension.</remarks>
+    private static bool RequiresTextureTransform(SceneMaterial material) =>
+        EmitsTransform(material.Texture) || EmitsTransform(material.NormalTexture) || EmitsTransform(material.OcclusionTexture) ||
+        EmitsTransform(material.MetallicRoughnessTexture) || EmitsTransform(material.SpecularTexture) ||
+        EmitsTransform(material.SpecularColorTexture) || EmitsTransform(material.EmissiveTexture);
+
+    /// <summary>Matches the pinned writer's identity normalization while preserving an explicit coordinate override.</summary>
+    /// <param name="binding">One exact image/sampler occurrence, or an absent map.</param>
+    /// <returns>Whether its transform requires the extension object to be serialized.</returns>
+    private static bool EmitsTransform(SceneTextureBinding? binding) => binding?.Transform is { } transform &&
+        (transform.Offset != Vector2.Zero || transform.Scale != Vector2.One || transform.Rotation != 0 ||
+         transform.TextureCoordinateOverride is not null);
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>
     /// <param name="model">The graph with source-ordered materials already installed.</param>
@@ -230,13 +345,21 @@ public static class SceneGltfBuilder
                 SceneGltfSkinBuilder.AddInfluences(model, output, primitive, cancellationToken);
                 AddIndices(model, output, primitive, cancellationToken);
                 for (var target = 0; target < primitive.MorphTargets.Count; target++)
-                    output.SetMorphTargetAccessors(target, new Dictionary<string, Accessor>
+                {
+                    var sourceTarget = primitive.MorphTargets[target];
+                    var accessors = new Dictionary<string, Accessor>
                     {
-                        ["POSITION"] = CreateMorphAccessor(model, primitive.MorphTargets[target], cancellationToken)
-                    });
+                        ["POSITION"] = CreateMorphAccessor(model, sourceTarget.PositionDeltas, cancellationToken)
+                    };
+                    if (sourceTarget.NormalDeltas is { } normalDeltas)
+                        accessors["NORMAL"] = CreateMorphAccessor(model, normalDeltas, cancellationToken);
+                    if (sourceTarget.TangentDeltas is { } tangentDeltas)
+                        accessors["TANGENT"] = CreateMorphAccessor(model, tangentDeltas, cancellationToken);
+                    output.SetMorphTargetAccessors(target, accessors);
+                }
             }
             if (source.Primitives[0].MorphTargets.Count > 0)
-                mesh.SetMorphWeights(new float[source.Primitives[0].MorphTargets.Count]);
+                mesh.SetMorphWeights(source.MorphWeights ?? new float[source.Primitives[0].MorphTargets.Count]);
         }
     }
 
@@ -282,7 +405,8 @@ public static class SceneGltfBuilder
         }
         var view = model.UseBufferView(bytes, byteStride: stride, target: BufferMode.ARRAY_BUFFER);
         output.SetVertexAccessor("POSITION", VertexAccessor(model, view, 0, primitive.Vertices.Count, DimensionType.VEC3));
-        output.SetVertexAccessor("NORMAL", VertexAccessor(model, view, 12, primitive.Vertices.Count, DimensionType.VEC3));
+        if (primitive.NormalMode == SceneNormalMode.Vertex)
+            output.SetVertexAccessor("NORMAL", VertexAccessor(model, view, 12, primitive.Vertices.Count, DimensionType.VEC3));
         var encoding = primitive.ColorEncoding switch
         {
             SceneColorEncoding.UnsignedByteNormalized => EncodingType.UNSIGNED_BYTE,
@@ -296,6 +420,33 @@ public static class SceneGltfBuilder
         if (tangents is not null)
             output.SetVertexAccessor("TANGENT", VertexAccessor(model, view, tangentOffset,
                 primitive.Vertices.Count, DimensionType.VEC4));
+        AddTextureCoordinates(model, output, primitive, cancellationToken);
+    }
+
+    /// <summary>Writes additional UV sets separately, retaining the original interleaved bytes and glTF's maximum vertex stride.</summary>
+    /// <param name="model">The graph owning each tightly packed coordinate buffer.</param>
+    /// <param name="output">The primitive receiving consecutive TEXCOORD_1 and later attributes.</param>
+    /// <param name="primitive">Validated immutable sets parallel to the original vertices.</param>
+    /// <param name="cancellationToken">Cancellation checked for every set and each 1024 vertices.</param>
+    /// <exception cref="OverflowException">An encoded coordinate buffer exceeds the managed array domain.</exception>
+    private static void AddTextureCoordinates(ModelRoot model, MeshPrimitive output, ScenePrimitive primitive,
+        CancellationToken cancellationToken)
+    {
+        for (var set = 0; set < primitive.AdditionalTextureCoordinates.Count; set++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var values = primitive.AdditionalTextureCoordinates[set].Values;
+            var bytes = new byte[checked(values.Count * 8)];
+            for (var index = 0; index < values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8), values[index].X);
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8 + 4), values[index].Y);
+            }
+            var view = model.UseBufferView(bytes, byteStride: 8, target: BufferMode.ARRAY_BUFFER);
+            output.SetVertexAccessor("TEXCOORD_" + (set + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                VertexAccessor(model, view, 0, values.Count, DimensionType.VEC2));
+        }
     }
 
     /// <summary>Creates a typed view into already owned vertex bytes.</summary>
@@ -353,23 +504,23 @@ public static class SceneGltfBuilder
         return true;
     }
 
-    /// <summary>Copies position deltas in the same vertex order as the rest geometry.</summary>
+    /// <summary>Copies an authored position, normal or tangent delta domain in the same order as the rest geometry.</summary>
     /// <param name="model">The graph that owns the output buffer.</param>
-    /// <param name="target">The validated vertex-parallel position deltas.</param>
+    /// <param name="deltas">The validated vertex-parallel source deltas.</param>
     /// <param name="cancellationToken">Cancellation checked every 1024 deltas.</param>
     /// <returns>A three-component floating-point accessor retaining every delta.</returns>
     /// <exception cref="OverflowException">The encoded delta buffer exceeds the managed array length domain.</exception>
-    private static Accessor CreateMorphAccessor(ModelRoot model, SceneMorphTarget target,
+    private static Accessor CreateMorphAccessor(ModelRoot model, IReadOnlyList<Vector3> deltas,
         CancellationToken cancellationToken)
     {
-        var bytes = new byte[checked(target.PositionDeltas.Count * 12)];
-        for (var index = 0; index < target.PositionDeltas.Count; index++)
+        var bytes = new byte[checked(deltas.Count * 12)];
+        for (var index = 0; index < deltas.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            WriteVector3(bytes.AsSpan(index * 12), target.PositionDeltas[index]);
+            WriteVector3(bytes.AsSpan(index * 12), deltas[index]);
         }
         return VertexAccessor(model, model.UseBufferView(bytes, target: BufferMode.ARRAY_BUFFER),
-            0, target.PositionDeltas.Count, DimensionType.VEC3);
+            0, deltas.Count, DimensionType.VEC3);
     }
 
     /// <summary>Converts an explicit wrapping policy without a platform-dependent default.</summary>
@@ -393,6 +544,10 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Automatic => TextureMipMapFilter.DEFAULT,
         SceneTextureFilter.Nearest => TextureMipMapFilter.NEAREST,
         SceneTextureFilter.Linear => TextureMipMapFilter.LINEAR,
+        SceneTextureFilter.NearestMipmapNearest => TextureMipMapFilter.NEAREST_MIPMAP_NEAREST,
+        SceneTextureFilter.LinearMipmapNearest => TextureMipMapFilter.LINEAR_MIPMAP_NEAREST,
+        SceneTextureFilter.NearestMipmapLinear => TextureMipMapFilter.NEAREST_MIPMAP_LINEAR,
+        SceneTextureFilter.LinearMipmapLinear => TextureMipMapFilter.LINEAR_MIPMAP_LINEAR,
         _ => throw new InvalidDataException("Unsupported minification filter.")
     };
 
@@ -407,6 +562,112 @@ public static class SceneGltfBuilder
         SceneTextureFilter.Linear => TextureInterpolationFilter.LINEAR,
         _ => throw new InvalidDataException("Unsupported magnification filter.")
     };
+
+    /// <summary>Retains additive RGB blending explicitly while preserving every source material metadata entry.</summary>
+    /// <param name="material">The validated material with its exact source alpha policy.</param>
+    /// <returns>Owned metadata, or null when an ordinary material has no source extras.</returns>
+    /// <remarks>The version-1 multitoolMaterialPresentation record declares source-alpha/one RGB
+    /// addition, one/one alpha addition, enabled depth testing, disabled depth writes and an effect
+    /// pass after ordinary transparency. BLEND is the standard glTF fallback. The fallback alone
+    /// does not preserve the effect; compatible renderers must apply the recorded policy.</remarks>
+    /// <exception cref="InvalidDataException">Source extras already occupy the additive presentation key.</exception>
+    private static JsonObject? CreateMaterialExtras(SceneMaterial material)
+    {
+        if (material.AlphaMode != SceneAlphaMode.Additive)
+            return material.ExtrasJson is null ? null : CloneExtras(material.ExtrasJson);
+        var extras = CloneExtras(material.ExtrasJson);
+        AddReserved(extras, "multitoolMaterialPresentation", new JsonObject
+        {
+            ["version"] = 1,
+            ["alphaMode"] = "additive",
+            ["sourceColorFactor"] = "source-alpha",
+            ["destinationColorFactor"] = "one",
+            ["colorOperation"] = "add",
+            ["sourceAlphaFactor"] = "one",
+            ["destinationAlphaFactor"] = "one",
+            ["alphaOperation"] = "add",
+            ["depthTest"] = true,
+            ["depthWrite"] = false,
+            ["renderPass"] = "after-transparency",
+            ["interchangeFallback"] = "BLEND"
+        });
+        return extras;
+    }
+
+    /// <summary>Retains explicit presentation clocks without creating invalid channel-free glTF animations.</summary>
+    /// <param name="model">The output graph with existing source, standard animation and matrix metadata.</param>
+    /// <param name="document">The validated source with exact clip indices and authored playback intervals.</param>
+    /// <param name="cancellationToken">Cancellation observed before inspecting each source clip.</param>
+    /// <remarks>
+    /// The reserved multitoolPresentationAnimations object uses version 1 and source-indexed clips
+    /// containing clip, name, duration and optional source extras. Equal names remain separate identities.
+    /// Standard and matrix channels retain their existing representation.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">A presentation clock lacks an explicit interval or source metadata occupies the required key.</exception>
+    private static void AddPresentationAnimations(ModelRoot model, SceneDocument document,
+        CancellationToken cancellationToken)
+    {
+        JsonArray? clips = null;
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = document.Animations[index];
+            if (source.MorphTracks.Count > 0 || source.TransformTracks.Count > 0 || source.MatrixTracks.Count > 0 || source.TransformBases.Count > 0)
+                continue;
+            var duration = source.DurationSeconds ??
+                throw new InvalidDataException("A presentation animation requires an explicit playback interval.");
+            var clip = new JsonObject { ["clip"] = index, ["name"] = source.Name, ["duration"] = duration };
+            if (source.ExtrasJson is not null) clip["extras"] = CloneExtras(source.ExtrasJson);
+            (clips ??= new JsonArray()).Add(clip);
+        }
+        if (clips is null) return;
+        var extras = model.Extras?.AsObject() ?? new JsonObject();
+        AddReserved(extras, "multitoolPresentationAnimations", new JsonObject { ["version"] = 1, ["clips"] = clips });
+        model.Extras = extras;
+    }
+
+    /// <summary>Preserves source extras and records rendering effects that standard glTF cannot express.</summary>
+    /// <param name="node">The indexed source node whose metadata and presentation are retained independently.</param>
+    /// <returns>Owned metadata, or null when the source has neither extras nor nondefault presentation.</returns>
+    /// <remarks>
+    /// The reserved multitoolNodePresentation object uses version 1, an isSky Boolean and invariant
+    /// billboard values none, axial-y or camera-plane. Optional flipbook metadata retains groupIdentity,
+    /// frameIndex, frameCount and the authored double-precision periodSeconds. It describes rendering behavior rather than
+    /// baking a particular camera's orientation into the authored node transform.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">An authored effect collides with the reserved metadata key or uses an unknown mode.</exception>
+    private static JsonObject? CreateNodeExtras(SceneNode node)
+    {
+        if (node.Presentation is not { } presentation ||
+            (!presentation.IsSky && presentation.Billboard == SceneBillboardMode.None && presentation.Flipbook is null))
+            return node.ExtrasJson is null ? null : CloneExtras(node.ExtrasJson);
+
+        var extras = CloneExtras(node.ExtrasJson);
+        var rendering = new JsonObject
+        {
+            ["version"] = 1,
+            ["isSky"] = presentation.IsSky,
+            ["billboard"] = presentation.Billboard switch
+            {
+                SceneBillboardMode.None => "none",
+                SceneBillboardMode.AxialY => "axial-y",
+                SceneBillboardMode.CameraPlane => "camera-plane",
+                _ => throw new InvalidDataException("Unsupported node billboard mode.")
+            }
+        };
+        if (presentation.Flipbook is { } flipbook)
+        {
+            rendering["flipbook"] = new JsonObject
+            {
+                ["groupIdentity"] = flipbook.GroupIdentity,
+                ["frameIndex"] = flipbook.FrameIndex,
+                ["frameCount"] = flipbook.FrameCount,
+                ["periodSeconds"] = flipbook.PeriodSeconds
+            };
+        }
+        AddReserved(extras, "multitoolNodePresentation", rendering);
+        return extras;
+    }
 
     /// <summary>Creates independent mutable output metadata from the immutable source representation.</summary>
     /// <param name="json">Validated object JSON, or null for empty metadata.</param>

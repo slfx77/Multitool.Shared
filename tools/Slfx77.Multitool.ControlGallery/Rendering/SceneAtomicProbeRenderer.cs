@@ -116,7 +116,7 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
         ulong rowBytes = 0;
         device.Device.GetCopyableFootprints(source.Description, 0, 1, 0, &footprint, &rows, &rowBytes, out var bytes);
         foreach (var instance in _samples.Pose.Instances)
-            bytes = checked(bytes + checked((ulong)_samples.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Vertices.Count * 48));
+            bytes = checked(bytes + checked((ulong)_samples.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Vertices.Count * SceneGpuVertex.Stride));
         var total = checked(_readbackBytes + bytes);
         if (total > 64 * 1024 * 1024) throw new InvalidOperationException("Retained atomic readback payload exceeds 64 MiB.");
         _readbackBytes = total;
@@ -147,7 +147,7 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
         for (var index = 0; index < buffers.Length; index++)
         {
             var view = geometry.GetVertexView(index);
-            if (view.BufferLocation != buffers[index].GpuAddress || view.StrideInBytes != 48 || view.SizeInBytes != buffers[index].ByteLength)
+            if (view.BufferLocation != buffers[index].GpuAddress || view.StrideInBytes != SceneGpuVertex.Stride || view.SizeInBytes != buffers[index].ByteLength)
                 throw new InvalidOperationException("Readback is not the actual published vertex view.");
             copies[index] = new SceneBufferProbeReadback(device, buffers[index].ByteLength);
             _cleanup.Add(copies[index], "actual posed vertex readback");
@@ -166,8 +166,8 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
             var vertex = Save(identifier + "-vertices-" + index + ".bin", copies[index].Read());
             var instance = _samples.Pose.Instances[index];
             vertex["instance"] = index; vertex["node"] = instance.NodeIndex; vertex["mesh"] = instance.MeshIndex;
-            vertex["primitive"] = instance.PrimitiveIndex; vertex["stride"] = 48;
-            vertex["count"] = buffers[index].ByteLength / 48; vertex["address"] = buffers[index].GpuAddress;
+            vertex["primitive"] = instance.PrimitiveIndex; vertex["stride"] = SceneGpuVertex.Stride;
+            vertex["count"] = buffers[index].ByteLength / SceneGpuVertex.Stride; vertex["address"] = buffers[index].GpuAddress;
             vertex["indexAddress"] = geometry.GetIndexView(index).BufferLocation;
             vertices.Add(vertex);
         }

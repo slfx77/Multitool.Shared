@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 namespace Slfx77.Multitool.ControlGallery.Rendering;
 
@@ -50,7 +51,7 @@ internal static class SceneBufferProbeFixtures
     internal static Vector3[] Normals(int count) => Enumerable.Range(0, count)
         .Select(static index => index % 257 == 0 ? Vector3.Zero : new Vector3(0.25f, -0.5f, 0.75f)).ToArray();
 
-    /// <summary>Encodes twelve explicit little-endian floats per vertex without using the native vertex struct or packer.</summary>
+    /// <summary>Encodes original geometry, six identical UV0 map domains and zero tangent lanes without calling the native packer.</summary>
     /// <param name="pose">Exact immutable source and sampled position domain.</param>
     /// <param name="instance">Exact placement index.</param>
     /// <param name="delta">Expected fixture displacement for the selected transaction.</param>
@@ -61,16 +62,22 @@ internal static class SceneBufferProbeFixtures
         var vertices = pose.Document.Meshes[identity.MeshIndex].Primitives[identity.PrimitiveIndex].Vertices;
         var positions = Positions(pose, instance, delta);
         var normals = Normals(vertices.Count);
-        var bytes = new byte[checked(vertices.Count * 48)];
+        var bytes = new byte[checked(vertices.Count * SceneGpuVertex.Stride)];
+        // This fixture authors no tangents: the appended tangent/bitangent lanes remain zero.
         for (var index = 0; index < vertices.Count; index++)
         {
-            var offset = index * 48;
+            var offset = checked(index * SceneGpuVertex.Stride);
             var p = positions[index]; var n = normals[index]; var c = vertices[index].Color; var uv = vertices[index].TexCoord;
             WriteFloat(bytes, offset, p.X); WriteFloat(bytes, offset + 4, p.Y); WriteFloat(bytes, offset + 8, p.Z);
             WriteFloat(bytes, offset + 12, n.X); WriteFloat(bytes, offset + 16, n.Y); WriteFloat(bytes, offset + 20, n.Z);
             WriteFloat(bytes, offset + 24, c.X); WriteFloat(bytes, offset + 28, c.Y);
             WriteFloat(bytes, offset + 32, c.Z); WriteFloat(bytes, offset + 36, c.W);
             WriteFloat(bytes, offset + 40, uv.X); WriteFloat(bytes, offset + 44, uv.Y);
+            for (var coordinateOffset = 72; coordinateOffset <= 104; coordinateOffset += 8)
+            {
+                WriteFloat(bytes, offset + coordinateOffset, uv.X);
+                WriteFloat(bytes, offset + coordinateOffset + 4, uv.Y);
+            }
         }
         return bytes;
     }

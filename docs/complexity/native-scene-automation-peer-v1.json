@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "b089516208ea8e40c8d383f2c6929d5e592ecac0",
+  "scope": "NativeSceneView accessible group and its peer. Existing media preview automation pattern reused; no application-specific automation identifier hardcoded into shared controls.",
+  "cause": "Actual AWT Native-2 rendered both fixture triangles and acknowledged presentation, but Models.Native.Viewport had no automation peer despite its assigned AutomationId.",
+  "patternSource": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreviewAutomationPeer.cs",
+  "patternSourceSha256": "d1fae8313af8f67ad525462bc2bb565d2572efaf75c78ccd6139002571f1c876",
+  "hashDefinition": "Physical and LF-normalized source SHA256; tree-sitter declaration spans excluding XML comments for callable hashes. Changes invalidate affected reviews.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "physicalSha256": "89a683f9f9ce8f0b105490b946adb47f6e62db257d2af8c05d577fe02be6d6bc",
+      "lfSha256": "c82167231c8a343c2eb96aafcd402d8737b81fbef702d40dc56844c5a17ccef0",
+      "syntaxErrors": 0
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewAutomationPeer.cs",
+      "physicalSha256": "2fe034467b6756f086d6eaa575f414c7cbbfc24bac8f7fe584bc064df2c8c1fe",
+      "lfSha256": "e628b949c5602abe464231ae01a83f4c1a073846d8bb9fa582d51ff74c45da75",
+      "syntaxErrors": 0
+    }
+  ],
+  "newCallables": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "OnCreateAutomationPeer",
+      "kind": "method_declaration",
+      "line": 29,
+      "lfCallableSha256": "0842d1095b7550704651685ecbda958591b9849885c2e174da96e283689fb2ec",
+      "time": "O(1) local construction or constant result; framework peer-construction costs are external.",
+      "auxiliarySpace": "O(1) local peer object/reference or constant return value.",
+      "assumptionsAndExternalCosts": "The platform queries the peer on its owning UI thread. Descendant discovery, names, AutomationId, bounds, and provider behavior remain inherited framework responsibilities. No scene/resource/source ownership changes.",
+      "review": "Source-reviewed; compiler and actual application automation verification pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewAutomationPeer.cs",
+      "name": "NativeSceneViewAutomationPeer",
+      "kind": "constructor_declaration",
+      "line": 10,
+      "lfCallableSha256": "8822fba8a5512d1f5cf26c5616072c18b874b14335b3d88bba6e9e30c7d7ac6e",
+      "time": "O(1) local construction or constant result; framework peer-construction costs are external.",
+      "auxiliarySpace": "O(1) local peer object/reference or constant return value.",
+      "assumptionsAndExternalCosts": "The platform queries the peer on its owning UI thread. Descendant discovery, names, AutomationId, bounds, and provider behavior remain inherited framework responsibilities. No scene/resource/source ownership changes.",
+      "review": "Source-reviewed; compiler and actual application automation verification pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewAutomationPeer.cs",
+      "name": "GetClassNameCore",
+      "kind": "method_declaration",
+      "line": 14,
+      "lfCallableSha256": "51c1707274f2c463dc5459b899e9875c9a0084f8c0eead14aa64efffadec6f9f",
+      "time": "O(1) local construction or constant result; framework peer-construction costs are external.",
+      "auxiliarySpace": "O(1) local peer object/reference or constant return value.",
+      "assumptionsAndExternalCosts": "The platform queries the peer on its owning UI thread. Descendant discovery, names, AutomationId, bounds, and provider behavior remain inherited framework responsibilities. No scene/resource/source ownership changes.",
+      "review": "Source-reviewed; compiler and actual application automation verification pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewAutomationPeer.cs",
+      "name": "GetAutomationControlTypeCore",
+      "kind": "method_declaration",
+      "line": 18,
+      "lfCallableSha256": "f66daf2308fe5e069a0699783bd307ca7659ef9b771a206346f3612d1e2f0769",
+      "time": "O(1) local construction or constant result; framework peer-construction costs are external.",
+      "auxiliarySpace": "O(1) local peer object/reference or constant return value.",
+      "assumptionsAndExternalCosts": "The platform queries the peer on its owning UI thread. Descendant discovery, names, AutomationId, bounds, and provider behavior remain inherited framework responsibilities. No scene/resource/source ownership changes.",
+      "review": "Source-reviewed; compiler and actual application automation verification pending."
+    }
+  ],
+  "newCallableCount": 4,
+  "unchangedViewCallables": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "NativeSceneView",
+      "lfCallableSha256": "831df22dfe114da15327b0ec36c39b84289b64eb74d951252b48970af0a3fac9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "Configure",
+      "lfCallableSha256": "69308ecb4becb8e6520e7054c6f027656d87da93f4d16c3862249bd4a3b4def2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "ConfigureInspection",
+      "lfCallableSha256": "371022e3dad030b13d85a92b56e27adf225d85089838640a5e45a1fb3879fd41"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "TryInspect",
+      "lfCallableSha256": "34310c2cb97315e37fc130d8afd5de072a532585e9cc21d643be2f491a47e828"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "BackInspection",
+      "lfCallableSha256": "5bf2b37cef36f7f11b4b6b261802e18e984789db0c0c3dfb40d61bdb48ca7288"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "ClearInspection",
+      "lfCallableSha256": "1a8b527097acfb55927afa4173c961098fd7dc4aefaa690f1d322d2b62ab2b39"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "ReplaceAsync",
+      "lfCallableSha256": "cbffc38fd8c6a58fffe988443e8d33db866385a763e152c858164ed4275823cf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "ClearAsync",
+      "lfCallableSha256": "da5a31dcc9355af37d23f3314d607c123b757e5f695bf16b34def14d872fadd9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "SetAppearance",
+      "lfCallableSha256": "9315413d8081e8f9beeb57aa8844f7ac283fe7310002e194523a0093d91e1b19"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "SampleRest",
+      "lfCallableSha256": "a1bfff69cfa6c7ed14164bf507aa8059b411132237bc380b0bcfb1e729b70f61"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "Seek",
+      "lfCallableSha256": "80a53a07b6ed3490c36cae326f5c7047131dd4e1374bf5f4b881cd93adcf5a5c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "SeekPlayback",
+      "lfCallableSha256": "7f2394612a3f54da684b11ac4dc1c985094544075512b298e1c08917abd1b570"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "Play",
+      "lfCallableSha256": "c6a3c192459b6e9197161d0e91302e0908c63bb4ef9aad0034cb9f5f1b6f211f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "Pause",
+      "lfCallableSha256": "9251a39a5b234f3a834e155a98e8df2a9ee0960a7e4f7c4af7845a2730538813"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "Stop",
+      "lfCallableSha256": "f62d525a06a6f45060d7d79595e0da1054c30dbecea7e263ce243fe0a042d46d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "SetPresentationActive",
+      "lfCallableSha256": "3f857b9190dbdd1e3e0ec019ef17537a63c20b1604bbf9370dea8d8fcd9a1f95"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "DisposeAsync",
+      "lfCallableSha256": "e3077727a69e042aa4ceaff9981bb2e397ad9be2d303cf60f8762d060a66c8a5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "name": "OnControllerStateChanged",
+      "lfCallableSha256": "7525827996a61fd90c436472cbbdfeab81354ee65d5b48f821f015f36de6eb34"
+    }
+  ],
+  "unchangedViewCallableCount": 18,
+  "acceptanceRequired": [
+    "Build the recorded consumer and pinned shared source, verify DLL/PDB correspondence.",
+    "Find the actual NativeSceneView class and application-supplied Models.Native.Viewport AutomationId in the process-scoped native tree, with visible bounds and Group control type.",
+    "Verify actual descendant discovery and stable peer identity through presentation, pane navigation and source replacement.",
+    "Run existing camera/inspection/native retirement checks; an automation peer is not rendering or inspection parity evidence."
+  ],
+  "validation": "Source and syntax checks only; no SDK, test executable, application, GPU or desktop actions performed for this increment."
+}

@@ -1,10 +1,11 @@
 using System.Numerics;
+using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Explicit fixed-up mouse orbit, pan and wheel policy without game-unit defaults.</summary>
+/// <summary>Explicit fixed-up mouse policy and named-view document axes without movement-unit inference.</summary>
 /// <remarks>Left orbits and middle/right pan. Ctrl/Shift optionally swap those actions at press time.
-/// Touch, keyboard movement, inertia, cursor zoom and projection switching are not supplied.</remarks>
+/// Movement units and collision capabilities are supplied separately when binding camera input.</remarks>
 public sealed class NativeSceneCameraInputOptions
 {
     /// <summary>Validates the complete mouse policy before native event subscriptions exist.</summary>
@@ -15,12 +16,16 @@ public sealed class NativeSceneCameraInputOptions
     /// <param name="wheelFactorPerDetent">Distance/height multiplier between zero and one for a positive 120-unit detent.</param>
     /// <param name="dragThresholdDip">Positive distance in layout units separating a left click from a drag.</param>
     /// <param name="swapPanWithControlOrShift">Whether either modifier swaps orbit and pan at press time.</param>
+    /// <param name="namedViewFront">Optional document front for named views, projected perpendicular to world up.
+    /// Without an adapter axis, use +Z unless nearly parallel to up, then +Y.</param>
     /// <exception cref="ArgumentOutOfRangeException">An axis or policy interval is invalid.</exception>
     public NativeSceneCameraInputOptions(Vector3 worldUp, double minimumPolarAngle,
         double maximumPolarAngle, double orbitRadiansPerHeight, double wheelFactorPerDetent,
-        double dragThresholdDip, bool swapPanWithControlOrShift)
+        double dragThresholdDip, bool swapPanWithControlOrShift, Vector3? namedViewFront = null)
     {
         WorldUp = Normalize(worldUp);
+        var front = namedViewFront ?? (Math.Abs(WorldUp.Z) < 0.9f ? Vector3.UnitZ : Vector3.UnitY);
+        NamedViewFront = new CameraPose(Vector3.Zero, WorldUp, front).Up;
         if (!double.IsFinite(minimumPolarAngle) || minimumPolarAngle <= 0)
             throw new ArgumentOutOfRangeException(nameof(minimumPolarAngle));
         if (!double.IsFinite(maximumPolarAngle) || maximumPolarAngle >= Math.PI || maximumPolarAngle <= minimumPolarAngle)
@@ -41,6 +46,8 @@ public sealed class NativeSceneCameraInputOptions
 
     /// <summary>Gets the normalized fixed world-up hint.</summary>
     public Vector3 WorldUp { get; }
+    /// <summary>Gets the normalized front axis perpendicular to world up, independent of the initial orbit eye.</summary>
+    public Vector3 NamedViewFront { get; }
     /// <summary>Gets the inclusive lower polar bound in radians.</summary>
     public double MinimumPolarAngle { get; }
     /// <summary>Gets the inclusive upper polar bound in radians.</summary>

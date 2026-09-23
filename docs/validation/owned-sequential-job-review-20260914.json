@@ -1,0 +1,1158 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "baseline": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "scope": "Six new portable owned sequential-job types and their 25 explicit authored callable spans. Existing SequentialOperation, its request/result contract, existing tests, GUI presenter and AWE adapters are outside this review.",
+  "hashDefinition": "SHA-256 of physical LF UTF-8 source bytes and exact tree-sitter authored declaration spans. Whole-file hashes bind XML, fields, initializers and declaration-only/generated surfaces.",
+  "invalidationPolicy": "A changed source or declaration hash invalidates the affected review; independent build and runtime acceptance must identify exact committed source and payload. This record does not complete repository-wide callable coverage.",
+  "implementationState": "New Core source frozen for root-controlled compilation/testing; not committed by this reviewer.",
+  "consumerIntegrationState": "Root is preparing a separate Shared WinUI presenter and AWE Textures adoption; no consumer acceptance is claimed here.",
+  "acceptanceState": "No SDK, test, native GUI or published-binary execution was performed by this review.",
+  "ownership": [
+    "Admission validates before transfer; publishes job/tail/current/completion before external-token registration or predecessor cancellation.",
+    "One independent controller serializes all admitted writers through preceding execution, callback drain and input-release attempts.",
+    "Request observers retain stop-on-throw semantics; presentation listener faults are separately contained without stopping writes.",
+    "Normal handler returns are recorded before SequentialOperation post-handler cancellation checks. Thrown writes remain unconfirmed; no file inspection or rollback is introduced.",
+    "External token registration requests internal CancelAsync; dispatch completion is published before callbacks may reenter, and both registration and dispatch drain before token/input disposal.",
+    "Own-token cooperative cancellation has no ExecutionFailure. Unrelated OCE remains a fault. Cancellation/cleanup faults take precedence over Completed/Canceled without discarding confirmed outputs.",
+    "Cleanup failure returns the exact input owner with the terminal result and is never implicitly retried. Shutdown also surfaces cancellation/cleanup failures for jobs pending when it started.",
+    "The latest admitted JobId survives retirement; a reentrant newer admission can change the property before an older RunAsync returns. Terminal results identify their own job.",
+    "Native queue identity/terminal/disposal revalidation remains the Shared presenter responsibility, reviewed separately."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "physicalSha256": "41b0f249e61513105e6e7d5a73b219b46fdeb0d79a7290bc5d27ed49c73c464e",
+      "bytes": 18304,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": true,
+      "syntaxErrorOrMissingLeaves": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJobState.cs",
+      "physicalSha256": "c9cbc06a30c2a194d9f3a26d965c9eee8b56f60cfb6621de222703803c026ec8",
+      "bytes": 3851,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": true,
+      "syntaxErrorOrMissingLeaves": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/AccountingOperation.cs",
+      "physicalSha256": "814b0882d934c9f04054e8b4a763aacaec2bce8007f8a190b978bfbeae6e2da5",
+      "bytes": 2011,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": false,
+      "syntaxErrorOrMissingLeaves": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobOutcome.cs",
+      "physicalSha256": "95a7ab30913bb2016d66900567f312795a021d5063189a339cff6c47f0df3c49",
+      "bytes": 506,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": false,
+      "syntaxErrorOrMissingLeaves": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobProgress.cs",
+      "physicalSha256": "a91731a21529ec243d0186a752e133ef82eccbea8edacf516899e4f83f2059ba",
+      "bytes": 929,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": false,
+      "syntaxErrorOrMissingLeaves": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobResult.cs",
+      "physicalSha256": "f61662684876d484af86118b900598491fd1e7a2d13cf8c9cb8272fb1567ed31",
+      "bytes": 3958,
+      "encoding": "UTF-8 without BOM; LF",
+      "change": "new authored implementation",
+      "parserRootHasError": false,
+      "syntaxErrorOrMissingLeaves": []
+    }
+  ],
+  "changedAuthoredCallables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "OwnedSequentialJob",
+      "owner": "OwnedSequentialJob",
+      "kind": "constructor_declaration",
+      "line": 28,
+      "endLine": 32,
+      "startByte": 1736,
+      "endByteExclusive": 1900,
+      "declarationSha256": "df608b6df2937dfdd4385b7cf4ad211d5daca7d89c7dce585fe5ae6d924be360",
+      "change": "added",
+      "parametersAndResults": "handler: maintained portable item operation; null is rejected before state mutation.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1).",
+      "auxiliarySpaceBound": "O(1) empty controller state.",
+      "behaviorAndOwnershipReview": "Validates and borrows the item handler without acquiring resources or running it.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "IsRunning",
+      "owner": "OwnedSequentialJob",
+      "kind": "accessor_declaration",
+      "line": 37,
+      "endLine": 37,
+      "startByte": 2067,
+      "endByteExclusive": 2115,
+      "declarationSha256": "f9b3b74cc31930748cbda73188579fe744d0df506b5bf6a5a40d73df310cf208",
+      "change": "added",
+      "parametersAndResults": "No explicit parameters; reads the protected pending-job set.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) managed count read, plus unbounded gate contention W.",
+      "auxiliarySpaceBound": "O(1).",
+      "behaviorAndOwnershipReview": "Includes queued work, canceled writers and cleanup until terminal accounting is frozen.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "CurrentJobId",
+      "owner": "OwnedSequentialJob",
+      "kind": "accessor_declaration",
+      "line": 44,
+      "endLine": 44,
+      "startByte": 2443,
+      "endByteExclusive": 2507,
+      "declarationSha256": "0096a39166e8901ab1c5e52e1e8f47cabb7c9cdf960c3f226aecdeb6bfd6628b",
+      "change": "added",
+      "parametersAndResults": "No explicit parameters; reads the protected monotonic admission counter.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) managed identity read, plus gate contention W.",
+      "auxiliarySpaceBound": "O(1).",
+      "behaviorAndOwnershipReview": "Retains newest admission after retirement. Reentry can make it newer than an outer RunAsync call; terminal JobId identifies that returned task.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "RunAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 65,
+      "endLine": 98,
+      "startByte": 4382,
+      "endByteExclusive": 5900,
+      "declarationSha256": "3b95d452aec9f19cceb6322ccc1c5e8c7b654c4c8d9f139e5b0c9b9bf9a38899",
+      "change": "added",
+      "parametersAndResults": "request: existing immutable plan and request observers; inputOwner: optional exclusive transferred owner; cancellationToken: independent external request, not an implicitly captured browser token.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(P + N) managed admission when an owner is supplied, including duplicate-owner scan and N-slot accounting allocation; O(N) without that scan, plus expected hash-set insertion and W. If a predecessor is already complete, execution can advance synchronously into CompleteAsync; its full delegated costs also apply.",
+      "auxiliarySpaceBound": "O(N) admitted accounting capacity plus O(1) state/markers/registration; deferred execution adds the ExecuteAsync and terminal-snapshot allocations.",
+      "behaviorAndOwnershipReview": "Rejects before transfer; publishes pending/current/tail/completion before registering cancellation or canceling the predecessor. Setup failure becomes the admitted terminal execution failure. Duplicate active owner identity is rejected without canceling its existing job.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "Cancel",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 102,
+      "endLine": 107,
+      "startByte": 6161,
+      "endByteExclusive": 6340,
+      "declarationSha256": "d83ee891e0cec7758e311806004dac6f33a6dd4349abe2335eed79575be0f0ba",
+      "change": "added",
+      "parametersAndResults": "No explicit parameters; acts on the current admitted state at capture.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) local work plus RequestCancellation dispatch and W.",
+      "auxiliarySpaceBound": "O(1) local references plus the first cancellation marker if admitted.",
+      "behaviorAndOwnershipReview": "Captures exact active job under the gate and dispatches outside it; does not clear pending ownership or wait synchronously.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "DisposeAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 113,
+      "endLine": 128,
+      "startByte": 6858,
+      "endByteExclusive": 7469,
+      "declarationSha256": "8e94d5ee848d43c6e9353c1dcaa7607f01668cc492721a8b05644f41d20d92fc",
+      "change": "added",
+      "parametersAndResults": "No explicit parameters; owns only admitted jobs and does not retry failed returned owners.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(P) snapshot and cancellation requests, plus cancellation dispatch/runtime costs and all pending execution/cleanup W.",
+      "auxiliarySpaceBound": "O(P) snapshot and failure aggregation, plus per-job cancellation markers.",
+      "behaviorAndOwnershipReview": "Publishes one retained shutdown marker and rejects admissions before callback reentry. Every snapshot job is canceled/drained; pending cancellation/cleanup errors also fault shutdown, while execution failures remain per-job results.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "CancelFromExternalToken",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 132,
+      "endLine": 136,
+      "startByte": 7703,
+      "endByteExclusive": 7885,
+      "declarationSha256": "15f9f43a74c6cb68ed7fd882d506ac8cab67e69f2e52e6462fa5f21a9a59c93a",
+      "change": "added",
+      "parametersAndResults": "state: the private job instance supplied only by this controller.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) forwarding plus RequestCancellation costs and W.",
+      "auxiliarySpaceBound": "O(1), excluding admitted cancellation dispatch.",
+      "behaviorAndOwnershipReview": "External UnsafeRegister callback performs no synchronous application cancellation callbacks; it targets the exact already admitted job.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "RequestCancellation",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 140,
+      "endLine": 152,
+      "startByte": 8116,
+      "endByteExclusive": 8761,
+      "declarationSha256": "084be9cf77a3a75928604ab8b838390e5e16bfb8367ddb2c208c01941b18e425",
+      "change": "added",
+      "parametersAndResults": "job: exact admitted state, ignored after cancellation closes or has already been requested.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) admission plus .NET CancelAsync dispatch setup/callback work O(C) external to the controller and W.",
+      "auxiliarySpaceBound": "O(1) marker and observer state, plus runtime cancellation callback storage/execution costs.",
+      "behaviorAndOwnershipReview": "A single cancellation-completion marker is published before CancelAsync runs outside the gate. Retirement closes admission before token disposal; all admitted callback dispatch is awaited. Failures stay attributable to this job.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "FinishCancellationAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 158,
+      "endLine": 164,
+      "startByte": 9196,
+      "endByteExclusive": 9509,
+      "declarationSha256": "1a803f76044ae5aed0d9377eccd299f672c3cdc66e2c26289887f5d620e8829d",
+      "change": "added",
+      "parametersAndResults": "dispatch: CancelAsync task; completion: prepublished exact-job callback marker.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) controller continuation plus the entire external dispatch duration W.",
+      "auxiliarySpaceBound": "O(1) marker/failure reference; an external aggregate may retain O(C) callback errors.",
+      "behaviorAndOwnershipReview": "Observes cancellation callback completion and stores its original failure without throwing into replacement admission.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "CompleteAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 170,
+      "endLine": 219,
+      "startByte": 9990,
+      "endByteExclusive": 12539,
+      "declarationSha256": "e0fe9137c642691d5fef90af49b0a5c9d2c4a5876bde89c310afc56ec80c55aa",
+      "change": "added",
+      "parametersAndResults": "job: admitted plan/accounting/owner; setupFailure: optional external-registration failure retained as execution failure.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(N + F) terminal copying plus all delegated execution O(N + (N + 1) * L), predecessor, cancellation/registration drain, and input release W.",
+      "auxiliarySpaceBound": "O(N + F) immutable terminal copies alongside existing accounting; cancellation/runtime and adapter working sets are external.",
+      "behaviorAndOwnershipReview": "Waits the entire predecessor retirement, retains own-token cancellation separately from unrelated OCE/faults, closes further cancellation under the gate, drains external registration and CancelAsync before CTS/input release, returns a failed owner, freezes one terminal result and retires pending state.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ExecuteAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 224,
+      "endLine": 243,
+      "startByte": 12880,
+      "endByteExclusive": 13890,
+      "declarationSha256": "f67e3e9f229ba62873191bac9f0a1c4758160bccae41ca7578f0dfee3bfee3c0",
+      "change": "added",
+      "parametersAndResults": "job: admitted plan. Four nested synchronous delegates borrow this exact job and are separately reviewed below.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(N) request snapshot and sequential iteration plus handler/observer costs W and up to (N + 1) progress emissions costing O(L) each.",
+      "auxiliarySpaceBound": "O(N) copied request and existing SequentialOperation results, plus O(1) decorator/closures and transient O(L) listener snapshots. Job accounting and retained listener failures are additional.",
+      "behaviorAndOwnershipReview": "Runs the existing SequentialOperation unchanged. Internal guards stop admitted cancellation before request callbacks/items. Adapter returns enter accounting before the runner post-check; original Starting/Completed observer exceptions still stop the job.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ExecuteAsync lambda 1: cancellation precheck",
+      "owner": "OwnedSequentialJob",
+      "kind": "lambda_expression",
+      "line": 230,
+      "endLine": 230,
+      "startByte": 13254,
+      "endByteExclusive": 13293,
+      "declarationSha256": "f6b3a39347d5d20df2fc3a165fb288d3624ec454bbf398603992d16dcfec2d4f",
+      "change": "added",
+      "parametersAndResults": "No explicit parameters; captures the admitted job.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) plus cancellation/exception costs described by ThrowIfCancellationRequested.",
+      "auxiliarySpaceBound": "O(1), excluding runtime exception stack capture.",
+      "behaviorAndOwnershipReview": "Checks exact job cancellation immediately before the existing item handler.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ExecuteAsync lambda 2: normal return accounting",
+      "owner": "OwnedSequentialJob",
+      "kind": "lambda_expression",
+      "line": 230,
+      "endLine": 230,
+      "startByte": 13295,
+      "endByteExclusive": 13346,
+      "declarationSha256": "fcaba49d207a6c85a5a6b3f04c5e09c16f4a4290f0398e3ea08d9e912887a154",
+      "change": "added",
+      "parametersAndResults": "input/result: unchanged adapter return; captures exact job.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "Amortized O(1) accounting plus O(L) progress emission and callbacks W.",
+      "auxiliarySpaceBound": "O(1) item/update envelope plus retained O(F) failures and accounting storage.",
+      "behaviorAndOwnershipReview": "Records the normal input/result return before SequentialOperation can observe cancellation.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ExecuteAsync lambda 3: request starting observer",
+      "owner": "OwnedSequentialJob",
+      "kind": "lambda_expression",
+      "line": 232,
+      "endLine": 236,
+      "startByte": 13450,
+      "endByteExclusive": 13606,
+      "declarationSha256": "d05fa9e69e6335f14375b56111eee5ab33c1f4a6e85bcb07c30cbf3a98d0c98e",
+      "change": "added",
+      "parametersAndResults": "index/input: original occurrence position and reference; captures exact job.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) local check plus original starting observer W.",
+      "auxiliarySpaceBound": "O(1), excluding application observer allocations and runtime exception capture.",
+      "behaviorAndOwnershipReview": "Checks managed cancellation then calls the original synchronous Starting observer; exceptions remain processing faults.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ExecuteAsync lambda 4: request completed observer",
+      "owner": "OwnedSequentialJob",
+      "kind": "lambda_expression",
+      "line": 237,
+      "endLine": 241,
+      "startByte": 13620,
+      "endByteExclusive": 13759,
+      "declarationSha256": "f627b486d94438a9f5afcad53f2de2e0b973122172df450100cada7cc652aa86",
+      "change": "added",
+      "parametersAndResults": "item: existing SequentialOperation result envelope; captures exact job.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) local check plus original completed observer W.",
+      "auxiliarySpaceBound": "O(1), excluding application observer allocations and runtime exception capture.",
+      "behaviorAndOwnershipReview": "Preserves the original Completed observer boundary after runner cancellation checks; cancellation admitted before dispatch also suppresses it.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "RecordResult",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 249,
+      "endLine": 254,
+      "startByte": 14314,
+      "endByteExclusive": 14680,
+      "declarationSha256": "bf9abd76487824ccb50ba39e583e264d2eaef265122f73d993e48eb7fbe82fd9",
+      "change": "added",
+      "parametersAndResults": "job: single-worker accounting owner; input: original occurrence; result: opaque normal return including expected-failure values.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "Amortized O(1) append (capacity reserved for N), plus ReportProgress O(L) and listener work W.",
+      "auxiliarySpaceBound": "O(1) result/progress envelope per confirmed item; retained result storage O(N), listener errors O(F), transient listener list O(L).",
+      "behaviorAndOwnershipReview": "Uses normal-return count as exact occurrence index because execution is strictly sequential and a thrown item stops the batch. Does not inspect output files or infer committed success from exceptions.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ReportProgress",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 259,
+      "endLine": 272,
+      "startByte": 15014,
+      "endByteExclusive": 15656,
+      "declarationSha256": "01d90f098f8918cab8a838816818a3f1d4f00d1deb70f57eadb4f2ddd3c079f5",
+      "change": "added",
+      "parametersAndResults": "job: originating admission; progress: immutable constant-size update whose result reference is not deep-copied.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(L) listener snapshot/iteration and per-listener identity checks, plus callback work W.",
+      "auxiliarySpaceBound": "O(L) transient invocation-list array; up to O(L) newly retained failures per update and O(F) across the job.",
+      "behaviorAndOwnershipReview": "Takes an event delegate snapshot, checks current/canceled/retiring/disposed state before each listener, then invokes outside the gate. Reentrant supersession suppresses remaining stale listeners. Listener exceptions are retained and do not change processing outcome. A separately queued native callback must still revalidate its lifetime.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "IsCancellationRequested",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 277,
+      "endLine": 280,
+      "startByte": 15965,
+      "endByteExclusive": 16114,
+      "declarationSha256": "9b3ad82ab2ddf1b98d69cdf146edd54f4a3ac445293fcf43c5c1633ed13625ce",
+      "change": "added",
+      "parametersAndResults": "job: exact state whose cancellation flags use this controller gate.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) managed flag read plus gate contention W.",
+      "auxiliarySpaceBound": "O(1).",
+      "behaviorAndOwnershipReview": "Reads the admitted cancellation flag even in the interval before external CancelAsync invocation sets token runtime state.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "ThrowIfCancellationRequested",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 285,
+      "endLine": 288,
+      "startByte": 16463,
+      "endByteExclusive": 16653,
+      "declarationSha256": "db2da23361e3b89b00df8b2c45eb0fc9107efc72f5a2ece244857a9a1635b6c6",
+      "change": "added",
+      "parametersAndResults": "job: exact internal token and managed cancellation admission.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) check plus runtime exception creation/stack capture dependent on D when canceled.",
+      "auxiliarySpaceBound": "O(1) normal path; exception storage/stack capture depends on D.",
+      "behaviorAndOwnershipReview": "Throws with the cached internal token to identify cooperative job cancellation, including a cancellation admitted before runtime dispatch setup.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "Combine",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 294,
+      "endLine": 295,
+      "startByte": 17003,
+      "endByteExclusive": 17173,
+      "declarationSha256": "fe0eab449e995780d53f77477d64f304e897a860d8955d2371b712be0e8102d6",
+      "change": "added",
+      "parametersAndResults": "first/second: optional earlier/later failures.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) for two immediate failure references; does not flatten nested aggregates.",
+      "auxiliarySpaceBound": "O(1) new aggregate only when both failures exist; referenced exception graphs are retained.",
+      "behaviorAndOwnershipReview": "Keeps a single original failure directly and preserves both independent failures when aggregation is needed.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "name": "DrainAsync",
+      "owner": "OwnedSequentialJob",
+      "kind": "method_declaration",
+      "line": 301,
+      "endLine": 312,
+      "startByte": 17635,
+      "endByteExclusive": 18301,
+      "declarationSha256": "40c542f325bc8360d2fb166fd7013d2e8f7bd538eb9326f2f6c061ed9b99f403",
+      "change": "added",
+      "parametersAndResults": "jobs: fixed shutdown snapshot; completion: marker published before any cancellation callback can reenter.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(P) completed-result inspection plus all pending task retirement W; no input cleanup retry.",
+      "auxiliarySpaceBound": "O(P) immediate cancellation/cleanup exception references, plus referenced callback aggregates.",
+      "behaviorAndOwnershipReview": "Observes every admitted result before completing the shared shutdown marker. Execution faults remain in results; pending cancellation/cleanup failures also produce a shutdown aggregate.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJobState.cs",
+      "name": "OwnedSequentialJobState",
+      "owner": "OwnedSequentialJobState",
+      "kind": "constructor_declaration",
+      "line": 15,
+      "endLine": 25,
+      "startByte": 1050,
+      "endByteExclusive": 1523,
+      "declarationSha256": "ebbda2d4d9235f8edbf10d7e44c98f80e57f17620d148c3c51dceaaea636f758",
+      "change": "added",
+      "parametersAndResults": "owner/id: controller identity; request: immutable plan; inputOwner: conditional transfer; predecessor: existing serial tail.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(N) accounting array allocation/zeroing; other state initialization O(1).",
+      "auxiliarySpaceBound": "O(N) reserved result slots plus O(1) token/markers/references.",
+      "behaviorAndOwnershipReview": "Creates private state before admission publication. The predecessor includes resource retirement, not merely writer completion; token is cached before any disposal.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/AccountingOperation.cs",
+      "name": "AccountingOperation",
+      "owner": "AccountingOperation",
+      "kind": "constructor_declaration",
+      "line": 16,
+      "endLine": 22,
+      "startByte": 985,
+      "endByteExclusive": 1213,
+      "declarationSha256": "bf9184f0c6abd166a0dcbcc619cc0aaeb6dbff8dd3d8e5add065a2dc81e8334a",
+      "change": "added",
+      "parametersAndResults": "handler: borrowed operation; before: owner cancellation guard; returned: owner result accounting.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1).",
+      "auxiliarySpaceBound": "O(1) borrowed references.",
+      "behaviorAndOwnershipReview": "Retains the existing handler and trusted synchronous precheck/accounting delegates without acquiring resources or owning another loop.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/AccountingOperation.cs",
+      "name": "ExecuteAsync",
+      "owner": "AccountingOperation",
+      "kind": "method_declaration",
+      "line": 29,
+      "endLine": 35,
+      "startByte": 1716,
+      "endByteExclusive": 2008,
+      "declarationSha256": "7c7e45123db273be5cb2ed6a11d510a3bd55bc3b5aa17b2e9c4fb41b01735d16",
+      "change": "added",
+      "parametersAndResults": "request: exact borrowed input; cancellationToken: internal job token passed unchanged.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(1) forwarding plus precheck, handler and returned-accounting costs W (returned accounting includes O(L) event handling).",
+      "auxiliarySpaceBound": "O(1) async state, excluding handler buffers, result storage and listener costs.",
+      "behaviorAndOwnershipReview": "Invokes the normal-return accounting callback before any enclosing post-handler cancellation check. Handler exception produces no invented result; input and token pass unchanged.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobResult.cs",
+      "name": "OperationJobResult",
+      "owner": "OperationJobResult",
+      "kind": "constructor_declaration",
+      "line": 22,
+      "endLine": 36,
+      "startByte": 1750,
+      "endByteExclusive": 2547,
+      "declarationSha256": "cba1f9da42ce390aa09535764eed8a68dfbfe0e1eca2a1e12a505abf4bf9a6e6",
+      "change": "added",
+      "parametersAndResults": "jobId/outcome/results/cancellationRequested: final accounting; executionFailure/cancellationFailure/cleanupFailure: separate original failures; presentationFailures: contained listener faults; failedInputOwner: returned cleanup ownership.",
+      "inputVariables": [
+        "N: captured input occurrences for one job",
+        "P: jobs pending in this controller",
+        "L: maximum progress listeners present during an update",
+        "F: retained listener failures, at most (N + 1) * L for this job",
+        "C: internal-token cancellation callbacks registered by the adapter",
+        "W: external handler, callback, cleanup, scheduling, lock-contention and predecessor-wait costs",
+        "D: stack depth and runtime exception-capture costs"
+      ],
+      "timeBound": "O(N + F) independent array copies.",
+      "auxiliarySpaceBound": "O(N + F) read-only result and presentation-failure snapshots; referenced input/result/exception/failed-owner graphs are not copied.",
+      "behaviorAndOwnershipReview": "Freezes terminal metadata after work/retirement. FailedInputOwner transfers back only after DisposeAsync throws; no later cancellation mutates this record.",
+      "assumptions": [
+        "The existing request constructor already copied its input sequence; referenced resources and mutable result objects are not deep-copied.",
+        "One sequential worker appends each job accounting collection. Controller cancellation/admission fields are protected by its private gate.",
+        "Hash-set operations use expected constant-time reference hashing; collision worst cases and lock wait are separate from the managed fast path.",
+        "Arbitrary user work, cancellation callbacks, input disposal and reentrant admissions are not bounded by this component.",
+        "Callbacks must not synchronously wait for this controller; handlers/input cleanup must not await replacement jobs or shutdown that depend on themselves.",
+        "Transferred inputs are exclusive. Their failed release returns the exact owner without an implicit retry; caller-owned resources without a transfer must remain valid through execution."
+      ],
+      "externalCosts": "Application handler and request/presentation/cancellation callbacks; asynchronous cleanup; predecessor work; .NET token registration/dispatch, allocation, exception capture, task scheduling and lock contention are not given constant wall-time bounds. No GUI or GPU work exists in these files.",
+      "xmlDocumentation": "Each named method/constructor and explicit property has XML describing its current contract. Nested lambdas are documented by ExecuteAsync and individually source-reviewed here. Whole-file hashes bind documentation and initializers.",
+      "reviewStatus": "Source reviewed against the frozen candidate; compiler, portable tests, native presenter and AWE adoption acceptance are pending separately."
+    }
+  ],
+  "generatedAndDeclarationAccounting": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "automaticAccessors": [],
+      "positionalRecordGeneratedMembers": false,
+      "enumHasNoAuthoredExecutableBody": false,
+      "eventCompilerGeneratedAccessors": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OwnedSequentialJobState.cs",
+      "automaticAccessors": [
+        {
+          "line": 28,
+          "declaration": "get;"
+        },
+        {
+          "line": 31,
+          "declaration": "get;"
+        },
+        {
+          "line": 34,
+          "declaration": "get;"
+        },
+        {
+          "line": 37,
+          "declaration": "get;"
+        },
+        {
+          "line": 40,
+          "declaration": "set;"
+        },
+        {
+          "line": 40,
+          "declaration": "get;"
+        },
+        {
+          "line": 43,
+          "declaration": "get;"
+        },
+        {
+          "line": 46,
+          "declaration": "get;"
+        },
+        {
+          "line": 49,
+          "declaration": "get;"
+        },
+        {
+          "line": 53,
+          "declaration": "set;"
+        },
+        {
+          "line": 53,
+          "declaration": "get;"
+        },
+        {
+          "line": 56,
+          "declaration": "set;"
+        },
+        {
+          "line": 56,
+          "declaration": "get;"
+        },
+        {
+          "line": 59,
+          "declaration": "set;"
+        },
+        {
+          "line": 59,
+          "declaration": "get;"
+        },
+        {
+          "line": 62,
+          "declaration": "set;"
+        },
+        {
+          "line": 62,
+          "declaration": "get;"
+        },
+        {
+          "line": 65,
+          "declaration": "get;"
+        },
+        {
+          "line": 68,
+          "declaration": "get;"
+        }
+      ],
+      "positionalRecordGeneratedMembers": false,
+      "enumHasNoAuthoredExecutableBody": false,
+      "eventCompilerGeneratedAccessors": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/AccountingOperation.cs",
+      "automaticAccessors": [],
+      "positionalRecordGeneratedMembers": false,
+      "enumHasNoAuthoredExecutableBody": false,
+      "eventCompilerGeneratedAccessors": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobOutcome.cs",
+      "automaticAccessors": [],
+      "positionalRecordGeneratedMembers": false,
+      "enumHasNoAuthoredExecutableBody": true,
+      "eventCompilerGeneratedAccessors": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobProgress.cs",
+      "automaticAccessors": [],
+      "positionalRecordGeneratedMembers": true,
+      "enumHasNoAuthoredExecutableBody": false,
+      "eventCompilerGeneratedAccessors": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OperationJobResult.cs",
+      "automaticAccessors": [
+        {
+          "line": 39,
+          "declaration": "get;"
+        },
+        {
+          "line": 42,
+          "declaration": "get;"
+        },
+        {
+          "line": 45,
+          "declaration": "get;"
+        },
+        {
+          "line": 48,
+          "declaration": "get;"
+        },
+        {
+          "line": 51,
+          "declaration": "get;"
+        },
+        {
+          "line": 54,
+          "declaration": "get;"
+        },
+        {
+          "line": 57,
+          "declaration": "get;"
+        },
+        {
+          "line": 60,
+          "declaration": "get;"
+        },
+        {
+          "line": 63,
+          "declaration": "get;"
+        }
+      ],
+      "positionalRecordGeneratedMembers": false,
+      "enumHasNoAuthoredExecutableBody": false,
+      "eventCompilerGeneratedAccessors": false
+    }
+  ],
+  "coverage": {
+    "authoredCallableSpans": 25,
+    "files": 6,
+    "explicitMethodsConstructorsAccessorsAndLambdas": true,
+    "generatedMembersAccountedSeparately": true,
+    "automaticAccessorCount": 28,
+    "allNewSourceBodiesCovered": true,
+    "repositoryWideCoverageClaim": false
+  },
+  "parserEvidence": {
+    "tool": "Installed tree-sitter C# grammar; read-only syntax inspection.",
+    "errorOrMissingLeaves": 0,
+    "limitation": "Generic controller/state root has_error flags are true without ERROR or missing leaves, matching the local parser limitation. This is not a compiler success claim."
+  },
+  "remainingValidation": [
+    "Root-owned compiler and ordinary portable suite against committed source.",
+    "Independent controlled tests for accounting, cancellation callback reentry, ordered cleanup, failed-owner return and unrelated OCE.",
+    "Native presenter disposal and queued progress guards, including actual AWE Textures integration.",
+    "Final source-hashed review updates if compiler or consumer repairs change these files."
+  ]
+}

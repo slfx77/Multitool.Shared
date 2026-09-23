@@ -152,6 +152,8 @@ public sealed class SceneSampleTests
         var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
         // Per pose: two nodes' matrix slots for one node, one TRS slot per bank, three float3 vertices per bank.
         var poseBytes = 2L * (2 * 64 + Unsafe.SizeOf<SceneTrs>()) + 2 * 3 * 12;
+        // Each bank also retains two clip identities, five per-property weights and one node ownership byte.
+        poseBytes += 2L * (2 * Unsafe.SizeOf<SceneAnimationLayer>() + 5 * sizeof(double) + sizeof(byte));
         // Per normal workspace: three float3 pairs and reference bytes, two six-Int32 diagnostics, three outer references.
         var normalBytes = 3 * (2 * 12 + 1) + 2 * 24 + 3L * IntPtr.Size;
         var total = 2 * (poseBytes + normalBytes);

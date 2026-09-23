@@ -7,6 +7,27 @@
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Exercise the exact optional native scan owner without requiring XAML or a substitute player. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformPreparation.cs" Link="Playback/NativeWaveformPreparation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformSource.cs" Link="Playback/NativeWaveformSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaRetirements.cs" Link="Playback/NativeMediaRetirements.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativePlayerReplacementNotification.cs" Link="Playback/NativePlayerReplacementNotification.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs" Link="Playback/NativeMediaInputRetirement.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeDecodedPresentation.cs" Link="Playback/NativeDecodedPresentation.cs" />
+    <!-- Exercise the actual native buffer admission and release without Windows media callbacks. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferBudget.cs" Link="Playback/NativeMediaBufferBudget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeEndOfStreamGate.cs" Link="Playback/NativeEndOfStreamGate.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferReservation.cs" Link="Playback/NativeMediaBufferReservation.cs" />
+    <!-- Exercise the exact bounded thumbnail result without constructing a dispatcher or XAML bitmap. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailContent.cs" Link="Images/ThumbnailContent.cs" />
+    <!-- Exercise the real thumbnail worker, cache and tile lifecycle with only Windows presentation boundaries stubbed. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailLoader.cs" Link="Images/ThumbnailLoader.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailSession.cs" Link="Images/ThumbnailSession.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailSessionRegistry.cs" Link="Images/ThumbnailSessionRegistry.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailItem.cs" Link="Images/ThumbnailItem.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailTile.cs" Link="Images/ThumbnailTile.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGroup.cs" Link="Browsing/ThumbnailGroup.cs" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />

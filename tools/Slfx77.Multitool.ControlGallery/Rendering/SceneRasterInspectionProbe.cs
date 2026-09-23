@@ -1,0 +1,318 @@
+using System.Diagnostics;
+using System.Numerics;
+using System.Text.Json.Nodes;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Media.Models;
+using Slfx77.Multitool.WinUI.Direct3D12;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Rendering;
+
+namespace Slfx77.Multitool.ControlGallery.Rendering;
+
+/// <summary>Checks actual fenced native inspection samples and mounted source retirement without synthesizing click authority.</summary>
+internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
+{
+    private const int Megabyte = 1024 * 1024;
+    private readonly NativeViewportProbeTrace _trace;
+    private readonly string _output;
+    private readonly Direct3D12Graphics _graphics;
+    private readonly RetiredResourceDisposal _cleanup = new();
+    private readonly CancellationTokenSource _cancellation = new();
+    private readonly JsonArray _checks = [];
+    private readonly JsonArray _queries = [];
+    private readonly List<SceneRasterInspectionSource> _sources = [];
+    private NativeSceneView? _view;
+    private Task? _run;
+    private Task? _disposal;
+    private int _cases;
+    private int _frames;
+    private bool _disposed;
+
+    /// <summary>Creates managed evidence and graphics owners before any native allocation.</summary>
+    /// <param name="trace">Borrowed bounded trace sink.</param><param name="output">Fresh evidence directory.</param>
+    internal SceneRasterInspectionProbe(NativeViewportProbeTrace trace, string output)
+    {
+        _trace = trace;
+        _output = output;
+        _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
+        _cleanup.Add(_graphics, "raster probe graphics", 3);
+    }
+
+    /// <summary>Gets independently owned progress and cleanup evidence.</summary>
+    internal JsonObject State => new()
+    {
+        ["cases"] = _cases, ["frames"] = _frames, ["queries"] = _queries.Count,
+        ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
+        ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
+        ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
+        ["fenceCompleted"] = _graphics.Device?.LastCompletedFence ?? 0,
+        ["sourceAcquisitions"] = _sources.Sum(source => source.Acquisitions),
+        ["sourceReleases"] = _sources.Sum(source => source.Releases),
+        ["physicalClickDragAcceptance"] = "not exercised; no synthetic click authority"
+    };
+
+    /// <summary>Publishes the one-shot operation before native preparation or source acquisition can yield.</summary>
+    /// <param name="panel">Actual mounted host for fixed-size GPU samples.</param>
+    /// <param name="view">Actual mounted control for source replacement and disposal.</param>
+    /// <returns>The complete retained operation.</returns>
+    internal Task RunAsync(SwapChainPanel panel, NativeSceneView view)
+    {
+        if (_run is not null || _disposal is not null) throw new InvalidOperationException("The raster probe is one-shot.");
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _run = completion.Task;
+        _view = view;
+        _ = RunObservedAsync(panel, view, completion);
+        return _run;
+    }
+
+    /// <summary>Contains the complete operation outcome while keeping partial native owners retained.</summary>
+    /// <param name="panel">Mounted fixed-size surface host.</param><param name="view">Mounted retained view.</param>
+    /// <param name="completion">Already published operation marker.</param>
+    private async Task RunObservedAsync(SwapChainPanel panel, NativeSceneView view, TaskCompletionSource completion)
+    {
+        try
+        {
+            var lease = (Direct3D12GraphicsLease)_graphics.ForPanel(panel, "raster-inspection").Acquire();
+            _cleanup.Add(lease, "raster probe lease", 2);
+            var surface = (Direct3D12Surface)lease.CreateSurface(257, 129);
+            _cleanup.Add(surface, "raster probe surface", 1);
+            var cases = SceneRasterInspectionInputs.Create();
+            foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
+            await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
+            Require(_cases == 13, "twelve GPU cases and one mounted ownership case completed");
+            WriteJson("raster-inspection.json", new JsonObject { ["state"] = State, ["queries"] = _queries.DeepClone() });
+            _trace.Write("suite-passed", State);
+            completion.SetResult();
+        }
+        catch (Exception error) { completion.SetException(error); }
+    }
+
+    /// <summary>Stages one exact scene, then submits bounded identity queries through the production native renderer.</summary>
+    /// <param name="fixture">Original geometry and independent literal expectations.</param>
+    /// <param name="lease">Retained window graphics lease.</param><param name="surface">Fixed physical visible surface.</param>
+    /// <param name="token">Probe lifetime cancellation.</param>
+    private async Task RunCaseAsync(SceneRasterInspectionCase fixture, Direct3D12GraphicsLease lease,
+        Direct3D12Surface surface, CancellationToken token)
+    {
+        var evaluator = new SceneSampleEvaluator(fixture.Document, cancellationToken: token);
+        var samples = evaluator.CreateWorkspace(0, Megabyte, token);
+        evaluator.EvaluateRest(samples, token);
+        var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
+        var appearance = SceneRasterInspectionInputs.Appearance(fixture.Wireframe);
+        var camera = appearance.CreateFrame(257f / 129);
+        var renderer = new SceneRenderer(samples, textures,
+            new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
+        _cleanup.Add(renderer, fixture.Id + " renderer");
+        renderer.Initialize(lease);
+        var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+        Require(renderer.Render(surface, in frame), fixture.Id + ": visible source frame presented");
+        _frames++;
+        var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
+            new SceneTriangleInspectionLimits(16, 16, 64, 16), token);
+        foreach (var query in fixture.Queries)
+        {
+            var location = new SceneInspectionLocation(query.Position, 257, 129);
+            var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, null, camera, location, token);
+            Require(candidates.Count == query.Instances.Length, fixture.Id + ": complete candidate batch " + query.Id);
+            var results = RunQuery(fixture.Id, query, renderer, mapping, samples.Pose, candidates, camera, location, token);
+            if (fixture.Cycle)
+            {
+                CheckCycling(mapping, results);
+                using var canceled = new CancellationTokenSource();
+                canceled.Cancel();
+                var fence = _graphics.Device!.LastSignaledFence;
+                var rejected = false;
+                try { _ = renderer.Inspect(candidates, location, query.Faces, canceled.Token); }
+                catch (OperationCanceledException) { rejected = true; }
+                Require(rejected && _graphics.Device.LastSignaledFence == fence,
+                    "canceled inspection performs no GPU submission");
+                _ = RunQuery(fixture.Id + "-after-cancellation", query, renderer, mapping, samples.Pose,
+                    candidates, camera, location, token);
+                _ = RunQuery(fixture.Id + "-repeat", query, renderer, mapping, samples.Pose,
+                    candidates, camera, location, token);
+            }
+        }
+        _cases++;
+        _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Validates actual copied device identities, depth and source-bound result construction without a CPU hit oracle.</summary>
+    /// <param name="id">Case identity.</param><param name="query">Independent literal expected hits.</param>
+    /// <param name="renderer">Already staged native renderer.</param><param name="mapping">Exact original source mapping.</param>
+    /// <param name="pose">The renderer's acknowledged pose.</param><param name="candidates">Complete conservative original-node ranges.</param>
+    /// <param name="camera">The exact displayed frame.</param><param name="location">Fixed physical pixel location.</param>
+    /// <param name="token">Probe lifetime cancellation.</param><returns>Owned results from actual native samples.</returns>
+    private IReadOnlyList<InspectionResult> RunQuery(string id, SceneRasterInspectionQuery query, SceneRenderer renderer,
+        SceneTriangleInspectionProvider mapping, ScenePoseWorkspace pose, IReadOnlyList<SceneInspectionCandidate> candidates,
+        CameraFrame camera, SceneInspectionLocation location, CancellationToken token)
+    {
+        var device = _graphics.Device!;
+        var fenceBefore = device.LastSignaledFence;
+        var frames = renderer.PresentedFrames;
+        var version = pose.Version;
+        var pixels = renderer.Inspect(candidates, location, query.Faces, token);
+        Require(pixels.Length == candidates.Count, id + ": one copied pixel per original node");
+        Require(device.LastSignaledFence > fenceBefore && device.LastCompletedFence >= device.LastSignaledFence &&
+            device.CompletedFenceValue != ulong.MaxValue && device.Device.DeviceRemovedReason.Success,
+            id + ": completed healthy inspection fence");
+        Require(renderer.PresentedFrames == frames && pose.Version == version,
+            id + ": inspection preserves displayed frame and sample");
+        var observed = new JsonArray();
+        for (var index = 0; index < pixels.Length; index++)
+        {
+            var pixel = pixels[index];
+            Require(pixel.InstancePlusOne == query.Instances[index] && pixel.TrianglePlusOne == query.Triangles[index],
+                id + "/" + query.Id + ": literal source identities for candidate " + index);
+            if (pixel.InstancePlusOne != 0)
+                Require(Math.Abs(camera.Unproject(location.Center, pixel.Depth).Z - query.WorldZ[index]) < 0.0001f,
+                    id + "/" + query.Id + ": independently authored plane depth for candidate " + index);
+            observed.Add(new JsonObject { ["node"] = candidates[index].NodeIndex,
+                ["instancePlusOne"] = pixel.InstancePlusOne, ["trianglePlusOne"] = pixel.TrianglePlusOne,
+                ["depth"] = pixel.Depth });
+        }
+        var results = SceneRasterInspectionResults.Resolve(mapping, pose, candidates, pixels, camera, location, 16, token);
+        Require(results.Count == query.Instances.Count(value => value != 0) &&
+            results.All(result => result.Kind == InspectionHitKind.RasterizedTriangle &&
+                ReferenceEquals(result.Target.Domain, mapping.Domain)), id + ": exact raster result provenance");
+        _queries.Add(new JsonObject { ["case"] = id, ["query"] = query.Id, ["x"] = location.PixelX,
+            ["y"] = location.PixelY, ["faces"] = query.Faces.ToString(), ["pixels"] = observed,
+            ["fenceBefore"] = fenceBefore, ["fenceSubmitted"] = device.LastSignaledFence,
+            ["fenceCompleted"] = device.LastCompletedFence, ["rasterInspectionPassed"] = true });
+        return results;
+    }
+
+    /// <summary>Cycles actual GPU-derived opaque placements and retains bounded previous selection.</summary>
+    /// <param name="mapping">Current exact original-node domain.</param>
+    /// <param name="results">Both independently rasterized opaque placements, nearest first.</param>
+    private void CheckCycling(SceneTriangleInspectionProvider mapping, IReadOnlyList<InspectionResult> results)
+    {
+        Require(results.Count == 2 && results[0].Target.OccurrenceIndex == 0 && results[1].Target.OccurrenceIndex == 1,
+            "opaque placements retain near-to-far order for repeated clicks");
+        var selection = new InspectionSelection(4, 16);
+        selection.Bind(mapping.Domain);
+        foreach (var occurrence in new[] { 0, 1, 0 })
+            Require(selection.TryApply(selection.BeginQuery(), results, InspectionMissBehavior.RetainSelection) &&
+                selection.SelectedTarget?.OccurrenceIndex == occurrence &&
+                selection.CurrentResult?.Kind == InspectionHitKind.RasterizedTriangle,
+                "GPU-derived repeated-click selection " + occurrence);
+        Require(selection.Back() && selection.SelectedTarget?.OccurrenceIndex == 1, "GPU-derived selection history");
+    }
+
+    /// <summary>Replaces actually presented sources, rejects stale domains and retires source leases before unmounting.</summary>
+    /// <param name="view">Retained mounted production view.</param><param name="first">First exact fixture scene.</param>
+    /// <param name="second">Different replacement scene.</param><param name="token">Probe lifetime cancellation.</param>
+    private async Task RunMountedAsync(NativeSceneView view, SceneDocument first, SceneDocument second, CancellationToken token)
+    {
+        view.Configure(_graphics);
+        view.ConfigureInspection(new SceneTriangleInspectionLimits(16, 16, 64, 16), 4);
+        var preparation = new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte);
+        var limits = new NativeSceneLimits(Megabyte, Megabyte, 8 * Megabyte, Megabyte);
+        var firstSource = new SceneRasterInspectionSource(first);
+        var secondSource = new SceneRasterInspectionSource(second);
+        _sources.Add(firstSource);
+        _sources.Add(secondSource);
+        Require(await view.ReplaceAsync(firstSource.AcquireAsync, preparation, SceneRasterInspectionInputs.Appearance(), limits, token),
+            "mounted first source adopted");
+        await WaitPresentedAsync(view, token);
+        var firstRequest = view.Snapshot.RequestIdentity;
+        var map = view.CreatePlanMap(new MapCoordinateSpace("raster-fixture", null, "units",
+            Vector3.Zero, Vector3.UnitX, Vector3.UnitY), token);
+        var target = new InspectionTarget(map.Domain, 0);
+        Require(view.TryRestoreInspection(map.Domain, target) && view.Inspection.SelectedTarget?.Equals(target) == true,
+            "mounted exact source target restored");
+        Require(await view.ReplaceAsync(secondSource.AcquireAsync, preparation, SceneRasterInspectionInputs.Appearance(), limits, token),
+            "mounted replacement source adopted");
+        await WaitPresentedAsync(view, token);
+        Require(view.Snapshot.RequestIdentity != firstRequest && ReferenceEquals(view.Snapshot.Document, second) &&
+            firstSource.Acquisitions == 1 && firstSource.Releases == 1 && secondSource.Releases == 0,
+            "mounted source replacement retires only obsolete ownership");
+        Require(!view.TryRestoreInspection(map.Domain, target) && view.Inspection.SelectedTarget is null,
+            "mounted replaced inspection domain rejected");
+        Require(view.XamlRoot is not null, "native view remains mounted before retirement");
+        await view.DisposeAsync();
+        Require(view.XamlRoot is not null && view.Snapshot.State == NativeSceneViewState.Disposed &&
+            secondSource.Acquisitions == 1 && secondSource.Releases == 1 && view.Snapshot.RetainedCleanupFailures == 0,
+            "mounted native view drains and releases current source before unmounting");
+        _cases++;
+        _trace.Write("case-passed", new JsonObject { ["id"] = "mounted-replacement-disposal", ["cases"] = _cases });
+    }
+
+    /// <summary>Awaits actual composition frames until current native presentation is acknowledged.</summary>
+    /// <param name="view">Mounted current source.</param><param name="token">Probe lifetime cancellation.</param>
+    private static async Task WaitPresentedAsync(NativeSceneView view, CancellationToken token)
+    {
+        var timer = Stopwatch.StartNew();
+        while (view.Snapshot.State != NativeSceneViewState.Presented)
+        {
+            token.ThrowIfCancellationRequested();
+            if (view.Snapshot.Failure is { } failure) throw new InvalidOperationException("Mounted native presentation failed.", failure);
+            if (timer.Elapsed > TimeSpan.FromSeconds(10)) throw new TimeoutException("Mounted native presentation was not acknowledged.");
+            var frame = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            EventHandler<object> rendered = (_, _) => frame.TrySetResult();
+            CompositionTarget.Rendering += rendered;
+            try { await frame.Task.WaitAsync(TimeSpan.FromSeconds(5), token); }
+            finally { CompositionTarget.Rendering -= rendered; }
+            view.UpdateLayout();
+        }
+    }
+
+    /// <summary>Records one observed assertion before raising a concrete failure.</summary>
+    /// <param name="condition">Actual source, device or controller state.</param><param name="name">Evidence description.</param>
+    private void Require(bool condition, string name)
+    {
+        _checks.Add(new JsonObject { ["name"] = name, ["passed"] = condition });
+        if (!condition) throw new InvalidOperationException(name);
+    }
+
+    /// <summary>Writes one fresh bounded evidence artifact without overwriting prior runs.</summary>
+    /// <param name="name">Filename beneath the probe directory.</param><param name="value">Owned evidence.</param>
+    private void WriteJson(string name, JsonObject value)
+    {
+        using var stream = new FileStream(Path.Combine(_output, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        using var writer = new StreamWriter(stream);
+        writer.WriteLine(value.ToJsonString());
+    }
+
+    /// <summary>Publishes one retained mounted-cleanup operation before canceling source work.</summary>
+    /// <returns>The complete cleanup task, retaining prerequisites when native retirement is uncertain.</returns>
+    public ValueTask DisposeAsync()
+    {
+        if (_disposal is not null) return new ValueTask(_disposal);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _disposal = completion.Task;
+        _ = DisposeObservedAsync(completion);
+        return new ValueTask(_disposal);
+    }
+
+    /// <summary>Drains mounted input owners and proves all GPU users retired before releasing prerequisites.</summary>
+    /// <param name="completion">Already published cleanup marker.</param>
+    private async Task DisposeObservedAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            await _cancellation.CancelAsync();
+            if (_run is not null)
+            {
+                try { await _run; }
+                catch (Exception error) { _trace.Write("run-drained-failure", new JsonObject { ["error"] = error.ToString() }); }
+            }
+            if (_view is not null) await _view.DisposeAsync();
+            if (_graphics.Device is { } device && device.EstablishRetirement(out var failure) == NativeViewportRetirement.Uncertain)
+                throw new InvalidOperationException("Raster probe native users are not proven retired; owners remain retained.", failure);
+            _cleanup.Dispose();
+            _cancellation.Dispose();
+            Require(_graphics.LeaseCount == 0 && _graphics.Device is null &&
+                _sources.All(source => source.Acquisitions == source.Releases), "final device, leases and sources released");
+            _disposed = true;
+            WriteJson("cleanup.json", State);
+            completion.SetResult();
+        }
+        catch (Exception error) { completion.SetException(error); }
+    }
+}

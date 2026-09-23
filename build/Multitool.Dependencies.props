@@ -4,6 +4,7 @@
        in each application's Directory.Packages.props. Import before restore. -->
   <ItemGroup Label="Multitool shared production dependencies">
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+    <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.2.251219" />
     <PackageVersion Include="SharpGLTF.Core" Version="1.0.6" />

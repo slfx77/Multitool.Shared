@@ -20,9 +20,9 @@ internal sealed class StreamingMediaProcessOutput : Stream
     /// <summary>Process output has no seekable position.</summary>
     public override long Position
     {
-        /// <summary>Rejects seekable position queries.</summary>
+        // Rejects seekable position queries.
         get => throw new NotSupportedException();
-        /// <summary>Rejects repositioning the process pipe.</summary>
+        // Rejects repositioning the process pipe.
         set => throw new NotSupportedException();
     }
 
@@ -56,8 +56,8 @@ internal sealed class StreamingMediaProcessOutput : Stream
     public override void Flush() => throw new NotSupportedException();
     /// <summary>Leaves the underlying borrowed pipe open; only its process owner may release it.</summary>
     /// <param name="disposing">Whether disposal was explicitly requested.</param>
-    protected override void Dispose(bool disposing) { }
+    protected override void Dispose(bool disposing) => base.Dispose(disposing);
     /// <summary>Leaves the borrowed pipe open without transferring process ownership.</summary>
     /// <returns>An already completed disposal operation.</returns>
-    public override ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    public override ValueTask DisposeAsync() => base.DisposeAsync();
 }

@@ -170,8 +170,8 @@ public sealed class FfmpegMediaProbeTests
     public void MetadataBudgetsRejectExcessWithoutTruncation()
     {
         Assert.Empty(Parse("{\"streams\":[]}".PadRight(FfmpegMediaProbe.MaximumJsonBytes)).Tracks);
-        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.Parse(new byte[FfmpegMediaProbe.MaximumJsonBytes + 1]));
-        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.Parse(ReadOnlyMemory<byte>.Empty));
+        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.Parse(new byte[FfmpegMediaProbe.MaximumJsonBytes + 1], TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.Parse(ReadOnlyMemory<byte>.Empty, TestContext.Current.CancellationToken));
         var streams = string.Join(',', Enumerable.Range(0, FfmpegMediaProbe.MaximumStreams)
             .Select(index => "{\"index\":" + index.ToString(CultureInfo.InvariantCulture) + "}"));
         Assert.Equal(FfmpegMediaProbe.MaximumStreams, Parse("{\"streams\":[" + streams + "]}").Tracks.Count);
@@ -187,7 +187,7 @@ public sealed class FfmpegMediaProbeTests
     public void ResultOwnsItsMetadataSnapshot()
     {
         var bytes = Encoding.UTF8.GetBytes("{\"streams\":[{\"index\":3,\"codec_name\":\"h264\"}]}");
-        var result = FfmpegMediaProbe.Parse(bytes);
+        var result = FfmpegMediaProbe.Parse(bytes, TestContext.Current.CancellationToken);
         Array.Clear(bytes);
         Assert.Equal("h264", Assert.Single(result.Tracks).CodecName);
         var list = Assert.IsAssignableFrom<IList<FfmpegMediaProbeTrack>>(result.Tracks);
@@ -244,13 +244,13 @@ public sealed class FfmpegMediaProbeTests
     {
         var measured = new MediaProcessResult(1, "clip.vid: Invalid data found when processing input\r\n",
             Encoding.UTF8.GetBytes("{\r\n\r\n}\r\n"));
-        Assert.Null(FfmpegMediaProbe.InterpretResult(measured, allowUnrecognized: true));
-        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.InterpretResult(measured, allowUnrecognized: false));
+        Assert.Null(FfmpegMediaProbe.InterpretResult(measured, allowUnrecognized: true, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.InterpretResult(measured, allowUnrecognized: false, TestContext.Current.CancellationToken));
         var emptyStreams = new MediaProcessResult(1, "Invalid data found when processing input",
             Encoding.UTF8.GetBytes("{\"streams\":[]}"));
-        Assert.Null(FfmpegMediaProbe.InterpretResult(emptyStreams, allowUnrecognized: true));
+        Assert.Null(FfmpegMediaProbe.InterpretResult(emptyStreams, allowUnrecognized: true, TestContext.Current.CancellationToken));
         var success = new MediaProcessResult(0, "", Encoding.UTF8.GetBytes("{\"streams\":[]}"));
-        Assert.Empty(Assert.IsType<FfmpegMediaProbeResult>(FfmpegMediaProbe.InterpretResult(success, true)).Tracks);
+        Assert.Empty(Assert.IsType<FfmpegMediaProbeResult>(FfmpegMediaProbe.InterpretResult(success, true, TestContext.Current.CancellationToken)).Tracks);
     }
 
     /// <summary>Recognized streams, malformed JSON and independent diagnostics remain errors rather than codec misses.</summary>
@@ -269,7 +269,7 @@ public sealed class FfmpegMediaProbeTests
     public void FailedRecognitionEvidenceIsNotSilentlyAccepted(string json, string diagnostic)
     {
         var result = new MediaProcessResult(1, diagnostic, Encoding.UTF8.GetBytes(json));
-        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.InterpretResult(result, true));
+        Assert.Throws<InvalidDataException>(() => FfmpegMediaProbe.InterpretResult(result, true, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Input access is checked before process creation, so a missing file cannot become a provider miss.</summary>
@@ -278,10 +278,11 @@ public sealed class FfmpegMediaProbeTests
     {
         var missing = Path.Combine(Path.GetTempPath(), "multitool-absent-probe-" + Guid.NewGuid().ToString("N"));
         await Assert.ThrowsAsync<FileNotFoundException>(() => FfmpegMediaProbe.TryReadAsync(
-            Path.GetFullPath("not-an-installed-ffprobe"), missing).AsTask());
+            Path.GetFullPath("not-an-installed-ffprobe"), missing, TestContext.Current.CancellationToken).AsTask());
     }
 
     /// <summary>Parses an independently authored synthetic response without reflection-based serialization.</summary>
     /// <param name="json">The complete response text.</param><returns>The owned parse result.</returns>
-    private static FfmpegMediaProbeResult Parse(string json) => FfmpegMediaProbe.Parse(Encoding.UTF8.GetBytes(json));
+    private static FfmpegMediaProbeResult Parse(string json) =>
+        FfmpegMediaProbe.Parse(Encoding.UTF8.GetBytes(json), TestContext.Current.CancellationToken);
 }

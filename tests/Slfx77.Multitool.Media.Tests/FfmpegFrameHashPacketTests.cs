@@ -40,8 +40,8 @@ public sealed class FfmpegFrameHashPacketTests
     {
         var header = new FfmpegFrameHashHeader(1, 1, "video", "rawvideo", 4, 4, null, null, 1, 1);
         var packet = new FfmpegFrameHashPacket(header, long.MaxValue, long.MaxValue, 1, 64, FfmpegFrameHashFixture.RedHash);
-        Assert.Throws<OverflowException>(packet.GetPresentationTime);
-        Assert.Throws<OverflowException>(packet.GetEndTime);
+        Assert.Throws<OverflowException>(() => { _ = packet.GetPresentationTime(); });
+        Assert.Throws<OverflowException>(() => { _ = packet.GetEndTime(); });
     }
 
     /// <summary>Length and content mismatches cannot be paired with otherwise valid timing metadata.</summary>

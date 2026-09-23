@@ -118,8 +118,8 @@ public sealed class StreamingMediaProcessTests
         await Task.Delay(300, cancellation.Token);
         fixture.AssertAlive();
         await cancellation.CancelAsync();
-        await lease.Released.WaitAsync(TimeSpan.FromSeconds(8));
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => owner.StandardOutput.ReadAsync(new byte[1]).AsTask());
+        await lease.Released.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         fixture.AssertExited();
         Assert.Equal(1, lease.Disposals);
@@ -137,7 +137,7 @@ public sealed class StreamingMediaProcessTests
         await fixture.WaitReadyAsync();
         var read = owner.StandardOutput.ReadAsync(new byte[4096], readCancellation.Token).AsTask();
         await readCancellation.CancelAsync();
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read.WaitAsync(TimeSpan.FromSeconds(8)));
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
         Assert.Equal(readCancellation.Token, failure.CancellationToken);
         fixture.AssertExited();
         Assert.Equal(1, lease.Disposals);
@@ -236,7 +236,7 @@ public sealed class StreamingMediaProcessTests
             }, cancellationToken: cancellation.Token);
         await entered.Task.WaitAsync(cancellation.Token);
         await fixture.WaitReadyAsync(1);
-        await owner.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(8));
+        await owner.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
         Assert.True(retired.Task.IsCompleted);
         Assert.Equal(1, lease.Disposals);
     }
@@ -263,8 +263,8 @@ public sealed class StreamingMediaProcessTests
         await entered.Task.WaitAsync(cancellation.Token);
         await fixture.WaitReadyAsync(1);
         release.TrySetResult();
-        await lease.Released.WaitAsync(TimeSpan.FromSeconds(8));
-        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => owner.StandardOutput.ReadAsync(new byte[1]).AsTask());
+        await lease.Released.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
         Assert.Same(expected, failure);
         Assert.Equal(1, lease.Disposals);
     }
@@ -284,7 +284,7 @@ public sealed class StreamingMediaProcessTests
         Assert.Equal(0, lease.Disposals);
         var invalid = fixture.Command("exit 0;", "exit 0");
         invalid.RedirectStandardOutput = false;
-        await Assert.ThrowsAsync<ArgumentException>(() => StreamingMediaProcess.StartAsync(invalid, inputOwner: lease));
+        await Assert.ThrowsAsync<ArgumentException>(() => StreamingMediaProcess.StartAsync(invalid, inputOwner: lease, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(0, lease.Disposals);
         var missing = fixture.Command("exit 0;", "exit 0");
         missing.FileName = Path.Combine(Path.GetTempPath(), "missing-media-decoder-" + Guid.NewGuid().ToString("N"));

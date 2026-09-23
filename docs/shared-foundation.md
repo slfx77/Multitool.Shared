@@ -16,7 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Shared `908add8` adds retained native scene selection, and AWE `6c2bcbe` pins it
+Latest AWE `1af9f75` / Shared `908add8` extends the existing selector to retained
+ModelDocument adapters and copied capture replay, without adding a Shared API
+or changing automatic capture/export union behavior. All 42 affected tests and
+the Release GUI build pass at feature commit `19d9cbf`; the final test-only
+warning fix passes its portable build. This is application adapter coverage;
+current game readers emit one scene. Actual interaction and broader fidelity
+remain open. See [WORKING-STATE.md](../WORKING-STATE.md) for exact evidence.
+
+Earlier, Shared `908add8` adds retained native scene selection, and AWE `6c2bcbe` pins it
 for imported GLB previews. The selected roots drive admission, material checks,
 bounds, camera framing, capture and inspection. Legacy ModelDocument multi-scene
 and union-capture rules are unchanged. Seven native checks and 36 AWE checks pass;

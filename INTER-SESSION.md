@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime feature `908add8`); AWE clean `6c2bcbe`, exact Shared pin `908add8`; 7 native scene checks, 36 AWE checks and final Release GUI build pass; broader AWE interaction/fidelity remains open |
+| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `1af9f75`, exact Shared pin `908add8`; ModelDocument scene selection/capture at `19d9cbf` passes 42 tests and Release GUI build; broader interaction/fidelity remains open |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,19 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **AWE game-model scene adapter checkpoint (September 23):** `19d9cbf` uses
+  Shared's existing scene selector for retained ModelDocument input; copied native
+  capture state admits its exact scene ordinal. Conversion happens once, and
+  selections retain the same document, application identity, source snapshot,
+  map coordinates and capture recipe. Automatic capture/export union behavior
+  and initial scene-zero policy are unchanged. Current ASE/OMT/GRN/GR2 producers
+  emit one scene; this closes adapter coverage, not additional game-format parity.
+  All 42 affected tests and the Release GUI build pass at `19d9cbf` / `908add8`.
+  Follow-up `1af9f75` only reuses expected test arrays; its portable build passes
+  with the two new CA1861 warnings removed. GUI has 18 existing warnings and no
+  new scene diagnostics. Actual selector interaction and broader fidelity remain
+  open. No Shared API/runtime, BMT source/pin or publication changed; no process
+  remains active. Exact receipts/files are in WORKING-STATE.md.
 - **Shared filter is ready for deliberate adoption:** Shared `7668c82`, AWE
   `05c40fc` / exact pin `7668c82`, clean. Core checks pass 41/41, native control
   assertions 11/11, AWE cabinet/export checks 19/19, and the exact-pin Release

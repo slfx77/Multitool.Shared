@@ -9,7 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Shared `908add8` adds retained native scene selection, and AWE `6c2bcbe` pins it
+Latest AWE checkpoint `1af9f75` keeps Shared `908add8` and includes `19d9cbf`'s
+ModelDocument scene-selector/capture integration. It preserves authored indices
+and legacy automatic capture/export union behavior. The 42 affected tests and
+Release GUI build pass; the test-only follow-up clears two new analyzer warnings.
+Current game readers emit one scene, so additional game-format parity and actual
+selector interaction remain open. [WORKING-STATE.md](../WORKING-STATE.md) holds
+the exact files and receipt boundaries.
+
+Earlier, Shared `908add8` adds retained native scene selection, and AWE `6c2bcbe` pins it
 for imported GLB previews. The selected roots drive admission, material checks,
 bounds, camera framing, capture and inspection. Legacy ModelDocument multi-scene
 and union-capture rules are unchanged. Seven native checks and 36 AWE checks pass;

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 22, 2026. The completion goal is active. All six milestones,
+Updated September 23, 2026. The completion goal is active. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -24,9 +24,36 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: native GLB scene selection
+## Current work: native game-model scene selection
 
-**Current native scene increment:** Shared `908add8` adds a native scene selector
+**Committed:** AWE `19d9cbf` extends `ModelDocument` native previews to use the shared
+scene selector already adopted for GLBs. Changed files are `NativeModelPresenter.cs`,
+`NativeModelPreviewAdmission.cs`, `ModelNeutralSceneAdapter.cs`,
+`NativeCaptureAdmission.cs` and their focused tests in the AWE integration checkout.
+Explicit scene selection preserves original roots, owned buffers and copied
+capture indices; automatic capture and export keep their existing union behavior.
+The callback reuses one normalized document, application identity, source lease
+and capture recipe. Initial scene zero remains explicit: an unsupported first
+scene does not silently select another. Current ASE/OMT/GRN/GR2 producers emit
+one scene, so this is adapter coverage, not new demonstrated game-format parity.
+
+`ModelSceneSelectionAweBuild01`, all **42/42** affected tests in
+`ModelSceneSelectionAweTests01`, and `ModelSceneSelectionAweGui01` pass at
+`19d9cbfed221c1d550a068896b0b963e488bcb71` / Shared `908add8`. The GUI has 18
+existing warnings and no new scene diagnostics. Follow-up
+`1af9f756cd16d7bdf2e22733f0a3c828b4fd0480` only reuses expected test arrays to
+remove two CA1861 warnings; `ModelSceneSelectionAweBuild02` passes with 27
+existing warnings, none in the changed files. Application runtime source is
+unchanged by that follow-up, so the successful tests and GUI build were not
+repeated. Receipts are under `TestOutput/archive-waveform-20260914/`.
+
+AWE and its exact Shared `908add816805ceb9044b8dbf957b400948c771eb` pin are clean.
+All foundation processes are terminal. No Shared runtime, other application pin,
+backup generation or publication changed. Next: actual AWE selector interaction
+and remaining native fidelity/adoption work; these builds do not establish a
+new startup or complete workflow acceptance.
+
+**Earlier imported-scene increment:** Shared `908add8` adds a native scene selector
 in the existing command row, explicit scene identity and retained adapter
 admission. AWE `6c2bcbe108e9a7b3dbdcebe8bac74e2dd5c8de4b` pins that exact commit
 and uses it for imported GLB previews. Scene choices preserve the document,

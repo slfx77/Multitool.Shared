@@ -255,7 +255,7 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Observes native focus or flyout animation over rendered frames with a finite wall-clock deadline.</summary>
     /// <param name="condition">Required current native state.</param><param name="description">Failure boundary.</param>
-    private async Task WaitAsync(Func<bool> condition, string description)
+    private static async Task WaitAsync(Func<bool> condition, string description)
     {
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
         while (!condition())

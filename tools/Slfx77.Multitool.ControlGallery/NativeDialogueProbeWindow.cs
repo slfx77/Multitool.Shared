@@ -133,7 +133,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             var retainedTransport = playback.TransportControls;
             _language.SetLanguage(DisplayLanguage.PseudoLanguage);
             Check("localized-document-retains-playback", status.Text == Status.Resolve(_language)
-                && heading.Text == Heading.Resolve(_language) && status.Text.Contains("[", StringComparison.Ordinal)
+                && heading.Text == Heading.Resolve(_language) && status.Text.Contains('[')
                 && path.Text == FirstPath && ReferenceEquals(retainedPlayer, _control.Player)
                 && ReferenceEquals(status, Find<TextBlock>("AudioStatus"))
                 && ReferenceEquals(path, Find<TextBlock>("AudioPath"))

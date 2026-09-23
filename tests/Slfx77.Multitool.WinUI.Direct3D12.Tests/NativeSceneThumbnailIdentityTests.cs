@@ -205,6 +205,8 @@ public sealed class NativeSceneThumbnailIdentityTests
     {
         var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-native-thumbnail-identity-tests"));
         var root = Path.Combine(ownedRoot, Guid.NewGuid().ToString("N"));
+        if (!Path.GetFullPath(root).StartsWith(ownedRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
         try
         {
             var request = Request(width: 1, height: 1);
@@ -225,8 +227,6 @@ public sealed class NativeSceneThumbnailIdentityTests
         }
         finally
         {
-            if (!Path.GetFullPath(root).StartsWith(ownedRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }

@@ -281,13 +281,13 @@ void ApplySurfaceAlpha(inout float4 surface)
 // An integer target preserves exact original instance/triangle identities and native raster depth.
 // Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
 // The caller clears depth between original nodes, retaining the nearest surviving triangle in each node.
-uint4 PSInspection(PixelInput input, uint triangle : SV_PrimitiveID, bool frontFace : SV_IsFrontFace) : SV_TARGET
+uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool frontFace : SV_IsFrontFace) : SV_TARGET
 {
     float4 surface = SampleBaseSurface(input);
     ApplySurfaceAlpha(surface);
     if (Flags.x >= 2.0f && surface.a <= 0.0f) discard;
     if ((Flags.w == 1.0f && !frontFace) || (Flags.w == 2.0f && frontFace)) discard;
-    return uint4(asuint(SpecularColorGB.x), triangle + 1u, asuint(input.Position.z), 0u);
+    return uint4(asuint(SpecularColorGB.x), triangleId + 1u, asuint(input.Position.z), 0u);
 }
 
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.

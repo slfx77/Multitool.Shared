@@ -46,6 +46,64 @@ def notification_hashes(content):
             for role, parts in lines.items()}
 
 
+def publication_structure(content):
+    """Collect coordination sections, prose and populated role rows without freezing their wording."""
+    sections = {"preamble": []}
+    rows = {}
+    section = "preamble"
+    title = False
+    for line in content.decode("utf-8-sig").splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            update = re.match(r"^(foundation|bethesda) update(?:\s|$)", heading[1], re.IGNORECASE)
+            section = "role:" + update[1].lower() if update else "shared:" + heading[1].casefold()
+            if section in sections:
+                raise ValueError("Coordination draft contains a duplicate section: " + heading[1])
+            sections[section] = []
+        elif re.match(r"^#\s+\S", line):
+            title = True
+        else:
+            row = re.match(r"^\|\s*`(foundation|bethesda)`\s*\|", line, re.IGNORECASE)
+            if row:
+                role = row[1].lower()
+                if role in rows:
+                    raise ValueError("Coordination draft contains a duplicate ownership row: " + role)
+                rows[role] = any(cell.strip() for cell in line[row.end():].split("|"))
+            if line.strip() and not line.lstrip().startswith(("#", "|")):
+                sections[section].append(line)
+    return sections, rows, title
+
+
+def validate_publication(current, content):
+    """Reject truncated structured handoffs before changing the document or acknowledgement state.
+
+    Existing shared sections and their prose must remain present, as must both role
+    updates and ownership rows. Wording, dates and additional sections may change;
+    this is a completeness check, not a restriction on who may edit their contents.
+    Legacy unstructured documents retain their existing publication behavior.
+    """
+    previous, _, had_title = publication_structure(current)
+    if not any("role:" + role in previous for role in ROLES):
+        return
+    proposed, rows, has_title = publication_structure(content)
+    required = set(previous) | {"role:" + role for role in ROLES}
+    missing = sorted(required - set(proposed))
+    empty = sorted(section for section in required & set(proposed)
+                   if not proposed[section] and (previous.get(section) or section.startswith("role:")))
+    absent_rows = [role for role in ROLES if not rows.get(role)]
+    if missing or empty or absent_rows or (had_title and not has_title):
+        details = []
+        if missing:
+            details.append("missing sections: " + ", ".join(missing))
+        if empty:
+            details.append("empty sections: " + ", ".join(empty))
+        if absent_rows:
+            details.append("missing or empty ownership rows: " + ", ".join(absent_rows))
+        if had_title and not has_title:
+            details.append("missing document title")
+        raise ValueError("Publish requires the complete canonical handoff; " + "; ".join(details))
+
+
 @contextmanager
 def locked(path, wait=True):
     """Hold an OS-owned lock, automatically released even if the process crashes."""
@@ -146,7 +204,8 @@ class Relay:
         """Atomically publish a registered author's edit and acknowledge only that author.
 
         The expected full-document digest prevents replacing a newer peer update.
-        Invalid UTF-8, an unknown session or a stale digest leaves the file unchanged.
+        Invalid UTF-8, an unknown session, a stale digest or a truncated structured
+        handoff leaves the file and acknowledgement state unchanged.
         The watcher retains normal debounce and retry handling for the other role.
         """
         thread = str(uuid.UUID(thread))
@@ -161,6 +220,7 @@ class Relay:
             current_hash = hashlib.sha256(current).hexdigest()
             if current_hash != expected_hash:
                 raise ValueError("Canonical handoff changed; reread it and reapply your edit")
+            validate_publication(current, content)
             self.migrate(data, current_hash, notification_hashes(current))
             if current != content:
                 temporary = None

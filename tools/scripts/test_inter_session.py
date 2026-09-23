@@ -24,6 +24,7 @@ def role_document(foundation_row="Foundation owns shared work", bethesda_row="Be
                   shared="Use the current canonical handoff"):
     """Represent the actual role table, independent update sections and shared protocol."""
     return ("# Inter-session coordination\n\n"
+            "Use this canonical document across checkouts.\n\n"
             "| Role | Ownership |\n| --- | --- |\n"
             f"| `foundation` | {foundation_row} |\n"
             f"| `bethesda` | {bethesda_row} |\n\n"
@@ -303,6 +304,66 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(self.document.read_bytes(), before_document)
         self.assertEqual(state_file.read_bytes(), before_state)
         self.assertEqual(self.attempts, [])
+
+    def test_publish_rejects_partial_handoffs_without_writing_document_state_or_temporary(self):
+        """A valid author and hash cannot authorize an accidentally truncated coordination draft."""
+        complete = role_document()
+        foundation_start = complete.index("## Foundation update")
+        bethesda_start = complete.index("## Bethesda update")
+        shared_start = complete.index("## Shared protocol")
+        drafts = {
+            "peer section only": complete[bethesda_start:shared_start],
+            "missing peer update": complete[:bethesda_start] + complete[shared_start:],
+            "missing own update": complete[:foundation_start] + complete[bethesda_start:],
+            "empty peer update": complete[:bethesda_start] + "## Bethesda update — next\n\n" + complete[shared_start:],
+            "missing ownership row": complete.replace("| `bethesda` | Bethesda owns app work |\n", ""),
+            "empty ownership row": complete.replace("Bethesda owns app work", ""),
+            "missing preamble": complete.replace("Use this canonical document across checkouts.\n", ""),
+            "missing title": complete.replace("# Inter-session coordination\n", ""),
+            "missing common protocol": complete[:shared_start],
+            "empty common protocol": complete[:shared_start] + "## Shared protocol\n",
+            "duplicate role section": complete + "\n## Bethesda update — duplicate\nExtra update.\n",
+            "duplicate ownership row": complete + "\n| `foundation` | Duplicate ownership |\n",
+        }
+        for label, draft in drafts.items():
+            for thread in THREADS:
+                with self.subTest(draft=label, author=thread):
+                    self.register_structured()
+                    before_document = self.document.read_bytes()
+                    state_file = self.root / "state" / "state.json"
+                    before_state = state_file.read_bytes()
+                    digest = hashlib.sha256(before_document).hexdigest()
+                    with patch.object(relay.tempfile, "NamedTemporaryFile") as temporary:
+                        with self.assertRaisesRegex(ValueError, "complete canonical handoff|duplicate"):
+                            self.relay.publish(thread, draft.encode("utf-8"), digest)
+                        temporary.assert_not_called()
+                    self.assertEqual(self.document.read_bytes(), before_document)
+                    self.assertEqual(state_file.read_bytes(), before_state)
+                    self.assertEqual(self.attempts, [])
+                    self.assertEqual(list(self.root.glob(self.document.name + ".*.tmp")), [])
+
+    def test_publish_accepts_complete_reworded_handoff_in_both_directions(self):
+        """Completeness permits refreshed dates, shared wording, peer content and new common sections."""
+        for index, role in enumerate(relay.ROLES):
+            with self.subTest(author=role):
+                self.register_structured()
+                expected_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
+                content = role_document(
+                    foundation_row="Current shared checkpoint", bethesda_row="Current application checkpoint",
+                    foundation_update="Updated shared work", bethesda_update="Updated application work",
+                    shared="An agreed revised protocol")
+                content = content.replace("update — current", "update — tomorrow")
+                content = content.replace("Use this canonical document across checkouts.", "Read this current handoff.")
+                content += "\n## Additional shared context\nNew shared information.\n"
+                encoded = content.replace("\n", "\r\n").encode("utf-8-sig")
+
+                published = self.relay.publish(THREADS[index], encoded, expected_hash)
+
+                self.assertEqual(published, hashlib.sha256(encoded).hexdigest())
+                self.assertEqual(self.document.read_bytes(), encoded)
+                self.assertEqual(self.attempts, [])
+                self.settle()
+                self.assertEqual([thread for thread, _ in self.messages], [THREADS[1 - index]])
 
     def test_publish_requires_registered_thread_without_mutating_document_or_state(self):
         self.register_structured()

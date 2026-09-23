@@ -59,6 +59,11 @@ notification, including edits to shared protocol text. The watcher and publicati
 command share the same state lock. Remove the temporary draft after publication.
 Use this command for all session-authored updates when practical; direct edits to
 owned rows and sections remain supported for existing sessions.
+Publication also rejects truncated structured drafts: keep the document title,
+preamble, existing shared sections, both nonempty role updates and populated
+ownership rows. Dates and section contents may change. A rejected draft leaves
+the canonical file and acknowledgement state unchanged. Always supply the complete
+document, even when editing only one role's section.
 Concurrent publication commands are serialized. Direct editors do not take the
 state lock: a final recheck detects saves during draft preparation, but cannot
 make an arbitrary external editor participate in the atomic publication protocol.
@@ -88,6 +93,12 @@ delivery check. `stop` requests a graceful shutdown. The helper is not installed
 as a Windows service, scheduled task or startup entry. Run `start` again after
 restarting Windows; registration survives in the local state directory.
 
+A running process does not prove delivery is working. Check recipient errors in
+`status`. If an older watcher cannot find `codex` after an IDE extension update,
+run `stop`, then `start` from the current IDE terminal where `codex` is available.
+This refreshes the process environment and preserves registrations and pending
+notifications. Verify that the retry is queued and its error clears.
+
 State is small, overwritten JSON under ignored `TestOutput/inter-session/`.
 No transcripts, model payloads, corpora or backup generations are copied.
 The maintained implementation and its focused tests are under `tools/scripts/`;
@@ -106,3 +117,9 @@ retry without sending test messages to either live session. Upgrading an already
 acknowledged legacy receipt does not replay notifications; an unmatched old
 receipt remains pending because a digest cannot recover the old contents.
 The current watcher and registration state are available through `status`.
+
+September 22 recovery: the live watcher had an obsolete executable search path.
+Graceful restart from the current IDE environment retained both roles and queued
+the pending foundation notification. The focused suite now passes 20 tests,
+including 24 partial-document rejection subcases and complete publication by
+either role. Queue acceptance remains distinct from recipient consumption.

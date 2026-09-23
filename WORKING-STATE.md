@@ -77,10 +77,12 @@ sizing edit. Preserve BMT ownership. The peer restored the temporarily missing
 mailbox sections. Main `f86dee1` rejects incomplete publications; 20 focused Python
 tests pass, including 24 rejection subcases. The watcher was alive with an obsolete
 PATH; graceful restart retained both roles and restored queue delivery to foundation.
-The pending notification arrived. Bethesda's registered UUID is no longer found by
-the installed Codex session store; the owner has been asked for its current session
-name so it can re-register. Do not mistake this remaining peer-routing gap for a
-stopped watcher or silently replace its registration with an unrelated session.
+The pending notification arrived. The initial interpretation of Bethesda's failed
+Codex lookup was incorrect: Bethesda is a Claude Code session, and its UUID is an
+author identity. The relay now supports explicit `external` delivery, preserving
+that UUID and pending hashes while skipping Codex queues to Bethesda. The watcher
+was gracefully restarted and its status confirms this mode; 27 focused tests pass.
+Its independent Claude watcher and consumption are not verified by relay status.
 
 ## Last integrated checkpoint: mixed morph-target domains
 

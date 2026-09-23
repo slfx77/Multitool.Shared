@@ -175,6 +175,130 @@ class RelayTests(unittest.TestCase):
         self.relay.dispatch()
         self.assertEqual(len(self.attempts), 3)
 
+    def test_external_registration_preserves_author_identity_and_only_codex_receives_updates(self):
+        """Independent file watchers never receive a Codex queue attempt or a delivery receipt."""
+        self.relay.register("foundation", THREADS[0])
+        self.relay.register("bethesda", THREADS[1], "external")
+        external = self.relay.status()["recipients"]["bethesda"]
+        self.change()
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.attempts], [THREADS[0]])
+        self.assertEqual(self.relay.status()["recipients"]["bethesda"], external)
+        self.assertEqual(self.relay.dispatch(), "external updates pending")
+        state_file = self.root / "state" / "state.json"
+        os.utime(state_file, (1, 1))
+        self.now += 30
+        self.relay.dispatch()
+        self.assertEqual(state_file.stat().st_mtime_ns, 1000000000)
+        self.assertEqual(len(self.attempts), 1)
+
+    def test_old_registrations_without_delivery_mode_still_queue_normally(self):
+        """Previously recorded registrations remain Codex recipients without rewriting their identity."""
+        self.register_both()
+        with self.relay.state() as data:
+            for recipient in data["recipients"].values():
+                self.assertEqual(recipient.pop("delivery"), "codex")
+        self.change()
+        self.settle()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREADS)
+
+    def test_delivery_change_rejects_invalid_modes_and_unknown_roles_without_state_mutation(self):
+        """A transport change requires an existing role and a supported mode, never a new UUID."""
+        self.relay.register("foundation", THREADS[0])
+        state_file = self.root / "state" / "state.json"
+        before = state_file.read_bytes()
+        for role, mode in (("bethesda", "external"), ("unknown", "external"), ("foundation", "invalid")):
+            with self.subTest(role=role, mode=mode):
+                with self.assertRaises(ValueError):
+                    self.relay.set_delivery(role, mode)
+                self.assertEqual(state_file.read_bytes(), before)
+        with self.assertRaises(ValueError):
+            self.relay.register("bethesda", THREADS[1], "invalid")
+        self.assertEqual(state_file.read_bytes(), before)
+        self.assertEqual(self.attempts, [])
+
+    def test_external_mode_clears_failed_queue_retry_without_acknowledging_pending_update(self):
+        """A failed Codex lookup is retired when the same author switches to external delivery."""
+        self.register_structured()
+        self.failures.add(THREADS[1])
+        self.change(role_document(foundation_update="Foundation first update"))
+        self.settle()
+        failed = self.relay.status()["recipients"]["bethesda"]
+        self.assertIn("error", failed)
+        self.assertIn("retry_at", failed)
+
+        external = self.relay.set_delivery("bethesda", "external")
+
+        self.assertEqual(external["thread"], THREADS[1])
+        self.assertEqual(external["hash"], failed["hash"])
+        self.assertEqual(external["document_hash"], failed["document_hash"])
+        self.assertNotIn("error", external)
+        self.assertNotIn("retry_at", external)
+        self.assertNotIn("delivered_at", external)
+        self.now += 30
+        self.assertEqual(self.relay.dispatch(), "external updates pending")
+        self.assertEqual(len(self.attempts), 1)
+
+        self.change(role_document(foundation_update="Foundation latest update"))
+        self.settle()
+        self.failures.clear()
+        self.relay.set_delivery("bethesda", "codex")
+        self.assertEqual(self.relay.dispatch(), "queued")
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[1]])
+        digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        self.assertIn(digest, self.messages[0][1])
+        self.assertEqual(self.relay.status()["recipients"]["bethesda"]["document_hash"], digest)
+
+    def test_external_author_can_publish_shared_updates_without_self_notification(self):
+        """External identities remain registered authors and their publications still notify Codex peers."""
+        self.register_structured()
+        self.relay.set_delivery("bethesda", "external")
+        expected = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        content = role_document(shared="Protocol updated from Claude Code").encode("utf-8")
+        self.relay.publish(THREADS[1], content, expected)
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[0]])
+        external = self.relay.status()["recipients"]["bethesda"]
+        self.assertEqual(external["delivery"], "external")
+        self.assertIn("acknowledged_at", external)
+        self.assertNotIn("delivered_at", external)
+        self.relay.set_delivery("bethesda", "codex")
+        self.assertEqual(self.relay.dispatch(), "unchanged")
+        self.assertEqual(len(self.attempts), 1)
+
+    def test_codex_publication_leaves_external_peer_pending_without_queue_attempt(self):
+        """Publishing as Foundation cannot fabricate evidence that an independent watcher read its update."""
+        self.register_structured()
+        self.relay.set_delivery("bethesda", "external")
+        expected = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        content = role_document(shared="Protocol updated from Foundation").encode("utf-8")
+        self.relay.publish(THREADS[0], content, expected)
+        self.settle()
+        self.assertEqual(self.attempts, [])
+        self.assertEqual(self.relay.dispatch(), "external updates pending")
+        self.relay.set_delivery("bethesda", "codex")
+        self.assertEqual(self.relay.dispatch(), "queued")
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[1]])
+
+    def test_set_delivery_cli_preserves_registration_and_rejects_missing_role(self):
+        """The narrow CLI command changes transport without printing the mailbox or replacing its author."""
+        self.relay.register("foundation", THREADS[0])
+        before = self.relay.status()["recipients"]["foundation"]
+        with patch.object(relay, "DOCUMENT", self.document), patch.object(relay, "STATE_DIR", self.root / "state"), \
+                patch.object(relay, "queue_message") as queue, patch.object(sys, "stdout"), \
+                patch.object(sys, "stderr"), patch.object(sys, "argv", ["inter_session.py", "set-delivery",
+                                                                       "--role", "foundation", "--delivery", "external"]):
+            self.assertEqual(relay.main(), 0)
+            expected = dict(before, delivery="external")
+            self.assertEqual(self.relay.status()["recipients"]["foundation"], expected)
+            state_file = self.root / "state" / "state.json"
+            unchanged = state_file.read_bytes()
+            with patch.object(sys, "argv", ["inter_session.py", "set-delivery",
+                                            "--role", "bethesda", "--delivery", "external"]):
+                self.assertEqual(relay.main(), 1)
+            self.assertEqual(state_file.read_bytes(), unchanged)
+            queue.assert_not_called()
+
     def test_owned_sections_notify_only_the_peer_in_both_directions(self):
         for index, role in enumerate(relay.ROLES):
             with self.subTest(author=role):

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a143c44`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `ce12973`, Shared pin `a143c44`; both implementation checkouts clean |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a143c44`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `ce12973`, Shared pin `a143c44`; committed baseline; asset-type filter edits now in progress |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -45,20 +45,28 @@ and locally checked. Never move another session's branch or submodule underneath
   `CollapsedChanged`. Reuse it for tree/preview panels rather than adding another
   common implementation. Hiding a preview still deactivates playback through the
   existing presentation lifecycle; hiding only a file list must not do so.
-- **Queued shared work:** the reusable asset-type checkbox filter remains a
-  foundation extraction using the existing Filters slot and consumer kind data.
-  BMT `6f35ffc` scaling is recorded for the next coordinated merge; no BMT source,
-  branch or pin is being changed by foundation. Keep further Playback edits
-  announced to avoid concurrent changes.
-- **Coordination repair:** peer-restored preamble/ownership/protocol are retained.
-  Main `f86dee1` rejects truncated author-aware publications before changing file
-  or acknowledgement state; 20 focused tests pass. The watcher was alive but its
-  obsolete PATH could not find codex. Restart from the current IDE environment
-  preserved both roles and successfully queued the pending foundation notification,
-  which arrived in this session. The registered Bethesda UUID is not found by the
-  current session store; the owner has been asked for its current session name.
-  The active BMT root should re-register itself through the maintained helper;
-  do not bind another session accidentally. No new startup service was added.
+- **Current shared work:** asset-type visibility filtering in Core/Browsing
+  (`BrowserTypeFilterOption`, `BrowserTypeFilterSelection`) and
+  `WinUI/Browsing/BrowserTypeFilterControl`, hosted in `BrowserFilterToolbar.Filters`.
+  The consumer supplies ordinal kind IDs, localization keys and current counts;
+  `SelectedIds`, `IsSelected` and `Changed` expose visibility decisions. Refresh
+  retains surviving decisions and selects new kinds; explicit source reset can
+  select all. No export checks or preview ownership are acquired. AWE Archive is
+  the first adoption. These edits are not yet built or committed; BMT can prepare
+  its existing adapter but should wait for the verified exact pin.
+- **BMT coordination:** `6f35ffc` scaling is queued for a coordinated merge after
+  this filter increment. Its three overlapping files and the latest reported
+  application checkpoint `42f16c59` are recorded; no BMT branch or pin is moved.
+  No rebase is needed yet. Keep further Playback edits announced.
+- **Coordination repair:** the earlier stale-Codex-session diagnosis was incorrect.
+  Bethesda is a Claude Code session; its existing UUID remains its publication
+  identity. The relay now supports `delivery: external`, configured for Bethesda,
+  while foundation retains Codex delivery. No re-registration or tab name is
+  needed. Graceful watcher restart loaded the correction (PID 13852); 27 focused
+  tests pass. External updates remain pending without fabricated delivery receipts
+  or Codex queue retries. Bethesda's own watch reads the canonical file; relay
+  status does not establish that it consumed a message. Self-notification and
+  complete-document publication guards remain in place.
 - **Handoff:** docs/foundation-handoff-2026-09-22.md records original input paths,
   completed slices, pending files and later support tasks. Its timestamped mailbox
   gap is now repaired as above. All M1–M6/TB1–TB6 remain active.

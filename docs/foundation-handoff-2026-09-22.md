@@ -122,9 +122,13 @@ BMT's process state from old PIDs.
 foundation sections; its update records an accidental section-only publication.
 Main `f86dee1` now rejects such partial drafts. The watcher was running but could
 not find codex on its old PATH. A graceful restart from the current IDE environment
-retained registrations and restored foundation delivery. Bethesda's recorded UUID
-is not found by the installed session store; the owner has been asked for the current
-session name so that role can re-register. Preserve both roles and pending messages.
+retained registrations and restored foundation delivery. The initial interpretation
+of Bethesda's failed Codex lookup was incorrect: Bethesda uses Claude Code, and
+the registered UUID is its author identity. The subsequent mixed-tool correction
+sets that existing role to `external` delivery without replacing its identity or
+acknowledging pending updates. A graceful watcher restart and status confirm the
+mode; 27 focused tests pass. Relay status does not verify the independent Claude
+watcher's delivery or consumption. Preserve both roles and pending messages.
 
 ### Latest foundation files and remaining acceptance
 
@@ -363,7 +367,7 @@ implementing or operating the program. They do not silently add product scope.
 | Work | Relation to the plan | Status / follow-up |
 | --- | --- | --- |
 | TB1–TB6, native UI instead of common WebView, stock native media, custom decoded sessions, collapsible panels and serial application passes | Later owner-requested additions/refinements, now explicitly included in the consolidated plan | Preserve them; do not treat them as a new program or remove them during handoff |
-| Parallel BMT handoff and inter-session notification system | September 20 operational addition to the serial plan | Self-delivery repair `c0089ec`; complete-document publication guard `f86dee1`, 20 focused tests pass. Peer restored the truncated document. Restart repaired the watcher's old PATH and foundation delivery; the Bethesda recipient needs re-registration from its current session. [Instructions](inter-session-coordination.md) |
+| Parallel BMT handoff and inter-session notification system | September 20 operational addition to the serial plan | Self-delivery repair `c0089ec`; complete-document publication guard `f86dee1` passed 20 focused tests. Peer restored the truncated document. Restart repaired the old PATH and foundation delivery. The subsequent mixed-tool correction preserves Bethesda's Claude author UUID with external delivery; 27 focused tests pass and the restarted relay reports the correct mode. Independent Claude consumption is not verified here. [Instructions](inter-session-coordination.md) |
 | Excessive backup/cache storage response | Support task prompted by the owner's disk-space report, not a product feature | Routine full generations suspended; recorded duplicate cleanup completed. Historical receipts report about 3.445 GiB logical backup duplicates and 39.121 GiB allocated Linux package duplicates removed; this is not a claim that the reported 400 GB was fully recovered. [Retention and evidence](storage-retention.md) |
 | Build-speed, SDK and lock failures; memory-pressure crash | Operational investigations and regression repairs; maintained coordination itself is planned | SDK 10.0.400 disappeared during BMT work; 10.0.401 required ILLink.Tasks 10.0.12 in BMT and later AWE locks. NMT/OTV retain their existing checkpoints. A BMT build admitted at 1.64 GB free crashed the machine; current foundation and BMT work uses the default 4 GiB gate, one node and one build at a time. See BMT's handoff for its separate compiler/analyzer exception. Do not refresh every lock speculatively. |
 | BMT's twelve GUI corrections, caption hover/geometry, gallery-check crash and BSA regressions | User feedback and defects discovered during migration; not separate original deliverables | Earlier corrections and route B accepted; help-glyph size remains open. Common gallery repair passes native fixtures and is pinned by AWE; BMT adoption and broader interaction remain. |
@@ -382,7 +386,7 @@ implementing or operating the program. They do not silently add product scope.
    Inspect Git status in the intended checkout; preserve staging, dirty source,
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
-   reconnect the Bethesda role only to its actual current session.
+   preserve Bethesda's Claude author identity and its external delivery mode.
 2. Continue from clean `ce12973` / `a143c44`. The cache-control implementation,
    exact-pin adoption, native checks and consumer build/startup are complete.
    Preserve the remaining three-pane interaction gate. Next shared implementation

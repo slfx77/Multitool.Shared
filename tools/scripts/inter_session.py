@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCUMENT = ROOT / "INTER-SESSION.md"
 STATE_DIR = ROOT / "TestOutput" / "inter-session"
 ROLES = ("foundation", "bethesda")
+DELIVERY_MODES = ("codex", "external")
 ROUTING = "peer-v1"
 
 
@@ -138,7 +139,7 @@ def locked(path, wait=True):
 
 
 class Relay:
-    """Keep a bounded local state; queue only explicitly registered role UUIDs."""
+    """Keep registered author identities separate from their notification delivery mode."""
 
     def __init__(self, document, state_dir, queue, clock=time.time, debounce=2.0):
         self.document = Path(document).resolve()
@@ -160,6 +161,8 @@ class Relay:
             threads = [str(uuid.UUID(item["thread"])) for item in recipients.values()]
             if len(set(threads)) != len(threads):
                 raise ValueError("The two roles must name distinct sessions")
+            if any(item.get("delivery", "codex") not in DELIVERY_MODES for item in recipients.values()):
+                raise ValueError("Local state contains an unrecognized delivery mode")
             yield data
             encoded = json.dumps(data, indent=2) + "\n"
             if encoded != original:
@@ -167,10 +170,12 @@ class Relay:
                 temporary.write_text(encoded, encoding="utf-8")
                 temporary.replace(path)
 
-    def register(self, role, thread):
+    def register(self, role, thread, delivery="codex"):
         """Return current canonical text and baseline only the explicitly registered recipient."""
         if role not in ROLES:
             raise ValueError("Role must be foundation or bethesda")
+        if delivery not in DELIVERY_MODES:
+            raise ValueError("Delivery must be codex or external")
         thread = str(uuid.UUID(thread))
         with self.state() as data:
             if any(item["thread"] == thread for name, item in data["recipients"].items() if name != role):
@@ -180,12 +185,33 @@ class Relay:
             hashes = notification_hashes(content)
             self.migrate(data, digest, hashes)
             data["recipients"][role] = {"thread": thread, "hash": hashes[role],
-                                        "document_hash": digest, "routing": ROUTING}
+                                        "document_hash": digest, "routing": ROUTING, "delivery": delivery}
             if data.get("observed_hash") != digest:
                 data.update(observed_hash=digest, observed_at=self.clock())
             if all(item["hash"] == hashes[name] for name, item in data["recipients"].items()):
                 data["last_check"] = {"at": self.clock(), "result": "unchanged", "hash": digest}
         return content.decode("utf-8-sig")
+
+    def set_delivery(self, role, delivery):
+        """Change an existing role's transport without replacing its identity or acknowledging updates.
+
+        External recipients watch the canonical file independently. Clear obsolete
+        queue failures when disabling Codex delivery, but retain the acknowledged
+        hash so returning to Codex still delivers meaningful pending changes.
+        """
+        if role not in ROLES:
+            raise ValueError("Role must be foundation or bethesda")
+        if delivery not in DELIVERY_MODES:
+            raise ValueError("Delivery must be codex or external")
+        with self.state() as data:
+            if role not in data["recipients"]:
+                raise ValueError("Role must already be registered")
+            recipient = data["recipients"][role]
+            recipient["delivery"] = delivery
+            if delivery == "external":
+                recipient.pop("error", None)
+                recipient.pop("retry_at", None)
+            return dict(recipient)
 
     @staticmethod
     def migrate(data, digest, hashes):
@@ -245,7 +271,7 @@ class Relay:
         return digest
 
     def dispatch(self):
-        """Notify each role of peer/common changes, retaining failed deliveries for retry."""
+        """Queue Codex recipients only; leave external recipients' pending hashes unacknowledged."""
         with self.state() as data:
             now = self.clock()
             try:
@@ -263,19 +289,22 @@ class Relay:
                 data.update(observed_hash=digest, observed_at=now)
             result = "unchanged"
             attempted = False
+            pending = {role: item for role, item in data["recipients"].items()
+                       if item["hash"] != hashes[role]}
+            queue_pending = {role: item for role, item in pending.items()
+                             if item.get("delivery", "codex") == "codex"}
             if not data["recipients"]:
                 result = "no recipients registered"
-            elif all(item["hash"] == hashes[role] for role, item in data["recipients"].items()):
-                pass
+            elif not queue_pending:
+                if pending:
+                    result = "external updates pending"
             elif now - data["observed_at"] < self.debounce:
                 result = "debouncing"
             else:
                 for role in ROLES:
-                    if role not in data["recipients"]:
+                    if role not in queue_pending:
                         continue
-                    recipient = data["recipients"][role]
-                    if recipient["hash"] == hashes[role]:
-                        continue
+                    recipient = queue_pending[role]
                     if now < recipient.get("retry_at", 0):
                         result = "retry pending"
                         continue
@@ -389,6 +418,10 @@ def main():
     registration = commands.add_parser("register", help="Register one role and print the current canonical handoff")
     registration.add_argument("--role", choices=ROLES, required=True)
     registration.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
+    registration.add_argument("--delivery", choices=DELIVERY_MODES, default="codex")
+    delivery = commands.add_parser("set-delivery", help="Change a registered role's delivery without acknowledging updates")
+    delivery.add_argument("--role", choices=ROLES, required=True)
+    delivery.add_argument("--delivery", choices=DELIVERY_MODES, required=True)
     publication = commands.add_parser("publish", help="Publish an edit without notifying its registered author")
     publication.add_argument("--input", type=Path, required=True)
     publication.add_argument("--expected-sha256", required=True)
@@ -401,7 +434,9 @@ def main():
         if args.command == "register":
             if not args.thread:
                 parser.error("--thread or CODEX_THREAD_ID is required")
-            print(relay.register(args.role, args.thread), end="")
+            print(relay.register(args.role, args.thread, args.delivery), end="")
+        elif args.command == "set-delivery":
+            print(json.dumps(relay.set_delivery(args.role, args.delivery), indent=2))
         elif args.command == "publish":
             if not args.thread:
                 parser.error("--thread or CODEX_THREAD_ID is required")

@@ -8,37 +8,64 @@ checkpoints; do not copy it into each consumer as a second live mailbox.
 
 ## Start or resume a participating session
 
-Read `INTER-SESSION.md` and the applicable handoff, then register the root session:
+Read `INTER-SESSION.md` and the applicable handoff. For a Codex root session:
 
 ```powershell
-python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py register --role bethesda
+python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py register --role foundation
 python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py start
 ```
 
-The foundation session uses `--role foundation`. Registration uses the current
+Codex registration defaults to `--delivery codex` and uses the current
 `CODEX_THREAD_ID`, prints the current coordination file, and records that initial
 content as seen. A replacement session registers the same role; subagents must
 not replace their parent. An explicit `--thread UUID` is available when the caller
 does not inherit the session environment. Register only a session the owner has
 authorized to participate.
 
+Bethesda currently uses **Claude Code**, with its registered UUID serving as an
+author identity rather than a Codex thread. It uses `--delivery external`; its
+independent watcher reads the canonical file. The relay neither starts that
+watcher nor verifies that it has consumed an update. A new authorized external
+session registers with an explicit `--thread UUID --delivery external`.
+
+To correct the delivery mode of an already registered role, preserve its identity
+and pending updates with `set-delivery` instead of registering it again:
+
+```powershell
+python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py set-delivery --role bethesda --delivery external
+```
+
+The command requires an existing role and changes no acknowledgement hash. It
+clears obsolete Codex queue errors and retry deadlines for that recipient.
+`--delivery codex` switches back without silently acknowledging pending content.
+Unknown roles and invalid modes are rejected without changing stored state.
+
 ## Delivery
 
-The helper watches the file by content hash, debounces editor saves and queues a
-short notification through the installed `codex queue --thread UUID --message TEXT`
-command. Each role receives changes to the **other role's update and checkpoint
-row**, excluding its own. Keep the level-two `Foundation update` and `Bethesda
+The helper watches the file by content hash and debounces editor saves. For
+recipients using `codex` delivery, it queues a short notification through the
+installed `codex queue --thread UUID --message TEXT` command. For each role,
+relevant changes include the **other role's update and checkpoint row**, excluding
+its own. Keep the level-two `Foundation update` and `Bethesda
 update` headings and the backtick-delimited role names in the checkpoint table;
 these identify ownership even when a session edits the file directly. Dates in
 the headings may change. Blank-line and line-ending changes do not notify anyone.
 
 Shared text outside those sections has no identifiable author when edited
-directly, so it notifies both roles. Use the publication command below for these
-edits to avoid notifying the author. Only the two explicitly registered roles
-receive messages. Repeated checks of unchanged relevant content do not queue
+directly, so it is relevant to both roles. Use the publication command below for these
+edits to avoid notifying the author. Only explicitly registered Codex recipients
+receive queued messages. Repeated checks of unchanged relevant content do not queue
 anything. A failed queue request remains
 eligible for retry; a successful command records queue acceptance, not proof that
 the recipient read the file.
+
+External recipients receive no Codex queue attempts. `external updates pending`
+means their relevant file content changed; it does not claim their independent
+watcher was notified or read the file. The relay leaves their hashes and delivery
+receipts untouched. An explicit publication still acknowledges its registered
+author, regardless of delivery mode. If a recipient returns to Codex delivery,
+its unacknowledged relevant content remains eligible for the normal notification.
+Registrations created before delivery modes were added retain Codex behavior.
 
 ### Publish a change with explicit authorship
 
@@ -50,12 +77,16 @@ then publish using the registered root session's `CODEX_THREAD_ID`:
 python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py publish --input PATH_TO_DRAFT --expected-sha256 HASH_OF_DOCUMENT_YOU_READ
 ```
 
-`--thread UUID` is available if the registered root's environment is not inherited.
+`--thread UUID` is available if the registered root's environment is not inherited;
+Claude Code supplies its registered author UUID explicitly. This parameter does
+not imply that the author is a Codex thread.
 Publication rejects unregistered sessions and stale hashes. If the canonical file
 has changed, reread it and reapply the edit; do not substitute a newer hash without
 merging the newer contents. The command atomically replaces the document and
 acknowledges its contents for the author. Only the other role remains eligible for
-notification, including edits to shared protocol text. The watcher and publication
+notification through its configured delivery mode, including edits to shared
+protocol text. External publication continues to notify the Codex foundation
+session when its relevant content changes. The watcher and publication
 command share the same state lock. Remove the temporary draft after publication.
 Use this command for all session-authored updates when practical; direct edits to
 owned rows and sections remain supported for existing sessions.
@@ -98,6 +129,11 @@ A running process does not prove delivery is working. Check recipient errors in
 run `stop`, then `start` from the current IDE terminal where `codex` is available.
 This refreshes the process environment and preserves registrations and pending
 notifications. Verify that the retry is queued and its error clears.
+An already-running watcher holds its loaded Python implementation. After updating
+the relay code, gracefully `stop` it before changing delivery modes, then `start`
+and inspect `status`. A mode change itself does not require restarting a watcher
+that already supports delivery modes. Preserve a Claude author UUID; a failed
+Codex lookup for that UUID does not establish a stale Claude session.
 
 State is small, overwritten JSON under ignored `TestOutput/inter-session/`.
 No transcripts, model payloads, corpora or backup generations are copied.
@@ -120,6 +156,15 @@ The current watcher and registration state are available through `status`.
 
 September 22 recovery: the live watcher had an obsolete executable search path.
 Graceful restart from the current IDE environment retained both roles and queued
-the pending foundation notification. The focused suite now passes 20 tests,
+the pending foundation notification. The focused suite then passed 20 tests,
 including 24 partial-document rejection subcases and complete publication by
 either role. Queue acceptance remains distinct from recipient consumption.
+
+The subsequent mixed-tool correction preserves Bethesda's Claude author UUID and
+sets its delivery to `external`. The watcher was gracefully restarted with this
+implementation; status confirms both registrations and the external mode. No
+artificial notification was sent. The focused suite passes 27 tests, adding mixed
+delivery, legacy defaults, validation without state mutation, failed-queue cleanup,
+publication in both directions, pending-update preservation and CLI identity
+preservation. The external watcher's delivery or consumption is not established
+by those checks.

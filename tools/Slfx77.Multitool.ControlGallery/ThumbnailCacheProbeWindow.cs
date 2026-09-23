@@ -50,10 +50,15 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         _root.Children.Add(_toolbar);
         Grid.SetRow(_gallery, 1);
         _root.Children.Add(_gallery);
-        Content = _root;
+        var content = new ContentControl
+        {
+            Content = _root, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch
+        };
+        Content = content;
         Title = "Browser thumbnail cache probe";
         AppWindow.Resize(new SizeInt32(640, 420));
-        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _lifetime = new WindowLifetime(this, content, ReleaseOwnersAsync, ReportFailure);
         _root.Loaded += OnLoaded;
     }
 

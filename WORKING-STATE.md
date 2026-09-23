@@ -24,7 +24,87 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active work: codec fallback after Archive native media
+## Active work: Windows-first streamed codec fallback
+
+Shared implementation `738062c`, fixture/diagnostic repair `938e8de`, and final
+metadata integration `5b9fa7e` implement Windows-first playback admission followed
+by optional installed FFmpeg and registered application decoders. AWE runtime
+`cbc33ab` pins exact Shared `5b9fa7e`; its Release GUI build passes. AWE `bf2df55`
+removes one redundant null-forgiving annotation from the same preview code; this
+annotation-only cleanup was not rebuilt. Shared and AWE implementation worktrees
+are clean. Shared `185b614` and latest `bad484e` change only HRESULT test fixtures. The final
+scoped build could not obtain default 4 GiB memory admission; that fixture-only
+cleanup is unbuilt. Runtime and consumer evidence remain at `5b9fa7e`. All jobs
+are terminal. No BMT source, index, branch
+or pin changed.
+
+Current implementation files, in the existing Shared `media-process-v1` worktree:
+
+- Core/Media: `IMediaDecoderProvider`, `MediaDecoderInput`, `MediaInputOwner`.
+- Media/Playback: `DecodedMediaProviderChain`, `OwnedMediaDecoder`,
+  `FfmpegDecoderProvider`, `FfmpegMediaDecoder`, all-track probe and bounded
+  framehash/raw-packet cursor helpers.
+- Media/Processes: `StreamingMediaProcess` and bounded streaming options/output.
+- WinUI/Playback: `WindowsFirstMediaInput`, `NativeMediaTrackSupport`,
+  `PreparedMediaInput.MediaMetadata`, and native probe/unsupported-error integration.
+- Focused Core/Media/WinUI tests and the existing native-file ControlGallery probe.
+- AWE: `App/Tabs/ArchiveTab.cs` is a thin adopter of the prepared input and shared
+  provider chain. It preserves image/WAVE readers, waveform ownership, source and
+  selection guards, and the existing native player/controls.
+
+Windows admission happens before tool discovery. FFmpeg is optional and never
+installed automatically. Application decoders register after FFmpeg and retain
+input through the same owning chain. Audio and video use separate bounded pipes;
+frame timing is transmitted with exact packet durations, including the final
+frame. AWE passes verified preparation metadata to its existing preview operation
+and adopts that same input, avoiding a second decoder open for metadata.
+
+Current receipts under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Result and source |
+| --- | --- |
+| `WindowsFirstMediaBuild01` | Initial build at `738062c` found two test delegate errors and new scoped warnings; corrected before the passing build. |
+| `WindowsFirstMediaBuild02` / `WindowsFirstMediaTests01` | Build and all 124 selected media checks pass at `938e8de`; no changed-file diagnostics. Includes actual FFmpeg 0.1/0.7-second GIF frames, exact stereo PCM reads/replay, provider priority, cancellation, pipe backpressure and retirement. |
+| `WindowsFirstGalleryBuild01` / `WindowsFirstGalleryBuild02` | Windows Release builds pass at `938e8de` and final `5b9fa7e`. Final build: 39 warnings, zero errors; remaining findings are outside this slice. |
+| `WindowsFirstNative01` | All 52 actual native checks pass at `5b9fa7e`, including native-supported WAV/H.264 skipping providers and Windows-unsupported NUT opening through real FFmpeg and the existing native bridge. Normal close and handle release; approximately 171 MiB peak observed private memory. |
+| `WindowsFirstAweGuiBuild01` | Exact-pin AWE `cbc33ab` / Shared `5b9fa7e` Release GUI build passes. One new redundant-null annotation warning is fixed in `bf2df55` without another runtime change. |
+| `WindowsFirstCoreBuild01` / `WindowsFirstCoreTests01` | Build and all 9 input-contract checks pass at `5b9fa7e`, using default memory admission. |
+| `WindowsFirstTrackPolicyBuild01` / `WindowsFirstTrackPolicyTests01` | All 12 policy checks pass at `5b9fa7e`; three test-only COMException diagnostics were then corrected. |
+| `WindowsFirstTrackPolicyBuild02` / `WindowsFirstTrackPolicyTests02` | Build and all 12 checks pass at test-only `185b614`, but CA2201 also reserves ExternalException. A dedicated test exception replaces it in `bad484e`; production remains `5b9fa7e`. |
+| `WindowsFirstTrackPolicyBuild03` | No compilation: `bad484e` could not obtain default 4 GiB admission while observed free RAM was 1.76 GiB. Final test-only fixture cleanup remains unbuilt; prior policy/runtime evidence is unchanged. |
+
+All 145 selected portable checks pass: 124 media, 9 Core input contracts and
+12 native-track-policy checks. The Core build waited for default 4 GiB admission
+and then completed; no memory override was applied. The final fixture-only build timed out waiting for memory admission; no compiler
+ran and no override was used. All jobs are terminal.
+Existing compiler and NuGet vulnerability-feed warnings remain explicit rather
+than treated as resolved. The prior track-policy build still had three fixture diagnostics; final source
+uses a dedicated managed test exception.
+
+The native NUT experiment is feasibility evidence, not a fidelity pass: NUT alone
+discarded the final frame duration. Production uses metadata-first framehash plus
+raw bytes. Only a 400-byte NUT fixture was added for actual fallback admission;
+existing source/payload backups were not copied or regenerated.
+
+Remaining within this media component:
+
+- Actual AWE Archive interaction, in-flight source replacement/cancellation, and
+  rendered A/V synchronization across offsets and mixed codec support.
+- Alternate-track admission/switching. Initial FFmpeg admission verifies only the
+  default/first audio/video selection; other occurrences remain explicitly
+  unadmitted. Replay seeking is implemented for that selection.
+- Late native playback failures and explicit degraded/unsupported-track UI
+  presentation beyond the current structured opening checks.
+- FFmpeg build/codec/revision coverage, including recognized unknown-codec cases;
+  no claim that every installed FFmpeg build supports the required transport.
+- Shared independent FFmpeg waveform cursors, poster-provider reuse, and real
+  NMT/BMT application codec registrations when those consumer workflows migrate.
+- Consumer reporting/retry of rare failed-retirement owners carried on exceptions.
+  The shared chain retains input rather than releasing it before decoder drain.
+- Broader platform, corpus, GUI, quality and release acceptance from all six
+  milestones and TB1–TB6. This increment does not complete the program.
+
+### Last verified native Archive checkpoint
 
 The owner's September 23 policy is **Windows first, then FFmpeg, then registered
 application codecs**, for audio and video. Shared owns playback and presentation;

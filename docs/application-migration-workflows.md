@@ -15,14 +15,27 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-Latest AWE `efd33d8` pins Shared `70b51b2`. Archive adopts shared native-file
+Latest AWE `bf2df55` pins Shared `5b9fa7e`; runtime/build evidence is at `cbc33ab`. Archive now prepares an actual
+Windows-first input once and passes its verified metadata to the existing preview
+operation. The native player retains the same prepared bytes and source lease;
+FFmpeg is discovered only after Windows reports unsupported admission. Existing
+image/WAVE behavior and independent WAVE waveforms remain. The exact-pin Release
+GUI build passes; `bf2df55` only removes its redundant null annotation and was not
+rebuilt. Actual Archive interaction remains an acceptance gap.
+Shared has 145 passing focused portable checks (including real FFmpeg variable-frame
+and PCM replay, input contracts and native track policy) and 52 actual native checks at `5b9fa7e`, including Windows-first
+provider isolation and real FFmpeg-to-native-bridge opening. See WORKING-STATE.md
+for exact source boundaries and remaining track/lifecycle coverage.
+
+Previous AWE `efd33d8` pins Shared `70b51b2`. Archive adopts shared native-file
 metadata and posters, typed gallery duration/track facts, prepared-file reuse and
 native audio/video preview beside existing image/WAVE paths. All 56 focused AWE
 checks pass at implementation `3e7cd3d`; final Release GUI at `efd33d8` passes with
 18 existing warnings and zero errors after label cleanup.
 Shared has 55 passing focused portable checks (one Windows skip) and 31 actual
-native fixture checks. Automatic Windows-to-FFmpeg/application-codec fallback,
-mixed unsupported tracks and actual Archive interaction remain open. Exact source
+native fixture checks. At that checkpoint, automatic fallback, mixed unsupported tracks and actual
+Archive interaction remained open; the current increment above supersedes only
+its implemented and verified portions. Exact source
 and payload boundaries are in [WORKING-STATE.md](../WORKING-STATE.md).
 
 Previous AWE `299c2bf` pins Shared `bf2127d` and preserves quadratic Granny 2

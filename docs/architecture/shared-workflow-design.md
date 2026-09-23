@@ -133,12 +133,24 @@ absent audio. A missing FFmpeg installation proceeds to a registered application
 codec where available; no automatic download or mandatory transcode is implied.
 
 The existing `IDecodedMediaDecoder`, `IDecodedMediaSession`, shared
-`DecodedMediaSession` and `DecodedMediaStreamSource` are the BYOC boundary.
-FFmpeg playback must implement that same boundary, including timestamps, seek,
-bounded sample ownership and selected-track alignment. Existing Shared
-`FfmpegVideoProbe`/`FfmpegVideoPoster` do not constitute a streaming FFmpeg
-playback provider. Automatic provider fallback and that provider remain open
-until actual consumer integration and codec-failure checks pass.
+`DecodedMediaSession` and `DecodedMediaStreamSource` remain the BYOC boundary.
+Shared `738062c` implements `IMediaDecoderProvider`, `DecodedMediaProviderChain`,
+`FfmpegDecoderProvider` and `WindowsFirstMediaInput`; `5b9fa7e` exposes verified
+metadata on the prepared input so a consumer does not reopen it for inspection.
+Windows admission and selected-track support run before optional installed-tool
+discovery. An explicit unavailable decoder may fall through; cancellation,
+operational errors and recognized corrupt streams remain errors. A provider whose
+partial retirement fails retains its input through the documented owning chain.
+
+FFmpeg emits metadata-first framehash and raw RGBA/float PCM through separate
+bounded selected-track pipes. It preserves actual packet timestamps and durations,
+including the final video frame, without writing a transcoded media file. Initial
+admission primes the default/first video and audio tracks; other occurrences remain
+explicitly unadmitted. Seeking replays and aligns the current selection. Alternate
+track admission/switching, late native playback-failure integration, independent
+FFmpeg waveform cursors/poster reuse, and broader A/V synchronization acceptance
+remain open. The actual decoder and native bridge checks pass; consumer integration
+is tracked separately in the application workflow record.
 
 The existing `IAudioSource` and `IVideoSource` remain portable decoder cursors.
 Add an owning decoded-media session alongside them; avoid teaching the native

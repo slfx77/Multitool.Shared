@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `c455e41`, AWE `efd33d8` / exact pin `70b51b2`: native Archive metadata/posters integrated; 111 portable and 31 native checks pass, Release GUI passes. Windows-first automatic FFmpeg/BYOC fallback remains next. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime `5b9fa7e`, latest test-only `bad484e`; AWE `bf2df55` / exact pin `5b9fa7e` (Release build at `cbc33ab`). Windows-first streamed FFmpeg/BYOC fallback and Archive adoption implemented; 145 portable and 52 native checks pass. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,34 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Windows-first decoder fallback and AWE Archive adoption are integrated.**
+  Shared runtime `5b9fa7e` adds IMediaDecoderProvider/MediaDecoderInput, ordered
+  owning DecodedMediaProviderChain, optional installed FfmpegDecoderProvider,
+  streamed FfmpegMediaDecoder, and WindowsFirstMediaInput. Native per-track
+  admission runs before tool discovery. AWE runtime `cbc33ab` pins exact `5b9fa7e`;
+  current `bf2df55` removes only its redundant null annotation (not rebuilt).
+  Archive prepares the actual input once, reuses verified MediaMetadata, and
+  retains image/WAVE behavior and its existing native player/waveform. All 145
+  focused portable checks and 52 actual native checks pass; AWE Release GUI passes.
+  Shared `185b614` has 12 passing policy checks; latest `bad484e` replaces runtime
+  exception fixtures with a dedicated test exception. Its build could not obtain
+  default 4 GiB admission (1.76 GiB observed), so that test-only cleanup is unbuilt.
+  Production code and the AWE pin remain the verified `5b9fa7e`.
+  Native tests prove Windows WAV/H.264 skips fallback, and an unsupported NUT
+  input opens through actual FFmpeg and the existing native decoded bridge.
+  Bounded independent audio/video pipes retain original timestamps and exact
+  frame durations, including the final frame; no whole-video transcode is written.
+  Default/first tracks are primed; alternate tracks remain explicitly unadmitted.
+  Initial Replay seeking is implemented for that selection. No automatic tools
+  install, BMT edits/pins, packages, pushes, copies or backup generations.
+  All jobs are terminal under default 4 GiB admission. Actual Archive interaction,
+  broader mixed-codec/A-V lifecycle checks, alternate selection, late native failure
+  integration, exception-retirement UI handling and shared waveform/poster provider
+  reuse remain open. These shared paths are released for coordinated adoption;
+  existing NativeMediaSession and DecodedMediaStreamSource were preserved. NMT/BMT
+  app codec registration still belongs to their consumer migration. Exact source,
+  evidence and remaining work are in WORKING-STATE.md.
 
 - **Owner clarified codec priority: Windows first, then FFmpeg, then application
   codecs, for audio and video.** Shared owns playback, native controls, preparation,

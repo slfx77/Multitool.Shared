@@ -1,7 +1,7 @@
 # Current implementation work
 
 Updated September 23, 2026. The completion program remains incomplete. All six milestones,
-original requirement identifiers and TB1â€“TB6 remain in scope. AWE is the active
+original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
 The owner has authorized a separate Bethesda session alongside this foundation
@@ -11,14 +11,14 @@ Both sessions coordinate shared changes through the canonical
 
 ## Tracked plan
 
-- [Consolidated handoff â€” September 22, 2026](docs/foundation-handoff-2026-09-22.md): current checkouts, completed slices, outstanding work, original inputs and later support tasks.
+- [Consolidated handoff — September 22, 2026](docs/foundation-handoff-2026-09-22.md): current checkouts, completed slices, outstanding work, original inputs and later support tasks.
 - [Completion program](docs/completion-program-2026-09-12.md)
 - [Serial application migration and accepted revisions](docs/serial-application-migration.md)
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
 
-Migrate AWE â†’ Neversoft â†’ Bethesda â†’ Oregon Trail. Shared implementation,
+Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
@@ -197,7 +197,7 @@ Remaining within this media component:
 - Consumer reporting/retry of rare failed-retirement owners carried on exceptions.
   The shared chain retains input rather than releasing it before decoder drain.
 - Broader platform, corpus, GUI, quality and release acceptance from all six
-  milestones and TB1â€“TB6. This increment does not complete the program.
+  milestones and TB1–TB6. This increment does not complete the program.
 
 ### Last verified native Archive checkpoint
 
@@ -844,7 +844,7 @@ owners. Applications retain error/warning policy and optional adoption.
 The Python follow-up closes bounded-output and descendant-held-pipe timeout
 failures. `ValidatorPythonMerged01` passes all 44 offline tests on the exact merged
 source with Python 3.14.7, development mode and ResourceWarning treated as an
-error (09:49:38â€“09:49:49 UTC, September 23). Source remained clean. The focused
+error (09:49:38–09:49:49 UTC, September 23). Source remained clean. The focused
 delta review found no remaining blocker. Bethesda reports Windows and WSL passes
 on `f8fa5c7` and the earlier C# Validation/full Media passes on `95913d4`; those
 are peer evidence, not fresh tests of the merge. The macOS process-watch path is
@@ -880,7 +880,7 @@ through `ThumbnailContent`, preserving cancellation and renderer admission.
 
 Both source checkouts and the pin are clean. `OptionalWorkspaceGallery01` under
 `TestOutput/archive-waveform-20260914/` timed out waiting for the default 4 GiB
-build admission (09:43:34â€“09:45:35 UTC, September 23); observed free memory was
+build admission (09:43:34–09:45:35 UTC, September 23); observed free memory was
 about 2.5 GiB. Compilation never started. No native probe or AWE build was run
 for this checkpoint; earlier results below apply only to their recorded commits.
 All foundation jobs are terminal. No memory override, process termination,
@@ -1503,13 +1503,13 @@ open; the previous startup/normal-close checkpoint is `ce12973` / `a143c44`.
 The mailbox watcher is running (PID13852, last checked September22). Bethesda
 retains its Claude author UUID with external delivery; foundation uses Codex
 notifications. No public push, release or routine backup was performed. All
-M1â€“M6/TB1â€“TB6 remain active.
+M1–M6/TB1–TB6 remain active.
 
 ## Prior checkpoint: shared browser actions and thumbnail-cache control
 
 Handoff refreshed September 22, 2026, about 9:47 p.m. America/Chicago:
 [completed work, pending files, additional tasks and original planning inputs](docs/foundation-handoff-2026-09-22.md).
-All six milestones and TB1â€“TB6 remain active; no entire consumer migration is complete.
+All six milestones and TB1–TB6 remain active; no entire consumer migration is complete.
 
 At that checkpoint, Shared production was clean at `a143c44d4b71da2feda62de49efa70c34b819ad0` in
 `.worktrees/media-process-v1`. It adds `ThumbnailCacheControl`, an optional native
@@ -1531,7 +1531,7 @@ Existing `ThumbnailActionsCoreTests01` passes 39 affected cache/localization cas
 Final `ThumbnailActionsNative05` passes all 12 assertions, including actual stored
 pixels, retained query/view/checks/focus, unopened localization, popup retirement,
 shared reentrant disposal and draining cancellation under a held disk lease.
-`GalleryBuild06` passes with 39 reported warnings. Earlier Native01â€“04 failures
+`GalleryBuild06` passes with 39 reported warnings. Earlier Native01–04 failures
 exposed fixture assumptions: native IsEnabled notified twice, and popup open/close
 and layout did not finish in one dispatcher turn. The fixture now checks every
 returned task and awaits actual native events/frames. These corrections did not
@@ -1646,7 +1646,7 @@ consumer integration from its workflow checklist; GUI picker/source-change
 acceptance and broader platform/fidelity gates remain open. A lease retains the
 opened source; unopened files and concurrent external in-place edits are not
 immutable snapshots. BMT's active scaling/playback files and application pin are
-untouched. All six milestones and TB1â€“TB6 remain active.
+untouched. All six milestones and TB1–TB6 remain active.
 
 ## Preserved checkpoint: Gen4 browser, gallery checks and decoded playback
 
@@ -1709,7 +1709,7 @@ Interactive Gen4 filter/selection/localization/collapse acceptance remains open:
 a fresh computer-use initialization reports a missing native pipe. Native fixtures
 are actual control/player checks, not manual consumer interaction. Next AWE code
 work is the remaining Scenes export ownership and retained-input operation callers.
-All M1â€“M6/TB1â€“TB6, wider fidelity/corpus/platform and release gates remain active.
+All M1–M6/TB1–TB6, wider fidelity/corpus/platform and release gates remain active.
 No pushes, backups, new worktrees or payload copies.
 
 ## Preserved checkpoint: Scenes and Scripts browser adoption
@@ -1754,7 +1754,7 @@ playback/navigation retention, keyboard, localization, sizing and shutdown check
 remain open; this runtime still exposes no desktop interaction tool. The BMT
 session is restoring that connection and has a published window open for the user;
 leave it intact. Next code work is AWE Gen4's remaining browser/search and bounded
-preparation adoption. All M1â€“M6/TB1â€“TB6, native fidelity, broader corpus, platform
+preparation adoption. All M1–M6/TB1–TB6, native fidelity, broader corpus, platform
 and release gates remain active. BMT source/pin and existing main-tree changes
 are preserved. No pushes, releases, backups or new payload copies.
 
@@ -1792,7 +1792,7 @@ The final `02` runs all use the exact final consumer and pin with clean source.
 No build, test or probe remains active. Interactive search/filter selection,
 keyboard, resizing and localization checks remain open because desktop interaction
 tooling is unavailable; compilation does not establish that acceptance. Subsequent Scenes/Scripts
-adoption is recorded in the current checkpoint above. All M1â€“M6/TB1â€“TB6, broader corpus, platform and release
+adoption is recorded in the current checkpoint above. All M1–M6/TB1–TB6, broader corpus, platform and release
 gates remain active. BMT source/pin, other staged work and the existing license
 file deletion remain untouched. No pushes, releases or backups.
 
@@ -1833,7 +1833,7 @@ existing warnings. Receipts are `TestOutput/archive-waveform-20260914/HierarchyC
 No build, test or probe remains active. Native Models search/expansion, preview
 retention, keyboard and localization interaction remain acceptance work because
 this session has no desktop interaction runtime. Levels' subsequent shared browser
-adoption is recorded in the current checkpoint above. All M1â€“M6/TB1â€“TB6, broader corpus, platform
+adoption is recorded in the current checkpoint above. All M1–M6/TB1–TB6, broader corpus, platform
 and release gates remain active. No BMT changes, pushes, releases or backups.
 
 ## Preserved checkpoint: native standalone billboard and flipbook framing
@@ -1873,7 +1873,7 @@ capture framing. The latter bounds are covered by the focused portable checks.
 
 No build or probe remains active. Next AWE acceptance includes native preview and
 thumbnail interaction for these effects when desktop tooling is available; remaining
-AWE extraction and M1â€“M6/TB1â€“TB6 implementation continue independently. Wider corpus,
+AWE extraction and M1–M6/TB1–TB6 implementation continue independently. Wider corpus,
 other platforms and release gates remain open. No pushes, releases or backups.
 
 ## Preserved checkpoint: persistent waveform envelopes (TB5)
@@ -1911,7 +1911,7 @@ the corrected invocation passes. The exact consumer Windows GUI build passes wit
 13 existing warnings and no new diagnostics. No build or probe remains active.
 Native interaction, broader source-replacement stress and other platforms remain
 explicit acceptance work. No complete AWE/TB5 migration is claimed; all remaining
-M1â€“M6/TB1â€“TB6 gates stay active. No new backup or publication.
+M1–M6/TB1–TB6 gates stay active. No new backup or publication.
 
 ## Preserved checkpoint: independent AWE Audio export checks
 
@@ -1943,7 +1943,7 @@ build with 13 existing warnings. Native checkbox routing, keyboard, resize,
 pseudo-localization and playback-focus interaction are still pending: the current
 tool set has no desktop interaction runtime. No native acceptance or complete AWE
 migration is claimed. Continue AWE's remaining integration gates and workflow
-extractions; all M1â€“M6/TB1â€“TB6 remains active. No new backup or publication.
+extractions; all M1–M6/TB1–TB6 remains active. No new backup or publication.
 
 ## Preserved Shared checkpoint: observable, pressure-trimmable thumbnail memory caches
 
@@ -1973,7 +1973,7 @@ reused, not a new whole-repository baseline). Actual native retirement/failure
 probes pass 20/64 assertions, preserve realized bitmaps after off-thread trimming,
 retain source leases until drain, and release their owners before normal process
 exit. Receipts include assembly hashes. No manual GUI interaction or completed
-application migration is implied. All M1â€“M6/TB1â€“TB6 and broader platform/release
+application migration is implied. All M1–M6/TB1–TB6 and broader platform/release
 gates remain active. Resume AWE's remaining workflow checklist; BMT coordinates
 its independent adoption through the canonical mailbox.
 
@@ -2002,7 +2002,7 @@ Focused evidence under `TestOutput/archive-waveform-20260914/Derivative*`:
   gallery source `c2bb244` builds with 31 existing warnings. Its automatic mounted
   probe passes 23 GPU captures and 11 authored-control comparisons, including UV1,
   mirrors, reflection, backfaces, singular UVs, zero scale, anisotropy and morph
-  0â†’1â†’0. It restores every initial pixel after reseeking and retires both surfaces
+  0→1→0. It restores every initial pixel after reseeking and retires both surfaces
   and all graphics leases before normal process exit.
 - AWE `f04c0f1` / Shared `c2bb244` passes its locked Windows GUI build with 13 existing
   warnings. Later AWE commits change tests only. The 14 focused preparation/export
@@ -2022,7 +2022,7 @@ GLB capture samples its retained clip with the existing `--animation-time` optio
 Computer-use runtime tools are not exposed in this session, so no manual GUI
 interaction is claimed. Broader game-corpus, skin/perspective/skewed-UV pixels,
 platform/publish and remaining renderer capabilities stay open. Continue AWE's
-remaining workflow checklist before NMT; all M1â€“M6/TB1â€“TB6 remains active.
+remaining workflow checklist before NMT; all M1–M6/TB1–TB6 remains active.
 
 ## Preserved Shared checkpoint: owning decoded-media sessions and native playback
 
@@ -2068,7 +2068,7 @@ whole-repository baseline. Retail codecs, rendered pixels,
 measured A/V precision, injected native failures, other platforms and release
 acceptance remain open. No game playback adapter or application pin was changed.
 Resume the remaining AWE workflow checklist; NMT/BMT codec adoption retains its
-separate fixture and application gates. All M1â€“M6/TB1â€“TB6 stays active.
+separate fixture and application gates. All M1–M6/TB1–TB6 stays active.
 
 ## Preserved AWE checkpoint: bounded image catalog and texture sources
 
@@ -2105,7 +2105,7 @@ frozen snapshot of every unopened file in a multi-container export.
 Implementation is committed. Main does not yet contain all implementation-branch
 source; use the checkouts above. BMT and other consumer pins remain untouched. No
 new backup generation, clone, worktree or corpus copy. The remaining AWE workflow,
-native rendering/media and M1â€“M6/TB1â€“TB6 gates stay active. Actual GUI source
+native rendering/media and M1–M6/TB1–TB6 gates stay active. Actual GUI source
 replacement/shutdown interaction and frozen multi-input job snapshots remain
 acceptance work; this checkpoint does not claim those broader gates.
 

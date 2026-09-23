@@ -75,11 +75,24 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
     private void ConfigurePcm(int rate, int channels)
     {
         var requested = MfNative.CreateAudioType((uint)rate, (uint)channels);
-        nint actual = 0;
         try
         {
             MfNative.SetType(_reader, (uint)Track.SourceStreamIndex, requested);
-            actual = MfNative.CurrentReaderType(_reader, (uint)Track.SourceStreamIndex);
+            ValidatePcm(rate, channels);
+        }
+        catch (System.Runtime.InteropServices.COMException error) when (IsUnsupported(error.HResult))
+        {
+            throw new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
+        }
+        finally { MfNative.Release(requested); }
+    }
+
+    /// <summary>Accepts media-type notifications only when the actual output retains the agreed float PCM geometry.</summary>
+    private void ValidatePcm(int rate, int channels)
+    {
+        var actual = MfNative.CurrentReaderType(_reader, (uint)Track.SourceStreamIndex);
+        try
+        {
             if (MfNative.GetGuid(actual, MfNative.MajorType) != MfNative.AudioMajor ||
                 MfNative.GetGuid(actual, MfNative.Subtype) != MfNative.FloatSubtype ||
                 MfNative.GetUInt32(actual, MfNative.AudioRate) != rate ||
@@ -88,15 +101,7 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
                 MfNative.GetUInt32(actual, MfNative.AudioBlockAlignment) != channels * sizeof(float))
                 throw new NotSupportedException("Windows did not produce unchanged-rate, unchanged-channel float PCM for this track.");
         }
-        catch (System.Runtime.InteropServices.COMException error) when (IsUnsupported(error.HResult))
-        {
-            throw new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
-        }
-        finally
-        {
-            if (actual != 0) MfNative.Release(actual);
-            MfNative.Release(requested);
-        }
+        finally { MfNative.Release(actual); }
     }
 
     /// <summary>Classifies only explicit unsupported type/codec failures; access, corruption and resource failures remain original.</summary>
@@ -143,8 +148,9 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
         var transferred = false;
         try
         {
-            if (result.Stream != Track.SourceStreamIndex || (result.Flags & (1u | 4u | 16u | 32u)) != 0)
-                throw new InvalidDataException("The native PCM reader changed stream identity or media type.");
+            if (result.Stream != Track.SourceStreamIndex || (result.Flags & (1u | 4u)) != 0)
+                throw new InvalidDataException(FormattableString.Invariant($"The native PCM reader changed stream identity: expected {Track.SourceStreamIndex}, actual {result.Stream}, flags 0x{result.Flags:x}."));
+            if ((result.Flags & (16u | 32u)) != 0) ValidatePcm(Track.SampleRate!.Value, channels);
             if (result.Sample == 0)
             {
                 _ended = (result.Flags & 2) != 0;

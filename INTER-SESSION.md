@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `5ca2570`, AWE clean `8404d39` / exact pin `5ca2570`; native BrowserWorkspace adopted in Audio, Textures, Models, Scenes and Gen4. All 16 native cases and Release GUI builds pass. All jobs terminal; consumer interaction and broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `159a233`, AWE clean `be7e534` / exact pin `159a233`; Levels/Archive adopt optional BrowserWorkspace and model thumbnails retain rejection diagnostics. Gallery build admission timed out before compilation; new native and AWE checks pending. All foundation jobs terminal; broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,19 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 22, 2026
+
+- **Optional workspace checkpoint (September 23):** Shared `159a233`, AWE
+  `be7e534` / exact pin `159a233`, both clean. `BrowserWorkspace` supports a missing
+  inspector and native `GridLength` defaults; Levels and Archive remove copied
+  composition while retaining fixed/equal-star dimensions, content and identities.
+  `BrowserSplitterAutomationId` preserves Archive's existing splitter ID. The
+  existing native probe adds a seventeenth case; model thumbnails preserve
+  admission explanations and source diagnostics when artwork is unavailable.
+  `OptionalWorkspaceGallery01` timed out at default 4 GiB admission before any
+  compilation (observed free memory about 2.5 GiB). Native and exact-pin AWE checks
+  remain pending; all jobs are terminal. Earlier results retain their old source
+  boundaries. No BMT source/pin or reserved validator path changed. Exact commits,
+  files and next checks are in WORKING-STATE.md; broader acceptance remains open.
 
 - **Validator integration review (September 23):** received `95913d4`; the C#
   implementation has no identified conflict with current Shared. One concrete

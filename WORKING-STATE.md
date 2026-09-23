@@ -24,7 +24,39 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: shared native browser workspace
+## Active checkpoint: optional workspace layouts; validation pending
+
+Shared `159a2336cb0ad259b1916235831c56bdfc82ffdb` extends the existing
+`WinUI/Layout/BrowserWorkspace.xaml/.cs` with optional inspector composition and
+native `GridLength` defaults. Two-column layouts omit the inspector, its gap and
+splitter. Existing collapse, localization and width-clamp owners remain in use;
+an optional splitter automation ID preserves a consumer's existing identity.
+The existing `CollapsiblePanelProbeWindow` adds one native case covering fixed
+and star widths, omitted columns, collapse, localization and retained preview
+content. There are now 17 cases; this addition has not run yet.
+
+AWE `be7e534855238a6eca55e8b7e438b5d72450d01e` pins that exact Shared commit.
+`LevelsTab.xaml/.cs` and `ArchiveTab.cs` adopt the shared composition, removing
+their copied layout setup. Levels retains its fixed browser width; Archive
+retains equal-star defaults and `Archive.Splitter`. Existing application content,
+sources, preview lifetimes and jobs remain. `ModelThumbnailSource.cs` now returns
+existing admission explanations and source diagnostics with unavailable artwork
+through `ThumbnailContent`, preserving cancellation and renderer admission.
+
+Both source checkouts and the pin are clean. `OptionalWorkspaceGallery01` under
+`TestOutput/archive-waveform-20260914/` timed out waiting for the default 4 GiB
+build admission (09:43:34–09:45:35 UTC, September 23); observed free memory was
+about 2.5 GiB. Compilation never started. No native probe or AWE build was run
+for this checkpoint; earlier results below apply only to their recorded commits.
+All foundation jobs are terminal. No memory override, process termination,
+backup, payload copy, public push or BMT source/pin change occurred.
+
+Next: build the current gallery, run the existing native probe with 17 expected
+cases, and build the exact-pin AWE Release GUI when admission permits. Actual
+consumer interaction and broader migration/release gates remain open. Bethesda's
+two validator Python files remain reserved for its requested launcher repair.
+
+## Previous checkpoint: shared native browser workspace
 
 Shared implementation `255c784`, final
 `5ca2570614453a116a468f02f9144ddcc8c069b2`, adds the native

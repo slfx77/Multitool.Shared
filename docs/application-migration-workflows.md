@@ -9,7 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `8404d39` pins Shared `5ca2570`. Audio, Textures, Models,
+Latest AWE `be7e534` pins Shared `159a233`. `BrowserWorkspace` now supports
+an absent inspector and native `GridLength` defaults. Levels and Archive adopt
+the shared two-column composition, preserving their content, automation identities,
+preview/source ownership and Archive's equal-star initial widths. Model thumbnails
+retain existing import, pose and material rejection reasons plus source diagnostics
+through diagnostic-only `ThumbnailContent`; native admission, cancellation and the
+capture/cache/lease pipeline remain unchanged. `OptionalWorkspaceGallery01`
+timed out at the default 4 GiB admission check before compilation; the native
+probe and exact-pin AWE GUI build remain pending. Source and pin are clean; all
+foundation jobs are terminal. Actual consumer interaction and broader acceptance
+remain open. Exact files and the admission receipt are recorded in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `8404d39` pins Shared `5ca2570`. Audio, Textures, Models,
 Scenes and Gen4 instantiate the shared native `BrowserWorkspace`; their copied
 columns, cards, splitters and per-pane panel/clamp lifetime are removed. Shared
 owns five retained slots, existing collapse behavior, live title bindings and
@@ -17,8 +30,8 @@ nested-host width clamping. Application content, selectors, initial dimensions,
 identities, sources, preview ownership and jobs remain. The final shared Release
 gallery build and all 16 native cases / 182 assertions pass. AWE's exact-pin
 Release GUI build passes with 44 warnings outside the changed layout code. Actual consumer interaction and broader acceptance
-remain open; Scripts' different allocation and Levels/Archive layout composition
-remain separate work. Exact files, failed intermediate probes and final receipts
+remain open. Scripts' different allocation remains separate work; Levels/Archive
+composition was still separate at that checkpoint. Exact files, failed intermediate probes and final receipts
 are in [WORKING-STATE.md](../WORKING-STATE.md).
 
 Previous AWE `42a6bc2` pins Shared `d11e45e`. Shared's new

@@ -9,8 +9,11 @@ as Slfx77.Multitool.Media.Validation.KhronosGltfValidator. Standard library only
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import datetime
+import errno
+import functools
 import hashlib
 import io
 import json
@@ -20,7 +23,9 @@ import platform as platform_module
 import posixpath
 import re
 import secrets
+import select
 import shutil
+import signal
 import stat
 import struct
 import subprocess
@@ -28,6 +33,9 @@ import sys
 import sysconfig
 import tarfile
 import tempfile
+import threading
+import time
+import types
 import urllib.parse
 import urllib.request
 import zipfile
@@ -45,6 +53,10 @@ RECEIPT_SUFFIX = ".restore-receipt.json"
 RESTORE_COMMAND = "python tools/vendor/gltf-validator/gltf_validator_tool.py restore"
 VERSION_BANNER = re.compile(r"glTF 2\.0 Validator, version (\S+)")
 DEFAULT_VERSION_PROBE_TIMEOUT = 10.0
+MAXIMUM_PROBE_STDOUT_BYTES = 64 * 1024
+MAXIMUM_RETAINED_STDERR_BYTES = 1024 * 1024
+PROBE_CLEANUP_GRACE = 2.0
+PIPE_READ_BYTES = 64 * 1024
 DOWNLOAD_TIMEOUT = 60.0
 COPY_BUFFER_BYTES = 1024 * 1024
 
@@ -73,6 +85,26 @@ _PLATFORM_HELP = "runtime identifier (default: this host)"
 _UNSET = object()
 _PROBE_CACHE: dict[tuple[str, int, int], tuple[str, str]] = {}
 _HASH_CACHE: dict[tuple[str, int, int], str] = {}
+_CREATE_SUSPENDED = 0x00000004
+_CREATE_NO_WINDOW = 0x08000000
+_JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+_JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+_PROCESS_TERMINATE = 0x0001
+_PROCESS_SET_QUOTA = 0x0100
+_TH32CS_SNAPTHREAD = 0x00000004
+_THREAD_SUSPEND_RESUME = 0x0002
+_RESUME_THREAD_FAILED = 0xFFFFFFFF
+# How a POSIX probe observes its leader's exit without reaping it: waitid(WNOWAIT) where the platform has it (Linux;
+# macOS only from Python 3.13), else a kqueue exit filter (macOS and the BSDs), else nothing.
+if os.name != "posix":
+    _POSIX_EXIT_WATCH: str | None = None
+elif all(hasattr(os, name) for name in ("waitid", "P_PID", "WEXITED", "WNOWAIT")):
+    _POSIX_EXIT_WATCH = "waitid"
+elif all(hasattr(select, name) for name in ("kqueue", "kevent", "KQ_FILTER_PROC", "KQ_NOTE_EXIT")):
+    _POSIX_EXIT_WATCH = "kqueue"
+else:
+    _POSIX_EXIT_WATCH = None
+_WAIT_WITHOUT_REAPING = _POSIX_EXIT_WATCH is not None
 
 
 class ToolError(Exception):
@@ -992,16 +1024,375 @@ def _file_key(path: str) -> tuple[str, int, int]:
     return os.path.abspath(path), information.st_size, information.st_mtime_ns
 
 
-def run_version_probe(path: str, timeout: float) -> tuple[str, str]:
-    """Run `<path> --version` and return (stdout, stderr); the exit code is deliberately ignored."""
+# Version probe process ownership, mirroring MediaProcessRunner as GltfValidatorVersionProbe configures it.
+
+class _DiagnosticBuffer:
+    """Keep a bounded prefix and rolling suffix of stderr while it is drained, like the C# ProcessDiagnosticBuffer.
+
+    The C# buffer counts decoded characters; this one counts bytes and decodes each half on its own, so a character
+    split at either boundary reads as U+FFFD. Everything past the limit is still read, so the writer never blocks.
+    """
+
+    def __init__(self, capacity: int = MAXIMUM_RETAINED_STDERR_BYTES) -> None:
+        self._half = capacity // 2
+        self._head = bytearray()
+        self._tail = bytearray()
+        self._total = 0
+
+    def append(self, data: bytes) -> None:
+        """Retain the first half of the capacity and the most recent half; count every byte."""
+        self._total += len(data)
+        room = self._half - len(self._head)
+        if room > 0:
+            self._head += data[:room]
+            data = data[room:]
+        if data:
+            self._tail += data
+            excess = len(self._tail) - self._half
+            if excess > 0:
+                del self._tail[:excess]
+
+    def text(self) -> str:
+        """Return the retained text, with an omission marker between prefix and suffix when bytes were dropped.
+
+        The marker follows the C# wording but counts bytes: "[stderr truncated; N bytes omitted]".
+        """
+        omitted = self._total - len(self._head) - len(self._tail)
+        marker = f"\n[stderr truncated; {omitted} bytes omitted]\n" if omitted > 0 else ""
+        return self._head.decode("utf-8", errors="replace") + marker + self._tail.decode("utf-8", errors="replace")
+
+
+@functools.cache
+def _kernel32() -> types.SimpleNamespace:
+    """Bind the kernel32 job-object and thread-snapshot functions once, on a private handle to the DLL."""
+    import ctypes
+    from ctypes import wintypes
+
+    class IoCounters(ctypes.Structure):
+        _fields_ = [(name, ctypes.c_ulonglong) for name in (
+            "ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+            "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+    class BasicLimits(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_longlong), ("PerJobUserTimeLimit", ctypes.c_longlong),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                    ("SchedulingClass", wintypes.DWORD)]
+
+    class ExtendedLimits(ctypes.Structure):
+        _fields_ = [("BasicLimitInformation", BasicLimits), ("IoInfo", IoCounters),
+                    ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+    class ThreadEntry32(ctypes.Structure):
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ThreadID", wintypes.DWORD),
+                    ("th32OwnerProcessID", wintypes.DWORD), ("tpBasePri", wintypes.LONG),
+                    ("tpDeltaPri", wintypes.LONG), ("dwFlags", wintypes.DWORD)]
+
+    # A private WinDLL keeps these argtypes off ctypes.windll.kernel32, which other code in the process shares.
+    dll = ctypes.WinDLL("kernel32", use_last_error=True)
+    signatures = {
+        "CreateJobObjectW": (wintypes.HANDLE, [ctypes.c_void_p, wintypes.LPCWSTR]),
+        "SetInformationJobObject": (wintypes.BOOL, [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]),
+        "AssignProcessToJobObject": (wintypes.BOOL, [wintypes.HANDLE, wintypes.HANDLE]),
+        "TerminateJobObject": (wintypes.BOOL, [wintypes.HANDLE, wintypes.UINT]),
+        "OpenProcess": (wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        "CreateToolhelp32Snapshot": (wintypes.HANDLE, [wintypes.DWORD, wintypes.DWORD]),
+        "Thread32First": (wintypes.BOOL, [wintypes.HANDLE, ctypes.POINTER(ThreadEntry32)]),
+        "Thread32Next": (wintypes.BOOL, [wintypes.HANDLE, ctypes.POINTER(ThreadEntry32)]),
+        "OpenThread": (wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        "ResumeThread": (wintypes.DWORD, [wintypes.HANDLE]),
+        "CloseHandle": (wintypes.BOOL, [wintypes.HANDLE]),
+    }
+    for name, (restype, argtypes) in signatures.items():
+        function = getattr(dll, name)
+        function.restype, function.argtypes = restype, argtypes
+    return types.SimpleNamespace(dll=dll, ctypes=ctypes, ExtendedLimits=ExtendedLimits, ThreadEntry32=ThreadEntry32,
+                                 invalid_handle=ctypes.c_void_p(-1).value)
+
+
+def _create_kill_on_close_job():
+    """Return a job handle whose members all end when it is terminated or closed, or None when none can be made."""
+    api = _kernel32()
+    job = api.dll.CreateJobObjectW(None, None)
+    if not job:
+        return None
+    limits = api.ExtendedLimits()
+    limits.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not api.dll.SetInformationJobObject(job, _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, api.ctypes.byref(limits),
+                                           api.ctypes.sizeof(limits)):
+        api.dll.CloseHandle(job)
+        return None
+    return job
+
+
+def _assign_to_job(job, pid: int) -> bool:
+    """Place a live process in a job; False when Windows refuses."""
+    api = _kernel32()
+    process = api.dll.OpenProcess(_PROCESS_SET_QUOTA | _PROCESS_TERMINATE, False, pid)
+    if not process:
+        return False
     try:
-        completed = subprocess.run([path, "--version"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE, timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        raise ProbeFailure(f"did not exit within {timeout:g} s") from None
-    except OSError as error:
+        return bool(api.dll.AssignProcessToJobObject(job, process))
+    finally:
+        api.dll.CloseHandle(process)
+
+
+def _wait_for_exit_without_reaping(pid: int) -> None:
+    """Block until a child process exits, leaving it unreaped so its PID and process group ID stay reserved."""
+    if _POSIX_EXIT_WATCH == "waitid":
+        os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)
+        return
+    queue = select.kqueue()
+    try:
+        event = select.kevent(pid, filter=select.KQ_FILTER_PROC, flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT,
+                              fflags=select.KQ_NOTE_EXIT)
+        try:
+            received = queue.control([event], 1, None)
+        except ProcessLookupError:
+            # Already exited: as this process's unreaped child it still holds its PID and group ID.
+            return
+        # With room for an event, a failed registration is reported as an EV_ERROR event rather than raised.
+        for item in received:
+            if item.flags & select.KQ_EV_ERROR and item.data not in (0, errno.ESRCH):
+                raise OSError(item.data, os.strerror(item.data))
+    finally:
+        queue.close()
+
+
+def _resume_process(pid: int) -> None:
+    """Resume every thread of a process created suspended; raise OSError when none could be resumed."""
+    api = _kernel32()
+    snapshot = api.dll.CreateToolhelp32Snapshot(_TH32CS_SNAPTHREAD, 0)
+    if snapshot in (None, api.invalid_handle):
+        raise api.ctypes.WinError(api.ctypes.get_last_error())
+    resumed = 0
+    try:
+        entry = api.ThreadEntry32()
+        entry.dwSize = api.ctypes.sizeof(entry)
+        more = api.dll.Thread32First(snapshot, api.ctypes.byref(entry))
+        while more:
+            if entry.th32OwnerProcessID == pid:
+                thread = api.dll.OpenThread(_THREAD_SUSPEND_RESUME, False, entry.th32ThreadID)
+                if thread:
+                    try:
+                        if api.dll.ResumeThread(thread) != _RESUME_THREAD_FAILED:
+                            resumed += 1
+                    finally:
+                        api.dll.CloseHandle(thread)
+            entry.dwSize = api.ctypes.sizeof(entry)
+            more = api.dll.Thread32Next(snapshot, api.ctypes.byref(entry))
+    finally:
+        api.dll.CloseHandle(snapshot)
+    if resumed == 0:
+        raise OSError(f"the suspended process {pid} could not be resumed")
+
+
+class _ProbeProcess:
+    """One `--version` process and everything it starts, drained under bounds and retired as a whole.
+
+    Windows: the process is created suspended, placed in a kill-on-close job object and only then resumed, so every
+    descendant is a job member before it can start another; retiring terminates the job. POSIX: the process leads a
+    new session, so its descendants share its process group; the leader's exit is observed without reaping it
+    (waitid(WNOWAIT), or a kqueue exit filter on macOS before Python 3.13) and the leader is reaped only after the
+    group is signalled, so the group ID cannot have been reused. Unlike Process.Kill(true) in MediaProcessRunner, both
+    also reach descendants whose parent has already exited, which is how an inherited pipe handle outlives the probe.
+    Without a job (Windows refused to create or assign one) or a non-reaping exit watch (no supported platform lacks
+    one), only the probe process itself is killed. The reader threads are daemons joined for at most
+    PROBE_CLEANUP_GRACE, so a pipe held by a process outside the job or group cannot hang the caller.
+    """
+
+    def __init__(self, arguments: Sequence[str]) -> None:
+        self._job = None
+        self._signal_group = _WAIT_WITHOUT_REAPING
+        self._failure: str | None = None
+        self._stdout = bytearray()
+        self._stderr = _DiagnosticBuffer()
+        self._changed = threading.Event()
+        self._exited = threading.Event()
+        self._stdout_done = threading.Event()
+        self._stderr_done = threading.Event()
+        if os.name == "nt":
+            self._process = self._start_windows(arguments)
+        else:
+            self._process = subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                             stderr=subprocess.PIPE, bufsize=0, start_new_session=True)
+        self._threads: list[threading.Thread] = []
+        try:
+            for target, name in ((self._drain_stdout, "stdout"), (self._drain_stderr, "stderr"),
+                                 (self._watch_exit, "exit")):
+                thread = threading.Thread(target=target, name=f"gltf-validator-probe-{name}", daemon=True)
+                thread.start()
+                self._threads.append(thread)
+        except BaseException:
+            self._abandon_start(len(self._threads))
+            raise
+
+    def _abandon_start(self, started: int) -> None:
+        """Retire a probe whose threads did not all start; a started reader closes its own pipe at EOF."""
+        self._retire()
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            self._process.wait(PROBE_CLEANUP_GRACE)
+        if started < 1:
+            self._process.stdout.close()
+        if started < 2:
+            self._process.stderr.close()
+        self._close_job()
+
+    def __enter__(self) -> "_ProbeProcess":
+        return self
+
+    def __exit__(self, *exception) -> None:
+        self.close()
+
+    def _start_windows(self, arguments: Sequence[str]) -> subprocess.Popen:
+        """Start the process suspended, assign it to a kill-on-close job, then resume it."""
+        job = _create_kill_on_close_job()
+        flags = _CREATE_NO_WINDOW | (_CREATE_SUSPENDED if job else 0)
+        try:
+            process = subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, bufsize=0, creationflags=flags)
+        except BaseException:
+            if job:
+                _kernel32().dll.CloseHandle(job)
+            raise
+        if not job:
+            return process
+        try:
+            assigned = _assign_to_job(job, process.pid)
+            _resume_process(process.pid)
+        except BaseException:
+            # Includes an interrupt while the process is still suspended, which nothing else would ever end.
+            _kernel32().dll.CloseHandle(job)
+            with contextlib.suppress(OSError):
+                process.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                process.wait(PROBE_CLEANUP_GRACE)
+            process.stdout.close()
+            process.stderr.close()
+            raise
+        if assigned:
+            self._job = job
+        else:
+            _kernel32().dll.CloseHandle(job)
+        return process
+
+    def _fail(self, problem: str) -> None:
+        """Record the first pipe failure; collect() reports it."""
+        if self._failure is None:
+            self._failure = problem
+
+    def _drain_stdout(self) -> None:
+        """Capture stdout up to MAXIMUM_PROBE_STDOUT_BYTES; one byte more fails the probe and closes the pipe."""
+        stream = self._process.stdout
+        try:
+            while chunk := stream.read(PIPE_READ_BYTES):
+                if len(self._stdout) + len(chunk) > MAXIMUM_PROBE_STDOUT_BYTES:
+                    self._fail(f"printed more than {MAXIMUM_PROBE_STDOUT_BYTES} bytes to stdout")
+                    return
+                self._stdout += chunk
+        except OSError as error:
+            self._fail(f"could not read its output: {error}")
+        finally:
+            stream.close()
+            self._stdout_done.set()
+            self._changed.set()
+
+    def _drain_stderr(self) -> None:
+        """Drain stderr to its end, retaining only the bounded prefix and suffix."""
+        stream = self._process.stderr
+        try:
+            while chunk := stream.read(PIPE_READ_BYTES):
+                self._stderr.append(chunk)
+        except OSError as error:
+            self._fail(f"could not read its output: {error}")
+        finally:
+            stream.close()
+            self._stderr_done.set()
+            self._changed.set()
+
+    def _watch_exit(self) -> None:
+        """Signal when the probe process exits; on POSIX without reaping it, so its group ID stays reserved."""
+        try:
+            if self._signal_group:
+                try:
+                    _wait_for_exit_without_reaping(self._process.pid)
+                except ChildProcessError:
+                    raise
+                except OSError:
+                    # The non-reaping watch failed; reaping below means the group may no longer be signalled.
+                    self._signal_group = False
+                    self._process.wait()
+            else:
+                self._process.wait()
+        except ChildProcessError:
+            pass
+        finally:
+            self._exited.set()
+            self._changed.set()
+
+    def collect(self, deadline: float, timeout: float) -> tuple[str, str]:
+        """Wait for exit and the end of both pipes before the deadline; return (stdout, stderr) or raise ProbeFailure."""
+        while True:
+            self._changed.clear()
+            if self._failure is not None:
+                raise ProbeFailure(self._failure)
+            if self._exited.is_set() and self._stdout_done.is_set() and self._stderr_done.is_set():
+                return self._stdout.decode("utf-8", errors="replace"), self._stderr.text()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ProbeFailure(f"did not exit within {timeout:g} s")
+            self._changed.wait(remaining)
+
+    def _retire(self) -> None:
+        """End the probe process and every process it started that the job or group still holds."""
+        if os.name == "nt":
+            if self._job is None or not _kernel32().dll.TerminateJobObject(self._job, 1):
+                with contextlib.suppress(OSError):
+                    self._process.kill()
+        elif self._signal_group:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(self._process.pid, signal.SIGKILL)
+        elif not self._exited.is_set():
+            # The watcher reaps here, so a leader it has already reaped is never signalled by PID.
+            with contextlib.suppress(OSError):
+                self._process.kill()
+
+    def _close_job(self) -> None:
+        """Close the job handle; kill-on-close ends any member still alive."""
+        if self._job is not None:
+            _kernel32().dll.CloseHandle(self._job)
+            self._job = None
+
+    def close(self) -> None:
+        """Retire the tree, then wait for the threads and the process for at most PROBE_CLEANUP_GRACE in total.
+
+        Retiring after a clean exit is deliberate: nothing the probe started outlives it.
+        """
+        self._retire()
+        end = time.monotonic() + PROBE_CLEANUP_GRACE
+        for thread in self._threads:
+            thread.join(max(0.0, end - time.monotonic()))
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            self._process.wait(max(0.0, end - time.monotonic()))
+        self._close_job()
+
+
+def run_version_probe(path: str, timeout: float) -> tuple[str, str]:
+    """Run `<path> --version` under one deadline and return (stdout, stderr); the exit code is deliberately ignored.
+
+    Mirrors GltfValidatorVersionProbe over MediaProcessRunner: stdout beyond MAXIMUM_PROBE_STDOUT_BYTES fails the probe,
+    stderr keeps a bounded prefix and suffix while it is drained, and at the deadline, or on any failure, the process
+    and every process it started are retired before the pipes are waited on for at most PROBE_CLEANUP_GRACE.
+    """
+    deadline = time.monotonic() + timeout
+    try:
+        probe = _ProbeProcess([path, "--version"])
+    except (OSError, ValueError) as error:
         raise ProbeFailure(f"could not start: {error}") from None
-    return (completed.stdout.decode("utf-8", errors="replace"), completed.stderr.decode("utf-8", errors="replace"))
+    with probe:
+        return probe.collect(deadline, timeout)
 
 
 def _cached_version_probe(path: str, timeout: float) -> tuple[str, str]:

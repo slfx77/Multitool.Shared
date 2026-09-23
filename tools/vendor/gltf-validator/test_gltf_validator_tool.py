@@ -7,10 +7,12 @@ import importlib.util
 import io
 import json
 import os
+import signal
 import stat
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 import warnings
 import zipfile
@@ -543,18 +545,158 @@ class LocateTests(ToolTestCase):
         lookup = tool.locate(pin=self.pin, explicit_path=str(script), cache_root=self.cache, rid="win-x64")
         self.assertEqual((lookup.status, lookup.location.version), (tool.STATUS_VERSION_MISMATCH, "9.9.9"))
 
-    @unittest.skipUnless(os.name == "posix", "a Windows batch fake leaves a child holding the pipes after the kill")
-    def test_the_default_probe_times_out(self):
-        script = self.write("process/slow", b"#!/bin/sh\nexec sleep 30\n")
-        script.chmod(0o755)
-        with self.assertRaises(tool.ProbeFailure):
-            tool.run_version_probe(str(script), 0.5)
-
     def test_json_rendering_uses_the_csharp_names(self):
         self.environment["FIRST"] = str(self.first)
         document = self.locate(environment_variables=("FIRST",)).to_json_dict()
         self.assertEqual(sorted(document), ["location", "probed", "problem", "status"])
         self.assertEqual(sorted(document["location"]), ["executablePath", "matchesPin", "sha256", "source", "version"])
+
+
+def process_is_running(pid: int) -> bool:
+    """Whether a process is still running; an exited POSIX process awaiting its reaper counts as ended."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.WaitForSingleObject.restype = wintypes.DWORD
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        synchronize, wait_timeout = 0x00100000, 0x00000102
+        handle = kernel32.OpenProcess(synchronize, False, pid)
+        if not handle:
+            return False
+        try:
+            return kernel32.WaitForSingleObject(handle, 0) == wait_timeout
+        finally:
+            kernel32.CloseHandle(handle)
+    status = Path(f"/proc/{pid}/stat")
+    if status.parent.parent.is_dir() and Path("/proc/self").exists():
+        try:
+            return status.read_text(encoding="ascii").rsplit(")", 1)[1].split()[0] != "Z"
+        except FileNotFoundError:
+            return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def sleeper_source(pid_file: Path) -> str:
+    """A child program that publishes its PID atomically and then holds its inherited pipes for a minute."""
+    return ("import os, pathlib, time\n"
+            f"target = pathlib.Path({str(pid_file)!r})\n"
+            "staging = target.with_suffix('.tmp')\n"
+            "staging.write_text(str(os.getpid()))\n"
+            "os.replace(staging, target)\n"
+            "time.sleep(60)\n")
+
+
+class VersionProbeProcessTests(ToolTestCase):
+    """Run the real probe against fake validators that start a Python child, so the probe owns a grandchild."""
+
+    def fake_validator(self, name: str, child_source: str, *, background: bool = False) -> Path:
+        """Write a fake validator that runs child_source in a child interpreter and waits for it unless background."""
+        child = self.write(f"process/{name}.py", child_source.encode("utf-8"))
+        python = sys.executable
+        if sys.platform == "win32":
+            launch = f'@start "" /b "{python}" "{child}"' if background else f'@"{python}" "{child}"'
+            if not launch.isascii():
+                self.skipTest("the batch-file fake needs ASCII interpreter and temporary paths")
+            return self.write(f"process/{name}.cmd", f"{launch}\r\n@exit /b 1\r\n".encode("ascii"))
+        suffix = " &" if background else ""
+        script = self.write(f"process/{name}", f'#!/bin/sh\n"{python}" "{child}"{suffix}\nexit 1\n'.encode("utf-8"))
+        script.chmod(0o755)
+        return script
+
+    def kill_unless_seen_ended(self, pid_file: Path, seen_ended: list[bool]) -> None:
+        """Cleanup: end a grandchild this test did not already see end, so a failed test leaves nothing running.
+
+        A PID already seen ended is never signalled, because it may since belong to an unrelated process.
+        """
+        if seen_ended or not pid_file.exists():
+            return
+        pid = int(pid_file.read_text())
+        if process_is_running(pid):
+            with contextlib.suppress(OSError):
+                os.kill(pid, getattr(signal, "SIGKILL", signal.SIGTERM))
+
+    def assert_retired(self, pid_file: Path, seen_ended: list[bool]) -> None:
+        """Assert the grandchild published its PID and stopped running within five seconds."""
+        self.assertTrue(pid_file.exists(), "the grandchild never started")
+        pid = int(pid_file.read_text())
+        end = time.monotonic() + 5
+        while process_is_running(pid) and time.monotonic() < end:
+            time.sleep(0.05)
+        running = process_is_running(pid)
+        if not running:
+            seen_ended.append(True)
+        self.assertFalse(running, "the probe left a process it started running")
+
+    def assert_times_out_and_retires(self, name: str, *, background: bool) -> None:
+        """A grandchild holding both pipes for 60 s is retired at a 3 s deadline, well before it would exit."""
+        if os.name == "posix" and not tool._WAIT_WITHOUT_REAPING:
+            self.skipTest("this platform has no way to observe an exit without reaping, so only the leader is killed")
+        pid_file = self.root / "process" / f"{name}.pid"
+        validator = self.fake_validator(name, sleeper_source(pid_file), background=background)
+        seen_ended: list[bool] = []
+        self.addCleanup(self.kill_unless_seen_ended, pid_file, seen_ended)
+        started = time.monotonic()
+        with self.assertRaises(tool.ProbeFailure) as raised:
+            tool.run_version_probe(str(validator), 3)
+        elapsed = time.monotonic() - started
+        self.assertEqual(str(raised.exception), "did not exit within 3 s")
+        # Waiting on the pipes instead of retiring the holder would take the grandchild's full 60 s.
+        self.assertLess(elapsed, 3 + tool.PROBE_CLEANUP_GRACE + 5)
+        self.assert_retired(pid_file, seen_ended)
+
+    def test_a_deadline_retires_the_probe_and_the_process_it_is_waiting_for(self):
+        self.assert_times_out_and_retires("waited", background=False)
+
+    def test_a_deadline_retires_a_descendant_that_outlived_the_probe_while_holding_its_pipes(self):
+        self.assert_times_out_and_retires("orphaned", background=True)
+
+    def test_stdout_up_to_the_limit_is_captured(self):
+        limit = tool.MAXIMUM_PROBE_STDOUT_BYTES
+        validator = self.fake_validator("stdout-limit", f"import sys\nsys.stdout.buffer.write(b'v' * {limit})\n")
+        stdout, _ = tool.run_version_probe(str(validator), 30)
+        self.assertEqual(stdout, "v" * limit)
+
+    def test_one_byte_of_stdout_past_the_limit_fails_the_probe(self):
+        limit = tool.MAXIMUM_PROBE_STDOUT_BYTES
+        validator = self.fake_validator("stdout-over", f"import sys\nsys.stdout.buffer.write(b'v' * {limit + 1})\n")
+        with self.assertRaises(tool.ProbeFailure) as raised:
+            tool.run_version_probe(str(validator), 30)
+        self.assertEqual(str(raised.exception), f"printed more than {limit} bytes to stdout")
+
+    def test_stderr_keeps_a_bounded_prefix_and_suffix_and_the_banner_still_parses(self):
+        banner = b"glTF 2.0 Validator, version 9.9.9\n"
+        filler = 3 * 1024 * 1024
+        source = f"import sys\nsys.stderr.buffer.write({banner!r} + b'e' * {filler} + b'TAIL')\n"
+        validator = self.fake_validator("stderr-bounded", source)
+        stdout, stderr = tool.run_version_probe(str(validator), 30)
+        half = tool.MAXIMUM_RETAINED_STDERR_BYTES // 2
+        omitted = len(banner) + filler + 4 - 2 * half
+        expected = (banner.decode("ascii") + "e" * (half - len(banner))
+                    + f"\n[stderr truncated; {omitted} bytes omitted]\n" + "e" * (half - 4) + "TAIL")
+        self.assertEqual(stderr, expected)
+        self.assertEqual(tool.parse_version_banner(stderr, stdout), "9.9.9")
+
+    def test_a_missing_executable_cannot_start(self):
+        with self.assertRaises(tool.ProbeFailure) as raised:
+            tool.run_version_probe(str(self.root / "missing" / "gltf_validator.exe"), 5)
+        self.assertTrue(str(raised.exception).startswith("could not start: "), raised.exception)
+
+    def test_the_diagnostic_buffer_keeps_its_halves_and_counts_what_it_drops(self):
+        dropped = tool._DiagnosticBuffer(8)
+        for piece in (b"ab", b"cdef", b"ghijk"):
+            dropped.append(piece)
+        self.assertEqual(dropped.text(), "abcd\n[stderr truncated; 3 bytes omitted]\nhijk")
+        kept = tool._DiagnosticBuffer(8)
+        kept.append(b"abcdef")
+        self.assertEqual(kept.text(), "abcdef")
 
 
 class CacheLocationTests(unittest.TestCase):

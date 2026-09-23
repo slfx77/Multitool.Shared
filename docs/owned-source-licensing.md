@@ -273,6 +273,54 @@ accessor bounds after interrupted in-place writes. No parser, renderer, decoder
 or third-party source is included in this extraction. SharpGLTF's own MIT terms
 and the Media package's existing license expression remain unchanged.
 
+## Completed scope: native dialogue composite
+
+The owner's accepted 0BSD authorization and a separate source review cover
+`src/Slfx77.Multitool.WinUI/Playback/NativeDialoguePreview.cs`.
+The control adapts the owned AWE dialogue layout and the application orchestration
+that binds captions, composes an existing paused native preview, reports current
+failures and retires its ownership. `NativeDialoguePreviewAutomationPeer.cs` is
+newly authored Shared accessibility code under the root 0BSD license.
+
+The review used AWE donor `137d7d05042d560d6ffdf5b76c0c302cf387acfd` and exactly
+the three source paths in [Playback/NOTICE.md](../src/Slfx77.Multitool.WinUI/Playback/NOTICE.md#owned-native-dialogue-composite).
+Their SHA-256 values were computed from `git cat-file blob` payload bytes at that
+commit: all three contain LF line endings, and no checkout conversion or later
+working edit contributes to these hashes. The Git blob object IDs are
+`9974cbfaae1f4ce6006e1202daa28027e86d86d0` for `ScriptsTab.xaml`,
+`7d28330d7e65e570dba2a8deeb7041376c9ae793` for `ScriptsTab.xaml.cs`, and
+`cde6e8cfd619225ae4c085d320055e61cd153d35` for `ScriptsTab.Audio.cs`.
+
+The inspected path histories, introduction patches and dialogue-layout line
+history identify `slfx77` as author of the relevant owned application work:
+
+- The Scripts pane and its code-behind were introduced in
+  `a1cff0ff5b8b0abd0e25824c6906b6743c678665`.
+- The dialogue audio partial, heading/status/path layout, native-session
+  composition and retirement handling were introduced in
+  `2cf7118eb64c173697bf0d9f890ef83b2b1a50e0`.
+- The waveform presentation and verified preparation adaptation followed in
+  `ebe541b22537f6321fa419a71975c9efa5195965`. Subsequent path history through the
+  exact donor contains owned details, filtering, source-lifetime and waveform
+  integration changes by the same author.
+
+The donor root license identifies `Copyright (c) 2026 slfx77` under MIT. The
+reviewed native layout and orchestration, their introduction patches, the Shared
+composite and its automation peer contain no separately imported implementation
+or third-party source attribution. The donor's `THIRD-PARTY-NOTICES.md` identifies
+image and game-decoder scopes separately; their implementations are not extracted
+here. This source correspondence and the owner authorization support the bounded
+0BSD disposition; author names alone do not establish ownership elsewhere.
+
+No new copied application license is added. Dialogue resolution, report caching,
+table hashes, source snapshots, game-specific preparation and decoding remain
+application responsibilities. Existing `NativeMediaSession.cs` and
+`PreparedMediaInput.cs` retain their MIT disposition, preserved donor hashes and
+adjacent `LICENSE.AWT.txt` distribution obligation. The new composite calls those
+APIs without copying or relicensing their implementations. Other playback code,
+native SDK/dependency terms, package declarations, historical evidence and donor
+application licenses remain unchanged by this scoped review.
+
 ## Remaining ownership and distribution work
 
 The other donor-derived Shared scopes, application source roots, imported

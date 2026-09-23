@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `1af9f75`, exact Shared pin `908add8`; ModelDocument scene selection/capture at `19d9cbf` passes 42 tests and Release GUI build; broader interaction/fidelity remains open |
+| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `0797f8c`, exact Shared pin `908add8`; Scenes/Gen4 shared filters and live captions pass 18 tests and final Release GUI build; broader interaction/fidelity remains open |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,19 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **AWE scene/grid filter adoption (September 23):** `a0a7b17` replaces the
+  remaining Scenes generation and Gen4 marked/empty category checkbox state and
+  presentation with the shared filter. Counts include empty kinds; source reloads
+  retain choices and preview/export identities. Scene layer labels/accessibility
+  metadata and scene/script export completion captions now use the existing
+  retained language owner. All 18 affected browser/presentation tests pass.
+  Final `0797f8c` only simplifies count projection for Sonar; its Release GUI build
+  passes with 18 existing warnings and no new filter/caption diagnostics. Pin stays
+  `908add8`; no Shared API/runtime or BMT source/pin changed. The native desktop
+  helper pipe was unavailable, so no new actual GUI interaction is claimed.
+  All foundation processes are terminal. Next is Archive's unnecessary whole-file
+  WAVE metadata read, using the existing stream parser without stricter codec
+  admission. Exact files/receipts and open checks are in WORKING-STATE.md.
 - **AWE game-model scene adapter checkpoint (September 23):** `19d9cbf` uses
   Shared's existing scene selector for retained ModelDocument input; copied native
   capture state admits its exact scene ordinal. Conversion happens once, and

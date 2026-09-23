@@ -24,7 +24,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: native game-model scene selection
+## Current work: scene/grid filters and live captions
+
+**Committed:** AWE `a0a7b17` replaces Scenes' generation and Gen4's grid-category
+checkbox implementations with `BrowserTypeFilterControl` and
+`BrowserTypeFilterSelection`. Complete source counts include zero-count options;
+reloads retain category decisions, search and logical preview selection. Scene
+layer labels and accessibility names/help now use retained localization bindings;
+authored art names and hexadecimal record identities remain source data. Scenes
+and Scripts export completion captions retain resource keys and captured arguments.
+Changed files: `ScenesTab.xaml(.cs)`, `ScenesTab.Layers.cs`, `ScenesTab.Export.cs`,
+`Gen4Tab.xaml(.cs)`, `ScriptsTab.Export.cs`, and `Resources/en-US.json`.
+
+`SceneGridFiltersAweBuild01` and all **18/18** existing browser/presentation checks
+in `SceneGridFiltersAweTests01` pass at `a0a7b17139889bf29a2e8cbbe43f131ab78efba0`.
+Its first GUI build passed with one new S3267 count-projection warning. Follow-up
+`0797f8c69994557ad761d8575f54c0901ab09d4a` simplifies that projection;
+`SceneGridFiltersAweGui02` passes with 18 existing warnings and none in the changed
+files. No repeat of unchanged portable behavior tests was needed. AWE and its
+exact Shared `908add816805ceb9044b8dbf957b400948c771eb` pin are clean; all foundation
+build/test processes are terminal. Receipts are under `TestOutput/archive-waveform-20260914/`.
+
+No Shared API or other consumer pin changed. Automation category IDs are now
+`Scenes.Filter.Kinds.Type.Generation2/Generation3` and
+`Gen4.Filter.Kinds.Type.marked/empty`, supplied by the common control. Actual
+selection/localization interaction remains open: the desktop-helper native pipe
+was unavailable, and no application was launched or UI input sent in this attempt.
+
+**Next concrete source change:** Archive's compressed/extended-WAVE fallback still
+loads the complete prepared file solely to validate metadata. Reuse the existing
+`WaveFile.Read(Stream, CancellationToken)` path already used by Audio, preserving
+the tolerant native admission policy. Existing `WaveStreamMetadataTests` cover
+span/stream parity, sparse payloads, malformed input, ownership and cancellation.
+Do not substitute the stricter PCM waveform reader. Renderer review found current
+AWE producers deliberately emit unlit materials; loosening that guard adds no
+current game coverage. Varying Granny 1 degree-greater-than-one scale/shear curves
+remain an explicit source limitation requiring verified interpolation evidence.
+
+## Previous native game-model scene selection
 
 **Committed:** AWE `19d9cbf` extends `ModelDocument` native previews to use the shared
 scene selector already adopted for GLBs. Changed files are `NativeModelPresenter.cs`,

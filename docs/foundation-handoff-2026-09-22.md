@@ -16,7 +16,14 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-**Latest continuation — September 23:** AWE `1af9f75` / unchanged Shared `908add8`
+**Latest continuation — September 23:** AWE `0797f8c` / unchanged Shared `908add8`
+adds shared Scenes/Gen4 category filters and retained localization for scene
+layer/accessibility text and scene/script export completion. Its 18 focused
+browser/presentation checks and final Release GUI build pass. Source and test
+boundaries, current files, the unavailable desktop-helper check and the next
+Archive WAVE buffering change are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+**Earlier native adapter continuation:** AWE `1af9f75` / unchanged Shared `908add8`
 includes `19d9cbf`'s explicit ModelDocument scene selection and copied capture
 replay. It retains one normalized document and the original scene indices;
 automatic capture/export union behavior is unchanged. All 42 affected checks
@@ -90,7 +97,7 @@ remain open. BMT `42f16c59` commits the help-glyph sizing edit and gallery
 caption metadata; its HEAD was read without changing that checkout. Neversoft and
 Oregon Trail retain their earlier pinned checkpoints.
 
-**Snapshot:** September 23, 2026, refreshed after the 12:15 a.m. model-scene
+**Snapshot:** September 23, 2026, refreshed after the 12:28 a.m. scene/grid
 consumer checks in America/Chicago. Later commits and canonical coordination updates supersede
 this snapshot. Original handoff preparation was at 9:47 p.m.; subsequent cache
 integration and watcher recovery are included here.
@@ -155,7 +162,7 @@ that those commits have been pushed or are publicly retrievable.
 | --- | --- | --- | --- |
 | Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `d0a5545` before this record refresh; original handoff checkpoint `d029a0e` | Partial-document publication protection and mixed-tool delivery are committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
 | Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `2e0896f452ef883a0c5563f7bf844f14dde597f4`, following feature commit `908add8` | Clean; current native scene evidence and the probe-only follow-up are described above. Earlier: Scaling/lifecycle repairs pass Core/WinUI compilation and 58 affected tests at `8be814f`; final `9d32ace` gallery/WinUI build and 8/8 native checks pass. Noninteger-DPI pixels, game-codec parity and detachment failure injection remain open. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `1af9f756cd16d7bdf2e22733f0a3c828b4fd0480`; Shared `908add816805ceb9044b8dbf957b400948c771eb` | Clean, including submodule. ModelDocument selection and copied capture checks pass at `19d9cbf` (42 tests and Release GUI build); final test-only warning fix passes its portable build. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `0797f8c69994557ad761d8575f54c0901ab09d4a`; Shared `908add816805ceb9044b8dbf957b400948c771eb` | Clean, including submodule. Scenes/Gen4 filter and localization adoption passes 18 affected checks at `a0a7b17` and the final Release GUI build at `0797f8c`. Earlier model scene/capture checks pass at `19d9cbf`. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
 | Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `42f16c593b8862b509ea70488ace32bdd1655209` (reported caption metadata and help-glyph sizing); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. The later help-glyph size 14 and gallery-caption changes are committed; their wider GUI acceptance belongs to the BMT session. Local commits, not pushed. BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
@@ -464,7 +471,7 @@ implementing or operating the program. They do not silently add product scope.
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
    preserve Bethesda's Claude author identity and its external delivery mode.
-2. Continue from AWE `1af9f75` / Shared pin `908add8`; production Shared is `2e0896f` with only a probe-label allocation fix after that pin. Levels/Scripts filter adoption,
+2. Continue from AWE `0797f8c` / Shared pin `908add8`; production Shared is `2e0896f` with only a probe-label allocation fix after that pin. Levels/Scripts/Scenes/Gen4 filter adoption,
    33 affected checks, the final Release GUI build and Shared scaling's eight
    native checks pass. Actual AWE interaction remains open. Prior `ce12973` /
    `a143c44` cache-control startup evidence remains valid for that source. Keep

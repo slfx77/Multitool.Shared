@@ -16,7 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `1af9f75` / Shared `908add8` extends the existing selector to retained
+Latest AWE `0797f8c` / unchanged Shared `908add8` adopts the common type-filter
+control/state in Scenes and Gen4 and retained localization for layer/accessibility
+text and export captions. All 18 affected existing tests and the final Release
+GUI build pass. No new Shared implementation or parallel language owner was
+introduced; actual consumer interaction remains open. See
+[WORKING-STATE.md](../WORKING-STATE.md) for current files and receipt boundaries.
+
+Earlier AWE `1af9f75` / Shared `908add8` extends the existing selector to retained
 ModelDocument adapters and copied capture replay, without adding a Shared API
 or changing automatic capture/export union behavior. All 42 affected tests and
 the Release GUI build pass at feature commit `19d9cbf`; the final test-only

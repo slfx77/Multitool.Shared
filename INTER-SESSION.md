@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `658122b`, AWE clean `2b0de29` / exact pin `658122b`; source-owner extraction is committed, 11 tests unrun. Core/Media/AWE builds and workspace checks await 4 GiB admission; all jobs terminal. Previous 44 Python checks passed at `b03b516`. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `a1001b5`, AWE clean `6679667` / exact pin `a1001b5`; builds and focused tests pass: 11 lifetime, 132 validator, 26 AWE regressions, 17 native cases / 201 assertions, and AWE Release GUI. All jobs terminal; actual consumer interaction, rendering parity and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,18 +22,23 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **Single-source ownership checkpoint (September 23):** Shared `658122b`,
-  AWE `2b0de29` / exact pin `658122b`, both clean. New
-  `Core/Lifetime/SequentialResourceOwner<TKey,TResource>` takes a synchronous
-  factory and caller comparer, reuses one source and shares replacement/final
-  retirement. AWE AudioExportReadSession and TextureSourceCache delegate their
-  copied lifetime state; readers, decoding and existing path comparison remain.
-  Eleven focused lifetime cases are added but unrun. Required Core/Media/AWE
-  builds and the earlier 17-case native workspace probe remain pending because
-  memory is below the default 4 GiB admission threshold (latest observation
-  2.92 GiB). All jobs terminal; further migration waits for this batch to pass.
-  The full program remains incomplete. No BMT source/pin or rendering change;
-  exact commits, files and pending checks are in WORKING-STATE.md.
+- **Source ownership and workspace batch verified (September 23):** Shared
+  `a1001b5`, AWE `6679667` / exact pin `a1001b5`, both clean. The shared
+  `SequentialResourceOwner` adoption in Audio export/texture caching and optional
+  `BrowserWorkspace` adoption in Levels/Archive pass their pending batch. Core,
+  Media and AWE portable builds pass; all 11 lifetime, 132 validator (including
+  three installed-tool checks) and 26 AWE regression tests pass. The gallery build
+  and all 17 native cases / 201 assertions pass with normal closure; exact-pin
+  AWE Release GUI build passes. The application itself was not launched in this
+  batch. Follow-ups `101e93f` / `a1001b5` clear new test diagnostics and document
+  the protocol's `Pointer` name without changing runtime algorithms or exports.
+  Existing quality findings remain open; no warning allowance was broadened.
+  Memory recovered and every job retained the default 4 GiB gate, isolated
+  compilation and one node. All jobs are terminal. No BMT source/pin changed;
+  the integration is available for deliberate adoption. Actual consumer
+  interaction, native fidelity and release/platform gates remain open. Exact
+  sources and receipts are in WORKING-STATE.md. Earlier pending statements below
+  describe their historical checkpoints; this batch closes those listed checks.
 
 - **Optional workspace checkpoint (September 23):** Shared `159a233`, AWE
   `be7e534` / exact pin `159a233`, both clean. `BrowserWorkspace` supports a missing

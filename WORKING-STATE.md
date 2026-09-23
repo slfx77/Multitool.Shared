@@ -24,7 +24,56 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active checkpoint: shared source ownership; build batch blocked by memory
+## Current checkpoint: source ownership and optional workspaces verified
+
+Shared `a1001b5533b8179d2a6e049d8af04060c98d6bb9` and AWE
+`6679667c6069fa8b4e4b7e3b22093b3f595c26c3` / exact pin `a1001b5` are clean.
+The pending source-owner, validator and optional BrowserWorkspace batch has passed
+its focused tests and builds. Memory recovered to 7.1 GiB at the September 23,
+14:11 UTC resume; the default 4 GiB admission, isolated compilation, one node
+and one foundation .NET job at a time were retained throughout.
+
+The implementations below remain: shared serialized source switching adopted by
+Audio export and texture caching; optional native workspace composition adopted
+by Levels/Archive; diagnostic-only model thumbnails; and optional shared glTF
+validation. Follow-up `101e93f` consumes a failure-test awaitable; `a1001b5`
+reuses test arrays and narrowly documents CA1720 for the protocol's `Pointer`
+identifier. No runtime algorithm, public report name or export format changed.
+
+All receipts are under `TestOutput/archive-waveform-20260914/`:
+
+| Final-source receipt | Result |
+| --- | --- |
+| `SourceOwnerCoreBuild02` / `SourceOwnerCoreTests02` | Build passes; all 11 lifetime tests pass. |
+| `ValidatorMergedBuild02` / `ValidatorMergedTests02` | Build passes; all 132 Validation tests pass, including all three installed-validator checks (`MULTITOOL_GLTF_VALIDATOR_TESTS=1`). |
+| `SourceOwnerAweBuild01` / `SourceOwnerAweTests01` | Portable build and all 26 audio export, texture export and retained-container regression tests pass. |
+| `OptionalWorkspaceGallery02` / `OptionalWorkspaceNative01` | Gallery build and all 17 native cases / 201 assertions pass; normal closure and retirement, no forced termination. |
+| `OptionalWorkspaceAweGui01` | Exact-pin AWE Release GUI build passes, targeting `net10.0-windows10.0.26100.0`. |
+
+The optional-workspace case contributes 19 assertions covering fixed/star initial
+widths, omitted inspector columns, preserved splitter identity, collapse/restore,
+language changes and retained preview mounting. The existing three-column case
+and other native cases also pass. The native receipt hashes the four built
+assemblies used for the launch. It establishes component behavior, not a complete
+AWE workflow tour, keyboard/pointer or DPI acceptance. The AWE application was
+built but not launched in this batch.
+
+Final build diagnostics number 43 (Core tests), 71 (Media tests), 53 (AWE tests),
+13 (gallery) and 18 (AWE GUI), with none in the changed code after the focused
+fixes. Existing findings remain open; warning allowances were not broadened.
+NuGet vulnerability metadata was unavailable during some restores. Initial
+build/test receipts remain tied to `658122b` / `101e93f`; the earlier admission
+timeout remains historical. All jobs are terminal, and no BMT source/pin,
+backup, validator payload copy, public push or release changed.
+
+The full program remains active and incomplete. Actual AWE interaction, broader
+native rendering/portrait fidelity and release/platform gates remain open.
+One source-confirmed renderer follow-up is imported GLB geometry without NORMAL:
+the browser uses flat shading, while native admission rejects it. Existing tiny
+GLB fixtures can be extended; no shipped legacy-model fixture or flat-shading
+parity has been established. This is prospective work, not completed coverage.
+
+## Source-ownership checkpoint before verification
 
 Shared `658122bd546c0e8d6c0137765b20e2f28c6f07fd` adds
 `Core/Lifetime/SequentialResourceOwner<TKey,TResource>` and two matching test
@@ -42,12 +91,12 @@ loose-image routing, decoding, export formats and per-job ownership remain.
 The pin also contains the validator integration below; AWE does not register or
 invoke validation automatically. Other application pins and BMT files are unchanged.
 
-Both checkouts are clean. Static diff checks pass; the 11 new lifetime cases
-have not run. No .NET job was started this turn: observed free memory remained
+Before the resumed batch, both checkouts were clean and static diff checks passed;
+the 11 lifetime cases were unrun. No .NET job was started in that earlier turn: observed free memory remained
 below 4 GiB, most recently 2.92 GiB. All foundation jobs are terminal. The same
 memory condition has prevented required compilation across three consecutive
 goal turns, although the last two produced committed implementation work.
-Further application migration waits for the pending batch to pass:
+That checkpoint recorded the following pending batch, now completed above:
 
 1. Build Core tests and run `SequentialResourceOwnerTests`.
 2. Build Media tests and run the merged Validation tests.

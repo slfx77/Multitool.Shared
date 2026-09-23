@@ -16,14 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `2b0de29` pins Shared `658122b`. Audio export and texture caching
-now use `SequentialResourceOwner` for their common source-switching and final
-retirement behavior, preserving path comparison, range diagnostics, loose-image
-routing and decoding in the adapters. Eleven focused lifetime cases are added
-but unrun. Core/Media/AWE builds and the prior native workspace checks remain
-blocked by free memory below the default 4 GiB admission threshold; all jobs are
-terminal and both source checkouts are clean. Exact pending commands and source
-are in [WORKING-STATE.md](../WORKING-STATE.md).
+Latest AWE `6679667` pins Shared `a1001b5`; both are clean. Audio export and
+texture caching adopt shared source ownership; Levels/Archive adopt optional
+BrowserWorkspace composition, and unavailable model thumbnails retain their
+existing diagnostic explanations. Final Core/Media/AWE portable and Windows
+GUI builds pass. All 11 lifetime, 132 validator and 26 AWE regression tests pass;
+the native layout probe passes 17 cases / 201 assertions with normal closure.
+New-file diagnostics are resolved, with a narrow protocol-name exception;
+existing quality findings and actual AWE workflow/rendering/release acceptance
+remain open. All jobs are terminal and the former memory block is cleared.
+Exact source, receipts and boundaries are in [WORKING-STATE.md](../WORKING-STATE.md).
 
 Shared `b03b516` integrates the optional glTF validator from Bethesda's
 `95913d4` and `f8fa5c7`, preserving both histories. C# uses the existing process

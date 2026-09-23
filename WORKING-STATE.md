@@ -27,10 +27,18 @@ milestones and acceptance requirements remain active.
 ## Current checkpoint: Gen4 browser, gallery checks and decoded playback
 
 Shared implementation is clean at `341057c5d94616ee20241e200815d63a550ed82c` in
-`.worktrees/media-process-v1`. AWE is clean at
+`.worktrees/media-process-v1`. AWE's committed checkpoint is
 `155d596d8acbb43b8c09abd09ae6a7fffde33904` in the existing integration checkout,
-pinning that exact Shared commit. Main's handoff remains the dated earlier
-snapshot; this section supersedes its unfinished gallery/Gen4 and pending merge status.
+pinning that exact Shared commit. The refreshed
+[handoff](docs/foundation-handoff-2026-09-22.md) includes these results and the
+uncommitted work below; its source table distinguishes the active checkouts.
+
+**Uncommitted work:** `src/AweMultitool/App/Tabs/ScenesTab.Export.cs` now captures
+the source before the output picker, rejects stale admission and transfers a lease
+and cancellation to the existing export job. It preserves selected layers, batch
+failure policy and relative output paths. Whitespace check passes; review, commit
+and consumer validation remain. The GUI result below predates this edit. Audio and
+texture input ownership were inspected without edits; no new helper was introduced.
 
 AWE `d810684` adopts the shared search/filter toolbar for Gen4, preserves logical
 selection while rows are hidden, and retains complete-catalog exports. Its portable

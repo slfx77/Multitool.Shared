@@ -16,7 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
+Latest candidate: AWE `23fe8e7` pins Shared `4062988`. Granny raw pixels now
+use Shared's packed-component decoder; DDS file previews stream tight rows and
+seek over padding without loading the encoded suffix. Source is committed and
+clean. The first Shared build timed out before compilation at the unchanged
+4 GiB admission gate; new tests and consumer acceptance are pending.
+[WORKING-STATE.md](../WORKING-STATE.md) holds exact source and the next checks.
+
+Earlier AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
 decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,
 mip admission and model construction. The 34 Shared and 21 unchanged AWE tests,
 two private-corpus checks and exact-pin Release GUI build pass. Scoped owned-code

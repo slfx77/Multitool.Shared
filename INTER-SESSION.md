@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared production `932eccd`; AWE clean `39325db`, exact Shared pin `932eccd`; shared S3TC decoding replaces the local loops; 34 Shared + 21 AWE tests and two private-corpus checks pass, as does the exact-pin Release GUI build; broader interaction/fidelity remains open |
+| `foundation` | Shared implementation and AWE migration | Committed clean candidates: Shared `4062988`, AWE `23fe8e7` / exact pin `4062988`; packed-pixel reuse and streamed DDS previews implemented; build/tests pending after default 4 GiB admission timeout. Previous verified decoder/GUI checkpoint: AWE `39325db` / Shared `932eccd`. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,20 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Packed-pixel/DDS candidates committed (September 23):** Shared `4062988`,
+  AWE `23fe8e7` / exact pin `4062988`, clean. New
+  `Media.Images.PackedPixelDecoder.Decode` returns existing `DecodedImage` from
+  borrowed little-endian packed fields with exact padded extent, nearest rounding,
+  explicit decoded-byte budget and cancellation. AWE's Granny adapter removes its
+  loop copy and keeps reflected layout/mip policy and named diagnostics. AWE DDS
+  file previews use a borrowed seekable stream, retain DDS mask/floor-rounding and
+  pitch rules, and read tight rows while skipping padding and leaving suffixes
+  unread. New authored cases: 47 Shared and 23 AWE; NOT executed yet.
+  `PackedPixelSharedBuild01` timed out before compilation at the default 4 GiB
+  admission gate; the process is terminal and the latest free-memory reading was
+  1.16 GiB. Validation is the next foundation action when admission is available.
+  No BMT/playback/renderer file or other consumer pin changed. Do not adopt this
+  candidate as verified; the previous checked source remains `932eccd` below.
 - **Shared S3TC extraction adopted (September 23):** Shared `932eccd`, AWE
   `39325db` / exact pin `932eccd`, both clean. New `Media.Images.S3tcDecoder`
   provides `GetEncodedLength` and `Decode` to existing `DecodedImage`; `S3tcFormat`

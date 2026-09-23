@@ -24,7 +24,40 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: shared S3TC decoder extraction
+## Current work: packed-pixel reuse and streamed DDS previews
+
+**Committed, validation pending:** Shared
+`406298831264ad84170a395a2384229f4475cf88` adds
+`Media/Images/PackedPixelDecoder.cs`, its 47-case test fixture, image provenance
+and the scoped owned-code 0BSD record. AWE
+`23fe8e7801461bab04223ccade0ac4dd2735b282` pins that exact commit and removes its
+remaining Granny raw-pixel loops. Component defaults, nearest rounding, overlapping
+fields, padded strides and aggregate mip admission are preserved.
+
+AWE also changes `Core/Formats/Images/DdsFile.cs`, extracts `DdsHeader.cs`, and
+routes `LooseImageFile.Decode(path)` through the same borrowed file stream.
+DDS keeps its mask/floor-rounding and length-sensitive pitch policy. It buffers
+only the header and a tight encoded row (at most 256 KiB), seeks over validated
+padding and leaves later mips/suffix data unread. Safe allocation arithmetic
+replaces the old overflowing products. `DdsStreamingTests.cs` and
+`DdsReadProbeStream.cs` add 23 cases for literal pixel parity, short reads,
+current offsets, disposal, cancellation and bounded reads/allocation, including
+a virtual 1 GiB pitch. These case counts describe authored tests, not results.
+
+`PackedPixelSharedBuild01` timed out at admission before compilation, exit 1;
+free memory was below 4 GiB (1.08 GiB at the last reading). The default gate and
+isolated single-job policy were retained. Session9498 is terminal. Both source
+checkouts and the exact AWE submodule are clean. No other consumer pin changed.
+Receipt: `TestOutput/archive-waveform-20260914/PackedPixelSharedBuild01/`.
+
+Next acceptance: after memory admission is available, build Shared and run
+`PackedPixelDecoderTests`; then build AWE and run the new DDS cases plus unchanged
+Granny texture/mip/export, DDS and affected loose-image/Archive regressions.
+Run the existing explicit Granny texture corpus checks against the external
+sample directory. No application startup or current GUI validation is claimed;
+the last verified GUI build remains AWE `39325db` / Shared `932eccd` below.
+
+## Previous shared S3TC decoder extraction
 
 **Committed:** Shared `932eccdc375f95a4c7c5cceef6355a2790d84b59` adds
 `Media/Images/S3tcDecoder.cs` and

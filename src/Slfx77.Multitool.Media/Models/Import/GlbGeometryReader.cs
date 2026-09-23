@@ -81,12 +81,17 @@ internal static class GlbGeometryReader
         return result;
     }
 
-    /// <summary>Copies a complete triangle primitive without welding, pruning influences or changing morph order.</summary>
+    /// <summary>Copies triangle lists, strips and fans without welding, pruning influences or changing morph order.</summary>
+    /// <param name="primitive">The validated source primitive retaining its complete vertex domain.</param>
+    /// <param name="json">Original primitive metadata and material bindings.</param>
+    /// <param name="mesh">Original mesh metadata providing ordered morph target labels.</param>
+    /// <param name="context">The import's shared budget and cancellation state.</param>
+    /// <returns>Owned triangle geometry with unchanged vertex attributes and complete source topology.</returns>
     private static ScenePrimitive ReadPrimitive(MeshPrimitive primitive, JsonElement json, JsonElement mesh,
         GlbImportContext context)
     {
         context.Check();
-        if (primitive.DrawPrimitiveType != PrimitiveType.TRIANGLES)
+        if (primitive.DrawPrimitiveType is not (PrimitiveType.TRIANGLES or PrimitiveType.TRIANGLE_STRIP or PrimitiveType.TRIANGLE_FAN))
             throw new NotSupportedException($"glTF {primitive.DrawPrimitiveType} topology is not represented by triangle scene primitives.");
         foreach (var attribute in primitive.VertexAccessors.Keys)
         {
@@ -120,20 +125,16 @@ internal static class GlbGeometryReader
         var tangents = primitive.GetVertexAccessor("TANGENT")?.AsVector4Array();
         var indices = primitive.IndexAccessor?.AsIndexArray();
         var count = positions.Count;
-        var indexCount = indices?.Count ?? count;
-        context.Budget.Add(checked(count * (96L + (tangents is null ? 0 : 32)) + indexCount * 8L));
+        context.Budget.Add(checked(count * (96L + (tangents is null ? 0 : 32))));
+        var triangles = GlbTriangleIndices.Create(primitive.DrawPrimitiveType, indices, count,
+            context.Budget, context.CancellationToken);
         var additionalCoordinates = ReadAdditionalCoordinates(primitive, count, context);
         var vertices = new SceneVertex[count];
-        var triangles = new int[indexCount];
         for (var vertex = 0; vertex < count; vertex++)
         {
             context.Check(vertex);
             var color = colors4?[vertex] ?? (colors3 is null ? Vector4.One : new Vector4(colors3[vertex], 1));
             vertices[vertex] = new SceneVertex(positions[vertex], normals[vertex], color, uv?[vertex] ?? Vector2.Zero);
-        }
-        for (var index = 0; index < triangles.Length; index++)
-        {
-            context.Check(index); triangles[index] = indices is null ? index : checked((int)indices[index]);
         }
         var morphs = ReadMorphs(primitive, mesh, count, context);
         var encoding = colorAccessor?.Encoding switch

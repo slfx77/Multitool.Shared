@@ -1085,7 +1085,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 "The exact preview must be mounted inside the workspace's native card presenter.");
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(workspace);
             Require(peer?.GetAutomationControlType() == AutomationControlType.Group &&
-                peer.GetAutomationId() == "PanelProbe.WorkspaceCase.Workspace",
+                peer?.GetAutomationId() == "PanelProbe.WorkspaceCase.Workspace",
                 "The mounted workspace must expose its stable native group identity.");
             foreach (var (element, suffix) in new[]
             {
@@ -1126,7 +1126,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             // The host's finite maximum prevents an inflated child DesiredSize from becoming the expected allocation.
             var reserved = host.Padding.Left + host.Padding.Right + inset.Margin.Left + inset.Margin.Right +
                 inset.Padding.Left + inset.Padding.Right + workspace.Margin.Left + workspace.Margin.Right;
-            await WaitForAsync(() => columns.ColumnDefinitions.Sum(column => column.ActualWidth) <= host.ActualWidth - reserved + 1,
+            await AdvanceLayoutAsync();
+            await WaitForAsync(() => leftColumn.Width.Value < 5000 && rightColumn.Width.Value < 5000 &&
+                columns.ColumnDefinitions.Sum(column => column.ActualWidth) <= host.ActualWidth - reserved + 1,
                 "The workspace's three columns overflowed their nested padded host after clamping.");
             Require(host.ActualWidth <= host.MaxWidth + 1 && leftColumn.ActualWidth >= leftColumn.MinWidth &&
                 rightColumn.ActualWidth >= rightColumn.MinWidth && centerColumn.ActualWidth >= centerColumn.MinWidth,

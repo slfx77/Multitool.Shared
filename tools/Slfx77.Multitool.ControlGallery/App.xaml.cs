@@ -77,6 +77,8 @@ public sealed partial class App : Application, IAsyncDisposable
             var arguments = Environment.GetCommandLineArgs();
             _window = arguments.Length == 3 && arguments[1] == "--native-dialogue-probe"
                 ? new NativeDialogueProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--layer-selection-probe"
+                ? new LayerSelectionProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--browser-type-filter-probe"
                 ? new BrowserTypeFilterProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--thumbnail-check-probe"

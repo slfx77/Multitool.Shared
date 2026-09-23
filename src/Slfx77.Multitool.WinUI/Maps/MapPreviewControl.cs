@@ -6,8 +6,10 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
-using MapLayer = Slfx77.Multitool.Core.Maps.MapLayer;
+using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Maps;
 
@@ -30,11 +32,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private readonly CheckBox _filtering = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly DropDownButton _layers = new() { MinWidth = 0 };
     private readonly Flyout _layerFlyout = new();
-    private readonly StackPanel _layerChoices = new() { Spacing = 4 };
+    private readonly LayerSelectionControl _layerChoices = new()
+    {
+        ShowBulkActions = false, ShowSummary = false, UseSharedLabels = true,
+        LayerAutomationIdPrefix = "Map.Layer."
+    };
     private readonly TextBlock _status = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly InspectionSelection _selection = new(32, 64);
     private readonly MapInspectionPanel _inspection;
-    private readonly HashSet<string> _visible = new(StringComparer.Ordinal);
+    private readonly LayerSelection _layerSelection = new();
     private NativeMapRenderer _renderer = new();
     private CanvasControl? _canvas;
     private MapInputController? _input;
@@ -80,6 +86,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         layout.Children.Add(toolbarScroll); layout.Children.Add(card); layout.Children.Add(_status); Content = layout;
         _layerFlyout.Content = new ScrollViewer { Content = _layerChoices, MaxHeight = 360, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         _layers.Flyout = _layerFlyout;
+        _layerChoices.Initialize(_layerSelection, null, "Map.LayerChoices");
+        _layerChoices.UserSelectionChanged += LayerChanged;
         _fit.Click += FitClicked; _actualSize.Click += ActualSizeClicked;
         _zoomIn.Click += ZoomInClicked; _zoomOut.Click += ZoomOutClicked;
         _filtering.Checked += FilteringChanged; _filtering.Unchecked += FilteringChanged;
@@ -119,16 +127,12 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         sourceCancellation.ThrowIfCancellationRequested();
         var retain = preserveView && _document is { } previous && ReferenceEquals(previous.Domain, document.Domain)
             && previous.Coordinates.HasSameFrame(document.Coordinates);
-        var formerLayers = retain ? _document!.Layers.Select(layer => layer.Id).ToHashSet(StringComparer.Ordinal) : null;
         _sourceRegistration.Dispose(); _input?.Reset(); _layerFlyout.Hide(); ResetRenderer();
         var generation = ++_generation;
         _sourceCancellation = sourceCancellation; _document = document; _provider = provider; _describe = describe;
         _selection.Bind(document.Domain); InvalidateInspection(); _error = null;
-        if (!retain) { _selection.Clear(); _visible.Clear(); _fitToView = true; _view = null; _pendingFocus = null; _cursor = null; }
-        _visible.IntersectWith(document.Layers.Select(layer => layer.Id));
-        foreach (var layer in document.Layers)
-            if ((formerLayers is null || !formerLayers.Contains(layer.Id)) && layer.Visible) _visible.Add(layer.Id);
-        UpdateSize(); BuildLayerChoices(); SetLoading(false); RefreshSelection(); UpdateVisibility(); Invalidate();
+        if (!retain) { _selection.Clear(); _fitToView = true; _view = null; _pendingFocus = null; _cursor = null; }
+        UpdateSize(); BuildLayerChoices(retain); SetLoading(false); RefreshSelection(); UpdateVisibility(); Invalidate();
         _sourceRegistration = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
             if (!_disposed && generation == _generation) Clear();
@@ -142,7 +146,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _sourceCancellation = default; _input?.Reset(); _layerFlyout.Hide(); ResetRenderer();
         _document = null; _provider = null; _describe = null; _view = null; _details = null; _cursor = null; _error = null; _inspectionError = null;
         _pendingFocus = null;
-        _selection.Bind(null); _visible.Clear(); _layerChoices.Children.Clear();
+        _selection.Bind(null); _layerSelection.ReplaceOptions([]);
         SetLoading(false); RefreshSelection(); UpdateVisibility(); Invalidate();
     }
 
@@ -201,6 +205,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         {
             if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
             _localization = owner; owner.Language.Changed += LanguageChanged;
+            _layerChoices.SetLocalization(owner);
         }
         if (_canvas is null)
         {
@@ -235,7 +240,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void Draw(CanvasControl sender, CanvasDrawEventArgs args)
     {
         if (!ReferenceEquals(sender, _canvas) || !_active || !IsCurrent || _view is null || _error is not null) return;
-        try { _renderer.Draw(sender.Device, args.DrawingSession, _document!, _view, _visible,
+        try { _renderer.Draw(sender.Device, args.DrawingSession, _document!, _view, _layerSelection.SelectedIds,
             _filtering.IsChecked == true, _details?.Bounds, _sourceCancellation); }
         catch (OperationCanceledException) when (_sourceCancellation.IsCancellationRequested) { }
         catch (Exception exception)
@@ -312,7 +317,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         {
             _inspection.ClearEvidence(); _inspectionError = null;
             var query = _selection.BeginQuery();
-            var hits = _provider.Query(new MapInspectionContext(_view.ToMap(screen), 6 / _view.Scale, _visible), token);
+            var hits = _provider.Query(new MapInspectionContext(_view.ToMap(screen), 6 / _view.Scale, _layerSelection.SelectedIds), token);
             if (generation != _generation || !IsCurrent) return;
             if (_selection.TryApply(query, hits, InspectionMissBehavior.ClearSelection, token)) { RefreshSelection(); Invalidate(); }
         }
@@ -350,25 +355,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Revokes current geometric evidence while retaining copied properties, history and target identity.</summary>
     private void InvalidateInspection() { _selection.InvalidateQueries(); _inspection.ClearEvidence(); }
 
-    /// <summary>Builds checkbox visibility commands without changing application source-layer composition.</summary>
-    private void BuildLayerChoices()
+    /// <summary>Adapts immutable map layers into the shared checklist without executing visibility gestures.</summary>
+    /// <param name="retain">Whether existing layer decisions belong to the same source domain and coordinate frame.</param>
+    private void BuildLayerChoices(bool retain)
     {
-        _layerChoices.Children.Clear();
         if (_document is null) return;
-        foreach (var layer in _document.Layers)
-        {
-            var choice = new CheckBox { Content = LayerLabel(layer), Tag = layer.Id, IsChecked = _visible.Contains(layer.Id) };
-            AutomationProperties.SetAutomationId(choice, "Map.Layer." + layer.Id);
-            choice.Checked += LayerChanged; choice.Unchecked += LayerChanged; _layerChoices.Children.Add(choice);
-        }
+        _layerSelection.ReplaceOptions(_document.Layers.Select(layer => new LayerSelectionOption(layer.Id,
+            layer.LabelResourceKey is { } key ? DocumentText.Resource(key) : DocumentText.Raw(layer.Label),
+            layer.Visible)), retainSelection: retain);
         _layers.Visibility = _document.Layers.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Changes only shared presentation visibility and clears potentially hidden selection evidence.</summary>
-    private void LayerChanged(object sender, RoutedEventArgs args)
+    /// <summary>Invalidates map visibility and inspection only after a committed user checklist gesture.</summary>
+    private void LayerChanged(object? sender, EventArgs args)
     {
-        if (sender is not CheckBox { Tag: string id } choice || !IsCurrent) return;
-        if (choice.IsChecked == true) _visible.Add(id); else _visible.Remove(id);
+        if (!IsCurrent) return;
         _selection.Clear(); RefreshSelection(); Invalidate();
     }
 
@@ -378,18 +379,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Updates common captions in place when the window's display language changes.</summary>
     private void LanguageChanged(object? sender, EventArgs args) => RefreshText();
 
-    /// <summary>Resolves shared labels while preserving uninterpreted application/source names.</summary>
-    /// <param name="layer">The current immutable layer and optional shared resource key.</param>
-    /// <returns>The current display caption; invariant layer identities never change with language.</returns>
-    private string LayerLabel(MapLayer layer) => layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label;
-
     /// <summary>Refreshes display strings, preserving canvas, camera, selection and application jobs.</summary>
     private void RefreshText()
     {
         _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
-        if (_document is { } document)
-            for (var index = 0; index < document.Layers.Count && index < _layerChoices.Children.Count; index++)
-                ((CheckBox)_layerChoices.Children[index]).Content = LayerLabel(document.Layers[index]);
         _fit.Content = _strings.GetString("Image.ZoomToFit"); _layers.Content = _strings.GetString("Map.Layers");
         _filtering.Content = _strings.GetString("Image.Filtering");
         ToolTipService.SetToolTip(_filtering, _strings.GetString("Image.FilteringHelp"));
@@ -422,6 +415,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _placeholder.Visibility = _error is not null || (!usable && !_loading.IsActive) ? Visibility.Visible : Visibility.Collapsed;
         _fit.IsEnabled = _actualSize.IsEnabled = _zoomIn.IsEnabled = _zoomOut.IsEnabled = _filtering.IsEnabled = usable && _active;
         _layers.IsEnabled = usable && _active;
+        _layerChoices.IsEnabled = usable && _active;
         if (_document is null) _layers.Visibility = Visibility.Collapsed;
     }
 
@@ -429,7 +423,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        Clear(); Unmount(); _inspection.Dispose(); _disposed = true;
+        Clear(); Unmount(); _inspection.Dispose();
+        _layerChoices.UserSelectionChanged -= LayerChanged; _layerChoices.Dispose(); _disposed = true;
         Loaded -= OnLoaded; Unloaded -= OnUnloaded; _surface.SizeChanged -= SurfaceSizeChanged;
         if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
         _localization = null;

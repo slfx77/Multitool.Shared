@@ -18,9 +18,17 @@ not complete a component migration.
 
 AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
 filter in Archive. Implementation and application wiring are committed; Core's
-41 affected checks pass. Native/AWE compilation, the cabinet regression and
-interaction remain pending after memory admission timed out. The exact files,
-receipts and next checks are in [WORKING-STATE.md](../WORKING-STATE.md).
+41 affected checks, 11 native-control assertions, 19 AWE cabinet/export checks,
+and the exact-pin Release GUI build pass. Actual AWE Archive interaction remains
+open. The earlier admission timeout is retained as historical evidence.
+
+Shared merge `8be814f` integrates Bethesda's decoded-video scaling (`6f35ffc`),
+with retained input/decoder retirement, isolated replacement observers and
+playback-restore invalidation after pane departure. All 58 affected Core checks
+and WinUI compilation pass. Follow-up `9d32ace` fixes documentation and probe
+serialization warnings; its build is pending. Native validation could not start
+before memory-admission timeout. AWE retains `7668c82` during this separate
+increment. [WORKING-STATE.md](../WORKING-STATE.md) records current files and receipts.
 
 Earlier AWE `ce12973` pins Shared `a143c44` and uses `ThumbnailCacheControl` in Textures,
 Models and Archive. Shared owns the native Actions flyout, clear scheduling,
@@ -50,7 +58,7 @@ filtering, retained logical preview focus, bounded stream parsing in browser/CLI
 export, and source ownership through export retirement. The common gallery check
 repair passes 21 native assertions. BMT's submitted decoded end-of-stream fix is
 merged into Shared and passes the existing native playback lifecycle probe; its
-separate scaling work remains BMT-owned. Gen4 passes 64 focused/corpus checks and
+scaling contribution is now integrated at the checkpoint above. Gen4 passes 64 focused/corpus checks and
 34 final fixture/CLI checks; current consumer GUI validation is recorded in
 [WORKING-STATE.md](../WORKING-STATE.md). Interactive acceptance and the broader
 application gates remain open.

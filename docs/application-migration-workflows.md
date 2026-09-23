@@ -11,9 +11,18 @@ a claim that four complete automated migration pipelines already exist.
 
 AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
 filter in Archive. Implementation and application wiring are committed; Core's
-41 affected checks pass. Native/AWE compilation, the cabinet regression and
-interaction remain pending after memory admission timed out. The exact files,
-receipts and next checks are in [WORKING-STATE.md](../WORKING-STATE.md).
+41 affected checks pass. At that exact pin, the native probe passes 11/11 checks,
+AWE passes 19/19 affected cabinet/filter/export tests, and the Release GUI build
+passes. Actual AWE workflow interaction remains open. The earlier memory-admission
+timeout is retained with the subsequent successful receipts in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+Bethesda's Shared scaling commit `6f35ffc` is integrated in foundation merge
+`8be814f`, including decoder-retirement and departure-lifecycle repairs. Its Core
+and WinUI builds and 58 affected tests pass. Follow-up `9d32ace` fixes documentation
+and probe serialization warnings; its build remains pending. The native launch
+timed out at the memory gate without starting a process. AWE
+retains the checked filter pin above until adoption is deliberate and verified.
 
 Earlier AWE `ce12973` pins Shared `a143c44`: Textures, Models and Archive use the
 shared native thumbnail-cache action in `BrowserFilterToolbar.Actions`.
@@ -104,8 +113,8 @@ AWE `155d596` adopts Shared `341057c` and adds Gen4 shared search/category
 filtering, retained logical preview focus, bounded stream parsing in browser/CLI/
 export, and source ownership through export retirement. The common gallery check
 repair passes 21 native assertions. BMT's submitted decoded end-of-stream fix is
-merged into Shared and passes the existing native playback lifecycle probe; its
-separate scaling work remains BMT-owned. Gen4 passes 64 focused/corpus checks and
+merged into Shared and passes the existing native playback lifecycle probe; the
+later scaling integration is tracked above with acceptance pending. Gen4 passes 64 focused/corpus checks and
 34 final fixture/CLI checks; current consumer GUI validation is recorded in
 [WORKING-STATE.md](../WORKING-STATE.md). Interactive acceptance and the broader
 application gates remain open.

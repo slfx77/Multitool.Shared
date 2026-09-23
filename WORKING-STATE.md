@@ -24,41 +24,63 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: asset-type filters; native validation pending
+## Current work: decoded-video scaling integration
 
-Shared production is clean at `7668c82b7bf403a4e264d8bda77a586a4432e805`. AWE is clean at
-`05c40fc058a325ead57762ced8e82701790ddae8`, with that exact Shared pin. The implementation and
-application wiring are committed; native/consumer acceptance has not passed yet.
+AWE remains clean at `05c40fc058a325ead57762ced8e82701790ddae8`, pinning
+Shared `7668c82b7bf403a4e264d8bda77a586a4432e805`. Its filter increment now passes
+all **41** portable browser checks, **11** native-control assertions, **19** AWE
+cabinet/export checks, and the exact-pin Release GUI build. Native controls retain
+focus across count/language changes and reject retired checkbox callbacks. Full
+application Archive interaction and broader consumer migration remain open.
 
-- Shared owns `Core/Browsing/BrowserTypeFilterOption.cs`,
-  `BrowserTypeFilterSelection.cs` and `WinUI/Browsing/BrowserTypeFilterControl.cs`.
-  The native checkbox panel uses the existing toolbar Filters slot, counts current
-  kinds, retains visibility decisions and updates captions in place. It owns no
-  export checks, source, preview or game classification.
-- AWE Archive adopts it in `App/Tabs/ArchiveTab.cs` and `ArchiveGalleryItem.cs`;
-  `Core/Browsing/CabinetAssetTypeHints.cs` supplies filename hints and counts.
-  Readable/Renamed filters stay alongside types. Source replacement resets types;
-  visibility changes keep checked exports and focused previews independent.
-- Added portable selection tests, one cabinet identity/export regression, and a
-  native control probe (`--browser-type-filter-probe`). The Core build and all
-  **41** focused type/filter tests pass at `9808a21`; later Core edits only reuse
-  two test expectation arrays to address CA1861. No Core production code changed.
-- `TypeFilterGalleryBuild01` at `966d023` timed out **before compilation** waiting
-  for admission. Free RAM was about 1.03 GiB against the maintained 4 GiB gate.
-  Native probe, AWE test/build and application interaction remain **unrun**. No
-  build/test process is active; no admission override or retry loop was used.
-- Receipts: `TestOutput/archive-waveform-20260914/TypeFilterCoreBuild01`,
-  `TypeFilterCoreTests01`, and `TypeFilterGalleryBuild01`. Final Shared source also
-  separates type automation IDs from the All control and imports native focus
-  helpers for the probe. Those native edits await compilation.
+- Native build: `TypeFilterGalleryBuild02`; runtime: `TypeFilterNative01`, exit 0,
+  11/11, built executable SHA-256
+  `7DEAEF89676644DD01061B15CE9DF7C80C0FD45864BC75DA559E5B3B9F05875B`.
+- AWE: `TypeFilterAweTestsBuild01`, `TypeFilterAweTests01` (19/19, no skips),
+  `TypeFilterAweGui01` (18 reported warnings, no errors). No new filter diagnostics;
+  NuGet vulnerability-data lookup warnings remain an external verification gap.
+- Earlier `TypeFilterCoreBuild01`/`TypeFilterCoreTests01` pass at `9808a21`.
+  Later Core changes only reuse two test expectation arrays. The earlier native
+  build admission timeout remains in `TypeFilterGalleryBuild01`; it was terminal
+  before the later build started. All runs used the default 4 GiB gate.
+- All receipts are under main's ignored
+  `TestOutput/archive-waveform-20260914/`. These filter runs have finished.
 
-Next: with sufficient RAM, build/run the native probe and focused AWE cabinet
-checks, then the exact-pin Release GUI build. Fix actual failures before adopting
-this pin into another consumer. The last built/startup-checked AWE checkpoint
-remains `ce12973` / `a143c44`. BMT's `6f35ffc` scaling merge is still queued.
-Mailbox correction `4719657` is committed, preserves the Claude author identity,
-and skips Codex delivery to Bethesda; 27 Python tests pass and watcher PID 13852
-was verified running. The queued older `2ca5eb6` notification changed no source.
+Shared production `.worktrees/media-process-v1` is clean at
+`9d32ace8f5c76922bc399c0512a55b17448d837b`, following merge
+`8be814f58b8937eb076d36cb2d0db3823c0713b9` (parents `7668c82` and BMT `6f35ffc`).
+Foundation owns the scaling merge; BMT's files and pin
+are untouched. Auto-merge preserved the shared catalog and waveform cache.
+Current edits repair decoder release after failed/pre-adoption input retirement,
+contain post-adoption observer failures, and reject captured playback restoration
+after departure. Pending opening callbacks are detached when a player retires.
+`VideoPresentationOptions` and `VideoPresentationPlan` move to matching files.
+
+Current files: `Playback/NativeMediaSession.cs`, `NativeDecodedPresentation.cs`,
+`PreparedMediaInput.cs`, `NativePlayerReplacementNotification.cs`, the incoming
+scaling bridge/preview/layout files, Core/Media presentation types, focused Core
+owner/notification tests, and a new ControlGallery decoded-presentation probe.
+`DecodedPresentationCoreBuild01` and all **58** affected checks in
+`DecodedPresentationCoreTests01` pass at this exact committed source. No new
+diagnostic appeared in the added portable scaling/ownership files. AWE keeps its
+already checked filter pin while this separate Shared increment is prepared.
+`DecodedPresentationGalleryBuild01` passes at `8be814f`, with 18 reported warnings.
+`9d32ace` fixes its two CS1587 local-function documentation warnings by placing
+their behavior in the enclosing method's XML remarks, and the probe's CA1869 by
+reusing serialization options. No playback behavior changes in that follow-up.
+
+`DecodedPresentationNative01` reached a terminal admission timeout without
+starting an application process: free memory subsequently measured 3.03 GiB
+against the retained 4 GiB gate. No native assertions ran. The receipt records the
+`8be814f` payload hash and the lack of a process; no application was forcibly closed.
+No foundation build/test/probe is active. Next, when memory admission permits:
+compile `9d32ace` and run the targeted native scaling/departure probe. Core's 58
+checks need not be repeated for this documentation/serialization-only follow-up.
+Game-codec and rendered-pixel parity at noninteger display scales remain open.
+
+Mailbox correction `4719657` preserves Bethesda's Claude author identity and skips
+Codex delivery to that role; 27 Python tests pass. Watcher PID 13852 was verified
+running. The broader M1–M6/TB1–TB6 completion goal remains active.
 
 ## Prior checkpoint: shared browser actions and thumbnail-cache control
 

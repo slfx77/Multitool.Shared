@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Inspection;
@@ -50,6 +51,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         Unloaded += OnUnloaded;
         RebuildRows();
     }
+
+    /// <summary>Exposes the application's inspector identity while preserving accessible property and reference rows.</summary>
+    /// <returns>A native group peer for the retained shared inspector.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new StructuredDetailsViewAutomationPeer(this);
 
     /// <summary>Installs an immutable description and revokes links from the previous binding.</summary>
     /// <param name="document">Copied values and exact source/catalog identity.</param>

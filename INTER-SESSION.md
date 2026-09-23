@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `3767f8a`, exact Shared pin `908add8`; portable Archive preview preparation and streaming WAVE metadata pass 19 tests and the Release GUI build; broader interaction/fidelity remains open |
+| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `b561e26`, exact Shared pin `908add8`; streamed image reads pass the portable build and 58 tests; last GUI build `3767f8a`, next GUI build batched with UI integration; broader interaction/fidelity remains open |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,17 +22,17 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **AWE Archive preparation (September 23):** `3767f8a` moves the pane's format
-  probing, WAVE/waveform admission and image preparation into the portable
-  registered `archive.prepare-preview` operation. Compressed/extended-WAVE
-  validation uses the existing stream parser instead of reading all sample bytes;
-  native format tolerance, localized restriction keys, file/source ownership and
-  playback retirement are preserved. All 19 affected operation/metadata tests
-  pass, and the Release GUI build has 18 existing warnings with no new diagnostics.
-  AWE and exact pin `908add8` are clean; all foundation processes are terminal.
-  No Shared API/runtime or BMT source/pin changed. GUI interaction and actual
-  native-codec playback remain separate open checks. WORKING-STATE.md has the
-  exact files and receipts.
+- **AWE image/Archive preparation (September 23):** `b561e26` streams ordinary
+  image identification/decoding and reads only the DDS metadata header. All 58
+  affected tests and the portable build pass, including pixel/metadata parity,
+  caller file disposal and a DDS allocation guard. Shared stays `908add8`; no
+  Shared API/runtime or BMT source/pin changed. AWE/submodule are clean and all
+  foundation processes are terminal. The last GUI build remains `3767f8a`;
+  rebuilding is batched with the next UI integration. That earlier commit extracts
+  Archive's preparation into registered `archive.prepare-preview`, removes its
+  whole-file WAVE metadata fallback, and passes 19 tests plus the GUI build.
+  Native codec playback and GUI interaction remain separate open checks.
+  WORKING-STATE.md has the exact files, diagnostics and receipts.
 - **AWE scene/grid filter adoption (September 23):** `a0a7b17` replaces the
   remaining Scenes generation and Gen4 marked/empty category checkbox state and
   presentation with the shared filter. Counts include empty kinds; source reloads

@@ -24,7 +24,28 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: portable Archive preview preparation
+## Current work: streamed loose-image reads
+
+**Committed:** AWE `b561e26aa442df2bd5c988fd7be9e90280d82c35` changes
+`Core/Formats/Images/LooseImageFile.cs` to identify ordinary images through
+ImageSharp's stream overload and DDS through its existing fixed header parser.
+Non-DDS decoding streams into ImageSharp and shares the existing RGBA copy.
+DDS pixel decoding, PNG pass-through export, transparency metadata and format
+sniffing remain unchanged. `LooseImageStreamTests.cs` and
+`LooseImageDdsStreamTests.cs` add 11 cases for pixel/metadata parity, malformed
+headers, file disposal and allocation. The DDS allocation guard checks a warmed
+metadata call stays below 512 KiB with a 2 MiB encoded suffix.
+
+`LooseImageStreamingAweBuild01` passes with 27 existing warnings and no new
+diagnostics. `LooseImageStreamingAweTests01` passes **58/58**, zero skips, including
+existing PNG/TGA, Archive preview and cabinet thumbnail checks. Both run against
+the clean committed source and exact Shared `908add8` pin with the default 4 GiB
+gate. Receipts are under `TestOutput/archive-waveform-20260914/`; all processes
+are terminal. No Shared runtime or other consumer pin changed. The GUI was not
+rebuilt for this portable-only I/O change; the last GUI build remains `3767f8a`.
+Current consumer GUI interaction, broader fidelity and release gates remain open.
+
+## Previous portable Archive preview preparation
 
 **Committed:** AWE `3767f8a7200c9ac894072568ed1c160a0b5b2d3a` moves Archive's
 format probing, waveform admission and image preparation from
@@ -48,12 +69,6 @@ are terminal; AWE and its submodule are clean.
 Receipts are under `TestOutput/archive-waveform-20260914/`. No Shared runtime or
 other consumer pin changed. This increment does not establish new GUI interaction
 or native codec playback coverage.
-
-**Next coding slice:** remove `LooseImageFile`'s whole-file metadata reads and
-non-DDS decode staging through ImageSharp's existing stream overloads. Preserve
-format sniffing, PNG/TGA transparency metadata, failure behavior and decoded RGBA.
-Verify DDS header-only metadata against the current reader before changing that
-branch; keep its existing payload decoder until equivalent behavior is checked.
 
 ## Previous scene/grid filters and live captions
 

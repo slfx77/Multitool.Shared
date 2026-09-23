@@ -184,10 +184,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if (sender is not CheckBox checkBox) return;
         try
         {
-            if (_disposed) return;
+            if (_disposed || !IsCurrentCheckContainer(checkBox, out var container)) return;
             switch (checkBox.DataContext)
             {
-                case ThumbnailTile tile when tile.CanCheck && _realized.ContainsKey(tile):
+                case ThumbnailTile tile when tile.CanCheck && container is not null &&
+                    ReferenceEquals(Tiles.ItemFromContainer(container), tile) && ContainsCurrentTile(tile):
                     tile.IsChecked = checkBox.IsChecked == true;
                     break;
                 case ThumbnailGroup group when group.CanCheck && _groupMembers.ContainsKey(group):
@@ -204,6 +205,33 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 _ => (bool?)CheckBoxState.GetValue(checkBox)
             };
         }
+    }
+
+    /// <summary>Admits only checks still inside this native view, independently of thumbnail decoding.</summary>
+    /// <param name="checkBox">The activating checkbox, possibly retained after recycling.</param>
+    /// <param name="container">Its nearest tile container, or null for a group header.</param>
+    /// <returns>True when the loaded checkbox's visual ancestry reaches the current gallery view.</returns>
+    private bool IsCurrentCheckContainer(CheckBox checkBox, out GridViewItem? container)
+    {
+        container = null;
+        if (!checkBox.IsLoaded) return false;
+        for (DependencyObject? current = checkBox; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, Tiles)) return true;
+            if (container is null && current is GridViewItem itemContainer) container = itemContainer;
+        }
+        return false;
+    }
+
+    /// <summary>Checks committed source membership even if native recycling has not caught up with a replacement.</summary>
+    /// <param name="tile">The exact tile identity carried by the activating control.</param>
+    /// <returns>Whether the current source still contains that tile; flat scans run only for explicit activation.</returns>
+    private bool ContainsCurrentTile(ThumbnailTile tile)
+    {
+        if (_groupView is not null) return _groupMembers.Values.Any(members => members.Contains(tile));
+        foreach (var item in Tiles.ItemsSource as System.Collections.IEnumerable ?? Tiles.Items)
+            if (ReferenceEquals(item, tile)) return true;
+        return false;
     }
 
     /// <summary>Snapshots reference membership for bitmap retirement without replacing group or tile objects.</summary>

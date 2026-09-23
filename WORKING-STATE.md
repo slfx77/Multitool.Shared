@@ -24,7 +24,40 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: bounded scene inputs and retained raw records
+## Current checkpoint: Archive metadata and Scripts side panel
+
+AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
+`19890d427fca721d9763d6989cea0de3ca891964`. Archive now instantiates the existing
+`StructuredDetailsView` through `ArchiveDetailsPresentation`: copied original
+paths, exact source/occurrence identity, storage facts and collision wording need
+no payload read. Complete gallery tooltips remain unchanged. Data uses the full
+inspector height; Assets keeps a separately bounded media area. Shared adds the
+inspector's native group peer, exposing application automation identities while
+retaining accessible child rows.
+
+Scripts' right Details/Export panel now uses `CollapsiblePanel`. Its original
+width returns after expansion; expanded Items temporarily uses released space,
+including independent collapse order. Neither session widths nor collapse state
+are persisted. Shared `PresentationActivity` observes actual details ancestry:
+hiding details cancels pending dialogue and clears playback, return prepares the
+retained selected line paused, and collapsing Files/Items leaves visible dialogue
+active. The existing export owner remains independent.
+
+Changed application files are ArchiveTab, ScriptsTab XAML/code/audio, the archive
+presentation adapter and its tests, plus six label/number resources. Shared changes
+only `Documents/StructuredDetailsView.xaml.cs` and its matching automation peer.
+`ArchiveInspectorAweBuild01` passes with 53 warnings outside changed files;
+`ArchiveInspectorAweTests01` passes all **28** focused metadata, localization,
+cabinet browsing, script presentation and export checks. Receipts remain under
+`TestOutput/archive-waveform-20260914/`, with default 4 GiB admission and clean
+committed source/pin. The exact-pin Release GUI build `ArchiveInspectorAweGui01`
+passes with 18 warnings outside changed files. All foundation jobs are terminal;
+source and submodule are clean. Existing warning exceptions are not expanded.
+Computer Use reports "native pipe ... cannot find the file"; actual GUI interaction,
+rendered layout/focus and collapse/playback acceptance remain open. Bethesda's
+validator paths and application pin are untouched.
+
+## Previous checkpoint: bounded scene inputs and retained raw records
 
 **Committed implementation and consumer:** Shared runtime `e8402dc` adds
 `Core/IO/BorrowedMemoryReadStream.cs` and its seven focused tests. Final Shared
@@ -1177,9 +1210,10 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-The retained-source scene implementation, portable/corpus checks and final
-Release GUI build above are complete. Actual scene replacement/layer
-interaction and Archive picker/export/source-switch interaction remain open.
+Archive's shared inspector and Scripts' right-panel collapse now compile in the
+actual consumer; interactive layout, collapse/focus and playback checks remain
+open alongside scene replacement/layer and Archive picker/export/source-switch
+interaction. The retained-source scene portable/corpus checks remain complete.
 Continue AWE's remaining native/domain integration and input ownership work.
 Bethesda is assigned the separately coordinated shared validator extraction;
 its file boundaries and implementation requirements are in INTER-SESSION.md.

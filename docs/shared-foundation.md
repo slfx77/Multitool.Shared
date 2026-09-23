@@ -16,7 +16,18 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
+Latest AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
+`19890d427fca721d9763d6989cea0de3ca891964`. Shared exposes the existing structured
+inspector through an automation peer. AWE's `ArchiveDetailsPresentation` adopts
+`StructuredDetailsView` while retaining original facts, collision details, full
+gallery tooltips and exact source/occurrence identity. Scripts' right Details/Export
+panel now uses shared collapse behavior and session widths, cancels hidden dialogue
+work and prepares dialogue paused on return. The portable build, 28 focused
+checks and exact-pin Release GUI build pass (`ArchiveInspectorAwe*`), with no
+changed-file warnings. Source/pin are clean and all jobs are terminal.
+Computer Use's native pipe is unavailable; actual GUI interaction remains open.
+
+Previous AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
 `3c39ad8e86c88529f25b45c5c935345f4af5f16a` for retained scene-source adoption.
 Shared's existing `RetainedReadOnlySource` and `BorrowedBinaryReader` own reusable
 file/cursor lifetime and bounded metadata reads. AWE keeps scene layouts, dynamic

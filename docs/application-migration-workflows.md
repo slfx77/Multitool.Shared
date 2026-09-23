@@ -9,7 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
+Latest AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
+`19890d427fca721d9763d6989cea0de3ca891964`. Archive adopts the existing
+`StructuredDetailsView` through `ArchiveDetailsPresentation`, preserving original
+facts, collision details, full gallery tooltips and exact source/occurrence identity.
+Shared exposes the inspector through an automation peer. Scripts' right
+Details/Export panel uses shared collapse behavior and session widths; hiding it
+cancels dialogue work, and return prepares dialogue paused. The portable build,
+28 focused checks and exact-pin Release GUI build pass (`ArchiveInspectorAwe*`),
+with no changed-file warnings. Source/pin are clean and all jobs are terminal.
+Computer Use's native pipe is unavailable; actual GUI interaction remains open.
+
+Previous AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
 `3c39ad8e86c88529f25b45c5c935345f4af5f16a` for retained scene-source parsing.
 `SceneComposition` now opens `SceneFile.OpenFile` without buffering the complete
 scene file. Its `SceneDocument` owns Shared's `RetainedReadOnlySource`; record

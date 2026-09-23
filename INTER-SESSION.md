@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `3c39ad8`, AWE clean `cefcc54` / exact pin `3c39ad8`; bounded retained scene parsing and ownership adopted, 128 focused checks + 837-scene corpus comparison and final Release GUI build pass. All foundation jobs terminal; actual workflow interaction and broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `19890d4`, AWE clean `0d7ae79` / exact pin `19890d4`; Archive adopts shared structured details, Scripts adds right-panel collapse; 28 focused checks and Release GUI build pass. All foundation jobs terminal; actual GUI interaction and broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,18 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **AWE inspector adoption checkpoint (September 23):** Shared `19890d4` adds
+  `Documents/StructuredDetailsViewAutomationPeer.cs` and the existing control's
+  peer override, exposing caller-supplied automation identity and native children.
+  AWE `0d7ae79` / exact pin `19890d4` adopts that inspector in Archive and the
+  existing shared collapse/activity owners for Scripts' right Details/Export panel.
+  Metadata, exact occurrences, complete tooltips, session widths and independent
+  exports remain; hiding details cancels dialogue, and return prepares it paused.
+  The portable build, 28 focused checks and Release GUI build pass; GUI has 18
+  warnings outside changed files. All jobs are terminal and source/pin clean.
+  Computer Use's native pipe is unavailable, so interaction/layout/playback checks
+  remain open. No BMT source/pin or assigned validator path changed. The inspector
+  peer is available for deliberate adoption; exact files/evidence are in WORKING-STATE.md.
 - **Retained scene sources adopted (September 23):** Shared runtime `e8402dc`,
   final `3c39ad8`, adds only `Core/IO/BorrowedMemoryReadStream.cs` and seven tests.
   It borrows memory without copying, exposes bounded read/seek cursors, honors

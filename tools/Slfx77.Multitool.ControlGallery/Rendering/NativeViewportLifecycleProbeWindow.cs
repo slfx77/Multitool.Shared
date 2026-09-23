@@ -1,9 +1,12 @@
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.WinUI.Direct3D12;
+using Slfx77.Multitool.WinUI.Images;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.WinUI.Shell;
 using Vortice.Mathematics;
@@ -27,6 +30,13 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
     private readonly RetiredResourceDisposal _originalCleanup = new();
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly WindowLifetime _lifetime;
+    private readonly bool _visibilityOnly;
+    private readonly CancellationTokenSource? _visibilityCancellation;
+    private readonly ImagePreviewControl? _image;
+    private Task? _visibilityRun;
+    private int _visibilityChecks;
+    private int _leftSuspensions;
+    private bool _visibilityCompleted;
     private NativeViewport? _replacement;
     private NativeViewportProbeRenderer? _replacementRenderer;
     private long _initialDevice;
@@ -39,8 +49,11 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
 
     /// <summary>Creates two real native hosts and retains their common graphics owner through a later replacement host.</summary>
     /// <param name="tracePath">New local native JSON-lines evidence file, retained through ordinary closure.</param>
-    internal NativeViewportLifecycleProbeWindow(string tracePath)
+    /// <param name="visibilityOnly">Runs ancestor-visibility and image-peer checks instead of the interactive abandonment sequence.</param>
+    internal NativeViewportLifecycleProbeWindow(string tracePath, bool visibilityOnly = false)
     {
+        _visibilityOnly = visibilityOnly;
+        if (visibilityOnly) _visibilityCancellation = new(TimeSpan.FromSeconds(45));
         _trace = new NativeViewportProbeTrace(tracePath);
         _graphics = new NativeViewportProbeGraphics(_trace);
         _leftRenderer = new NativeViewportProbeRenderer("left", new Color4(0.08f, 0.2f, 0.55f, 1f), _trace);
@@ -73,6 +86,17 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
         layout.Children.Add(buttons);
         Grid.SetRow(hosts, 1); layout.Children.Add(hosts);
         Grid.SetRow(_state, 2); layout.Children.Add(_state);
+        if (visibilityOnly)
+        {
+            buttons.Visibility = Visibility.Collapsed;
+            _image = new ImagePreviewControl { Height = 120 };
+            AutomationProperties.SetAutomationId(_image, "NativeViewportProbe.Image");
+            AutomationProperties.SetName(_image, "Shared image preview");
+            layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(_image, 3);
+            layout.Children.Add(_image);
+            _left.PresentationSuspended += OnLeftPresentationSuspended;
+        }
         AutomationProperties.SetAutomationId(_state, "NativeViewportProbe.State");
         _root.Content = layout;
         Content = _root;
@@ -223,13 +247,157 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
         ReportFailure(args.Exception);
     }
 
-    /// <summary>Records the mounted native tree without manufacturing readiness.</summary>
+    /// <summary>Records the mounted tree and optionally runs the focused visibility mode before coordinated closure.</summary>
     /// <param name="sender">Actual loaded root.</param>
     /// <param name="args">Native Loaded event.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private async void OnLoaded(object sender, RoutedEventArgs args)
     {
         _root.Loaded -= OnLoaded;
         ReadState();
+        if (!_visibilityOnly) return;
+        _visibilityRun = CheckVisibilityAsync();
+        await _visibilityRun;
+        await _lifetime.CloseAsync();
+    }
+
+    /// <summary>Exercises effective activity through real ancestors, native frames, remounts and accessible image descendants.</summary>
+    /// <returns>Completion of bounded observations, retaining failures in the existing trace.</returns>
+    private async Task CheckVisibilityAsync()
+    {
+        try
+        {
+            await WaitForVisibilityAsync(() => _leftRenderer.PresentedFrames >= 3 && _rightRenderer.PresentedFrames >= 3, "Initial native frames");
+            CheckImagePeer();
+            var device = _graphics.DeviceIdentity;
+            var session = _left.Session;
+            var suspensions = _leftSuspensions;
+            _leftSlot.Visibility = Visibility.Collapsed;
+            await WaitForVisibilityAsync(() => _leftSuspensions == suspensions + 1, "Ancestor departure notification");
+            var hiddenFrames = _leftRenderer.PresentedFrames;
+            var rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Sibling rendering during collapse");
+            VisibilityCheck("ancestor-collapse-stops-native-frames", !_left.IsPresentationActive &&
+                _leftRenderer.PresentedFrames == hiddenFrames && !_left.EnsureSurface());
+
+            _leftSlot.Visibility = Visibility.Visible;
+            await WaitForVisibilityAsync(() => _left.IsPresentationActive && _leftRenderer.PresentedFrames > hiddenFrames, "Ancestor expansion redraw");
+            rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Stopped animation observation");
+            VisibilityCheck("expansion-redraws-without-restarting-animation", !_leftRenderer.RequiresContinuousFrames &&
+                ReferenceEquals(session, _left.Session));
+
+            _leftRenderer.SetContinuousFrames(true);
+            suspensions = _leftSuspensions;
+            var leftFrames = _leftRenderer.PresentedFrames;
+            _rightSlot.Visibility = Visibility.Collapsed;
+            await WaitForVisibilityAsync(() => !_right.IsPresentationActive && _leftRenderer.PresentedFrames >= leftFrames + 3, "Independent sibling collapse");
+            VisibilityCheck("sibling-collapse-keeps-preview-active", _left.IsPresentationActive && _leftSuspensions == suspensions);
+            _rightSlot.Visibility = Visibility.Visible;
+            rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Sibling expansion");
+
+            leftFrames = _leftRenderer.PresentedFrames;
+            _leftSlot.Visibility = Visibility.Collapsed;
+            _leftSlot.Visibility = Visibility.Visible;
+            await WaitForVisibilityAsync(() => _leftRenderer.PresentedFrames >= leftFrames + 3, "Same-dispatch visibility coalescing");
+            VisibilityCheck("same-dispatch-hide-show-keeps-animation", _leftSuspensions == suspensions && _leftRenderer.RequiresContinuousFrames);
+
+            _left.SetPresentationActive(false);
+            suspensions = _leftSuspensions;
+            leftFrames = _leftRenderer.PresentedFrames;
+            _leftSlot.Visibility = Visibility.Collapsed;
+            rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Explicit inactivity while collapsed");
+            _leftSlot.Visibility = Visibility.Visible;
+            rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Expansion under explicit inactivity");
+            VisibilityCheck("explicit-inactivity-survives-expansion", !_left.IsPresentationActive &&
+                _leftRenderer.PresentedFrames == leftFrames && _leftSuspensions == suspensions);
+            _left.SetPresentationActive(true);
+            await WaitForVisibilityAsync(() => _left.IsPresentationActive && _leftRenderer.PresentedFrames > leftFrames, "Explicit presentation reactivation");
+
+            _leftSlot.Content = null;
+            await WaitForVisibilityAsync(() => !_left.IsMounted && _left.Session?.Surface is null, "Unmount surface retirement");
+            leftFrames = _leftRenderer.PresentedFrames;
+            _leftSlot.Content = _left;
+            await WaitForVisibilityAsync(() => _left.IsMounted && _left.IsPresentationActive && _leftRenderer.PresentedFrames > leftFrames, "Retained viewport remount");
+            VisibilityCheck("remount-retains-renderer-and-device", ReferenceEquals(session, _left.Session) &&
+                _graphics.DeviceIdentity == device && !_leftRenderer.RequiresContinuousFrames);
+
+            _leftSlot.Visibility = Visibility.Collapsed;
+            _left.Dispose();
+            suspensions = _leftSuspensions;
+            leftFrames = _leftRenderer.PresentedFrames;
+            _leftSlot.Content = null;
+            _leftSlot.Visibility = Visibility.Visible;
+            _leftSlot.Content = _left;
+            rightFrames = _rightRenderer.PresentedFrames;
+            await WaitForVisibilityAsync(() => _rightRenderer.PresentedFrames >= rightFrames + 3, "Disposed callback retirement");
+            VisibilityCheck("disposed-viewport-rejects-queued-visibility-and-remount", !_left.IsMounted && !_left.IsPresentationActive &&
+                _leftRenderer.PresentedFrames == leftFrames && _leftSuspensions == suspensions && _graphics.LeaseCount == 1);
+            _leftSlot.Content = null;
+            _replacementRenderer = new("replacement", new Color4(0.1f, 0.5f, 0.15f, 1f), _trace);
+            _replacement = new NativeViewport();
+            Configure(_replacement, _replacementRenderer, "Replacement");
+            _leftSlot.Content = _replacement;
+            await WaitForVisibilityAsync(() => _replacementRenderer.PresentedFrames >= 3, "Replacement native viewport");
+            VisibilityCheck("replacement-uses-retained-graphics", _replacement.IsPresentationActive && _graphics.DeviceIdentity == device && _graphics.LeaseCount == 2);
+            _visibilityCompleted = true;
+            _trace.Write("visibility-completed", new JsonObject { ["checks"] = _visibilityChecks, ["failures"] = _failures });
+        }
+        catch (Exception failure) { ReportFailure(failure); }
+    }
+
+    /// <summary>Models the existing scene controller's animation stop when its viewport reports effective departure.</summary>
+    /// <param name="sender">The left viewport whose ancestor visibility is exercised.</param>
+    /// <param name="args">The actual shared suspension notification.</param>
+    private void OnLeftPresentationSuspended(object? sender, EventArgs args)
+    {
+        _leftSuspensions++;
+        _leftRenderer.SetContinuousFrames(false);
+    }
+
+    /// <summary>Checks the real image group peer and its native zoom and scroll peers without decoding an image.</summary>
+    private void CheckImagePeer()
+    {
+        var peer = FrameworkElementAutomationPeer.FromElement(_image!) ?? FrameworkElementAutomationPeer.CreatePeerForElement(_image!);
+        VisibilityCheck("image-preview-accessible-group", peer is not null && peer.GetAutomationControlType() == AutomationControlType.Group &&
+            peer.GetAutomationId() == "NativeViewportProbe.Image" && peer.GetName() == "Shared image preview");
+        var identities = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<AutomationPeer>();
+        pending.Push(peer!);
+        while (pending.TryPop(out var current))
+        {
+            identities.Add(current.GetAutomationId());
+            if (current.GetChildren() is { } children)
+                foreach (var child in children) pending.Push(child);
+        }
+        VisibilityCheck("image-preview-native-descendants", identities.Contains("Image.ZoomMode") && identities.Contains("Image.Viewport"));
+    }
+
+    /// <summary>Waits for real native progress while retaining bounded failure rather than manufacturing completion.</summary>
+    /// <param name="ready">Read-only observation of native or mounted state.</param>
+    /// <param name="description">Required state retained in failure evidence.</param>
+    /// <returns>Completion when the state is observed.</returns>
+    private async Task WaitForVisibilityAsync(Func<bool> ready, string description)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (!ready())
+        {
+            if (_failures > 0 || _trace.FailureCount > 0) throw new InvalidOperationException("An earlier native probe operation failed.");
+            if (elapsed.Elapsed > TimeSpan.FromSeconds(10)) throw new TimeoutException(description);
+            await Task.Delay(25, _visibilityCancellation!.Token);
+        }
+    }
+
+    /// <summary>Records and enforces one actual visibility, native ownership or accessibility invariant.</summary>
+    /// <param name="name">Stable invariant identifier.</param>
+    /// <param name="passed">Whether the actual state satisfies the invariant.</param>
+    private void VisibilityCheck(string name, bool passed)
+    {
+        _visibilityChecks++;
+        _trace.Write("visibility-check", new JsonObject { ["name"] = name, ["passed"] = passed, ["leftSuspensions"] = _leftSuspensions });
+        if (!passed) throw new InvalidOperationException("Native viewport visibility check failed: " + name);
     }
 
     /// <summary>Keeps every unexpected command, native or cleanup failure visible to the gate.</summary>
@@ -246,15 +414,18 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
 
     /// <summary>Retires every initial/replacement host before disposing the window's retained native graphics owner.</summary>
     /// <returns>Completed cleanup, or retained owner failures observed by WindowLifetime.</returns>
-    private Task ReleaseOwnersAsync()
+    private async Task ReleaseOwnersAsync()
     {
+        _visibilityCancellation?.Cancel();
+        if (_visibilityRun is not null) await _visibilityRun;
         _trace.Write("shutdown-begin", new JsonObject { ["mountedRoot"] = _root.XamlRoot is not null });
+        _left.PresentationSuspended -= OnLeftPresentationSuspended;
         _cleanup.Dispose();
         _left.Failed -= OnViewportFailed;
         _right.Failed -= OnViewportFailed;
         if (_replacement is not null) _replacement.Failed -= OnViewportFailed;
         _trace.Write("shutdown-released", new JsonObject { ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.DeviceIdentity });
-        return Task.CompletedTask;
+        _visibilityCancellation?.Dispose();
     }
 
     /// <summary>Records actual native closure after mounted staged cleanup.</summary>
@@ -264,7 +435,8 @@ internal sealed class NativeViewportLifecycleProbeWindow : Window, IAsyncDisposa
     {
         Closed -= OnClosed;
         _trace.Write("closed", new JsonObject
-        { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount, ["expectedAbandons"] = _expectedAbandons });
+        { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount, ["expectedAbandons"] = _expectedAbandons,
+            ["visibilityOnly"] = _visibilityOnly, ["visibilityCompleted"] = _visibilityCompleted, ["visibilityChecks"] = _visibilityChecks });
         _trace.Dispose();
     }
 

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -21,6 +22,10 @@ namespace Slfx77.Multitool.WinUI.Images;
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class ImagePreviewControl : UserControl
 {
+    /// <summary>Exposes the host's automation identity while preserving the native image-control descendants.</summary>
+    /// <returns>An accessible group for the existing preview, without another image or interaction owner.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer() => new ImagePreviewControlAutomationPeer(this);
+
     private LocalizationController? _localization;
     private XamlRoot? _observedRoot;
     private string? _placeholderKey;

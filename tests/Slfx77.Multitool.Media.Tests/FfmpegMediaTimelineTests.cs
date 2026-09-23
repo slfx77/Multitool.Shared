@@ -17,7 +17,7 @@ public sealed class FfmpegMediaTimelineTests
               {"index":1,"codec_type":"audio","codec_name":"pcm_s16le","sample_rate":"8000","channels":1,
                "time_base":"1/8000","start_pts":20000,"duration_ts":2000,"start_time":"2.500"}],
              "format":{"start_time":"2.000","duration":"2.750"}}
-            """u8.ToArray());
+            """u8.ToArray(), TestContext.Current.CancellationToken);
         var video = new FfmpegAdmittedTrack(probe.Tracks[0],
             new FfmpegFrameHashHeader(1, 1000, "video", "rawvideo", 4, 4, null, null, null, null), TimeSpan.FromSeconds(2), null);
         var audio = new FfmpegAdmittedTrack(probe.Tracks[1],

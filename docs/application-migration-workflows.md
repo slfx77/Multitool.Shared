@@ -9,7 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `35b5af6cce6d755e0ada032eef6031d252a2e36e` pins Shared
+Latest AWE `94b36a849e9eea8d3f1893d948e3773e2b3f5f5b` pins Shared
+`e4f55f4223e57c233c3960a6b3c2f3195ee46c5c`. Models thumbnails admit the authored default
+through the same explicit-scene gates used by native preview; all source scenes,
+original GLB bytes and unsupported-content diagnostics remain. Capture and cache
+identity retain that ordinal. Shared owns common capture-state/renderer invalidation;
+AWE's recipe v11 retains source, companion and custom portrait semantics.
+
+Shared's 58 focused checks and AWE's 41 consumer checks pass; one explicit corpus
+idle case was excluded. Both portable builds and the exact-pin Release GUI build
+pass, with no changed-file diagnostics. Actual multi-scene thumbnail artwork,
+broader portrait/equipment and GUI/release acceptance remain open. Files, receipts,
+warning counts and exact evidence boundaries are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `35b5af6cce6d755e0ada032eef6031d252a2e36e` pins Shared
 `33727ff166afe4901a7b0e73e16e85081205af9c`. Its existing native Models/Levels
 presenter now uses Shared renderer-aware inspection without an application
 picker copy. Picks retain actual cutout, sampler/mip/UV, sidedness and wireframe

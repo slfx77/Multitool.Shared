@@ -24,7 +24,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: native renderer-aware inspection
+## Current checkpoint: authored-scene thumbnails and native cache identity
+
+Shared runtime `07c8005`, final `e4f55f4223e57c233c3960a6b3c2f3195ee46c5c`; AWE
+`94b36a849e9eea8d3f1893d948e3773e2b3f5f5b` pins that exact Shared commit. Both implementation
+checkouts are committed and clean; all jobs are terminal. No BMT files or pins changed.
+
+AWE model thumbnails now use the existing explicit-scene admission path: original
+scene zero for application model documents, or the authored default for imported GLB.
+The complete source document stays retained; no scene union, alternate-scene fallback
+or interchange round trip is introduced. Empty defaults and unsupported source/material
+behavior remain explicit limitations. The exact selected ordinal flows into capture,
+source leases and the application cache recipe (v11). Original GLB export bytes and
+existing registered idle/portrait framing remain intact.
+
+Shared's existing native thumbnail producer now owns renderer revision v2 and cache
+identity for the full camera basis/lens, dimensions, lighting, alpha, animation clock,
+ordered layers and framing options. Adapters still identify source/companion bytes,
+selected scene, resolved appearance/seed and custom framing semantics. Callback code
+is never invoked for identity. Oversized layer identities disable persistence instead
+of truncating it. Allocation budgets do not alter pixel identity. Existing bounded
+workers, source retirement and the 512 MiB per-application disk budget remain unchanged;
+old entries age out under the existing cache policy.
+
+Changed Shared files: Direct3D12 `Scenes/NativeSceneThumbnailProducer.cs`, new
+`NativeSceneThumbnailIdentity.cs`, its portable tests and test-project source link.
+AWE files: `App/Helpers/ModelThumbnailSource.cs`, new portable
+`Core/Formats/Mesh/Conversion/NativeModelThumbnailAdmission.cs`, matching tests and
+the exact Shared pin. No Core/Models, Media/Models, renderer shaders, Playback or
+validator changes are included.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Source and result |
+| --- | --- |
+| `DefaultSceneThumbnailNativeBuild01` | `07c8005`: build passes; one new test-cleanup warning is repaired in `e4f55f4` by validating the owned path before entering cleanup. Runtime behavior is unchanged. |
+| `DefaultSceneThumbnailNativeBuild02` / `DefaultSceneThumbnailNativeTests01` | `e4f55f4`: build passes with 27 existing warnings, zero errors and no changed-file warning. All 58 cache/capture-request checks pass, including 40 new identity cases and a real old-v1 disk entry miss. |
+| `DefaultSceneThumbnailAweBuild01` / `DefaultSceneThumbnailAweTests01` | AWE `94b36a8` / Shared `e4f55f4`: portable build passes with 52 existing warnings, zero errors and no changed-file warning. 41 tests pass, including 12 new admission cases; one explicit private-corpus idle test is excluded by the default run. Multi-scene bounds, empty-default rejection, original GLB bytes and cancellation pass. |
+| `DefaultSceneThumbnailAweGuiBuild01` | Same committed consumer/pin: Release GUI build passes with 18 existing warnings and zero errors; no changed-file warning. |
+
+All runs use locked restore where applicable and the default 4 GiB admission.
+No GUI window or GPU probe was launched for this source-admission/cache change.
+Actual multi-scene thumbnail artwork, the excluded corpus case, broader portrait
+appearance/equipment (TB4), GUI/DPI and release/platform acceptance remain open.
+Shared implementation and AWE integration are complete for this increment; the
+full six-milestone program remains incomplete.
+
+## Previous checkpoint: native renderer-aware inspection
 
 Shared implementation `da115e483f873b2882737153e079a3d0fae11a51`, shader repair
 `33727ff166afe4901a7b0e73e16e85081205af9c`; AWE `35b5af6cce6d755e0ada032eef6031d252a2e36e`
@@ -1818,8 +1864,10 @@ scene replacement/layer and Archive picker/export/source-switch interaction.
 Continue AWE's remaining native/domain integration and input ownership work.
 The shared validator extraction and process follow-up are integrated in `b03b516`;
 132 C# checks and 44 Python checks pass. BMT adoption remains its own deliberate
-pin change. Texture-alpha-aware picking and authored-scene-aware thumbnail admission
-remain outstanding; the transform work above does not close those separate gaps.
+pin change. Native texture-alpha-aware picking is now integrated at `33727ff`;
+its physical interaction, cancellation and terrain acceptance remains open.
+Authored-default-scene thumbnails and Shared capture-state cache identity are integrated
+at AWE `94b36a8` / Shared `e4f55f4`; consumer artwork acceptance remains open.
 OMT recovery, script input and merged TSV streaming are implemented; their earlier
 next-work entries were corrected against source on September 23.
 `SceneComposition.Compose` now uses retained file ranges and bounded metadata,

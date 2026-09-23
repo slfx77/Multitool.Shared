@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `33727ff`, AWE clean `35b5af6` / exact pin `33727ff`; native raster inspection integrated, 122 focused portable checks and 13 native cases / 18 GPU queries pass. Exact-pin Release GUI build passes; all jobs terminal. Physical click/drag/DPI, post-submit cancellation, terrain policy, broader fidelity and release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `e4f55f4`, AWE clean `94b36a8` / exact pin `e4f55f4`; authored-default-scene thumbnails and central native cache identity integrated. 58 Shared and 41 AWE focused tests pass; one explicit corpus case excluded. Exact-pin Release GUI build passes; all jobs terminal. Consumer artwork, broader fidelity and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Authored-scene thumbnails and native cache identity are integrated:** Shared
+  runtime `07c8005`, final `e4f55f4`; AWE `94b36a8` / exact pin `e4f55f4`, both clean.
+  Direct3D12 `Scenes/NativeSceneThumbnailProducer` now owns renderer revision v2
+  and bounded common capture-state identity through `NativeSceneThumbnailIdentity`.
+  Camera/lens, lighting, alpha, time, ordered layers and framing options invalidate
+  persisted artwork; source/companion, selected-scene and custom framing semantics
+  remain adapter-owned. Existing cache quotas, workers and ownership are unchanged.
+  AWE model thumbnails explicitly admit the authored default while retaining all
+  source scenes and original GLB bytes; empty/unsupported defaults remain diagnostic.
+  All 58 Shared and 41 AWE focused checks pass; one explicit corpus idle case is
+  excluded. Final portable and exact-pin Release GUI builds pass, with no changed-file
+  diagnostics. All jobs are terminal under default 4 GiB admission. Actual multi-scene
+  artwork, broader portraits/TB4, GUI/DPI and release gates remain open. No BMT,
+  Core/Models, Media/Models, shader, validator or Playback change. These thumbnail
+  paths are released for deliberate adoption; no BMT pin change is required.
+  Exact files and receipts are in WORKING-STATE.md.
 
 - **Native raster inspection is integrated:** Shared implementation `da115e4`,
   final shader repair `33727ff`; AWE `35b5af6` / exact pin `33727ff`, both clean.

@@ -16,6 +16,18 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `e4f55f4` centralizes native thumbnail renderer revision and fixed
+capture-state cache identity in the existing producer. All consumers get camera,
+lighting, animation, alpha and framing invalidation; application adapters retain
+source/companion/scene/custom-recipe identity. Large identities skip persistence
+without truncation, and the existing 512 MiB application disk budget remains.
+AWE `94b36a8` adopts the exact pin and explicitly admits authored default scenes
+for thumbnails, retaining original source content and strict native fidelity gates.
+All 58 Shared and 41 AWE focused checks pass; one explicit corpus test is excluded.
+The exact-pin Release GUI build passes. Actual multi-scene artwork and broader
+portrait/GUI/release acceptance remain open; TB4 is incomplete. Exact files and
+receipts are in [WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `33727ff166afe4901a7b0e73e16e85081205af9c` implements renderer-aware
 inspection through the retained scene renderer. Fixed bounded integer/depth
 queries use actual materials, sampling and rasterization, return original

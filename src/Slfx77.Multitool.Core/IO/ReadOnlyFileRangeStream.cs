@@ -17,6 +17,7 @@ public sealed class ReadOnlyFileRangeStream : Stream
     private readonly long _length;
     private long _position;
     private bool _disposed;
+    private Action? _releaseRead;
 
     /// <summary>Validates a nonnegative range against the existing handle without changing its file position.</summary>
     /// <param name="borrowedHandle">An open readable file handle that remains caller-owned.</param>
@@ -49,6 +50,17 @@ public sealed class ReadOnlyFileRangeStream : Stream
         _handle = borrowedHandle;
         _offset = offset;
         _length = length;
+    }
+
+    /// <summary>Constructs a range that releases an owning source's read admission when this cursor closes.</summary>
+    /// <param name="borrowedHandle">The handle retained by the source admission.</param>
+    /// <param name="offset">The first source-relative byte.</param>
+    /// <param name="length">The bounded byte count.</param>
+    /// <param name="releaseRead">Release callback transferred only after successful construction.</param>
+    internal ReadOnlyFileRangeStream(SafeFileHandle borrowedHandle, long offset, long length, Action releaseRead)
+        : this(borrowedHandle, offset, length)
+    {
+        _releaseRead = releaseRead;
     }
 
     /// <summary>Gets whether this cursor remains available for reads; the caller still owns handle lifetime.</summary>
@@ -232,13 +244,17 @@ public sealed class ReadOnlyFileRangeStream : Stream
     public override void Write(byte[] buffer, int offset, int count) =>
         throw new NotSupportedException("The byte range is read-only.");
 
-    /// <summary>Closes only this cursor, leaving the caller's file handle and sibling streams available.</summary>
+    /// <summary>Closes this cursor and releases any source admission; directly borrowed handles remain caller-owned.</summary>
     /// <param name="disposing">Whether explicit managed disposal was requested.</param>
     /// <remarks>The caller must await any outstanding read before disposal and source-lease release.</remarks>
     protected override void Dispose(bool disposing)
     {
         _disposed = true;
-        base.Dispose(disposing);
+        try { base.Dispose(disposing); }
+        finally
+        {
+            if (disposing) Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
+        }
     }
 
     /// <summary>Rejects operations after this local cursor is disposed without inspecting source ownership.</summary>

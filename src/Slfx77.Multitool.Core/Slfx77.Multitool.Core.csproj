@@ -8,6 +8,10 @@
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="IO/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/IO/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/IO/%(Filename)%(Extension)" />
     <None Update="Browsing/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Browsing/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

@@ -27,7 +27,7 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
     /// <summary>Takes the retained immutable input before native initialization, including its failure path.</summary>
     internal MfPcmDecoder(IAsyncDisposable inputOwner) => _inputOwner = inputOwner;
 
-    /// <summary>The actual source descriptor selected through its identifier rather than its list position.</summary>
+    /// <summary>The actual source descriptor bound from the complete native playback catalog without ID or index arithmetic.</summary>
     internal NativeFilePcmTrack Track => _track ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
     /// <inheritdoc />
@@ -37,7 +37,7 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
     public DecodedMediaTrackSelection Selection => _selection ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
     /// <summary>Opens on an initialized COM thread and validates stream identity before enabling PCM conversion.</summary>
-    internal void Open(string path, DecodedMediaTrack selected, CancellationToken token)
+    internal void Open(string path, DecodedMediaTrack selected, IReadOnlyList<DecodedMediaTrack> nativeAudioTracks, CancellationToken token)
     {
         using var apartment = new MfComApartment();
         token.ThrowIfCancellationRequested();
@@ -51,7 +51,7 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder
         }
         token.ThrowIfCancellationRequested();
         var tracks = MfPcmTrackCatalog.Read(_source, out var duration);
-        try { _track = MfPcmTrackCatalog.Resolve(tracks, selected); }
+        try { _track = NativePcmTrackBinding.Resolve(nativeAudioTracks, tracks, selected.Id); }
         catch (NotSupportedException error) { error.Data["NativeFilePcmSource.SourceTracks"] = tracks; throw; }
         if (Track.SampleRate is not > 0 || Track.Channels is not > 0 or > AudioWaveformEnvelope.MaximumChannels)
             throw new NotSupportedException("The selected native source does not declare a supported fixed PCM geometry.");

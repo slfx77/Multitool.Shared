@@ -144,7 +144,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _nativePcmDiagnosticOwner = new MediaInputOwner(File.Open(_nativePath, FileMode.Open, FileAccess.Read, FileShare.Read));
         try
         {
-            _nativePcmDiagnosticOwner = await NativeFilePcmSource.OpenAsync(_nativePath, english, _nativePcmDiagnosticOwner, _shutdown.Token);
+            _nativePcmDiagnosticOwner = await NativeFilePcmSource.OpenAsync(_nativePath, english, tracks, _nativePcmDiagnosticOwner, _shutdown.Token);
             await _nativePcmDiagnosticOwner.DisposeAsync();
             _nativePcmDiagnosticOwner = null;
         }

@@ -54,36 +54,6 @@ internal static class MfPcmTrackCatalog
         catch (COMException error) when (error.HResult == unchecked((int)0xC00D36E6)) { return null; }
     }
 
-    /// <summary>Requires one exact source identifier and corroborates known format and language metadata.</summary>
-    internal static NativeFilePcmTrack Resolve(IReadOnlyList<NativeFilePcmTrack> tracks, DecodedMediaTrack selected)
-    {
-        var matches = tracks.Where(track => string.Equals(track.NativeId, selected.NativeId, StringComparison.Ordinal)).ToArray();
-        if (matches.Length != 1)
-            throw new NotSupportedException("The selected native audio identifier does not resolve to one Media Foundation source stream.");
-        var result = matches[0];
-        if (!string.IsNullOrWhiteSpace(selected.Language) && !EquivalentLanguage(selected.Language, result.Language))
-            throw new NotSupportedException("The selected audio language does not match its Media Foundation source identifier.");
-        if (selected.Audio is { } expected &&
-            (result.SampleRate != expected.SampleRate || result.Channels != expected.Channels))
-            throw new NotSupportedException("The selected audio format does not match its Media Foundation source identifier.");
-        return result;
-    }
-
-    /// <summary>Compares ISO language aliases only after identity resolution; language never chooses a stream.</summary>
-    private static bool EquivalentLanguage(string expected, string? actual)
-    {
-        if (string.IsNullOrWhiteSpace(actual)) return false;
-        if (string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase)) return true;
-        return string.Equals(LanguageCode(expected), LanguageCode(actual), StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>Converts recognized culture language codes to ISO 639-2, retaining unknown identifiers unchanged.</summary>
-    private static string LanguageCode(string language)
-    {
-        try { return CultureInfo.GetCultureInfo(language).ThreeLetterISOLanguageName; }
-        catch (CultureNotFoundException) { return language; }
-    }
-
     /// <summary>Preserves absent language explicitly while propagating operational attribute errors.</summary>
     private static string? ReadLanguage(nint attributes)
     {

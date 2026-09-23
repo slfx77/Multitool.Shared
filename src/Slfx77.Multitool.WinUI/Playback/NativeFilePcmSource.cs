@@ -18,7 +18,7 @@ public sealed class NativeFilePcmSource : IAudioSource
         SourceTrack = track;
     }
 
-    /// <summary>The actual Media Foundation source descriptor matched by identifier and corroborating metadata.</summary>
+    /// <summary>The actual Media Foundation source descriptor bound through complete, unambiguous catalog correspondence.</summary>
     public NativeFilePcmTrack SourceTrack { get; }
 
     /// <inheritdoc />
@@ -30,16 +30,17 @@ public sealed class NativeFilePcmSource : IAudioSource
 
     /// <summary>Opens an independent native reader while retaining the exact prepared file and its source prerequisites.</summary>
     /// <param name="preparedPath">Fully qualified path to immutable prepared bytes, not a network URL.</param>
-    /// <param name="selectedAudio">Selected audio with its actual native ID and optional original language/PCM metadata.</param>
+    /// <param name="selectedAudio">Selected audio occurrence from the complete Windows playback catalog.</param>
+    /// <param name="nativeCatalog">Complete playback catalog over these same immutable bytes; independent reader IDs are bound explicitly.</param>
     /// <param name="inputOwner">Ownership transfers at entry and includes preparation failure and cancellation.</param>
     /// <param name="cancellationToken">Cancels preparation or later caller reads; opening is drained before failure returns.</param>
     /// <returns>An independently owned PCM cursor whose frame count uses the native declared duration, or remains unknown.</returns>
-    /// <exception cref="NotSupportedException">The identifier is missing/ambiguous, metadata disagrees, or Windows cannot negotiate PCM.</exception>
+    /// <exception cref="NotSupportedException">Catalog correspondence is incomplete or ambiguous, metadata disagrees, or Windows cannot negotiate PCM.</exception>
     /// <remarks>A cleanup failure preserves the original exception and attaches the retained owner as
     /// Data["NativeFilePcmSource.Retirement"] and the cleanup exception as Data["NativeFilePcmSource.CleanupFailure"].
     /// Identity failures also include immutable descriptor evidence in Data["NativeFilePcmSource.SourceTracks"].</remarks>
     public static async ValueTask<IAudioSource> OpenAsync(string preparedPath, DecodedMediaTrack selectedAudio,
-        IAsyncDisposable inputOwner, CancellationToken cancellationToken = default)
+        IReadOnlyList<DecodedMediaTrack> nativeCatalog, IAsyncDisposable inputOwner, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
         var decoder = new MfPcmDecoder(inputOwner);
@@ -48,13 +49,15 @@ public sealed class NativeFilePcmSource : IAudioSource
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
             ArgumentNullException.ThrowIfNull(selectedAudio);
+            ArgumentNullException.ThrowIfNull(nativeCatalog);
+            var audioCatalog = nativeCatalog.Where(track => track.Kind == DecodedMediaKind.Audio).ToArray();
             if (!Path.IsPathFullyQualified(preparedPath))
                 throw new ArgumentException("Native PCM input requires a fully qualified immutable file path.", nameof(preparedPath));
             if (selectedAudio.Kind != DecodedMediaKind.Audio || string.IsNullOrWhiteSpace(selectedAudio.NativeId))
                 throw new NotSupportedException("The selected native audio occurrence has no usable source identifier.");
             cancellationToken.ThrowIfCancellationRequested();
             // Local source resolution is synchronous. Never cancel its Task while Windows still owns the file.
-            await Task.Run(() => decoder.Open(preparedPath, selectedAudio, cancellationToken), CancellationToken.None).ConfigureAwait(false);
+            await Task.Run(() => decoder.Open(preparedPath, selectedAudio, audioCatalog, cancellationToken), CancellationToken.None).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             var session = new DecodedMediaSession(decoder);
             retirement = session;

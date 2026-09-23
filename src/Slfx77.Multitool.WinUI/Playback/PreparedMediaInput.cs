@@ -26,7 +26,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private IDecodedMediaSession? _decodedSession;
     private Func<CancellationToken, ValueTask<IDecodedMediaSession>>? _openDecodedWaveform;
     private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _decodedWaveformCache;
-    private Func<DecodedMediaTrack, CancellationToken, ValueTask<IAudioSource>>? _openNativeWaveform;
+    private Func<DecodedMediaTrack, IReadOnlyList<DecodedMediaTrack>, CancellationToken, ValueTask<IAudioSource>>? _openNativeWaveform;
     private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _nativeWaveformCache;
 
     /// <summary>Takes ownership of an already prepared source and a copy of its ordered retention list.</summary>
@@ -252,13 +252,13 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     internal bool HasNativeWaveformSource => _openNativeWaveform is not null;
 
     /// <summary>Registers optional independent PCM decoding keyed by the actual selected native track.</summary>
-    /// <param name="openSource">Returns an owning cursor over the same retained bytes and exact source stream identity.</param>
+    /// <param name="openSource">Returns an owning cursor over the same retained bytes, given the selected occurrence and complete native catalog for explicit source binding.</param>
     /// <param name="createCache">Optional complete track/decoder/input identity; no native item or temporary-path key is synthesized.</param>
     /// <returns>This input, with no file access or decoding performed during registration.</returns>
     /// <remarks>The catalog supplies track identity after opening. A native-to-decoded fallback establishes its
     /// own factory instead of copying a source-reader factory bound to the retired native input.</remarks>
     public PreparedMediaInput WithNativeWaveformSource(
-        Func<DecodedMediaTrack, CancellationToken, ValueTask<IAudioSource>> openSource,
+        Func<DecodedMediaTrack, IReadOnlyList<DecodedMediaTrack>, CancellationToken, ValueTask<IAudioSource>> openSource,
         Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? createCache = null)
     {
         ArgumentNullException.ThrowIfNull(openSource);
@@ -277,7 +277,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     }
 
     /// <summary>Snapshots a current supported native audio occurrence without borrowing the native player or its clock.</summary>
-    internal void SelectNativeWaveform(DecodedMediaTrack? selected)
+    internal void SelectNativeWaveform(DecodedMediaTrack? selected, IReadOnlyList<DecodedMediaTrack> catalog)
     {
         lock (_retirementGate)
         {
@@ -285,7 +285,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             if (_openNativeWaveform is not { } openSource) return;
             if (selected is not { Kind: DecodedMediaKind.Audio, IsSupported: true }) selected = null;
             var cache = selected is null ? null : _nativeWaveformCache?.Invoke(selected);
-            OpenWaveformSource = selected is null ? null : token => openSource(selected, token);
+            var tracks = catalog.ToArray();
+            OpenWaveformSource = selected is null ? null : token => openSource(selected, tracks, token);
             WaveformCache = cache;
         }
     }

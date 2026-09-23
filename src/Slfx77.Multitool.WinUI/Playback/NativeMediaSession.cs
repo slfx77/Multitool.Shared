@@ -181,7 +181,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             var selected = _trackSnapshot?.Tracks.SingleOrDefault(track => track.Id == audioId);
-            input.SelectNativeWaveform(selected);
+            input.SelectNativeWaveform(selected, _trackSnapshot!.Tracks);
             _waveformTrackId = audioId;
             StartWaveform(version, _sourceLifetime);
         }

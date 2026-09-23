@@ -48,8 +48,8 @@ public static class WindowsFirstMediaInput
             retained = native;
             native.MediaMetadata = metadata;
             native.EnableFallback(input, sharedOwner, fallback);
-            native.WithNativeWaveformSource((track, token) =>
-                NativeFilePcmSource.OpenAsync(input.PreparedPath, track, sharedOwner.AcquireLease(), token));
+            native.WithNativeWaveformSource((track, catalog, token) =>
+                NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog, sharedOwner.AcquireLease(), token));
             retained = null;
             return native;
         }

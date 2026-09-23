@@ -24,35 +24,61 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: gallery checks and AWE Gen4 (handoff snapshot)
+## Current checkpoint: Gen4 browser, gallery checks and decoded playback
 
-The [consolidated handoff](docs/foundation-handoff-2026-09-22.md) records the current
-files, original planning inputs, all M1–M6/TB1–TB6 statuses and later support work.
-This September 22 evening refresh changes documentation only.
+Shared implementation is clean at `341057c5d94616ee20241e200815d63a550ed82c` in
+`.worktrees/media-process-v1`. AWE is clean at
+`155d596d8acbb43b8c09abd09ae6a7fffde33904` in the existing integration checkout,
+pinning that exact Shared commit. Main's handoff remains the dated earlier
+snapshot; this section supersedes its unfinished gallery/Gen4 and pending merge status.
 
-Shared implementation is clean at `53851fdd61c1714ae52894d63dfcbfa785fd1224` in
-`.worktrees/media-process-v1`. Three commits replace gallery checkbox feedback
-with explicit activation and correct mixed-group/List behavior. The exact-source
-`GalleryCheckBuild03` passes; earlier native probes failed and the final native
-probe is still pending. A normal probe process exit is not a passing assertion.
+AWE `d810684` adopts the shared search/filter toolbar for Gen4, preserves logical
+selection while rows are hidden, and retains complete-catalog exports. Its portable
+catalog and single parser now use borrowed seekable streams, bounded reads and
+cancellation in browser, CLI and grid export. Metadata, offsets, Windows-1252,
+incomplete-file behavior and output conventions are preserved. `80be0b4` transfers
+the source lease to the existing owned export job and supplies source cancellation;
+rejected admission releases the caller's lease. Parsed objects and grids remain
+content-sized; this does not freeze unopened loose-file bytes across a batch.
 
-AWE remains at `d91d829`, pinning `95852ac3`, with fifteen uncommitted Gen4 paths:
-shared browser/search and retained selection, bounded stream parsing/catalog
-preparation, GUI/CLI export callers and synthetic tests. They are listed in the
-handoff and have not yet been built or tested. Preserve this source; checkpoint
-and validate the existing increment before beginning another migration.
+Sixty-four focused Gen4 cases pass, including the external Nighty Nightmare corpus
+and CLI output/identity/error checks. Eight new fixture warnings were corrected;
+the final 34 affected fixture/CLI cases pass with no skips. The final portable
+build passes with 27 scoped warnings (existing diagnostics plus unavailable NuGet
+vulnerability-feed checks). AWE's SDK-required implicit ILLink 10.0.12 lock repair
+is isolated at `5e8daf5`; other dependencies were unchanged. The final exact-pin
+Windows GUI build `Gen4BrowserAweGui02` passes with 46 scoped warnings: twelve AWE,
+17 imported SharpGLTF, nine Shared and eight vulnerability-feed failures. None
+remain in the changed Gen4 files. No build, test or probe remains active.
 
-BMT is independently at `75d7ee8f` (handoff after implementation `29d4c2a8`),
-pinning Shared `71e738cf`. Its accepted caption fix, FLC Stage A and decoded
-end-of-stream repair supersede older pending-work descriptions. Foundation still
-owes integration of the end-of-stream branch. BMT owns announced native video
-scaling/Filtering work in Shared playback; read the live mailbox before edits.
-Its memory-pressure crash prompted default 4 GiB admission and one build at a time.
+Shared gallery checks now use one-way display state and explicit activation in
+all three templates. Native checks pass 21/21 at both `53851fd` and final `341057c`,
+covering List/Thumbnail modes, mixed groups, notification feedback, retained
+preview focus, rejection, replacement and disposal. The fixture's new ownership
+warning was fixed by exposing its cleanup through the application's existing
+async disposal contract; its final build passes with 39 scoped warnings.
 
-The prior gallery build reached its terminal result; no build/test/probe was
-launched for this documentation refresh. No application source or pin was changed.
-Neversoft/OTV retain their listed checkpoints. Release and broader interaction,
-corpus and platform gates remain open.
+BMT's submitted end-of-stream fix `71e738cf` is merged at `de85b18` with its history
+preserved. Nineteen focused gate/job cases pass. The merged native playback probe
+passes all eleven assertions: seek/replay/pause, finite end, source replacement and
+retirement; each decoder disposes once with no subsequent calls. Its trace holds
+both track ends until the actual native clock reaches the three-second tail.
+Rendered pixel readback, measured A/V precision and broader codec parity remain
+explicit gaps. BMT's ongoing video scaling files and application pin remain its own.
+
+Receipts are under `TestOutput/archive-waveform-20260914/` in main:
+`Gen4BrowserAwe{Build01,Build02,Build03,Tests01,Tests02,Gui01,Gui02}`,
+`GalleryCheckNative{03,04}` and `DecodedEndMerge{CoreBuild01,CoreTests01,
+GalleryBuild01,GalleryBuild02,Native01}`. Build01 stopped at the stale SDK lock;
+earlier gallery Native01/02 failures are retained. Sources stayed frozen through
+terminal results; current runs use default 4 GiB admission and one build at a time.
+
+Interactive Gen4 filter/selection/localization/collapse acceptance remains open:
+a fresh computer-use initialization reports a missing native pipe. Native fixtures
+are actual control/player checks, not manual consumer interaction. Next AWE code
+work is the remaining Scenes export ownership and retained-input operation callers.
+All M1–M6/TB1–TB6, wider fidelity/corpus/platform and release gates remain active.
+No pushes, backups, new worktrees or payload copies.
 
 ## Preserved checkpoint: Scenes and Scripts browser adoption
 

@@ -16,6 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE `155d596` adopts Shared `341057c` and adds Gen4 shared search/category
+filtering, retained logical preview focus, bounded stream parsing in browser/CLI/
+export, and source ownership through export retirement. The common gallery check
+repair passes 21 native assertions. BMT's submitted decoded end-of-stream fix is
+merged into Shared and passes the existing native playback lifecycle probe; its
+separate scaling work remains BMT-owned. Gen4 passes 64 focused/corpus checks and
+34 final fixture/CLI checks; current consumer GUI validation is recorded in
+[WORKING-STATE.md](../WORKING-STATE.md). Interactive acceptance and the broader
+application gates remain open.
+
 AWE `d91d829` retains Shared `95852ac3` and adopts shared search/filter controls
 for Scenes and both Scripts lists. Visibility preserves logical preview focus,
 map/layer state and dialogue; reference navigation reveals hidden targets and
@@ -23,7 +33,7 @@ exports retain the complete catalog. Portable Scripts discovery, CLI and dialogu
 resolution now share bounded table decoding with same-pass original-byte hashing.
 Six Scenes and 30 Scripts checks pass; both Windows GUI builds retain the existing
 13 warnings. Interactive acceptance remains open. [WORKING-STATE.md](../WORKING-STATE.md)
-records exact source, receipts and next Gen4 browser/preparation work.
+records exact source and receipts; Gen4 subsequently advances in the checkpoint above.
 
 AWE `a80be03` pins Shared `95852ac3` for Levels search and checkbox category
 filters. The shared toolbar now supports lists without a thumbnail selector;

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `95852ac3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `d91d829`, Shared pin `95852ac3` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `341057c`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `155d596`, Shared pin `341057c` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,43 +22,36 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **Program handoff:** [September 22 consolidated handoff](docs/foundation-handoff-2026-09-22.md)
-  records exact checkouts/pins, completed slices, open M1–M6/TB1–TB6 work,
-  original notes and later operational tasks. Original input paths are recorded
-  alongside the current `Feedback/npc_thumbs.txt` and `BMT-NMT-AMT_Notes.txt`.
-  BMT's proposed Shared gallery one-way check binding is recorded as pending;
-  foundation has not edited that control or moved any consumer pin. Its route B
-  caption source and pending visual review remain Bethesda-owned.
-
-- **Scenes and Scripts integrated:** AWE `d91d829b17241fc4c5178ecfc33dc1107513f8e1`
-  is committed and clean, still pinning Shared `95852ac336161a5d93c903e596267fcec0a0955d`.
-  Existing `BrowserFilterToolbar`/`BrowserFilterController` APIs cover both panes;
-  no Shared source or BMT pin edit was needed.
-- Scenes (`97fdc9a`) binds original scene rows, preserves logical map/layer focus
-  through search and generation filters, and uses cancellable catalog enumeration.
-  Scripts (`ccb4d12`, fixture-only cleanup `d91d829`) retains file/item focus and
-  dialogue while filtering, reveals reference targets, and preserves full exports.
-  Its portable catalog, CLI and dialogue resolver use bounded table decoding and
-  original-byte hashing in one pass. Game formats remain application adapters.
-- Six Scenes and 30 Scripts cases pass without skips. Final locked portable and
-  GUI builds pass with 24/13 existing warnings; two new test-only suggestions were
-  fixed. Interactive lifecycle/localization remains open. [WORKING-STATE.md](WORKING-STATE.md)
-  has exact receipts. Next code work is Gen4 browser/search and bounded preparation.
-- Levels `95852ac3`, hierarchy/canvas `45a2483`, standalone framing `2362b49`,
-  persistent waveforms `c691930`, decoded media `fd4fc9a`, normal maps `c2bb244`
-  and thumbnail statistics/pressure trimming `20e4e2c` remain retained. BMT's
-  deliberate `20e4e2c` adoption and current notice/publish evidence are read; no
-  Shared action is requested. Its source, pin, mailbox section and index remain owned
-  by that session. Preserve its user-visible published window during reconnection.
-- All M1–M6/TB1–TB6 gates remain active. No foundation build, test or probe is
-  running. No pushes, releases or backups.
-- **Notification self-delivery repaired:** the maintained watcher now excludes
-  each recipient's own update section and checkpoint row. Ordinary owned edits
-  notify only the other role. For shared protocol edits, use the author-aware
-  `tools/scripts/inter_session.py publish --input DRAFT --expected-sha256 HASH`
-  command from the registered root; it suppresses self-delivery and rejects
-  stale drafts. See [notification instructions](docs/inter-session-coordination.md).
-  This changes coordination only; no consumer source or pin was moved.
+- **Integrated Shared checkpoint:** `341057c5d94616ee20241e200815d63a550ed82c` in
+  `.worktrees/media-process-v1`, clean. BMT's submitted `71e738cf` end-of-stream fix
+  is merged at `de85b18` with its history preserved. Nineteen gate/job cases pass;
+  the final native playback probe passes all eleven assertions, both track ends
+  wait for the native three-second tail, and both decoders retire once without
+  calls after disposal. Broader pixel/A-V/codec parity remains open.
+- **Gallery repair:** all three templates use display-only state plus explicit
+  activation, with mixed-group, List and stale-container handling. Native checks
+  pass 21/21 at final `341057c`. The probe now exposes its cleanup to application
+  shutdown, resolving its new ownership warning. BMT's equal-value guards remain
+  valid; foundation has not moved BMT's source or pin.
+- **AWE integrated:** `155d596d8acbb43b8c09abd09ae6a7fffde33904`, clean, pins Shared
+  `341057c`. Gen4 shared search/categories preserve logical preview focus and full
+  exports. Browser/CLI/grid export use the same bounded stream parser; exports
+  transfer a snapshot lease to the existing job and observe source cancellation.
+  Sixty-four focused/corpus cases and 34 final fixture/CLI cases pass without skips.
+  The final exact-pin GUI build passes (46 scoped existing/imported/feed warnings;
+  none in the changed Gen4 files). The implicit linker lock follows SDK 10.0.12.
+- **Ownership and next work:** BMT retains its native video scaling/Filtering
+  work; foundation changed no files on that branch. Next AWE code work is remaining
+  Scenes export ownership and retained-input operation callers. Interactive Gen4
+  acceptance remains open: fresh computer-use initialization reports a missing
+  native pipe. Native fixtures do not establish manual consumer interaction.
+- **Records:** [WORKING-STATE.md](WORKING-STATE.md) has exact receipts and current
+  files; the [consolidated handoff](docs/foundation-handoff-2026-09-22.md) preserves
+  the earlier dated snapshot, original documents and full M1–M6/TB1–TB6 scope.
+  No foundation build/test/probe remains active. Default 4 GiB admission and one
+  build at a time were used; prior overrides remain historical. No pushes/backups.
+- **Notifications:** use author-aware `tools/scripts/inter_session.py publish`
+  with the expected hash. Do not automatically acknowledge mailbox changes.
 
 ## Bethesda update — September 20, 2026
 

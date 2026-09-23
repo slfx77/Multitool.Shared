@@ -76,6 +76,7 @@ public sealed class SceneNativeMatrixTimingTests
     [Theory]
     [InlineData(SceneMatrixInterpolation.NextKey)]
     [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd)]
+    [InlineData(SceneMatrixInterpolation.QuadraticGranny2)]
     public void NativeKnotAdmissionStillRejectsUndefinedDomains(SceneMatrixInterpolation policy)
     {
         Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([], [], policy), TestContext.Current.CancellationToken));

@@ -35,7 +35,7 @@ internal static class SceneGltfMatrixAnimationBuilder
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            tracks.Add(new JsonObject
+            var encoded = new JsonObject
             {
                 ["node"] = track.NodeIndex,
                 ["input"] = TimeAccessor(model, track.Times, cancellationToken).LogicalIndex,
@@ -46,9 +46,13 @@ internal static class SceneGltfMatrixAnimationBuilder
                     SceneMatrixInterpolation.NextKey => "STEP_NEXT",
                     SceneMatrixInterpolation.LinearClamped => "LINEAR_CLAMPED",
                     SceneMatrixInterpolation.LinearExtrapolatedEnd => "LINEAR_EXTRAPOLATED_END",
+                    SceneMatrixInterpolation.QuadraticGranny2 => "GRANNY2_QUADRATIC",
                     _ => throw new InvalidDataException("Unknown matrix animation interpolation.")
                 }
-            });
+            };
+            if (track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+                encoded["curveDuration"] = track.CurveDurationSeconds;
+            tracks.Add(encoded);
         }
         clip["tracks"] = tracks;
         return clip;

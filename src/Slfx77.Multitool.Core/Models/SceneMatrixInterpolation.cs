@@ -12,5 +12,8 @@ public enum SceneMatrixInterpolation
     LinearClamped,
     /// <summary>Clamps before the first key, interpolates between keys, and extrapolates the final pair afterward.
     /// Native finite nondecreasing knots may lie outside playback; an equal final pair holds its earlier matrix.</summary>
-    LinearExtrapolatedEnd
+    LinearExtrapolatedEnd,
+    /// <summary>Uses Granny 2's degree-two controls and strict next-knot search without cycling control indices.
+    /// Nondecreasing source knots and the track's curve duration determine final-segment extrapolation.</summary>
+    QuadraticGranny2
 }

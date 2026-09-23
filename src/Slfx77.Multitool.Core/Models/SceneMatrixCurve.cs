@@ -31,6 +31,8 @@ public sealed class SceneMatrixCurve
         var matrices = _track.Matrices;
         if (times.Count == 1) return matrices[0];
         var next = UpperBound(seconds);
+        if (_track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+            return SceneGrannyQuadraticMatrixSampler.Sample(_track, seconds, Math.Min(next, times.Count - 1));
         if (_track.Interpolation == SceneMatrixInterpolation.NextKey)
             return matrices[Math.Min(next, times.Count - 1)];
         if (_track.Interpolation == SceneMatrixInterpolation.PreviousKey)

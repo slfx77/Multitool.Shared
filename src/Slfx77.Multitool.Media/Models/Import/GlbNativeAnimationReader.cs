@@ -185,7 +185,7 @@ internal static class GlbNativeAnimationReader
         {
             context.Check();
             var track = source[index];
-            RequireFields(track, ["node", "input", "output", "interpolation"]);
+            RequireFields(track, ["node", "input", "output", "interpolation", "curveDuration"]);
             var node = Index(Required(track, "node", JsonValueKind.Number), "node");
             if (node >= context.Model.LogicalNodes.Count) throw new InvalidDataException("Native matrix track references a missing node.");
             var interpolation = Required(track, "interpolation", JsonValueKind.String).GetString() switch
@@ -194,8 +194,10 @@ internal static class GlbNativeAnimationReader
                 "STEP_NEXT" => SceneMatrixInterpolation.NextKey,
                 "LINEAR_CLAMPED" => SceneMatrixInterpolation.LinearClamped,
                 "LINEAR_EXTRAPOLATED_END" => SceneMatrixInterpolation.LinearExtrapolatedEnd,
+                "GRANNY2_QUADRATIC" => SceneMatrixInterpolation.QuadraticGranny2,
                 var unknown => throw new NotSupportedException($"Native matrix interpolation '{unknown}' is not represented.")
             };
+            var curveDuration = CurveDuration(track, interpolation);
             var input = Accessor(track, "input", DimensionType.SCALAR, context);
             var output = Accessor(track, "output", DimensionType.MAT4, context);
             if (input.Count == 0 || input.Count != output.Count)
@@ -212,9 +214,29 @@ internal static class GlbNativeAnimationReader
                 times[key] = sourceTimes[key];
                 values[key] = sourceMatrices[key];
             }
-            tracks[index] = new SceneMatrixTrack(node, times, values, interpolation);
+            tracks[index] = new SceneMatrixTrack(node, times, values, interpolation, curveDuration);
         }
         return tracks;
+    }
+
+    /// <summary>Reads the independent Granny endpoint interval without inferring it from playback duration.</summary>
+    /// <param name="track">One admitted matrix-track object.</param>
+    /// <param name="interpolation">The exact declared sampling convention.</param>
+    /// <returns>The finite nonnegative curve interval; explicit zero preserves final-knot fallback.</returns>
+    /// <exception cref="InvalidDataException">Quadratic duration is absent or invalid, or another policy carries this field.</exception>
+    private static float CurveDuration(JsonElement track, SceneMatrixInterpolation interpolation)
+    {
+        if (interpolation != SceneMatrixInterpolation.QuadraticGranny2)
+        {
+            if (track.TryGetProperty("curveDuration", out _))
+                throw new InvalidDataException("Native curveDuration is only defined for GRANNY2_QUADRATIC matrix tracks.");
+            return 0;
+        }
+        var value = Required(track, "curveDuration", JsonValueKind.Number);
+        if (!value.TryGetDouble(out var precise) || !double.IsFinite(precise) || precise < 0 ||
+            !value.TryGetSingle(out var duration) || !float.IsFinite(duration))
+            throw new InvalidDataException("Native matrix curveDuration must be finite and nonnegative within the single-precision domain.");
+        return duration;
     }
 
     /// <summary>Validates binary accessor identity and the protocol's exact floating-point scalar or matrix shape.</summary>

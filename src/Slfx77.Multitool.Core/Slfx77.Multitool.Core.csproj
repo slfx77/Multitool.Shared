@@ -2,12 +2,16 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Description>Portable source sessions, media contracts, and operations for Multitool applications.</Description>
-    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
+    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Models/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)" />
     <None Update="IO/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/IO/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

@@ -82,7 +82,11 @@ internal static class SceneAnimationValidation
     internal static void ValidateMatrixTrack(SceneMatrixTrack track, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
-        if (track.Interpolation is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd)
+        if (!float.IsFinite(track.CurveDurationSeconds) || track.CurveDurationSeconds < 0 ||
+            (track.Interpolation != SceneMatrixInterpolation.QuadraticGranny2 && track.CurveDurationSeconds != 0))
+            Fail("Matrix curve duration must be finite and nonnegative, and zero outside Granny 2 quadratic interpolation.");
+        if (track.Interpolation is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd or
+            SceneMatrixInterpolation.QuadraticGranny2)
             ValidateNativeMatrixTimes(track.Times, cancellationToken);
         else
             ValidateTimes(track.Times, false, cancellationToken);

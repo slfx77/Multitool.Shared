@@ -30,7 +30,10 @@ public sealed class NativeScenePreview : UserControl
         ViewMode.Items.Add(SceneModeItem);
         ViewMode.Items.Add(MapModeItem);
         ViewMode.SelectedIndex = 0;
-        commands.Children.Add(ViewMode);
+        var sourceCommands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        sourceCommands.Children.Add(ViewMode);
+        sourceCommands.Children.Add(SceneSelector);
+        commands.Children.Add(sourceCommands);
         Grid.SetColumn(CameraControls, 1);
         commands.Children.Add(CameraControls);
         Grid.SetColumn(RenderControls, 2);
@@ -49,7 +52,10 @@ public sealed class NativeScenePreview : UserControl
         Map.InspectionPanel.Visibility = Visibility.Collapsed;
         Map.InspectionPanel.Margin = new Thickness(0, 8, 0, 0);
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(MapMessage, 5);
+        var messages = new StackPanel();
+        messages.Children.Add(MapMessage);
+        messages.Children.Add(SceneSelectionMessage);
+        Grid.SetRow(messages, 5);
         layout.Children.Add(DiagnosticControls);
         layout.Children.Add(commands);
         layout.Children.Add(View);
@@ -57,7 +63,7 @@ public sealed class NativeScenePreview : UserControl
         layout.Children.Add(AnimationControls);
         layout.Children.Add(InspectionControls);
         layout.Children.Add(Map.InspectionPanel);
-        layout.Children.Add(MapMessage);
+        layout.Children.Add(messages);
         Content = layout;
         ApplyAutomationPrefix();
     }
@@ -79,6 +85,8 @@ public sealed class NativeScenePreview : UserControl
 
     /// <summary>Optional native map/scene mode selection; the presenter supplies capability and localization.</summary>
     public ComboBox ViewMode { get; } = new() { MinWidth = 96, Visibility = Visibility.Collapsed };
+    /// <summary>Selects admitted roots within one retained multi-scene document in the existing command row.</summary>
+    public ComboBox SceneSelector { get; } = new() { MinWidth = 140, MaxWidth = 240, Visibility = Visibility.Collapsed };
     /// <summary>The retained native map borrowing copied geometry and the current scene's inspection domain.</summary>
     public MapPreviewControl Map { get; } = new() { Visibility = Visibility.Collapsed };
     /// <summary>Gets the ordinary 3D mode item without using its localized caption as an identifier.</summary>
@@ -87,6 +95,8 @@ public sealed class NativeScenePreview : UserControl
     internal ComboBoxItem MapModeItem { get; } = new();
     /// <summary>Gets the retained workflow diagnostic for a map that exceeds its fidelity or size limits.</summary>
     internal TextBlock MapMessage { get; } = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    /// <summary>Reports a failed scene choice without discarding the document or its available choices.</summary>
+    internal TextBlock SceneSelectionMessage { get; } = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     /// <summary>Switches retained native controls without replacing the scene, map or their owners.</summary>
     /// <param name="showMap">True presents the map and its inspector; false presents the existing scene controls.</param>
@@ -127,6 +137,8 @@ public sealed class NativeScenePreview : UserControl
         AutomationProperties.SetAutomationId(InspectionControls, prefix + ".InspectionControls");
         AutomationProperties.SetAutomationId(InspectionText, prefix + ".Inspection");
         AutomationProperties.SetAutomationId(ViewMode, prefix + ".ViewMode");
+        AutomationProperties.SetAutomationId(SceneSelector, prefix + ".SceneSelector");
+        AutomationProperties.SetAutomationId(SceneSelectionMessage, prefix + ".SceneSelectionMessage");
         AutomationProperties.SetAutomationId(SceneModeItem, prefix + ".ViewMode.Scene");
         AutomationProperties.SetAutomationId(MapModeItem, prefix + ".ViewMode.Map");
         AutomationProperties.SetAutomationId(Map, prefix + ".Map");

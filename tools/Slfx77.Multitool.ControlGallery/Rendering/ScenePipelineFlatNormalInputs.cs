@@ -80,7 +80,7 @@ internal static class ScenePipelineFlatNormalInputs
         var nodes = new List<SceneNode>
         {
             new("surface", reflected ? Matrix4x4.CreateScale(-1, 1, 1) : Matrix4x4.Identity,
-                meshIndex: 0, skinIndex: skin ? 0 : null)
+                children: skin ? [1, 2] : [], meshIndex: 0, skinIndex: skin ? 0 : null)
         };
         if (skin)
         {
@@ -93,7 +93,7 @@ internal static class ScenePipelineFlatNormalInputs
                 new SceneTransformTrack(2, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 0, 0, 0.8f])],
             durationSeconds: 1)] : [];
         var document = new SceneDocument("native-flat-normal-probe", id,
-            [new SceneDefinition("all", Enumerable.Range(0, nodes.Count))], nodes, [new SceneMesh("shared-vertices", [primitive])],
+            [new SceneDefinition("all", [0])], nodes, [new SceneMesh("shared-vertices", [primitive])],
             [material], image is null ? [] : [image], image is null ? [] :
             [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
                 SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)], animations,

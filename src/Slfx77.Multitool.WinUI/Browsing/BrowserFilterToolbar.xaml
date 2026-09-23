@@ -10,6 +10,7 @@
             <ColumnDefinition Width="*" MinWidth="0" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <TextBox x:Name="SearchBox" MinWidth="0"
                  VerticalAlignment="Center"
@@ -26,6 +27,22 @@
                         <TextBlock x:Name="FiltersHeading" TextWrapping="Wrap"
                                    Style="{StaticResource BodyStrongTextBlockStyle}" />
                         <ContentControl x:Name="FiltersHost" MinWidth="0"
+                                        HorizontalContentAlignment="Stretch" />
+                    </StackPanel>
+                </Flyout>
+            </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton x:Name="ActionsButton" Grid.Column="3"
+                        MinWidth="0" Padding="8,0" VerticalAlignment="Center"
+                        Visibility="Collapsed"
+                        AutomationProperties.AutomationId="Browser.Actions">
+            <SymbolIcon Symbol="More" />
+            <DropDownButton.Flyout>
+                <Flyout x:Name="ActionsFlyout">
+                    <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
+                        <TextBlock x:Name="ActionsHeading" TextWrapping="Wrap"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <ContentControl x:Name="ActionsHost" MinWidth="0" MaxWidth="320"
                                         HorizontalContentAlignment="Stretch" />
                     </StackPanel>
                 </Flyout>

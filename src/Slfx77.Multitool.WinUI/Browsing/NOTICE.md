@@ -16,3 +16,10 @@ localization and presentation-lifetime services. They do not copy an application
 decoder or filtering implementation and use the repository's existing 0BSD
 terms. The adjacent AWT MIT notice remains applicable to the gallery extraction
 described above; this addition does not relicense those donor files.
+
+`ThumbnailCacheControl.cs` is a newly authored native action over the existing
+shared `ApplicationThumbnailCache`. It replaces the application-side scheduling
+and presentation previously in AWE's `TexturesTab.xaml.cs` at `a6c8611`, retaining
+the workflow's preview/selection behavior and moving its common captions into
+Shared. The control and optional toolbar action composition use the repository's
+0BSD terms; no imported cache, decoder or gallery implementation is relicensed.

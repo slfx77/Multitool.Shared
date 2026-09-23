@@ -9,8 +9,8 @@ using DisplayLocalization = Slfx77.Multitool.WinUI.Localization.Localization;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
-/// <summary>Combines native search, optional view selection and contextual checkbox content in one compact browser row.</summary>
-/// <remarks>The caller owns filtering and filter-content localization. All access occurs on the owning UI thread.
+/// <summary>Combines native search, optional view selection, filters and contextual actions in one compact browser row.</summary>
+/// <remarks>The caller owns filtering, actions and their content localization. All access occurs on the owning UI thread.
 /// Source replacement and navigation never reset the query or recreate the gallery.</remarks>
 public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
 {
@@ -23,7 +23,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     public BrowserFilterToolbar()
     {
         InitializeComponent();
-        _activity = new PresentationActivity(this, HideFilters);
+        _activity = new PresentationActivity(this, HideFlyouts);
         ViewSelector.SettingsFailed += OnSettingsFailed;
         Unloaded += OnUnloaded;
     }
@@ -61,19 +61,38 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         }
     }
 
+    /// <summary>Optional application-owned workflow actions; null removes the action dropdown without changing browser state.</summary>
+    /// <remarks>Bind each action's display text through the supplied window localization controller, including
+    /// before its first opening. Content is borrowed; replacing it or disposing the toolbar never disposes actions.</remarks>
+    /// <exception cref="ObjectDisposedException">The toolbar has been disposed and new content is assigned.</exception>
+    public UIElement? Actions
+    {
+        get => ActionsHost.Content as UIElement;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (ReferenceEquals(ActionsHost.Content, value)) return;
+            HideActions();
+            ActionsHost.Content = value;
+            ActionsButton.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            if (value is not null && _localization is not null)
+                DisplayLocalization.SetContext(value, _localization);
+        }
+    }
+
     /// <summary>Reports a changed query after native text input or a programmatic assignment.</summary>
     public event EventHandler? SearchChanged;
 
     /// <summary>Forwards recoverable workflow-setting failures from the existing shared view selector.</summary>
     public event EventHandler<Exception>? SettingsFailed;
 
-    /// <summary>Connects live search and filter captions once for a native list without thumbnail view controls.</summary>
+    /// <summary>Connects live search, filter and action captions once for a native list without thumbnail view controls.</summary>
     /// <param name="localization">The window-owned localization controller, including for detached flyout controls.</param>
     /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
     /// <exception cref="InvalidOperationException">The toolbar was already configured in either mode.</exception>
     /// <exception cref="ObjectDisposedException">The toolbar has been disposed.</exception>
-    /// <remarks>No gallery or view settings are acquired. The current query and application-owned filter controls
-    /// remain intact, and display-language changes update captions even before the filter flyout first opens.</remarks>
+    /// <remarks>No gallery or view settings are acquired. The current query and application-owned controls
+    /// remain intact, and display-language changes update captions even before either flyout first opens.</remarks>
     public void InitializeSearch(LocalizationController localization)
     {
         InitializeCaptions(localization);
@@ -97,7 +116,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         await ViewSelector.InitializeAsync(gallery, localization, settings);
     }
 
-    /// <summary>Configures both toolbar modes through the same live bindings without rewriting search or filter state.</summary>
+    /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>
     /// <param name="localization">The window-owned caption and detached-content localization controller.</param>
     /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
     /// <exception cref="InvalidOperationException">Either toolbar mode was already initialized.</exception>
@@ -114,8 +133,13 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(FiltersButton, AutomationProperties.NameProperty, "Browser.Filters", localization);
         Bind(FiltersButton, ToolTipService.ToolTipProperty, "Browser.Filters", localization);
         Bind(FiltersHeading, TextBlock.TextProperty, "Browser.Filters", localization);
+        Bind(ActionsButton, AutomationProperties.NameProperty, "Browser.Actions", localization);
+        Bind(ActionsButton, ToolTipService.ToolTipProperty, "Browser.Actions", localization);
+        Bind(ActionsHeading, TextBlock.TextProperty, "Browser.Actions", localization);
         DisplayLocalization.SetContext(FiltersHost, localization);
+        DisplayLocalization.SetContext(ActionsHost, localization);
         if (Filters is { } filters) DisplayLocalization.SetContext(filters, localization);
+        if (Actions is { } actions) DisplayLocalization.SetContext(actions, localization);
     }
 
     /// <summary>Binds a shared caption directly to a retained target, including unopened flyout content.</summary>
@@ -143,25 +167,35 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         if (!_disposed) SettingsFailed?.Invoke(this, error);
     }
 
-    /// <summary>Dismisses an open detached flyout without resetting retained search or view state.</summary>
+    /// <summary>Dismisses the detached filter flyout without resetting retained search or view state.</summary>
     private void HideFilters() => FiltersFlyout.Hide();
 
-    /// <summary>Closes detached filter content even when an already hidden toolbar is unloaded.</summary>
+    /// <summary>Dismisses the detached actions flyout without changing application-owned workflow options.</summary>
+    private void HideActions() => ActionsFlyout.Hide();
+
+    /// <summary>Dismisses both detached flyouts when the presentation is deactivated, retaining browser and action state.</summary>
+    private void HideFlyouts()
+    {
+        HideFilters();
+        HideActions();
+    }
+
+    /// <summary>Closes detached filter and action content even when an already hidden toolbar is unloaded.</summary>
     /// <param name="sender">The retained toolbar.</param>
     /// <param name="args">The native unload notification.</param>
-    private void OnUnloaded(object sender, RoutedEventArgs args) => HideFilters();
+    private void OnUnloaded(object sender, RoutedEventArgs args) => HideFlyouts();
 
     /// <summary>Disables input immediately and drains all accepted view-setting writes once.</summary>
     /// <returns>The retained shutdown task, including any prior preference-write failure.</returns>
     public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
 
-    /// <summary>Detaches observers and closes the flyout before awaiting the existing selector's disposal.</summary>
+    /// <summary>Detaches observers and closes both flyouts before awaiting the existing selector's disposal.</summary>
     /// <returns>Completion of the underlying selector's queued preference writes.</returns>
     private async Task DisposeCoreAsync()
     {
         _disposed = true;
         IsEnabled = false;
-        HideFilters();
+        HideFlyouts();
         _activity.Dispose();
         Unloaded -= OnUnloaded;
         SearchBox.TextChanged -= OnSearchTextChanged;

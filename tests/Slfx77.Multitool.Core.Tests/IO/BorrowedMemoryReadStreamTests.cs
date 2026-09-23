@@ -149,7 +149,7 @@ public sealed class BorrowedMemoryReadStreamTests
         Assert.Throws<NotSupportedException>(() => stream.WriteByte(0));
         Assert.Throws<ArgumentNullException>(() => stream.Read(null!, 0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => stream.Read(bytes, -1, 1));
-        Assert.Throws<ArgumentException>(() => stream.Read(bytes, 1, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => stream.Read(bytes, 1, 2));
         Assert.Equal(new byte[] { 60, 61 }, bytes);
         Assert.Equal(0, stream.Position);
     }

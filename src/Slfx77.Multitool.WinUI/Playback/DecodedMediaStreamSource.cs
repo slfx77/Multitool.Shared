@@ -81,8 +81,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             (null, { } audioDescriptor) => new MediaStreamSource(audioDescriptor),
             _ => throw new ArgumentException("Native playback requires a selected supported track.", nameof(session))
         };
-        _stream.CanSeek = Description.SeekKind != DecodedMediaSeekKind.None;
         if (Description.Duration is { } duration) _stream.Duration = duration;
+        // Windows requires an assigned duration for native seeking. Decoder replay support alone
+        // cannot provide a native seek range, and an unknown duration must not become a fabricated limit.
+        _stream.CanSeek = Description.SeekKind != DecodedMediaSeekKind.None && Description.Duration is { Ticks: > 0 };
         _stream.BufferTime = TimeSpan.Zero;
         _stream.SampleRequested += OnSampleRequested;
         _stream.Starting += OnStarting;
@@ -156,6 +158,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Stops new requests and drains native deferrals before releasing the decoder and its retained inputs.</summary>
     /// <returns>The same shutdown operation for repeated calls, including any native closure or decoder failure.</returns>
     public ValueTask DisposeAsync() => new(BeginShutdown());
+
+    /// <summary>Whether this native presentation has both decoder seeking and an established Windows timeline range.</summary>
+    internal bool CanSeek => _stream.CanSeek;
 
     /// <summary>Finds the exact selected occurrence without hiding present but unsupported alternatives.</summary>
     private DecodedMediaTrack? SelectedTrack(string? id, DecodedMediaKind kind)

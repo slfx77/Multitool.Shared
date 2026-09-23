@@ -71,7 +71,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <returns>Completion after native selection or decoded bridge replacement. Source replacement cancels obsolete work.</returns>
     /// <exception cref="ArgumentException">A requested identity is stale, unsupported, of the wrong kind, or both kinds are absent.</exception>
     /// <exception cref="InvalidOperationException">Another bridge change is running or no player is active.</exception>
-    /// <exception cref="NotSupportedException">The decoded session cannot seek to realign a different selection.</exception>
+    /// <exception cref="NotSupportedException">The decoded native presentation cannot preserve position across a different selection.</exception>
     public async Task SelectTracksAsync(DecodedMediaTrackSelection selection)
     {
         ArgumentNullException.ThrowIfNull(selection);
@@ -82,8 +82,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (selection == TrackSelection) return;
         if (_decoded is { } decoded)
         {
-            if (decoded.Session.Description.SeekKind == DecodedMediaSeekKind.None)
-                throw new NotSupportedException("This decoded source cannot realign a changed track selection.");
+            if (_input?.DecodedStream?.CanSeek != true)
+                throw new NotSupportedException("Changing decoded tracks requires native seeking and an established presentation duration.");
             await RebuildDecodedAsync(decoded, selection, null);
             return;
         }
@@ -127,7 +127,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         var selection = TrackSelection;
         _preview.SetTracks(Tracks, selection, _player is not null && (_trackCatalog is not null ||
-            _decoded?.Session.Description.SeekKind is DecodedMediaSeekKind.Replay or DecodedMediaSeekKind.Indexed), _representing);
+            _decoded is not null && _input?.DecodedStream?.CanSeek == true), _representing);
         if (selection.VideoTrackId is not null || selection.AudioTrackId is not null)
             _preview.IsAudioOnly = selection.VideoTrackId is null;
     }
@@ -197,7 +197,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
 
     /// <summary>Seeks the current native source and optionally resumes once its aligned custom-codec target is ready.</summary>
     /// <param name="position">Nonnegative elapsed native position, relative to the source timeline origin.
-    /// Custom decoded sources clamp it to their known duration; an unknown duration remains seekable without an invented limit.</param>
+    /// Custom decoded sources require an established native duration and clamp the target to that range.
+    /// An unknown duration remains unknown and does not advertise native seeking.</param>
     /// <param name="resumePlayback">Retains explicit Play intent for this target; false preserves ordinary native seek state.</param>
     /// <exception cref="NotSupportedException">The current native source does not support seeking.</exception>
     public void Seek(TimeSpan position, bool resumePlayback = false)
@@ -587,7 +588,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (_disposed || _representing || _player is null || _decoded is not { Format: { } format } decoded) return;
         if (decoded.FixedBridgeBudget is not null) return;
         if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
-        if (decoded.Session.Description.SeekKind == DecodedMediaSeekKind.None) return;
+        if (_input?.DecodedStream?.CanSeek != true) return;
         var plan = _preview.PlanVideoPresentation(format, decoded.Options);
         if (plan.Scale == decoded.Scale)
         {
@@ -646,7 +647,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (_disposed || _representing || _player is null || _decoded is not { Format: { } format } decoded) return;
         if (decoded.FixedBridgeBudget is not null) return;
         if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
-        if (decoded.Session.Description.SeekKind == DecodedMediaSeekKind.None) return;
+        if (_input?.DecodedStream?.CanSeek != true) return;
         var plan = _preview.PlanVideoPresentation(format, decoded.Options);
         if (plan.Scale == decoded.Scale)
         {

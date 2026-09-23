@@ -24,7 +24,51 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: bounded OMT scene preparation
+## Current checkpoint: shared Scripts workspace adoption
+
+Shared runtime `918145620027c6f7c7a9cfeff1affdf2b8d21115`, final
+`dccf8b4b90c95fb715dd46b82d5660263cbe3f18`, and AWE
+`55a2f581fc241a284151f1a25bdcbcad681b3876` / exact pin `dccf8b4` are committed.
+The source checkouts are clean. The exact-pin AWE Release GUI build and the
+shared native acceptance below have passed.
+
+Shared `WinUI/Layout/BrowserWorkspace.xaml` and `.xaml.cs` now own the optional
+collapsible middle pane, retained header, explicit fill-panel choice, existing
+panel/splitter identities, width transfer and clamp lifetime. The matching
+`BrowserWorkspaceFillPanel.cs` enum makes the receiving pane explicit. One native
+preview presenter moves once before mounting; content, selection and owners stay
+retained. Both collapse orders restore expanded widths, including layouts without
+an inspector. Existing browser/preview/inspector defaults remain.
+
+AWE `ScriptsTab.xaml`, `ScriptsTab.xaml.cs` and `ScriptsTab.Audio.cs` consume the
+shared slots and remove their local columns, splitters and width/clamp logic.
+Existing filters, five content trees, automation IDs and script selection remain.
+The application still retires hidden details/dialogue through its presentation
+owner; collapsing only Files or Items leaves visible Details active.
+
+| Receipt under `TestOutput/archive-waveform-20260914/` | Result |
+| --- | --- |
+| `ScriptsWorkspaceGalleryBuild02` | Exact final Shared Release gallery build passes: 39 existing warnings, zero errors. |
+| `ScriptsWorkspaceNative02` | All 19 native cases pass, 270 assertions, normal release and close. |
+| `ScriptsWorkspaceAweGuiBuild01` | Exact-pin AWE Release GUI build passes: 44 warnings, zero errors. |
+
+The native cases cover retained content/focus/selection, language updates,
+collapse orders, width restoration, splitter identities/visibility, narrow-host
+clamping, presentation departure and the existing optional-inspector layouts.
+The first run passed 18/19: the new hierarchy test looked up the moved presenter
+through its old XAML namescope. The final commit fixes only that probe lookup and
+checks exact presenter identity before/after the move; runtime code is unchanged.
+No portable media/Core suites were rerun for this UI-only extraction. The retained
+OMT and native rendering evidence below keeps its original source boundary.
+
+All jobs are terminal. Builds used default 4 GiB admission, isolated compilation
+and one foundation job at a time. No warning names the changed application or
+layout code; existing findings and unavailable NuGet vulnerability metadata remain. Native checks retain the 2.5 GiB free/2 GiB private watchdog and unchanged
+payload hashes. Actual AWE Scripts interaction/DPI acceptance and the broader
+migration, analyzer and release gates remain open. No BMT edits, other consumer
+pin changes, push, release, backup or payload copy.
+
+## Previous checkpoint: bounded OMT scene preparation
 
 Shared runtime `a5ce56e495b9cf3b387d39bd70565236f5806b76`, final
 `5353c55520641a3bfe23a0fe3ab02a9814893fb2`, and AWE runtime

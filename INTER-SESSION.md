@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `5353c55`, AWE clean `4f22fc1` / exact pin `5353c55`; bounded OMT scene adoption passes all 85 selected tests and the Release GUI build. All jobs terminal; wider GUI/corpus/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `dccf8b4`, AWE clean `55a2f58` / exact pin `dccf8b4`; shared hierarchical workspace adopted by Scripts, 19 native cases and exact-pin Release GUI build pass. All jobs terminal; actual consumer interaction/DPI and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Shared hierarchical workspace is integrated:** Shared runtime `9181456`,
+  final `dccf8b4`; AWE `55a2f58` / exact pin `dccf8b4`, both clean.
+  `WinUI/Layout/BrowserWorkspace` adds optional `HasCollapsiblePreview`,
+  `PreviewHeader`, `PreviewPanel`, `InitialPreviewWidth`, explicit `FillPanel`
+  (`BrowserWorkspaceFillPanel.Preview` or `.Inspector`), an optional fifth
+  `Initialize` title key and existing automation-ID overrides. The default
+  browser/preview/optional-inspector API remains source-compatible. Shared owns
+  middle/right collapse width transfer, restoration and boundary visibility;
+  the same native content presenter moves once before mounting. AWE Scripts
+  removes its local grid, splitters and width orchestration while retaining
+  content, IDs, selection and details/dialogue retirement. Other panes collapsing
+  do not retire visible Details. The gallery build and all 19 native cases
+  (270 assertions) pass, including both collapse orders, language/focus retention,
+  narrow sizing and absent-inspector behavior. The first probe used an invalid
+  post-move namescope lookup; the final commit fixes only that assertion lookup,
+  retaining exact presenter/body identity checks. The exact-pin AWE Release GUI
+  build passes with 44 existing diagnostics and zero errors; no warning names
+  changed layout/application code. All jobs closed normally under default 4 GiB
+  admission. Actual AWE Scripts interaction/DPI and broader release gates remain
+  open. These additive layout paths are released for deliberate adoption; no BMT
+  action or pin change is required. No Playback, renderer or source/operation
+  contract changed. Exact files and receipts are in WORKING-STATE.md.
 
 - **Bounded OMT scene reads are integrated and verified:** Shared runtime
   `a5ce56e`, final `5353c55`; AWE runtime `60bf36b`, final `4f22fc1` / exact

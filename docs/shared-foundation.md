@@ -16,7 +16,36 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `4f22fc1` pins Shared `5353c55`. Models, level props, assembled
+Shared `dccf8b4b90c95fb715dd46b82d5660263cbe3f18` extends native `BrowserWorkspace`
+with an optional collapsible center panel and an explicit flexible-panel role.
+It reuses the retained content slots, panel controllers, width clamp, localization
+and lifetime owner. Hierarchical Files/Items/Details layouts give Items space
+released by collapsed Details and restore its prior expanded width. Default and
+absent-inspector layouts remain supported; panel state remains session-only.
+
+AWE `55a2f581fc241a284151f1a25bdcbcad681b3876` adopts that exact pin for Scripts,
+removing copied columns, splitters and width/clamp orchestration. Its five content
+trees, automation identities, selection and source/job owners remain. The
+application still retires dialogue when details hide and prepares the selected
+line paused on return. `ScriptsWorkspaceGalleryBuild02` passes with 39 existing
+warnings and zero errors. `ScriptsWorkspaceNative02` passes 19 cases / 270
+assertions, including 47 hierarchical-layout and 22 collapsible-center checks,
+normal retirement/close and stable source/payload hashes under the default 4 GiB
+gate. The clean exact-pin AWE Release GUI build `ScriptsWorkspaceAweGuiBuild01`
+passes with 44 warnings and zero errors; none names `ScriptsTab` or
+`BrowserWorkspace`. Existing diagnostics and vulnerability-feed availability
+warnings remain. Actual consumer collapse/selection, keyboard/focus, localization
+and DPI checks remain open;
+this extraction does not complete AWE or a milestone.
+[WORKING-STATE.md](../WORKING-STATE.md) records current files and receipts.
+
+The first native run passed 18 of 19 completed cases before correction of an
+incorrect probe namescope lookup in the hierarchical case. Runtime source remains
+`9181456`; `dccf8b4` changes only the probe lookup and retains its identity checks.
+Portable processing tests were not repeated for this UI-only extraction; the
+previous OMT evidence below retains its original source boundary.
+
+Previous AWE `4f22fc1` pins Shared `5353c55`. Models, level props, assembled
 levels, mesh export and capture prepare OMT scenes through retained sources and
 bounded directory/leaf reads. Shared observes exact decoder reads for cache
 fingerprints; AWE keeps one conversion path, original materials/collision policy,

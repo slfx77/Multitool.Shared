@@ -9,7 +9,35 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `4f22fc1` pins Shared `5353c55`. Models, level props, assembled
+Latest AWE `55a2f581fc241a284151f1a25bdcbcad681b3876` pins Shared
+`dccf8b4b90c95fb715dd46b82d5660263cbe3f18`. Scripts instantiates `BrowserWorkspace`
+for Files, Items and Details/Export. Shared owns the three collapsible panels,
+splitters, session widths and flexible-column reassignment. The five existing
+content slots retain their controls, bindings, selection, source/job ownership
+and automation identities. The application keeps its inspector-collapse callback:
+hidden details retire dialogue, and returning to a selected line prepares it
+paused. Filters, exports and the native audio owner are unchanged.
+
+`ScriptsWorkspaceGalleryBuild02` passes from the exact clean Shared pin with
+39 existing warnings and zero errors. `ScriptsWorkspaceNative02` passes all 19
+cases / 270 assertions, including 47 hierarchical-layout and 22 collapsible-center
+checks plus the existing default and absent-inspector compositions. All cases
+close normally, retain source/payload hashes and use the default 4 GiB gate.
+The clean exact-pin AWE Release GUI build `ScriptsWorkspaceAweGuiBuild01` passes
+with 44 warnings and zero errors; none names `ScriptsTab` or `BrowserWorkspace`.
+Existing diagnostics and vulnerability-feed availability warnings remain.
+Actual AWE Scripts collapse/selection, keyboard/focus, localization and DPI
+interaction remain open;
+native gallery checks do not establish that consumer acceptance or complete the
+migration. [WORKING-STATE.md](../WORKING-STATE.md) holds files and receipts.
+
+The first native run passed 18 of 19 completed cases; its hierarchical case failed
+an incorrect probe namescope lookup after content reparenting. Runtime source is
+`9181456`; final `dccf8b4` fixes only the probe lookup, retaining its identity
+assertions. No portable tests were rerun for this UI-only extraction. The earlier
+OMT processing evidence below remains attached to its original source.
+
+Previous AWE `4f22fc1` pins Shared `5353c55`. Models, level props, assembled
 levels, mesh export and capture prepare OMT scenes through retained sources and
 bounded directory/leaf reads. Shared observes exact decoder reads for cache
 fingerprints; AWE keeps one conversion path, original materials/collision policy,

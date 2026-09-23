@@ -9,7 +9,39 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `8765539` pins Shared `7bc6903`: Archive uses the shared typed
+Latest AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
+`3c39ad8e86c88529f25b45c5c935345f4af5f16a` for retained scene-source parsing.
+`SceneComposition` now opens `SceneFile.OpenFile` without buffering the complete
+scene file. Its `SceneDocument` owns Shared's `RetainedReadOnlySource`; record
+metadata and names use bounded reads, while explicit `Data`/`TrailingData`
+requests materialize only the requested range. Independent data/trailer cursors
+retain the opened file through pathname replacement. Document retirement rejects
+new cursors and asynchronous disposal waits for admitted readers. The byte-array
+`Parse` route remains a borrowed-memory compatibility API.
+
+Scenes preview preparation and retirement, scene exports and CLI parsing adopt
+that document lifetime. CLI classification and parsing transfer the same opened
+source rather than reopening its pathname. Chapter indexes use borrowed stream
+parsing with restored positions and a fixed entry buffer. Dynamic record counts,
+the bounded block fallback, LCP owner chains, raw trailers and existing decoded
+body/grid/tile-map behavior remain application format rules.
+
+The exact-source portable build `SceneSourceAweBuild02` passes with 27 warnings.
+`SceneSourceAweTests03` passes 128/128 focused tests with no skips in 2.116 seconds;
+the 4,198,742-byte virtual camera allocates 22,704 bytes for metadata and names.
+`SceneSourceAweCorpus01` passes 1/1 across five builds: 837 scenes, 22,589 records,
+13,079,907 raw bytes, 2,920 bodies, 788 grids and 11 tile maps agree between the
+retained-file and byte-backed compatibility paths. These paths share the metadata
+algorithm; unchanged parser regressions provide separate behavior coverage.
+`SceneSourceAweTests02` ran zero tests because the runner omitted `on` after
+`--show-live-output`; that receipt remains, and Tests03 corrects the invocation.
+The exact-pin Release GUI build `SceneSourceAweGui01` passes with 18 warnings
+outside changed files; the final portable build also has no changed-file warnings.
+All foundation jobs are terminal and source/pin are clean. This increment adds
+no rendered-scene or actual GUI interaction evidence; broader migration gates
+remain open. [WORKING-STATE.md](../WORKING-STATE.md) holds the validation record.
+
+Earlier AWE `8765539` pins Shared `7bc6903`: Archive uses the shared typed
 export presenter over the same cabinet item operation as the CLI. It retains
 source leases, successful outputs and ordered per-file failures while removing
 its separate cancellation/progress loop. The shared native probe passes 8/8;

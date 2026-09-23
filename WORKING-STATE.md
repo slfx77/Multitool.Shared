@@ -24,7 +24,67 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: typed Archive export presentation
+## Current checkpoint: bounded scene inputs and retained raw records
+
+**Committed implementation and consumer:** Shared runtime `e8402dc` adds
+`Core/IO/BorrowedMemoryReadStream.cs` and its seven focused tests. Final Shared
+`3c39ad8e86c88529f25b45c5c935345f4af5f16a` corrects one test's exact bounds
+exception. AWE implementation `953249d` adopts that exact submodule pin; final
+`cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` clarifies ownership and resolves the
+new analyzer findings. Both implementation checkouts and the pin are clean.
+
+`SceneFile.OpenFile` parses bounded metadata through the existing Shared reader
+and retains source ranges in an owning `SceneDocument`. The original byte-array
+entry point and backtracking rules remain. Record and trailing bytes are available
+on demand without a permanent whole-file copy; names, body coordinates and grid
+headers use bounded reads. Chapter indexes read one fixed-size entry at a time.
+The generic borrowed-memory stream lives in Shared, not in a duplicate AWE helper.
+
+Composition, CLI and exports now retain and retire the document explicitly.
+CLI classification and parsing use the same opened source. Source retirement
+rejects new raw cursors while admitted cursors finish; asynchronous retirement
+waits for them. Stale or canceled preview preparation releases its document,
+adoption retires the prior document, and layer recomposition retains the visible
+map until its replacement succeeds. Prepared exports borrow the preview result;
+independently composed jobs retire their own document. CLI formats and existing
+export policies remain unchanged.
+
+Active runtime files were AWE `Core/Formats/Scene/{SceneFile,SceneRecord,
+SceneDocument,SceneBody,SceneWalkGrid,SceneTileMap,ChapterIndex}.cs`,
+`Core/Operations/{SceneComposition,SceneRender,SceneExportOperation}.cs`,
+`CLI/SceneCommand.cs`, and `App/Tabs/{ScenesTab.xaml,ScenesTab.Layers}.cs`.
+Four focused fixture/test files were added under the existing scene test directory;
+the existing regression tests were not changed.
+
+**Verification:** final Shared build and **7/7** cursor checks pass
+(`SceneSourceCoreBuild02`, `SceneSourceCoreTests02`). Final AWE portable build
+`SceneSourceAweBuild02` passes with 27 warnings outside changed files, including
+unavailable NuGet vulnerability data. **128/128** affected checks pass at the final
+consumer/pin (`SceneSourceAweTests03`), including parser/export regressions,
+source replacement, cursor draining and cancellation. Metadata and repeated name
+reads on the 4,198,742-byte synthetic camera fixture allocate **22,704 bytes**;
+this is a focused allocation measurement, not a complete rendering benchmark.
+
+`SceneSourceAweCorpus01` passes its one corpus case across all five staged builds:
+**837 scenes, 22,589 records, 13,079,907 raw bytes, 2,920 bodies, 788 walk grids
+and 11 tile maps** match between file-backed and byte-backed paths. These paths
+share the parsing algorithm; unchanged parser regressions provide separate
+behavior coverage. Corpus inputs remain external and were not copied.
+The final exact-pin Release GUI build `SceneSourceAweGui01` passes with 18
+warnings outside changed files. All foundation jobs are terminal and the source
+and submodule remain clean. No new actual GUI interaction or rendered scene
+parity is claimed.
+
+Earlier receipts remain: `SceneSourceCoreTests01` found the newly added test's
+incorrect exact exception expectation; only that test was corrected.
+`SceneSourceAweBuild01`/`Tests01` passed before analyzer cleanup.
+`SceneSourceAweTests02` ran no tests because the optional live-output argument
+lacked its required `on` value; the ignored runner was corrected before Tests03.
+All receipts are under `TestOutput/archive-waveform-20260914/`. Existing warning
+exceptions are not expanded; all checks retain the default 4 GiB admission gate.
+Bethesda's validator files remain reserved, and its source/pin is untouched.
+
+## Previous typed Archive export presentation
 
 **Committed implementation and consumer:** Shared runtime
 `d79db379ce23f8eabee20630b7c70692d33218f5` extends the existing export presenter
@@ -1117,16 +1177,16 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-The typed Archive export implementation and exact-pin GUI build above are
-complete; actual Archive picker/export/source-switch interaction remains open.
+The retained-source scene implementation, portable/corpus checks and final
+Release GUI build above are complete. Actual scene replacement/layer
+interaction and Archive picker/export/source-switch interaction remain open.
 Continue AWE's remaining native/domain integration and input ownership work.
 Bethesda is assigned the separately coordinated shared validator extraction;
 its file boundaries and implementation requirements are in INTER-SESSION.md.
-OMT recovery, script input and merged TSV streaming are implemented; their earlier next-work entries
-were corrected against source on September 23. `SceneComposition.Compose` still
-loads a complete scene, whose existing records retain raw memory slices; changing
-that path requires preserving raw record inspection and the backtracking parser's
-ownership contract, not simply swapping File.ReadAllBytes for another whole buffer.
+OMT recovery, script input and merged TSV streaming are implemented; their earlier
+next-work entries were corrected against source on September 23.
+`SceneComposition.Compose` now uses retained file ranges and bounded metadata,
+preserving raw-record inspection and the backtracking parser's ownership contract.
 
 Remaining writer gates include malformed/unsupported data and retained test
 oracles; current readers do not produce unskinned skeletal clips. Do not remove

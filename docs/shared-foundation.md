@@ -16,7 +16,38 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `8765539` pins Shared `7bc6903`: Archive uses the shared typed
+Latest AWE `cefcc5415a8c6746390fa5fb2c2c4a07d19a2799` pins Shared
+`3c39ad8e86c88529f25b45c5c935345f4af5f16a` for retained scene-source adoption.
+Shared's existing `RetainedReadOnlySource` and `BorrowedBinaryReader` own reusable
+file/cursor lifetime and bounded metadata reads. AWE keeps scene layouts, dynamic
+counts, block fallback, LCP owner chains and interpretation in its adapters.
+`SceneDocument` owns the opened source; its record data/trailer cursors are
+independent bounded reads, names read at most 256 bytes, and compatibility byte
+properties materialize only their requested ranges. Retirement rejects new
+cursors while admitted readers retain the original file and drain asynchronously.
+Borrowed byte-array parsing keeps its compatibility behavior.
+
+`SceneComposition` now uses `SceneFile.OpenFile` without whole-file buffering.
+Scenes preview, export and CLI callers retire the document they own; CLI
+classification transfers the same retained source into scene parsing. Chapter
+indexes also use bounded borrowed-stream parsing with position restoration.
+Decoded body fields, grid cells and tile maps retain their existing contracts.
+
+The exact-source portable build `SceneSourceAweBuild02` passes with 27 warnings.
+Final focused tests pass 128/128 with no skips (`SceneSourceAweTests03`), and the
+single corpus case passes across all 837 staged scenes (`SceneSourceAweCorpus01`).
+The 4,198,742-byte virtual camera allocates 22,704 bytes for metadata and names.
+Corpus parity compares retained-file and byte-backed compatibility paths that
+share the metadata algorithm; unchanged parser regressions supply separate
+behavior coverage. The exact-pin Release GUI build `SceneSourceAweGui01` passes
+with 18 warnings outside changed files; the final portable build also has no
+changed-file warnings. All foundation jobs are terminal and source/pin are clean.
+There is no new rendered-scene or actual GUI interaction evidence. The scoped
+counts and earlier zero-test invocation are preserved in the
+[application record](application-migration-workflows.md); broader acceptance
+remains open. Exact validation is in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE `8765539` pins Shared `7bc6903`: Archive uses the shared typed
 export presenter over the same cabinet item operation as the CLI. It retains
 source leases, successful outputs and ordered per-file failures while removing
 its separate cancellation/progress loop. The shared native probe passes 8/8;

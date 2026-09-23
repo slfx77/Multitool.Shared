@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `7bc6903`, AWE clean `8765539` / exact pin `7bc6903`; typed Archive export adoption, 8 native checks and final AWE Release GUI build pass. All foundation jobs terminal; actual Archive/Scripts interaction and broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `3c39ad8`, AWE clean `cefcc54` / exact pin `3c39ad8`; bounded retained scene parsing and ownership adopted, 128 focused checks + 837-scene corpus comparison and final Release GUI build pass. All foundation jobs terminal; actual workflow interaction and broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Retained scene sources adopted (September 23):** Shared runtime `e8402dc`,
+  final `3c39ad8`, adds only `Core/IO/BorrowedMemoryReadStream.cs` and seven tests.
+  It borrows memory without copying, exposes bounded read/seek cursors, honors
+  cancellation and releases only its own reference on disposal. AWE `cefcc54`
+  adopts the exact pin: scene metadata and chapter indexes stream; raw records
+  retain opened source ranges; preview, CLI and export retire documents after
+  their dependent readers. Existing byte-array entry points and format rules stay.
+  Final Core checks pass 7/7 and AWE checks 128/128; file-backed versus byte-backed
+  corpus comparison passes across 837 scenes from five games. The 4 MiB metadata
+  fixture allocates 22,704 bytes. Final portable and Release GUI builds pass with
+  no changed-file warnings (GUI: 18 elsewhere). Source/pin are clean; all jobs are
+  terminal. Actual scene interaction/rendering and broader acceptance remain open.
+  Receipts, exact commits and ownership details are in WORKING-STATE.md.
+  No BMT source/pin or assigned validator file changed; the cursor is available
+  for deliberate adoption. Validator integration awaits Bethesda's exact commit.
 - **Typed Archive export checkpoint (September 23):** Shared runtime `d79db37`
   extends `WinUI/Operations/ExportJobPresenter<TInput,TResult>` and its result,
   `ExportProgressSummary` and `ExportStatusText`. Bool callers delegate to the

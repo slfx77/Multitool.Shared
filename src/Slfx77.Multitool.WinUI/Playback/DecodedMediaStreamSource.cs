@@ -82,6 +82,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             _ => throw new ArgumentException("Native playback requires a selected supported track.", nameof(session))
         };
         if (Description.Duration is { } duration) _stream.Duration = duration;
+        PresentationDuration = Description.Duration;
         // Windows requires an assigned duration for native seeking. Decoder replay support alone
         // cannot provide a native seek range, and an unknown duration must not become a fabricated limit.
         _stream.CanSeek = Description.SeekKind != DecodedMediaSeekKind.None && Description.Duration is { Ticks: > 0 };
@@ -161,6 +162,28 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
 
     /// <summary>Whether this native presentation has both decoder seeking and an established Windows timeline range.</summary>
     internal bool CanSeek => _stream.CanSeek;
+
+    /// <summary>Established native presentation span, including a completed independent scan when source metadata was unknown.</summary>
+    internal TimeSpan? PresentationDuration { get; private set; }
+
+    /// <summary>Admits completed extents without rebasing timestamps, altering original metadata or fabricating a native range.</summary>
+    internal void ApplyTimeline(DecodedMediaTimeline timeline)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        if (timeline.TimelineOrigin != Description.TimelineOrigin || timeline.Extents.Count != Description.Tracks.Count ||
+            !timeline.Extents.Select(extent => extent.TrackId).Order(StringComparer.Ordinal)
+                .SequenceEqual(Description.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal)))
+            throw new InvalidDataException("Observed timeline identities do not match the retained native input.");
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_closed, this);
+        }
+        if (Description.Duration is not null || timeline.Duration is not { } duration) return;
+        // Native setters may raise callbacks; never hold the source/request gate across those calls.
+        _stream.Duration = duration;
+        _stream.CanSeek = Description.SeekKind != DecodedMediaSeekKind.None && duration > TimeSpan.Zero;
+        lock (_gate) { ObjectDisposedException.ThrowIf(_closed, this); PresentationDuration = duration; }
+    }
 
     /// <summary>Finds the exact selected occurrence without hiding present but unsupported alternatives.</summary>
     private DecodedMediaTrack? SelectedTrack(string? id, DecodedMediaKind kind)

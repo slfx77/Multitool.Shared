@@ -105,7 +105,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(position, TimeSpan.Zero);
         if (!_session.CanSeek) throw new NotSupportedException("The native media source does not support seeking.");
-        if (_source.Description.Duration is { } duration && position > duration) position = duration;
+        if (_source.PresentationDuration is { } duration && position > duration) position = duration;
         var currentPosition = _session.Position;
         var starting = _source.StartingState;
         var version = starting?.Version ?? 0;

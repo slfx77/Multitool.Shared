@@ -55,6 +55,39 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <remarks>Windows-first preparation publishes this before adoption so consumers need not reopen the input for metadata.</remarks>
     public MediaFileMetadata? MediaMetadata { get; internal set; }
 
+    /// <summary>Opens an independent owning session over the same retained bytes to establish missing timeline extents.</summary>
+    public Func<CancellationToken, ValueTask<IDecodedMediaSession>>? OpenTimelineSource { get; private set; }
+
+    /// <summary>Observed source extents, kept separately from the decoder's original metadata.</summary>
+    internal DecodedMediaTimeline? Timeline { get; private set; }
+
+    /// <summary>Registers an independently owned, source-leased scan before adoption without opening it on the playback path.</summary>
+    /// <param name="openSource">Returns a fresh session at its original timeline origin; never the playback session.</param>
+    /// <returns>This prepared input, retaining its existing decoder and native bridge.</returns>
+    public PreparedMediaInput WithTimelineSource(Func<CancellationToken, ValueTask<IDecodedMediaSession>> openSource)
+    {
+        ArgumentNullException.ThrowIfNull(openSource);
+        lock (_retirementGate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (DecodedStream is null) throw new InvalidOperationException("Timeline scans require a decoded input.");
+            OpenTimelineSource = openSource;
+        }
+        return this;
+    }
+
+    /// <summary>Updates the native seek range only from complete observations of this exact source's track occurrences.</summary>
+    internal void ApplyTimeline(DecodedMediaTimeline timeline)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var bridge = DecodedStream ?? throw new InvalidOperationException("The input has no decoded timeline.");
+        bridge.ApplyTimeline(timeline);
+        Timeline = timeline;
+        if (MediaMetadata is { } metadata && bridge.PresentationDuration is { } duration)
+            MediaMetadata = new MediaFileMetadata(duration, metadata.AudioTrackCount, metadata.VideoTrackCount,
+                metadata.VideoWidth, metadata.VideoHeight);
+    }
+
     /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
     internal DecodedMediaStreamSource? DecodedStream { get; private init; }
 
@@ -157,11 +190,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         };
     }
 
-    /// <summary>Copies waveform preparation only when both bridges describe the same selected audio occurrence.</summary>
+    /// <summary>Copies independent analysis for the same retained source; waveforms additionally require unchanged audio selection.</summary>
     /// <param name="replacement">The newly prepared bridge over this same retained decoder, before adoption.</param>
     /// <remarks>A changed or absent audio selection clears the replacement waveform until an independent
     /// track-selectable factory is available. The retired input's immutable selection identifies the original track.</remarks>
-    internal void CopyWaveformTo(PreparedMediaInput replacement)
+    internal void CopyAnalysisTo(PreparedMediaInput replacement)
     {
         ArgumentNullException.ThrowIfNull(replacement);
         var unchanged = _decodedSession is not null && ReferenceEquals(_decodedSession, replacement._decodedSession) &&
@@ -172,6 +205,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             ObjectDisposedException.ThrowIf(replacement._disposed, replacement);
             replacement.OpenWaveformSource = unchanged ? OpenWaveformSource : null;
             replacement.WaveformCache = unchanged ? WaveformCache : null;
+            if (_decodedSession is not null && ReferenceEquals(_decodedSession, replacement._decodedSession))
+            {
+                replacement.OpenTimelineSource = OpenTimelineSource;
+                if (Timeline is not null) replacement.ApplyTimeline(Timeline);
+            }
         }
     }
 

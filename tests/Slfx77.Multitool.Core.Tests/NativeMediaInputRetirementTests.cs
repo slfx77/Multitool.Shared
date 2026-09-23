@@ -58,4 +58,51 @@ public sealed class NativeMediaInputRetirementTests
         Assert.Equal(new Exception[] { native, decoder }, failure.InnerExceptions);
         Assert.Equal(0, input.DisposeCalls);
     }
+
+    /// <summary>Native and waveform failures still drain an independent timeline worker that has not answered cancellation.</summary>
+    [Fact]
+    public async Task OtherFailuresStillWaitForNoncooperativeTimelineRetirement()
+    {
+        var nativeFailure = new IOException("Native player release failed.");
+        var waveformFailure = new IOException("Waveform decoder release failed.");
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var timeline = new NativeMediaAnalysisJob(async _ =>
+        {
+            entered.TrySetResult();
+            await release.Task.WaitAsync(TestContext.Current.CancellationToken);
+        }, () => null, TestContext.Current.CancellationToken);
+        var waveform = new NativeMediaRetirementTestResource(() => ValueTask.FromException(waveformFailure));
+        var input = new NativeMediaRetirementTestResource();
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, nativeFailure, timeline);
+        try
+        {
+            Assert.False(cleanup.IsCompleted);
+            Assert.Equal(1, waveform.DisposeCalls);
+            Assert.Equal(0, input.DisposeCalls);
+        }
+        finally { release.TrySetResult(); }
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => cleanup.WaitAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(new Exception[] { nativeFailure, waveformFailure }, failure.Flatten().InnerExceptions);
+        Assert.True(timeline.Completion.IsCompletedSuccessfully);
+        Assert.Equal(0, input.DisposeCalls);
+    }
+
+    /// <summary>An unsafe timeline decoder release blocks input retirement even after waveform cleanup has succeeded.</summary>
+    [Fact]
+    public async Task TimelineDisposalFailurePreservesPreparedInputAfterWaveformRetirement()
+    {
+        var failure = new IOException("Timeline decoder release failed.");
+        var timeline = new NativeMediaAnalysisJob(_ => Task.FromException(failure), () => failure,
+            TestContext.Current.CancellationToken);
+        var waveform = new NativeMediaRetirementTestResource();
+        var input = new NativeMediaRetirementTestResource();
+        await timeline.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
+            NativeMediaInputRetirement.ReleaseAsync(input, waveform, null, timeline)));
+        Assert.Same(failure, timeline.Failure);
+        Assert.Equal(1, waveform.DisposeCalls);
+        Assert.Equal(0, input.DisposeCalls);
+    }
 }

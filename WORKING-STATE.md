@@ -26,6 +26,30 @@ milestones and acceptance requirements remain active.
 
 ## Active work: runtime codec fallback and track selection
 
+**Current edits are in the main Shared checkout.** The pending change adds an
+independent, bounded decoded-track scan to establish a missing native seek range
+without blocking playback or changing the decoder's original metadata. Source
+and cancellation ownership remain attached to the same prepared input. This
+change is not yet built or adopted by AWE.
+
+Files being changed now:
+
+- Core `Media/DecodedMediaTimeline.cs` and `DecodedMediaTrackExtent.cs`;
+  Media `Playback/DecodedMediaTimelineScanner.cs` and its focused tests.
+- WinUI `Playback/NativeTimelinePreparation.cs`, `NativeMediaAnalysisJob.cs`,
+  `NativeWaveformPreparation.cs` and `NativeMediaInputRetirement.cs`: shared
+  analysis lifetime and prerequisite-safe cancellation/disposal.
+- WinUI `Playback/PreparedMediaInput.cs`, `WindowsFirstMediaInput.cs`,
+  `DecodedMediaStreamSource.cs`, `NativeDecodedSeekCoordinator.cs` and
+  `NativeMediaSession.cs`: retained input factories, measured duration and
+  native seek/track replacement integration.
+- Control Gallery `MediaTrackSelectionProbeWindow.cs` and the focused Core
+  retirement tests: actual native opening, position continuity and cleanup.
+
+The next check builds this committed source, runs the affected portable tests,
+then exercises actual native track replacement. AWE stays at its verified pin
+until that integration passes. The evidence below describes earlier checkpoints.
+
 The current runtime is committed in main at `76616e6`; TrackSelectionGalleryBuild06
 passes with 39 existing/dependency warnings and zero errors. Native track controls
 and retained decoded sessions are implemented, but full decoded track-replacement
@@ -79,8 +103,8 @@ last built runtime on main is 76616e609c0c4057d59c5cc59d0c15144fb09706 at
 C:/dev/Multitool/Multitool.Shared. AWE main is
 c0d6cebbe73cccd7b98cc1a578c840671d79428b at C:/dev/Multitool/AweMultitool,
 with exact Shared pin 95ded32e4dd6037874de1eb66d119a1ce3041800. AWE and its
-submodule are clean. Shared retains only the peer's existing mailbox/handoff
-changes and Direct3D12 license deletion outside this checkpoint.
+submodule are clean. Shared has the pending implementation listed above plus the
+peer's existing mailbox/handoff changes and Direct3D12 license deletion.
 
 Future foundation work uses these main folders by default. If isolation is needed,
 record the path and integrate each completed checkpoint promptly; do not leave

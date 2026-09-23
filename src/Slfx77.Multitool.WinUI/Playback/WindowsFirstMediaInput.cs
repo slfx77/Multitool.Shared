@@ -75,9 +75,12 @@ public static class WindowsFirstMediaInput
             ArgumentNullException.ThrowIfNull(input);
             ArgumentNullException.ThrowIfNull(fallback);
             cancellationToken.ThrowIfCancellationRequested();
+            // A late fallback may arrive as a lease whose original root already retired. This root
+            // retains that exact lease and admits independent scans until its playback decoder closes.
+            var scanOwner = inputOwner as MediaInputOwner ?? new MediaInputOwner(inputOwner);
             // OpenAsync assumes ownership before its first cancellation or provider check.
             retained = null;
-            var decoder = await fallback.OpenAsync(input, inputOwner, cancellationToken).ConfigureAwait(false);
+            var decoder = await fallback.OpenAsync(input, scanOwner, cancellationToken).ConfigureAwait(false);
             retained = decoder;
             var session = new DecodedMediaSession(decoder);
             retained = session;
@@ -89,8 +92,32 @@ public static class WindowsFirstMediaInput
             var decoded = PreparedMediaInput.FromDecoded(session);
             retained = decoded;
             decoded.MediaMetadata = metadata;
+            if (session.Description.Duration is null)
+                decoded.WithTimelineSource(token => OpenIndependentAsync(input, scanOwner, fallback, token));
             retained = null;
             return decoded;
+        }
+        catch (Exception failure)
+        {
+            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>Opens an independently owned decoder over the same leased bytes without touching the active playback session.</summary>
+    private static async ValueTask<IDecodedMediaSession> OpenIndependentAsync(MediaDecoderInput input,
+        MediaInputOwner owner, DecodedMediaProviderChain providers, CancellationToken cancellationToken)
+    {
+        IAsyncDisposable? retained = owner.AcquireLease();
+        try
+        {
+            var lease = retained;
+            retained = null;
+            var decoder = await providers.OpenAsync(input, lease, cancellationToken).ConfigureAwait(false);
+            retained = decoder;
+            var session = new DecodedMediaSession(decoder);
+            retained = null;
+            return session;
         }
         catch (Exception failure)
         {

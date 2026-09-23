@@ -28,6 +28,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private NativeMediaRecoveryState? _recoveryState;
     private CancellationToken _sourceLifetime;
     private NativeWaveformPreparation? _waveform;
+    private NativeTimelinePreparation? _timeline;
     private NativeDecodedSeekCoordinator? _seekCommands;
     private NativeDecodedPresentation? _decoded;
     private DispatcherQueueTimer? _representTimer;
@@ -370,6 +371,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(activationFailure).Throw();
         if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
         PublishTracks();
+        StartTimeline(version, cancellationToken);
         StartWaveform(version, cancellationToken);
         NativePlayerReplacementNotification.Publish(PlayerReplaced, this,
             () => !_disposed && version == _version && !cancellationToken.IsCancellationRequested,
@@ -512,6 +514,35 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _ = ObserveWaveformAsync(waveform, player, version, epoch);
         }
         catch (Exception error) { _preview.AudioWaveform.SetFailure(error.Message); }
+    }
+
+    /// <summary>Starts missing-duration analysis after native activation, with its own bounded decoder and input lease.</summary>
+    private void StartTimeline(long version, CancellationToken sourceLifetime)
+    {
+        if (_player is not { } player || _input is not { DecodedStream: { } bridge, OpenTimelineSource: { } open } input ||
+            bridge.PresentationDuration is not null || input.Timeline is not null) return;
+        var preparation = new NativeTimelinePreparation(open, bridge.Description,
+            (timeline, token) => PublishCurrentAsync(player, version, () =>
+            {
+                if (!ReferenceEquals(_input, input)) return;
+                input.ApplyTimeline(timeline);
+                PublishTracks();
+                EvaluatePresentation();
+            }, token), sourceLifetime);
+        _timeline = preparation;
+        _ = ObserveTimelineAsync(preparation, player, version);
+    }
+
+    /// <summary>Reports optional scan failure independently of playback while retaining any unsafe preparation cleanup.</summary>
+    private async Task ObserveTimelineAsync(NativeTimelinePreparation preparation, MediaPlayer player, long version)
+    {
+        await preparation.Completion;
+        if (preparation.Failure is not { } failure) return;
+        if (!_disposed && version == _version && ReferenceEquals(player, _player))
+        {
+            RetainPreparationFailure(failure);
+            Failed?.Invoke(this, failure.Message);
+        }
     }
 
     /// <summary>The selected video track's geometry, or null for a session that presents audio alone.</summary>
@@ -684,7 +715,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             resume = false;
         }
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
-        if (decoded.Session.Description.Duration is { } duration && position > duration) position = duration;
+        if (previousInput?.DecodedStream?.PresentationDuration is { } duration && position > duration) position = duration;
         _representing = true;
         PublishTracks();
         try
@@ -731,7 +762,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var input = await CreateDecodedInputAsync(decoded, budget.Samples, budget.Bytes, decoded.Scale);
         try
         {
-            previousInput?.CopyWaveformTo(input);
+            previousInput?.CopyAnalysisTo(input);
             return input;
         }
         catch (Exception failure)
@@ -999,6 +1030,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var player = _player;
         var input = _input;
         var waveform = _waveform;
+        var timeline = _timeline;
         var commands = _seekCommands;
         var tracks = _trackSupport;
         var catalog = _trackCatalog;
@@ -1008,6 +1040,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _player = null;
         _input = null;
         _waveform = null;
+        _timeline = null;
         _waveformEpoch++;
         _seekCommands = null;
         _trackSupport = null;
@@ -1043,10 +1076,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
             try { ReleasePlayer(player); }
             catch (Exception ex) { failure = Combine(failure, ex); }
         }
-        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure);
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
-        _retired.Add(cleanup, (player, input, waveform, commands, tracks, catalog, recovery, decoded));
+        _retired.Add(cleanup, (player, input, waveform, timeline, commands, tracks, catalog, recovery, decoded));
         return cleanup;
     }
 
@@ -1080,17 +1113,24 @@ public sealed class NativeMediaSession : IAsyncDisposable
     }
 
     /// <summary>Applies backpressure to one dispatcher publication and rejects every canceled or replaced source.</summary>
-    private async ValueTask PublishWaveformAsync(MediaPlayer player, long version, long epoch,
-        AudioWaveformEnvelope envelope, CancellationToken cancellationToken)
+    private ValueTask PublishWaveformAsync(MediaPlayer player, long version, long epoch,
+        AudioWaveformEnvelope envelope, CancellationToken cancellationToken) =>
+        PublishCurrentAsync(player, version, () =>
+        {
+            if (epoch == _waveformEpoch) _preview.AudioWaveform.SetEnvelope(envelope);
+        }, cancellationToken);
+
+    /// <summary>Awaits one analysis publication and rejects canceled or replaced inputs without queuing snapshot histories.</summary>
+    private async ValueTask PublishCurrentAsync(MediaPlayer player, long version, Action publish, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
         if (!_preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (!cancellationToken.IsCancellationRequested && !_disposed && version == _version && epoch == _waveformEpoch && ReferenceEquals(player, _player))
+            if (!cancellationToken.IsCancellationRequested && !_disposed && version == _version && ReferenceEquals(player, _player))
             {
-                try { _preview.AudioWaveform.SetEnvelope(envelope); }
+                try { publish(); }
                 catch (Exception error) { completion.TrySetException(error); return; }
             }
             completion.TrySetResult();

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 21, 2026. The completion goal is active. All six milestones,
+Updated September 22, 2026. The completion goal is active. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -24,7 +24,37 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Scenes and Scripts browser adoption
+## Current work: gallery checks and AWE Gen4 (handoff snapshot)
+
+The [consolidated handoff](docs/foundation-handoff-2026-09-22.md) records the current
+files, original planning inputs, all M1–M6/TB1–TB6 statuses and later support work.
+This September 22 evening refresh changes documentation only.
+
+Shared implementation is clean at `53851fdd61c1714ae52894d63dfcbfa785fd1224` in
+`.worktrees/media-process-v1`. Three commits replace gallery checkbox feedback
+with explicit activation and correct mixed-group/List behavior. The exact-source
+`GalleryCheckBuild03` passes; earlier native probes failed and the final native
+probe is still pending. A normal probe process exit is not a passing assertion.
+
+AWE remains at `d91d829`, pinning `95852ac3`, with fifteen uncommitted Gen4 paths:
+shared browser/search and retained selection, bounded stream parsing/catalog
+preparation, GUI/CLI export callers and synthetic tests. They are listed in the
+handoff and have not yet been built or tested. Preserve this source; checkpoint
+and validate the existing increment before beginning another migration.
+
+BMT is independently at `75d7ee8f` (handoff after implementation `29d4c2a8`),
+pinning Shared `71e738cf`. Its accepted caption fix, FLC Stage A and decoded
+end-of-stream repair supersede older pending-work descriptions. Foundation still
+owes integration of the end-of-stream branch. BMT owns announced native video
+scaling/Filtering work in Shared playback; read the live mailbox before edits.
+Its memory-pressure crash prompted default 4 GiB admission and one build at a time.
+
+The prior gallery build reached its terminal result; no build/test/probe was
+launched for this documentation refresh. No application source or pin was changed.
+Neversoft/OTV retain their listed checkpoints. Release and broader interaction,
+corpus and platform gates remain open.
+
+## Preserved checkpoint: Scenes and Scripts browser adoption
 
 AWE is committed and clean at `d91d829b17241fc4c5178ecfc33dc1107513f8e1`,
 pinning existing Shared `95852ac336161a5d93c903e596267fcec0a0955d`. Shared source

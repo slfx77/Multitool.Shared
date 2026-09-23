@@ -49,7 +49,8 @@ internal sealed class RetainedReadOnlySourceFixture : IDisposable
         {
             file.Write(replacement);
         }
-        File.Move(_replacementPath!, _path!, overwrite: true);
+        // Use the existing exporter's replacement path, which supports readers sharing delete access on Windows.
+        File.Replace(_replacementPath!, _path!, destinationBackupFileName: null);
     }
 
     /// <summary>Removes only this fixture's exact files and its empty private directory.</summary>

@@ -24,100 +24,83 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active work: native media adoption in the main checkouts
+## Active work: compressed waveforms adopted in the main checkouts
 
-**In progress after the tested checkpoint below:** Shared has selected-track
-waveform factories and Windows Media Foundation PCM-reader work in
-`WinUI/Playback/MediaFoundation` / `NativeFilePcmSource.cs`. The same native player
-remains authoritative. `PreparedMediaInput`, `WindowsFirstMediaInput`,
-`NativeMediaSession`, native catalog metadata and waveform retirement are the
-active integration files. AWE main has pending `AudioTab.xaml.cs` and
-`ScriptsTab.Audio.cs` changes using shared Windows-first preparation.
-
-Portable changes are committed at `e2b8252` / `bb6e776`: 17 selected media tests
-and 24 Core waveform/cache/retirement tests pass. Windows gallery Release builds
-through `a01531f` pass (latest: 39 warnings, zero errors). Actual waveform checks
-exposed a cross-API identity mismatch: Windows audio IDs 0/fr and 1/en correspond
-to independent Media Foundation descriptors 1/fr and 2/en in the retained fixture.
-The reader correctly rejected the conflicting ID/language; that failed gate is
-preserved in `WaveformTracksNative01–03`. This work is not accepted or adopted.
-
-The active correction passes the complete Windows catalog into a conservative
-one-to-one source binding, retaining both ID namespaces and rejecting ambiguous
-metadata. Next: focused binding tests, the existing 29 native/decoded checks,
-then exact AWE adoption/build. Existing WAVE caching remains; automatic compressed
-waveform cache identity and poster reuse remain outstanding. Current verified
-runtime/pin evidence follows.
-
-**Shared runtime is committed at `fef62ab88aeff4b68a65582b988169d3b924c627`** in
-`C:/dev/Multitool/Multitool.Shared`. **AWE main is `62ed508`** in
-`C:/dev/Multitool/AweMultitool`, pinned to that exact Shared commit. Its Release
-GUI build passes with 44 warnings and zero errors; AWE and its pinned submodule
-are clean. Actual consumer interaction remains separate acceptance work.
+**Shared runtime `77647efc1aab87bc6bdef4f1d9d91e163d7b53e9`** is committed in
+`C:/dev/Multitool/Multitool.Shared` on `main`. **AWE main `56cdde8`** in
+`C:/dev/Multitool/AweMultitool` adopts that exact submodule pin and the Audio/dialogue
+adapter changes. Its Release build passes with 44 warnings and zero errors;
+AWE and its pinned submodule are clean. Consumer interaction remains separate
+acceptance work.
 
 These main folders are the implementation and review locations. Framework source
-is edited in the canonical Shared repository. Consumer submodules adopt tested
-commits; they are not independent source-editing locations. Future application
-passes use their main folders and integrate any necessary isolated work promptly.
-The separate Bethesda session retains ownership of its checkout and pin.
+is edited in the canonical Shared repository; consumer submodules adopt exact
+tested commits. They are not source-editing locations. Other application passes
+keep their main folders current as their work advances. The separate Bethesda
+session owns its checkout and pin. No new clones, worktrees or backup generations.
 
-The current change establishes missing native seek ranges by scanning independent
-decoded track cursors to EOF. It retains the same input bytes/leases, one decoded
-sample at a time and bounded audio requests; playback starts before the scan.
-Unsupported or incomplete tracks leave duration unknown. The original description
-and timeline origin remain unchanged. Complete extents update the native player
-and survive track replacement without rescanning. Optional waveform and timeline
-jobs share cancellation/disposal machinery and drain before input release.
+Current implementation:
 
-Current implementation files:
+- Media `Playback/DecodedMediaAudioSource.cs` opens independently owned, selected
+  audio-only cursors and rejects changed source descriptions or invalid timelines.
+  Shared source-equivalence checks also serve the existing timeline scanner.
+- WinUI `Playback/MediaFoundation/*`, `NativeFilePcmSource.cs`,
+  `NativeFilePcmTrack.cs` and `NativePcmTrackBinding.cs` provide independent Windows
+  PCM with one asynchronous request, a 4 MiB sample cap and existing bounded shared
+  cursor reads. COM callbacks, native samples and source leases retire in order.
+- `PreparedMediaInput`, `WindowsFirstMediaInput`, `NativeMediaSession` and native
+  track metadata connect selected-track factories to the existing native player.
+  Native waveform scans use Windows; decoded playback reopens its FFmpeg/BYOC
+  provider independently. Selection replaces the waveform; the native player keeps
+  its authoritative clock. Failed opening cleanup retains input prerequisites.
+- AWE `AudioTab.xaml.cs` and `ScriptsTab.Audio.cs` adopt shared Windows-first
+  preparation while preserving optimized WAVE caching, finite loops, source
+  ownership and existing dialogue resolution. Archive already uses the same path.
 
-- Core `Media/DecodedMediaTimeline.cs` and `DecodedMediaTrackExtent.cs`;
-  Media `Playback/DecodedMediaTimelineScanner.cs` and its six focused tests.
-- WinUI `Playback/NativeTimelinePreparation.cs`, `NativeMediaAnalysisJob.cs`,
-  `NativeWaveformPreparation.cs` and `NativeMediaInputRetirement.cs`: independent
-  analysis lifetime, bounded publication and prerequisite-safe retirement.
-- WinUI `Playback/PreparedMediaInput.cs`, `WindowsFirstMediaInput.cs`,
-  `DecodedMediaStreamSource.cs`, `NativeDecodedSeekCoordinator.cs` and
-  `NativeMediaSession.cs`: factories over retained inputs, measured duration and
-  native seek/selection integration.
-- `tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs` and
-  focused Core retirement tests: actual native opening, continuity and cleanup.
+Verified evidence:
 
-Verified at `fef62ab`:
+- 17 selected Media tests at `e2b8252` and 24 Core waveform/cache/retirement tests
+  at `bb6e776` pass; four new catalog-binding tests pass at `ddb307f`.
+- Gallery Release at `77647ef`: 39 warnings, zero errors. New runtime diagnostics
+  introduced during development were repaired. Existing/dependency warnings and
+  unavailable NuGet vulnerability data remain separate quality gaps.
+- All 29 actual native track/waveform checks pass at `77647ef`. Native AAC tracks
+  each produce 64,000 frames at 16 kHz over four seconds, with per-track peaks
+  matching independent FFmpeg decoding within 0.001. Switching preserves the
+  native player and changes the waveform. Decoded stereo/mono tracks produce
+  exact 6,000/4,000 frames at 8 kHz with their authored channel values and unknown
+  original duration retained. Independent audio cursors never read video.
+- The existing 20 track/seek checks still pass: playback precedes the duration
+  scan, 750 ms is established from actual EOF without rebasing the two-second
+  origin, paused selection retains position, pane departure resets, canceled
+  selections drain and both fixture files release. Each opened decoder disposes
+  once with no late calls. The native window closes normally; observed peak
+  private memory is approximately 175 MiB.
 
-- Media Release build: 97 warnings, zero errors; all six timeline tests pass.
-- Core Release build: 19 warnings, zero errors; all 39 selected retirement,
-  waveform/cache and decoded-presentation tests pass. No diagnostics in the
-  newly changed scanner/analysis/retirement files were reported.
-- Windows gallery Release build: 13 warnings, zero errors.
-- All 20 actual native track checks pass. The original unknown-duration fixture
-  plays before the independent scan, which establishes exactly 750 ms from actual
-  samples. A paused track switch retains 130 ms; source origin stays 2 seconds.
-  Switching to audio-only works. Pane departure resets position without resuming;
-  cancellation drains the pending selection. Both decoders dispose exactly once,
-  with no calls after disposal. One scan serves all replacements. Both fixture
-  files are released and the actual window closes normally. Observed peak private
-  memory is approximately 161 MiB.
+Receipts under `TestOutput/archive-waveform-20260914`: `WaveformFactoryPortable01`
+(including its corrected `tests-result.json`), `WaveformFactoryCore01`,
+`NativePcmBindingCoreBuild01`, `NativePcmBindingCoreTests01`,
+`WaveformTracksGalleryBuild06`, `WaveformTracksNative06`,
+`WaveformTracksReference01`, and `WaveformTracksAweMainGuiBuild01`.
+Failed native attempts 01–05 retain evidence of default-track assumptions,
+separate ID namespaces, initial media-type notifications and the corrected AAC
+amplitude reference. Fixture bytes and the original 20 checks are preserved.
+Builds use default 4 GiB admission with one foundation .NET job at a time.
+All foundation jobs are terminal.
 
-Receipts under `TestOutput/archive-waveform-20260914`:
-`TimelineScanMediaBuild01/Tests01`, `TimelineScanCoreBuild01/Tests01`,
-`TimelineTrackGalleryBuild01`, `TimelineTrackNative01`, and
-`TimelineTracksAweMainGuiBuild01`. Builds use the default 4 GiB admission rule and
-run one foundation .NET job at a time. All foundation jobs are terminal. No new worktree, clone or backup generation.
+Remaining work: actual AWE Archive/Audio/dialogue interaction, persistent compressed
+waveform cache identities, provider fallback when native waveform admission fails,
+reusable decoded posters, broader codec/private-corpus and A/V fidelity, and the
+remaining application/quality/release gates. Native PCM catalog binding currently
+recognizes AAC/PCM/Float/MP3 names and explicit subtype GUIDs; incomplete catalogs,
+unsupported metadata and indistinguishable tracks are rejected. No index or ID
+arithmetic chooses a stream. This increment does not complete AWE migration.
 
-Next implementation: reuse independent decoded audio/video cursors for compressed
-waveforms and cached posters, and finish AWE Archive consumer interaction. Actual
-pixel/audio synchronization, private/game codec coverage and broader GUI/release
-acceptance remain open. This completes the targeted track-switching gate, not the
-whole media migration or six-milestone program.
-
-Earlier main integration and ownership checkpoints remain in Git: Shared
-`95ded32`, AWE preservation `787d466`, integration `3a753c4`, and tested adoption
-`c0d6ceb`. The independent PCM cursor `5b7b7c0` passes seven focused tests at
-`a58bf69`. Earlier native failures and the removed StartTime/muted-initialization
-experiments retain their original receipts; they are not counted as passing checks.
-Shared still preserves the peer's existing mailbox/handoff edits and Direct3D12
-license deletion. No Bethesda source, index, branch or pin was changed.
+Previous timeline checkpoint: Shared `fef62ab` / AWE `62ed508` passed six Media,
+39 Core and 20 native track checks; AWE Release passed with 44 warnings and zero
+errors. Original receipts remain `TimelineScanMediaBuild01/Tests01`,
+`TimelineScanCoreBuild01/Tests01`, `TimelineTrackGalleryBuild01`,
+`TimelineTrackNative01` and `TimelineTracksAweMainGuiBuild01`.
 
 ## Previous verified checkpoint: Windows-first streamed codec fallback
 

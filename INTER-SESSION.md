@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main Shared `fef62ab`: 45 affected portable tests and 20 actual native track checks pass; gallery Release passes. AWE main `62ed508` / exact pin `fef62ab` Release passes (44 warnings, zero errors), clean. Measured seek ranges and retained paused track selection are integrated. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main Shared `77647ef`: 45 affected portable tests and all 29 native track/waveform checks pass; gallery Release passes. AWE main `56cdde8` / exact pin `77647ef` Release passes (44 warnings, zero errors), clean. Compressed waveforms and Windows-first Audio/dialogue preparation integrated. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,30 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Compressed waveforms are integrated in the main checkouts.** Shared runtime
+  `77647efc1aab87bc6bdef4f1d9d91e163d7b53e9` adds independent Windows PCM
+  and selected FFmpeg/BYOC audio cursors to the existing native player. Source
+  callbacks and sample buffers are bounded and drain before input release. Full
+  audio-catalog binding keeps WinRT and Media Foundation IDs separate and rejects
+  ambiguous/incomplete correspondence. Actual PCM type notifications are accepted
+  only after validating unchanged output geometry. Forty-five affected portable
+  checks and all 29 native track/waveform checks pass. Native AAC frames and peaks
+  match independent decoding; decoded stereo/mono waveforms retain original
+  timestamps and channels. The existing 20 track, measured-duration, cancellation,
+  pane-departure and disposal checks still pass. Each opened decoder disposes
+  once with no late calls; fixture files release; native window closes normally,
+  approximately 175 MiB observed private memory. AWE main `56cdde803f7696ddf09a78fadd13d785dab89521`
+  adopts exact `77647ef` plus Windows-first Audio/dialogue adapters; its Release
+  GUI build passes (44 warnings, zero errors). AWE and its submodule are clean.
+  Shared gallery Release passes (39 warnings, zero errors). Receipts, current
+  files and failed-attempt corrections are in WORKING-STATE.md. All jobs terminal
+  under default 4 GiB admission. Main folders remain current and reviewable.
+  Shared factory paths are released for coordinated adoption; BMT source/pin is
+  unchanged. Native PCM name mappings currently cover AAC/PCM/Float/MP3 plus
+  explicit GUIDs, with ambiguity rejected. Compressed waveform persistence,
+  optional waveform-provider fallback, decoded posters, actual consumer interaction
+  and broader codec/A-V/release gates remain open. No pushes/backups/clones.
 
 - **Main checkout track-selection integration passes.** Canonical Shared runtime
   `fef62ab88aeff4b68a65582b988169d3b924c627` adds bounded independent EOF scans

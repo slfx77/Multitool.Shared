@@ -95,9 +95,9 @@ internal static class FfmpegAudioAnalysisIdentity
     {
         if (header.Length < 64) return false;
         return header[..2].SequenceEqual("MZ"u8) || header[..4].SequenceEqual("\u007fELF"u8)
-            || header[..4].SequenceEqual([0xfe, 0xed, 0xfa, 0xce]) || header[..4].SequenceEqual([0xce, 0xfa, 0xed, 0xfe])
-            || header[..4].SequenceEqual([0xfe, 0xed, 0xfa, 0xcf]) || header[..4].SequenceEqual([0xcf, 0xfa, 0xed, 0xfe])
-            || header[..4].SequenceEqual([0xca, 0xfe, 0xba, 0xbe]) || header[..4].SequenceEqual([0xbe, 0xba, 0xfe, 0xca]);
+            || header[..4].SequenceEqual<byte>([0xfe, 0xed, 0xfa, 0xce]) || header[..4].SequenceEqual<byte>([0xce, 0xfa, 0xed, 0xfe])
+            || header[..4].SequenceEqual<byte>([0xfe, 0xed, 0xfa, 0xcf]) || header[..4].SequenceEqual<byte>([0xcf, 0xfa, 0xed, 0xfe])
+            || header[..4].SequenceEqual<byte>([0xca, 0xfe, 0xba, 0xbe]) || header[..4].SequenceEqual<byte>([0xbe, 0xba, 0xfe, 0xca]);
     }
 
     /// <summary>Rejects known native launch shims whose bytes do not identify the actual FFmpeg decoder they dispatch.</summary>

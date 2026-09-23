@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Audio;
+using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -10,6 +11,7 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
 {
     private readonly NativeMediaAnalysisJob _job;
     private NativeWaveformSource? _source;
+    private Exception? _openingRetirementFailure;
 
     /// <summary>Starts bounded generation away from native activation; all decoder ownership stays with the iterator.</summary>
     /// <param name="openSource">Opens an independent decoder and retained source lease.</param>
@@ -23,7 +25,7 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(openSource);
         ArgumentNullException.ThrowIfNull(publish);
         _job = new NativeMediaAnalysisJob(token => GenerateAsync(openSource, publish, cacheRequest, token),
-            () => _source?.DisposalFailure, sourceLifetime);
+            () => _source?.DisposalFailure ?? _openingRetirementFailure, sourceLifetime);
     }
 
     /// <summary>Completes after generation and decoder cleanup; failures are reported separately from native playback.</summary>
@@ -49,9 +51,21 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
         AudioWaveformEnvelope? final = null;
         await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(async cancellationToken =>
         {
-            var source = await openSource(cancellationToken).ConfigureAwait(false);
-            _source = new NativeWaveformSource(source);
-            return _source;
+            try
+            {
+                var source = await openSource(cancellationToken).ConfigureAwait(false);
+                _source = new NativeWaveformSource(source);
+                return _source;
+            }
+            catch (Exception error)
+            {
+                // Failed factory cleanup may still borrow the prepared file even before it returns a cursor.
+                if (error.Data.Contains(DecodedMediaAudioSource.RetainedSessionDataKey) ||
+                    error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) ||
+                    error.Data.Contains("WindowsFirstMediaInput.Retirement") ||
+                    error.Data.Contains("NativeFilePcmSource.Retirement")) _openingRetirementFailure = error;
+                throw;
+            }
         }, options: cacheRequest?.Options, cancellationToken: token))
         {
             token.ThrowIfCancellationRequested();

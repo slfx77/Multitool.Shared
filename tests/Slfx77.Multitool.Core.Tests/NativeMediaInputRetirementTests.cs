@@ -105,4 +105,24 @@ public sealed class NativeMediaInputRetirementTests
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(0, input.DisposeCalls);
     }
+    /// <summary>A failed waveform factory still prevents prepared-input release when it retains an unfinished native decoder.</summary>
+    [Fact]
+    public async Task FailedWaveformOpeningPreservesItsInputPrerequisites()
+    {
+        var failure = new IOException("Native PCM opening could not retire its reader.");
+        var decoder = new NativeMediaRetirementTestResource();
+        failure.Data["NativeFilePcmSource.Retirement"] = decoder;
+        var publications = 0;
+        var waveform = new NativeWaveformPreparation(_ => throw failure,
+            (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken);
+        await waveform.Completion.WaitAsync(TestContext.Current.CancellationToken);
+        var input = new NativeMediaRetirementTestResource();
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
+            NativeMediaInputRetirement.ReleaseAsync(input, waveform, null)));
+        Assert.Equal(0, input.DisposeCalls);
+        Assert.Equal(0, decoder.DisposeCalls);
+        Assert.Equal(0, publications);
+        Assert.Same(decoder, waveform.Failure!.Data["NativeFilePcmSource.Retirement"]);
+    }
+
 }

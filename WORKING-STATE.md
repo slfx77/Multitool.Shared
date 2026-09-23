@@ -24,7 +24,70 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: source ownership and optional workspaces verified
+## Current checkpoint: native flat-normal GLB previews
+
+Shared runtime `720c0c8117be5daaeff5b35e247bd7844e3a6a7d`, final
+`abac4ff817b330c4167ba972e5ce7b328d400b82`, and AWE
+`9ec2f44be44a697e1203a18ec0557e6a5c4f25ab` / exact pin `abac4ff8` are clean.
+AWE's application adoption is `79e0346`; the final pins include only the gallery
+fixture correction. No BMT source, branch or submodule was changed.
+
+`ScenePrimitive.NormalMode` now distinguishes authored vertex normals from flat
+surfaces. Missing GLB NORMAL imports retain exact vertex/index domains, source
+metadata, UVs, colors, tangents, complete skin influences and animation. Shared
+GLB export keeps NORMAL absent; original AWE export bytes remain unchanged.
+Flat shading ignores stored normals/tangents and derives each face from current
+posed positions in the native shader, including morphs and unequal skin weights.
+Authored-normal validation and singular-map behavior remain unchanged. Invalid
+base-less normal morph channels fail explicitly instead of losing their data.
+The existing native shader constant layout remains 50 DWORDs.
+
+Files: Core `Models/SceneNormalMode.cs`, `ScenePrimitive.cs`, `SceneValidation.cs`
+and `SceneTangents.cs`; Media GLB importer/exporter and `SceneNormal*` sampling;
+Direct3D12 `Scenes/SceneRenderer.cs`, `SceneShaderConstants.cs` and `Scene.hlsl`;
+matching portable tests, the native pixel probe and AWE `NativeGlbPreparationTests`.
+There is no AWE rendering copy: its existing preparation adapter consumes the
+new Shared behavior. Previously rejected thumbnails have no persistent disk
+entry, so this newly admitted content requires no cache-recipe bump.
+
+Verification receipts under `TestOutput/archive-waveform-20260914/`:
+
+| Receipt | Result |
+| --- | --- |
+| `FlatNormalCoreBuild01` / `FlatNormalCoreTests01` | Build and four contract tests pass. |
+| `FlatNormalMediaBuild01` / `FlatNormalMediaTests01` | Build and 42 import/export, pose, numeric, publication and topology tests pass. |
+| `FlatNormalNativeBuild01` / `FlatNormalNativeTests01` | Portable renderer-policy build and 21 constant-layout/admission tests pass. |
+| `FlatNormalGalleryBuild02` / `FlatNormalPixels02` | Windows gallery build and nine native cases pass: 13 fenced readbacks, 26 submitted frames, 48 assertions, normal disposal/close. |
+| `FlatNormalAweBuild01` / `FlatNormalAweTests01` | Portable build and all 17 native-GLB consumer tests pass. |
+| `FlatNormalAweGuiBuild01` | Exact-pin Release GUI build passes. |
+| `FlatNormalAweCapture01` | Six actual native CLI captures pass; missing-normal/control RGBA pixels match exactly at both animation times and on repeated captures. |
+
+`FlatNormalPixels01` passed its first five captures, then correctly rejected the
+new skin fixture's unrelated root joints. `abac4ff8` supplies their common
+ancestor; no runtime or pixel expectation changed. The complete retry passes
+bent shared-vertex faces, zero normals, position-only morphs, unequal skinning,
+reflections, back faces, ignored authored tangents, degenerate UVs and a retained
+zero-area triangle. Morph/skin reseeking restores every pixel. The earlier
+portable test results retain their `720c0c8` source boundary.
+
+All 84 selected portable tests pass. The AWE captures use the built application's
+`capture --renderer native` route at requested times 0/1/0, with a normal-mapped
+planar translation fixture. They prove consumer execution and deterministic
+requested-time rendering, not live GUI seeking or consumer skin/morph playback;
+the latter deformation paths have separate native-probe evidence above. Built
+assembly, fixture and captured-image hashes are retained in their receipts.
+
+All builds retained default 4 GiB admission, isolated compilation, one node and
+one foundation .NET job at a time. Native runs retained 2.5 GiB free/2 GiB private
+watchdogs and closed normally. All processes are terminal. Final build diagnostic
+counts are 43 Core, 71 Media, one native policy build, 39 gallery, 53 AWE portable
+and 18 AWE GUI; none originate in the changed code. Existing findings and NuGet
+vulnerability-metadata unavailability remain open; warning allowances did not
+expand. No push, release, backup or unrelated consumer pin changed. The full
+program, actual GUI interaction, broader corpus/native fidelity and release
+platform gates remain incomplete.
+
+## Previous checkpoint: source ownership and optional workspaces verified
 
 Shared `a1001b5533b8179d2a6e049d8af04060c98d6bb9` and AWE
 `6679667c6069fa8b4e4b7e3b22093b3f595c26c3` / exact pin `a1001b5` are clean.
@@ -68,10 +131,9 @@ backup, validator payload copy, public push or release changed.
 
 The full program remains active and incomplete. Actual AWE interaction, broader
 native rendering/portrait fidelity and release/platform gates remain open.
-One source-confirmed renderer follow-up is imported GLB geometry without NORMAL:
-the browser uses flat shading, while native admission rejects it. Existing tiny
-GLB fixtures can be extended; no shipped legacy-model fixture or flat-shading
-parity has been established. This is prospective work, not completed coverage.
+The missing-NORMAL GLB follow-up identified at this checkpoint is implemented
+and checked in the current entry above. It does not establish new shipped
+legacy-model fixture coverage.
 
 ## Source-ownership checkpoint before verification
 

@@ -14,6 +14,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs" Link="Playback/NativeMediaInputRetirement.cs" />
     <!-- Exercise the actual native buffer admission and release without Windows media callbacks. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferBudget.cs" Link="Playback/NativeMediaBufferBudget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeEndOfStreamGate.cs" Link="Playback/NativeEndOfStreamGate.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaBufferReservation.cs" Link="Playback/NativeMediaBufferReservation.cs" />
     <!-- Exercise the exact bounded thumbnail result without constructing a dispatcher or XAML bitmap. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailContent.cs" Link="Images/ThumbnailContent.cs" />

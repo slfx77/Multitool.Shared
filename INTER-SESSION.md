@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `dccf8b4`, AWE clean `55a2f58` / exact pin `dccf8b4`; shared hierarchical workspace adopted by Scripts, 19 native cases and exact-pin Release GUI build pass. All jobs terminal; actual consumer interaction/DPI and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `7c6ce21`, AWE clean `0b708e3` / exact pin `7c6ce21`; native per-map texture transforms integrated, 243 focused portable checks, 31 shared GPU readbacks and three actual AWE CLI captures pass. Exact-pin Release GUI build passes; all jobs terminal. GUI/DPI, broader fidelity and release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,31 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Native per-map texture transforms are integrated:** Shared implementation
+  `0855b61`, sampler repair `aa9a8b2`, final `7c6ce21`; AWE `0b708e3` / exact
+  pin `7c6ce21`, both clean. Core `SceneTextureBinding.Transform` accepts optional
+  `SceneTextureTransform` offset/scale/rotation/UV override; the effective set is
+  exposed separately from the authored outer field. Media imports/exports all
+  seven supported texture-info roles; native per-map staging applies the transform
+  without baking source UVs or changing geometry, authored tangents or GPU ABI.
+  Malformed/nonfinite/misplaced data fails explicitly; zero/negative scales remain
+  valid. Authored normal bases stay authored, derivative bases follow transformed
+  UV gradients. Normalized export also repairs sampler aliases: repeated source
+  references share a sampler; distinct equal-valued indices stay distinct. This
+  avoids a pinned factory default-comparison defect without vendor changes.
+  Normalized output can have fewer duplicated sampler records; direct AWE GLB
+  exports preserve original bytes. All 218 Shared and 25 AWE focused portable
+  checks pass. Ten native GPU cases pass with 31 fenced readbacks/95 assertions;
+  final AWE Release GUI build and three actual native CLI captures pass, with
+  transformed pixels exactly matching an independently baked control. Final
+  private-helper diagnostic cleanup has no behavior change; receipts retain exact
+  source boundaries. No changed-file warning remains in final builds; all jobs
+  closed normally under default 4 GiB admission. Geometric picking is unchanged:
+  texture-alpha-aware picking, actual GUI/DPI, broad corpus fidelity and release
+  acceptance remain open. No BMT or Playback edit. These additive Core/Media/native
+  paths are released for deliberate adoption; no BMT pin change is required.
+  Exact files and receipts are in WORKING-STATE.md.
 
 - **Shared hierarchical workspace is integrated:** Shared runtime `9181456`,
   final `dccf8b4`; AWE `55a2f58` / exact pin `dccf8b4`, both clean.

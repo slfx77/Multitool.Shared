@@ -9,7 +9,28 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `55a2f581fc241a284151f1a25bdcbcad681b3876` pins Shared
+Latest AWE `0b708e3be3e57cad02d6ae98ba77c8de6d60d0a3` pins Shared
+`7c6ce2173e78406a3957d6b8760b8940431c104d`. GLB preparation now admits supported
+`KHR_texture_transform` content through Shared, retaining per-map offset/scale/
+rotation, UV overrides, original geometry/UVs and original export bytes. Existing
+unsupported-feature fallback remains explicit. No importer or renderer copy was
+added to AWE. Shared normalized export also preserves source sampler aliases and
+distinct equal-valued indices; normalized output may contain fewer duplicate
+samplers, while direct AWE GLB export remains byte-identical.
+
+The final portable build and 25 focused consumer tests pass, as does the exact-pin
+Release GUI build. Three actual AWE native CLI captures verify transformed pixels
+against independently baked and unchanged-coordinate controls: transformed and
+baked PNGs match exactly, and 6,050 surface pixels differ from the negative.
+Shared additionally passed 218 focused portable checks. Its ten native GPU cases,
+31 fenced readbacks, 62 frames and 95 assertions passed at implementation commit
+`aa9a8b2`; the final Shared change clears private-helper diagnostics only.
+No changed-file warning remains in the final builds. All jobs closed normally
+under default admission. Actual GUI/DPI, broader corpus/rendering fidelity,
+texture-alpha-aware picking and release/platform gates remain open. Exact source
+boundaries and receipts are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `55a2f581fc241a284151f1a25bdcbcad681b3876` pins Shared
 `dccf8b4b90c95fb715dd46b82d5660263cbe3f18`. Scripts instantiates `BrowserWorkspace`
 for Files, Items and Details/Export. Shared owns the three collapsible panels,
 splitters, session widths and flexible-column reassignment. The five existing

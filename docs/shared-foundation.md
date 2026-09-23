@@ -16,6 +16,25 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared `7c6ce2173e78406a3957d6b8760b8940431c104d` adds per-binding native texture
+transforms across all seven supported material maps, through Core contracts, strict
+GLB import/export and the existing Direct3D12 staging implementation. Offset,
+scale, rotation and UV override follow the [Khronos extension](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_texture_transform).
+Original UVs, indices, tangents and image identities remain intact. Authored tangent
+bases stay authored; derivative normal mapping follows transformed UV gradients.
+Normalized export repairs sampler aliasing while retaining distinct equal-valued
+source indices. No GPU ABI, Playback or BMT source changed.
+
+AWE `0b708e3` adopts the exact pin through its existing preparation adapter. Shared
+has 218 focused portable checks and ten native GPU cases / 31 fenced captures /
+95 assertions; AWE has 25 focused consumer checks, a passing exact-pin Release GUI
+build and three actual native CLI captures, with transformed pixels exactly equal
+to an independently baked control. Final private-helper diagnostic cleanup does
+not change rendering behavior; the detailed record retains each evidence commit.
+No changed-file warnings remain in final builds. Implementation and AWE integration
+are complete for this slice; GUI/DPI, broader fidelity, alpha-aware picking and
+release/platform acceptance remain open. See [WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `dccf8b4b90c95fb715dd46b82d5660263cbe3f18` extends native `BrowserWorkspace`
 with an optional collapsible center panel and an explicit flexible-panel role.
 It reuses the retained content slots, panel controllers, width clamp, localization

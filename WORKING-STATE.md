@@ -24,7 +24,69 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: shared Scripts workspace adoption
+## Current checkpoint: native per-map texture transforms
+
+Shared implementation `0855b61`, sampler repair `aa9a8b2`, final diagnostic cleanup
+`7c6ce2173e78406a3957d6b8760b8940431c104d`; AWE adoption `e6a94be`, final
+`0b708e3be3e57cad02d6ae98ba77c8de6d60d0a3` / exact pin `7c6ce21`.
+Both implementation checkouts are clean and committed. The final exact-pin AWE
+Release GUI build, focused tests and actual native CLI captures pass. All jobs
+are terminal. Completed checks below remain tied to their source.
+
+Shared now imports, exports and natively stages independent offset, scale,
+rotation and optional UV-set overrides for all seven supported material maps.
+The operation order follows the [Khronos extension specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_texture_transform).
+`SceneTextureBinding.Transform` is additive and defaults to no transform;
+`EffectiveTextureCoordinateSet` resolves the override while retaining the authored
+outer index. Zero and negative scales are supported; malformed, misplaced and
+nonfinite data fail explicitly. Coefficients are prepared once per binding;
+finite double intermediates avoid premature float overflow during UV staging.
+Original UV arrays, indices, tangents and geometry remain intact. Authored tangent
+bases remain authored; derivative normal bases follow transformed normal-map UVs.
+No GPU vertex/shader ABI changed. Existing picking remains geometric and ignores
+texture alpha; alpha-aware picking is still outstanding.
+
+Normalized GLB export also repairs source sampler alias preservation. Bindings
+that share a source sampler retain that reference, while distinct equal-valued
+source indices remain distinct. Automatic filters are omitted as before. This
+avoids the pinned dependency factory's nullable-default comparison defect without
+changing vendor source. Normalized output can have fewer duplicate sampler records;
+AWE's direct export still retains the exact original GLB bytes. Explicit identity
+transforms without overrides may normalize to an absent extension.
+
+Changed production files: Core `Models/SceneTextureBinding.cs`, new
+`SceneTextureTransform.cs`, `SceneValidation.cs`; Media `Models/Import/GlbSourceAdmission.cs`,
+new `GlbSourceLocation.cs` and `GlbTextureTransformReader.cs`, `GlbMaterialReader.cs`,
+`GlbGeometryReader.cs`, and `Models/SceneGltfBuilder.cs`; Direct3D12
+`Scenes/SceneTextureCoordinateSelection.cs` and new `SceneTextureCoordinateChannel.cs`.
+Focused tests and the native pipeline fixture/route accompany these changes.
+AWE adds `tests/AweMultitool.Tests/Core/Formats/Mesh/NativeGlbTextureTransformTests.cs`
+and adopts the shared implementation through its existing preparation adapter;
+there is no copied importer or renderer. BMT and Playback paths are untouched.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Source and result |
+| --- | --- |
+| `TextureTransformCoreBuild01` / `TextureTransformCoreTests01` | `0855b61`: build and 34 Core tests pass. Core is unchanged afterward. |
+| `TextureTransformMediaBuild02` / `TextureTransformMediaTests02` / `TextureTransformSamplerTests01` | `aa9a8b2`: build and 157 import/export tests plus 19 sampler round-trip cases pass. |
+| `TextureTransformNativeBuild01` / `TextureTransformNativeTests01` | `aa9a8b2`: build and eight coordinate-staging cases pass. |
+| `TextureTransformGalleryBuild01` / `TextureTransformPixels01` | `aa9a8b2`: ten GPU cases, 31 fenced readbacks, 62 frames and 95 assertions pass on RTX 4080. Independent baked controls match within two RGB byte values with exact alpha; unchanged-coordinate controls differ. Shared image resources, authored/derivative normal bases, original UVs and exact repeat-frame pixels are retained. Normal release and close pass. |
+| `TextureTransformAweBuild01` / `TextureTransformAweTests01` | AWE `e6a94be` / `aa9a8b2`: portable build and all 25 focused consumer tests pass, including ten new transform cases, retained source/export bytes, animation preparation and explicit unsupported fallback. |
+| `TextureTransformGalleryBuild02` | Final Shared `7c6ce21`: build passes, 39 existing warnings and zero errors, none naming changed files. Private parameter ordering and fixture array types are the only changes after the ten-case GPU run; its source boundary remains `aa9a8b2`. |
+| `TextureTransformAweBuild02` / `TextureTransformAweTests02` / `TextureTransformAweGuiBuild01` | Final AWE `0b708e3` / `7c6ce21`: portable build and all 25 tests pass again; Release GUI build passes. Portable/GUI warnings are 52/18 with zero errors, none in changed files; existing diagnostics and vulnerability-feed warnings remain. |
+| `TextureTransformAweCapture01` | Three actual native CLI captures from the exact final AWE GUI payload pass. Transformed and independently baked 384x256 PNGs match exactly; 6,050 yellow surface pixels differ from the unchanged-coordinate negative. Fixed camera/time and synthetic GLBs; no live GUI, broad corpus or animation playback claim. |
+
+The first Media run passed 86/128: new helper calls required explicit JSON nodes
+under reflection-disabled serialization, and alias assertions exposed the sampler
+factory defect fixed above. Final private-helper parameter ordering/array types
+and a reused test expectation clear new analyzer findings without changing behavior.
+No unrelated suites are repeated for those diagnostic-only changes. All jobs use
+the default 4 GiB admission, isolated compilation and one build node; native probes
+also use the bounded process watchdog. These checks do not complete manual GUI/DPI,
+alpha-aware picking, broader corpus/native fidelity or release/platform acceptance.
+
+## Previous checkpoint: shared Scripts workspace adoption
 
 Shared runtime `918145620027c6f7c7a9cfeff1affdf2b8d21115`, final
 `dccf8b4b90c95fb715dd46b82d5660263cbe3f18`, and AWE
@@ -1688,13 +1750,15 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Archive's shared inspector and Scripts' right-panel collapse now compile in the
-actual consumer; interactive layout, collapse/focus and playback checks remain
-open alongside scene replacement/layer and Archive picker/export/source-switch
-interaction. The retained-source scene portable/corpus checks remain complete.
+Archive's shared inspector and Scripts' hierarchical BrowserWorkspace are integrated.
+The shared native Scripts layout suite and exact-pin AWE GUI build pass; actual
+consumer layout, collapse/focus, playback and DPI interaction remain open alongside
+scene replacement/layer and Archive picker/export/source-switch interaction.
 Continue AWE's remaining native/domain integration and input ownership work.
-Bethesda is assigned the separately coordinated shared validator extraction;
-its file boundaries and implementation requirements are in INTER-SESSION.md.
+The shared validator extraction and process follow-up are integrated in `b03b516`;
+132 C# checks and 44 Python checks pass. BMT adoption remains its own deliberate
+pin change. Texture-alpha-aware picking and authored-scene-aware thumbnail admission
+remain outstanding; the transform work above does not close those separate gaps.
 OMT recovery, script input and merged TSV streaming are implemented; their earlier
 next-work entries were corrected against source on September 23.
 `SceneComposition.Compose` now uses retained file ranges and bounded metadata,

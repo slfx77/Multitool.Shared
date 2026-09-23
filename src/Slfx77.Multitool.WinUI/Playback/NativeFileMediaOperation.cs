@@ -19,6 +19,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
     private MediaPlayer? _player;
     private MediaSource? _source;
     private MediaPlaybackItem? _item;
+    private NativeMediaTrackSupport? _trackSupport;
     private CanvasDevice? _device;
     private CanvasRenderTarget? _surface;
     private MediaFileMetadata? _metadata;
@@ -75,6 +76,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
             _cancellationToken.ThrowIfCancellationRequested();
             _source = MediaSource.CreateFromUri(uri);
             _item = new MediaPlaybackItem(_source);
+            _trackSupport = new NativeMediaTrackSupport(_item, OnTrackFailure);
             _player = new MediaPlayer();
             _player.AutoPlay = false;
             _player.IsMuted = true;
@@ -99,6 +101,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
             try
             {
                 _cancellationToken.ThrowIfCancellationRequested();
+                _trackSupport!.Activate();
                 var session = sender.PlaybackSession;
                 var width = checked((int)session.NaturalVideoWidth);
                 var height = checked((int)session.NaturalVideoHeight);
@@ -221,6 +224,16 @@ internal sealed class NativeFileMediaOperation : IDisposable
         }
     }
 
+    /// <summary>Rejects selected unsupported tracks even when another stream allowed the native player to open.</summary>
+    private void OnTrackFailure(Exception error)
+    {
+        lock (_gate)
+        {
+            if (Inactive) return;
+            Fail(error);
+        }
+    }
+
     /// <summary>Whether retirement or an already committed result prohibits further native work.</summary>
     private bool Inactive => _disposed || _completion.Task.IsCompleted;
 
@@ -250,6 +263,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
             _captureReady = false;
         }
         Exception? failure = null;
+        if (_trackSupport is { } trackSupport) Release(trackSupport.Dispose, ref failure);
         if (_player is { } player)
         {
             Release(() => player.MediaOpened -= OnOpened, ref failure);
@@ -264,6 +278,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
         if (_surface is { } surface) Release(surface.Dispose, ref failure);
         if (_device is { } device) Release(device.Dispose, ref failure);
         _item = null;
+        _trackSupport = null;
         _source = null;
         _player = null;
         _surface = null;

@@ -111,7 +111,7 @@ public static class FfmpegVideoProbe
     /// <param name="text">One nonempty numeric string of at most 64 characters.</param>
     /// <returns>The nonnegative tick count after exact floor division.</returns>
     /// <exception cref="InvalidDataException">The grammar, sign or resulting duration is invalid.</exception>
-    private static long DurationTicks(string text)
+    internal static long DurationTicks(string text)
     {
         Span<char> digits = stackalloc char[64];
         var digitCount = 0;

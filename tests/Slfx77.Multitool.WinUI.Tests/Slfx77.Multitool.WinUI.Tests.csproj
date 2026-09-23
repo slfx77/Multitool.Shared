@@ -25,5 +25,9 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
     <!-- Pin when cleanup may touch native pointer capture, without a panel, pointer or dispatcher. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraCleanup.cs" Link="Scenes/NativeSceneCameraCleanup.cs" />
+    <!-- Exercise native track-selection admission without substituting a Windows playback engine. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupportPolicy.cs" Link="Playback/NativeMediaTrackSupportPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupportState.cs" Link="Playback/NativeMediaTrackSupportState.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
   </ItemGroup>
 </Project>

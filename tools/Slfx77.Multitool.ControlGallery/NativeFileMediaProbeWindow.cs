@@ -4,10 +4,14 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback;
 using Slfx77.Multitool.WinUI.Shell;
 using Windows.Graphics;
+using Windows.Foundation;
+using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.ControlGallery;
 
@@ -26,6 +30,8 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private Task? _run;
     private bool _completed;
     private bool _released;
+    private bool _ffmpegFallbackRequested;
+    private bool _ffmpegFallbackCompleted;
 
     /// <summary>Reserves fresh evidence and starts the opt-in checks after the native dispatcher mounts.</summary>
     /// <param name="reportPath">A new JSON receipt in an existing output directory.</param>
@@ -73,6 +79,11 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
             await CheckFailureAsync("malformed.mp4");
             await CheckFailureAsync("unsupported.txt");
             await CheckCancellationAsync();
+            await CheckWindowsFirstAsync("tone.wav");
+            await CheckWindowsFirstAsync("short.mp4");
+            await CheckWindowsFirstCancellationAsync();
+            await CheckWindowsFirstMissingInputAsync();
+            if (File.Exists(Fixture("unsupported-by-Windows.nut"))) await CheckFfmpegFallbackAsync();
             _completed = true;
         }
         catch (Exception error) { ReportFailure(error); }
@@ -146,6 +157,124 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         await ExpectCancellationAsync("poster-pre-cancellation",
             async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token); }, canceled.Token);
         CheckReleased(path, "poster-cancellation-releases-input");
+    }
+
+    /// <summary>Uses actual Windows admission while a provider that throws on invocation proves that no fallback was consulted.</summary>
+    /// <param name="file">An existing WAV or H.264 fixture already verified by the native probe.</param>
+    /// <returns>Completion after prepared-source and input-owner retirement.</returns>
+    private async Task CheckWindowsFirstAsync(string file)
+    {
+        var path = Fixture(file);
+        var provider = new NativeMediaProbeDecoderProvider();
+        var owner = new NativeMediaProbeInputOwner(path);
+        await using (var prepared = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, file), new MediaInputOwner(owner),
+            new DecodedMediaProviderChain([provider]), _shutdown.Token))
+        {
+            Check(file + "-windows-first-retains-owner", owner.Disposals == 0);
+            Check(file + "-windows-first-skips-decoders", provider.Calls == 0);
+        }
+        Check(file + "-windows-first-releases-owner-once", owner.Disposals == 1);
+        CheckReleased(path, file + "-windows-first-releases-file");
+    }
+
+    /// <summary>Checks transferred ownership and provider isolation on cancellation before native opening.</summary>
+    /// <returns>Completion after cancellation preserves its token and releases the real held input.</returns>
+    private async Task CheckWindowsFirstCancellationAsync()
+    {
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        var path = Fixture("tone.wav");
+        var provider = new NativeMediaProbeDecoderProvider();
+        var owner = new NativeMediaProbeInputOwner(path);
+        await ExpectCancellationAsync("windows-first-pre-cancellation", async () =>
+        {
+            await using var unexpected = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, "tone.wav"),
+                new MediaInputOwner(owner), new DecodedMediaProviderChain([provider]), canceled.Token);
+        }, canceled.Token);
+        Check("windows-first-cancellation-skips-decoders", provider.Calls == 0);
+        Check("windows-first-cancellation-releases-owner-once", owner.Disposals == 1);
+        CheckReleased(path, "windows-first-cancellation-releases-file");
+    }
+
+    /// <summary>Requires a missing native input to remain an operational error without invoking another codec provider.</summary>
+    /// <returns>Completion after the independently retained source-owner handle is released.</returns>
+    private async Task CheckWindowsFirstMissingInputAsync()
+    {
+        const string missingName = "missing-input.native-probe";
+        var missing = Fixture(missingName);
+        if (File.Exists(missing)) throw new InvalidOperationException("The missing-input fixture path unexpectedly exists.");
+        var retainedPath = Fixture("tone.wav");
+        var owner = new NativeMediaProbeInputOwner(retainedPath);
+        var provider = new NativeMediaProbeDecoderProvider();
+        try
+        {
+            await using var unexpected = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(missing, missingName),
+                new MediaInputOwner(owner), new DecodedMediaProviderChain([provider]), _shutdown.Token);
+            Check("windows-first-missing-file-is-operational", false);
+        }
+        catch (Exception error) when (error is not NativeMediaUnsupportedException &&
+            (error.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) ||
+             error.InnerException?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003)))
+        {
+            Check("windows-first-missing-file-is-operational", true,
+                new JsonObject { ["exception"] = error.GetType().FullName, ["hresult"] = error.HResult,
+                    ["extendedHresult"] = error.InnerException?.HResult });
+        }
+        Check("windows-first-missing-file-skips-decoders", provider.Calls == 0);
+        Check("windows-first-missing-file-releases-owner-once", owner.Disposals == 1);
+        CheckReleased(retainedPath, "windows-first-missing-file-releases-held-owner");
+    }
+
+    /// <summary>Exercises real FFmpeg fallback only when the explicitly optional native-unsupported NUT fixture is supplied.</summary>
+    /// <returns>Completion after a real native player opens the prepared decoded source and all input owners drain.</returns>
+    private async Task CheckFfmpegFallbackAsync()
+    {
+        _ffmpegFallbackRequested = true;
+        const string file = "unsupported-by-Windows.nut";
+        var path = Fixture(file);
+        var owner = new NativeMediaProbeInputOwner(path);
+        var provider = new NativeMediaProbeDecoderProvider(new FfmpegDecoderProvider());
+        await using (var prepared = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, file), new MediaInputOwner(owner),
+            new DecodedMediaProviderChain([provider]), _shutdown.Token))
+        {
+            Check("ffmpeg-fallback-provider-called-once", provider.Calls == 1);
+            Check("ffmpeg-fallback-retains-input-owner", owner.Disposals == 0);
+            await CheckPreparedDecodedSourceAsync(prepared);
+        }
+        Check("ffmpeg-fallback-releases-owner-once", owner.Disposals == 1);
+        CheckReleased(path, "ffmpeg-fallback-releases-input");
+        _ffmpegFallbackCompleted = true;
+    }
+
+    /// <summary>Opens a decoded prepared source through an actual muted MediaPlayer without inventing a substitute playback bridge.</summary>
+    /// <param name="prepared">The source returned by Windows-first preparation after real fallback admission.</param>
+    /// <returns>Completion after native opening and player detachment, before the caller releases the prepared bridge.</returns>
+    private async Task CheckPreparedDecodedSourceAsync(PreparedMediaInput prepared)
+    {
+        using var player = new MediaPlayer { AutoPlay = false, IsMuted = true, Volume = 0 };
+        player.CommandManager.IsEnabled = false;
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        TypedEventHandler<MediaPlayer, object> onOpened = (_, _) => opened.TrySetResult();
+        TypedEventHandler<MediaPlayer, MediaPlayerFailedEventArgs> onFailed = (_, error) =>
+            opened.TrySetException(new InvalidDataException("Prepared FFmpeg source failed native admission: " + error.ErrorMessage,
+                error.ExtendedErrorCode));
+        player.MediaOpened += onOpened;
+        player.MediaFailed += onFailed;
+        try
+        {
+            player.Source = prepared.Source;
+            await opened.Task.WaitAsync(_shutdown.Token);
+            Check("ffmpeg-fallback-native-bridge-opens", player.PlaybackSession.NaturalVideoWidth > 0 &&
+                player.PlaybackSession.NaturalVideoHeight > 0,
+                new JsonObject { ["width"] = player.PlaybackSession.NaturalVideoWidth,
+                    ["height"] = player.PlaybackSession.NaturalVideoHeight });
+        }
+        finally
+        {
+            player.MediaOpened -= onOpened;
+            player.MediaFailed -= onFailed;
+            player.Source = null;
+        }
     }
 
     /// <summary>Accepts only input/codec failures; programming and shutdown errors remain failures of the probe.</summary>
@@ -223,6 +352,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         Closed -= OnClosed;
         var report = new { probe = "native-file-media", completed = _completed, released = _released, windowClosed = true,
             passed = _completed && _released && _failures.Count == 0, checks = _checks, failures = _failures,
+            optionalFfmpegFallback = new { requested = _ffmpegFallbackRequested, completed = _ffmpegFallbackCompleted },
             limitations = new[] { "Synthetic native PCM/H.264/AAC only", "Pre-canceled requests; no deterministic mid-decode cancellation injection",
                 "No broad codec, private corpus, live playback or consumer adoption claim" } };
         File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions));

@@ -1,0 +1,32 @@
+namespace Slfx77.Multitool.Media.Processes;
+
+/// <summary>Defines demand-driven deadlines for an owned streaming decoder without limiting paused playback.</summary>
+public sealed class StreamingMediaProcessOptions
+{
+    /// <summary>Creates immutable process completion and active-read policies.</summary>
+    /// <param name="completionGrace">Grace after consumer-observed stdout EOF, or after parent exit during an active read; null selects thirty seconds.</param>
+    /// <param name="readTimeout">Optional deadline for one outstanding stdout read. Null allows slow decoding until cancellation; no timer runs between reads.</param>
+    /// <param name="diagnosticName">A nonblank diagnostic label of at most 128 UTF-16 characters.</param>
+    /// <exception cref="ArgumentException">The diagnostic label is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A deadline is nonpositive or exceeds the supported timer range.</exception>
+    public StreamingMediaProcessOptions(TimeSpan? completionGrace = null, TimeSpan? readTimeout = null,
+        string diagnosticName = "Media")
+    {
+        var validated = new MediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        if (readTimeout is { } timeout &&
+            (timeout <= TimeSpan.Zero || timeout.TotalMilliseconds > uint.MaxValue - 1d))
+            throw new ArgumentOutOfRangeException(nameof(readTimeout));
+        CompletionGrace = validated.CompletionGrace ?? TimeSpan.FromSeconds(30);
+        ReadTimeout = readTimeout;
+        DiagnosticName = validated.DiagnosticName;
+    }
+
+    /// <summary>The completion deadline after EOF or parent exit observed during a pending read.</summary>
+    public TimeSpan CompletionGrace { get; }
+
+    /// <summary>The optional active-read deadline; deliberate pauses and stdout backpressure have no idle timeout.</summary>
+    public TimeSpan? ReadTimeout { get; }
+
+    /// <summary>The stable label used in process failures without changing executable arguments.</summary>
+    public string DiagnosticName { get; }
+}

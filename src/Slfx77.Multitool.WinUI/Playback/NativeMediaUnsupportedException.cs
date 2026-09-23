@@ -36,4 +36,19 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
         if (!unsupported && (nativeErrorCode != 4 || code == unchecked((int)0xC00D36B4))) return null;
         return new NativeMediaUnsupportedException(nativeErrorCode, nativeError, message);
     }
+
+    /// <summary>Classifies an explicit unsupported track status while retaining its original opening error.</summary>
+    /// <param name="decoderStatus">MediaDecoderStatus.UnsupportedSubtype (1) or UnsupportedEncoderProperties (2).</param>
+    /// <param name="nativeError">The track's original extended error, when available.</param>
+    /// <param name="message">The existing diagnostic with the track identity and status.</param>
+    /// <returns>An unsupported admission, or null when an operational error must propagate unchanged.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The status does not explicitly identify an unsupported decoder.</exception>
+    public static NativeMediaUnsupportedException? FromTrackStatus(int decoderStatus, Exception? nativeError, string message)
+    {
+        if (decoderStatus is not 1 and not 2) throw new ArgumentOutOfRangeException(nameof(decoderStatus));
+        if (nativeError is OperationCanceledException or UnauthorizedAccessException or OutOfMemoryException ||
+            nativeError?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) or
+                unchecked((int)0x80070005) or unchecked((int)0x80004004) or unchecked((int)0x8007000E)) return null;
+        return new NativeMediaUnsupportedException(4, nativeError, message);
+    }
 }

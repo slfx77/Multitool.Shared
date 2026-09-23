@@ -163,7 +163,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             throw;
         }
         var originalWaveform = await WaitForFinalWaveformAsync(beforeEnglish, "Original native AAC waveform");
-        CheckNativeWaveform("native-original-waveform", originalWaveform);
+        CheckNativeWaveform("native-original-waveform", originalWaveform, -0.209832f, 0.211820f);
         var selected = new DecodedMediaTrackSelection(
             tracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != oldSelection.VideoTrackId).Id,
             french.Id);
@@ -171,7 +171,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         await _media.SelectTracksAsync(selected);
         Check("native-selection-retains-player", ReferenceEquals(player, _media.Player) && _media.TrackSelection == selected);
         var selectedWaveform = await WaitForFinalWaveformAsync(originalWaveform, "Changed native AAC waveform");
-        CheckNativeWaveform("native-selected-waveform", selectedWaveform);
+        CheckNativeWaveform("native-selected-waveform", selectedWaveform, -0.136357f, 0.136061f);
         var peakDifference = PeakDifference(originalWaveform, selectedWaveform);
         Check("native-waveform-changes-with-retained-player", ReferenceEquals(player, _media.Player) &&
             _media.TrackSelection.AudioTrackId == french.Id && peakDifference > 0.000001f);
@@ -383,14 +383,16 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         return _preview.AudioWaveform.Envelope!;
     }
 
-    /// <summary>Checks the unchanged four-second mono sine fixture against actual native PCM coverage and amplitudes.</summary>
-    private void CheckNativeWaveform(string name, AudioWaveformEnvelope envelope)
+    /// <summary>Checks unchanged four-second mono AAC against independently measured FFmpeg PCM peaks.</summary>
+    /// <remarks>Lossy AAC contains onset overshoot above the input sine amplitude. Reference astats values
+    /// are recorded in WaveformTracksReference01; 0.001 tolerance permits decoder rounding without accepting the other track.</remarks>
+    private void CheckNativeWaveform(string name, AudioWaveformEnvelope envelope, float expectedMinimum, float expectedMaximum)
     {
         RecordWaveform(name, envelope);
         var peaks = PeakBounds(envelope, 0);
         Check(name, envelope is { IsFinal: true, SampleRate: 16000, Channels: 1, ProcessedFrames: 64000,
-            NonFiniteSamples: 0, ClippedSamples: 0 } && peaks.Minimum is > -0.2f and < -0.08f &&
-            peaks.Maximum is > 0.08f and < 0.2f);
+            NonFiniteSamples: 0, ClippedSamples: 0 } && Math.Abs(peaks.Minimum - expectedMinimum) < 0.001f &&
+            Math.Abs(peaks.Maximum - expectedMaximum) < 0.001f);
     }
 
     /// <summary>Checks exact source-time silence, final duration and independent signed PCM channels for the offset Matroska.</summary>

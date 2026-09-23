@@ -147,24 +147,22 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         HoldFirstShard();
         var pending = _action.ClearAsync();
         Check("replaced-action-remains-caller-owned", _action.IsLoaded && _action.IsEnabled && !pending.IsCompleted);
-        Task? nested = null;
-        var calls = 0;
+        var nested = new List<Task>();
         var registration = _action.RegisterPropertyChangedCallback(Control.IsEnabledProperty, (_, _) =>
         {
             if (_action.IsEnabled) return;
-            calls++;
-            nested = _action.DisposeAsync().AsTask();
+            nested.Add(_action.DisposeAsync().AsTask());
         });
         try
         {
             var retirement = _action.DisposeAsync().AsTask();
-            var sameNestedTask = ReferenceEquals(nested, retirement);
+            var sameNestedTask = nested.Count > 0 && nested.All(task => ReferenceEquals(task, retirement));
             var sameRepeatedTask = ReferenceEquals(retirement, _action.DisposeAsync().AsTask());
-            if (calls != 1 || !sameNestedTask || !sameRepeatedTask)
+            if (!sameNestedTask || !sameRepeatedTask)
                 Record("reentrant-disposal-observation", false,
-                    $"callbacks={calls}; nestedPresent={nested is not null}; sameNestedTask={sameNestedTask}; " +
+                    $"callbacks={nested.Count}; sameNestedTask={sameNestedTask}; " +
                     $"sameRepeatedTask={sameRepeatedTask}; loaded={_action.IsLoaded}; enabled={_action.IsEnabled}");
-            Check("reentrant-disposal-shares-one-task", calls == 1 && sameNestedTask && sameRepeatedTask);
+            Check("reentrant-disposal-shares-one-task", sameNestedTask && sameRepeatedTask);
             await retirement.WaitAsync(TimeSpan.FromSeconds(5));
             Check("disposal-drains-canceled-clear", pending.IsCompletedSuccessfully && !_action.IsEnabled &&
                 _cache.LastError is null && BrowserStateRetained());

@@ -24,7 +24,41 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: packed-pixel reuse and streamed DDS previews
+## Current work: shared native dialogue audio presentation
+
+**Committed implementation:** Shared `586c6aff4bbc762defeba6e78f2149ebf94cf6f2`
+adds `WinUI/Playback/NativeDialoguePreview.cs` and its matching automation peer.
+The composite owns the existing native audio session/preview, heading/status/path,
+live `DocumentText` captions, synchronous clearing and ordered retirement. It
+prepares voices paused and keeps the source path selectable and invariant.
+AWE `87bada615cbb414096a54d893ffd10af5430bf29` replaces the duplicate composition
+in `ScriptsTab.xaml`, `ScriptsTab.xaml.cs` and `ScriptsTab.Audio.cs`. Voice matching,
+table hashes, preparation operations, waveform producers and source leases remain
+in AWE. No decoder, rendering or BMT source/pin changes.
+
+`NativeDialogueGalleryBuild01` passes at `586c6af`; `NativeDialogueNative01`
+passes **12/12** native checks and closes normally. Evidence covers measured
+layout/identities, paused real audio and waveform, language/position/volume retention,
+late replacement/clear/failure, six exactly-once input retirements, and borrowed
+localization after disposal. The receipt records loaded assembly identities and
+payload hashes. The two-second probe retained 4 GiB admission and enforced a
+60-second deadline, a 2.5 GiB free-memory floor and a 2 GiB private-memory ceiling.
+
+Final Shared `55c7fa07809f69a330b1d2abd0cbe6b85c4dcee9` only uses character lookup
+in that probe to remove CA1847. `NativeDialogueGalleryBuild02` passes with 39
+existing/imported warnings outside changed files. Runtime source is unchanged;
+the successful native check was not repeated for that assertion-only edit. AWE
+pins this exact commit. `NativeDialogueAweGui01` passes against the committed clean
+consumer with 44 diagnostics outside changed files, including recompiled imported
+SharpGLTF and vulnerability-feed warnings. This does not expand the program's
+documented warning exceptions. All foundation jobs are terminal; both source checkouts and AWE's pinned
+submodule are clean. Receipts are in `TestOutput/archive-waveform-20260914/`.
+
+New owned composite/accessibility source has scoped 0BSD provenance; existing
+native owner/input MIT obligations are unchanged. Actual AWE Scripts interaction,
+synchronized actor playback and broader M5/release acceptance remain open.
+
+## Previous packed-pixel reuse and streamed DDS previews
 
 **Committed and checked:** Shared
 `406298831264ad84170a395a2384229f4475cf88` adds
@@ -70,7 +104,7 @@ checkouts and AWE's exact submodule are clean. Receipts remain under
 `TestOutput/archive-waveform-20260914/`; the failed attempt is preserved.
 No BMT/playback/renderer file or other consumer pin changed.
 
-Next implementation: extract AWE Scripts' existing dialogue heading/status/path
+The subsequent implementation extracts AWE Scripts' existing dialogue heading/status/path
 and native player composition into a shared native dialogue preview, retaining
 AWE's resolver, verified table identity, preparation operation and source leases.
 Scripts' structured record/text view already delegates to Shared and should not

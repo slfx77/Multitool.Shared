@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `4062988`, AWE clean `137d7d0` / exact pin `4062988`; packed-pixel reuse and streamed DDS previews pass focused tests, private-corpus checks and the Release GUI build. All foundation jobs terminal; broader interaction/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `55c7fa0`, AWE clean `87bada6` / exact pin `55c7fa0`; shared native dialogue composition passes 12 native checks and the exact-pin AWE Release GUI build. All foundation jobs terminal; actual Scripts interaction and broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,24 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Shared native dialogue preview is available (September 23):** Shared runtime
+  `586c6af` introduces `WinUI/Playback/NativeDialoguePreview` and its automation
+  peer. `Initialize(localization, heading, prefix)`, `ShowStatus`, `SetStatus`,
+  paused `ReplaceAsync`, `ClearAsync` and `DisposeAsync` share native layout,
+  live `DocumentText` captions and playback retirement. Applications keep verified
+  voice matching, preparation and source leases. AWE `87bada6` adopts it in Scripts
+  at exact pin `55c7fa0`; the final Shared commit only fixes a probe warning.
+  All 12 native checks pass (real paused audio/waveform, localization retention,
+  late replacement/clear/failure, exactly-once input retirement and normal closure),
+  final gallery build and exact-pin AWE Release GUI build pass. GUI reports 44
+  diagnostics outside changed files; warning exceptions are not expanded.
+  Actual AWE Scripts interaction and synchronized actor playback remain open.
+  All foundation jobs are terminal, source checkouts/pin clean, 4 GiB admission
+  retained. New owned composite/peer have scoped 0BSD provenance; existing native
+  owner/input MIT terms remain unchanged. Existing session/decoder/renderer code
+  and BMT source/pin are untouched. BMT may deliberately adopt the composite;
+  its planned validator proposal remains separately coordinated. Exact files and
+  receipt boundaries are in WORKING-STATE.md.
 - **Packed-pixel/DDS checkpoint verified (September 23):** Shared `4062988`,
   AWE `137d7d0` / exact pin `4062988`, clean. New
   `Media.Images.PackedPixelDecoder.Decode` returns existing `DecodedImage` from

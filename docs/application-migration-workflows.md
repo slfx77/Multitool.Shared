@@ -9,13 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `137d7d0` pins Shared `4062988`: shared packed-pixel decoding replaces
-Granny's local loops, and DDS file previews stream rows without buffering padding
-or suffixes. The 47 Shared tests, 88 AWE regressions, final 23 DDS checks, two
-private-corpus checks and Windows Release GUI build pass. Source is clean; all
-jobs are terminal. The earlier admission timeout remains historical evidence.
-[WORKING-STATE.md](../WORKING-STATE.md) separates exact results from open GUI and
-release gates, and identifies the next native dialogue preview extraction.
+Latest AWE `87bada6` pins Shared `55c7fa0`: Scripts uses the shared
+`NativeDialoguePreview` for heading/status/path, native session, live captions
+and ordered retirement. AWE retains verified voice resolution, preparation
+operations and source leases. The 12 native checks pass at runtime feature
+commit `586c6af`; final `55c7fa0` only fixes a probe warning and builds cleanly
+apart from existing diagnostics. The exact-pin AWE Release GUI build passes.
+Actual AWE Scripts interaction and synchronized actor playback remain open.
+[WORKING-STATE.md](../WORKING-STATE.md) records files, provenance and receipts.
+
+Earlier AWE `137d7d0` / Shared `4062988` closes packed-pixel reuse and streamed
+DDS previews with focused, private-corpus and Release build evidence recorded
+in the active-work history. Those successful decoder tests were not repeated
+for the native dialogue presentation change.
 
 Earlier AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
 decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,

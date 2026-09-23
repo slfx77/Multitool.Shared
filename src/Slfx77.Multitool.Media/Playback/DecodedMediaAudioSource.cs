@@ -9,6 +9,11 @@ namespace Slfx77.Multitool.Media.Playback;
 /// preserving frame boundaries quantized to 100 ns. Failed or canceled reads are terminal; reopen to retry.</remarks>
 public sealed class DecodedMediaAudioSource : IAudioSource
 {
+    /// <summary>Exception data key retaining the exact independent session when failed opening cannot safely retire it.</summary>
+    public const string RetainedSessionDataKey = "DecodedMediaAudioSource.RetainedSession";
+    /// <summary>Exception data key preserving the cleanup failure alongside the original opening, validation or cancellation error.</summary>
+    public const string CleanupFailureDataKey = "DecodedMediaAudioSource.CleanupFailure";
+
     private readonly IDecodedMediaSession _session;
     private readonly DecodedMediaTrackSelection _selection;
     private readonly long _generation;
@@ -24,6 +29,78 @@ public sealed class DecodedMediaAudioSource : IAudioSource
     private bool _disposed;
     private Exception? _readFailure;
     private Task? _shutdown;
+
+    /// <summary>Opens and owns an independent waveform cursor for one verified audio occurrence on the original source timeline.</summary>
+    /// <param name="openSource">Creates a fresh owning session, never a player-owned or already consumed session.</param>
+    /// <param name="expected">The original all-track source description, snapshotted before opening.</param>
+    /// <param name="audioTrackId">The exact supported audio occurrence to scan.</param>
+    /// <param name="cancellationToken">Cancels opening and alignment; acquired ownership still drains before failure returns.</param>
+    /// <returns>A bounded owning PCM cursor; its caller must dispose it after generation or cancellation.</returns>
+    /// <exception cref="InvalidDataException">An independent source, format, selection or generation differs from its expected identity.</exception>
+    /// <exception cref="NotSupportedException">Requested audio is unavailable, cannot be selected, or cannot reach source origin.</exception>
+    /// <remarks>Seekable sessions disable video and align at origin. A nonseekable fresh session can scan only its
+    /// initially selected audio and retains any initial video selection without reading video. Failed cleanup leaves
+    /// the exact session and cleanup exception in the original error's data under the public retention keys.</remarks>
+    public static async ValueTask<IAudioSource> OpenAsync(
+        Func<CancellationToken, ValueTask<IDecodedMediaSession>> openSource, DecodedMediaDescription expected,
+        string audioTrackId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(openSource);
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentException.ThrowIfNullOrWhiteSpace(audioTrackId);
+        cancellationToken.ThrowIfCancellationRequested();
+        var limits = new DecodedMediaSessionLimits
+        {
+            MaximumAudioSampleBytes = int.MaxValue, MaximumVideoSampleBytes = int.MaxValue
+        };
+        var source = DecodedMediaDescriptionValidation.Copy(expected, limits);
+        IDecodedMediaSession? session = null;
+        try
+        {
+            session = await openSource(cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidDataException("The independent waveform factory returned no session.");
+            cancellationToken.ThrowIfCancellationRequested();
+            var actual = DecodedMediaDescriptionValidation.Copy(session.Description, limits);
+            DecodedMediaSourceEquivalence.RequireSameSource(source, actual);
+            if (!actual.Tracks.Any(track => track.Id == audioTrackId && track.Kind == DecodedMediaKind.Audio && track.IsSupported))
+                throw new NotSupportedException("The requested waveform audio occurrence is unavailable.");
+            var selected = session.Selection;
+            var generation = session.Generation;
+            DecodedMediaDescriptionValidation.Selection(actual, selected);
+            if (actual.SeekKind != DecodedMediaSeekKind.None)
+            {
+                selected = new DecodedMediaTrackSelection(null, audioTrackId);
+                var aligned = await session.SeekAsync(new(source.TimelineOrigin, selected), cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (aligned is null || aligned.Selection != selected)
+                    throw new InvalidDataException("The waveform seek selected a different audio occurrence.");
+                if (aligned.Position > source.TimelineOrigin)
+                    throw new NotSupportedException("The independent decoder cannot align a complete waveform at source origin.");
+                generation = aligned.Generation;
+            }
+            else if (selected.AudioTrackId != audioTrackId)
+                throw new NotSupportedException("A nonseekable waveform source can scan only its initially selected audio.");
+            DecodedMediaSourceEquivalence.RequireSameSource(source,
+                DecodedMediaDescriptionValidation.Copy(session.Description, limits));
+            cancellationToken.ThrowIfCancellationRequested();
+            if (session.Generation != generation || session.Selection != selected)
+                throw new InvalidDataException("The independent waveform session changed selection or generation during opening.");
+            return new DecodedMediaAudioSource(session);
+        }
+        catch (Exception failure)
+        {
+            if (session is not null)
+            {
+                try { await session.DisposeAsync().ConfigureAwait(false); }
+                catch (Exception cleanup)
+                {
+                    failure.Data[RetainedSessionDataKey] = session;
+                    failure.Data[CleanupFailureDataKey] = cleanup;
+                }
+            }
+            throw;
+        }
+    }
 
     /// <summary>Takes one independent session whose selected audio is already positioned for a complete scan.</summary>
     /// <param name="session">The exclusively owned session; its existing source leases remain its responsibility.</param>

@@ -59,15 +59,24 @@ seek and frame-delivery waits. Caller cancellation preserves the caller's token;
 deadline expiry produces `TimeoutException`. Synchronous native decoder/GPU
 calls cannot be force-aborted safely: retirement waits for an active copy before
 releasing its owners. A stuck native call is therefore not a hard process-level
-timeout. `MediaFailed` becomes `InvalidDataException`, retaining the native
-error; native initialization and cleanup errors can also propagate. A poster
+timeout. Unsupported native admission becomes `NativeMediaUnsupportedException`;
+other `MediaFailed` events become `InvalidDataException`, retaining the native
+error. Native initialization and cleanup errors can also propagate. A poster
 returns null for resolved audio-only input or end of stream without a frame,
 not for unsupported decoding.
 
 ## Acceptance probe
 
-Implementation is pending an actual Windows build and native fixture run.
-The focused gallery probe should run without displaying a media pane:
+Shared runtime `72b28c1` passes the Release gallery build and 31 native fixture
+checks in `NativeFileGalleryBuild02` / `NativeFileProbe01` under the maintained
+4 GiB admission and process guards. The window closes normally after releasing
+all owners. Evidence is in the canonical checkout's
+`TestOutput/archive-waveform-20260914`. Later cancellation-helper parameter order
+cleanup changes only the test fixture and is not part of that built payload.
+
+The checks cover generated WAV/H.264/AAC inputs and precancellation. In-flight
+cancellation, unusual geometry, actual consumer interaction and automatic codec
+fallback remain outstanding. The full acceptance scope is:
 
 - A generated WAV reports one audio track, no video and no poster.
 - H.264/AAC and silent H.264 fixtures report actual track counts and dimensions.

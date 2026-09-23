@@ -140,11 +140,11 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         var path = Fixture("short.mp4");
-        await ExpectCancellationAsync("metadata-pre-cancellation", canceled.Token,
-            async () => { _ = await NativeFileMediaProbe.ReadAsync(path, canceled.Token); });
+        await ExpectCancellationAsync("metadata-pre-cancellation",
+            async () => { _ = await NativeFileMediaProbe.ReadAsync(path, canceled.Token); }, canceled.Token);
         CheckReleased(path, "metadata-cancellation-releases-input");
-        await ExpectCancellationAsync("poster-pre-cancellation", canceled.Token,
-            async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token); });
+        await ExpectCancellationAsync("poster-pre-cancellation",
+            async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token); }, canceled.Token);
         CheckReleased(path, "poster-cancellation-releases-input");
     }
 
@@ -169,7 +169,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     /// <param name="token">The exact canceled caller token that must be preserved by the operation.</param>
     /// <param name="operation">One operation with an already canceled caller token.</param>
     /// <returns>Completion of the cancellation observation.</returns>
-    private async Task ExpectCancellationAsync(string label, CancellationToken token, Func<Task> operation)
+    private async Task ExpectCancellationAsync(string label, Func<Task> operation, CancellationToken token)
     {
         try { await operation(); }
         catch (OperationCanceledException error) { Check(label, error.CancellationToken == token); return; }

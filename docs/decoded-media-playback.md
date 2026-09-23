@@ -1,5 +1,14 @@
 # Custom decoded media and native playback
 
+Codec selection is Windows first, then available Shared FFmpeg decoding, then
+registered application codecs, for audio and video. Native transport and controls
+stay shared whichever provider decodes the input. Detect unsupported Windows
+admission from actual errors, retain their HRESULT, and avoid retrying cancellation
+or operational failures as if a codec were missing. `NativeMediaUnsupportedException`
+provides that classification for native file probing. Automatic provider selection
+and streaming FFmpeg playback are still open; FFmpeg poster support alone does not
+complete them. Applications bring codecs through the existing interfaces below.
+
 Adapters implement `IDecodedMediaDecoder` in Core. `Media.Playback.DecodedMediaSession`
 serializes the adapter, bounds retained samples, and rejects results from obsolete
 seek generations. `PreparedMediaInput.FromDecoded` connects that session to the

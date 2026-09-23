@@ -466,9 +466,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _trackCatalog = null;
             _trackSnapshot = null;
             _recoveryState = null;
-            Exception? retirementFailure = null;
+            // A catalog constructor can retain native subscriptions when its own partial cleanup failed.
+            // Preserve its error (and the owner in error.Data) before deciding the input can be released.
+            Exception? retirementFailure = activationFailure.Data["NativeMediaTrackCatalog.CleanupFailure"] as Exception;
             try { tracks?.Dispose(); }
-            catch (Exception error) { retirementFailure = error; }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { catalog?.Dispose(); }
             catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { recovery?.Dispose(); }

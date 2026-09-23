@@ -159,14 +159,15 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
                 throw;
             }
         }, cancellationToken: _decodedLifetime.Token);
-        await WaitForAsync(() => _media.Tracks.Count == 4 && _decoder is { VideoReads: > 0, AudioReads: > 0 } &&
+        await WaitForAsync(() => _media.Tracks.Count == 4 &&
             _media.Player?.PlaybackSession.PlaybackState == MediaPlaybackState.Paused, "Real decoded A/V opening");
         Check("decoded-full-catalog", _media.Tracks.All(track => track.IsSupported) &&
             _media.TrackSelection == new DecodedMediaTrackSelection("stream:2", "stream:3"));
         var decoder = _decoder!;
         var originalPlayer = _media.Player;
         _media.Play();
-        await WaitForAsync(() => _media.Player?.PlaybackSession.Position >= TimeSpan.FromMilliseconds(100), "Decoded native clock");
+        await WaitForAsync(() => decoder is { VideoReads: > 0, AudioReads: > 0 } &&
+            _media.Player?.PlaybackSession.Position >= TimeSpan.FromMilliseconds(100), "Decoded samples and native clock");
         _media.Pause();
         var oldPosition = _media.Player!.PlaybackSession.Position;
         var alternate = new DecodedMediaTrackSelection("stream:0", "stream:1");

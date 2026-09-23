@@ -226,9 +226,9 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     /// <summary>Resolves the actual native selection without inventing a default for an unselected collection.</summary>
     /// <param name="identities">Current stable occurrence identities in native collection order.</param>
     /// <param name="selectedIndex">The actual native selected index.</param><returns>The selected identity or null.</returns>
-    private static string? SelectedIdentity(IReadOnlyList<string> identities, int selectedIndex)
+    private static string? SelectedIdentity(string[] identities, int selectedIndex)
     {
-        if (selectedIndex < -1 || selectedIndex >= identities.Count)
+        if (selectedIndex < -1 || selectedIndex >= identities.Length)
             throw new InvalidDataException("Native media selection is outside its observed track collection.");
         return selectedIndex == -1 ? null : identities[selectedIndex];
     }

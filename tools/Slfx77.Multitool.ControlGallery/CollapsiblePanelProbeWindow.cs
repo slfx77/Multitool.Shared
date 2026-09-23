@@ -25,7 +25,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 17;
+    private const int ExpectedCases = 19;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -140,10 +140,13 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         {
             ["en-US"] = new Dictionary<string, string>
             {
-                ["Library"] = "Library", ["Inspector"] = "Inspector",
+                ["Library"] = "Library", ["Inspector"] = "Inspector", ["Preview"] = "Preview",
                 ["Section.Details"] = "Details", ["Section.Layers"] = "Layers", ["Section.Export"] = "Export"
             },
-            ["fr-FR"] = new Dictionary<string, string> { ["Library"] = "Biblioth\u00E8que", ["Inspector"] = "Inspecteur" }
+            ["fr-FR"] = new Dictionary<string, string>
+            {
+                ["Library"] = "Biblioth\u00E8que", ["Inspector"] = "Inspecteur", ["Preview"] = "Aper\u00E7u"
+            }
         }, culture, pseudo);
 
     /// <summary>Observes real native activation before any focus assertion can run.</summary>
@@ -176,7 +179,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Runs seventeen independent native scenarios and retains actual failures before coordinated closure.</summary>
+    /// <summary>Runs nineteen independent native scenarios and retains actual failures before coordinated closure.</summary>
     /// <returns>Completion of the bounded assertions, not window destruction.</returns>
     private async Task RunAsync()
     {
@@ -199,6 +202,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("splitter-unloaded-binding-lifetime", CheckSplitterLifetimeAsync);
             await RunCaseAsync("browser-workspace-retained-layout", CheckBrowserWorkspaceAsync);
             await RunCaseAsync("browser-workspace-optional-inspector", CheckOptionalInspectorWorkspaceAsync);
+            await RunCaseAsync("browser-workspace-hierarchical-panels", CheckHierarchicalWorkspaceAsync);
+            await RunCaseAsync("browser-workspace-collapsible-preview-fill", CheckCollapsiblePreviewFillAsync);
             await RunCaseAsync("clamp-disposal", CheckClampAsync);
             await RunCaseAsync("panel-disposal", CheckDisposalAsync);
             _completed = true;
@@ -1261,6 +1266,327 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                     await AdvanceLayoutAsync();
                 }
             }
+        }
+    }
+
+    /// <summary>Exercises a files/items/details composition through native collapse, resizing and language changes.</summary>
+    /// <returns>Completion after retained slots, focus, widths, automation identities and presentation departures are observed.</returns>
+    private async Task CheckHierarchicalWorkspaceAsync()
+    {
+        var layout = _root.Content as Grid ?? throw new InvalidOperationException("The probe layout is not mounted.");
+        var oldLanguage = _localization.Language.Language;
+        var host = new Grid { Padding = new Thickness(12), Margin = new Thickness(6, 0, 6, 0), MaxWidth = 1010 };
+        var browserHeader = new TextBlock { Text = "Files header" };
+        var previewHeader = new TextBlock { Text = "Items header" };
+        var inspectorHeader = new TextBlock { Text = "Details header" };
+        var browser = new TextBox { Text = "Retained files filter", MinWidth = 0 };
+        var editor = new TextBox { Text = "Retained items filter", MinWidth = 0 };
+        var items = new ListView { ItemsSource = Enumerable.Range(0, 20).Select(index => $"Entry {index:00}").ToArray() };
+        var preview = new Grid();
+        preview.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        preview.RowDefinitions.Add(new RowDefinition());
+        preview.Children.Add(editor);
+        Grid.SetRow(items, 1);
+        preview.Children.Add(items);
+        var inspector = new TextBox { Text = "Retained structured details", MinWidth = 0 };
+        var workspace = new BrowserWorkspace
+        {
+            HasCollapsiblePreview = true, FillPanel = BrowserWorkspaceFillPanel.Inspector,
+            InitialBrowserWidth = new GridLength(280), BrowserMinimumWidth = 180,
+            InitialPreviewWidth = new GridLength(340), PreviewMinimumWidth = 200,
+            InitialInspectorWidth = new GridLength(1, GridUnitType.Star), InspectorMinimumWidth = 280,
+            BrowserPanelAutomationId = "Scripts.FilesPanel", PreviewPanelAutomationId = "Scripts.ItemsPanel",
+            InspectorPanelAutomationId = "Data.DetailsPanel", BrowserSplitterAutomationId = "Scripts.FilesSplitter",
+            InspectorSplitterAutomationId = "Scripts.ItemsSplitter", Margin = new Thickness(4, 0, 4, 0),
+            BrowserHeader = browserHeader, BrowserContent = browser,
+            PreviewHeader = previewHeader, PreviewContent = preview,
+            InspectorHeader = inspectorHeader, InspectorContent = inspector
+        };
+        var retained = new FrameworkElement[] { browserHeader, browser, previewHeader, preview, inspectorHeader, inspector };
+        var loads = 0;
+        var unloads = 0;
+        var previewDepartures = 0;
+        var inspectorDepartures = 0;
+        RoutedEventHandler onLoaded = (_, _) => loads++;
+        RoutedEventHandler onUnloaded = (_, _) => unloads++;
+        foreach (var element in retained)
+        {
+            element.Loaded += onLoaded;
+            element.Unloaded += onUnloaded;
+        }
+        using var previewActivity = new PresentationActivity(preview, () => previewDepartures++);
+        using var inspectorActivity = new PresentationActivity(inspector, () => inspectorDepartures++);
+        try
+        {
+            _localization.Language.SetLanguage("en-US");
+            var rejectedMissingTitle = false;
+            try { workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.Hierarchical"); }
+            catch (ArgumentException) { rejectedMissingTitle = true; }
+            Require(rejectedMissingTitle, "A collapsible preview must require its own accessible localized title before mounting.");
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.Hierarchical", "Preview");
+            host.Children.Add(workspace);
+            Grid.SetRow(host, 1);
+            layout.Children.Add(host);
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
+            await WaitForAsync(() => retained.All(element => element.IsLoaded) && workspace.ActualWidth > 0,
+                "The hierarchical workspace did not mount all six native slots.");
+            var columns = (Grid)workspace.FindName("ColumnsGrid");
+            var leftColumn = columns.ColumnDefinitions[0];
+            var centerColumn = columns.ColumnDefinitions[2];
+            var rightColumn = columns.ColumnDefinitions[4];
+            var leftSplitter = (GridSplitter)workspace.FindName("LeftSplitter");
+            var rightSplitter = (GridSplitter)workspace.FindName("RightSplitter");
+            var previewPanel = workspace.PreviewPanel;
+            var retainedPresenter = (ContentPresenter)workspace.FindName("PreviewPresenter");
+            Require(ReferenceEquals(previewPanel, workspace.FindName("CenterPanel")),
+                "The public preview panel must expose the actual shared native center panel.");
+            foreach (var (panel, header, body) in new[]
+            {
+                (workspace.BrowserPanel, browserHeader, (FrameworkElement)browser),
+                (previewPanel, previewHeader, (FrameworkElement)retainedPresenter),
+                (workspace.InspectorPanel, inspectorHeader, (FrameworkElement)inspector)
+            })
+            {
+                Require(ReferenceEquals(panel.PanelContent, body) &&
+                    ReferenceEquals(Part<ContentPresenter>(panel, "HeaderPresenter").Content, header),
+                    "A hierarchical native panel must retain its exact supplied body and header.");
+            }
+            var parents = retained.Select(VisualTreeHelper.GetParent).ToArray();
+            Require(ReferenceEquals(parents[3], retainedPresenter) && ReferenceEquals(retainedPresenter.Content, preview) &&
+                ((Border)workspace.FindName("PreviewCard")).Child is null &&
+                ((Border)workspace.FindName("PreviewCard")).Visibility == Visibility.Collapsed,
+                "The retained preview presenter must have exactly one active host; the ordinary card must stay empty.");
+            foreach (var (element, identity) in new[]
+            {
+                ((FrameworkElement)workspace.BrowserPanel, "Scripts.FilesPanel"),
+                (previewPanel, "Scripts.ItemsPanel"), (workspace.InspectorPanel, "Data.DetailsPanel"),
+                (leftSplitter, "Scripts.FilesSplitter"), (rightSplitter, "Scripts.ItemsSplitter")
+            })
+            {
+                Require(FrameworkElementAutomationPeer.CreatePeerForElement(element)?.GetAutomationId() == identity,
+                    "A hierarchical panel or splitter must preserve the consumer's existing automation identity.");
+            }
+            Require(leftColumn.Width == new GridLength(280) && centerColumn.Width == new GridLength(340) &&
+                rightColumn.Width == new GridLength(1, GridUnitType.Star) && rightSplitter.Visibility == Visibility.Visible,
+                "The initial hierarchy must have fixed files/items widths and a filling details panel.");
+            Require(previewActivity.IsActive && inspectorActivity.IsActive && previewDepartures == 0 && inspectorDepartures == 0,
+                "Mounting visible native bodies must not report playback departures.");
+            items.SelectedIndex = 9;
+            await FocusAsync(editor);
+            editor.Select(3, 7);
+            leftColumn.Width = new GridLength(293);
+            centerColumn.Width = new GridLength(366);
+            await AdvanceLayoutAsync();
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.Hierarchical", "Preview");
+            _localization.Language.SetLanguage("fr-FR");
+            await AdvanceLayoutAsync();
+            Require(ReferenceEquals(Focused(), editor) && items.SelectedIndex == 9 && editor.SelectionStart == 3 && editor.SelectionLength == 7 &&
+                leftColumn.Width == new GridLength(293) && centerColumn.Width == new GridLength(366),
+                "Repeated initialization and language changes must preserve focus, selection and user-sized columns.");
+            Require(Part<TextBlock>(previewPanel, "TitleText").Text == "Aper\u00E7u" &&
+                Part<TextBlock>(workspace.InspectorPanel, "TitleText").Text == "Inspecteur" &&
+                previewDepartures == 0 && inspectorDepartures == 0,
+                "Live language changes must update panel labels without deactivating visible presentations.");
+            await ClickAsync(workspace.BrowserPanel, "Collapse", true);
+            Require(leftColumn.Width == new GridLength(36) && previewActivity.IsActive && inspectorActivity.IsActive &&
+                previewDepartures == 0 && inspectorDepartures == 0 && ReferenceEquals(Focused(), editor),
+                "Collapsing files must keep both independent presentations active and preserve central focus.");
+            await ClickAsync(workspace.BrowserPanel, "Expand", false);
+            Require(leftColumn.Width == new GridLength(293), "Expanding files must restore its user-sized width.");
+
+            // Exercise both dependency orders: items first, then details; details first, then items.
+            for (var order = 0; order < 2; order++)
+            {
+                await FocusAsync(editor);
+                if (order == 0)
+                {
+                    await ClickAsync(previewPanel, "Collapse", true);
+                    Require(centerColumn.Width == new GridLength(36) && rightColumn.Width.IsStar &&
+                        rightSplitter.Visibility == Visibility.Collapsed && !previewActivity.IsActive && inspectorActivity.IsActive &&
+                        previewDepartures == 1 && inspectorDepartures == 0,
+                        "Hiding items must retire only its own presentation while keeping details as the fill column.");
+                    await ClickAsync(workspace.InspectorPanel, "Collapse", true);
+                }
+                else
+                {
+                    await ClickAsync(workspace.InspectorPanel, "Collapse", true);
+                    Require(centerColumn.Width.IsStar && rightColumn.Width == new GridLength(36) &&
+                        rightSplitter.Visibility == Visibility.Collapsed && previewActivity.IsActive && !inspectorActivity.IsActive &&
+                        previewDepartures == 1 && inspectorDepartures == 2 && ReferenceEquals(Focused(), editor),
+                        "Hiding details must lend fill space to items without stopping or replacing the central presentation.");
+                    await ClickAsync(previewPanel, "Collapse", true);
+                }
+                Require(previewPanel.IsCollapsed && workspace.InspectorPanel.IsCollapsed &&
+                    Math.Abs(centerColumn.ActualWidth - 36) < 0.01 && Math.Abs(rightColumn.ActualWidth - 36) < 0.01 &&
+                    centerColumn.MaxWidth == 36 && rightColumn.MaxWidth == 36 && rightSplitter.Visibility == Visibility.Collapsed &&
+                    !previewActivity.IsActive && !inspectorActivity.IsActive && previewDepartures == order + 1 && inspectorDepartures == order + 1,
+                    "Either collapse order must leave two reachable 36-pixel strips and report exactly one departure per hidden body.");
+                workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.Hierarchical", "Preview");
+                _localization.Language.SetLanguage(order == 0 ? "en-US" : "fr-FR");
+                await AdvanceLayoutAsync();
+                Require(centerColumn.MaxWidth == 36 && rightColumn.MaxWidth == 36 &&
+                    previewDepartures == order + 1 && inspectorDepartures == order + 1,
+                    "Language refresh and repeated initialization must retain both strips without additional departures.");
+                if (order == 0)
+                {
+                    await ClickAsync(previewPanel, "Expand", false);
+                    Require(centerColumn.Width.IsStar && previewActivity.IsActive && !inspectorActivity.IsActive &&
+                        rightSplitter.Visibility == Visibility.Collapsed && ReferenceEquals(Focused(), editor),
+                        "Expanding items while details stay hidden must restore its focus and borrow fill space.");
+                    await ClickAsync(workspace.InspectorPanel, "Expand", false);
+                }
+                else
+                {
+                    await ClickAsync(workspace.InspectorPanel, "Expand", false);
+                    Require(centerColumn.Width == new GridLength(36) && rightColumn.Width.IsStar &&
+                        rightSplitter.Visibility == Visibility.Collapsed && !previewActivity.IsActive && inspectorActivity.IsActive,
+                        "Expanding details while items stay hidden must keep the center strip and shared boundary hidden.");
+                    await ClickAsync(previewPanel, "Expand", false);
+                }
+                Require(centerColumn.Width == new GridLength(366) && rightColumn.Width == new GridLength(1, GridUnitType.Star) &&
+                    centerColumn.MinWidth == 200 && rightColumn.MinWidth == 280 && rightSplitter.Visibility == Visibility.Visible &&
+                    previewActivity.IsActive && inspectorActivity.IsActive &&
+                    previewDepartures == order + 1 && inspectorDepartures == order + 1,
+                    "Expansion in either order must restore fixed items width, filling details and the available shared splitter.");
+            }
+            Require(loads == retained.Length && unloads == 0 && items.SelectedIndex == 9 &&
+                retained.Select(VisualTreeHelper.GetParent).SequenceEqual(parents) &&
+                editor.Text == "Retained items filter" && inspector.Text == "Retained structured details",
+                "Collapse and language cycles must keep all six slots mounted under their original native parents.");
+
+            host.MaxWidth = 760;
+            leftColumn.Width = new GridLength(5000);
+            centerColumn.Width = new GridLength(5000);
+            var reserved = host.Padding.Left + host.Padding.Right + workspace.Margin.Left + workspace.Margin.Right;
+            await AdvanceLayoutAsync();
+            await WaitForAsync(() => leftColumn.Width.Value < 5000 && centerColumn.Width.Value < 5000 &&
+                columns.ColumnDefinitions.Sum(column => column.ActualWidth) <= host.ActualWidth - reserved + 1,
+                "The hierarchical workspace overflowed its narrowed host instead of reserving the details minimum.");
+            Require(leftColumn.ActualWidth >= 180 && centerColumn.ActualWidth >= 200 && rightColumn.ActualWidth >= 280 &&
+                rightColumn.Width.IsStar && loads == retained.Length && unloads == 0,
+                "Narrow layout must clamp both fixed columns while preserving native minima and all retained bodies.");
+            var narrowedCenter = centerColumn.Width;
+            await ClickAsync(workspace.InspectorPanel, "Collapse", true);
+            Require(centerColumn.Width.IsStar && previewActivity.IsActive && inspectorDepartures == 3 && previewDepartures == 2,
+                "After resizing, hiding details must still lend space without stopping visible items.");
+            await ClickAsync(workspace.InspectorPanel, "Expand", false);
+            Require(centerColumn.Width == narrowedCenter && rightSplitter.Visibility == Visibility.Visible,
+                "Details expansion must restore the clamped user-session width instead of the original default.");
+        }
+        finally
+        {
+            previewActivity.Dispose();
+            inspectorActivity.Dispose();
+            try { workspace.Dispose(); }
+            finally
+            {
+                foreach (var element in retained)
+                {
+                    element.Loaded -= onLoaded;
+                    element.Unloaded -= onUnloaded;
+                }
+                layout.Children.Remove(host);
+                _localization.Language.SetLanguage(oldLanguage);
+                await AdvanceLayoutAsync();
+            }
+        }
+    }
+
+    /// <summary>Checks that a normally filling collapsible preview temporarily lends space to its fixed-width inspector.</summary>
+    /// <returns>Completion after both collapse orders restore the configured inspector width and preserve collapsed-strip bounds.</returns>
+    private async Task CheckCollapsiblePreviewFillAsync()
+    {
+        var layout = _root.Content as Grid ?? throw new InvalidOperationException("The probe layout is not mounted.");
+        var host = new Grid { MaxWidth = 760 };
+        var workspace = new BrowserWorkspace
+        {
+            HasCollapsiblePreview = true, InitialBrowserWidth = new GridLength(200), BrowserMinimumWidth = 120,
+            PreviewMinimumWidth = 160, InitialInspectorWidth = new GridLength(230), InspectorMinimumWidth = 120,
+            BrowserContent = new TextBox { Text = "Files", MinWidth = 0 },
+            PreviewContent = new TextBox { Text = "Preview", MinWidth = 0 },
+            InspectorContent = new TextBox { Text = "Inspector", MinWidth = 0 }
+        };
+        try
+        {
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.PreviewFill", "Preview");
+            host.Children.Add(workspace);
+            Grid.SetRow(host, 1);
+            layout.Children.Add(host);
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
+            await WaitForAsync(() => workspace.PreviewPanel.IsLoaded && workspace.InspectorPanel.IsLoaded && workspace.ActualWidth > 0,
+                "The collapsible preview-fill workspace did not mount.");
+            var columns = (Grid)workspace.FindName("ColumnsGrid");
+            var centerColumn = columns.ColumnDefinitions[2];
+            var rightColumn = columns.ColumnDefinitions[4];
+            var rightSplitter = (GridSplitter)workspace.FindName("RightSplitter");
+            Require(workspace.FillPanel == BrowserWorkspaceFillPanel.Preview && centerColumn.Width.IsStar &&
+                rightColumn.Width == new GridLength(230),
+                "The default fill policy must retain a proportional preview and configured fixed-width inspector.");
+            for (var order = 0; order < 2; order++)
+            {
+                var first = order == 0 ? workspace.PreviewPanel : workspace.InspectorPanel;
+                var second = order == 0 ? workspace.InspectorPanel : workspace.PreviewPanel;
+                await ClickAsync(first, "Collapse", true);
+                Require(rightSplitter.Visibility == Visibility.Collapsed && (order == 0
+                        ? centerColumn.Width == new GridLength(36) && rightColumn.Width.IsStar
+                        : centerColumn.Width.IsStar && rightColumn.Width == new GridLength(36)),
+                    "Collapsing the primary preview must lend fill space to the inspector; collapsing only the inspector must preserve preview fill.");
+                await ClickAsync(second, "Collapse", true);
+                Require(Math.Abs(centerColumn.ActualWidth - 36) < 0.01 && Math.Abs(rightColumn.ActualWidth - 36) < 0.01 &&
+                    centerColumn.MaxWidth == 36 && rightColumn.MaxWidth == 36 && rightSplitter.Visibility == Visibility.Collapsed,
+                    "Both collapse orders must preserve two bounded strips even when the inspector temporarily borrowed fill space.");
+                await ClickAsync(first, "Expand", false);
+                Require(rightSplitter.Visibility == Visibility.Collapsed && (order == 0
+                        ? centerColumn.Width.IsStar && rightColumn.Width == new GridLength(36)
+                        : centerColumn.Width == new GridLength(36) && rightColumn.Width.IsStar),
+                    "Expanding either neighbor alone must fill available space while leaving the other strip bounded.");
+                await ClickAsync(second, "Expand", false);
+                Require(centerColumn.Width == new GridLength(1, GridUnitType.Star) && rightColumn.Width == new GridLength(230) &&
+                    centerColumn.MinWidth == 160 && rightColumn.MinWidth == 120 && rightSplitter.Visibility == Visibility.Visible,
+                    "Both expansion orders must restore the configured inspector width, preview fill and shared boundary.");
+            }
+        }
+        finally
+        {
+            try { workspace.Dispose(); }
+            finally { layout.Children.Remove(host); await AdvanceLayoutAsync(); }
+        }
+
+        var standaloneHost = new Grid { MaxWidth = 760 };
+        var retainedBody = new TextBox { Text = "Retained two-column preview", MinWidth = 0 };
+        var standalone = new BrowserWorkspace
+        {
+            HasInspector = false, HasCollapsiblePreview = true,
+            InitialBrowserWidth = new GridLength(200), BrowserMinimumWidth = 120, PreviewMinimumWidth = 160,
+            BrowserContent = new TextBox { Text = "Files", MinWidth = 0 }, PreviewContent = retainedBody
+        };
+        try
+        {
+            standalone.Initialize(_localization, "Library", null, "PanelProbe.OnlyPreviewFill", "Preview");
+            standaloneHost.Children.Add(standalone);
+            Grid.SetRow(standaloneHost, 1);
+            layout.Children.Add(standaloneHost);
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
+            await WaitForAsync(() => retainedBody.IsLoaded && standalone.ActualWidth > 0,
+                "The collapsible two-column preview did not mount.");
+            var parent = VisualTreeHelper.GetParent(retainedBody);
+            var columns = (Grid)standalone.FindName("ColumnsGrid");
+            var centerColumn = columns.ColumnDefinitions[2];
+            await ClickAsync(standalone.PreviewPanel, "Collapse", true);
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
+            Require(centerColumn.Width == new GridLength(36) && centerColumn.MinWidth == 36 && centerColumn.MaxWidth == 36 &&
+                Math.Abs(centerColumn.ActualWidth - 36) < 0.01 && columns.ColumnDefinitions[4].ActualWidth == 0,
+                "Without an inspector, native layout must preserve the collapsed preview's fixed width and both strip bounds.");
+            await ClickAsync(standalone.PreviewPanel, "Expand", false);
+            Require(centerColumn.Width.IsStar && centerColumn.MinWidth == 160 && double.IsPositiveInfinity(centerColumn.MaxWidth) &&
+                retainedBody.IsLoaded && IsPresented(retainedBody) && ReferenceEquals(VisualTreeHelper.GetParent(retainedBody), parent) &&
+                retainedBody.Text == "Retained two-column preview",
+                "Expanding a two-column preview must restore proportional width and the exact retained native body.");
+        }
+        finally
+        {
+            try { standalone.Dispose(); }
+            finally { layout.Children.Remove(standaloneHost); await AdvanceLayoutAsync(); }
         }
     }
 

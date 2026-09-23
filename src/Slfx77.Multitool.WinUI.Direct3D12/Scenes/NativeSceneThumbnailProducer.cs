@@ -1,4 +1,3 @@
-using System.Text;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
@@ -26,8 +25,9 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
 
     /// <summary>Returns valid stored artwork or captures one complete image before optional cache publication.</summary>
     /// <param name="key">The caller's complete identity covering exact source/occurrence and same-read primary,
-    /// companion, animation and appearance inputs, including the renderer/adaptor recipe, dimensions, camera,
-    /// framing policy, sample time and seed. Null explicitly skips persistence while reusing this capture owner.
+    /// companion, animation and resolved appearance inputs, including the selected scene, adapter recipe, custom
+    /// framing policy and seed. Shared additionally identifies its renderer revision and fixed capture state.
+    /// Null explicitly skips persistence while reusing this capture owner.
     /// Localized labels and session generations must not define persistence.</param>
     /// <param name="acquire">Creates a fresh owned input only on a cache miss. Acquire any capture-specific
     /// source lease inside this invoked factory; native capture releases it after proven retirement.</param>
@@ -38,7 +38,8 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
     /// <exception cref="OperationCanceledException">The request was canceled before a complete result was returned.</exception>
     /// <exception cref="InvalidOperationException">Native admission, device creation or proven retirement failed.</exception>
     /// <remarks>
-    /// The storage key additionally namespaces the caller's digest and output dimensions. A valid cache entry
+    /// The storage key additionally covers the shared renderer revision, dimensions, camera, lighting, alpha,
+    /// animation and framing options. An oversized complete layer identity skips persistence. A valid cache entry
     /// with unexpected dimensions is a miss; it is never returned or deleted outside the cache's ownership
     /// protocol. The caller retains source ownership independently while preparing the key and awaiting this
     /// method, because a hit never invokes the input factory. Expected optional storage failures are handled
@@ -57,7 +58,7 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(_stopping, this);
             cancellationToken.ThrowIfCancellationRequested();
-            var storageKey = key is null ? null : CreateStorageKey(key, request);
+            var storageKey = key is null ? null : NativeSceneThumbnailIdentity.Create(key, request, cancellationToken);
             (ThumbnailDiskCache? Cache, DecodedImage? Image) cached = default;
             if (storageKey is not null && _cache is not null)
                 cached = await Task.Run(() => ReadCache(storageKey, cancellationToken), cancellationToken).ConfigureAwait(false);
@@ -106,22 +107,5 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
         cancellationToken.ThrowIfCancellationRequested();
         var cache = _cache?.TryOpen(cancellationToken);
         return (cache, cache?.TryRead(key, cancellationToken));
-    }
-
-    /// <summary>Separately frames a fixed producer revision, caller digest and output dimensions into a bounded identity.</summary>
-    /// <param name="key">The caller's complete source and rendering identity.</param>
-    /// <param name="request">The positive output dimensions, already validated by the capture request.</param>
-    /// <returns>A new digest independent of display labels and source generations.</returns>
-    private static ThumbnailCacheKey CreateStorageKey(ThumbnailCacheKey key, NativeSceneCaptureRequest request)
-    {
-        using var identity = new MemoryStream(128);
-        using (var writer = new BinaryWriter(identity, Encoding.UTF8, leaveOpen: true))
-        {
-            writer.Write("shared-native-scene-thumbnail-v1");
-            writer.Write(key.Digest);
-            writer.Write(request.Width);
-            writer.Write(request.Height);
-        }
-        return new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));
     }
 }

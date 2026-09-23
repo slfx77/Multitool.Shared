@@ -1,0 +1,307 @@
+using System.Globalization;
+using System.Numerics;
+using System.Text;
+using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Xunit;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
+
+/// <summary>Checks native thumbnail recipe separation and exact immutable capture inputs without graphics or source decoding.</summary>
+public sealed class NativeSceneThumbnailIdentityTests
+{
+    private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 512) / 12;
+
+    /// <summary>Equivalent independently constructed requests produce the same identity under different number-formatting cultures.</summary>
+    /// <param name="cultureName">The alternate current culture used during identity construction.</param>
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("fr-FR")]
+    [InlineData("tr-TR")]
+    [InlineData("ar-SA")]
+    public void EquivalentRequestsAreStableAcrossCultures(string cultureName)
+    {
+        var key = SourceKey("source/occurrence/companions/recipe");
+        var expected = Create(key, Request());
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+            var actual = Create(SourceKey("source/occurrence/companions/recipe"), Request());
+            Assert.Equal(expected, actual);
+            Assert.Equal(expected.Digest, actual.Digest);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
+    }
+
+    /// <summary>Each common pixel-producing capture setting invalidates the persisted native identity.</summary>
+    /// <param name="changedField">The single request or appearance field changed from the baseline.</param>
+    [Theory]
+    [InlineData("width")]
+    [InlineData("height")]
+    [InlineData("camera position")]
+    [InlineData("camera direction")]
+    [InlineData("camera roll")]
+    [InlineData("saved right basis")]
+    [InlineData("projection")]
+    [InlineData("extent")]
+    [InlineData("near")]
+    [InlineData("far")]
+    [InlineData("background")]
+    [InlineData("light direction")]
+    [InlineData("light intensity")]
+    [InlineData("ambient")]
+    [InlineData("wireframe")]
+    [InlineData("background alpha")]
+    [InlineData("output alpha")]
+    [InlineData("clip")]
+    [InlineData("time")]
+    [InlineData("time low bits")]
+    [InlineData("loop")]
+    [InlineData("frame callback")]
+    [InlineData("bounds callback")]
+    [InlineData("rest framing")]
+    public void CaptureSettingsChangeIdentity(string changedField)
+    {
+        var original = Request();
+        var changed = changedField switch
+        {
+            "width" => Request(width: 97),
+            "height" => Request(height: 129),
+            "camera position" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(2, 2, 3), -Vector3.UnitZ, Vector3.UnitY))),
+            "camera direction" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitX, Vector3.UnitY))),
+            "camera roll" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitX))),
+            "saved right basis" => Request(appearance: Appearance(camera: CameraPose.FromBasis(new Vector3(1, 2, 3),
+                -Vector3.UnitZ, new Vector3(MathF.BitIncrement(1), 0, 0), Vector3.UnitY))),
+            "projection" => Request(appearance: Appearance(lens: CameraLens.Orthographic(1.1f, 0.25f, 100))),
+            "extent" => Request(appearance: Appearance(lens: CameraLens.Perspective(1.2f, 0.25f, 100))),
+            "near" => Request(appearance: Appearance(lens: CameraLens.Perspective(1.1f, 0.5f, 100))),
+            "far" => Request(appearance: Appearance(lens: CameraLens.Perspective(1.1f, 0.25f, 200))),
+            "background" => Request(appearance: Appearance(background: new Vector3(0.2f, 0.3f, 0.4f))),
+            "light direction" => Request(appearance: Appearance(lightDirection: Vector3.UnitX)),
+            "light intensity" => Request(appearance: Appearance(lightIntensity: 0.875f)),
+            "ambient" => Request(appearance: Appearance(ambient: new Vector3(0.4f, 0.2f, 0.3f))),
+            "wireframe" => Request(appearance: Appearance(wireframe: true)),
+            "background alpha" => Request(backgroundAlpha: 0.5f),
+            "output alpha" => Request(ignoreOutputAlpha: true),
+            "clip" => Request(clipIndex: 0),
+            "time" => Request(time: 2.125),
+            "time low bits" => Request(time: Math.BitIncrement(1.125)),
+            "loop" => Request(loop: false),
+            "frame callback" => Request(frameCamera: UnusedFrameCamera),
+            "bounds callback" => Request(measureBounds: UnusedBounds),
+            "rest framing" => Request(frameFromRest: true),
+            _ => throw new ArgumentOutOfRangeException(nameof(changedField))
+        };
+        var key = SourceKey("same adapter identity");
+        Assert.NotEqual(Create(key, original), Create(key, changed));
+    }
+
+    /// <summary>Explicit layers retain order, clip index, exact local time and weight, independently of the effect clock.</summary>
+    /// <param name="changedField">The single layer field or ordering changed from the baseline.</param>
+    [Theory]
+    [InlineData("order")]
+    [InlineData("clip")]
+    [InlineData("time")]
+    [InlineData("weight")]
+    [InlineData("count")]
+    public void OrderedLayerStateChangesIdentity(string changedField)
+    {
+        SceneAnimationLayer[] original = [new(0, 1.25f, 0.25f), new(1, 2.5f, 0.75f)];
+        var changed = original.ToArray();
+        switch (changedField)
+        {
+            case "order": Array.Reverse(changed); break;
+            case "clip": changed[0] = changed[0] with { ClipIndex = 2 }; break;
+            case "time": changed[0] = changed[0] with { TimeSeconds = MathF.BitIncrement(1.25f) }; break;
+            case "weight": changed[0] = changed[0] with { Weight = MathF.BitIncrement(0.25f) }; break;
+            case "count": changed = [original[0]]; break;
+            default: throw new ArgumentOutOfRangeException(nameof(changedField));
+        }
+        var key = SourceKey("same source");
+        Assert.NotEqual(Create(key, Request(layers: original)), Create(key, Request(layers: changed)));
+    }
+
+    /// <summary>Layer-mode identity and the request's copied layer values are retained without borrowing the caller's array.</summary>
+    [Fact]
+    public void LayerModesAndSnapshotOwnershipRemainDistinct()
+    {
+        var key = SourceKey("same source");
+        Assert.NotEqual(Create(key, Request()), Create(key, Request(layers: [])));
+        Assert.NotEqual(Create(key, Request(clipIndex: 0)), Create(key, Request(layers: [new(0, 1.125f)])));
+        SceneAnimationLayer[] source = [new(0, 1, 0.25f), new(1, 2, 0.75f)];
+        var request = Request(layers: source);
+        var expected = Create(key, request);
+        source[0] = new SceneAnimationLayer(9, 8, 0.5f);
+        Assert.Equal(expected, Create(key, request));
+    }
+
+    /// <summary>Adapter-owned source, occurrence, scene, companion and custom framing semantics remain part of the full identity.</summary>
+    [Fact]
+    public void CallerIdentitySeparatesSourceAndCustomFramingSemantics()
+    {
+        var request = Request(frameCamera: UnusedFrameCamera, measureBounds: UnusedBounds);
+        Assert.NotEqual(Create(SourceKey("source-a/scene-0/recipe-head"), request),
+            Create(SourceKey("source-b/scene-0/recipe-head"), request));
+        Assert.NotEqual(Create(SourceKey("source-a/scene-0/recipe-head"), request),
+            Create(SourceKey("source-a/scene-1/recipe-body"), request));
+        // Callbacks are never executed or identified by process-local delegate addresses.
+        var equivalent = Request(frameCamera: static (_, _) => throw new NotSupportedException(),
+            measureBounds: static (_, _) => throw new NotSupportedException());
+        Assert.Equal(Create(SourceKey("same custom framing recipe"), request),
+            Create(SourceKey("same custom framing recipe"), equivalent));
+    }
+
+    /// <summary>CPU, GPU, target and readback admission limits do not alter the identity of successfully rendered pixels.</summary>
+    [Fact]
+    public void BudgetOnlyChangesRetainIdentity()
+    {
+        var key = SourceKey("same source");
+        Assert.Equal(Create(key, Request()), Create(key, Request(changeBudgets: true)));
+    }
+
+    /// <summary>The largest admitted ordered layer list persists; adding a layer disables persistence without truncation.</summary>
+    [Fact]
+    public void OversizedLayerIdentityReturnsNoCacheKey()
+    {
+        var key = SourceKey("same source");
+        var admitted = Enumerable.Repeat(new SceneAnimationLayer(0, 1, 0.5f), MaximumLayers).ToArray();
+        var oversized = new SceneAnimationLayer[MaximumLayers + 1];
+        admitted.CopyTo(oversized, 0);
+        oversized[^1] = new SceneAnimationLayer(1, 2, 0.25f);
+        Assert.NotNull(NativeSceneThumbnailIdentity.Create(key, Request(layers: admitted), TestContext.Current.CancellationToken));
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized), TestContext.Current.CancellationToken));
+        oversized[^1] = new SceneAnimationLayer(2, 3, 0.75f);
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized), TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Cancellation takes precedence over both normal identity work and the oversized-list persistence bypass.</summary>
+    /// <param name="oversized">Whether the request cannot fit the bounded identity representation.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CanceledIdentityPreparationThrows(bool oversized)
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var request = oversized ? Request(layers: new SceneAnimationLayer[MaximumLayers + 1]) : Request();
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            NativeSceneThumbnailIdentity.Create(SourceKey("source"), request, cancellation.Token));
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+    }
+
+    /// <summary>An actual persisted v1 entry remains readable by its old key and is a miss for the revised native recipe.</summary>
+    [Fact]
+    public void LegacyNativeEntryDoesNotAliasRevisedCaptureIdentity()
+    {
+        var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-native-thumbnail-identity-tests"));
+        var root = Path.Combine(ownedRoot, Guid.NewGuid().ToString("N"));
+        try
+        {
+            var request = Request(width: 1, height: 1);
+            var source = SourceKey("source/occurrence/recipe");
+            var oldKey = LegacyKey(source, request);
+            var current = Create(source, request);
+            Assert.NotEqual(oldKey, current);
+            Assert.NotEqual(source, current);
+            var token = TestContext.Current.CancellationToken;
+            var cache = new ThumbnailDiskCache(root, 1024 * 1024, 32, token);
+            var image = new DecodedImage(1, 1, new byte[] { 10, 20, 30, 255 });
+            Assert.True(cache.TryStore(oldKey, image, token));
+            Assert.NotNull(cache.TryRead(oldKey, token));
+            Assert.Null(cache.TryRead(current, token));
+            Assert.True(cache.TryStore(current, image, token));
+            var reopened = new ThumbnailDiskCache(root, 1024 * 1024, 32, token);
+            Assert.Equal(image.Pixels.ToArray(), reopened.TryRead(current, token)!.Pixels.ToArray());
+        }
+        finally
+        {
+            if (!Path.GetFullPath(root).StartsWith(ownedRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>Builds a baseline immutable capture request with independently selectable common pixel inputs.</summary>
+    /// <param name="width">Output width.</param><param name="height">Output height.</param>
+    /// <param name="appearance">Optional replacement camera and lighting.</param>
+    /// <param name="backgroundAlpha">Straight output clear alpha.</param><param name="ignoreOutputAlpha">Whether to force opaque displayed output.</param>
+    /// <param name="clipIndex">Optional original single clip.</param><param name="time">Independent effect time.</param>
+    /// <param name="loop">Whether single clip time wraps.</param><param name="layers">Optional ordered explicit layers.</param>
+    /// <param name="frameCamera">Optional adapter-owned camera callback.</param><param name="measureBounds">Optional adapter-owned bounds callback.</param>
+    /// <param name="frameFromRest">Whether framing uses authored rest geometry.</param><param name="changeBudgets">Whether only allocation limits differ.</param>
+    /// <returns>The validated request whose callbacks must not run during hashing.</returns>
+    private static NativeSceneCaptureRequest Request(int width = 96, int height = 128, NativeSceneAppearance? appearance = null,
+        float backgroundAlpha = 0.25f, bool ignoreOutputAlpha = false, int? clipIndex = null, double time = 1.125,
+        bool loop = true, IReadOnlyList<SceneAnimationLayer>? layers = null,
+        Func<Bounds3?, float, CameraFrame>? frameCamera = null,
+        Func<ScenePoseWorkspace, CancellationToken, Bounds3?>? measureBounds = null,
+        bool frameFromRest = false, bool changeBudgets = false) => new(width, height, appearance ?? Appearance())
+    {
+        BackgroundAlpha = backgroundAlpha, IgnoreOutputAlpha = ignoreOutputAlpha, ClipIndex = clipIndex,
+        TimeSeconds = time, LoopClip = loop, AnimationLayers = layers, FrameCamera = frameCamera,
+        MeasureBounds = measureBounds, FrameFromRestPose = frameFromRest,
+        Preparation = changeBudgets ? new NativeScenePreparationOptions(12345, 678, 90123) : new NativeScenePreparationOptions(256 * 1024 * 1024, 16 * 1024 * 1024, 256 * 1024 * 1024),
+        Limits = changeBudgets ? new NativeSceneLimits(1, 2, 3, 4) : new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
+        MaximumTargetBytes = changeBudgets ? 12345 : 256L * 1024 * 1024,
+        MaximumReadbackBytes = changeBudgets ? 67890 : 512L * 1024 * 1024
+    };
+
+    /// <summary>Builds a finite baseline camera and nontrivial lighting without introducing source-owned interpretation.</summary>
+    /// <param name="camera">Optional pose.</param><param name="lens">Optional lens.</param>
+    /// <param name="background">Optional background RGB.</param><param name="lightDirection">Optional light direction.</param>
+    /// <param name="lightIntensity">Directional intensity.</param><param name="ambient">Optional ambient RGB.</param>
+    /// <param name="wireframe">Whether to draw triangle edges.</param>
+    /// <returns>The immutable native appearance.</returns>
+    private static NativeSceneAppearance Appearance(CameraPose? camera = null, CameraLens? lens = null,
+        Vector3? background = null, Vector3? lightDirection = null, float lightIntensity = 0.75f,
+        Vector3? ambient = null, bool wireframe = false) => new(
+        camera ?? new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitY),
+        lens ?? CameraLens.Perspective(1.1f, 0.25f, 100), background ?? new Vector3(0.1f, 0.2f, 0.3f),
+        lightDirection ?? Vector3.UnitZ, lightIntensity, ambient ?? new Vector3(0.1f, 0.2f, 0.3f), wireframe);
+
+    /// <summary>Provides a framing callback that proves identity generation never invokes application work.</summary>
+    /// <param name="bounds">Unused borrowed framing bounds.</param><param name="aspect">Unused output aspect.</param>
+    /// <returns>No frame; executing this callback is a test failure.</returns>
+    private static CameraFrame UnusedFrameCamera(Bounds3? bounds, float aspect) => throw new InvalidOperationException("Identity must not execute framing.");
+
+    /// <summary>Provides a bounds callback that proves identity generation never accesses source pose memory.</summary>
+    /// <param name="pose">Unused borrowed pose.</param><param name="token">Unused callback lifetime.</param>
+    /// <returns>No bounds; executing this callback is a test failure.</returns>
+    private static Bounds3? UnusedBounds(ScenePoseWorkspace pose, CancellationToken token) => throw new InvalidOperationException("Identity must not measure bounds.");
+
+    /// <summary>Hashes an adapter-owned canonical source and recipe marker.</summary>
+    /// <param name="identity">Exact test adapter input.</param><returns>The immutable caller key.</returns>
+    private static ThumbnailCacheKey SourceKey(string identity) => new(Encoding.UTF8.GetBytes(identity));
+
+    /// <summary>Requires an admitted native identity for one bounded ordinary request.</summary>
+    /// <param name="key">The caller source/recipe identity.</param><param name="request">The immutable capture state.</param>
+    /// <returns>The nonnull completed key.</returns>
+    private static ThumbnailCacheKey Create(ThumbnailCacheKey key, NativeSceneCaptureRequest request) =>
+        Assert.IsType<ThumbnailCacheKey>(NativeSceneThumbnailIdentity.Create(key, request, TestContext.Current.CancellationToken));
+
+    /// <summary>Reproduces the exact previous producer framing so a real persisted entry exercises the revision boundary.</summary>
+    /// <param name="key">The caller digest.</param><param name="request">The old width/height inputs.</param>
+    /// <returns>The previous v1 producer key.</returns>
+    private static ThumbnailCacheKey LegacyKey(ThumbnailCacheKey key, NativeSceneCaptureRequest request)
+    {
+        using var identity = new MemoryStream();
+        using (var writer = new BinaryWriter(identity, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write("shared-native-scene-thumbnail-v1");
+            writer.Write(key.Digest);
+            writer.Write(request.Width);
+            writer.Write(request.Height);
+        }
+        return new ThumbnailCacheKey(identity.ToArray());
+    }
+}

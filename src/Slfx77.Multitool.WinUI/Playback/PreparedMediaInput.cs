@@ -41,6 +41,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <summary>The prepared source borrowed by the session's native player.</summary>
     public MediaSource Source { get; }
 
+    /// <summary>Verified playback metadata when preparation admitted native or fallback tracks; null for older direct factories.</summary>
+    /// <remarks>Windows-first preparation publishes this before adoption so consumers need not reopen the input for metadata.</remarks>
+    public MediaFileMetadata? MediaMetadata { get; internal set; }
+
     /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
     internal DecodedMediaStreamSource? DecodedStream { get; private init; }
 

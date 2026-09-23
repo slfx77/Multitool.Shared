@@ -29,9 +29,10 @@ public static class WindowsFirstMediaInput
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
+                var metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
                 var native = PreparedMediaInput.FromFile(input.PreparedPath, inputOwner);
+                native.MediaMetadata = metadata;
                 ownsInput = false;
                 return native;
             }
@@ -42,8 +43,13 @@ public static class WindowsFirstMediaInput
                 decoder = await fallback.OpenAsync(input, inputOwner, cancellationToken).ConfigureAwait(false);
                 session = new DecodedMediaSession(decoder);
                 decoder = null;
+                var selection = session.Selection;
+                var video = session.Description.Tracks.FirstOrDefault(track => track.Id == selection.VideoTrackId)?.Video;
+                var metadata = new MediaFileMetadata(session.Description.Duration, selection.AudioTrackId is null ? 0 : 1,
+                    selection.VideoTrackId is null ? 0 : 1, video?.StoredWidth, video?.StoredHeight);
                 cancellationToken.ThrowIfCancellationRequested();
                 var decoded = PreparedMediaInput.FromDecoded(session);
+                decoded.MediaMetadata = metadata;
                 session = null;
                 return decoded;
             }

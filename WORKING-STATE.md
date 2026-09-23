@@ -31,10 +31,25 @@ NativeMediaSession, NativeMediaPreview, NativeMediaTrackSelector, the native tra
 catalog helpers, PreparedMediaInput and NativeDecodedPresentation; common strings;
 and focused ownership/native gallery checks. Track changes now connect the shared
 control to actual native selections and retained decoded sessions. Runtime is
-committed at `2bf34cb`; focused gallery checks at `eb7a892`. The attempted
-TrackSelectionGalleryBuild01 ended before compilation: default 4 GiB memory
-admission timed out with about 1.9 GiB free. No new build/test pass is claimed;
-all jobs are terminal. AWE remains at the verified pin below until adoption.
+committed at `2bf34cb`; focused gallery checks at `eb7a892`, with cleanup and
+sample-observation fixes at `2c73648`. TrackSelectionGalleryBuild03 passes at
+`2c73648` with 39 warnings and zero errors. TrackSelectionNative02 passes the six
+Windows catalog/selection checks and opens the decoded catalog, but fails paused
+position restoration after decoded track replacement. The window closes normally;
+the decoder is released once with no calls after disposal. This is an open bug,
+not complete native acceptance. AWE remains at the verified pin below until repair.
+
+Active source files in this main checkout:
+
+- `src/Slfx77.Multitool.WinUI/Playback/DecodedMediaStreamSource.cs`: readiness for
+  leading timestamp gaps and both selected tracks.
+- `src/Slfx77.Multitool.WinUI/Playback/NativeDecodedSeekCoordinator.cs` and
+  `NativeMediaSession.cs`: paused replacement investigation; the first native Play
+  must not depend on a seek that Windows has not started yet.
+- `src/Slfx77.Multitool.Media/Playback/DecodedMediaAudioSource.cs`: bounded,
+  independent PCM cursor for waveform preparation, with focused tests in progress.
+- `tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs`:
+  focused native replacement check and explicitly non-acceptance startup diagnostic.
 
 Native selections retain the current player and item-scoped occurrence identities.
 Decoded changes drain the old bridge before a coordinated seek, retain the input
@@ -44,13 +59,13 @@ Changing audio clears an unrelated waveform. Unsupported Windows alternate
 selection across providers still needs a verified identity mapping; no per-kind
 Windows index is treated as an FFmpeg stream index.
 
-Next acceptance: build the gallery, run the focused track-selection route and Core
+Next acceptance: repair paused replacement, run the focused track-selection route and Core
 NativeDecodedPresentationTests, then adopt the exact Shared pin in AWE main and
 build that consumer. The tiny native/decoded fixtures and observational main-folder
 runners are under TestOutput/archive-waveform-20260914. No new worktree or backup.
 
 **Main checkouts are the active implementation and review locations.** Shared
-implementation on main is eb7a89232fe36241bff631765fa82e7b103f6c82 at
+last built runtime on main is 2c73648ee2d77aeb1139bfc454c096a31e4ff787 at
 C:/dev/Multitool/Multitool.Shared. AWE main is
 c0d6cebbe73cccd7b98cc1a578c840671d79428b at C:/dev/Multitool/AweMultitool,
 with exact Shared pin 95ded32e4dd6037874de1eb66d119a1ce3041800. AWE and its

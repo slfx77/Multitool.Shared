@@ -563,11 +563,13 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ValidateRequest(request);
             if (_startingState is not { IsReady: false, ActualPosition: { } actual } state ||
                 state.Version != request.Version) return null;
-            if (timestamp is { } start && (start > actual || duration is not { Ticks: > 0 } length || actual - start >= length))
+            // A future sample establishes a real leading gap; waiting for a sample that covers that
+            // gap would never finish. Earlier preroll must still reach or extend past the target.
+            if (timestamp is { } start && (duration is not { Ticks: > 0 } length || start <= actual && actual - start >= length))
                 return null;
             if (video) _videoReady = true;
             else _audioReady = true;
-            if (!(_video is not null ? _videoReady : _audioReady)) return null;
+            if (!(_videoReady && _audioReady)) return null;
             return _startingState = state with { IsReady = true };
         }
     }

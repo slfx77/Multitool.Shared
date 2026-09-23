@@ -17,9 +17,12 @@ or poster helper. See the [BYOC contract and failure policy](architecture/shared
 
 **Current implementation increment:** Shared main `2bf34cb` connects common native
 track controls to actual Windows selection and retained decoded bridge replacement;
-`eb7a892` adds focused native lifecycle checks. The first gallery build attempt could
-not obtain default 4 GiB memory admission, so compilation, focused checks and AWE
-pin adoption remain pending. The current source is in the main Shared checkout.
+`eb7a892` adds focused native lifecycle checks. The follow-up gallery build at
+`2c73648` passes with 39 warnings and zero errors. Six actual Windows catalog and
+selection checks pass; decoded replacement exposes a paused-position restoration
+bug. AWE pin adoption remains pending that repair. The bounded independent PCM
+cursor for shared waveforms is also in progress. Current source and active file
+details are in the main Shared checkout and [WORKING-STATE.md](../WORKING-STATE.md).
 
 **Previous verified increment:** Shared runtime fallback and alternate-track
 decoding pass 94 focused portable and 71 native checks. NativeMediaSession now owns late

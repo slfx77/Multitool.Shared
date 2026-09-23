@@ -33,10 +33,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     private long _pausedRetrySerial;
     private int _playAttempts;
     private bool _playRequested;
-    private NativeDecodedPreroll? _preroll;
-    private long _prerollPresentation;
-    private bool _prerollSeeking;
-    private bool _issuingPrimedSeek;
     private bool _disposed;
 
     /// <summary>Whether playback is running, a Play has been requested but not yet answered, or a received Play is retained across an unfinished seek.</summary>
@@ -52,7 +48,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             {
                 if (_disposed) return false;
                 if (_intent is not null || _playRequested) return true;
-                if (_preroll is not null) return false;
             }
             return _session.PlaybackState == MediaPlaybackState.Playing;
         }
@@ -113,7 +108,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         if (_source.Description.Duration is { } duration && position > duration) position = duration;
         var currentPosition = _session.Position;
         var starting = _source.StartingState;
-        if (!_issuingPrimedSeek) CancelPreroll();
         var version = starting?.Version ?? 0;
         TraceState("Seek-request", currentPosition, starting, $"requested={position.Ticks}; resume={resumePlayback}");
         long command;
@@ -143,30 +137,16 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("Seek-recorded", currentPosition, starting, $"command={command}; requested={position.Ticks}");
         if (command == 0)
         {
-            if (_issuingPrimedSeek && _preroll is { } primed)
-            {
-                primed.Complete();
-                lock (_gate) { _preroll = null; _prerollSeeking = false; }
-            }
             if (resumePlayback) Play();
             return;
         }
         try
         {
-            if (starting is null && !_issuingPrimedSeek)
-            {
-                _prerollPresentation = _preview.PresentationVersion;
-                var preroll = new NativeDecodedPreroll(_source, _player, _preview, OnPrerollReady, OnPrerollFailed);
-                lock (_gate) _preroll = preroll;
-                preroll.Start();
-                return;
-            }
             _session.Position = position;
             TraceState("Seek-assigned", source: _source.StartingState, detail: $"command={command}; requested={position.Ticks}");
         }
         catch
         {
-            CancelPreroll();
             lock (_gate)
             {
                 if (_serial == command)
@@ -179,72 +159,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 }
             }
             throw;
-        }
-    }
-
-    /// <summary>Initializes Windows once, then uses its ordinary paused seek with the original untrimmed timeline.</summary>
-    private void OnPrerollReady(NativeDecodedPreroll preroll)
-    {
-        TimeSpan target;
-        bool resume;
-        lock (_gate)
-        {
-            if (_disposed || !ReferenceEquals(_preroll, preroll) || _commandTarget is not { } requested) return;
-            target = requested;
-            resume = _intent is not null || _playRequested;
-            _commandTarget = null;
-            _seekPending = false;
-            _prerollSeeking = true;
-        }
-        if (!_preview.IsPresentationActive || _preview.PresentationVersion != _prerollPresentation)
-        {
-            CancelPreroll();
-            return;
-        }
-        _player.Pause();
-        _issuingPrimedSeek = true;
-        try { Seek(target, resume); }
-        finally { _issuingPrimedSeek = false; }
-    }
-
-    /// <summary>Retires failed native initialization without converting its temporary playback into user Play intent.</summary>
-    private void OnPrerollFailed(NativeDecodedPreroll preroll, Exception error)
-    {
-        lock (_gate) { if (_disposed || !ReferenceEquals(_preroll, preroll)) return; }
-        CancelIntent();
-        try { CancelPreroll(); }
-        catch (Exception cleanup) { error = new AggregateException(error, cleanup); }
-        _reportFailure(error);
-    }
-
-    /// <summary>Stops internal initialization before restoring the user's mute state or exposing intermediate frames.</summary>
-    private void CancelPreroll()
-    {
-        NativeDecodedPreroll? preroll;
-        lock (_gate) preroll = _preroll;
-        if (preroll is null) return;
-        preroll.Dispose();
-        lock (_gate)
-        {
-            if (ReferenceEquals(_preroll, preroll)) { _preroll = null; _prerollSeeking = false; }
-        }
-    }
-
-    /// <summary>Unmutes and reveals an initialized source only after the original target completes on the native clock.</summary>
-    private void CompletePreroll(long serial)
-    {
-        NativeDecodedPreroll? preroll;
-        lock (_gate)
-        {
-            if (_disposed || serial != _serial || !_prerollSeeking || _seekPending || !_completionObserved ||
-                _commandTarget is not null) return;
-            preroll = _preroll;
-        }
-        if (preroll is null) return;
-        preroll.Complete();
-        lock (_gate)
-        {
-            if (ReferenceEquals(_preroll, preroll)) { _preroll = null; _prerollSeeking = false; }
         }
     }
 
@@ -404,11 +318,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Returns playback to the owning dispatcher without invoking native methods under a state lock.</summary>
     private void QueuePlay(long serial)
     {
-        if (!_preview.DispatcherQueue.TryEnqueue(() =>
-        {
-            try { CompletePreroll(serial); ReleasePlay(serial); }
-            catch (Exception error) { _reportFailure(error); }
-        })) CancelIntent();
+        if (!_preview.DispatcherQueue.TryEnqueue(() => ReleasePlay(serial))) CancelIntent();
     }
 
     /// <summary>Requests still-current playback after readiness without consuming intent before native Playing confirmation.</summary>
@@ -534,7 +444,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         TraceState("Stop-or-departure-enter");
         CancelIntent();
-        CancelPreroll();
         lock (_gate)
         {
             _commandTarget = null;
@@ -549,7 +458,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         TraceState("MediaFailed-enter");
         CancelIntent();
-        _preview.DispatcherQueue.TryEnqueue(CancelPreroll);
         TraceState("MediaFailed-result");
     }
 
@@ -576,7 +484,6 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             _intent = null;
         }
         List<Exception>? failures = null;
-        TryDetach(CancelPreroll, ref failures);
         TryDetach(() => _source.StartingRequested -= OnStarting, ref failures);
         TryDetach(() => _source.StartingReady -= OnReady, ref failures);
         TryDetach(() => _session.SeekCompleted -= OnSeekCompleted, ref failures);

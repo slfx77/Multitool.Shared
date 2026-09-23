@@ -17,7 +17,6 @@ internal sealed class NativeVideoLayout : IDisposable
     private Image? _poster;
     private Grid? _timedText;
     private bool _isAudioOnly;
-    private bool _isPreroll;
     private double _videoContentHeight = double.NaN;
     private (double Width, double Height)? _presenterSize;
 
@@ -75,20 +74,6 @@ internal sealed class NativeVideoLayout : IDisposable
 
     /// <summary>The measured height of the stock transport row, or 0 before the template has been arranged.</summary>
     internal double TransportHeight => _transport?.ActualHeight ?? 0;
-
-    /// <summary>Hides intermediate decoded frames during native initialization without changing layout or the playback clock.</summary>
-    internal bool IsPreroll
-    {
-        get => _isPreroll;
-        set { _isPreroll = value; ApplyPreroll(); }
-    }
-
-    /// <summary>Leaves the native transport accessible while suppressing intermediate video and timed text.</summary>
-    private void ApplyPreroll()
-    {
-        if (_video is not null) _video.Opacity = _isPreroll ? 0 : 1;
-        if (_timedText is not null) _timedText.Opacity = _isPreroll ? 0 : 1;
-    }
 
     /// <summary>Detaches template observers and releases cached visuals without changing or disposing the player.</summary>
     public void Dispose()
@@ -173,7 +158,6 @@ internal sealed class NativeVideoLayout : IDisposable
         _video = video;
         _poster = poster;
         _timedText = timedText;
-        ApplyPreroll();
         Grid.SetRow(video, 0);
         Grid.SetRow(poster, 0);
         Grid.SetRow(timedText, 0);

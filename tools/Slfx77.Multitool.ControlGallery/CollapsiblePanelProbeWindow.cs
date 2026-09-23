@@ -1136,6 +1136,21 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             Require(previewLoads == 1 && previewUnloads == 0 && preview.IsLoaded && IsPresented(preview),
                 "Nested width clamping must not unload or hide the retained preview.");
         }
+        catch (Exception error)
+        {
+            var state = new
+            {
+                workspaceLoaded = workspace.IsLoaded, workspaceWidth = workspace.ActualWidth,
+                browserHeaderLoaded = browserHeader.IsLoaded, browserLoaded = browser.IsLoaded,
+                previewLoaded = preview.IsLoaded, inspectorHeaderLoaded = inspectorHeader.IsLoaded,
+                inspectorLoaded = inspector.IsLoaded, browserPanelLoaded = workspace.BrowserPanel.IsLoaded,
+                inspectorPanelLoaded = workspace.InspectorPanel.IsLoaded,
+                browserBound = ReferenceEquals(workspace.BrowserPanel.PanelContent, browser),
+                inspectorBound = ReferenceEquals(workspace.InspectorPanel.PanelContent, inspector),
+                previewParent = VisualTreeHelper.GetParent(preview)?.GetType().FullName
+            };
+            throw new InvalidOperationException("Native workspace state: " + JsonSerializer.Serialize(state), error);
+        }
         finally
         {
             try { workspace.Dispose(); }

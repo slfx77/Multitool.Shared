@@ -12,7 +12,7 @@
             <ColumnDefinition x:Name="LeftColumn" Width="320" MinWidth="220" />
             <ColumnDefinition Width="8" />
             <ColumnDefinition x:Name="CenterColumn" Width="*" MinWidth="320" />
-            <ColumnDefinition Width="8" />
+            <ColumnDefinition x:Name="RightGapColumn" Width="8" />
             <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="260" />
         </Grid.ColumnDefinitions>
         <layout:CollapsiblePanel x:Name="LeftPanel" Grid.Column="0"

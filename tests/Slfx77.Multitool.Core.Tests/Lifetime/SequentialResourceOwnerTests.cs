@@ -127,7 +127,7 @@ public sealed class SequentialResourceOwnerTests
         owner.GetOrOpen("source");
         var observed = disposeSynchronouslyFirst
             ? Assert.Throws<IOException>(owner.Dispose)
-            : Assert.Throws<IOException>(() => { _ = owner.DisposeAsync(); });
+            : Assert.Throws<IOException>(() => { _ = owner.DisposeAsync().AsTask(); });
         Assert.Same(failure, observed);
         Assert.True(owner.IsDisposed);
         var retirement = owner.DisposeAsync().AsTask();

@@ -5,15 +5,20 @@ using Microsoft.UI.Xaml.Media;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Places an existing native transport below its video surface without deriving or replacing the media element.</summary>
-/// <remarks>Presenter names and direct-parent relationships are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.</remarks>
+/// <remarks>Presenter names and direct-parent relationships are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.
+/// An optional presenter box sizes the three row-0 parts to an exact device-pixel size for pixel-perfect video.</remarks>
 internal sealed class NativeVideoLayout : IDisposable
 {
     private readonly MediaPlayerElement _element;
     private readonly long _templateToken;
     private Grid? _layout;
     private ContentPresenter? _transport;
+    private FrameworkElement? _video;
+    private Image? _poster;
+    private Grid? _timedText;
     private bool _isAudioOnly;
     private double _videoContentHeight = double.NaN;
+    private (double Width, double Height)? _presenterSize;
 
     /// <summary>Observes native template lifetime while retaining the same element, player and transport controls.</summary>
     /// <param name="element">The existing native element owned by the shared preview.</param>
@@ -24,6 +29,10 @@ internal sealed class NativeVideoLayout : IDisposable
         _element.Unloaded += OnUnloaded;
         _templateToken = _element.RegisterPropertyChangedCallback(Control.TemplateProperty, OnTemplateChanged);
     }
+
+    /// <summary>Raised after a newly applied native template has been located and its rows arranged.</summary>
+    /// <remarks>The transport row has a measured height from this point, so a presentation fit can be planned.</remarks>
+    internal event Action? TemplateArranged;
 
     /// <summary>Retains the SDK's original single-row composition for audio-only presentation.</summary>
     internal bool IsAudioOnly
@@ -49,6 +58,23 @@ internal sealed class NativeVideoLayout : IDisposable
         }
     }
 
+    /// <summary>The exact size, in DIPs, given to the video, poster and timed-text parts, or null to fill the video row.</summary>
+    /// <remarks>A box is centered in row 0 with layout rounding on, so a size computed from device pixels lands on whole
+    /// device pixels. The element's Stretch must be Uniform while a box is applied; None would draw at the DIP size.</remarks>
+    internal (double Width, double Height)? PresenterSize
+    {
+        get => _presenterSize;
+        set
+        {
+            if (_presenterSize == value) return;
+            _presenterSize = value;
+            ApplyPresenter();
+        }
+    }
+
+    /// <summary>The measured height of the stock transport row, or 0 before the template has been arranged.</summary>
+    internal double TransportHeight => _transport?.ActualHeight ?? 0;
+
     /// <summary>Detaches template observers and releases cached visuals without changing or disposing the player.</summary>
     public void Dispose()
     {
@@ -56,8 +82,7 @@ internal sealed class NativeVideoLayout : IDisposable
         _element.Unloaded -= OnUnloaded;
         _element.LayoutUpdated -= OnLayoutUpdated;
         _element.UnregisterPropertyChangedCallback(Control.TemplateProperty, _templateToken);
-        _layout = null;
-        _transport = null;
+        ForgetTemplate();
     }
 
     /// <summary>Arranges the initial native template after it has entered its visual owner.</summary>
@@ -74,8 +99,7 @@ internal sealed class NativeVideoLayout : IDisposable
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _element.LayoutUpdated -= OnLayoutUpdated;
-        _layout = null;
-        _transport = null;
+        ForgetTemplate();
     }
 
     /// <summary>Waits for the next applied layout only when the native template property changes.</summary>
@@ -83,9 +107,18 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <param name="property">The changed native template property.</param>
     private void OnTemplateChanged(DependencyObject sender, DependencyProperty property)
     {
+        ForgetTemplate();
+        if (_element.IsLoaded) AwaitTemplateLayout();
+    }
+
+    /// <summary>Drops every cached part of a template that is gone or about to be replaced.</summary>
+    private void ForgetTemplate()
+    {
         _layout = null;
         _transport = null;
-        if (_element.IsLoaded) AwaitTemplateLayout();
+        _video = null;
+        _poster = null;
+        _timedText = null;
     }
 
     /// <summary>Observes only pending template application, without a permanent per-frame layout subscription.</summary>
@@ -122,10 +155,14 @@ internal sealed class NativeVideoLayout : IDisposable
 
         _layout = layout;
         _transport = transport;
+        _video = video;
+        _poster = poster;
+        _timedText = timedText;
         Grid.SetRow(video, 0);
         Grid.SetRow(poster, 0);
         Grid.SetRow(timedText, 0);
         ApplyRows();
+        TemplateArranged?.Invoke();
         return true;
     }
 
@@ -135,6 +172,7 @@ internal sealed class NativeVideoLayout : IDisposable
         if (_layout is null || _transport is null) return;
         _layout.RowDefinitions.Clear();
         Grid.SetRow(_transport, _isAudioOnly ? 0 : 1);
+        ApplyPresenter();
         if (_isAudioOnly) return;
         _layout.RowDefinitions.Add(new RowDefinition
         {
@@ -143,5 +181,30 @@ internal sealed class NativeVideoLayout : IDisposable
                 : new GridLength(_videoContentHeight)
         });
         _layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+    }
+
+    /// <summary>Sizes and centers the three row-0 parts to the presenter box, or lets them fill the row as the SDK does.</summary>
+    private void ApplyPresenter()
+    {
+        foreach (var part in new FrameworkElement?[] { _video, _poster, _timedText })
+        {
+            if (part is null) continue;
+            if (_presenterSize is { } size)
+            {
+                part.Width = size.Width;
+                part.Height = size.Height;
+                part.HorizontalAlignment = HorizontalAlignment.Center;
+                part.VerticalAlignment = VerticalAlignment.Center;
+                part.UseLayoutRounding = true;
+            }
+            else
+            {
+                part.ClearValue(FrameworkElement.WidthProperty);
+                part.ClearValue(FrameworkElement.HeightProperty);
+                part.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+                part.ClearValue(FrameworkElement.VerticalAlignmentProperty);
+                part.ClearValue(UIElement.UseLayoutRoundingProperty);
+            }
+        }
     }
 }

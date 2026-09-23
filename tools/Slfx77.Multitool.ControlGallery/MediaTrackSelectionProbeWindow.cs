@@ -37,6 +37,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly object _waveformGate = new();
     private readonly List<MediaTrackSelectionProbeDecoder> _waveformDecoders = new(8);
     private int _waveformFactoryCalls;
+    private IAsyncDisposable? _nativePcmDiagnosticOwner;
     private MediaTrackSelectionProbeDecoder? _timelineDecoder;
     private int _timelineFactoryCalls;
     private int _timelineDecoderOpenCalls;
@@ -140,6 +141,27 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             oldSelection = _media.TrackSelection;
         }
         Check("native-audio-identities-match-fixture", oldSelection.AudioTrackId == english.Id);
+        _nativePcmDiagnosticOwner = new MediaInputOwner(File.Open(_nativePath, FileMode.Open, FileAccess.Read, FileShare.Read));
+        try
+        {
+            _nativePcmDiagnosticOwner = await NativeFilePcmSource.OpenAsync(_nativePath, english, _nativePcmDiagnosticOwner, _shutdown.Token);
+            await _nativePcmDiagnosticOwner.DisposeAsync();
+            _nativePcmDiagnosticOwner = null;
+        }
+        catch (Exception failure)
+        {
+            if (failure.Data["NativeFilePcmSource.Retirement"] is IAsyncDisposable retained)
+                _nativePcmDiagnosticOwner = retained;
+            var descriptors = new JsonArray();
+            if (failure.Data["NativeFilePcmSource.SourceTracks"] is IEnumerable<NativeFilePcmTrack> sourceTracks)
+                foreach (var descriptor in sourceTracks.Take(32)) descriptors.Add(JsonSerializer.SerializeToNode(descriptor));
+            _waveformObservations.Add(new JsonObject
+            {
+                ["nativePcmSelectedId"] = english.NativeId, ["nativePcmSelectedLanguage"] = english.Language,
+                ["nativePcmSourceTracks"] = descriptors, ["nativePcmError"] = failure.Message[..Math.Min(failure.Message.Length, 2048)]
+            });
+            throw;
+        }
         var originalWaveform = await WaitForFinalWaveformAsync(beforeEnglish, "Original native AAC waveform");
         CheckNativeWaveform("native-original-waveform", originalWaveform);
         var selected = new DecodedMediaTrackSelection(
@@ -484,6 +506,11 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _decodedLifetime?.Cancel();
         _decoder?.ReleaseBlockedSeek();
         if (_run is not null) await _run;
+        if (_nativePcmDiagnosticOwner is { } diagnostic)
+        {
+            await diagnostic.DisposeAsync();
+            _nativePcmDiagnosticOwner = null;
+        }
         await _media.DisposeAsync();
         if (WaveformDecoders().Any(item => item is not { DisposeCalls: 1, LateCalls: 0, VideoReads: 0 }))
             ReportFailure(new InvalidOperationException("Waveform ownership or read isolation failed during native shutdown."));

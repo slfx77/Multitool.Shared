@@ -16,7 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `0797f8c` / unchanged Shared `908add8` adopts the common type-filter
+Latest AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
+decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,
+mip admission and model construction. The 34 Shared and 21 unchanged AWE tests,
+two private-corpus checks and exact-pin Release GUI build pass. Scoped owned-code
+0BSD provenance is recorded; imported Bink/Oodle code is excluded. Current GUI
+interaction and broader fidelity remain open. See
+[WORKING-STATE.md](../WORKING-STATE.md) for exact files and receipts.
+
+Earlier AWE `0797f8c` / unchanged Shared `908add8` adopts the common type-filter
 control/state in Scenes and Gen4 and retained localization for layer/accessibility
 text and export captions. All 18 affected existing tests and the final Release
 GUI build pass. No new Shared implementation or parallel language owner was

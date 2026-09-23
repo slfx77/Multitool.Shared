@@ -9,12 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE checkpoint `b561e26` keeps Shared `908add8` and streams ordinary image
-identification/decoding, using header-only DDS metadata. The portable build and
-58 affected checks pass, including metadata/pixel parity, file disposal and the
-DDS allocation guard. GUI rebuilding is batched with the next UI integration;
-its last passing source remains `3767f8a`. Exact boundaries are in
-[WORKING-STATE.md](../WORKING-STATE.md).
+Latest AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
+decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,
+mip admission and model construction. The 34 Shared and 21 unchanged AWE tests,
+two private-corpus checks and exact-pin Release GUI build pass. Scoped owned-code
+0BSD provenance is recorded; imported Bink/Oodle code is excluded. Current GUI
+interaction and broader fidelity remain open. See
+[WORKING-STATE.md](../WORKING-STATE.md) for exact files and receipts.
+
+Earlier AWE `b561e26` streamed ordinary image reads and DDS metadata; its
+58 affected tests passed. The current GUI build includes that change.
 
 Earlier AWE checkpoint `3767f8a` keeps Shared `908add8` and routes Archive preview
 preparation through a portable executable operation. WAVE metadata validation

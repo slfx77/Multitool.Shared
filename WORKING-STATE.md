@@ -24,7 +24,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: streamed loose-image reads
+## Current work: shared S3TC decoder extraction
+
+**Committed:** Shared `932eccdc375f95a4c7c5cceef6355a2790d84b59` adds
+`Media/Images/S3tcDecoder.cs` and
+`S3tcFormat.cs`, extracting AWE's existing block-to-RGBA implementation. BC1
+four-color and one-bit-alpha policies are explicit, with BC2/BC3 interpolation,
+edge cropping, exact payload validation, decoded byte limits and cancellation.
+The result uses existing `DecodedImage` ownership. AWE's
+`Core/Formats/Granny/Gr2TextureDecoder.cs` now delegates the pixel loops; Granny
+mapping, aggregate mip admission, PNG construction and model metadata stay in
+the adapter. Shared source provenance and scoped 0BSD disposition are recorded
+in the existing image notice/licensing ledger. No imported Bink/Oodle code moves.
+
+`S3tcSharedBuild01` passes with no diagnostics in the new files; 97 existing/
+imported diagnostics remain elsewhere. `S3tcSharedTests01` passes **34/34**, zero
+skips, covering literal RGB/alpha vectors, edge cropping, source/output ownership,
+encoded extents, budgets and pre-cancellation. AWE
+`39325db0ebf808d6312af52fdf3ab4fa1d09cf10` adopts that exact Shared commit and
+removes its local block decoder. `S3tcAweBuild02` passes with 53 diagnostics outside
+the changed files; `S3tcAweTests01` passes **21/21** unchanged texture/mip/export
+tests. `S3tcAweCorpus01` passes both explicit checks against the external
+`C:/dev/Multitool/AweMultitool/Sample` corpus: all five staged Granny 2 games,
+21 raw and six S3TC textures decoded/exported, with 1,453 proprietary Bink
+textures counted separately. No corpus file was copied into source control.
+
+The first AWE build attempt timed out before compilation with 0.88 GiB free.
+It was retried only after memory recovered above 4 GiB; all runs keep the default
+admission check. `S3tcAweGui01` passes at the same AWE/Shared commits, covering
+the combined image-reader and decoder adoption. Its 18 warnings are ten analyzer
+diagnostics elsewhere and eight NU1900 vulnerability-feed diagnostics; none names
+a changed decoder file. Both implementation checkouts are clean and all foundation
+build/test processes are terminal. Receipts remain under
+`TestOutput/archive-waveform-20260914/`; earlier results retain their exact source.
+No application was launched in this increment: current GUI interaction and wider
+rendering/release acceptance remain open. Bethesda retains ownership of its
+application, renderer integration and exact pin.
+
+## Previous streamed loose-image reads
 
 **Committed:** AWE `b561e26aa442df2bd5c988fd7be9e90280d82c35` changes
 `Core/Formats/Images/LooseImageFile.cs` to identify ordinary images through
@@ -42,7 +79,7 @@ existing PNG/TGA, Archive preview and cabinet thumbnail checks. Both run against
 the clean committed source and exact Shared `908add8` pin with the default 4 GiB
 gate. Receipts are under `TestOutput/archive-waveform-20260914/`; all processes
 are terminal. No Shared runtime or other consumer pin changed. The GUI was not
-rebuilt for this portable-only I/O change; the last GUI build remains `3767f8a`.
+rebuilt at that portable-only checkpoint; `S3tcAweGui01` above now covers it.
 Current consumer GUI interaction, broader fidelity and release gates remain open.
 
 ## Previous portable Archive preview preparation

@@ -16,11 +16,16 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-**Latest continuation — September 23:** AWE `b561e26` / unchanged Shared `908add8`
-removes whole-file staging from ordinary image identification/decoding and uses
-fixed-header DDS metadata. Its portable build and 58 affected tests pass. The
-last GUI build remains `3767f8a`; a new GUI build is batched with the next UI
-integration. [WORKING-STATE.md](../WORKING-STATE.md) holds exact evidence and limits.
+**Latest continuation — September 23:** AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
+decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,
+mip admission and model construction. The 34 Shared and 21 unchanged AWE tests,
+two private-corpus checks and exact-pin Release GUI build pass. Scoped owned-code
+0BSD provenance is recorded; imported Bink/Oodle code is excluded. Current GUI
+interaction and broader fidelity remain open. See
+[WORKING-STATE.md](../WORKING-STATE.md) for exact files and receipts.
+
+Earlier AWE `b561e26` streamed ordinary image reads and DDS metadata; its
+58 affected tests passed. The current GUI build includes that change.
 
 **Earlier continuation — September 23:** AWE `3767f8a` / unchanged Shared `908add8`
 extracts Archive preview preparation into a portable operation and replaces its
@@ -172,11 +177,11 @@ that those commits have been pushed or are publicly retrievable.
 
 | Purpose | Checkout | HEAD and Shared pin at this handoff | Working state |
 | --- | --- | --- | --- |
-| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `d0a5545` before this record refresh; original handoff checkpoint `d029a0e` | Partial-document publication protection and mixed-tool delivery are committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
-| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `2e0896f452ef883a0c5563f7bf844f14dde597f4`, following feature commit `908add8` | Clean; current native scene evidence and the probe-only follow-up are described above. Earlier: Scaling/lifecycle repairs pass Core/WinUI compilation and 58 affected tests at `8be814f`; final `9d32ace` gallery/WinUI build and 8/8 native checks pass. Noninteger-DPI pixels, game-codec parity and detachment failure injection remain open. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `b561e26aa442df2bd5c988fd7be9e90280d82c35`; Shared `908add816805ceb9044b8dbf957b400948c771eb` | Clean, including submodule. Streamed image reads pass the portable build and 58 focused checks. Last Release GUI build is `3767f8a`; rebuilding is batched with the next UI integration. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
+| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `3e07ff6` before this record refresh; original handoff checkpoint `d029a0e` | Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
+| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `932eccdc375f95a4c7c5cceef6355a2790d84b59` | Clean. Bounded S3TC decoding passes 34 focused tests and is adopted by AWE below. Earlier native/scaling evidence retains its exact source; broader fidelity remains open. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `39325db0ebf808d6312af52fdf3ab4fa1d09cf10`; Shared `932eccdc375f95a4c7c5cceef6355a2790d84b59` | Clean, including submodule. Shared decoder adoption passes 21 unchanged AWE tests, two private-corpus checks and the Release GUI build. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
-| Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `42f16c593b8862b509ea70488ace32bdd1655209` (reported caption metadata and help-glyph sizing); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. The later help-glyph size 14 and gallery-caption changes are committed; their wider GUI acceptance belongs to the BMT session. Local commits, not pushed. BMT owns its files and pin. |
+| Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Peer reports `a3b004ca`, Shared `ef4f8d6` in canonical INTER-SESSION.md | Peer reports a passing gated App build and starts the M2.1 normalized NIF/SpeedTree production switch. Its handoff owns detailed acceptance. Local only; BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
 | CorpusTool retained build-support checkpoint | `C:/dev/Multitool-validation/20260912-build-v1/CorpusTool` | Detached `00cf58c6d3a44a53c7ec7fdbfb8e117fec7d069d`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. A source checkpoint, not fresh acceptance. |
 | CorpusTool original tree | `C:/dev/Multitool/CorpusTool` | `1f85d834e2c4da006cc04b2c5317d8c6fa826475` | Modified source/configuration/docs/build wrapper; preserve existing work. Its HEAD alone does not capture those changes. |
@@ -209,6 +214,12 @@ mode; 27 focused tests pass. Relay status does not verify the independent Claude
 watcher's delivery or consumption. Preserve both roles and pending messages.
 
 ### Latest foundation files and remaining acceptance
+
+Current decoder files are Shared `Media/Images/S3tcDecoder.cs`, `S3tcFormat.cs`,
+`S3tcDecoderTests.cs`, image notices and the owned-source licensing ledger; AWE's
+`Core/Formats/Granny/Gr2TextureDecoder.cs` delegates the pixel loops. Exact source,
+34/21/2 test results and `S3tcAweGui01` are in WORKING-STATE.md. The table below
+retains earlier component boundaries.
 
 Paths in this table are relative to the named implementation checkout.
 
@@ -483,18 +494,18 @@ implementing or operating the program. They do not silently add product scope.
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
    preserve Bethesda's Claude author identity and its external delivery mode.
-2. Continue from AWE `0797f8c` / Shared pin `908add8`; production Shared is `2e0896f` with only a probe-label allocation fix after that pin. Levels/Scripts/Scenes/Gen4 filter adoption,
-   33 affected checks, the final Release GUI build and Shared scaling's eight
-   native checks pass. Actual AWE interaction remains open. Prior `ce12973` /
-   `a143c44` cache-control startup evidence remains valid for that source. Keep
-   remaining workflow interaction and cross-consumer adoption explicit without
-   repeating completed unrelated suites.
+2. Continue from clean AWE `39325db` / exact Shared `932eccd`; production Shared
+   is the same commit. S3TC reuse, Archive preparation and streamed image reads
+   are implemented, with focused tests and the current Release GUI build passing.
+   Actual AWE interaction remains open. Prior `ce12973` / `a143c44` startup evidence
+   remains valid for that source. Keep broader interaction and cross-consumer
+   adoption explicit without repeating completed unrelated suites.
 3. Continue AWE's remaining operation/input ownership, browser/domain composition,
    renderer/export fidelity and interaction gates using its workflow checklist.
    Do not redo the completed architecture survey, Gen4 integration, gallery fixture,
    EOS merge, retained-input/Scenes ownership, mixed morph completion or already-streamed
-   Audio/TSV work. Coordinate the verified `9d32ace` scaling integration and common
-   asset-type filter with BMT; keep all pin adoption explicit.
+   Audio/TSV, Archive preparation, streamed image or S3TC extraction work. BMT has
+   independently adopted the scaling/filter changes; keep future pin adoption explicit.
 4. Validate meaningful increments with affected tests and relevant consumer builds
    and interaction. Keep exact source/pin/payload and known failures explicit.
    Avoid rerunning unrelated successful probes or producing a new audit package

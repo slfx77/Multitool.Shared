@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime `908add8`); AWE clean `b561e26`, exact Shared pin `908add8`; streamed image reads pass the portable build and 58 tests; last GUI build `3767f8a`, next GUI build batched with UI integration; broader interaction/fidelity remains open |
+| `foundation` | Shared implementation and AWE migration | Shared production `932eccd`; AWE clean `39325db`, exact Shared pin `932eccd`; shared S3TC decoding replaces the local loops; 34 Shared + 21 AWE tests and two private-corpus checks pass, as does the exact-pin Release GUI build; broader interaction/fidelity remains open |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,13 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Shared S3TC extraction adopted (September 23):** Shared `932eccd`, AWE
+  `39325db` / exact pin `932eccd`, both clean. New `Media.Images.S3tcDecoder`
+  provides `GetEncodedLength` and `Decode` to existing `DecodedImage`; `S3tcFormat`
+  names BC1 forced four-color/punch-through, BC2 and BC3. Payload extents and
+  decoded-byte limits are checked before allocation; cancellation is observed
+  during block traversal. Inputs are borrowed through the call, output is owned
+  RGBA8. AWE removes its pixel-loop copy and retains Granny mapping, mip admission,
+  PNG/model construction and diagnostics. Scoped owned-code 0BSD provenance is
+  recorded; imported Bink/Oodle code is excluded. Builds and 34 Shared + 21 unchanged
+  AWE tests plus two private-corpus checks pass (27 raw/S3TC textures from five
+  games). `S3tcAweGui01` passes with 18 warnings outside the changed files. The
+  earlier memory-admission timeout is retained; every run kept the 4 GiB default.
+  No application was launched in this increment. All foundation processes are
+  terminal; exact evidence is in WORKING-STATE.md. No playback/renderer contract
+  changed and no other consumer pin moved. BMT may adopt the decoder deliberately
+  if useful; no adoption is required for its current work.
 - **AWE image/Archive preparation (September 23):** `b561e26` streams ordinary
   image identification/decoding and reads only the DDS metadata header. All 58
   affected tests and the portable build pass, including pixel/metadata parity,
   caller file disposal and a DDS allocation guard. Shared stays `908add8`; no
   Shared API/runtime or BMT source/pin changed. AWE/submodule are clean and all
-  foundation processes are terminal. The last GUI build remains `3767f8a`;
-  rebuilding is batched with the next UI integration. That earlier commit extracts
+  foundation processes are terminal. The current `S3tcAweGui01` build above
+  includes this change. Earlier `3767f8a` extracts
   Archive's preparation into registered `archive.prepare-preview`, removes its
   whole-file WAVE metadata fallback, and passes 19 tests plus the GUI build.
   Native codec playback and GUI interaction remain separate open checks.

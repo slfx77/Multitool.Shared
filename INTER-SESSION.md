@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main Shared `76616e6`: gallery Release passes, seven independent PCM cursor tests pass. Six Windows track checks plus decoded opening/playback pass; full decoded replacement remains open because Windows needs an established seek duration. AWE main `c0d6ceb` / exact pin `95ded32` stays verified. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main Shared `fef62ab`: 45 affected portable tests and 20 actual native track checks pass; gallery Release passes. AWE main `62ed508` / exact pin `fef62ab` Release passes (44 warnings, zero errors), clean. Measured seek ranges and retained paused track selection are integrated. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,27 +22,34 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 23, 2026
 
-- **Main media checkpoint and native duration requirement.** Shared runtime
-  `76616e6` passes TrackSelectionGalleryBuild06 (39 existing/dependency warnings,
-  zero errors). Native04 passes six Windows catalog/selection checks and decoded
-  opening/playback, then refuses unknown-duration track replacement before retiring
-  the player. The full probe remains incomplete; one decoder disposal, no late
-  calls, normal window closure. Windows MediaStreamSource requires Duration before
-  native seeking; replay capability alone is insufficient. Shared now disables
-  native seeking, decoded track replacement and scale re-presentation without an
-  established range, preserving unknown duration rather than inventing a limit.
-  Establishing trustworthy duration and preserving position for those sources stay
-  open. The muted startup experiment `79bb6e0` was ineffective and reverted by
-  `48705c1`; StartTime clips the timeline and was not adopted.
-  The independent PCM cursor `5b7b7c0` passes all seven focused tests at `a58bf69`
-  (DecodedAudioCursorBuild01/Tests01), retaining one sample and bounded output,
-  timeline gaps, channel ordering and cancellation/disposal prerequisites.
-  Native compressed-audio cursors and consumer waveform factories remain open.
-  AWE main stays `c0d6ceb` / exact Shared `95ded32`; no unverified pin adoption.
-  All jobs are terminal, default 4 GiB admission. Current source is in main folders;
-  WORKING-STATE.md lists actual files, results and next acceptance. Foundation
-  retains shared media ownership for the remaining integration. No BMT edits/pin
-  changes, pushes, backup generations or worktrees.
+- **Main checkout track-selection integration passes.** Canonical Shared runtime
+  `fef62ab88aeff4b68a65582b988169d3b924c627` adds bounded independent EOF scans
+  to establish missing Windows seek ranges while native playback is already
+  available. It retains source bytes/leases, original metadata/origin and complete
+  occurrence identity. Incomplete evidence stays unknown. Timeline and waveform
+  jobs share retirement machinery; completed extents survive bridge replacement.
+  Six scanner tests and 39 affected Core checks pass. The actual Windows gallery
+  Release build passes (13 warnings, zero errors), and all 20 native track checks
+  pass: the original unknown-duration fixture plays before scanning, becomes
+  seekable with exact 750 ms duration, retains 130 ms through paused selection,
+  and keeps the 2-second origin. Audio-only selection, pane departure/reset,
+  source cancellation, one-time scan reuse and final cleanup pass. Each decoder
+  disposes once, no late calls; native window closes normally, about 161 MiB peak
+  private memory. AWE main `62ed508c33a14777d013cf14ebb1a85af9ec2de2` adopts
+  exact Shared `fef62ab`; its actual Release GUI build passes (44 warnings, zero
+  errors). Both AWE and its submodule are clean. Source, counts and receipt names
+  are in WORKING-STATE.md; all jobs terminal under default 4 GiB admission.
+  Foundation continues independent waveform/poster factory integration and actual
+  AWE Archive interaction. Pixel/audio synchronization and broader game/corpus and
+  release checks remain open. No BMT source/index/branch/pin changes.
+
+- **Review location policy remains active.** Shared edits go directly into
+  `C:/dev/Multitool/Multitool.Shared`; AWE edits/adoption into
+  `C:/dev/Multitool/AweMultitool`. Framework code is not authored in consumer
+  submodule copies. Main application folders should show current implementation;
+  any necessary isolation is integrated promptly after its completed checkpoint.
+  The Bethesda peer owns coordinating its application main checkout and pin.
+  No new clones/worktrees, backup generations, pushes or publication.
 
 - **Main checkout integration is complete.** Shared main `95ded32` now contains the
   accumulated implementation history; AWE main at C:/dev/Multitool/AweMultitool

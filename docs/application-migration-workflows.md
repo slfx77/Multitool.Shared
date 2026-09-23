@@ -15,31 +15,37 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current implementation increment:** Shared main `2bf34cb` connects common native
-track controls to actual Windows selection and retained decoded bridge replacement;
-`eb7a892` adds focused native lifecycle checks. The current gallery build at
-`76616e6` passes with 39 warnings and zero errors. Six actual Windows catalog and
-selection checks pass; decoded opening/playback succeeds, but unknown-duration
-track replacement remains unavailable. Windows requires a duration for native
-seeking, so Shared now refuses that replacement before retiring the current player.
-The full probe remains incomplete; AWE pin adoption remains pending integration.
-The bounded independent PCM cursor is committed at `5b7b7c0`; all seven focused
-tests pass at `a58bf69`. Consumer waveform factories remain unfinished. Current source and active file
-details are in the main Shared checkout and [WORKING-STATE.md](../WORKING-STATE.md).
+**Current implementation increment:** Shared main `fef62ab` implements native
+track controls, retained decoded selection and independently measured seek ranges.
+All six new timeline tests, 39 affected Core tests and 20 actual native track checks
+pass. Playback precedes duration analysis; the original unknown-duration fixture
+then supplies its exact 750 ms span from decoded EOF. Paused track changes retain
+130 ms, with unchanged source origin, one scan and complete cancellation/disposal.
+The Windows gallery Release build passes (13 warnings, zero errors).
+AWE main `62ed508` adopts exact Shared `fef62ab`; its Release GUI build passes
+with 44 warnings and zero errors. Both AWE and its submodule are clean.
+Actual Archive interaction, independent compressed-audio waveform/poster factories,
+private-corpus fidelity and release acceptance remain open. The independent PCM
+cursor already passes seven focused tests at `a58bf69`.
+
+Framework edits belong in the canonical Shared main checkout; AWE implementation
+belongs in its main folder. Consumer submodules advance to tested exact commits.
+Current files, source boundaries and next work are listed in
+[WORKING-STATE.md](../WORKING-STATE.md).
 
 **Previous verified increment:** Shared runtime fallback and alternate-track
 decoding pass 94 focused portable and 71 native checks. NativeMediaSession now owns late
 unsupported-codec replacement, retaining the exact input and rejecting stale
 restoration. FFmpeg verifies alternative occurrences and coordinated selection;
-recognized unknown codecs can reach game providers. AWE main is now c0d6ceb / Shared `95ded32`, preserving original local source in
+recognized unknown codecs can reach game providers. AWE main at that checkpoint was c0d6ceb / Shared `95ded32`, preserving original local source in
 787d466 and retaining its newer licensing/external-corpus documentation.
 Shared main `95ded32` integrates the accumulated implementation branch. Main folders
 are the active implementation/review locations; isolated work must be integrated
 promptly after each completed checkpoint. The exact-pin main AWE Release build
 passes with 44 warnings and zero errors; prior checks retain their original source
-boundaries. GUI track-selection acceptance and adoption,
-consumer Archive interaction, independent compressed-audio waveforms and release
-readiness remain outstanding.
+boundaries. The current increment supersedes its track-selection gap; consumer
+Archive interaction, independent compressed-audio waveforms and release readiness
+remain outstanding.
 
 Previous AWE `bf2df55` pins Shared `5b9fa7e`; runtime/build evidence is at `cbc33ab`. Archive now prepares an actual
 Windows-first input once and passes its verified metadata to the existing preview

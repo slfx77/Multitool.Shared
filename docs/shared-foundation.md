@@ -16,12 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest candidate: AWE `23fe8e7` pins Shared `4062988`. Granny raw pixels now
-use Shared's packed-component decoder; DDS file previews stream tight rows and
-seek over padding without loading the encoded suffix. Source is committed and
-clean. The first Shared build timed out before compilation at the unchanged
-4 GiB admission gate; new tests and consumer acceptance are pending.
-[WORKING-STATE.md](../WORKING-STATE.md) holds exact source and the next checks.
+Latest AWE `137d7d0` pins Shared `4062988`: shared packed-pixel decoding replaces
+Granny's local loops, and DDS file previews stream rows without buffering padding
+or suffixes. The 47 Shared tests, 88 AWE regressions, final 23 DDS checks, two
+private-corpus checks and Windows Release GUI build pass. Source is clean; all
+jobs are terminal. The earlier admission timeout remains historical evidence.
+[WORKING-STATE.md](../WORKING-STATE.md) separates exact results from open GUI and
+release gates, and identifies the next native dialogue preview extraction.
 
 Earlier AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
 decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,

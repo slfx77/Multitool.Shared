@@ -26,7 +26,7 @@ milestones and acceptance requirements remain active.
 
 ## Current work: packed-pixel reuse and streamed DDS previews
 
-**Committed, validation pending:** Shared
+**Committed and checked:** Shared
 `406298831264ad84170a395a2384229f4475cf88` adds
 `Media/Images/PackedPixelDecoder.cs`, its 47-case test fixture, image provenance
 and the scoped owned-code 0BSD record. AWE
@@ -42,20 +42,40 @@ padding and leaves later mips/suffix data unread. Safe allocation arithmetic
 replaces the old overflowing products. `DdsStreamingTests.cs` and
 `DdsReadProbeStream.cs` add 23 cases for literal pixel parity, short reads,
 current offsets, disposal, cancellation and bounded reads/allocation, including
-a virtual 1 GiB pitch. These case counts describe authored tests, not results.
+a virtual 1 GiB pitch.
 
-`PackedPixelSharedBuild01` timed out at admission before compilation, exit 1;
-free memory was below 4 GiB (1.08 GiB at the last reading). The default gate and
-isolated single-job policy were retained. Session9498 is terminal. Both source
-checkouts and the exact AWE submodule are clean. No other consumer pin changed.
-Receipt: `TestOutput/archive-waveform-20260914/PackedPixelSharedBuild01/`.
+`PackedPixelSharedBuild02` passes at Shared `4062988`, with 97 existing/imported
+warnings outside the new files. All **47/47** packed-pixel cases pass in
+`PackedPixelSharedTests01`. AWE `23fe8e7` passes its portable build and **88/88**
+affected regressions (`PackedPixelDdsAweBuild01` / `PackedPixelDdsAweTests01`).
+That first AWE build reported nine new test-only warnings. Follow-up
+`137d7d05042d560d6ffdf5b76c0c302cf387acfd` uses the runner's cancellation token
+and matches the base stream parameter name; its build passes with those nine
+removed and 27 warnings elsewhere. All **23/23** DDS cases pass again in
+`PackedPixelDdsAweTests02`; production source and Shared pin are unchanged.
 
-Next acceptance: after memory admission is available, build Shared and run
-`PackedPixelDecoderTests`; then build AWE and run the new DDS cases plus unchanged
-Granny texture/mip/export, DDS and affected loose-image/Archive regressions.
-Run the existing explicit Granny texture corpus checks against the external
-sample directory. No application startup or current GUI validation is claimed;
-the last verified GUI build remains AWE `39325db` / Shared `932eccd` below.
+`PackedPixelDdsAweCorpus01` passes **2/2**, zero skips, at the final AWE source:
+the existing five-game Granny checks decode/export all 21 raw and six S3TC
+textures, while counting 1,453 proprietary Bink textures separately. This is
+texture/adapter evidence; broader rendered-scene acceptance remains open.
+`PackedPixelDdsAweGui01` passes at the same final source/pin, with 18 warnings
+outside the changed files (ten analyzer and eight vulnerability-feed diagnostics).
+All foundation build/test processes are terminal. No application was launched;
+broader GUI interaction and release acceptance remain open.
+
+The first Shared attempt timed out at admission before compilation, exit 1.
+After free memory recovered to 7.48 GiB, the source-frozen retry and subsequent
+checks used the unchanged 4 GiB gate and isolated single-job policy. Both source
+checkouts and AWE's exact submodule are clean. Receipts remain under
+`TestOutput/archive-waveform-20260914/`; the failed attempt is preserved.
+No BMT/playback/renderer file or other consumer pin changed.
+
+Next implementation: extract AWE Scripts' existing dialogue heading/status/path
+and native player composition into a shared native dialogue preview, retaining
+AWE's resolver, verified table identity, preparation operation and source leases.
+Scripts' structured record/text view already delegates to Shared and should not
+be migrated again. Preserve paused preparation, row/source replacement,
+localization, automation identities and ordered player retirement.
 
 ## Previous shared S3TC decoder extraction
 

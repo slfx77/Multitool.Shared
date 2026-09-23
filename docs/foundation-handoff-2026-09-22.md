@@ -16,12 +16,13 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-Latest candidate: AWE `23fe8e7` pins Shared `4062988`. Granny raw pixels now
-use Shared's packed-component decoder; DDS file previews stream tight rows and
-seek over padding without loading the encoded suffix. Source is committed and
-clean. The first Shared build timed out before compilation at the unchanged
-4 GiB admission gate; new tests and consumer acceptance are pending.
-[WORKING-STATE.md](../WORKING-STATE.md) holds exact source and the next checks.
+Latest AWE `137d7d0` pins Shared `4062988`: shared packed-pixel decoding replaces
+Granny's local loops, and DDS file previews stream rows without buffering padding
+or suffixes. The 47 Shared tests, 88 AWE regressions, final 23 DDS checks, two
+private-corpus checks and Windows Release GUI build pass. Source is clean; all
+jobs are terminal. The earlier admission timeout remains historical evidence.
+[WORKING-STATE.md](../WORKING-STATE.md) separates exact results from open GUI and
+release gates, and identifies the next native dialogue preview extraction.
 
 **Earlier continuation — September 23:** AWE `39325db` adopts Shared `932eccd` and removes its local S3TC pixel
 decoder. Shared owns bounded BC1/BC2/BC3 decoding; AWE retains Granny mapping,
@@ -184,9 +185,9 @@ that those commits have been pushed or are publicly retrievable.
 
 | Purpose | Checkout | HEAD and Shared pin at this handoff | Working state |
 | --- | --- | --- | --- |
-| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `f72249f` before this record refresh; original handoff checkpoint `d029a0e` | Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
-| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `406298831264ad84170a395a2384229f4475cf88` | Clean candidate: packed-pixel extraction implemented; validation waits after the first build admission timeout. Previous verified decoder checkpoint is `932eccd`. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `23fe8e7801461bab04223ccade0ac4dd2735b282`; Shared `406298831264ad84170a395a2384229f4475cf88` | Clean candidate, including submodule. Packed-pixel reuse and streamed DDS decoding implemented; build/tests pending. Last verified GUI build is `39325db` / `932eccd`; last startup/normal-close is `ce12973` / `a143c44`. |
+| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `4ee6d48` before this record refresh; original handoff checkpoint `d029a0e` | Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
+| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `406298831264ad84170a395a2384229f4475cf88` | Clean. Packed-pixel build and 47 focused checks pass. Earlier native and S3TC evidence retains its own source boundaries. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `137d7d05042d560d6ffdf5b76c0c302cf387acfd`; Shared `406298831264ad84170a395a2384229f4475cf88` | Clean, including submodule. Packed-pixel/DDS checks and the final Windows Release GUI build pass. Last actual startup/normal-close remains `ce12973` / `a143c44`; current interaction is open. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
 | Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | Peer reports `a3b004ca`, Shared `ef4f8d6` in canonical INTER-SESSION.md | Peer reports a passing gated App build and starts the M2.1 normalized NIF/SpeedTree production switch. Its handoff owns detailed acceptance. Local only; BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
@@ -222,9 +223,10 @@ watcher's delivery or consumption. Preserve both roles and pending messages.
 
 ### Latest foundation files and remaining acceptance
 
-The latest packed-pixel/DDS candidate is committed but unvalidated. Its exact
-files, authored tests, admission failure and next checks are at the top of
-WORKING-STATE.md. The following S3TC results apply to the previous checkpoint.
+The packed-pixel/DDS change now passes focused tests, private-corpus checks and
+the final consumer GUI build. WORKING-STATE.md holds exact files/receipts and the
+next native dialogue preview extraction. The following S3TC results retain their
+previous checkpoint boundaries.
 
 Current decoder files are Shared `Media/Images/S3tcDecoder.cs`, `S3tcFormat.cs`,
 `S3tcDecoderTests.cs`, image notices and the owned-source licensing ledger; AWE's
@@ -505,11 +507,12 @@ implementing or operating the program. They do not silently add product scope.
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
    preserve Bethesda's Claude author identity and its external delivery mode.
-2. Complete validation of clean AWE `23fe8e7` / exact Shared `4062988` before
-   another extraction. The first Shared build timed out before compilation at
-   the default 4 GiB gate; do not treat new test files as passing results. Re-read
-   memory/process state and use the existing serialized runner once admission is
-   available. The previous verified GUI source is `39325db` / `932eccd`.
+2. Continue from clean AWE `137d7d0` / Shared `4062988`. The packed-pixel/DDS
+   implementation passes focused tests, the private texture corpus and the GUI
+   build; the earlier admission timeout is resolved without a memory override.
+   Next, extract AWE Scripts' native dialogue heading/status/path/player composition
+   into Shared, retaining its resolver, verified preparation and source ownership.
+   Structured record/text presentation already uses Shared; do not repeat it.
 3. Continue AWE's remaining operation/input ownership, browser/domain composition,
    renderer/export fidelity and interaction gates using its workflow checklist.
    Do not redo the completed architecture survey, Gen4 integration, gallery fixture,

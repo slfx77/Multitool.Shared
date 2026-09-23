@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `b03b516` integrates validator `f8fa5c7`; 44 merged Python checks pass, .NET checks pending memory admission. AWE clean `be7e534` / exact pin `159a233` retains optional workspace adoption; native/GUI checks pending. All foundation jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `658122b`, AWE clean `2b0de29` / exact pin `658122b`; source-owner extraction is committed, 11 tests unrun. Core/Media/AWE builds and workspace checks await 4 GiB admission; all jobs terminal. Previous 44 Python checks passed at `b03b516`. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,19 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 22, 2026
+
+- **Single-source ownership checkpoint (September 23):** Shared `658122b`,
+  AWE `2b0de29` / exact pin `658122b`, both clean. New
+  `Core/Lifetime/SequentialResourceOwner<TKey,TResource>` takes a synchronous
+  factory and caller comparer, reuses one source and shares replacement/final
+  retirement. AWE AudioExportReadSession and TextureSourceCache delegate their
+  copied lifetime state; readers, decoding and existing path comparison remain.
+  Eleven focused lifetime cases are added but unrun. Required Core/Media/AWE
+  builds and the earlier 17-case native workspace probe remain pending because
+  memory is below the default 4 GiB admission threshold (latest observation
+  2.92 GiB). All jobs terminal; further migration waits for this batch to pass.
+  The full program remains incomplete. No BMT source/pin or rendering change;
+  exact commits, files and pending checks are in WORKING-STATE.md.
 
 - **Optional workspace checkpoint (September 23):** Shared `159a233`, AWE
   `be7e534` / exact pin `159a233`, both clean. `BrowserWorkspace` supports a missing

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 23, 2026. The completion goal is active. All six milestones,
+Updated September 23, 2026. The completion program remains incomplete. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -24,7 +24,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current Shared integration: optional glTF validation
+## Active checkpoint: shared source ownership; build batch blocked by memory
+
+Shared `658122bd546c0e8d6c0137765b20e2f28c6f07fd` adds
+`Core/Lifetime/SequentialResourceOwner<TKey,TResource>` and two matching test
+files. The owner reuses one resource with caller-defined key comparison, retires
+it before replacement, leaves no stale key after failed opening and caches final
+asynchronous retirement. Switching remains serialized; callers close admitted
+cursors before changing sources. It creates no worker or resource-history cache.
+The source carries scoped 0BSD provenance for the owned AWE adaptation.
+
+AWE `2b0de2937a5fb6664d85b993c92acd2fd63287a6` pins that exact Shared commit.
+`Core/Operations/AudioExportReadSession.cs` and
+`Core/Formats/Canvas/TextureSourceCache.cs` remove their copied switching and
+retirement state. Existing case-insensitive path comparison, range diagnostics,
+loose-image routing, decoding, export formats and per-job ownership remain.
+The pin also contains the validator integration below; AWE does not register or
+invoke validation automatically. Other application pins and BMT files are unchanged.
+
+Both checkouts are clean. Static diff checks pass; the 11 new lifetime cases
+have not run. No .NET job was started this turn: observed free memory remained
+below 4 GiB, most recently 2.92 GiB. All foundation jobs are terminal. The same
+memory condition has prevented required compilation across three consecutive
+goal turns, although the last two produced committed implementation work.
+Further application migration waits for the pending batch to pass:
+
+1. Build Core tests and run `SequentialResourceOwnerTests`.
+2. Build Media tests and run the merged Validation tests.
+3. Build AWE tests and run `AudioExportOperationTests`,
+   `OmtTextureSourceLifetimeTests` and `TextureExportOperationTests`.
+4. Build the gallery and run its existing collapsible-panel probe with 17 cases.
+5. Build the exact-pin AWE Release GUI; retain actual consumer interaction and
+   remaining release/platform checks as separate open acceptance.
+
+Use the maintained coordinator's default 4 GiB admission, isolated compilation,
+one node and one foundation .NET job at a time. Preserve prior receipts; no
+memory override, process termination, backup, payload copy or push was performed.
+
+## Previous Shared integration: optional glTF validation
 
 Shared `b03b516738719c934acd82a462bf4f2a131e18f0` merges Bethesda's
 `95913d4` and launcher follow-up `f8fa5c7d8c0e9d6a9827fa76accd690d09b3b80f`
@@ -52,7 +89,7 @@ other consumer source/pins were not changed. All foundation jobs are terminal.
 Next validation also includes a merged Media build and focused Validation tests;
 application adoption and release acceptance remain separate work.
 
-## Active AWE checkpoint: optional workspace layouts; validation pending
+## Pending AWE workspace checks from the earlier checkpoint
 
 Shared `159a2336cb0ad259b1916235831c56bdfc82ffdb` extends the existing
 `WinUI/Layout/BrowserWorkspace.xaml/.cs` with optional inspector composition and

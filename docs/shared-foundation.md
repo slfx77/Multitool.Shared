@@ -16,17 +16,26 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Latest AWE `2b0de29` pins Shared `658122b`. Audio export and texture caching
+now use `SequentialResourceOwner` for their common source-switching and final
+retirement behavior, preserving path comparison, range diagnostics, loose-image
+routing and decoding in the adapters. Eleven focused lifetime cases are added
+but unrun. Core/Media/AWE builds and the prior native workspace checks remain
+blocked by free memory below the default 4 GiB admission threshold; all jobs are
+terminal and both source checkouts are clean. Exact pending commands and source
+are in [WORKING-STATE.md](../WORKING-STATE.md).
+
 Shared `b03b516` integrates the optional glTF validator from Bethesda's
 `95913d4` and `f8fa5c7`, preserving both histories. C# uses the existing process
 runner/cache location; applications retain validation policy. All 44 offline
 Python tests pass on the merged source. Merged .NET validation remains pending
 memory admission; peer C# and Linux evidence retains its original commits.
 The production dependency ledger records the unresolved payload-notice hold;
-no validator executable was copied or distributed. AWE remains on `159a233`,
-and other consumers retain their pins. See [WORKING-STATE.md](../WORKING-STATE.md)
+no validator executable was copied or distributed. At that checkpoint AWE remained on `159a233`,
+and other consumers retained their pins. See [WORKING-STATE.md](../WORKING-STATE.md)
 for exact source and outstanding checks.
 
-Latest AWE `be7e534` pins Shared `159a233`. `BrowserWorkspace` now supports
+Previous AWE `be7e534` pins Shared `159a233`. `BrowserWorkspace` now supports
 an absent inspector and native `GridLength` defaults. Levels and Archive adopt
 the shared two-column composition, preserving their content, automation identities,
 preview/source ownership and Archive's equal-star initial widths. Model thumbnails

@@ -77,6 +77,7 @@ public static class SceneGltfBuilder
             root["extensionsUsed"] = new JsonArray("KHR_texture_transform");
             root["extensionsRequired"] = new JsonArray("KHR_texture_transform");
         }
+        if (document.Samplers.Count > 0) root["samplers"] = CreateSamplers(document, cancellationToken);
         var extras = CloneExtras(document.ExtrasJson);
         AddReserved(extras, "multitoolSceneSource", new JsonObject
         {
@@ -146,6 +147,26 @@ public static class SceneGltfBuilder
         return model;
     }
 
+    /// <summary>Seeds one sampler per source index so aliases and distinct equal-valued identities remain intact.</summary>
+    /// <param name="document">The validated source sampling table, including explicit default-valued entries.</param>
+    /// <param name="cancellationToken">Cancellation observed while copying each source sampler.</param>
+    /// <returns>The source-ordered schema array consumed by every later material binding.</returns>
+    /// <remarks>Per-channel sampler factories can duplicate automatic filters or merge distinct source identities.
+    /// Seeding the existing graph retains exact identity without changing or normalizing the source table.</remarks>
+    private static JsonArray CreateSamplers(SceneDocument document, CancellationToken cancellationToken)
+    {
+        var samplers = new JsonArray();
+        foreach (var sampler in document.Samplers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var item = new JsonObject { ["wrapS"] = (int)Wrap(sampler.WrapU), ["wrapT"] = (int)Wrap(sampler.WrapV) };
+            if (sampler.MinFilter != SceneTextureFilter.Automatic) item["minFilter"] = (int)MinFilter(sampler.MinFilter);
+            if (sampler.MagFilter != SceneTextureFilter.Automatic) item["magFilter"] = (int)MagFilter(sampler.MagFilter);
+            samplers.Add(item);
+        }
+        return samplers;
+    }
+
     /// <summary>Copies encoded images and binds independent sampling policies without matching labels.</summary>
     /// <param name="model">The output graph, which receives source-ordered images and materials.</param>
     /// <param name="document">The validated source images, samplers and material bindings.</param>
@@ -178,29 +199,29 @@ public static class SceneGltfBuilder
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
                 if (source.MetallicRoughnessTexture is { } lightingBinding)
-                    Bind(model, document, authoredImages, lighting, lightingBinding);
+                    Bind(model, authoredImages, lighting, lightingBinding);
                 if (source.NormalTexture is { } normalBinding)
                 {
                     var normal = material.FindChannel("Normal")!.Value;
                     normal.SetFactor("NormalScale", source.NormalScale);
-                    Bind(model, document, authoredImages, normal, normalBinding);
+                    Bind(model, authoredImages, normal, normalBinding);
                 }
                 if (source.OcclusionTexture is { } occlusionBinding)
                 {
                     var occlusion = material.FindChannel("Occlusion")!.Value;
                     occlusion.SetFactor("OcclusionStrength", source.OcclusionStrength);
-                    Bind(model, document, authoredImages, occlusion, occlusionBinding);
+                    Bind(model, authoredImages, occlusion, occlusionBinding);
                 }
                 if (hasSpecular)
                 {
                     var specular = material.FindChannel("SpecularFactor")!.Value;
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
                     if (source.SpecularTexture is { } specularBinding)
-                        Bind(model, document, authoredImages, specular, specularBinding);
+                        Bind(model, authoredImages, specular, specularBinding);
                     var specularColor = material.FindChannel("SpecularColor")!.Value;
                     specularColor.Color = new Vector4(source.SpecularColorFactor, 1);
                     if (source.SpecularColorTexture is { } colorBinding)
-                        Bind(model, document, authoredImages, specularColor, colorBinding);
+                        Bind(model, authoredImages, specularColor, colorBinding);
                 }
                 if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero || source.EmissiveStrength != 1)
                 {
@@ -208,12 +229,12 @@ public static class SceneGltfBuilder
                     emissive.Color = new Vector4(source.EmissiveFactor, 1);
                     emissive.SetFactor("EmissiveStrength", source.EmissiveStrength);
                     if (source.EmissiveTexture is { } emissiveBinding)
-                        Bind(model, document, authoredImages, emissive, emissiveBinding);
+                        Bind(model, authoredImages, emissive, emissiveBinding);
                 }
             }
             var color = material.FindChannel("BaseColor")!.Value;
             color.Color = source.BaseColor;
-            if (source.Texture is { } binding) Bind(model, document, authoredImages, color, binding);
+            if (source.Texture is { } binding) Bind(model, authoredImages, color, binding);
             material.Alpha = source.AlphaMode switch
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
@@ -259,17 +280,14 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Points one material channel at the image and sampler its binding names.</summary>
-    /// <param name="model">The graph whose logical images the binding indexes.</param>
-    /// <param name="document">The validated source carrying the sampler the binding names.</param>
+    /// <param name="model">The graph whose source-ordered logical images and samplers the binding indexes.</param>
     /// <param name="authoredImages">Optional DDS alternatives indexed by original image identity.</param>
     /// <param name="channel">The channel receiving the texture.</param>
     /// <param name="binding">The exact image and sampler indices, already validated to be in range.</param>
-    private static void Bind(ModelRoot model, SceneDocument document, SharpGLTF.Schema2.Image?[] authoredImages, MaterialChannel channel,
+    private static void Bind(ModelRoot model, SharpGLTF.Schema2.Image?[] authoredImages, MaterialChannel channel,
         SceneTextureBinding binding)
     {
-        var sampler = document.Samplers[binding.SamplerIndex];
-        var gltfSampler = model.UseTextureSampler(Wrap(sampler.WrapU), Wrap(sampler.WrapV),
-            MinFilter(sampler.MinFilter), MagFilter(sampler.MagFilter));
+        var gltfSampler = model.LogicalTextureSamplers[binding.SamplerIndex];
         var fallback = model.LogicalImages[binding.ImageIndex];
         var texture = authoredImages[binding.ImageIndex] is { } authored
             ? model.UseTexture(authored, fallback, gltfSampler)

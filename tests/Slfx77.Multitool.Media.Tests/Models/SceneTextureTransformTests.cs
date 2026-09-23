@@ -72,6 +72,24 @@ public sealed class SceneTextureTransformTests
         Assert.Equal(Bindings(source.Materials[0]), Bindings(Import(bytes).Materials[0]));
     }
 
+    /// <summary>Separate equal-valued source samplers stay separate while every repeated source reference is shared.</summary>
+    /// <param name="defaultSampling">Whether both source identities contain only glTF default sampling values.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EqualSourceSamplersRetainTheirDistinctIndicesAndSharedAliases(bool defaultSampling)
+    {
+        var source = Document(transformed: true, distinctEqualSamplers: true, defaultSampling: defaultSampling);
+        var bytes = GlbImportFixture.Encode(source);
+        var graph = ModelRoot.ParseGLB(bytes);
+        Assert.Equal(2, graph.LogicalTextureSamplers.Count);
+        Assert.Equal(2, graph.LogicalTextures.Count);
+        Assert.NotSame(graph.LogicalTextureSamplers[0], graph.LogicalTextureSamplers[1]);
+        for (var index = 0; index < Channels.Length; index++)
+            Assert.Same(graph.LogicalTextureSamplers[index % 2], graph.LogicalMaterials[0].FindChannel(Channels[index])!.Value.TextureSampler);
+        Assert.Equal(Bindings(source.Materials[0]), Bindings(Import(bytes).Materials[0]));
+    }
+
     /// <summary>Empty extension objects retain standard identity values without inventing a coordinate override.</summary>
     /// <param name="payload">An empty transform or explicitly authored defaults.</param>
     [Theory]
@@ -230,7 +248,7 @@ public sealed class SceneTextureTransformTests
     {
         var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
         if (used.Parent is null) root["extensionsUsed"] = used;
-        if (!used.Any(value => value!.GetValue<string>() == Extension)) used.Add(Extension);
+        if (!used.Any(value => value!.GetValue<string>() == Extension)) used.Add((JsonNode)JsonValue.Create(Extension)!);
         root["extensionsRequired"] = new JsonArray(Extension);
     }
 
@@ -258,10 +276,12 @@ public sealed class SceneTextureTransformTests
 
     /// <summary>Builds one unchanged triangle whose seven material maps share a single image and sampler.</summary>
     /// <param name="transformed">Whether each occurrence has distinct authored transform parameters.</param>
+    /// <param name="distinctEqualSamplers">Whether alternating bindings use separate source indices with equal values.</param>
+    /// <param name="defaultSampling">Whether every sampler consists entirely of default values.</param>
     /// <returns>A portable indexed scene with two full UV domains, an authored tangent basis and unrelated source extras.</returns>
-    private static SceneDocument Document(bool transformed = false)
+    private static SceneDocument Document(bool transformed = false, bool distinctEqualSamplers = false, bool defaultSampling = false)
     {
-        SceneTextureBinding Binding(int index) => new(0, 0)
+        SceneTextureBinding Binding(int index) => new(0, distinctEqualSamplers ? index % 2 : 0)
         {
             TextureCoordinateSet = index % 2,
             Transform = transformed ? new SceneTextureTransform(new Vector2(index + .125f, -.5f), new Vector2(-2, index + .5f), index * .25f)
@@ -281,9 +301,12 @@ public sealed class SceneTextureTransformTests
             extrasJson: "{\"sourcePrimitive\":11}",
             tangents: new SceneTangents([new(1, 0, 0, -1), new(1, 0, 0, -1), new(1, 0, 0, -1)]),
             additionalTextureCoordinates: [new SceneTextureCoordinates([new(1, 2), new(3, 4), new(5, 6)])]);
+        var sampler = defaultSampling
+            ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            : new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge);
         return new SceneDocument("fixture", "transformed", [new("scene", [0])],
             [new("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])], [material],
             [new SceneImage("shared pixel", PngExporter.WritePngToMemory(1, 1, [64, 128, 192, 255]))],
-            [new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge)]);
+            distinctEqualSamplers ? [sampler, sampler] : [sampler]);
     }
 }

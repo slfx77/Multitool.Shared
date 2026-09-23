@@ -107,7 +107,8 @@ internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
         pending.Push(_control);
         while (pending.TryPop(out var node))
         {
-            if (node is CheckBox box && AutomationProperties.GetAutomationId(box) == "Probe.Types." + id) return box;
+            if (node is CheckBox box && AutomationProperties.GetAutomationId(box)
+                == (id == "All" ? "Probe.Types.All" : "Probe.Types.Type." + id)) return box;
             for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
                 pending.Push(VisualTreeHelper.GetChild(node, index));
         }

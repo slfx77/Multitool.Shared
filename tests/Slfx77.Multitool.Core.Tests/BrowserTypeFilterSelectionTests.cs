@@ -6,6 +6,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks bounded type-filter decisions, immutable publication and notification atomicity.</summary>
 public sealed class BrowserTypeFilterSelectionTests
 {
+    private static readonly string[] RefreshedOrder = ["audio", "image", "video"];
+    private static readonly string[] OriginalOrder = ["image", "audio"];
     /// <summary>Type descriptions reject missing identities, missing localization keys and negative counts.</summary>
     [Fact]
     public void OptionsValidateTheirImmutableValues()
@@ -54,7 +56,7 @@ public sealed class BrowserTypeFilterSelectionTests
         selection.SetSelected("image", false);
         selection.SetSelected("old", false);
         selection.ReplaceOptions([Option("audio"), Option("image"), Option("video")]);
-        Assert.Equal(new[] { "audio", "image", "video" }, selection.Options.Select(option => option.Id));
+        Assert.Equal(RefreshedOrder, selection.Options.Select(option => option.Id));
         Assert.True(selection.SelectedIds.SetEquals(["audio", "video"]));
         Assert.False(selection.IsSelected("old"));
         selection.ReplaceOptions([Option("old")]);
@@ -143,7 +145,7 @@ public sealed class BrowserTypeFilterSelectionTests
         Assert.Throws<NotSupportedException>(() => ((ISet<string>)selected).Add("foreign"));
         selection.SetSelected("audio", false);
         selection.ReplaceOptions([Option("video")]);
-        Assert.Equal(new[] { "image", "audio" }, options.Select(option => option.Id));
+        Assert.Equal(OriginalOrder, options.Select(option => option.Id));
         Assert.True(selected.SetEquals(["image", "audio"]));
         Assert.Equal("video", Assert.Single(selection.SelectedIds));
     }

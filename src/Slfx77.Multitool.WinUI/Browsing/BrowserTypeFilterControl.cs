@@ -49,7 +49,7 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     /// <summary>Connects the existing visibility decisions and live captions, including before a flyout first opens.</summary>
     /// <param name="selection">Borrowed state containing only types present in the current source.</param>
     /// <param name="localization">The owning window's retained localization controller.</param>
-    /// <param name="automationId">Stable identifier prefix; rows append their ordinal type identities.</param>
+    /// <param name="automationId">Stable prefix; rows append .Type. and their ordinal identities, distinct from .All.</param>
     /// <exception cref="ArgumentNullException">A required service is null.</exception>
     /// <exception cref="ArgumentException">The automation identifier is blank.</exception>
     /// <exception cref="InvalidOperationException">Called off the UI thread or with different initialized bindings.</exception>
@@ -113,7 +113,7 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
                 if (!_rows.TryGetValue(option.Id, out var row))
                 {
                     row = new CheckBox { Content = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 340 } };
-                    AutomationProperties.SetAutomationId(row, _automationId + "." + option.Id);
+                    AutomationProperties.SetAutomationId(row, _automationId + ".Type." + option.Id);
                     row.Checked += OnTypeChanged;
                     row.Unchecked += OnTypeChanged;
                     _rows.Add(option.Id, row);

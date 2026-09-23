@@ -22,6 +22,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private MediaDecoderInput? _fallbackInput;
     private DecodedMediaProviderChain? _fallbackProviders;
     private bool _fallbackRequested;
+    private NativeDecodedPresentation? _decodedPresentation;
+    private IDecodedMediaSession? _decodedSession;
 
     /// <summary>Takes ownership of an already prepared source and a copy of its ordered retention list.</summary>
     /// <param name="source">The source to attach only after player error observation is ready.</param>
@@ -55,6 +57,24 @@ public sealed class PreparedMediaInput : IAsyncDisposable
 
     /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
     internal DecodedMediaStreamSource? DecodedStream { get; private init; }
+
+    /// <summary>Transfers this input's retained decoder parent after successful native-player activation.</summary>
+    /// <param name="sourceLifetime">The native session's existing selected-source lifetime.</param>
+    /// <returns>The parent to retain across bridge replacement, or null for borrowed, native or previously transferred inputs.</returns>
+    /// <remarks>The input keeps ownership until this atomic transfer. Afterwards it retires only its bridge, while
+    /// the returned parent observes that retirement before releasing the decoder and its source prerequisites.</remarks>
+    internal NativeDecodedPresentation? TakeDecodedPresentation(CancellationToken sourceLifetime)
+    {
+        lock (_retirementGate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_decodedPresentation is not { } presentation) return null;
+            presentation.BindSourceLifetime(sourceLifetime);
+            presentation.TrackRetirement(() => Retirement);
+            _decodedPresentation = null;
+            return presentation;
+        }
+    }
 
     /// <summary>The started disposal task, or null while this input may still be borrowed by native playback.</summary>
     /// <remarks>Observing this task never starts disposal. Decoded parents register this dependency before
@@ -106,8 +126,9 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <param name="maximumBufferedBytes">The maximum logical payload bytes charged to queued and native in-flight samples, excluding allocator overhead.
     /// Each video sample is charged its stored bytes plus its enlarged native copy (<see cref="VideoPresentationFit.SampleBytes" />).</param>
     /// <param name="presentationScale">The positive whole factor by which the bridge enlarges each stored frame, nearest-neighbor, before Windows sees it.</param>
-    /// <param name="ownsSession">Whether the bridge disposes the session on shutdown. False keeps the session alive for a
-    /// re-presentation through another bridge; the owner must seek it back to TimelineOrigin before adopting it again.</param>
+    /// <param name="ownsSession">Whether this input owns the session until native adoption transfers it to a retained
+    /// presentation parent. False borrows an already retained session; its owner must drain the old bridge and seek
+    /// it back to TimelineOrigin before adopting it again.</param>
     /// <returns>An input whose bridge closes native requests and drains decoding before releasing source prerequisites.</returns>
     /// <remarks>The decoder session must own its source leases; do not attach dependent leases after the bridge as separately disposable owners.
     /// For direct callers, failed native admission leaves session ownership with the caller. Through
@@ -116,8 +137,42 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     public static PreparedMediaInput FromDecoded(IDecodedMediaSession session, int maximumBufferedSamples = 8,
         long maximumBufferedBytes = 128L * 1024 * 1024, int presentationScale = 1, bool ownsSession = true)
     {
-        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes, presentationScale, ownsSession);
-        return new PreparedMediaInput(bridge.Source, false, [bridge]) { DecodedStream = bridge };
+        ArgumentNullException.ThrowIfNull(session);
+        var selection = session.Selection;
+        var video = session.Description.Tracks.SingleOrDefault(track =>
+            track.Id == selection.VideoTrackId && track.Kind == DecodedMediaKind.Video)?.Video;
+        var metadata = new MediaFileMetadata(session.Description.Duration, selection.AudioTrackId is null ? 0 : 1,
+            selection.VideoTrackId is null ? 0 : 1, video?.StoredWidth, video?.StoredHeight);
+        var presentation = ownsSession ? new NativeDecodedPresentation(session,
+            new VideoPresentationOptions(maximumBufferedSamples), video,
+            (maximumBufferedSamples, maximumBufferedBytes), presentationScale, CancellationToken.None) : null;
+        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes,
+            presentationScale, ownsSession: false);
+        return new PreparedMediaInput(bridge.Source, false, [bridge])
+        {
+            DecodedStream = bridge,
+            MediaMetadata = metadata,
+            _decodedPresentation = presentation,
+            _decodedSession = session
+        };
+    }
+
+    /// <summary>Copies waveform preparation only when both bridges describe the same selected audio occurrence.</summary>
+    /// <param name="replacement">The newly prepared bridge over this same retained decoder, before adoption.</param>
+    /// <remarks>A changed or absent audio selection clears the replacement waveform until an independent
+    /// track-selectable factory is available. The retired input's immutable selection identifies the original track.</remarks>
+    internal void CopyWaveformTo(PreparedMediaInput replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+        var unchanged = _decodedSession is not null && ReferenceEquals(_decodedSession, replacement._decodedSession) &&
+            DecodedStream?.Selection.AudioTrackId is { } audio &&
+            string.Equals(audio, replacement.DecodedStream?.Selection.AudioTrackId, StringComparison.Ordinal);
+        lock (replacement._retirementGate)
+        {
+            ObjectDisposedException.ThrowIf(replacement._disposed, replacement);
+            replacement.OpenWaveformSource = unchanged ? OpenWaveformSource : null;
+            replacement.WaveformCache = unchanged ? WaveformCache : null;
+        }
     }
 
     /// <summary>Optionally opens an independent normalized decoder for the exact same retained source bytes.</summary>
@@ -230,6 +285,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
                 await _retainedOwners[_nextOwner].DisposeAsync();
                 _nextOwner++;
             }
+            if (_decodedPresentation is { } presentation) await presentation.DisposeAsync();
             completion.TrySetResult();
         }
         catch (Exception error) { completion.TrySetException(new AggregateException(error)); }

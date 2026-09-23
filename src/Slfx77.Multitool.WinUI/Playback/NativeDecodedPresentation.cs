@@ -2,10 +2,11 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Owns one decoded session across the native bridges that present it at successive whole scales.</summary>
+/// <summary>Owns one decoded session across native bridges with successive track selections or whole scales.</summary>
 /// <remarks>
-/// Created by <c>NativeMediaSession.PresentDecodedAsync</c> as soon as the consumer's factory returns, which is
-/// where session ownership transfers. Disposed on Clear, Replace, Dispose, source cancellation and any later failure,
+/// Created by <c>NativeMediaSession.PresentDecodedAsync</c> when the consumer's factory returns, or retained by
+/// a prepared decoded input until native-session adoption transfers this owner. Disposed on Clear, Replace,
+/// Dispose, source cancellation and any later failure,
 /// never on a re-presentation. Disposal first waits for the retirements of the bridges that read from the session, so no
 /// native request is still draining when the decoder is released, then disposes the session exactly once. Failed
 /// retirement preserves the decoder because its native reader may still own it. Mutate on the
@@ -17,6 +18,8 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     private readonly List<Task> _retirements = [];
     private readonly List<Func<Task?>> _deferredRetirements = [];
     private Task? _disposal;
+    private readonly int _fixedPresentationScale;
+    private bool _sourceLifetimeBound;
 
     /// <summary>Takes ownership of a session the consumer has just handed over.</summary>
     /// <param name="session">The exclusively owned session, aligned at its TimelineOrigin with no samples consumed.</param>
@@ -25,13 +28,36 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     /// <param name="sourceLifetime">The consumer's selected-source lifetime.</param>
     internal NativeDecodedPresentation(IDecodedMediaSession session, VideoPresentationOptions options,
         DecodedVideoFormat? format, CancellationToken sourceLifetime)
+        : this(session, options, format, null, 1, sourceLifetime)
+    {
+    }
+
+    /// <summary>Retains exact prepared-input bridge limits separately from adaptive video fitting.</summary>
+    /// <param name="session">The exclusively owned decoded session.</param>
+    /// <param name="options">Presentation preferences for the retained session.</param>
+    /// <param name="format">The selected video geometry, or null for audio alone.</param>
+    /// <param name="fixedBridgeBudget">Exact combined bridge limits, or null for adaptive video fitting.</param>
+    /// <param name="fixedPresentationScale">Original whole enlargement retained when fixed limits are supplied.</param>
+    /// <param name="sourceLifetime">Selected-source lifetime; prepared inputs bind it when ownership transfers.</param>
+    internal NativeDecodedPresentation(IDecodedMediaSession session, VideoPresentationOptions options,
+        DecodedVideoFormat? format, (int Samples, long Bytes)? fixedBridgeBudget, int fixedPresentationScale,
+        CancellationToken sourceLifetime)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(options);
+        if (fixedBridgeBudget is { } budget)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget.Samples);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget.Bytes);
+        }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedPresentationScale);
         Session = session;
         Options = options;
         Format = format;
         SourceLifetime = sourceLifetime;
+        FixedBridgeBudget = fixedBridgeBudget;
+        _fixedPresentationScale = fixedPresentationScale;
+        _sourceLifetimeBound = fixedBridgeBudget is null;
     }
 
     /// <summary>The owned decoder session, seeked back to its TimelineOrigin before every re-presentation.</summary>
@@ -41,16 +67,79 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     internal VideoPresentationOptions Options { get; }
 
     /// <summary>The selected video track's geometry, or null when the session presents audio alone.</summary>
-    internal DecodedVideoFormat? Format { get; }
+    internal DecodedVideoFormat? Format { get; private set; }
+
+    /// <summary>Exact combined sample and byte limits supplied by FromDecoded, or null for adaptive video fitting.</summary>
+    /// <remarks>Track changes reuse these limits; they do not silently enlarge the caller's memory allowance.</remarks>
+    internal (int Samples, long Bytes)? FixedBridgeBudget { get; }
 
     /// <summary>The plan the live bridge was created from, or null before the first bridge and for audio alone.</summary>
     internal VideoPresentationPlan? Plan { get; set; }
 
-    /// <summary>The live bridge's whole enlargement factor; 1 before the first bridge and for audio alone.</summary>
-    internal int Scale => Plan?.Scale ?? 1;
+    /// <summary>The prepared input's fixed enlargement, or the adaptive plan's scale with a default of one.</summary>
+    internal int Scale => FixedBridgeBudget is not null ? _fixedPresentationScale : Plan?.Scale ?? 1;
 
     /// <summary>The consumer's selected-source lifetime, re-registered by every bridge that presents the session.</summary>
-    internal CancellationToken SourceLifetime { get; }
+    internal CancellationToken SourceLifetime { get; private set; }
+
+    /// <summary>Binds a prepared input's selected-source lifetime exactly once when the native session takes ownership.</summary>
+    /// <param name="sourceLifetime">The owning preview's existing source cancellation token, without a new source owner.</param>
+    /// <exception cref="InvalidOperationException">The lifetime was already bound, including for an adaptive presentation.</exception>
+    internal void BindSourceLifetime(CancellationToken sourceLifetime)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposal is not null, this);
+            if (_sourceLifetimeBound) throw new InvalidOperationException("The decoded presentation lifetime is already bound.");
+            SourceLifetime = sourceLifetime;
+            _sourceLifetimeBound = true;
+        }
+    }
+
+    /// <summary>Refreshes selected video geometry after the old bridge drains and a coordinated track seek succeeds.</summary>
+    /// <remarks>This does not seek or read the decoder. The native owner serializes those operations and creates the
+    /// replacement bridge before resuming playback. A prior adaptive plan cannot describe a different track.</remarks>
+    /// <exception cref="InvalidDataException">The selected video occurrence lacks supported video geometry.</exception>
+    internal void UpdateSelectedVideoFormat()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposal is not null, this);
+            DecodedVideoFormat? format = null;
+            if (Session.Selection.VideoTrackId is { } id)
+            {
+                var track = Session.Description.Tracks.SingleOrDefault(track =>
+                    track.Id == id && track.Kind == DecodedMediaKind.Video);
+                if (track is not { IsSupported: true, Video: { } selected })
+                    throw new InvalidDataException("The selected decoded video track has no supported presentation geometry.");
+                format = selected;
+            }
+            Format = format;
+            Plan = null;
+        }
+    }
+
+    /// <summary>Rejects decoder reuse until every previously registered native reader has retired successfully.</summary>
+    /// <remarks>Call before any replacement seek, including rollback after a failed bridge change. A missing,
+    /// pending, canceled or failed retirement can still own a reader and must never admit concurrent decoder reuse.</remarks>
+    /// <exception cref="InvalidOperationException">At least one reader lacks successful retirement evidence.</exception>
+    internal void RequireRetiredReaders()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposal is not null, this);
+            foreach (var retirement in _retirements) RequireSuccessfulRetirement(retirement);
+            foreach (var getRetirement in _deferredRetirements) RequireSuccessfulRetirement(getRetirement());
+        }
+    }
+
+    /// <summary>Checks retirement without waiting or interpreting canceled cleanup as successful detachment.</summary>
+    /// <param name="retirement">Observed disposal, or null when the reader has not begun retiring.</param>
+    private static void RequireSuccessfulRetirement(Task? retirement)
+    {
+        if (retirement?.IsCompletedSuccessfully != true)
+            throw new InvalidOperationException("A decoded reader has not retired successfully.", retirement?.Exception);
+    }
 
     /// <summary>Records the retirement of a bridge that read from the session so disposal can wait for it to drain.</summary>
     /// <param name="retirement">The bridge's input release; failure prevents disposal of its decoder prerequisite.</param>

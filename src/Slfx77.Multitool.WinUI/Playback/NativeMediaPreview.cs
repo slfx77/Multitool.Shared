@@ -15,7 +15,7 @@ namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Uses the platform MediaPlayerElement template and stock transport controls for a borrowed native player.</summary>
 /// <remarks>The application owns its player, media source and streams. Detach this view before disposing those resources.
-/// A code-built toolbar above the video surface carries the Filtering toggle; with filtering off the owning native session
+/// A code-built toolbar above the video surface carries optional filtering and track choices; with filtering off the owning native session
 /// presents decoded video pixel-perfect at the largest whole scale that fits the pane, and re-presents after a resize.</remarks>
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class NativeMediaPreview : UserControl, IDisposable
@@ -47,6 +47,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private readonly StackPanel _toolbar = new()
         { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(12, 0, 12, 0), Visibility = Visibility.Collapsed };
     private readonly CheckBox _filtering = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
+    private readonly NativeMediaTrackSelector _trackSelector = new();
     private MediaPlayer? _player;
     private MediaPlaybackSession? _playbackSession;
     private LocalizationController? _localization;
@@ -84,6 +85,9 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _filtering.Unchecked += OnFilteringToggled;
         AutomationProperties.SetAutomationId(_filtering, "Playback.Filtering");
         _toolbar.Children.Add(_filtering);
+        _toolbar.Children.Add(_trackSelector);
+        _toolbar.SizeChanged += OnToolbarSizeChanged;
+        _trackSelector.TrackSelectionRequested += OnTrackSelectionRequested;
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -125,6 +129,22 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <remarks>The SDK performs Stop; this event does not replace the action or infer it from a zero seek.</remarks>
     public event EventHandler? NativeStopRequested;
 
+    /// <summary>Requests an explicit supported track change; the owning session confirms state through <see cref="SetTracks" />.</summary>
+    public event EventHandler<DecodedMediaTrackSelection>? TrackSelectionRequested;
+
+    /// <summary>Updates borrowed track choices without changing the player, clock, or selected source.</summary>
+    /// <param name="tracks">Actual source track descriptions, including unsupported occurrences.</param>
+    /// <param name="selection">The source owner's confirmed selection.</param>
+    /// <param name="canChange">Whether this playback path supports explicit track changes.</param>
+    /// <param name="isBusy">Whether a selection operation is preparing and further requests must wait.</param>
+    public void SetTracks(IReadOnlyList<DecodedMediaTrack> tracks, DecodedMediaTrackSelection selection,
+        bool canChange, bool isBusy = false)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _trackSelector.SetTracks(tracks, selection, canChange, isBusy);
+        RefreshAudioLayout();
+    }
+
     /// <summary>Raised once per coalesced batch of changes that can move the whole-scale fit: pane size, display scale, the
     /// Filtering toggle and a newly arranged native template.</summary>
     /// <remarks>Delivered at low dispatcher priority on the UI thread. The owning native session re-plans on it and
@@ -165,7 +185,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         set => SetValue(FilteringEnabledProperty, value);
     }
 
-    /// <summary>Shows the Filtering toggle in a toolbar row above the video surface; false, the default, shows no toolbar.</summary>
+    /// <summary>Shows Filtering above the video surface; false hides it while preserving any available track choices.</summary>
     /// <remarks>Set it in a host whose <see cref="NativeMediaSession" /> presents decoded video through
     /// <see cref="NativeMediaSession.PresentDecodedAsync" />, the only path that scales. A source played through
     /// <see cref="NativeMediaSession.ReplaceAsync" /> never scales, so the toggle would mislead there and cost video
@@ -307,6 +327,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public void Dispose()
     {
         if (_disposed) return;
+        _trackSelector.DismissTransientUi();
         SetPlayer(null);
         if (_element.TransportControls is PreviewMediaTransportControls controls)
         {
@@ -320,6 +341,8 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _videoLayout.Dispose();
         _filtering.Checked -= OnFilteringToggled;
         _filtering.Unchecked -= OnFilteringToggled;
+        _trackSelector.TrackSelectionRequested -= OnTrackSelectionRequested;
+        _toolbar.SizeChanged -= OnToolbarSizeChanged;
         SizeChanged -= OnSizeChanged;
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
         _observedRoot = null;
@@ -387,6 +410,23 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         if (_disposed) return;
         SetValue(FilteringEnabledProperty, _filtering.IsChecked == true);
+    }
+
+    /// <summary>Forwards a borrowed selector's explicit request without applying it to the native player.</summary>
+    /// <param name="sender">The retained shared track selector.</param>
+    /// <param name="selection">The requested supported combination, with at least one kind selected.</param>
+    private void OnTrackSelectionRequested(object? sender, DecodedMediaTrackSelection selection)
+    {
+        if (!_disposed && IsPresentationActive) TrackSelectionRequested?.Invoke(this, selection);
+    }
+
+    /// <summary>Replans video and audio space when localized toolbar captions or track visibility change its height.</summary>
+    /// <param name="sender">The retained optional toolbar.</param>
+    /// <param name="args">The actual measured toolbar dimensions.</param>
+    private void OnToolbarSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        RefreshAudioLayout();
+        QueuePresentationChanged();
     }
 
     /// <summary>Raises <see cref="VideoPresentationChanged" /> at most once per dispatcher turn, at low priority.</summary>
@@ -482,6 +522,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private void DismissTransientUi()
     {
         _waveform.CancelGesture();
+        _trackSelector.DismissTransientUi();
         if (_element.TransportControls is PreviewMediaTransportControls controls)
         {
             controls.DismissTransientUi();
@@ -511,8 +552,8 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     }
 
     /// <summary>Reserves the pinned SDK's 48-pixel compact panel and two 12-pixel margins without clipping its native corners.</summary>
-    /// <remarks>The toolbar shows only for a video host that opted in, so an existing 72-pixel audio host keeps its height
-    /// and a file-playing host keeps its whole video row; a toolbar change re-plans with the toolbar's real height.</remarks>
+    /// <remarks>Single-track audio hosts retain their 72-pixel minimum. Track alternatives reserve the measured toolbar
+    /// above transport, and a toolbar change replans the remaining video row.</remarks>
     private void RefreshAudioLayout()
     {
         if (_disposed)
@@ -520,9 +561,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             return;
         }
 
-        MinHeight = IsAudioOnly ? 72 : 0;
         _element.MinHeight = IsAudioOnly ? 72 : 0;
-        var toolbar = !IsAudioOnly && ShowFilteringToggle ? Visibility.Visible : Visibility.Collapsed;
+        _filtering.Visibility = !IsAudioOnly && ShowFilteringToggle ? Visibility.Visible : Visibility.Collapsed;
+        var toolbar = _filtering.Visibility == Visibility.Visible || _trackSelector.HasChoices ? Visibility.Visible : Visibility.Collapsed;
+        MinHeight = IsAudioOnly ? 72 + (toolbar == Visibility.Visible ? Math.Max(32, _toolbar.ActualHeight) : 0) : 0;
         if (_toolbar.Visibility != toolbar)
         {
             _toolbar.Visibility = toolbar;
@@ -538,6 +580,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         if (_disposed) return;
         _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
         RefreshFilteringText();
+        _trackSelector.SetStrings(_strings);
         if (_localization is null) return;
         var display = _localization.Language;
         Language = display.IsPseudoLocalized ? "qps-ploc" : display.Culture.Name;

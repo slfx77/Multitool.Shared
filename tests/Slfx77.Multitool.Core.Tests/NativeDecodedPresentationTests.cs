@@ -8,6 +8,109 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Exercises the production decoded-session owner through successful and unsafe native bridge retirements.</summary>
 public sealed class NativeDecodedPresentationTests
 {
+    /// <summary>Fixed prepared-input limits and scale survive a video-track change without copying a stale adaptive plan.</summary>
+    [Fact]
+    public async Task FixedInputRetainsBudgetAndRefreshesSelectedGeometry()
+    {
+        var first = new DecodedVideoFormat(2, 2, 2, 2);
+        var second = new DecodedVideoFormat(4, 2, 8, 2);
+        var session = new NativeDecodedPresentationTestSession
+        {
+            Description = new([
+                new("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
+                new("video:1", DecodedMediaKind.Video, "rgba", true, Video: second)
+            ], TimeSpan.FromSeconds(-1), TimeSpan.FromSeconds(10), DecodedMediaSeekKind.Indexed),
+            Selection = new("video:0", null)
+        };
+        var presentation = new NativeDecodedPresentation(session, new VideoPresentationOptions(), first,
+            (5, 8192), 3, CancellationToken.None)
+        {
+            Plan = new VideoPresentationPlan(7, true, 10, 10, 2048)
+        };
+
+        session.Selection = new("video:1", null);
+        presentation.UpdateSelectedVideoFormat();
+
+        Assert.Same(session, presentation.Session);
+        Assert.Same(second, presentation.Format);
+        Assert.Equal((5, 8192L), presentation.FixedBridgeBudget!.Value);
+        Assert.Equal(3, presentation.Scale);
+        Assert.Null(presentation.Plan);
+        Assert.Equal(TimeSpan.FromSeconds(-1), presentation.Session.Description.TimelineOrigin);
+        session.Selection = new(null, null);
+        presentation.UpdateSelectedVideoFormat();
+        Assert.Null(presentation.Format);
+        Assert.Equal(3, presentation.Scale);
+        await presentation.DisposeAsync();
+        Assert.Equal(1, session.DisposeCalls);
+    }
+
+    /// <summary>Invalid selected track metadata leaves the last validated geometry available for failure handling.</summary>
+    [Fact]
+    public async Task UnsupportedSelectedVideoDoesNotReplaceKnownGeometry()
+    {
+        var first = new DecodedVideoFormat(2, 2, 2, 2);
+        var session = new NativeDecodedPresentationTestSession
+        {
+            Description = new([
+                new("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
+                new("video:1", DecodedMediaKind.Video, "unknown", false)
+            ], TimeSpan.Zero, null, DecodedMediaSeekKind.Indexed),
+            Selection = new("video:1", null)
+        };
+        var presentation = new NativeDecodedPresentation(session, new VideoPresentationOptions(), first,
+            (2, 1024), 1, CancellationToken.None);
+
+        Assert.Throws<InvalidDataException>(presentation.UpdateSelectedVideoFormat);
+        Assert.Same(first, presentation.Format);
+        await presentation.DisposeAsync();
+    }
+
+    /// <summary>Input adoption binds the exact source token once without allowing cancellation to bypass a draining bridge.</summary>
+    [Fact]
+    public async Task BoundSourceCancellationPreservesDecoderUntilBridgeRetirement()
+    {
+        using var source = new CancellationTokenSource();
+        var session = new NativeDecodedPresentationTestSession();
+        var presentation = new NativeDecodedPresentation(session, new VideoPresentationOptions(), null,
+            (2, 1024), 1, CancellationToken.None);
+        presentation.BindSourceLifetime(source.Token);
+        Assert.Equal(source.Token, presentation.SourceLifetime);
+        Assert.Throws<InvalidOperationException>(() => presentation.BindSourceLifetime(CancellationToken.None));
+        var bridge = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        presentation.TrackRetirement(() => bridge.Task);
+
+        source.Cancel();
+        Assert.True(presentation.SourceLifetime.IsCancellationRequested);
+        var retirement = presentation.DisposeAsync().AsTask();
+        Assert.False(retirement.IsCompleted);
+        Assert.Equal(0, session.DisposeCalls);
+        Assert.Throws<ObjectDisposedException>(() => presentation.BindSourceLifetime(CancellationToken.None));
+        Assert.Throws<ObjectDisposedException>(presentation.UpdateSelectedVideoFormat);
+        bridge.SetResult();
+        await retirement.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1, session.DisposeCalls);
+    }
+
+    /// <summary>Replacement admission requires the actual input retirement to begin and finish before decoder reuse.</summary>
+    [Fact]
+    public async Task ReaderAdmissionRequiresCompletedInputRetirement()
+    {
+        var session = new NativeDecodedPresentationTestSession();
+        var presentation = Create(session);
+        Task? inputRetirement = null;
+        presentation.TrackRetirement(() => inputRetirement);
+        Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
+        var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        inputRetirement = pending.Task;
+        Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
+        pending.SetResult();
+        presentation.RequireRetiredReaders();
+        Assert.Equal(0, session.DisposeCalls);
+        await presentation.DisposeAsync();
+        Assert.Equal(1, session.DisposeCalls);
+    }
+
     /// <summary>The decoder remains alive until every registered bridge has finished successfully.</summary>
     [Fact]
     public async Task SuccessfulDisposalWaitsForEveryBridge()
@@ -38,6 +141,7 @@ public sealed class NativeDecodedPresentationTests
         var presentation = Create(session);
         presentation.TrackRetirement(Task.FromException(failure));
         presentation.TrackRetirement(pending.Task);
+        Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
 
         var disposal = presentation.DisposeAsync().AsTask();
         Assert.False(disposal.IsCompleted);
@@ -75,6 +179,7 @@ public sealed class NativeDecodedPresentationTests
         var session = new NativeDecodedPresentationTestSession();
         var presentation = Create(session);
         presentation.TrackRetirement(Task.FromCanceled(new CancellationToken(canceled: true)));
+        Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => presentation.DisposeAsync().AsTask());
         Assert.Equal(0, session.DisposeCalls);
@@ -160,6 +265,7 @@ public sealed class NativeDecodedPresentationTests
         var session = new NativeDecodedPresentationTestSession();
         var presentation = Create(session);
         presentation.TrackRetirement(() => null);
+        Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
 
         var disposal = presentation.DisposeAsync().AsTask();
         Assert.True(disposal.IsCompleted);

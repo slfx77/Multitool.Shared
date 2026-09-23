@@ -14,11 +14,11 @@ internal sealed class NativeDecodedPresentationTestSession : IDecodedMediaSessio
     /// <summary>The number of disposal calls, including calls that fail or remain pending.</summary>
     internal int DisposeCalls { get; private set; }
 
-    /// <summary>Describes an empty source because these tests exercise ownership without reading media.</summary>
-    public DecodedMediaDescription Description { get; } = new([], TimeSpan.Zero, null, DecodedMediaSeekKind.None);
+    /// <summary>Configurable metadata for selection checks, empty by default for retirement-only tests.</summary>
+    public DecodedMediaDescription Description { get; init; } = new([], TimeSpan.Zero, null, DecodedMediaSeekKind.None);
 
-    /// <summary>No tracks are selected by this disposal-only test session.</summary>
-    public DecodedMediaTrackSelection Selection { get; } = new(null, null);
+    /// <summary>The selected occurrences, changed directly only to model an already completed coordinated seek.</summary>
+    public DecodedMediaTrackSelection Selection { get; set; } = new(null, null);
 
     /// <summary>The generation remains zero because this session never decodes or seeks.</summary>
     public long Generation => 0;

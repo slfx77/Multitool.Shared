@@ -26,6 +26,13 @@ milestones and acceptance requirements remain active.
 
 ## Active work: runtime codec fallback and track selection
 
+The current implementation increment is visible in this main checkout: WinUI/Playback/
+NativeMediaSession, NativeMediaPreview, NativeMediaTrackSelector, the native track
+catalog helpers, PreparedMediaInput and NativeDecodedPresentation; common strings;
+and focused ownership/native gallery checks. Track changes now connect the shared
+control to actual native selections and retained decoded sessions. Validation of
+this increment is pending. AWE remains at the verified pin below until adoption.
+
 **Main checkouts are the active implementation and review locations.** Shared
 implementation on main is 95ded32e4dd6037874de1eb66d119a1ce3041800 at
 C:/dev/Multitool/Multitool.Shared. AWE main is

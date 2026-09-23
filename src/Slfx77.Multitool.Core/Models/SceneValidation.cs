@@ -182,6 +182,7 @@ public static class SceneValidation
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
         RequireIndex(texture.SamplerIndex, document.Samplers.Count, role + " sampler");
         if (texture.TextureCoordinateSet < 0) Fail($"Invalid {role} texture-coordinate set {texture.TextureCoordinateSet}.");
+        if (texture.Transform is { } transform) _ = transform.ToMatrix();
     }
 
     /// <summary>Whether a scalar material factor is finite and within the unit range the formats define.</summary>
@@ -284,8 +285,8 @@ public static class SceneValidation
     /// <param name="binding">An optional already validated material slot.</param>
     private static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
     {
-        if (binding is { } texture && texture.TextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
-            Fail($"Texture-coordinate set {texture.TextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
+        if (binding is { } texture && texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
+            Fail($"Texture-coordinate set {texture.EffectiveTextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
     }
 
     /// <summary>Validates one optional or required morph direction domain without inventing missing values.</summary>

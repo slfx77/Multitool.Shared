@@ -96,7 +96,7 @@ internal static class GlbMaterialReader
         if (usesDds && !context.Model.LogicalImages[image].Content.IsDds)
             throw new InvalidDataException("MSFT_texture_dds must reference a DDS image.");
         return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler))
-            { TextureCoordinateSet = coordinates };
+            { TextureCoordinateSet = coordinates, Transform = GlbTextureTransformReader.FromTextureInfo(binding) };
     }
 
     /// <summary>Reads one optional normal or occlusion texture multiplier.</summary>

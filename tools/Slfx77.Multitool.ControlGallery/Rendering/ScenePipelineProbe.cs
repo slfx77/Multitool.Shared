@@ -27,6 +27,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _emissiveOnly;
     private readonly bool _derivativeOnly;
     private readonly bool _flatNormalsOnly;
+    private readonly bool _textureTransformsOnly;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -59,10 +60,11 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="emissiveOnly">Runs linear emissive-strength cases through the production renderer.</param>
     /// <param name="derivativeOnly">Runs missing-tangent normal-map cases through actual native sampling.</param>
     /// <param name="flatNormalsOnly">Runs analytic face-normal cases through actual posed native geometry.</param>
+    /// <param name="textureTransformsOnly">Runs independent per-occurrence UV transforms against baked native controls.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
         bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false,
-        bool flatNormalsOnly = false)
+        bool flatNormalsOnly = false, bool textureTransformsOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -74,6 +76,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _emissiveOnly = emissiveOnly;
         _derivativeOnly = derivativeOnly;
         _flatNormalsOnly = flatNormalsOnly;
+        _textureTransformsOnly = textureTransformsOnly;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -89,6 +92,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["emissiveOnly"] = _emissiveOnly,
         ["derivativeOnly"] = _derivativeOnly,
         ["flatNormalsOnly"] = _flatNormalsOnly,
+        ["textureTransformsOnly"] = _textureTransformsOnly,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -127,6 +131,20 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private async Task RunCoreAsync(SwapChainPanel left, SwapChainPanel right)
     {
         var token = _cancellation.Token;
+        if (_textureTransformsOnly)
+        {
+            _left = CreateSurface(left, "texture-transform-left", out var transformLease);
+            _lease = transformLease;
+            _right = CreateSurface(right, "texture-transform-right", out _);
+            await CaptureTextureTransformsAsync(token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var transformDevice = _graphics.Device!;
+            Require(transformDevice.Device.DeviceRemovedReason.Success &&
+                transformDevice.LastCompletedFence >= transformDevice.LastSignaledFence &&
+                transformDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after texture-transform readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_flatNormalsOnly)
         {
             _left = CreateSurface(left, "flat-normal-left", out var flatNormalLease);
@@ -694,6 +712,163 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
                 item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers);
         }
+    }
+
+    /// <summary>Compares every transformed map occurrence with independently baked native pixels and unchanged-coordinate negatives.</summary>
+    /// <param name="token">The retained probe cancellation covering decoding, GPU preparation and every fenced readback.</param>
+    private async Task CaptureTextureTransformsAsync(CancellationToken token)
+    {
+        Resize(257, 129);
+        var comparisons = new JsonArray();
+        var normalBasisPixels = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var item in ScenePipelineTextureTransformInputs.Create())
+        {
+            token.ThrowIfCancellationRequested();
+            var primitive = item.Transformed.Meshes[0].Primitives[0];
+            var vertices = primitive.Vertices.ToArray();
+            var coordinates = primitive.AdditionalTextureCoordinates.Select(set => set.Values.ToArray()).ToArray();
+            var transformed = await PrepareTextureTransformRendererAsync(item.Transformed, item.Parameters, token);
+            var actual = CaptureTextureTransformFrame(item.Id, transformed.Renderer, transformed.Samples, 1);
+            var baked = await PrepareTextureTransformRendererAsync(item.Baked, item.Parameters, token);
+            var expected = CaptureTextureTransformFrame(item.Id + "-baked", baked.Renderer, baked.Samples, 1);
+            var unchanged = await PrepareTextureTransformRendererAsync(item.Untransformed, item.Parameters, token);
+            var negative = CaptureTextureTransformFrame(item.Id + "-unchanged", unchanged.Renderer, unchanged.Samples, 1);
+            var equivalent = CompareTextureTransformPixels(actual.Pixels, expected.Pixels);
+            var different = CompareTextureTransformPixels(actual.Pixels, negative.Pixels);
+            actual.Capture["textureTransformPixelsPassed"] = equivalent.MismatchedPixels == 0;
+            actual.Capture["textureTransformPixelRole"] = "transformed-matches-independent-baked-control";
+            expected.Capture["textureTransformPixelsPassed"] = equivalent.MismatchedPixels == 0;
+            expected.Capture["textureTransformPixelRole"] = "independent-baked-control";
+            negative.Capture["textureTransformPixelsPassed"] = different.MismatchedPixels >= 64;
+            negative.Capture["textureTransformPixelRole"] = "unchanged-coordinate-negative-differs";
+            var comparison = new JsonObject
+            {
+                ["caseId"] = item.Id, ["actualCapture"] = actual.Capture["caseId"]!.DeepClone(),
+                ["bakedCapture"] = expected.Capture["caseId"]!.DeepClone(),
+                ["unchangedCapture"] = negative.Capture["caseId"]!.DeepClone(),
+                ["rgbTolerance"] = 2, ["comparedPixels"] = actual.Pixels.Length / 4,
+                ["bakedMismatchPixels"] = equivalent.MismatchedPixels,
+                ["bakedMaximumRgbDifference"] = equivalent.MaximumRgbDifference,
+                ["unchangedDifferentPixels"] = different.MismatchedPixels,
+                ["authoredTangents"] = primitive.Tangents is not null,
+                ["sourceCoordinateSets"] = primitive.AdditionalTextureCoordinates.Count + 1,
+                ["sharedImageCount"] = item.Transformed.Images.Count,
+                ["passes"] = equivalent.MismatchedPixels == 0 && different.MismatchedPixels >= 64
+            };
+            comparisons.Add(comparison);
+            _trace.Write("texture-transform-comparison", comparison);
+            Require(equivalent.MismatchedPixels == 0, item.Id + " matches independently baked UV pixels within two RGB bytes and exact alpha");
+            Require(different.MismatchedPixels >= 64, item.Id + " differs from unchanged-coordinate negative across meaningful surface pixels");
+            if (item.Repeat)
+            {
+                var repeat = CaptureTextureTransformFrame(item.Id + "-repeat", transformed.Renderer, transformed.Samples, 2);
+                var repeatedExactly = actual.Pixels.AsSpan().SequenceEqual(repeat.Pixels);
+                repeat.Capture["textureTransformPixelsPassed"] = repeatedExactly;
+                repeat.Capture["textureTransformPixelRole"] = "original-renderer-resubmission-matches-exactly";
+                Require(repeatedExactly,
+                    item.Id + " retained renderer restores every pixel after other scenes used the same native surface");
+                comparison["repeatCapture"] = repeat.Capture["caseId"]!.DeepClone();
+                comparison["repeatExactPixels"] = true;
+            }
+            Require(primitive.Vertices.SequenceEqual(vertices) && primitive.AdditionalTextureCoordinates.Select((set, index) =>
+                    set.Values.SequenceEqual(coordinates[index])).All(static same => same),
+                item.Id + " native staging leaves original coordinate domains and geometry unchanged");
+            if (item.Id.Contains("rotated-mirror", StringComparison.Ordinal)) normalBasisPixels.Add(item.Id, actual.Pixels);
+        }
+        var basisDifference = CompareTextureTransformPixels(normalBasisPixels["transform-normal-authored-rotated-mirror"],
+            normalBasisPixels["transform-normal-derivative-rotated-mirror"]);
+        Require(basisDifference.MismatchedPixels >= 64,
+            "authored tangents retain their basis while derivative normal mapping follows the transformed coordinate gradients");
+        Require(comparisons.Count == 10 && _materialCaptures.Count == 31, "all ten transform cases and thirty-one fenced captures retained");
+        WriteJson("texture-transform-comparisons.json", new JsonObject
+        {
+            ["comparisons"] = comparisons, ["normalBasisDifferentPixels"] = basisDifference.MismatchedPixels,
+            ["limitations"] = new JsonArray("Synthetic prepared scenes do not exercise application source leases or source-opening policy.",
+                "The retained renderer resubmission checks GPU state continuity; it does not simulate asynchronous BrowserSession replacement.",
+                "Picking and alpha-aware occlusion are outside this texture-coordinate pixel suite.")
+        });
+    }
+
+    /// <summary>Owns one exact prepared scene before native allocation and verifies its shared image remains deduplicated.</summary>
+    /// <param name="document">The immutable transformed or independently authored control scene.</param>
+    /// <param name="parameters">Identical source/control camera and lighting.</param><param name="token">Existing probe cancellation.</param>
+    /// <returns>The retained renderer and its coherent rest sample, both owned through the containing probe's drain.</returns>
+    private async Task<(SceneRenderer Renderer, SceneSampleWorkspace Samples)> PrepareTextureTransformRendererAsync(
+        SceneDocument document, SceneRenderParameters parameters, CancellationToken token)
+    {
+        var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+        var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
+        evaluator.EvaluateRest(samples, token);
+        var pixels = await SceneTexturePixels.PrepareAsync(samples.Pose, 1024 * 1024, 1024 * 1024, token);
+        token.ThrowIfCancellationRequested();
+        var renderer = new SceneRenderer(samples, pixels,
+            new SceneRenderBudget(1024 * 1024, 1024 * 1024, 1024 * 1024), parameters);
+        _cleanup.Add(renderer, document.Name + " renderer");
+        renderer.Initialize(_lease!);
+        var textures = SceneBufferProbeReadback.Field<SceneTextureResources>(renderer, "_textures");
+        var resources = SceneBufferProbeReadback.Field<SceneTextureResource[]>(textures, "_textures");
+        Require(pixels.Images.Count == 1 && pixels.PixelBytes == 64 && resources.Length == 2 &&
+            resources.Count(resource => resource.ImageIndex == 0) == 1,
+            document.Name + " map transforms share one decoded image and one native image resource");
+        return (renderer, samples);
+    }
+
+    /// <summary>Submits one exact retained scene and copies its complete BGRA surface only after a healthy fresh fence.</summary>
+    /// <param name="identifier">Unique capture filename and evidence identity.</param><param name="renderer">Already owned production renderer.</param>
+    /// <param name="samples">The exact coherent source sample retained by that renderer.</param>
+    /// <param name="expectedFrames">The actual per-renderer submission count, including an optional second submission.</param>
+    /// <returns>Recorded capture metadata and bounded packed pixels copied from the same fenced readback.</returns>
+    private (JsonObject Capture, byte[] Pixels) CaptureTextureTransformFrame(string identifier, SceneRenderer renderer,
+        SceneSampleWorkspace samples, int expectedFrames)
+    {
+        _cancellation.Token.ThrowIfCancellationRequested();
+        var source = _left!.CurrentTarget().Buffer;
+        var readback = OwnReadback(source);
+        var generation = 40 + _materialCaptures.Count;
+        var frame = new NativeViewportFrame(generation, System.Diagnostics.Stopwatch.GetTimestamp(), 0);
+        if (!renderer.Render(_left, in frame)) throw new InvalidOperationException("The texture-transform renderer did not present.");
+        _frames++;
+        var device = _graphics.Device!;
+        var commands = device.BeginFrame(_right!);
+        readback.Record(commands, source, ResourceStates.Present);
+        commands.ClearRenderTargetView(_right!.CurrentTarget().Target, new Color4(0, 0, 0, 1));
+        device.Present(_right);
+        _frames++;
+        Require(renderer.PresentedFrames == expectedFrames && renderer.PresentedGeneration == generation &&
+            renderer.PresentedSampleRevision == samples.Revision && renderer.PresentedPoseVersion == samples.Pose.Version,
+            identifier + " publishes the exact retained sample and requested presentation generation");
+        byte[]? packed = null;
+        var capture = SaveReadback(identifier, readback, includePixelHash: true, inspectPixels: (bytes, _) =>
+        {
+            var rowBytes = checked((int)readback.Width * 4);
+            packed = new byte[checked(rowBytes * (int)readback.Height)];
+            for (var row = 0u; row < readback.Height; row++)
+                bytes.AsSpan(checked((int)(readback.Offset + (ulong)row * readback.RowPitch)), rowBytes)
+                    .CopyTo(packed.AsSpan(checked((int)row * rowBytes), rowBytes));
+        });
+        capture["generation"] = generation;
+        capture["sampleRevision"] = samples.Revision;
+        _materialCaptures.Add(capture);
+        return (capture, packed ?? throw new InvalidOperationException("The fenced texture-transform readback did not publish its pixels."));
+    }
+
+    /// <summary>Compares all actual pixel rows, allowing only two RGB quantization bytes and no alpha mismatch.</summary>
+    /// <param name="actual">Packed bytes from one fenced source capture.</param><param name="expected">Packed bytes from its independently baked or negative control.</param>
+    /// <returns>The number of pixels outside tolerance and maximum absolute RGB difference.</returns>
+    private static (int MismatchedPixels, int MaximumRgbDifference) CompareTextureTransformPixels(byte[] actual, byte[] expected)
+    {
+        if (actual.Length != expected.Length || actual.Length % 4 != 0)
+            throw new InvalidOperationException("Texture-transform comparisons require identical complete BGRA footprints.");
+        var mismatched = 0;
+        var maximum = 0;
+        for (var index = 0; index < actual.Length; index += 4)
+        {
+            var difference = Math.Max(Math.Abs(actual[index] - expected[index]), Math.Max(
+                Math.Abs(actual[index + 1] - expected[index + 1]), Math.Abs(actual[index + 2] - expected[index + 2])));
+            maximum = Math.Max(maximum, difference);
+            if (difference > 2 || actual[index + 3] != expected[index + 3]) mismatched++;
+        }
+        return (mismatched, maximum);
     }
 
     /// <summary>Checks distinct texels for every map slot and compares selected UV sets with equivalent UV0 renders.</summary>

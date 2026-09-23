@@ -123,6 +123,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], derivativeOnly: true, autoRun: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-flat-normal-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], flatNormalsOnly: true, autoRun: true)
+                : arguments.Length == 3 && arguments[1] == "--native-scene-texture-transform-probe"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], textureTransformsOnly: true, autoRun: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-buffer-probe"
                 ? new Rendering.SceneBufferProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-device-removal-probe"

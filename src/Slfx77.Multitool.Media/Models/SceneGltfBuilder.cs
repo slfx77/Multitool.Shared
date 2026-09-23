@@ -71,6 +71,12 @@ public static class SceneGltfBuilder
             ["asset"] = new JsonObject { ["version"] = "2.0" },
             ["scene"] = document.DefaultSceneIndex
         };
+        if (document.Materials.Any(RequiresTextureTransform))
+        {
+            // Original UVs are retained, so a consumer must implement this extension to reproduce these bindings.
+            root["extensionsUsed"] = new JsonArray("KHR_texture_transform");
+            root["extensionsRequired"] = new JsonArray("KHR_texture_transform");
+        }
         var extras = CloneExtras(document.ExtrasJson);
         AddReserved(extras, "multitoolSceneSource", new JsonObject
         {
@@ -269,7 +275,25 @@ public static class SceneGltfBuilder
             ? model.UseTexture(authored, fallback, gltfSampler)
             : model.UseTexture(fallback, gltfSampler);
         channel.SetTexture(binding.TextureCoordinateSet, texture);
+        if (binding.Transform is { } transform)
+            channel.SetTransform(transform.Offset, transform.Scale, transform.Rotation, transform.TextureCoordinateOverride);
     }
+
+    /// <summary>Requires transform-aware consumers whenever the encoded binding cannot use its untouched UVs alone.</summary>
+    /// <param name="material">The validated surface whose seven independent texture occurrences are inspected.</param>
+    /// <returns>Whether SharpGLTF will emit at least one nondefault transform extension.</returns>
+    /// <remarks>The pinned writer normalizes an explicit identity without an override to an absent extension.</remarks>
+    private static bool RequiresTextureTransform(SceneMaterial material) =>
+        EmitsTransform(material.Texture) || EmitsTransform(material.NormalTexture) || EmitsTransform(material.OcclusionTexture) ||
+        EmitsTransform(material.MetallicRoughnessTexture) || EmitsTransform(material.SpecularTexture) ||
+        EmitsTransform(material.SpecularColorTexture) || EmitsTransform(material.EmissiveTexture);
+
+    /// <summary>Matches the pinned writer's identity normalization while preserving an explicit coordinate override.</summary>
+    /// <param name="binding">One exact image/sampler occurrence, or an absent map.</param>
+    /// <returns>Whether its transform requires the extension object to be serialized.</returns>
+    private static bool EmitsTransform(SceneTextureBinding? binding) => binding?.Transform is { } transform &&
+        (transform.Offset != Vector2.Zero || transform.Scale != Vector2.One || transform.Rotation != 0 ||
+         transform.TextureCoordinateOverride is not null);
 
     /// <summary>Creates one logical mesh per source index and retains ordered primitives and targets.</summary>
     /// <param name="model">The graph with source-ordered materials already installed.</param>

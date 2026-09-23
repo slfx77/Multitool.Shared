@@ -109,7 +109,8 @@ internal static class GlbGeometryReader
             {
                 context.Check();
                 if (channel.Texture is null) continue;
-                var semantic = "TEXCOORD_" + channel.TextureCoordinate.ToString(CultureInfo.InvariantCulture);
+                var semantic = "TEXCOORD_" + (channel.TextureTransform?.TextureCoordinateOverride ?? channel.TextureCoordinate)
+                    .ToString(CultureInfo.InvariantCulture);
                 if (primitive.GetVertexAccessor(semantic) is null)
                     throw new InvalidDataException($"Textured glTF primitive is missing its selected {semantic} attribute.");
             }

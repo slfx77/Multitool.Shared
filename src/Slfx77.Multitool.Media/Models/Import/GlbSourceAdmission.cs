@@ -34,7 +34,7 @@ internal static class GlbSourceAdmission
     internal static void Validate(JsonElement root, SceneGlbImportLimits limits, CancellationToken cancellationToken)
     {
         if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("GLB JSON must be an object.");
-        Walk(root, "$", limits, cancellationToken);
+        Walk(root, "$", limits, cancellationToken, GlbSourceLocation.Root);
         var asset = root.GetProperty("asset");
         if (asset.GetProperty("version").GetString() != "2.0" ||
             asset.TryGetProperty("minVersion", out var minimum) && minimum.GetString() != "2.0")
@@ -73,7 +73,8 @@ internal static class GlbSourceAdmission
     }
 
     /// <summary>Examines semantic objects without interpreting arbitrary application-owned extras.</summary>
-    private static void Walk(JsonElement value, string path, SceneGlbImportLimits limits, CancellationToken cancellationToken)
+    private static void Walk(JsonElement value, string path, SceneGlbImportLimits limits, CancellationToken cancellationToken,
+        GlbSourceLocation location)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (value.ValueKind == JsonValueKind.Array)
@@ -81,7 +82,8 @@ internal static class GlbSourceAdmission
             if (value.GetArrayLength() > limits.MaximumCollectionCount)
                 throw new InvalidDataException($"GLB collection {path} exceeds its entry limit.");
             var index = 0;
-            foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits, cancellationToken);
+            foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits, cancellationToken,
+                location == GlbSourceLocation.Materials ? GlbSourceLocation.Material : GlbSourceLocation.Other);
             return;
         }
         if (value.ValueKind != JsonValueKind.Object) return;
@@ -99,6 +101,13 @@ internal static class GlbSourceAdmission
                 foreach (var extension in member.Value.EnumerateObject())
                 {
                     RequireExtension(extension.Name, path);
+                    if (extension.Name == GlbTextureTransformReader.ExtensionName)
+                    {
+                        if (location != GlbSourceLocation.TextureInfo)
+                            throw new NotSupportedException("KHR_texture_transform is only represented on material texture-info objects.");
+                        GlbTextureTransformReader.Read(extension.Value);
+                        continue;
+                    }
                     var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
                     if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
                         throw new NotSupportedException($"Extension {extension.Name} is only represented on {collection}.");
@@ -106,14 +115,31 @@ internal static class GlbSourceAdmission
                         ValidateEmissiveStrength(member.Value, extension.Value);
                 }
             }
-            Walk(member.Value, path + "." + member.Name, limits, cancellationToken);
+            Walk(member.Value, path + "." + member.Name, limits, cancellationToken, ChildLocation(location, member.Name));
         }
     }
+
+    /// <summary>Recognizes only the seven supported texture-info owners by their actual object ancestry.</summary>
+    /// <param name="parent">The structural role of the owning object.</param>
+    /// <param name="member">The exact property name, never a parsed diagnostic path.</param>
+    /// <returns>The child role used when admitting nested texture-transform extensions.</returns>
+    private static GlbSourceLocation ChildLocation(GlbSourceLocation parent, string member) => (parent, member) switch
+    {
+        (GlbSourceLocation.Root, "materials") => GlbSourceLocation.Materials,
+        (GlbSourceLocation.Material, "pbrMetallicRoughness") => GlbSourceLocation.MetallicRoughness,
+        (GlbSourceLocation.Material, "extensions") => GlbSourceLocation.MaterialExtensions,
+        (GlbSourceLocation.MaterialExtensions, "KHR_materials_specular") => GlbSourceLocation.Specular,
+        (GlbSourceLocation.Material, "normalTexture" or "occlusionTexture" or "emissiveTexture") => GlbSourceLocation.TextureInfo,
+        (GlbSourceLocation.MetallicRoughness, "baseColorTexture" or "metallicRoughnessTexture") => GlbSourceLocation.TextureInfo,
+        (GlbSourceLocation.Specular, "specularTexture" or "specularColorTexture") => GlbSourceLocation.TextureInfo,
+        _ => GlbSourceLocation.Other
+    };
 
     /// <summary>Rejects every unknown extension, including optional extensions that would otherwise lose behavior.</summary>
     private static void RequireExtension(string? name, string path)
     {
-        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or "MSFT_texture_dds"))
+        if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
+            "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 

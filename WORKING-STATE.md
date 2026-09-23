@@ -24,7 +24,51 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Gen4 browser, gallery checks and decoded playback
+## Current checkpoint: retained inputs and Scenes export ownership
+
+Shared is committed and clean at `f4fc3841a64035e547ed6ab38ae3334b86db4586` in
+`.worktrees/media-process-v1`; AWE is committed and clean at
+`419ff551715cb86c6eb59f444f7484a3055d24b3`, pinning that exact Shared source.
+The September 22 handoff's uncommitted Scenes status is superseded by this section.
+
+Shared `RetainedReadOnlySource` owns one file handle or borrows existing memory.
+Independent bounded streams retain admitted reads; retirement rejects new reads
+and waits for the final cursor. File reads reuse `ReadOnlyFileRangeStream`; the
+small memory adapter preserves range-relative seek results and boundaries. No
+payload copy, new browser owner or preopening of an entire batch was added. AWE
+`OmtTextureSource` removes its duplicate handle/read-count retirement machinery;
+`AudioExportReadSession` delegates file ownership while preserving its one-source
+cache, range errors and GUI/CLI behavior. Source provenance and the owner's 0BSD
+permission are recorded in the distributed Core IO notice.
+
+Scenes selected/all exports now capture the source before the output picker,
+reject stale admission and transfer a lease and cancellation to the existing job.
+Captured layers, prepared renders, batch failure rules and relative paths remain.
+
+Fourteen new Shared lifecycle cases pass. Thirty-five existing file-range/job
+cases passed on the unchanged production source. The first new replacement case
+failed because Windows rejects `File.Move(..., overwrite: true)` over the open
+file; the fixture now uses the existing exporter's `File.Replace` path and passes.
+Both Core builds pass with 43 existing warnings. AWE's portable build passes with
+53 scoped existing/imported/feed warnings, and all 78 ordinary affected cases plus
+six explicitly enabled Jimmy Neutron canvas corpus cases pass. No warnings occur
+in the changed portable files. Receipts: `RetainedSourceCore{Build01,Build02,
+Tests01,Tests02}` and `RetainedSourceAwe{Build01,Tests01,Corpus01}` under
+`TestOutput/archive-waveform-20260914/` in main.
+
+The exact-pin Windows GUI build `RetainedSourceAweGui01` passes with 19 scoped
+existing/imported/feed warnings and none in changed files. The fourteen new cases
+also pass under Ubuntu/.NET 10.0.12 (`RetainedSourceCoreLinux01`); this executes
+the Windows-built portable assembly on Linux, not a fresh Linux source build.
+Every run used default 4 GiB admission and one build/test at a time. No run remains
+active. Next AWE work is remaining operation/input ownership and native/domain
+consumer integration from its workflow checklist; GUI picker/source-change
+acceptance and broader platform/fidelity gates remain open. A lease retains the
+opened source; unopened files and concurrent external in-place edits are not
+immutable snapshots. BMT's active scaling/playback files and application pin are
+untouched. All six milestones and TB1–TB6 remain active.
+
+## Preserved checkpoint: Gen4 browser, gallery checks and decoded playback
 
 Shared implementation is clean at `341057c5d94616ee20241e200815d63a550ed82c` in
 `.worktrees/media-process-v1`. AWE's committed checkpoint is
@@ -33,12 +77,12 @@ pinning that exact Shared commit. The refreshed
 [handoff](docs/foundation-handoff-2026-09-22.md) includes these results and the
 uncommitted work below; its source table distinguishes the active checkouts.
 
-**Uncommitted work:** `src/AweMultitool/App/Tabs/ScenesTab.Export.cs` now captures
+**Subsequent work (now integrated above):** `src/AweMultitool/App/Tabs/ScenesTab.Export.cs` captures
 the source before the output picker, rejects stale admission and transfers a lease
 and cancellation to the existing export job. It preserves selected layers, batch
-failure policy and relative output paths. Whitespace check passes; review, commit
-and consumer validation remain. The GUI result below predates this edit. Audio and
-texture input ownership were inspected without edits; no new helper was introduced.
+failure policy and relative output paths. The GUI result in this older section
+predates that edit. The retained-input extraction above supersedes the earlier
+read-only Audio/texture investigation.
 
 AWE `d810684` adopts the shared search/filter toolbar for Gen4, preserves logical
 selection while rows are hidden, and retains complete-catalog exports. Its portable

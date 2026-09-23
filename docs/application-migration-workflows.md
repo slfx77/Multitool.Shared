@@ -9,6 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+AWE's current retained-input increment is `419ff55` / Shared `f4fc384`: texture
+and audio sources delegate common ownership to Shared, and Scenes exports retain
+their initiating source and reject stale picker admission. Focused Windows/Linux,
+canvas corpus and consumer build results are recorded in
+[WORKING-STATE.md](../WORKING-STATE.md). Interactive and wider migration gates remain
+open; this advances AWE's M3 operation adoption without completing its full pass.
+
 The September 14 [architecture review and serial migration sequence](serial-application-migration.md)
 now governs execution: the initial static review of all four applications is
 complete; migrate AWE, Neversoft, Bethesda and Oregon Trail one at a time.

@@ -16,7 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE `155d596` adopts Shared `341057c` and adds Gen4 shared search/category
+AWE `419ff55` pins Shared `f4fc384` and removes its independent texture source
+handle/read-retirement implementation. `RetainedReadOnlySource` shares file and
+borrowed-memory lifetimes through bounded cursors; Audio also uses this owner.
+Scenes exports retain their source through the existing shared job and reject
+stale picker admission. Fourteen new cases pass on Windows and Linux, 78 affected
+AWE cases plus six canvas corpus cases pass, and portable/GUI builds pass.
+Current-source receipts and remaining interactive gates are in
+[WORKING-STATE.md](../WORKING-STATE.md). Unopened inputs are not immutable snapshots.
+
+Earlier AWE `155d596` adopts Shared `341057c` and adds Gen4 shared search/category
 filtering, retained logical preview focus, bounded stream parsing in browser/CLI/
 export, and source ownership through export retirement. The common gallery check
 repair passes 21 native assertions. BMT's submitted decoded end-of-stream fix is

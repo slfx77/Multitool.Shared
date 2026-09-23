@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `87bada6` pins Shared `55c7fa0`: Scripts uses the shared
+Latest AWE `8765539` pins Shared `7bc6903`: Archive uses the shared typed
+export presenter over the same cabinet item operation as the CLI. It retains
+source leases, successful outputs and ordered per-file failures while removing
+its separate cancellation/progress loop. The shared native probe passes 8/8;
+1,024 results produce four progress-caption updates. Final Shared and exact-pin
+AWE Release GUI builds pass with no changed-file warnings. Actual Archive
+picker/export/source-switch interaction and broader acceptance remain open.
+Files, diagnostics and receipt boundaries are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE `87bada6` pins Shared `55c7fa0`: Scripts uses the shared
 `NativeDialoguePreview` for heading/status/path, native session, live captions
 and ordered retirement. AWE retains verified voice resolution, preparation
 operations and source leases. The 12 native checks pass at runtime feature

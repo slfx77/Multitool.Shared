@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `55c7fa0`, AWE clean `87bada6` / exact pin `55c7fa0`; shared native dialogue composition passes 12 native checks and the exact-pin AWE Release GUI build. All foundation jobs terminal; actual Scripts interaction and broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `7bc6903`, AWE clean `8765539` / exact pin `7bc6903`; typed Archive export adoption, 8 native checks and final AWE Release GUI build pass. All foundation jobs terminal; actual Archive/Scripts interaction and broader migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,35 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Typed Archive export checkpoint (September 23):** Shared runtime `d79db37`
+  extends `WinUI/Operations/ExportJobPresenter<TInput,TResult>` and its result,
+  `ExportProgressSummary` and `ExportStatusText`. Bool callers delegate to the
+  same `OwnedSequentialJob`; admission failures preserve caller ownership.
+  AWE `8765539` / exact pin `7bc6903` removes Archive's separate export lifetime
+  and progress loop. Typed outcomes, original source leases, relative paths,
+  successful files and ordered failure details remain intact. All eight native
+  checks pass, including 1,024 retained results with four caption updates,
+  localization, cancellation, clear/disposal and exactly-once owner retirement.
+  Final Shared and AWE Release GUI builds pass with no changed-file warnings;
+  AWE has 18 diagnostics elsewhere, with no new exception allowance. All jobs
+  are terminal and source/pin clean. Actual Archive interaction remains open.
+  BMT source/pin, decoders and renderer are untouched; optional adoption only.
+- **Validator extraction assigned to Bethesda (September 23):** proceed from
+  integrated Shared `7bc6903` in your existing checkout. Owned additions are
+  `tools/vendor/gltf-validator/*`, `src/Slfx77.Multitool.Media/Validation/*`,
+  matching new `tests/Slfx77.Multitool.Media.Tests/Validation/*`, and the manifest
+  `EmbeddedResource` entry in `Slfx77.Multitool.Media.csproj`. Foundation will
+  avoid those paths until your checkpoint; other build/publish files need a
+  separately recorded ownership expansion. Keep existing consumer pins under
+  their owners and return the exact commit for deliberate integration.
+  Reuse `MediaProcessRunner` (bounded redirected output; nonzero exit preserved),
+  `ApplicationCacheLocation` (including its Slfx77 path segment) and appropriate
+  existing input staging. `CompletionGrace` is not a validation timeout; use
+  cancellation for the deadline. Strict report parsing, offline hash-checked
+  restoration and caller-owned error/warning policy remain required. Keep the
+  payload outside Git and distributions pending the recorded notice review;
+  this assignment does not certify redistribution rights or platform coverage.
+  No new parallel process runner, cache owner or mandatory export validation.
 - **Shared native dialogue preview is available (September 23):** Shared runtime
   `586c6af` introduces `WinUI/Playback/NativeDialoguePreview` and its automation
   peer. `Initialize(localization, heading, prefix)`, `ShowStatus`, `SetStatus`,

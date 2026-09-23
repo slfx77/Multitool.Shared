@@ -24,7 +24,58 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: shared native dialogue audio presentation
+## Current work: typed Archive export presentation
+
+**Committed implementation and consumer:** Shared runtime
+`d79db379ce23f8eabee20630b7c70692d33218f5` extends the existing export presenter
+and result to preserve typed adapter outcomes. AWE
+`217886a21b4275d470184b49957a2a78fa9d0c50` adopts it in Archive at exact Shared
+pin `7bc6903ef06c47898f60d52fae672681bc0d4d9a`. Final AWE
+`8765539cf7e845532f3f6f4cb3f40b963a666e89` makes picker states explicit and
+marks preview cancellation as intentionally independent. `TypedExportAweGui02`
+passes against that committed, clean consumer with 18 warnings outside changed
+files. Earlier `TypedExportAweGui01` passed with 46 warnings, including the two
+adapter warnings corrected by the final commit. Existing warning exceptions are
+not expanded. All foundation build/probe processes are terminal.
+
+Shared owns cancellation, retained input retirement, counted/coalesced progress
+and live-localized status. The bool API delegates to the same implementation;
+pre-admission errors still throw synchronously without taking the caller's owner.
+AWE removes its separate export lifetime/progress loop and retains cabinet
+occurrence identities, pre-picker source capture, source-independent jobs,
+successful outputs and the first five relative-path/error details. Its GUI uses
+the same `CabinetExportItemOperation` as the CLI. No decoder or CLI behavior changes.
+
+Changed runtime files are `WinUI/Operations/ExportJobPresenter.cs`,
+`ExportPresentationResult.cs`, `TypedExportJobPresenter.cs`,
+`TypedExportPresentationResult.cs`, `ExportProgressSummary.cs` and
+`ExportStatusText.cs`. AWE changes `App/Tabs/ArchiveTab.cs` and adds
+`App/ArchiveExportStatus.cs` and `App/ArchiveExportPickerState.cs`. The ControlGallery adds `TypedExportProbeWindow`
+and separate helper types, its route and captions.
+
+`TypedExportGalleryBuild01` and **8/8** `TypedExportNative01` checks pass at
+runtime commit `d79db37`. All 1,024 typed results retain their order and reference
+identity, with 1,024 classifications, four progress-caption calls and three
+native progress-value changes. Native checks cover language changes, cancellation,
+clear/disposal, late callbacks and exactly-once cleanup of six counted owners;
+the probe closes normally, exit 0, without forced termination. This is shared
+control evidence; actual AWE Archive picker/export/source-switch interaction
+remains open.
+
+Final Shared `7bc6903` only splits probe helpers into matching files and fixes
+two probe analyzer warnings. `TypedExportGalleryBuild02` passes with 39 warnings
+outside changed files. Runtime is unchanged, so the successful native fixture
+was not repeated. Receipts and payload hashes are under
+`TestOutput/archive-waveform-20260914/`. Checks retain default 4 GiB admission;
+the native probe also enforces a 60-second deadline, 2.5 GiB free-memory floor
+and 2 GiB private-memory ceiling. No BMT source/pin or publication changed.
+
+The old next-work statements about whole-container OMT recovery and merged TSV
+were stale. Current `AudioTab.RecoverReferences`, `OmtCarver`, `ScriptCommand` and
+`ScriptTableFile.ReadWithHash` already stream their inputs. Historical receipts
+below record those completed changes; they are not being reimplemented.
+
+## Previous shared native dialogue audio presentation
 
 **Committed implementation:** Shared `586c6aff4bbc762defeba6e78f2149ebf94cf6f2`
 adds `WinUI/Playback/NativeDialoguePreview.cs` and its matching automation peer.
@@ -1066,11 +1117,16 @@ remains tied to its source in the workflow ledger and Git history.
 
 ## Next work and operating constraints
 
-Continue AWE's remaining concrete buffering and operation adoption, beginning
-with `AudioTab.RecoverReferences`: explicit audio recovery still reads the entire
-container before `OmtCarver.Carve`. Preserve mixed-asset carving, skip boundaries,
-duplicate/silence classification, cancellation and the retained source lease.
-The CLI's merged TSV assembly also still retains the complete output string.
+The typed Archive export implementation and exact-pin GUI build above are
+complete; actual Archive picker/export/source-switch interaction remains open.
+Continue AWE's remaining native/domain integration and input ownership work.
+Bethesda is assigned the separately coordinated shared validator extraction;
+its file boundaries and implementation requirements are in INTER-SESSION.md.
+OMT recovery, script input and merged TSV streaming are implemented; their earlier next-work entries
+were corrected against source on September 23. `SceneComposition.Compose` still
+loads a complete scene, whose existing records retain raw memory slices; changing
+that path requires preserving raw record inspection and the backtracking parser's
+ownership contract, not simply swapping File.ReadAllBytes for another whole buffer.
 
 Remaining writer gates include malformed/unsupported data and retained test
 oracles; current readers do not produce unskinned skeletal clips. Do not remove

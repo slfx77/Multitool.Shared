@@ -348,7 +348,10 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
         // KHR_materials_ior uses zero as infinite IOR. Retain the exact original
         // 0.04 constant for the default 1.5 material and the existing color/strength order.
         float ior = max(Pbr.x, 1.0f); // Keep even the unused sentinel calculation finite.
-        float iorRatio = (ior - 1.0f) / (ior + 1.0f);
+        // Large-IOR division may use a subnormal reciprocal that the GPU flushes
+        // to zero. This equivalent form tends to one instead; near unity retain
+        // the small numerator so its precision is not lost to subtraction.
+        float iorRatio = ior <= 2.0f ? (ior - 1.0f) / (ior + 1.0f) : 1.0f - 2.0f / (ior + 1.0f);
         float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
         float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
         float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0);

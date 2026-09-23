@@ -16,7 +16,19 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Latest AWE `42a6bc2` pins Shared `d11e45e`. Shared's new
+Latest AWE `8404d39` pins Shared `5ca2570`. Audio, Textures, Models,
+Scenes and Gen4 instantiate the shared native `BrowserWorkspace`; their copied
+columns, cards, splitters and per-pane panel/clamp lifetime are removed. Shared
+owns five retained slots, existing collapse behavior, live title bindings and
+nested-host width clamping. Application content, selectors, initial dimensions,
+identities, sources, preview ownership and jobs remain. The final shared Release
+gallery build and all 16 native cases / 182 assertions pass. AWE's exact-pin
+Release GUI build passes with 44 warnings outside the changed layout code. Actual consumer interaction and broader acceptance
+remain open; Scripts' different allocation and Levels/Archive layout composition
+remain separate work. Exact files, failed intermediate probes and final receipts
+are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `42a6bc2` pins Shared `d11e45e`. Shared's new
 `CapabilityReportWriter` streams only executable registry entries as invariant
 versioned JSON, preserving caller stream ownership and cancellation. AWE adds
 `capabilities` without changing prior commands, registers its existing map,

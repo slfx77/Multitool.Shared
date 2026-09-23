@@ -24,7 +24,66 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: cancellable map exports and executable capability reporting
+## Current checkpoint: shared native browser workspace
+
+Shared implementation `255c784`, final
+`5ca2570614453a116a468f02f9144ddcc8c069b2`, adds the native
+`WinUI/Layout/BrowserWorkspace` XAML, code-behind and group automation peer.
+Five retained slots compose the existing browser/inspector collapse owners around
+one central preview, with shared cards and eight-pixel splitters. Applications
+supply initial dimensions, title keys and automation prefixes; repeat initialization
+retains state. Disposal retires layout attachments, leaving supplied controls,
+localization, sources and jobs with their existing owners. New authored files
+carry scoped 0BSD provenance for the owned AWE adaptation.
+
+`PanelWidthClamp.cs` now uses its existing ancestor-slot allocation for both
+two- and three-column layouts and counts column spacing in both. Nested controls
+respect their actual parent allocation, padding and margins. Collapse remains
+session-only; persistent browser view-mode preferences are unchanged.
+
+AWE implementation `012bbc3`, final `8404d39aae33886a178d971c42e89306127d75cb`,
+pins that exact Shared commit. Audio, Textures, Models, Scenes and Gen4 replace
+their copied columns/cards/splitters and per-pane panel/clamp ownership with the
+shared control. All application content, names, automation identities, dimensions,
+selectors and ordered retirement points remain. Both Models renderers remain
+available under existing admission. Scripts keeps its distinct list/details
+allocation; Levels and Archive layout composition remain separate future work.
+
+The five shared files and ten AWE tab XAML/code files are committed. Receipts
+remain under `TestOutput/archive-waveform-20260914/`; default 4 GiB admission,
+isolated compilation, one node and one foundation job at a time were retained.
+No backup generation, payload copy, public push or BMT file/pin change occurred.
+
+| Receipt | Result |
+| --- | --- |
+| `BrowserWorkspaceGalleryBuild04` | Exact-source Release gallery build passes; 39 warnings outside changed files. |
+| `BrowserWorkspaceNative04` | All 16 native cases / 182 assertions pass, including 18 assertions in the new workspace case; normal window closure and owner retirement, no forced termination. |
+| `BrowserWorkspaceAweGui01` | Exact-pin AWE Release GUI build passes; 44 warnings outside the changed layout code. |
+
+The native case mounts all five exact application slots, checks public automation
+identities, uses actual collapse/expand buttons, retains the central preview
+through collapse and language changes, restores widths and fits exaggerated
+columns into a nested padded host. The earlier three native runs are retained as
+failures: runtime bindings left the central preview unmounted, even after a real
+composition frame. Compiled one-way bindings in `5ca2570` resolve this observed
+failure without weakening mounting, retention or sizing assertions. Intermediate
+commits add failure diagnostics and correct the probe's width-readiness check.
+The final native receipt records hashes of four build assemblies. Both source
+checkouts and the pin are clean; all foundation jobs are terminal. NuGet
+vulnerability metadata was unavailable during restore; warning exceptions are
+not expanded. Five diagnostics are in unchanged Audio/Models/Textures methods
+within the edited files (empty catches, concrete collection return type, token
+parameter order and existing asynchronous clearing); none concerns this layout
+extraction. These remain part of the quality milestone.
+
+Actual AWE interaction, keyboard/pointer and DPI checks, full publishes and wider
+migration/release gates remain open. The gallery is component evidence, not a
+claim of complete consumer parity. Bethesda's delivered validator `95913d4` awaits
+its Python launcher repair (bounded output and Windows descendant-pipe timeout)
+before integration; the two assigned Python paths remain reserved for the peer.
+No repeat of its full C# suite was requested for that Python-only change.
+
+## Previous checkpoint: cancellable map exports and executable capability reporting
 
 Shared `d11e45e57dfe1650d452c42f9e2f37734277395e` adds
 `Core/Operations/CapabilityReportWriter.cs`. It snapshots only executable

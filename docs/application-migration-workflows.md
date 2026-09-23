@@ -17,11 +17,14 @@ or poster helper. See the [BYOC contract and failure policy](architecture/shared
 
 **Current implementation increment:** Shared main `2bf34cb` connects common native
 track controls to actual Windows selection and retained decoded bridge replacement;
-`eb7a892` adds focused native lifecycle checks. The follow-up gallery build at
-`2c73648` passes with 39 warnings and zero errors. Six actual Windows catalog and
-selection checks pass; decoded replacement exposes a paused-position restoration
-bug. AWE pin adoption remains pending that repair. The bounded independent PCM
-cursor for shared waveforms is also in progress. Current source and active file
+`eb7a892` adds focused native lifecycle checks. The current gallery build at
+`76616e6` passes with 39 warnings and zero errors. Six actual Windows catalog and
+selection checks pass; decoded opening/playback succeeds, but unknown-duration
+track replacement remains unavailable. Windows requires a duration for native
+seeking, so Shared now refuses that replacement before retiring the current player.
+The full probe remains incomplete; AWE pin adoption remains pending integration.
+The bounded independent PCM cursor is committed at `5b7b7c0`; all seven focused
+tests pass at `a58bf69`. Consumer waveform factories remain unfinished. Current source and active file
 details are in the main Shared checkout and [WORKING-STATE.md](../WORKING-STATE.md).
 
 **Previous verified increment:** Shared runtime fallback and alternate-track

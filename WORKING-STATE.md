@@ -26,28 +26,37 @@ milestones and acceptance requirements remain active.
 
 ## Active work: runtime codec fallback and track selection
 
-The current implementation increment is visible in this main checkout: WinUI/Playback/
-NativeMediaSession, NativeMediaPreview, NativeMediaTrackSelector, the native track
-catalog helpers, PreparedMediaInput and NativeDecodedPresentation; common strings;
-and focused ownership/native gallery checks. Track changes now connect the shared
-control to actual native selections and retained decoded sessions. Runtime is
-committed at `2bf34cb`; focused gallery checks at `eb7a892`, with cleanup and
-sample-observation fixes at `2c73648`. TrackSelectionGalleryBuild03 passes at
-`2c73648` with 39 warnings and zero errors. TrackSelectionNative02 passes the six
-Windows catalog/selection checks and opens the decoded catalog, but fails paused
-position restoration after decoded track replacement. The window closes normally;
-the decoder is released once with no calls after disposal. This is an open bug,
-not complete native acceptance. AWE remains at the verified pin below until repair.
+The current runtime is committed in main at `76616e6`; TrackSelectionGalleryBuild06
+passes with 39 existing/dependency warnings and zero errors. Native track controls
+and retained decoded sessions are implemented, but full decoded track-replacement
+acceptance remains open. TrackSelectionNative04 passes six Windows catalog/selection
+checks and opens/plays the decoded catalog. The unknown-duration fixture then
+correctly refuses track replacement before retiring its player. It closes normally,
+with one decoder disposal and no calls after disposal; this is not a full probe pass.
+
+The actual constraint is now identified: Windows requires an assigned Duration for
+MediaStreamSource seeking. Decoder replay support alone is insufficient. Shared
+no longer advertises native seeking, track replacement or scale re-presentation
+without that range; unknown duration stays unknown. Establishing trustworthy duration
+and preserving the native position for these inputs remain implementation work.
+The muted-initialization experiment at `79bb6e0` did not solve the constraint and
+was removed by `48705c1`. The StartTime experiment also clipped the timeline and
+was not adopted. [Microsoft's duration contract](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsource.duration).
+
+The independent PCM cursor is committed at `5b7b7c0`. All seven focused tests pass
+at `a58bf69` (DecodedAudioCursorBuild01/Tests01), including stereo timing gaps,
+preroll/overlap, unknown duration, quantized timestamps, bounded output and ordered
+cancellation/disposal. It retains one sample. Native compressed-audio cursors and
+consumer waveform factories remain separate unfinished integrations.
 
 Active source files in this main checkout:
 
-- `src/Slfx77.Multitool.WinUI/Playback/DecodedMediaStreamSource.cs`: readiness for
-  leading timestamp gaps and both selected tracks.
-- `src/Slfx77.Multitool.WinUI/Playback/NativeDecodedSeekCoordinator.cs` and
-  `NativeMediaSession.cs`: paused replacement investigation; the first native Play
-  must not depend on a seek that Windows has not started yet.
+- `src/Slfx77.Multitool.WinUI/Playback/DecodedMediaStreamSource.cs`: native seek
+  admission plus readiness for leading gaps and both selected tracks.
+- `src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs`: track/resize admission
+  before retirement, retaining the current player when position cannot be preserved.
 - `src/Slfx77.Multitool.Media/Playback/DecodedMediaAudioSource.cs`: bounded,
-  independent PCM cursor for waveform preparation, with focused tests in progress.
+  independent PCM cursor for waveform preparation; its seven tests now pass.
 - `tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs`:
   focused native replacement check and explicitly non-acceptance startup diagnostic.
 
@@ -59,13 +68,14 @@ Changing audio clears an unrelated waveform. Unsupported Windows alternate
 selection across providers still needs a verified identity mapping; no per-kind
 Windows index is treated as an FFmpeg stream index.
 
-Next acceptance: repair paused replacement, run the focused track-selection route and Core
-NativeDecodedPresentationTests, then adopt the exact Shared pin in AWE main and
+Next acceptance: establish native seek ranges without inventing a duration, validate
+paused replacement on known-duration sources and the original unknown-duration
+fixture, and run Core NativeDecodedPresentationTests; then adopt the exact Shared pin in AWE main and
 build that consumer. The tiny native/decoded fixtures and observational main-folder
 runners are under TestOutput/archive-waveform-20260914. No new worktree or backup.
 
 **Main checkouts are the active implementation and review locations.** Shared
-last built runtime on main is 2c73648ee2d77aeb1139bfc454c096a31e4ff787 at
+last built runtime on main is 76616e609c0c4057d59c5cc59d0c15144fb09706 at
 C:/dev/Multitool/Multitool.Shared. AWE main is
 c0d6cebbe73cccd7b98cc1a578c840671d79428b at C:/dev/Multitool/AweMultitool,
 with exact Shared pin 95ded32e4dd6037874de1eb66d119a1ce3041800. AWE and its

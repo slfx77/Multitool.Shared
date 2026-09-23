@@ -1,15 +1,22 @@
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Core.Localization;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
+using Windows.Foundation;
 using Windows.Media.Playback;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns prepared native playback while one existing stock preview borrows its current player.</summary>
-/// <remarks>Call public methods on the preview's dispatcher thread. The session does not own or dispose the preview.</remarks>
+/// <remarks>Call public methods on the preview's dispatcher thread. The session does not own or dispose the preview.
+/// A decoded session presented through <see cref="PresentDecodedAsync" /> is owned here and wrapped in a new bridge,
+/// and therefore a new player, whenever the preview's whole-scale fit changes; observe <see cref="PlayerReplaced" />.</remarks>
 public sealed class NativeMediaSession : IAsyncDisposable
 {
+    private const long DefaultMaximumBufferedBytes = 128L * 1024 * 1024;
+    private static readonly TimeSpan RepresentDebounce = TimeSpan.FromMilliseconds(150);
     private readonly NativeMediaPreview _preview;
     private readonly OwnedPreparation<PreparedMediaInput> _preparation = new();
     private readonly NativeMediaRetirements _retired = new();
@@ -17,8 +24,14 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private MediaPlayer? _player;
     private NativeWaveformPreparation? _waveform;
     private NativeDecodedSeekCoordinator? _seekCommands;
+    private NativeDecodedPresentation? _decoded;
+    private DispatcherQueueTimer? _representTimer;
+    private Action? _cancelRestore;
     private CancellationTokenRegistration _sourceRetirement;
     private long _version;
+    private bool _presentationObserved;
+    private bool _replanOnArrange;
+    private bool _representing;
     private bool _disposed;
     private Task? _shutdown;
 
@@ -31,10 +44,20 @@ public sealed class NativeMediaSession : IAsyncDisposable
     }
 
     /// <summary>The borrowed current player, or null during preparation and after clearing.</summary>
+    /// <remarks>Re-read after <see cref="PlayerReplaced" />: a decoded presentation replaces its player without any call from the consumer.</remarks>
     public MediaPlayer? Player => _player;
+
+    /// <summary>The whole factor at which the current decoded presentation enlarges stored frames, or 1 for any other source.</summary>
+    public int PresentationScale => _decoded?.Scale ?? 1;
 
     /// <summary>Reports native failure on the owning dispatcher only while the originating player is current.</summary>
     public event EventHandler<string>? Failed;
+
+    /// <summary>Raised on the dispatcher after a new player has been adopted, including a decoded session re-presented at another scale.</summary>
+    /// <remarks>Raised for every adoption, so a plain <see cref="ReplaceAsync" /> caller sees it once per replacement. A
+    /// re-presentation raises it before restoring the captured position and Play intent on the new player.
+    /// Subscriber failures are reported without retiring the adopted player; remaining current subscribers still run.</remarks>
+    public event EventHandler? PlayerReplaced;
 
     /// <summary>Requests playback, retaining that intent across a pending custom-codec seek.</summary>
     /// <remarks>Programmatic callers use this method instead of the borrowed player's Play when seek coordination is required.</remarks>
@@ -81,41 +104,86 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="autoPlay">Starts only if the same presentation has remained active throughout preparation.</param>
     /// <param name="cancellationToken">The exact selected-source lifetime.</param>
     /// <returns>Completes after adoption or after canceled/stale result disposal; cancellation alone is not an error.</returns>
-    /// <remarks>A same-selection preparation may finish paused after departure. Returning never restores autoplay.</remarks>
+    /// <remarks>A same-selection preparation may finish paused after departure. Returning never restores autoplay.
+    /// Any decoded session presented through <see cref="PresentDecodedAsync" /> is disposed by this replacement.</remarks>
     public async Task ReplaceAsync(Func<CancellationToken, Task<PreparedMediaInput>> prepare, bool autoPlay = false,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(prepare);
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        var version = ++_version;
-        _sourceRetirement.Dispose();
-        _sourceRetirement = cancellationToken.Register(() => _preview.DispatcherQueue.TryEnqueue(() =>
-            _ = ClearCancelledSourceAsync(version)));
-        var presentationVersion = _preview.PresentationVersion;
-        var wasActive = _preview.IsPresentationActive;
-        Exception? failure = null;
-        Task retirement;
-        try { _preparation.Cancel(); }
-        catch (Exception ex) { failure = ex; }
-        finally { retirement = RetireCurrentAsync(); }
-        try { await retirement; }
-        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
-        finally { _retired.RemoveSuccessful(retirement); }
-        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-        if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return;
-        Exception? activationFailure = null;
-        var adopted = await _preparation.RunAsync(prepare, input =>
+        await ReplaceCoreAsync(prepare, autoPlay, retainDecoded: false, cancellationToken);
+    }
+
+    /// <summary>Presents an owned decoded session, enlarging its frames to the preview's whole-pixel fit and re-presenting after a resize.</summary>
+    /// <param name="prepare">Returns the exclusively owned session, aligned at its TimelineOrigin with no samples consumed.
+    /// Ownership transfers to this owner as soon as the factory returns; a failed factory keeps its own resources.</param>
+    /// <param name="options">Buffering, enlargement and looping policy for this presentation.</param>
+    /// <param name="autoPlay">Starts only if the same presentation has remained active throughout preparation.</param>
+    /// <param name="cancellationToken">The exact selected-source lifetime; cancellation retires the session.</param>
+    /// <returns>Completes after adoption or after canceled/stale result disposal; cancellation alone is not an error.</returns>
+    /// <remarks>
+    /// The session is disposed on Clear, Replace, Dispose, cancellation and any failure after the factory returns, never
+    /// on a re-presentation. A re-presentation, debounced 150 ms after the pane size, display scale or Filtering toggle
+    /// changes the whole scale, seeks the same session back to its origin, wraps it in a new bridge and player, raises
+    /// <see cref="PlayerReplaced" />, then restores the captured position and Play intent once the new source has opened.
+    /// A session whose <see cref="DecodedMediaDescription.SeekKind" /> is None cannot be realigned and keeps its first
+    /// bridge for good. Looping follows <see cref="VideoPresentationOptions.Loop" /> on every player this presentation
+    /// creates. The host sets <see cref="NativeMediaPreview.ShowFilteringToggle" /> so the preview offers the Filtering
+    /// toggle; nothing else in the preview knows that decoded video is being presented.
+    /// </remarks>
+    public async Task PresentDecodedAsync(Func<CancellationToken, Task<IDecodedMediaSession>> prepare,
+        VideoPresentationOptions options, bool autoPlay = false, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(prepare);
+        ArgumentNullException.ThrowIfNull(options);
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        options.Validate();
+        NativeDecodedPresentation? presentation = null;
+        try
         {
-            // Ordinary failure throws and leaves input with preparation. Failed native retirement instead
-            // transfers input to our retained failure entry, then reports after this callback returns normally.
-            activationFailure = Activate(input, autoPlay && wasActive && _preview.IsPresentationActive &&
-                presentationVersion == _preview.PresentationVersion);
-        }, cancellationToken);
-        if (activationFailure is not null)
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(activationFailure).Throw();
-        if (adopted && !_disposed && version == _version && !cancellationToken.IsCancellationRequested)
-            StartWaveform(version, cancellationToken);
+            await ReplaceCoreAsync(async token =>
+            {
+                var session = await prepare(token)
+                    ?? throw new InvalidOperationException("Decoded preparation returned a null session.");
+                // Ownership transfers here: every exit below either presents the session or disposes it.
+                if (token.IsCancellationRequested || _disposed)
+                {
+                    await ReleaseUnadoptedSessionAsync(session);
+                    throw new OperationCanceledException(token);
+                }
+                try { presentation = new NativeDecodedPresentation(session, options, SelectedVideoFormat(session), cancellationToken); }
+                catch (Exception failure)
+                {
+                    try { await ReleaseUnadoptedSessionAsync(session); }
+                    catch (Exception retirement) { throw new AggregateException(failure, retirement); }
+                    throw;
+                }
+                _decoded = presentation;
+                try
+                {
+                    var plan = presentation.Plan = PlanInitial(presentation);
+                    var (samples, bytes) = BridgeBudget(session, plan, options.MaximumBufferedSamples);
+                    return await CreateDecodedInputAsync(presentation, samples, bytes, plan?.Scale ?? 1);
+                }
+                catch (Exception failure)
+                {
+                    try { await RetireFailedPresentationAsync(presentation); }
+                    catch (Exception retirement) { throw new AggregateException(failure, retirement); }
+                    throw;
+                }
+            }, autoPlay, retainDecoded: false, cancellationToken);
+        }
+        catch (Exception failure)
+        {
+            Exception? retirement = null;
+            try { await RetireFailedPresentationAsync(presentation); }
+            catch (Exception error) { retirement = error; }
+            if (retirement is null) throw;
+            throw new AggregateException(failure, retirement);
+        }
+        EvaluatePresentation();
     }
 
     /// <summary>Cancels pending preparation and detaches playback before releasing its input and source owners.</summary>
@@ -140,18 +208,100 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _version++;
         _sourceRetirement.Dispose();
         TrackRetirement();
+        DisposeRepresentTimer();
         _shutdown = ShutdownAsync();
         return new ValueTask(_shutdown);
+    }
+
+    /// <summary>Retires the current source, prepares the next input and adopts it while its request is still current.</summary>
+    /// <param name="prepare">Returns an independently owned input on the preview's dispatcher context.</param>
+    /// <param name="autoPlay">Starts only if the same presentation has remained active throughout preparation.</param>
+    /// <param name="retainDecoded">True keeps the owned decoded presentation alive for the next bridge; false disposes it
+    /// after the current bridge has drained.</param>
+    /// <param name="cancellationToken">The selected-source lifetime this input belongs to.</param>
+    /// <returns>True when the input was adopted and is still current, after <see cref="PlayerReplaced" /> was raised.</returns>
+    private async Task<bool> ReplaceCoreAsync(Func<CancellationToken, Task<PreparedMediaInput>> prepare, bool autoPlay,
+        bool retainDecoded, CancellationToken cancellationToken)
+    {
+        var version = ++_version;
+        _sourceRetirement.Dispose();
+        _sourceRetirement = cancellationToken.Register(() => _preview.DispatcherQueue.TryEnqueue(() =>
+            _ = ClearCancelledSourceAsync(version)));
+        var presentationVersion = _preview.PresentationVersion;
+        var wasActive = _preview.IsPresentationActive;
+        Exception? failure = null;
+        Task retirement;
+        try { _preparation.Cancel(); }
+        catch (Exception ex) { failure = ex; }
+        finally { retirement = RetireCurrentAsync(retainDecoded); }
+        try { await retirement; }
+        catch (Exception ex) { failure = Combine(failure, ex); }
+        finally { _retired.RemoveSuccessful(retirement); }
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
+        Exception? activationFailure = null;
+        var adopted = await _preparation.RunAsync(prepare, input =>
+        {
+            // Ordinary failure throws and leaves input with preparation. Failed native retirement instead
+            // transfers input to our retained failure entry, then reports after this callback returns normally.
+            activationFailure = Activate(input, autoPlay && wasActive && _preview.IsPresentationActive &&
+                presentationVersion == _preview.PresentationVersion);
+        }, cancellationToken);
+        if (activationFailure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(activationFailure).Throw();
+        if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
+        StartWaveform(version, cancellationToken);
+        NativePlayerReplacementNotification.Publish(PlayerReplaced, this,
+            () => !_disposed && version == _version && !cancellationToken.IsCancellationRequested,
+            error => Failed?.Invoke(this, error.Message));
+        return !_disposed && version == _version && !cancellationToken.IsCancellationRequested;
+    }
+
+    /// <summary>Registers input ownership before a new bridge can be adopted or retired as a stale preparation.</summary>
+    /// <param name="presentation">The retained decoded parent.</param>
+    /// <param name="samples">The bridge's bounded sample count.</param>
+    /// <param name="bytes">Its combined decoded/native byte budget.</param>
+    /// <param name="scale">The positive whole video enlargement.</param>
+    /// <returns>A prepared input whose actual disposal is observed by its decoded parent.</returns>
+    private static async Task<PreparedMediaInput> CreateDecodedInputAsync(NativeDecodedPresentation presentation, int samples, long bytes, int scale)
+    {
+        var input = PreparedMediaInput.FromDecoded(presentation.Session, samples, bytes, scale, ownsSession: false);
+        try
+        {
+            presentation.TrackRetirement(() => input.Retirement);
+            return input;
+        }
+        catch (Exception failure)
+        {
+            try { await input.DisposeAsync(); }
+            catch (Exception retirement) { throw new AggregateException(failure, retirement); }
+            throw;
+        }
+    }
+
+    /// <summary>Retains an unadopted decoder when its own cleanup fails, including cancellation and invalid metadata.</summary>
+    /// <param name="session">The session transferred by the consumer factory before a presentation could be established.</param>
+    /// <returns>Completion after safe release, or the retained disposal failure.</returns>
+    private async Task ReleaseUnadoptedSessionAsync(IDecodedMediaSession session)
+    {
+        try { await session.DisposeAsync(); }
+        catch (Exception failure)
+        {
+            _retired.AddFailed(failure, session);
+            throw;
+        }
     }
 
     /// <summary>Creates the native player with failure observation in place before assigning its source.</summary>
     private AggregateException? Activate(PreparedMediaInput input, bool autoPlay)
     {
         var player = new MediaPlayer();
+        var presentation = input.DecodedStream is not null ? _decoded : null;
         try
         {
             player.AutoPlay = false;
             player.Volume = _preview.Volume;
+            player.IsLoopingEnabled = presentation?.Options.Loop ?? false;
             player.MediaFailed += OnMediaFailed;
             _player = player;
             if (input.DecodedStream is { } decoded)
@@ -162,6 +312,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
             player.Source = input.Source;
             _preview.SetPlayer(player);
+            _preview.ApplyVideoPresentation(presentation?.Plan);
+            if (presentation is { Format: not null }) ObservePresentation();
             if (autoPlay) Play();
             _input = input;
             return null;
@@ -175,16 +327,21 @@ public sealed class NativeMediaSession : IAsyncDisposable
             Exception? retirementFailure = null;
             try { commands?.Dispose(); }
             catch (Exception error) { retirementFailure = error; }
+            try { _preview.ApplyVideoPresentation(null); }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { _preview.SetPlayer(null); }
-            catch (Exception error) { retirementFailure = retirementFailure is null ? error : new AggregateException(retirementFailure, error); }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             try { ReleasePlayer(player); }
-            catch (Exception error)
-            {
-                retirementFailure = retirementFailure is null ? error : new AggregateException(retirementFailure, error);
-            }
+            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
             if (retirementFailure is null) throw;
             var failure = new AggregateException(activationFailure, retirementFailure);
-            _retired.AddFailed(failure, (player, input, commands));
+            // The player could not be released, so its bridge may still read: the session is retained with it, never disposed.
+            if (presentation is not null && ReferenceEquals(_decoded, presentation))
+            {
+                _decoded = null;
+                StopObservingPresentation();
+            }
+            _retired.AddFailed(failure, (player, input, commands, presentation));
             return failure;
         }
     }
@@ -203,6 +360,280 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _ = ObserveWaveformAsync(waveform, player, version);
         }
         catch (Exception error) { _preview.AudioWaveform.SetFailure(error.Message); }
+    }
+
+    /// <summary>The selected video track's geometry, or null for a session that presents audio alone.</summary>
+    private static DecodedVideoFormat? SelectedVideoFormat(IDecodedMediaSession session)
+    {
+        if (session.Selection.VideoTrackId is not { } id) return null;
+        return session.Description.Tracks.SingleOrDefault(track => track.Id == id && track.Kind == DecodedMediaKind.Video)?.Video;
+    }
+
+    /// <summary>The selected audio track's format, or null for a session that presents video alone.</summary>
+    private static DecodedAudioFormat? SelectedAudioFormat(IDecodedMediaSession session)
+    {
+        if (session.Selection.AudioTrackId is not { } id) return null;
+        return session.Description.Tracks.SingleOrDefault(track => track.Id == id && track.Kind == DecodedMediaKind.Audio)?.Audio;
+    }
+
+    /// <summary>The bridge budget that keeps the video track at its planned samples and bytes beside any selected audio.</summary>
+    /// <param name="session">The session the bridge will present.</param>
+    /// <param name="plan">The video plan, or null for audio alone.</param>
+    /// <param name="videoSamples">The consumer's sample count, which the plan's budget was computed for.</param>
+    /// <returns>The sample count and byte budget to hand <see cref="PreparedMediaInput.FromDecoded" />.</returns>
+    /// <remarks>The bridge carves a selected audio track's reservations out of one combined budget, so the planned
+    /// zero-slack budget alone would leave the video track short of its samples and, for a tiny frame, unable to hold one.</remarks>
+    private static (int Samples, long Bytes) BridgeBudget(IDecodedMediaSession session, VideoPresentationPlan? plan, int videoSamples)
+    {
+        var bytes = plan?.MaximumBufferedBytes ?? DefaultMaximumBufferedBytes;
+        if (plan is null || SelectedAudioFormat(session) is not { } audio) return (videoSamples, bytes);
+        var (audioSamples, audioBytes) = DecodedMediaStreamSource.AudioAllowance(audio, videoSamples);
+        return (checked(videoSamples + audioSamples), checked(bytes + audioBytes));
+    }
+
+    /// <summary>Plans the first bridge, staying at the stored scale until the stock transport has been measured.</summary>
+    /// <remarks>Before the transport has a height the video row is overestimated; a guessed whole scale would only be
+    /// re-presented, so the first bridge is planned as if filtering were on and <see cref="EvaluatePresentation" />
+    /// re-presents once, without the debounce, when the arranged template reports the real row.</remarks>
+    private VideoPresentationPlan? PlanInitial(NativeDecodedPresentation presentation)
+    {
+        _replanOnArrange = false;
+        if (presentation.Format is not { } format) return null;
+        if (_preview.IsTransportMeasured) return _preview.PlanVideoPresentation(format, presentation.Options);
+        _replanOnArrange = true;
+        // Planned as if filtering were on: scale 1, no presenter box, the zero-slack budget for one stored copy.
+        return VideoPresentationPlanner.Plan(format, 0, 0, 1, true, presentation.Options);
+    }
+
+    /// <summary>Subscribes once to the preview's coalesced fit notifications for the current decoded presentation.</summary>
+    private void ObservePresentation()
+    {
+        if (_presentationObserved) return;
+        _presentationObserved = true;
+        _preview.VideoPresentationChanged += OnVideoPresentationChanged;
+    }
+
+    /// <summary>Stops the pending re-presentation and unsubscribes from fit notifications.</summary>
+    private void StopObservingPresentation()
+    {
+        _replanOnArrange = false;
+        _representTimer?.Stop();
+        if (!_presentationObserved) return;
+        _presentationObserved = false;
+        _preview.VideoPresentationChanged -= OnVideoPresentationChanged;
+    }
+
+    /// <summary>Re-plans on the preview's coalesced notification.</summary>
+    private void OnVideoPresentationChanged(object? sender, EventArgs args) => EvaluatePresentation();
+
+    /// <summary>Re-plans against the preview's latest size and scale, re-presenting only when the whole scale changes.</summary>
+    /// <remarks>An unchanged scale keeps the bridge: only the presenter box follows the plan, so a resize that merely
+    /// re-centers the video, or a display-scale move at the same factor, never touches the player. A departed pane is
+    /// left alone; its reactivation raises the notification that re-plans it. A session that cannot seek keeps its
+    /// first bridge, because a re-presentation must realign it to the origin and that seek would be refused.</remarks>
+    private void EvaluatePresentation()
+    {
+        if (_disposed || _representing || _player is null || _decoded is not { Format: { } format } decoded) return;
+        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
+        if (decoded.Session.Description.SeekKind == DecodedMediaSeekKind.None) return;
+        var plan = _preview.PlanVideoPresentation(format, decoded.Options);
+        if (plan.Scale == decoded.Scale)
+        {
+            if (plan != decoded.Plan)
+            {
+                decoded.Plan = plan;
+                _preview.ApplyVideoPresentation(plan);
+            }
+            _replanOnArrange = false;
+            return;
+        }
+        if (_replanOnArrange)
+        {
+            // The first measured layout is not a resize burst: present at the fit now.
+            _replanOnArrange = false;
+            _representTimer?.Stop();
+            _ = RepresentAsync();
+            return;
+        }
+        var timer = _representTimer ??= CreateRepresentTimer();
+        timer.Stop();
+        timer.Start();
+    }
+
+    /// <summary>Creates the single-shot debounce that turns a burst of resizes into one re-presentation.</summary>
+    private DispatcherQueueTimer CreateRepresentTimer()
+    {
+        var timer = _preview.DispatcherQueue.CreateTimer();
+        timer.Interval = RepresentDebounce;
+        timer.IsRepeating = false;
+        timer.Tick += OnRepresentDue;
+        return timer;
+    }
+
+    /// <summary>Re-presents once the debounce elapses, ignoring a timer this session no longer owns.</summary>
+    private void OnRepresentDue(DispatcherQueueTimer sender, object args)
+    {
+        if (_disposed || !ReferenceEquals(sender, _representTimer)) return;
+        _ = RepresentAsync();
+    }
+
+    /// <summary>Stops and detaches the debounce timer for good.</summary>
+    private void DisposeRepresentTimer()
+    {
+        if (_representTimer is not { } timer) return;
+        _representTimer = null;
+        timer.Stop();
+        timer.Tick -= OnRepresentDue;
+    }
+
+    /// <summary>Wraps the retained session in a new bridge at the latest whole-scale fit, restoring position and Play intent.</summary>
+    /// <remarks>The old bridge drains before the origin seek: ReplaceCoreAsync awaits its retirement before the factory runs,
+    /// so the new bridge's first zero Starting, which skips the seek, finds the session exactly at its origin.</remarks>
+    private async Task RepresentAsync()
+    {
+        if (_disposed || _representing || _player is not { } player || _decoded is not { Format: { } format } decoded) return;
+        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
+        if (decoded.Session.Description.SeekKind == DecodedMediaSeekKind.None) return;
+        var plan = _preview.PlanVideoPresentation(format, decoded.Options);
+        if (plan.Scale == decoded.Scale)
+        {
+            EvaluatePresentation();
+            return;
+        }
+        var presentationVersion = _preview.PresentationVersion;
+        TimeSpan position;
+        bool resume;
+        try
+        {
+            position = player.PlaybackSession.Position;
+            resume = _seekCommands?.IsPlayIntended == true;
+        }
+        catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException)
+        {
+            position = TimeSpan.Zero;
+            resume = false;
+        }
+        if (position < TimeSpan.Zero) position = TimeSpan.Zero;
+        if (decoded.Session.Description.Duration is { } duration && position > duration) position = duration;
+        var samples = decoded.Options.MaximumBufferedSamples;
+        _representing = true;
+        try
+        {
+            var adopted = await ReplaceCoreAsync(async token =>
+            {
+                var session = decoded.Session;
+                await session.SeekAsync(new DecodedMediaSeekRequest(session.Description.TimelineOrigin, session.Selection), token);
+                decoded.Plan = plan;
+                var (bridgeSamples, bridgeBytes) = BridgeBudget(session, plan, samples);
+                return await CreateDecodedInputAsync(decoded, bridgeSamples, bridgeBytes, plan.Scale);
+            }, autoPlay: false, retainDecoded: true, decoded.SourceLifetime);
+            if (!adopted || _disposed || !ReferenceEquals(_decoded, decoded) || _player is not { } replacement) return;
+            RestoreWhenOpened(replacement, position, resume, presentationVersion);
+        }
+        catch (OperationCanceledException) when (_disposed || decoded.SourceLifetime.IsCancellationRequested || !ReferenceEquals(_decoded, decoded)) { }
+        catch (Exception failure)
+        {
+            Exception? retirement = null;
+            try { await RetireFailedPresentationAsync(decoded); }
+            catch (Exception error) { retirement = error; }
+            if (!_disposed) Failed?.Invoke(this, (retirement is null ? failure : new AggregateException(failure, retirement)).Message);
+        }
+        finally
+        {
+            _representing = false;
+            EvaluatePresentation();
+        }
+    }
+
+    /// <summary>Restores the captured position and Play intent once the replacement player has opened its source.</summary>
+    /// <param name="player">The adopted replacement player.</param>
+    /// <param name="position">The elapsed position captured from the retired player, already clamped.</param>
+    /// <param name="resume">Whether playback was running or Play was retained when the old player retired.</param>
+    /// <param name="presentationVersion">The active pane epoch captured before retiring the old player.</param>
+    /// <remarks>A seek is refused until the source has opened (CanSeek reads false before MediaOpened), while Play alone is
+    /// accepted early. The restore therefore waits for MediaOpened, or for the first playback state past Opening, and
+    /// re-checks both after subscribing so an opening that completed in between is not missed.</remarks>
+    private void RestoreWhenOpened(MediaPlayer player, TimeSpan position, bool resume, long presentationVersion)
+    {
+        if (!CanRestorePresentation(player, presentationVersion)) return;
+        if (position <= TimeSpan.Zero)
+        {
+            if (resume) Play();
+            return;
+        }
+        var session = player.PlaybackSession;
+        var restored = false;
+        Action? cleanup = null;
+        TypedEventHandler<MediaPlayer, object>? opened = null;
+        TypedEventHandler<MediaPlaybackSession, object>? stateChanged = null;
+        /// <summary>Detaches this exact pending restore from native opening events once.</summary>
+        void Detach()
+        {
+            if (restored) return;
+            restored = true;
+            if (ReferenceEquals(_cancelRestore, cleanup)) _cancelRestore = null;
+            try
+            {
+                if (opened is not null) player.MediaOpened -= opened;
+                if (stateChanged is not null) session.PlaybackStateChanged -= stateChanged;
+            }
+            catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException) { }
+        }
+        /// <summary>Restores playback only after event retirement and a fresh presentation-epoch check.</summary>
+        void Restore()
+        {
+            if (restored) return;
+            Detach();
+            if (!CanRestorePresentation(player, presentationVersion)) return;
+            try { Seek(position, resume); }
+            catch (Exception error) { Failed?.Invoke(this, error.Message); }
+        }
+        opened = (sender, args) => _preview.DispatcherQueue.TryEnqueue(Restore);
+        stateChanged = (sender, args) =>
+        {
+            if (IsOpened(sender)) _preview.DispatcherQueue.TryEnqueue(Restore);
+        };
+        CancelPendingRestore();
+        cleanup = Detach;
+        _cancelRestore = cleanup;
+        player.MediaOpened += opened;
+        session.PlaybackStateChanged += stateChanged;
+        // Re-check after subscribing: an opening that completed before either subscription raises nothing further.
+        if (IsOpened(session)) Restore();
+    }
+
+    /// <summary>Detaches a pending opening callback before its player is released or replaced.</summary>
+    private void CancelPendingRestore()
+    {
+        var cancel = _cancelRestore;
+        _cancelRestore = null;
+        cancel?.Invoke();
+    }
+
+    /// <summary>Rejects captured playback restoration after retirement or any departure, including departure and return.</summary>
+    /// <param name="player">The exact replacement player that owns the pending restore.</param>
+    /// <param name="presentationVersion">The pane epoch captured before asynchronous re-presentation.</param>
+    /// <returns>Whether this same player and uninterrupted active presentation still own the restore.</returns>
+    private bool CanRestorePresentation(MediaPlayer player, long presentationVersion) =>
+        !_disposed && ReferenceEquals(player, _player) && _preview.IsPresentationActive
+        && _preview.PresentationVersion == presentationVersion;
+
+    /// <summary>Whether a playback session has opened its source, by either signal Windows exposes for it.</summary>
+    private static bool IsOpened(MediaPlaybackSession session)
+    {
+        try { return session.CanSeek || session.PlaybackState is not (MediaPlaybackState.None or MediaPlaybackState.Opening); }
+        catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException) { return false; }
+    }
+
+    /// <summary>Disposes a presentation whose bridge never reached the player or failed after it; a retained failure keeps its own.</summary>
+    /// <param name="presentation">The presentation created by the failed operation, or null when it never got that far.</param>
+    private async Task RetireFailedPresentationAsync(NativeDecodedPresentation? presentation)
+    {
+        if (presentation is null || !ReferenceEquals(_decoded, presentation)) return;
+        // Includes partially or fully adopted player/input ownership, and retains every owner if cleanup fails.
+        var retirement = RetireCurrentAsync(retainDecoded: false);
+        try { await retirement; }
+        finally { _retired.RemoveSuccessful(retirement); }
     }
 
     /// <summary>Rejects native errors from any retired player before publishing them on the UI thread.</summary>
@@ -256,35 +687,59 @@ public sealed class NativeMediaSession : IAsyncDisposable
     }
 
     /// <summary>Detaches the borrowed player immediately and returns the remaining resource cleanup.</summary>
-    private Task RetireCurrentAsync()
+    /// <param name="retainDecoded">True keeps the owned decoded presentation for the next bridge; false disposes it once
+    /// the current bridge's input release has completed, so the decoder is never released under a draining bridge.</param>
+    private Task RetireCurrentAsync(bool retainDecoded)
     {
         var player = _player;
         var input = _input;
         var waveform = _waveform;
         var commands = _seekCommands;
+        var presentation = _decoded;
+        var decoded = retainDecoded ? null : presentation;
         _player = null;
         _input = null;
         _waveform = null;
         _seekCommands = null;
         Exception? failure = null;
+        try { CancelPendingRestore(); }
+        catch (Exception error) { failure = error; }
         try { input?.DecodedStream?.AttachPresentation(null); }
-        catch (Exception ex) { failure = ex; }
+        catch (Exception ex) { failure = Combine(failure, ex); }
         try { commands?.Dispose(); }
-        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
+        catch (Exception ex) { failure = Combine(failure, ex); }
         try { _preview.SetPlayer(null); }
-        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
+        catch (Exception ex) { failure = Combine(failure, ex); }
+        if (decoded is not null)
+        {
+            _decoded = null;
+            StopObservingPresentation();
+            try { _preview.ApplyVideoPresentation(null); }
+            catch (Exception ex) { failure = Combine(failure, ex); }
+        }
         if (player is not null)
         {
             try { ReleasePlayer(player); }
-            catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
+            catch (Exception ex) { failure = Combine(failure, ex); }
         }
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure);
-        _retired.Add(cleanup, (player, input, waveform, commands));
+        if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
+        if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
+        _retired.Add(cleanup, (player, input, waveform, commands, decoded));
         return cleanup;
     }
 
+    /// <summary>Disposes the owned decoded session only after the bridge that read from it has released its input.</summary>
+    /// <param name="inputRelease">The bridge's input release, whose failure is preserved.</param>
+    /// <param name="decoded">The presentation that owns the session.</param>
+    private static async Task ReleaseDecodedAsync(Task inputRelease, NativeDecodedPresentation decoded)
+    {
+        await inputRelease;
+        await decoded.DisposeAsync();
+    }
+
     /// <summary>Starts cleanup before a public method returns, retaining its task for shutdown.</summary>
-    private void TrackRetirement() => _ = RetireCurrentAsync();
+    private void TrackRetirement() => _ = RetireCurrentAsync(retainDecoded: false);
 
     /// <summary>Releases the player before any prepared file can be deleted.</summary>
     private void ReleasePlayer(MediaPlayer player)
@@ -293,11 +748,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try { player.MediaFailed -= OnMediaFailed; }
         catch (Exception error) { failure = error; }
         try { player.Pause(); }
-        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+        catch (Exception error) { failure = Combine(failure, error); }
         try { player.Source = null; }
-        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+        catch (Exception error) { failure = Combine(failure, error); }
         try { player.Dispose(); }
-        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+        catch (Exception error) { failure = Combine(failure, error); }
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
@@ -338,6 +793,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var retirement = DrainRetirementsAsync();
         await Task.WhenAll(preparation, retirement);
     }
+
+    /// <summary>Preserves both failures when independent retirement steps fail.</summary>
+    private static Exception Combine(Exception? previous, Exception next) =>
+        previous is null ? next : new AggregateException(previous, next);
 
     /// <summary>Rejects calls that would mutate retained native controls from a foreign thread.</summary>
     private void VerifyAccess()

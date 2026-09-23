@@ -44,16 +44,31 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     /// <summary>The decoded bridge borrowed by the owning native session for coordinated seek commands.</summary>
     internal DecodedMediaStreamSource? DecodedStream { get; private init; }
 
+    /// <summary>The started disposal task, or null while this input may still be borrowed by native playback.</summary>
+    /// <remarks>Observing this task never starts disposal. Decoded parents register this dependency before
+    /// adoption so a failed stale-result cleanup cannot release the decoder that the bridge still uses.</remarks>
+    internal Task? Retirement
+    {
+        get { lock (_retirementGate) return _retirement; }
+    }
+
     /// <summary>Connects a custom decoded session to the existing native playback owner without transcoding a file.</summary>
     /// <param name="session">The owning decoder session aligned to its timeline origin with no consumed samples, transferred after successful native bridge creation.</param>
     /// <param name="maximumBufferedSamples">The maximum samples retained by the attached native bridge.</param>
-    /// <param name="maximumBufferedBytes">The maximum logical payload bytes charged to queued and native in-flight samples, excluding allocator overhead.</param>
+    /// <param name="maximumBufferedBytes">The maximum logical payload bytes charged to queued and native in-flight samples, excluding allocator overhead.
+    /// Each video sample is charged its stored bytes plus its enlarged native copy (<see cref="VideoPresentationFit.SampleBytes" />).</param>
+    /// <param name="presentationScale">The positive whole factor by which the bridge enlarges each stored frame, nearest-neighbor, before Windows sees it.</param>
+    /// <param name="ownsSession">Whether the bridge disposes the session on shutdown. False keeps the session alive for a
+    /// re-presentation through another bridge; the owner must seek it back to TimelineOrigin before adopting it again.</param>
     /// <returns>An input whose bridge closes native requests and drains decoding before releasing source prerequisites.</returns>
-    /// <remarks>The decoder session must own its source leases; do not attach dependent leases after the bridge as separately disposable owners. Failed native admission leaves session ownership with the caller.</remarks>
+    /// <remarks>The decoder session must own its source leases; do not attach dependent leases after the bridge as separately disposable owners.
+    /// For direct callers, failed native admission leaves session ownership with the caller. Through
+    /// <see cref="NativeMediaSession.PresentDecodedAsync" /> ownership instead transfers to the native session as soon as
+    /// the consumer's factory returns, and that owner disposes the session on every later failure.</remarks>
     public static PreparedMediaInput FromDecoded(IDecodedMediaSession session, int maximumBufferedSamples = 8,
-        long maximumBufferedBytes = 128L * 1024 * 1024)
+        long maximumBufferedBytes = 128L * 1024 * 1024, int presentationScale = 1, bool ownsSession = true)
     {
-        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes);
+        var bridge = DecodedMediaStreamSource.Create(session, maximumBufferedSamples, maximumBufferedBytes, presentationScale, ownsSession);
         return new PreparedMediaInput(bridge.Source, false, [bridge]) { DecodedStream = bridge };
     }
 

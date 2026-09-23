@@ -32,7 +32,26 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     private long _playIssuedSerial;
     private long _pausedRetrySerial;
     private int _playAttempts;
+    private bool _playRequested;
     private bool _disposed;
+
+    /// <summary>Whether playback is running, a Play has been requested but not yet answered, or a received Play is retained across an unfinished seek.</summary>
+    /// <remarks>A re-presentation reads this before retiring the player so it can restore the intent, not only the native
+    /// state, on the replacement. A Play issued while the source is still Opening or Buffering is intent the native state
+    /// cannot show yet; it is remembered until Pause, Stop, departure, failure, end, or a settled Paused clears it. The
+    /// native state is read outside the gate like every other native call here.</remarks>
+    internal bool IsPlayIntended
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (_disposed) return false;
+                if (_intent is not null || _playRequested) return true;
+            }
+            return _session.PlaybackState == MediaPlaybackState.Playing;
+        }
+    }
 
     /// <summary>Attaches command and source observation before a player receives its source.</summary>
     public NativeDecodedSeekCoordinator(DecodedMediaStreamSource source, MediaPlayer player,
@@ -68,6 +87,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     public void Play()
     {
         if (!_preview.IsPresentationActive) return;
+        lock (_gate) _playRequested = true;
         if (!HoldPlay()) _player.Play();
     }
 
@@ -187,6 +207,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("StockPlay-enter");
         try
         {
+            lock (_gate) _playRequested = true;
             if (_preview.IsPresentationActive && HoldPlay()) args.Handled = true;
         }
         catch (ObjectDisposedException) { args.Handled = true; }
@@ -378,6 +399,8 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         long retry = 0;
         lock (_gate)
         {
+            // A Paused that no seek or retained intent explains is the native answer to the last Play request.
+            if (!_disposed && playback == MediaPlaybackState.Paused && !_seekPending && _intent is null) _playRequested = false;
             if (!_disposed && _intent is { } intent && intent.Serial == _playIssuedSerial &&
                 !_seekPending && _completionObserved && _commandTarget is null &&
                 source is { IsReady: true } && source.Version == _sourceVersion &&
@@ -401,13 +424,15 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         if (retry != 0) QueuePlay(retry);
     }
 
-    /// <summary>Invalidates queued and retained Play without pretending the native seek itself has completed.</summary>
+    /// <summary>Invalidates queued, retained and requested Play without pretending the native seek itself has completed.</summary>
+    /// <remarks>Pause, stock Pause, Stop, departure and failure all arrive here, so each of them also clears the request.</remarks>
     private void CancelIntent()
     {
         lock (_gate)
         {
             _serial++;
             _intent = null;
+            _playRequested = false;
             _playIssuedSerial = 0;
             _pausedRetrySerial = 0;
             _playAttempts = 0;
@@ -442,6 +467,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("MediaEnded-enter");
         lock (_gate)
         {
+            _playRequested = false;
             if (!_seekPending && _commandTarget is null) CancelIntent();
         }
         TraceState("MediaEnded-result");
@@ -490,7 +516,7 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 $"version={_sourceVersion} target={_target.Ticks} commandTarget={_commandTarget?.Ticks} minimumVersion={_minimumVersion} " +
                 $"serial={_serial} pending={_seekPending} completed={_completionObserved} completionActual={_completionActual?.Ticks} " +
                 $"issuedCommand={_issuedCommand} issuedTarget={_issuedTarget.Ticks} standalone={_issuedStandalone} provisional={_provisionalCompletion} " +
-                $"playIssuedSerial={_playIssuedSerial} pausedRetrySerial={_pausedRetrySerial} playAttempts={_playAttempts} " +
+                $"playIssuedSerial={_playIssuedSerial} pausedRetrySerial={_pausedRetrySerial} playAttempts={_playAttempts} playRequested={_playRequested} " +
                 $"intentSerial={_intent?.Serial} intentTarget={_intent?.Target.Ticks} intentPresentation={_intent?.PresentationVersion} " +
                 $"disposed={_disposed} nativePosition={position?.Ticks} sourceVersion={source?.Version} " +
                 $"sourceRequested={source?.RequestedPosition.Ticks} sourceActual={source?.ActualPosition?.Ticks} " +

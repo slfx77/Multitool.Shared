@@ -16,6 +16,10 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// after a seek or closure without reporting Processed. They are never reused. Those deferred native copies,
 /// pool bucket rounding, decoder scratch space, object overhead and garbage-collection timing are outside
 /// the active-generation logical budget; it is not a hard process-memory limit.
+/// The declared native canvas is <see cref="PresentationScale" /> times the stored canvas on each axis: every frame
+/// is enlarged nearest-neighbor into its private sample, with the red/blue swap folded into that pass, so a
+/// pixel-perfect presenter has no fractional resampling left to do. A bridge that does not own its session (see
+/// <see cref="Create" />) leaves the session alive for the next bridge at the next scale.
 /// </remarks>
 public sealed class DecodedMediaStreamSource : IAsyncDisposable
 {
@@ -23,6 +27,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private const int MaximumPendingRequests = 16;
     private readonly object _gate = new();
     private readonly IDecodedMediaSession _session;
+    private readonly int _presentationScale;
+    private readonly bool _ownsSession;
     private readonly MediaStreamSource _stream;
     private readonly VideoStreamDescriptor? _video;
     private readonly AudioStreamDescriptor? _audio;
@@ -49,20 +55,24 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private MediaPlaybackSession? _presentation;
 
     /// <summary>Configures native descriptors for a session aligned at TimelineOrigin without transferring ownership on failure.</summary>
-    private DecodedMediaStreamSource(IDecodedMediaSession session, int maximumSamples, long maximumBytes)
+    private DecodedMediaStreamSource(IDecodedMediaSession session, int maximumSamples, long maximumBytes,
+        int presentationScale, bool ownsSession)
     {
         _session = session;
         Description = session.Description;
         Selection = session.Selection;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumSamples);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(presentationScale);
+        _presentationScale = presentationScale;
+        _ownsSession = ownsSession;
         _videoFormat = SelectedTrack(Selection.VideoTrackId, DecodedMediaKind.Video)?.Video;
         _audioFormat = SelectedTrack(Selection.AudioTrackId, DecodedMediaKind.Audio)?.Audio;
         if (Selection.VideoTrackId is not null && _videoFormat is null ||
             Selection.AudioTrackId is not null && _audioFormat is null)
             throw new InvalidDataException("The selected decoded track has no presentation format.");
         (_videoBudget, _audioBudget) = CreateBudgets(maximumSamples, maximumBytes);
-        _video = _videoFormat is { } video ? CreateVideoDescriptor(video) : null;
+        _video = _videoFormat is { } video ? CreateVideoDescriptor(video, presentationScale) : null;
         _audio = _audioFormat is { } audio ? CreateAudioDescriptor(audio) : null;
         _stream = (_video, _audio) switch
         {
@@ -97,6 +107,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>The fixed supported selection represented by the native descriptors.</summary>
     public DecodedMediaTrackSelection Selection { get; }
 
+    /// <summary>The positive whole factor by which each stored frame is enlarged before it reaches Windows.</summary>
+    /// <remarks>The video descriptor declares PresentationScale times the stored width and height; the player's
+    /// natural video size reports that enlarged canvas, while sample timing is unchanged.</remarks>
+    public int PresentationScale => _presentationScale;
+
     /// <summary>The original decoder or native request failure, if any, rather than an invented end of stream.</summary>
     public Exception? Failure { get { lock (_gate) return _failure; } }
 
@@ -119,15 +134,23 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <param name="session">An exclusively owned session with all selected tracks aligned at TimelineOrigin and no samples consumed.
     /// The first native zero start preserves that warmed state; callers must reset or seek an already consumed session before adoption.</param>
     /// <param name="maximumSamples">Maximum decoded, converted and active-generation in-flight sample reservations.</param>
-    /// <param name="maximumBytes">Maximum reserved logical sample bytes, including decoded data and its native copy;
-    /// allocator overhead and native copies retained after a seek or closure are additional.</param>
-    /// <returns>The owning bridge, disposed after its player detaches.</returns>
+    /// <param name="maximumBytes">Maximum reserved logical sample bytes, including decoded data and its native copy at the
+    /// presentation scale (see <see cref="VideoPresentationFit.SampleBytes" />); allocator overhead and native copies
+    /// retained after a seek or closure are additional.</param>
+    /// <param name="presentationScale">The positive whole factor by which each stored frame is enlarged, nearest-neighbor,
+    /// before it is handed to Windows. The declared canvas is this many times the stored canvas on each axis, and each
+    /// native sample carries that many squared times the stored pixel bytes.</param>
+    /// <param name="ownsSession">Whether shutdown disposes the session. False lets an owner present the same session
+    /// through another bridge at another scale; that owner must seek the session back to TimelineOrigin before
+    /// adopting it again, because the first zero Starting of a bridge skips the seek and trusts the warmed state.</param>
+    /// <returns>The bridge, disposed after its player detaches; it owns the session only when <paramref name="ownsSession" /> is true.</returns>
     /// <exception cref="NotSupportedException">The selected track is unsupported.</exception>
     public static DecodedMediaStreamSource Create(IDecodedMediaSession session,
-        int maximumSamples = 8, long maximumBytes = 128L * 1024 * 1024)
+        int maximumSamples = 8, long maximumBytes = 128L * 1024 * 1024, int presentationScale = 1, bool ownsSession = true)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return new DecodedMediaStreamSource(session, maximumSamples, maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(presentationScale);
+        return new DecodedMediaStreamSource(session, maximumSamples, maximumBytes, presentationScale, ownsSession);
     }
 
     /// <summary>Stops new requests and drains native deferrals before releasing the decoder and its retained inputs.</summary>
@@ -144,15 +167,17 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         return track;
     }
 
-    /// <summary>Retains stored pixels, display aspect and an optional rate hint while sample timing remains authoritative.</summary>
-    private static VideoStreamDescriptor CreateVideoDescriptor(DecodedVideoFormat format)
+    /// <summary>Declares the enlarged canvas, the display aspect and an optional rate hint while sample timing remains authoritative.</summary>
+    /// <param name="format">The decoded geometry.</param>
+    /// <param name="presentationScale">The whole enlargement applied to each axis; the pixel aspect is unaffected because it cancels.</param>
+    private static VideoStreamDescriptor CreateVideoDescriptor(DecodedVideoFormat format, int presentationScale)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(format.StoredWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(format.StoredHeight);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(format.DisplayWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(format.DisplayHeight);
         var properties = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8,
-            checked((uint)format.StoredWidth), checked((uint)format.StoredHeight));
+            checked((uint)(presentationScale * format.StoredWidth)), checked((uint)(presentationScale * format.StoredHeight)));
         var numerator = checked((long)format.DisplayWidth * format.StoredHeight);
         var denominator = checked((long)format.DisplayHeight * format.StoredWidth);
         var divisor = GreatestCommonDivisor(numerator, denominator);
@@ -180,6 +205,21 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         return new AudioStreamDescriptor(properties);
     }
 
+    /// <summary>The audio reservations <see cref="CreateBudgets" /> carves out of a combined budget beside a video track.</summary>
+    /// <param name="audio">The selected audio format.</param>
+    /// <param name="videoSamples">The positive sample count planned for the video track alone.</param>
+    /// <returns>The samples and bytes to add to a video-only plan so the video track keeps exactly that plan.</returns>
+    /// <remarks>CreateBudgets takes Math.Min(2, maximumSamples - 1) audio samples of one peak each; with this allowance
+    /// added, maximumSamples - 1 is at least 2, so it takes exactly these two and the planned video budget is untouched.</remarks>
+    internal static (int Samples, long Bytes) AudioAllowance(DecodedAudioFormat audio, int videoSamples)
+    {
+        ArgumentNullException.ThrowIfNull(audio);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(videoSamples);
+        const int audioSamples = 2;
+        var audioPeak = checked((long)AudioFramesPerSample * audio.Channels * sizeof(float) * 2);
+        return (audioSamples, checked(audioPeak * audioSamples));
+    }
+
     /// <summary>Reserves independent track capacity so video prefetch cannot starve audio needed for native presentation.</summary>
     private (NativeMediaBufferBudget? Video, NativeMediaBufferBudget? Audio) CreateBudgets(int maximumSamples, long maximumBytes)
     {
@@ -187,7 +227,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         if (_audioFormat is null) return (new NativeMediaBufferBudget(maximumSamples, maximumBytes), null);
         if (maximumSamples < 2)
             throw new ArgumentOutOfRangeException(nameof(maximumSamples), "Audio/video playback requires capacity for both tracks.");
-        var videoPeak = checked((long)_videoFormat.StoredWidth * _videoFormat.StoredHeight * 8);
+        var videoPeak = VideoPresentationFit.SampleBytes(_videoFormat.StoredWidth, _videoFormat.StoredHeight, _presentationScale);
         var audioPeak = checked((long)AudioFramesPerSample * _audioFormat.Channels * sizeof(float) * 2);
         if (videoPeak <= 0 || audioPeak <= 0 || videoPeak > maximumBytes - audioPeak)
             throw new InvalidDataException("The native playback budget cannot hold one sample from each selected track.");
@@ -360,23 +400,25 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         lock (_gate) return _closed || request.Version != _version || request.Token.IsCancellationRequested;
     }
 
-    /// <summary>Copies one bounded RGBA frame to an independent native BGRA sample with unchanged timing.</summary>
+    /// <summary>Enlarges one bounded RGBA frame by the presentation scale into an independent native BGRA sample with unchanged timing.</summary>
     private async Task ProvideVideoAsync(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request)
     {
         var format = _videoFormat!;
-        var bytes = checked((long)format.StoredWidth * format.StoredHeight * 4);
-        NativeMediaBufferReservation? reservation = await _videoBudget!.AcquireAsync(checked(bytes * 2), request.Token).ConfigureAwait(false);
+        var bytes = VideoPresentationFit.SampleBytes(format.StoredWidth, format.StoredHeight, _presentationScale);
+        NativeMediaBufferReservation? reservation = await _videoBudget!.AcquireAsync(bytes, request.Token).ConfigureAwait(false);
         try
         {
             ValidateRequest(request);
             await using var decoded = await _session.ReadVideoAsync(request.Token).ConfigureAwait(false);
             if (decoded is null) { await HoldEndAsync(true, request.Token).ConfigureAwait(false); PublishEnd(native, request, true); return; }
             ValidateSample(request, decoded.Generation);
+            // The geometry check is against the stored canvas; the enlargement is this bridge's, not the decoder's.
             if (decoded.Image.Width != format.StoredWidth || decoded.Image.Height != format.StoredHeight)
                 throw new InvalidDataException("A decoded video frame changed the registered canvas geometry.");
-            var pixels = decoded.Image.Pixels.ToArray();
-            for (var offset = 0; offset < pixels.Length; offset += 4)
-                (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
+            // Tightly packed BGRA8 at PresentationScale times the stored canvas (stride PresentationScale * StoredWidth * 4).
+            var pixels = new byte[checked((int)NearestNeighborUpscaler.ScaledByteCount(format.StoredWidth, format.StoredHeight, _presentationScale))];
+            NearestNeighborUpscaler.Upscale(decoded.Image.Pixels.Span, format.StoredWidth, format.StoredHeight,
+                _presentationScale, pixels, swapRedBlue: true);
             request.Token.ThrowIfCancellationRequested();
             await decoded.DisposeAsync().ConfigureAwait(false);
             var sample = MediaStreamSample.CreateFromBuffer(pixels.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
@@ -575,7 +617,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     }
 
     /// <summary>Closes native ownership, drains callbacks and releases independent copies without awaiting discarded Processed events.</summary>
-    /// <remarks>A native close failure retains the decoded session, so its input prerequisites remain alive for failure handling.</remarks>
+    /// <remarks>A native close failure retains the decoded session, so its input prerequisites remain alive for failure handling.
+    /// A bridge that does not own its session never disposes it; the owner does, after this shutdown has drained.</remarks>
     private async Task ShutdownAsync(Task drain)
     {
         Exception? closeFailure = null;
@@ -604,6 +647,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ReportFailure(closeFailure);
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(closeFailure).Throw();
         }
+        if (!_ownsSession) return;
         try { await _session.DisposeAsync().ConfigureAwait(false); }
         catch (Exception error) { ReportFailure(error); throw; }
     }

@@ -83,6 +83,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new ThumbnailCacheProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--decoded-media-probe"
                 ? new DecodedMediaProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--decoded-presentation-probe"
+                ? new DecodedPresentationProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2], inspection: true)
                 : arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"

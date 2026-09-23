@@ -1,7 +1,11 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Shell;
 using Slfx77.Multitool.WinUI.Layout;
@@ -10,7 +14,9 @@ using Windows.Media.Playback;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Uses the platform MediaPlayerElement template and stock transport controls for a borrowed native player.</summary>
-/// <remarks>The application owns its player, media source and streams. Detach this view before disposing those resources.</remarks>
+/// <remarks>The application owns its player, media source and streams. Detach this view before disposing those resources.
+/// A code-built toolbar above the video surface carries the Filtering toggle; with filtering off the owning native session
+/// presents decoded video pixel-perfect at the largest whole scale that fits the pane, and re-presents after a resize.</remarks>
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class NativeMediaPreview : UserControl, IDisposable
 {
@@ -26,15 +32,31 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public static readonly DependencyProperty VideoContentHeightProperty = DependencyProperty.Register(
         nameof(VideoContentHeight), typeof(double), typeof(NativeMediaPreview), new PropertyMetadata(double.NaN, OnVideoContentHeightChanged));
 
+    /// <summary>Identifies whether decoded video is smoothly resampled (true) or shown pixel-perfect at a whole scale (false).</summary>
+    public static readonly DependencyProperty FilteringEnabledProperty = DependencyProperty.Register(
+        nameof(FilteringEnabled), typeof(bool), typeof(NativeMediaPreview), new PropertyMetadata(false, OnFilteringEnabledChanged));
+
+    /// <summary>Identifies hosts whose native session presents decoded video and therefore offer the Filtering toggle.</summary>
+    public static readonly DependencyProperty ShowFilteringToggleProperty = DependencyProperty.Register(
+        nameof(ShowFilteringToggle), typeof(bool), typeof(NativeMediaPreview), new PropertyMetadata(false, OnAudioOnlyChanged));
+
     private readonly MediaPlayerElement _element = new();
     private readonly NativeVideoLayout _videoLayout;
     private readonly NativeAudioWaveform _waveform;
     private readonly PresentationActivity _activity;
+    private readonly StackPanel _toolbar = new()
+        { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(12, 0, 12, 0), Visibility = Visibility.Collapsed };
+    private readonly CheckBox _filtering = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private MediaPlayer? _player;
     private MediaPlaybackSession? _playbackSession;
     private LocalizationController? _localization;
+    private IStringCatalog _strings = SharedStrings.Create();
     private ApplicationShell? _shell;
+    private XamlRoot? _observedRoot;
+    private Stretch _hostStretch;
     private double _volume = 1;
+    private bool _boxApplied;
+    private bool _presentationPending;
     private bool _disposed;
 
     /// <summary>Configures stock inline controls without copying their template, commands, clock or accessibility implementation.</summary>
@@ -53,18 +75,32 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             ShowAndHideAutomatically = false
         };
         ((PreviewMediaTransportControls)_element.TransportControls).NativeStopRequested += OnNativeStopRequested;
+        _hostStretch = _element.Stretch;
         _videoLayout = new NativeVideoLayout(_element);
+        _videoLayout.TemplateArranged += OnTemplateArranged;
         _waveform = new NativeAudioWaveform(() => IsPresentationActive) { Visibility = Visibility.Collapsed };
+        _filtering.IsChecked = FilteringEnabled;
+        _filtering.Checked += OnFilteringToggled;
+        _filtering.Unchecked += OnFilteringToggled;
+        AutomationProperties.SetAutomationId(_filtering, "Playback.Filtering");
+        _toolbar.Children.Add(_filtering);
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(_toolbar, 0);
+        layout.Children.Add(_toolbar);
+        Grid.SetRow(_waveform, 1);
         layout.Children.Add(_waveform);
-        Grid.SetRow(_element, 1);
+        Grid.SetRow(_element, 2);
         layout.Children.Add(_element);
         Content = layout;
+        RefreshFilteringText();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        _activity = new PresentationActivity(this, OnPresentationDeactivated);
+        SizeChanged += OnSizeChanged;
+        // Reactivation re-plans, so a size or scale change made while the pane was collapsed is applied on its return.
+        _activity = new PresentationActivity(this, OnPresentationDeactivated, QueuePresentationChanged);
     }
 
     /// <summary>The native media element, whose existing transport is arranged below its video surface.</summary>
@@ -88,6 +124,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Lets the current source owner retire pending intent after an explicit stock Stop activation.</summary>
     /// <remarks>The SDK performs Stop; this event does not replace the action or infer it from a zero seek.</remarks>
     public event EventHandler? NativeStopRequested;
+
+    /// <summary>Raised once per coalesced batch of changes that can move the whole-scale fit: pane size, display scale, the
+    /// Filtering toggle and a newly arranged native template.</summary>
+    /// <remarks>Delivered at low dispatcher priority on the UI thread. The owning native session re-plans on it and
+    /// re-presents the decoded session only when the whole scale actually changes.</remarks>
+    internal event EventHandler? VideoPresentationChanged;
 
     /// <summary>Reserves the stock compact panel's full height and margins for an audio-only strip.</summary>
     /// <remarks>The 72-pixel minimum prevents a shorter host from clipping the SDK's rounded top corners.</remarks>
@@ -114,14 +156,40 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         set => SetValue(VideoContentHeightProperty, value);
     }
 
+    /// <summary>Whether decoded video is smoothly resampled by the compositor; false, the default, is pixel-perfect.</summary>
+    /// <remarks>Pixel-perfect presentation enlarges each stored frame by the largest whole scale that fits the pane and
+    /// sizes the native presenter to exactly that many device pixels. Movies too large for one whole scale still shrink smoothly.</remarks>
+    public bool FilteringEnabled
+    {
+        get => (bool)GetValue(FilteringEnabledProperty);
+        set => SetValue(FilteringEnabledProperty, value);
+    }
+
+    /// <summary>Shows the Filtering toggle in a toolbar row above the video surface; false, the default, shows no toolbar.</summary>
+    /// <remarks>Set it in a host whose <see cref="NativeMediaSession" /> presents decoded video through
+    /// <see cref="NativeMediaSession.PresentDecodedAsync" />, the only path that scales. A source played through
+    /// <see cref="NativeMediaSession.ReplaceAsync" /> never scales, so the toggle would mislead there and cost video
+    /// height. An audio-only host never shows it. Changing it re-plans the presentation with the real toolbar height.</remarks>
+    public bool ShowFilteringToggle
+    {
+        get => (bool)GetValue(ShowFilteringToggleProperty);
+        set => SetValue(ShowFilteringToggleProperty, value);
+    }
+
     /// <summary>Exposes a stable accessible group around the stock controls without replacing their native peers.</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new NativeMediaPreviewAutomationPeer(this);
 
     /// <summary>Preserves source-specific fit or actual-size video presentation inside the native element.</summary>
+    /// <remarks>While a pixel-perfect presenter box is applied the element itself is held at Uniform (None would draw the
+    /// enlarged frame at its DIP size); the host's choice is retained here and restored when the box is cleared.</remarks>
     public Stretch Stretch
     {
-        get => _element.Stretch;
-        set => _element.Stretch = value;
+        get => _boxApplied ? _hostStretch : _element.Stretch;
+        set
+        {
+            _hostStretch = value;
+            if (!_boxApplied) _element.Stretch = value;
+        }
     }
 
     /// <summary>The latest native volume, or the preference supplied before the first player is attached.</summary>
@@ -139,6 +207,50 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
     /// <summary>Reports actual volume changes of the current player after attachment, suitable for debounced preferences.</summary>
     public event EventHandler<double>? VolumeChanged;
+
+    /// <summary>Whether the video row's height can be known: audio-only hosts have none, video hosts need the transport measured.</summary>
+    internal bool IsTransportMeasured => IsAudioOnly || _videoLayout.TransportHeight > 0;
+
+    /// <summary>Device pixels per DIP, so whole scales land on real pixels.</summary>
+    /// <remarks>Taken from the <see cref="XamlRoot" /> rather than <see cref="UIElement.RasterizationScale" />, which reads
+    /// zero until the element has been through a layout pass.</remarks>
+    private double DeviceScale => XamlRoot is { RasterizationScale: > 0 } root ? root.RasterizationScale : 1;
+
+    /// <summary>Plans a decoded presentation against the video row that remains after the toolbar and the stock transport.</summary>
+    /// <param name="format">The selected video track's geometry.</param>
+    /// <param name="options">The consumer's buffering, enlargement and looping policy.</param>
+    /// <returns>The scale, presenter box and buffer budget for the pane's current size, display scale and Filtering state.</returns>
+    /// <remarks>Plan only once <see cref="IsTransportMeasured" /> is true; before that the row height is overestimated.</remarks>
+    internal VideoPresentationPlan PlanVideoPresentation(DecodedVideoFormat format, VideoPresentationOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        ArgumentNullException.ThrowIfNull(options);
+        var toolbar = _toolbar.Visibility == Visibility.Visible ? _toolbar.ActualHeight : 0;
+        var height = Math.Max(0, ActualHeight - toolbar - _videoLayout.TransportHeight);
+        return VideoPresentationPlanner.Plan(format, ActualWidth, height, DeviceScale, FilteringEnabled, options);
+    }
+
+    /// <summary>Applies or clears the pixel-perfect presenter box for the current decoded presentation.</summary>
+    /// <param name="plan">The plan whose box, if any, sizes the presenter; null clears the box.</param>
+    /// <remarks>A box forces Uniform on the native element for its duration; the host's Stretch is restored when cleared.</remarks>
+    internal void ApplyVideoPresentation(VideoPresentationPlan? plan)
+    {
+        if (plan is { PresenterWidthDips: { } width, PresenterHeightDips: { } height })
+        {
+            if (!_boxApplied)
+            {
+                _boxApplied = true;
+                _hostStretch = _element.Stretch;
+            }
+            _element.Stretch = Stretch.Uniform;
+            _videoLayout.PresenterSize = (width, height);
+            return;
+        }
+        _videoLayout.PresenterSize = null;
+        if (!_boxApplied) return;
+        _boxApplied = false;
+        _element.Stretch = _hostStretch;
+    }
 
     /// <summary>Attaches a borrowed player and enables stock commands without starting playback, changing its source or taking ownership.</summary>
     /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
@@ -204,7 +316,13 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _disposed = true;
         _activity.Dispose();
         _waveform.Dispose();
+        _videoLayout.TemplateArranged -= OnTemplateArranged;
         _videoLayout.Dispose();
+        _filtering.Checked -= OnFilteringToggled;
+        _filtering.Unchecked -= OnFilteringToggled;
+        SizeChanged -= OnSizeChanged;
+        if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+        _observedRoot = null;
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         SetShell(null);
@@ -225,25 +343,62 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
     }
 
-    /// <summary>Finds the retained window-owned display service after the view is mounted.</summary>
+    /// <summary>Finds the retained window-owned display service and display scale after the view is mounted.</summary>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (_disposed) return;
+        if (!ReferenceEquals(_observedRoot, XamlRoot))
+        {
+            if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+            _observedRoot = XamlRoot;
+            if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
+        }
         SetShell(FindShell());
         if (_localization is null) SetLocalization(Localization.Localization.GetContext(this));
         // SDK Enter only resubscribes. Enable also refreshes captions from the retained player's state.
         _element.AreTransportControlsEnabled = true;
         RefreshAudioLayout();
+        QueuePresentationChanged();
     }
 
     /// <summary>Retires transient UI and suspends stock presentation until its next visual mount.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         if (_disposed) return;
+        if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+        _observedRoot = null;
         DismissTransientUi();
         SetShell(null);
         // Native playback events can be missed after the stock transport leaves the visual tree.
         _element.AreTransportControlsEnabled = false;
+    }
+
+    /// <summary>Re-plans when the window moves to a display with a different scale.</summary>
+    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => QueuePresentationChanged();
+
+    /// <summary>Re-plans when the pane changes size; bursts of layout passes coalesce into one notification.</summary>
+    private void OnSizeChanged(object sender, SizeChangedEventArgs args) => QueuePresentationChanged();
+
+    /// <summary>Re-plans once a native template has been arranged and its transport row can be measured.</summary>
+    private void OnTemplateArranged() => QueuePresentationChanged();
+
+    /// <summary>Retains the checkbox state as the dependency property, whose change callback re-plans.</summary>
+    private void OnFilteringToggled(object sender, RoutedEventArgs args)
+    {
+        if (_disposed) return;
+        SetValue(FilteringEnabledProperty, _filtering.IsChecked == true);
+    }
+
+    /// <summary>Raises <see cref="VideoPresentationChanged" /> at most once per dispatcher turn, at low priority.</summary>
+    private void QueuePresentationChanged()
+    {
+        if (_disposed || _presentationPending) return;
+        _presentationPending = true;
+        if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            _presentationPending = false;
+            if (!_disposed) VideoPresentationChanged?.Invoke(this, EventArgs.Empty);
+        })) _presentationPending = false;
     }
 
     /// <summary>Stops and resets the borrowed native source, then invalidates pending autoplay from the departed pane.</summary>
@@ -346,7 +501,18 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         ((NativeMediaPreview)sender)._videoLayout.VideoContentHeight = height;
     }
 
+    /// <summary>Mirrors a host's filtering preference onto the existing checkbox and re-plans the presentation.</summary>
+    private static void OnFilteringEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var preview = (NativeMediaPreview)sender;
+        var enabled = (bool)args.NewValue;
+        if (preview._filtering.IsChecked != enabled) preview._filtering.IsChecked = enabled;
+        preview.QueuePresentationChanged();
+    }
+
     /// <summary>Reserves the pinned SDK's 48-pixel compact panel and two 12-pixel margins without clipping its native corners.</summary>
+    /// <remarks>The toolbar shows only for a video host that opted in, so an existing 72-pixel audio host keeps its height
+    /// and a file-playing host keeps its whole video row; a toolbar change re-plans with the toolbar's real height.</remarks>
     private void RefreshAudioLayout()
     {
         if (_disposed)
@@ -356,6 +522,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
         MinHeight = IsAudioOnly ? 72 : 0;
         _element.MinHeight = IsAudioOnly ? 72 : 0;
+        var toolbar = !IsAudioOnly && ShowFilteringToggle ? Visibility.Visible : Visibility.Collapsed;
+        if (_toolbar.Visibility != toolbar)
+        {
+            _toolbar.Visibility = toolbar;
+            QueuePresentationChanged();
+        }
         _waveform.Visibility = IsAudioOnly && ShowAudioWaveform && _player is not null ? Visibility.Visible : Visibility.Collapsed;
         _videoLayout.IsAudioOnly = IsAudioOnly;
     }
@@ -363,11 +535,23 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Updates language metadata without replacing the source or the platform transport template.</summary>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        if (_disposed || _localization is null) return;
+        if (_disposed) return;
+        _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        RefreshFilteringText();
+        if (_localization is null) return;
         var display = _localization.Language;
         Language = display.IsPseudoLocalized ? "qps-ploc" : display.Culture.Name;
         _element.Language = Language;
         TransportControls.Language = Language;
+    }
+
+    /// <summary>Applies the shared caption, accessible name and help text of the Filtering toggle from the current catalog.</summary>
+    private void RefreshFilteringText()
+    {
+        var caption = _strings.GetString("Image.Filtering");
+        _filtering.Content = caption;
+        AutomationProperties.SetName(_filtering, caption);
+        ToolTipService.SetToolTip(_filtering, _strings.GetString("Playback.FilteringHelp"));
     }
 
     /// <summary>Marshals a current-player volume change and rejects notifications queued before source replacement.</summary>

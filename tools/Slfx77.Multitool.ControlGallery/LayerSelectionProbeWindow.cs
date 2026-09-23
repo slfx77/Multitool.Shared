@@ -120,9 +120,9 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
             AutomationProperties.GetName(first) == "Duplicate layer" && AutomationProperties.GetName(second) == "Duplicate layer" &&
             first.IsChecked == true && second.IsChecked == false);
         Check("detached-pseudo-labels-before-first-flyout-open", !_flyoutOpen && !_flyoutControl.IsLoaded &&
-            ((string)Find<Button>(_inline, "All").Content).StartsWith("[", StringComparison.Ordinal) &&
-            ((string)Find<Button>(_flyoutControl, "All").Content).StartsWith("[", StringComparison.Ordinal) &&
-            summary.Text.StartsWith("[", StringComparison.Ordinal));
+            ((string)Find<Button>(_inline, "All").Content).StartsWith('[') &&
+            ((string)Find<Button>(_flyoutControl, "All").Content).StartsWith('[') &&
+            summary.Text.StartsWith('['));
         Check("initial-binding-without-user-or-model-echo", _modelChanges == 0 && NoUserActions());
         Toggle(first);
         Check("native-row-commits-once-after-update", _inlineActions == 1 && _flyoutActions == 0 &&
@@ -165,7 +165,7 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         _language.SetLanguage(DisplayLanguage.PseudoLanguage);
         Check("closed-flyout-metadata-localizes-without-recreation", !_flyoutOpen && !_flyoutControl.IsLoaded &&
             ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) &&
-            AutomationProperties.GetHelpText(flyFirst).StartsWith("[", StringComparison.Ordinal) && _modelChanges == 5);
+            AutomationProperties.GetHelpText(flyFirst).StartsWith('[') && _modelChanges == 5);
         _flyout.ShowAt(_anchor);
         await WaitAsync(() => _flyoutOpen && _flyoutControl.IsLoaded, "First actual flyout opening");
         Check("actual-flyout-mounts-retained-rows", ReferenceEquals(_flyout.Content, _flyoutControl) &&
@@ -253,16 +253,27 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         await AdvanceLayoutAsync();
     }
 
-    /// <summary>Observes actual native focus or flyout state over bounded dispatcher/layout passes.</summary>
+    /// <summary>Observes native focus or flyout animation over rendered frames with a finite wall-clock deadline.</summary>
     /// <param name="condition">Required current native state.</param><param name="description">Failure boundary.</param>
     private async Task WaitAsync(Func<bool> condition, string description)
     {
-        for (var pass = 0; pass < 128; pass++)
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!condition())
         {
-            if (condition()) return;
-            await AdvanceLayoutAsync();
+            if (DateTime.UtcNow >= deadline) throw new InvalidOperationException(description + " did not complete.");
+            await AdvanceRenderingAsync();
         }
-        throw new InvalidOperationException(description + " did not complete.");
+    }
+
+    /// <summary>Awaits an actual compositor frame so native transitions can advance; the callback always detaches.</summary>
+    /// <returns>Completion after one frame, or a bounded failure if presentation stops.</returns>
+    private static async Task AdvanceRenderingAsync()
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<object> rendered = (_, _) => completion.TrySetResult();
+        CompositionTarget.Rendering += rendered;
+        try { await completion.Task.WaitAsync(TimeSpan.FromSeconds(5)); }
+        finally { CompositionTarget.Rendering -= rendered; }
     }
 
     /// <summary>Awaits one low-priority dispatcher callback and performs layout without blocking the native thread.</summary>

@@ -77,6 +77,8 @@ public sealed partial class App : Application, IAsyncDisposable
             var arguments = Environment.GetCommandLineArgs();
             _window = arguments.Length == 3 && arguments[1] == "--thumbnail-check-probe"
                 ? new ThumbnailCheckProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--thumbnail-cache-probe"
+                ? new ThumbnailCacheProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--decoded-media-probe"
                 ? new DecodedMediaProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"

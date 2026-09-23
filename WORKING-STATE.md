@@ -24,7 +24,54 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Archive metadata and Scripts side panel
+## Current checkpoint: shared browser rows and native GLB topology
+
+Shared `ad2193358526bcae87328970f8c49e4cd31fb2cc` includes `5b2e90c`'s
+`BrowserRowView` and `5a1414d`'s bounded GLB triangle-strip/fan import. AWE
+`4dffcf0b15ba2da5b043040b96fb10edbb3b288b` pins that exact commit and includes
+`4c9fefa`'s seven shared row templates across Scripts (files/items), Textures,
+Models, Levels, Scenes and Gen4. Shared owns the native title, summary, badge
+and chevron layout; application identity, selection, filtering, tooltips and live
+localization remain. No new source, selection or playback owner was introduced.
+
+The importer expands indexed and nonindexed strips/fans into existing triangle
+primitives. It validates source indices, expanded array size, decoded budget and
+cancellation before allocation, retaining every window, including degenerates.
+Winding, vertex order, UV/color/tangent data, skin influences and morph domains
+remain. Points/lines stay explicitly unsupported. AWE's native preparation admits
+eligible results without its former topology fallback; the registered model
+export operation preserves the original GLB bytes and authored topology.
+
+Active source files were Shared `WinUI/Browsing/BrowserRowView` XAML/code/peer,
+`Media/Models/Import/{GlbGeometryReader,GlbTriangleIndices}.cs`, and two importer
+test files; AWE's six pane XAML files, Scenes/Gen4 live-summary handlers and
+`NativeGlbTopologyPreparationTests.cs`. Both implementation checkouts and the
+exact submodule pin are committed and clean. No foundation job remains active.
+Bethesda's validator paths, source and pin are untouched.
+
+Receipts remain under `TestOutput/archive-waveform-20260914/`, with default
+4 GiB admission, isolated compilation, one node and one foundation job at a time:
+
+| Receipt | Result |
+| --- | --- |
+| `BrowserRowsTopologySharedBuild02` | Release portable build passes; 97 warnings outside changed files, including unavailable NuGet vulnerability data. |
+| `BrowserRowsTopologySharedTests02` | 53/53 importer, topology, bounds, budget, cancellation and preserved-attribute checks; no skips. |
+| `BrowserRowsTopologyAweBuild01` | Release portable consumer build passes; 53 warnings outside changed files. |
+| `BrowserRowsTopologyAweTests01` | 13/13 native preparation, original-byte export and existing presentation checks; no skips. |
+| `BrowserRowsTopologyAweGui01` | Exact-pin Release GUI build passes; 18 warnings outside changed files. |
+
+The earlier Shared run passed 49/53: four new integration fixtures had disconnected
+skin joints. `ad21933` corrects the fixture hierarchy only; production validation
+and existing tests remain unchanged. Its successful rebuild and rerun are above;
+the original failed receipt remains historical. Warning exceptions are not expanded.
+
+Actual row interaction, focus/pseudo-localization and rendered strip/fan parity
+remain open; Computer Use's native pipe was unavailable at the prior attempted
+connection. These builds do not claim a fresh application startup or complete
+migration. Continue AWE's remaining common presentation and operation extraction,
+then close the outstanding consumer interaction and fidelity gates.
+
+## Previous checkpoint: Archive metadata and Scripts side panel
 
 AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
 `19890d427fca721d9763d6989cea0de3ca891964`. Archive now instantiates the existing

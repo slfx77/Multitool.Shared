@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `19890d4`, AWE clean `0d7ae79` / exact pin `19890d4`; Archive adopts shared structured details, Scripts adds right-panel collapse; 28 focused checks and Release GUI build pass. All foundation jobs terminal; actual GUI interaction and broader migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared `ad21933`, AWE clean `4dffcf0` / exact pin `ad21933`; seven shared browser rows and native GLB strips/fans adopted. 53 Shared + 13 AWE focused checks and Release GUI build pass. All jobs terminal; actual interaction/rendered parity and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,20 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
+- **Browser-row and GLB topology checkpoint (September 23):** Shared `ad21933`
+  includes `5b2e90c`'s native `Browsing/BrowserRowView` and `5a1414d`'s bounded
+  `GlbGeometryReader` / `GlbTriangleIndices` import. AWE `4dffcf0` adopts seven row
+  templates across Scripts, Textures, Models, Levels, Scenes and Gen4, retaining
+  identities, selection, complete tooltips and live summaries. Indexed/nonindexed
+  strips/fans now reach eligible native previews with unchanged vertex domains,
+  winding and degenerates; original GLB exports remain byte-identical. Points/lines
+  stay explicitly unsupported. Final Shared checks pass 53/53 and AWE checks
+  13/13; portable and exact-pin Release GUI builds pass, with no changed-file
+  warnings (GUI: 18 elsewhere). The first four fixture failures were corrected
+  without relaxing runtime validation. All jobs are terminal, source/pin clean.
+  Actual row interaction and rendered topology parity remain open. No BMT source,
+  pin or reserved validator path changed. Both additions are available for
+  deliberate adoption; exact files and receipts are in WORKING-STATE.md.
 - **AWE inspector adoption checkpoint (September 23):** Shared `19890d4` adds
   `Documents/StructuredDetailsViewAutomationPeer.cs` and the existing control's
   peer override, exposing caller-supplied automation identity and native children.

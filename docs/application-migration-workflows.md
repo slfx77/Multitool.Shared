@@ -9,7 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
+Latest AWE `4dffcf0` pins Shared `ad21933`. Shared `BrowserRowView` replaces
+seven copied row templates across Scripts (files/items), Textures, Models, Levels,
+Scenes and Gen4, retaining application identities, checks, tooltips and live
+summaries. The GLB importer expands indexed/nonindexed triangle strips and fans
+under the existing decoded budget, preserving winding, degenerates and every
+vertex attribute. AWE admits eligible results to its native viewer and preserves
+original GLB export bytes. Shared's 53 focused checks and AWE's 13 checks pass;
+the exact-pin Release GUI build passes with 18 warnings outside changed files.
+Actual row interaction, rendered model parity and broader migration remain open. Exact files and receipts are in
+[WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `0d7ae799576e872f588ea9acc6f8052835fb9fab` pins Shared
 `19890d427fca721d9763d6989cea0de3ca891964`. Archive adopts the existing
 `StructuredDetailsView` through `ArchiveDetailsPresentation`, preserving original
 facts, collision details, full gallery tooltips and exact source/occurrence identity.
@@ -1595,7 +1606,7 @@ not automatically duplication to remove.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| AWE | `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models, Audio, Textures, Scenes/Gen4 summaries and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its final Windows build and scoped Levels interaction pass. AWE `0ad2ed3` / Shared `90fbeca` additionally passes the selector-caption Release build and actual closed-caption/popup/lifecycle checks. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
+| AWE | `BrowserRowView` in seven templates across six panes at `4dffcf0` / `ad21933`; `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models, Audio, Textures, Scenes/Gen4 summaries and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its final Windows build and scoped Levels interaction pass. AWE `0ad2ed3` / Shared `90fbeca` additionally passes the selector-caption Release build and actual closed-caption/popup/lifecycle checks. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |

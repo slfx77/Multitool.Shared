@@ -1061,6 +1061,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             host.Children.Add(inset);
             Grid.SetRow(host, 1);
             layout.Children.Add(host);
+            // Native ContentPresenter children can enter the live tree on the next composition frame.
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
             await WaitForAsync(() => browserHeader.IsLoaded && browser.IsLoaded && preview.IsLoaded &&
                 inspectorHeader.IsLoaded && inspector.IsLoaded && workspace.ActualWidth > 0,
                 "The workspace's supplied native slots never mounted.");

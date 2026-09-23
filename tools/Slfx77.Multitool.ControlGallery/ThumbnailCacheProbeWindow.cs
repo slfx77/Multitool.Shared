@@ -28,6 +28,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
     private readonly LocalizationController _localization = new(new DisplayLanguage(SharedStrings.Create, language: "en-US"));
     private readonly Grid _root = new() { Padding = new Thickness(12), RowSpacing = 8 };
     private readonly WindowLifetime _lifetime;
+    private readonly TaskCompletionSource _activated = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task? _run;
     private FileStream? _heldLease;
     private int _checks;
@@ -60,6 +61,15 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         AppWindow.Resize(new SizeInt32(640, 420));
         _lifetime = new WindowLifetime(this, content, ReleaseOwnersAsync, ReportFailure);
         _root.Loaded += OnLoaded;
+        Activated += OnActivated;
+    }
+
+    /// <summary>Observes native activation before the fixture requests a popup.</summary>
+    /// <param name="sender">This fixture window.</param>
+    /// <param name="args">The actual native activation state.</param>
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (args.WindowActivationState != WindowActivationState.Deactivated) _activated.TrySetResult();
     }
 
     /// <summary>Runs the bounded fixture after native mounting and requests ordinary coordinated closure.</summary>
@@ -79,6 +89,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
     {
         try
         {
+            await _activated.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await _toolbar.InitializeAsync(_gallery, _localization);
             Check("initialize-does-not-open-storage", !Directory.Exists(_cachePath));
             _toolbar.Query = "retained query";
@@ -115,16 +126,14 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
                 retained.Pixels.Span.SequenceEqual(pixels.Pixels.Span) && _cache.LastError is null);
             Check("clear-retains-browser-state", BrowserStateRetained());
 
-            flyout.ShowAt(button);
-            await DrainDispatcherAsync();
+            await OpenActionsAsync(flyout, button);
             Check("native-actions-flyout-opens", flyout.IsOpen && _action.IsLoaded && button.Visibility == Visibility.Visible);
             _toolbar.Visibility = Visibility.Collapsed;
             await DrainDispatcherAsync();
             Check("deactivation-dismisses-detached-actions", !flyout.IsOpen && BrowserStateRetained());
             _toolbar.Visibility = Visibility.Visible;
             await DrainDispatcherAsync();
-            flyout.ShowAt(button);
-            await DrainDispatcherAsync();
+            await OpenActionsAsync(flyout, button);
             _toolbar.Actions = null;
             await DrainDispatcherAsync();
             Check("replacement-dismisses-and-hides-actions", !flyout.IsOpen && button.Visibility == Visibility.Collapsed);
@@ -133,6 +142,38 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         catch (Exception error)
         {
             ReportFailure(error);
+        }
+    }
+
+    /// <summary>Waits for actual popup opening and content mounting instead of assuming one dispatcher turn is sufficient.</summary>
+    /// <param name="flyout">The existing borrowed action popup.</param>
+    /// <param name="target">Its native toolbar command.</param>
+    /// <returns>Completion after both native events, with a bounded timeout and detached observers on every exit.</returns>
+    private async Task OpenActionsAsync(Flyout flyout, FrameworkElement target)
+    {
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<object> onOpened = (_, _) => opened.TrySetResult();
+        RoutedEventHandler onLoaded = (_, _) => loaded.TrySetResult();
+        flyout.Opened += onOpened;
+        _action.Loaded += onLoaded;
+        if (_action.IsLoaded) loaded.TrySetResult();
+        try
+        {
+            flyout.ShowAt(target);
+            await Task.WhenAll(opened.Task, loaded.Task).WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (TimeoutException)
+        {
+            Record("actions-open-timeout", false,
+                $"opened={opened.Task.IsCompleted}; loaded={_action.IsLoaded}; isOpen={flyout.IsOpen}; " +
+                $"toolbarLoaded={_toolbar.IsLoaded}; toolbarVisibility={_toolbar.Visibility}");
+            throw;
+        }
+        finally
+        {
+            flyout.Opened -= onOpened;
+            _action.Loaded -= onLoaded;
         }
     }
 
@@ -237,6 +278,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
     private async Task ReleaseOwnersAsync()
     {
         _root.Loaded -= OnLoaded;
+        Activated -= OnActivated;
         if (_run is not null) await _run;
         ReleaseLease();
         await _action.DisposeAsync();

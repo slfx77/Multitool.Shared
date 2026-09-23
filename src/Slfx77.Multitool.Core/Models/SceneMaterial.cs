@@ -56,6 +56,9 @@ public sealed class SceneMaterial
     public float MetallicFactor { get; init; }
     /// <summary>Roughness multiplier, defaulting to the fully rough value this model has always emitted.</summary>
     public float RoughnessFactor { get; init; } = 1f;
+    /// <summary>The dielectric index of refraction: finite values at least one, or zero for the glTF effective-infinity convention.</summary>
+    /// <remarks>The default 1.5 preserves ordinary glTF dielectric response. Zero does not describe a vacuum or remove reflection.</remarks>
+    public float IndexOfRefraction { get; init; } = 1.5f;
 
     /// <summary>The specular strength binding, if any, read from the alpha channel as `KHR_materials_specular` defines.</summary>
     public SceneTextureBinding? SpecularTexture { get; init; }
@@ -81,8 +84,8 @@ public sealed class SceneMaterial
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
-    ///     <see cref="SceneValidation"/> rejects these maps, active specular color, emission and nondefault emission strength on an unlit material
-    ///     to prevent silently discarding them.
+    ///     <see cref="SceneValidation"/> rejects these maps, active specular color, emission, nondefault emission strength
+    ///     and nondefault index of refraction on an unlit material to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
                                                              || SpecularTexture is not null

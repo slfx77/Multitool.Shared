@@ -117,6 +117,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], mipmapsOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-authored-mip-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], authoredMipmapsOnly: true)
+                : arguments.Length == 3 && arguments[1] == "--scene-pipeline-ior"
+                ? new Rendering.ScenePipelineProbeWindow(arguments[2], iorOnly: true, autoRun: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-specular-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], specularOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-emissive-probe"

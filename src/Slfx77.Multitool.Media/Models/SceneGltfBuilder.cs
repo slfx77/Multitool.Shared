@@ -195,6 +195,7 @@ public static class SceneGltfBuilder
                     source.LightingModel == SceneLightingModel.MetallicRoughness && source.SpecularFactor != 1;
                 if (!hasSpecular) material.InitializePBRMetallicRoughness();
                 else material.InitializePBRMetallicRoughness("Specular");
+                if (source.IndexOfRefraction != 1.5f) material.IndexOfRefraction = source.IndexOfRefraction;
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);

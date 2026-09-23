@@ -43,6 +43,7 @@ internal static class GlbMaterialReader
                 GlbJson.Metadata(material, result.Count, context))
             {
                 LightingModel = SceneLightingModel.MetallicRoughness,
+                IndexOfRefraction = GlbMaterialIorReader.Read(extensions),
                 MetallicFactor = GlbJson.Float(pbr, "metallicFactor", 1),
                 RoughnessFactor = GlbJson.Float(pbr, "roughnessFactor", 1),
                 MetallicRoughnessTexture = Binding(pbr, "metallicRoughnessTexture", context, defaultSampler),

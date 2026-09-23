@@ -23,6 +23,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _textureCoordinatesOnly;
     private readonly bool _mipmapsOnly;
     private readonly bool _specularOnly;
+    private readonly bool _iorOnly;
     private readonly bool _authoredMipmapsOnly;
     private readonly bool _emissiveOnly;
     private readonly bool _derivativeOnly;
@@ -61,10 +62,11 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="derivativeOnly">Runs missing-tangent normal-map cases through actual native sampling.</param>
     /// <param name="flatNormalsOnly">Runs analytic face-normal cases through actual posed native geometry.</param>
     /// <param name="textureTransformsOnly">Runs independent per-occurrence UV transforms against baked native controls.</param>
+    /// <param name="iorOnly">Runs the bounded dielectric-index profile through the existing analytic material capture.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
         bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false,
-        bool flatNormalsOnly = false, bool textureTransformsOnly = false)
+        bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false)
     {
         _trace = trace;
         _output = output;
@@ -72,6 +74,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _textureCoordinatesOnly = textureCoordinatesOnly;
         _mipmapsOnly = mipmapsOnly;
         _specularOnly = specularOnly;
+        _iorOnly = iorOnly;
         _authoredMipmapsOnly = authoredMipmapsOnly;
         _emissiveOnly = emissiveOnly;
         _derivativeOnly = derivativeOnly;
@@ -88,6 +91,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["textureCoordinatesOnly"] = _textureCoordinatesOnly,
         ["mipmapsOnly"] = _mipmapsOnly,
         ["specularOnly"] = _specularOnly,
+        ["iorOnly"] = _iorOnly,
         ["authoredMipmapsOnly"] = _authoredMipmapsOnly,
         ["emissiveOnly"] = _emissiveOnly,
         ["derivativeOnly"] = _derivativeOnly,
@@ -217,17 +221,17 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             _trace.Write("suite-passed", State);
             return;
         }
-        if (_specularOnly)
+        if (_specularOnly || _iorOnly)
         {
             _left = CreateSurface(left, "specular-left", out var specularLease);
             _lease = specularLease;
             _right = CreateSurface(right, "specular-right", out _);
-            await CaptureSpecularColorsAsync(token);
+            await CaptureSpecularColorsAsync(_iorOnly, token);
             WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
             var specularDevice = _graphics.Device!;
             Require(specularDevice.Device.DeviceRemovedReason.Success &&
                 specularDevice.LastCompletedFence >= specularDevice.LastSignaledFence &&
-                specularDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after specular-color readbacks");
+                specularDevice.CompletedFenceValue != ulong.MaxValue, "healthy device after dielectric material readbacks");
             _trace.Write("suite-passed", State);
             return;
         }
@@ -313,7 +317,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["captures"] = _addonCaptures.DeepClone()
         });
         await CaptureMaterialsAsync(token);
-        await CaptureSpecularColorsAsync(token);
+        await CaptureSpecularColorsAsync(false, token);
         await CaptureTextureCoordinatesAsync(token);
         await CaptureMipmapsAsync(token);
         await CaptureDeformedMaterialsAsync(token);
@@ -701,17 +705,21 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
 
     /// <summary>Checks independent analytic specular-color pixels through the production upload and renderer owners.</summary>
     /// <param name="token">The existing probe lifetime, including encoding, preparation and fenced capture.</param>
-    private async Task CaptureSpecularColorsAsync(CancellationToken token)
+    /// <param name="ior">Selects the focused IOR inputs; false preserves the existing specular-color suite.</param>
+    private async Task CaptureSpecularColorsAsync(bool ior, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
         var source = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
-        foreach (var item in ScenePipelineProbeSpecularInputs.Create(source))
+        var cases = ior ? ScenePipelineProbeIorInputs.Create(source) : ScenePipelineProbeSpecularInputs.Create(source);
+        foreach (var item in cases)
         {
             token.ThrowIfCancellationRequested();
-            await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
+            var capture = await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
                 item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers);
+            if (ior) capture["indexOfRefraction"] = item.Material.IndexOfRefraction;
         }
+        if (ior) Require(_materialCaptures.Count == 10, "all ten IOR captures retain independent pixel evidence");
     }
 
     /// <summary>Compares every transformed map occurrence with independently baked native pixels and unchanged-coordinate negatives.</summary>

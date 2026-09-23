@@ -24,7 +24,7 @@ internal readonly struct SceneShaderConstants
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">Alpha mode 0/1/2/3, mask cutoff, unlit 0/1 and normal mode: authored 0, undefined 1, surface-derived 2.</param>
     /// <param name="maps">Normal basis (0 disabled, 1 authored, 2 derivatives), normal XY scale, occlusion enabled and strength.</param>
-    /// <param name="pbr">Lighting model, metalness, roughness and dielectric specular strength.</param>
+    /// <param name="pbr">Encoded lighting/IOR, metalness, roughness and dielectric specular strength.</param>
     /// <param name="view">Eye position with W=1 for perspective, or direction toward the viewer with W=0 for orthographic.</param>
     /// <param name="emission">Linear emissive RGB and map bits: metallic-roughness 1, specular strength 2, emissive 4, specular color 8.</param>
     /// <param name="specularColor">Linear dielectric specular color, defaulting to white; red occupies ambient W.</param>
@@ -56,6 +56,18 @@ internal readonly struct SceneShaderConstants
         material?.NormalScale ?? 1, material?.OcclusionTexture is null ? 0 : 1,
         material?.OcclusionStrength ?? 1);
 
+    /// <summary>Packs the selected material's lighting profile and factors without increasing the root payload.</summary>
+    /// <param name="material">Validated material, or null for the default Lambert surface.</param>
+    /// <returns>Zero for Lambert or the PBR index of refraction (minus one for its special zero value),
+    /// followed by metallic, roughness and specular factors.</returns>
+    /// <remarks>Positive IOR values are copied exactly; the negative sentinel distinguishes infinite IOR
+    /// from Lambert. No normalization or arithmetic rounding is applied. Time and space are constant.</remarks>
+    internal static Vector4 CreatePbrFlags(SceneMaterial? material) => new(
+        material?.LightingModel == SceneLightingModel.MetallicRoughness
+            ? material.IndexOfRefraction == 0 ? -1 : material.IndexOfRefraction
+            : 0,
+        material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1);
+
     /// <summary>Encodes the coherent pose's normal policy without changing the root-constant layout.</summary>
     /// <param name="status">The sampled normal status; unsupported statuses disable direct lighting.</param>
     /// <returns>Zero for authored or unlit, two for current-surface derivatives, or one for undefined normals.</returns>
@@ -78,7 +90,7 @@ internal readonly struct SceneShaderConstants
     internal readonly Vector4 Flags;
     /// <summary>Normal basis mode/scale and occlusion enable/strength at byte offset one hundred twenty-eight.</summary>
     internal readonly Vector4 Maps;
-    /// <summary>Lighting model and metallic/roughness/specular factors at byte offset 144.</summary>
+    /// <summary>Encoded lighting/IOR and metallic/roughness/specular factors at byte offset 144.</summary>
     internal readonly Vector4 Pbr;
     /// <summary>View position or direction, with perspective flag, at byte offset 160.</summary>
     internal readonly Vector4 View;

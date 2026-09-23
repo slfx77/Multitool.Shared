@@ -113,6 +113,7 @@ public static class SceneAdditiveInterchange
             source.DoubleSided, source.Unlit, extras)
         {
             LightingModel = source.LightingModel,
+            IndexOfRefraction = source.IndexOfRefraction,
             NormalTexture = source.NormalTexture,
             NormalScale = source.NormalScale,
             MetallicRoughnessTexture = source.MetallicRoughnessTexture,

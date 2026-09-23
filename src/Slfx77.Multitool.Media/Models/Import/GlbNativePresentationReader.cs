@@ -70,6 +70,7 @@ internal static class GlbNativePresentationReader
             standard.AlphaCutoff, standard.DoubleSided, standard.Unlit, standard.ExtrasJson)
         {
             LightingModel = standard.LightingModel,
+            IndexOfRefraction = standard.IndexOfRefraction,
             NormalTexture = standard.NormalTexture,
             NormalScale = standard.NormalScale,
             MetallicRoughnessTexture = standard.MetallicRoughnessTexture,

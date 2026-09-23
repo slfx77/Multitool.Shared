@@ -16,6 +16,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         var material = new SceneMaterial("PBR", Vector4.One, unlit: false)
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
+            IndexOfRefraction = 2.4f,
             MetallicFactor = 0.75f, RoughnessFactor = 0.25f, SpecularFactor = 0.5f,
             MetallicRoughnessTexture = binding, SpecularTexture = binding,
             SpecularColorTexture = binding, SpecularColorFactor = new Vector3(2, 0.25f, 50),
@@ -177,6 +178,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     [InlineData("RoughnessFactor")]
     [InlineData("SpecularFactor")]
     [InlineData("SpecularColorFactor")]
+    [InlineData("IndexOfRefraction")]
     public void NondefaultLitFactorsRequireAnotherRenderer(string factor)
     {
         var material = factor switch
@@ -185,6 +187,7 @@ public sealed class NativeSceneMaterialAdmissionTests
             "RoughnessFactor" => new SceneMaterial("smooth", Vector4.One, unlit: false) { RoughnessFactor = 0.5f },
             "SpecularFactor" => new SceneMaterial("specular", Vector4.One, unlit: false) { SpecularFactor = 0.5f },
             "SpecularColorFactor" => new SceneMaterial("colored", Vector4.One, unlit: false) { SpecularColorFactor = new Vector3(1, 0, 0) },
+            "IndexOfRefraction" => new SceneMaterial("refractive", Vector4.One, unlit: false) { IndexOfRefraction = 0 },
             _ => throw new ArgumentOutOfRangeException(nameof(factor))
         };
 

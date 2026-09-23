@@ -456,8 +456,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
                 inspection ? (float)inspectionFaces : SceneShaderConstants.CreateNormalFlag(status)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
-            new Vector4((float)(material?.LightingModel ?? SceneLightingModel.Lambert),
-                material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1),
+            SceneShaderConstants.CreatePbrFlags(material),
             new Vector4(view, perspective ? 1 : 0),
             new Vector4(emission,
                 (material?.MetallicRoughnessTexture is not null ? 1 : 0) |

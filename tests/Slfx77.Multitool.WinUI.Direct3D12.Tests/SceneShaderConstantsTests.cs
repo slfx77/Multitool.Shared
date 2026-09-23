@@ -18,6 +18,30 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class SceneShaderConstantsTests
 {
+    /// <summary>PBR identity remains distinguishable from Lambert at every valid IOR boundary without losing precision.</summary>
+    /// <param name="ior">A finite source IOR, including zero's effective-infinity convention.</param>
+    /// <param name="expected">The ABI's exact first lane, independent of the other material factors.</param>
+    [Theory]
+    [InlineData(0f, -1f)]
+    [InlineData(1f, 1f)]
+    [InlineData(1.0000001f, 1.0000001f)]
+    [InlineData(1.5f, 1.5f)]
+    [InlineData(2.4f, 2.4f)]
+    [InlineData(float.MaxValue, float.MaxValue)]
+    public void IorRetainsExactValueWithinTheExistingLightingLane(float ior, float expected)
+    {
+        var material = new SceneMaterial("dielectric", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            IndexOfRefraction = ior,
+            MetallicFactor = 0.25f, RoughnessFactor = 0.625f, SpecularFactor = 0.75f
+        };
+        Assert.Equal(new Vector4(expected, 0.25f, 0.625f, 0.75f), SceneShaderConstants.CreatePbrFlags(material));
+        Assert.Equal(new Vector4(0, 0, 1, 1), SceneShaderConstants.CreatePbrFlags(null));
+        Assert.Equal(new Vector4(0, 0, 1, 1),
+            SceneShaderConstants.CreatePbrFlags(new SceneMaterial("Lambert", Vector4.One, unlit: false)));
+    }
+
     /// <summary>Creates default material constants with distinct ambient values.</summary>
     private static SceneShaderConstants Constants() => new(
         Matrix4x4.Identity, Vector4.One, new Vector4(0f, 1f, 0f, 2f),

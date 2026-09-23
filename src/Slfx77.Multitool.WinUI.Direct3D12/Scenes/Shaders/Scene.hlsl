@@ -16,7 +16,7 @@ cbuffer SceneConstants : register(b0)
     // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
     // Z/W: occlusion enabled/strength.
     float4 Maps;
-    // X: model (0 Lambert, 1 metallic-roughness), Y/Z/W: metalness/roughness/specular strength.
+    // X: 0 Lambert, positive PBR IOR, -1 PBR special IOR zero; Y/Z/W: metalness/roughness/specular strength.
     float4 Pbr;
     // XYZ: eye position for perspective (W=1), or direction toward viewer for orthographic (W=0).
     float4 View;
@@ -341,11 +341,16 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     }
     // Occlusion attenuates ambient illumination, never the direct light or alpha.
     float ambientScale = Maps.z != 0.0f ? lerp(1.0f, occlusion, Maps.w) : 1.0f;
-    if (Pbr.x == 1.0f)
+    if (Pbr.x != 0.0f)
     {
         float3 view = UnitNormalOrZero(View.xyz - View.w * input.WorldPosition);
         // Color factors may exceed one. Clamp physical F0 before applying the independent strength.
-        float3 dielectricF0 = saturate(0.04f * specularColor) * specularStrength;
+        // KHR_materials_ior uses zero as infinite IOR. Retain the exact original
+        // 0.04 constant for the default 1.5 material and the existing color/strength order.
+        float ior = max(Pbr.x, 1.0f); // Keep even the unused sentinel calculation finite.
+        float iorRatio = (ior - 1.0f) / (ior + 1.0f);
+        float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
+        float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
         float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0);
         // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
         float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));

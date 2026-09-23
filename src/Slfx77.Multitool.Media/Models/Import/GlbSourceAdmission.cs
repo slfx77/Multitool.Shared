@@ -108,6 +108,13 @@ internal static class GlbSourceAdmission
                         GlbTextureTransformReader.Read(extension.Value);
                         continue;
                     }
+                    if (extension.Name == GlbMaterialIorReader.ExtensionName)
+                    {
+                        if (location != GlbSourceLocation.Material)
+                            throw new NotSupportedException("KHR_materials_ior is only represented on material objects.");
+                        GlbMaterialIorReader.Read(member.Value);
+                        continue;
+                    }
                     var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
                     if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
                         throw new NotSupportedException($"Extension {extension.Name} is only represented on {collection}.");
@@ -139,7 +146,7 @@ internal static class GlbSourceAdmission
     private static void RequireExtension(string? name, string path)
     {
         if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
-            "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName))
+            "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 

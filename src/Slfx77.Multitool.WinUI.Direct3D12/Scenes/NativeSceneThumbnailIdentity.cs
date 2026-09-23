@@ -11,9 +11,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal static class NativeSceneThumbnailIdentity
 {
     /// <summary>Changes when shared sampling, geometry preparation, materials, shaders or capture output change pixels.</summary>
-    /// <remarks>Revision two includes flat normals, per-map texture transforms and the current sampler behavior.
+    /// <remarks>Revision three includes material index of refraction in native specular rendering.
     /// Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.</remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v2";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v3";
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 512;
     /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>

@@ -150,8 +150,9 @@ public static class SceneValidation
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
             if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
-                                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One))
-                Fail("An unlit material cannot carry lighting maps, active specular color, emission or nondefault emission strength.");
+                                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
+                                  material.IndexOfRefraction != 1.5f))
+                Fail("An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength or index of refraction.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
@@ -165,6 +166,9 @@ public static class SceneValidation
                 Fail("Specular color factors must be finite and nonnegative.");
             if (!float.IsFinite(material.EmissiveStrength) || material.EmissiveStrength < 0)
                 Fail("Emissive strength must be finite and nonnegative.");
+            if (!float.IsFinite(material.IndexOfRefraction) ||
+                material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1)
+                Fail("Index of refraction must be finite and either zero or at least one.");
             RequireBinding(document, material.Texture, "material");
             RequireBinding(document, material.NormalTexture, "material normal");
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");

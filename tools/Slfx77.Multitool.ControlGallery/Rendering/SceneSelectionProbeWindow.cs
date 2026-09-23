@@ -26,6 +26,8 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
 {
     private const string EmptySceneFailure = "The selected fixture scene has no frameable indexed geometry.";
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
+    private static readonly string[] RemainingGaps = ["Actual AWE scene-selector interaction",
+        "Rendered pixels and game-scene parity", "Native resource-adoption failure injection"];
     private readonly string _reportPath;
     private readonly ContentControl _root = new()
     {
@@ -336,8 +338,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             passed = _completed && _released && _failures.Count == 0,
             checks = _checks, preparations = _preparations, completedHolds = _completedHolds,
             expectedDiagnostics = _expectedDiagnostics, failures = _failures,
-            remainingGaps = new[] { "Actual AWE scene-selector interaction", "Rendered pixels and game-scene parity",
-                "Native resource-adoption failure injection" }
+            remainingGaps = RemainingGaps
         }, ReportOptions));
     }
 

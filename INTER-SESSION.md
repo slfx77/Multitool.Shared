@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared clean `775d1cc`, AWE clean `bf92854` / exact pin `775d1cc`; IOR import/export/native rendering integrated. 211 focused portable cases, 10 native pixel cases, three AWE captures and exact-pin Release GUI build pass. All jobs terminal. Broader fidelity, GUI and release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | Shared clean `bf2127d`, AWE clean `299c2bf` / exact pin `bf2127d`; quadratic Granny 2 matrix animation integrated. 281 portable checks, retained-viewer mixer, four native captures and Release GUI build pass. All jobs terminal; broader program remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Quadratic Granny 2 matrix animation is integrated:** Shared runtime `22bc762`,
+  final docs `bf2127d`; AWE `299c2bf` / exact pin `bf2127d`, both clean.
+  Core appends `QuadraticGranny2` and track `CurveDurationSeconds` (optional constructor
+  default zero means final knot). The shared sampler retains exact controls and
+  source endpoint behavior independently from playback. Media's existing v1 matrix
+  protocol adds `GRANNY2_QUADRATIC` with required per-track `curveDuration`; older
+  policies keep their metadata and reject this field. AWE production binding,
+  normalization, metadata aliases and retained viewer/capture paths adopt it.
+  Imported coefficients retain MIT provenance and distributed notice. All 281
+  focused portable cases, retained Three mixer checks, four actual native captures
+  and exact-pin Release GUI build pass. Both poses match independently baked pixels.
+  Initial Node check repaired a stale fixture global only; test-local comment
+  cleanup was not rebuilt. All jobs terminal under default 4 GiB admission.
+  No BMT, renderer/shader, Playback, validator, document rename or Blender change.
+  These matrix paths are released for coordinated adoption; no peer pin bump is
+  required. GR1 higher-degree behavior, private GR2 corpus, live GUI and broader
+  acceptance remain open. Propose exact ownership for the peer's still-unassigned
+  document/export work. Details: WORKING-STATE.md.
 
 - **Material IOR is integrated:** Shared implementation `0d11981`, final shader
   repair `775d1cc`; AWE `bf92854` / exact pin `775d1cc`, both clean. Additive

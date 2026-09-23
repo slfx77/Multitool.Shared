@@ -24,7 +24,55 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: material index of refraction
+## Current checkpoint: quadratic Granny 2 matrix animation
+
+Shared runtime `22bc7622bdb7300ab2f1595219016200d77b2b9b`, final documentation `bf2127de8cd2091b329f65fc3cb88b68f845f84e`.
+AWE `299c2bfcaa58e9ad26ee9f280e695a132cc28ae8` pins that exact Shared commit. Both implementation checkouts are
+clean; all jobs are terminal. No BMT source or pin changed, push or backup generation.
+
+Core retains degree-two matrix controls through `QuadraticGranny2`, immutable
+`CurveDurationSeconds`, validation and a shared logarithmic-lookup sampler.
+The source duration determines the terminal virtual knot independently of the
+playback clip duration; repeated/negative knots and shear remain intact. Media
+reads/writes `GRANNY2_QUADRATIC` and required `curveDuration` in its existing
+version-one matrix protocol. Existing policies and output metadata remain unchanged.
+Imported spline coefficients retain their MIT notice, configured for build/publish
+copying. The built AWE notice matches its source SHA-256 `19cad95de903713d975f9b6b55755910178039e820094efea639a2142c2c6302`.
+Other owned Core code retains 0BSD. No renderer/shader or clock change.
+
+AWE's production Granny 2 builder accepts quadratic scale/shear, retaining controls
+through normalization, canonical/legacy metadata and existing export/capture paths.
+The retained Three viewer understands the same exact policy. Degree-zero/one tests
+remain; GR1 higher-degree interpretation is still outside this addition.
+
+Evidence under `TestOutput/archive-waveform-20260914`:
+
+| Receipt | Result |
+| --- | --- |
+| `Gr2QuadraticCoreBuild01` / `Gr2QuadraticCoreTests01` | 58 sampler/pose checks pass at `22bc762`; 43 build warnings. |
+| `Gr2QuadraticMediaBuild01` / `Gr2QuadraticMediaTests01` | 103 interchange and compatibility checks pass at the same runtime; 71 build warnings. |
+| `Gr2QuadraticAweBuild01` / `Gr2QuadraticAweTests01` | 120 actual adapter/oracle/export/skin checks pass at `6438df8`; 54 build warnings. |
+| `Gr2QuadraticViewer02` | Retained Three mixer and malformed-metadata checks pass. |
+| `Gr2QuadraticAweGuiBuild01` / `Gr2AweCaptures01` | Exact-pin Release GUI build passes with 18 warnings and zero errors; four native CLI captures pass. Both quadratic poses match independently baked geometry pixel for pixel. |
+
+The first retained-viewer check found a stale test-harness global: extracted
+controls did not provide the existing `presentationActive` state. The fixture now
+supplies it. Two invalid XML comments on test-local functions were changed to
+ordinary descriptive comments in the same cleanup commit. Application runtime did
+not change. Those test-comment edits were not rebuilt; portable evidence remains
+at `6438df8`. Shared's final commit changes documentation only.
+Existing analyzer findings and unavailable NuGet vulnerability data remain.
+
+All .NET/native jobs used the maintained coordinator, default 4 GiB admission and
+one foundation job at a time; native captures also used time/memory guards.
+The source-oracle tests parse synthetic raw-float Granny curve data. Native captures
+exercise the actual AWE executable through synthetic GLB inputs; they do not
+establish private-game GR2 corpus coverage or live playback/GUI/DPI acceptance.
+Those gates, richer native fidelity and the remaining M1-M6/TB1-TB6 program remain
+open. Continue the AWE workflow checklist; coordinate further Core/Models and
+Media/Models changes with the peer's unassigned document/export proposal.
+
+## Previous checkpoint: material index of refraction
 
 Shared implementation `0d119812e46759c0477c6dc27fd12b5672fca9ca`, final shader repair
 `775d1ccc68409463858aa4def3e095cd6ca2a000`. AWE implementation `026a39a`, final test cleanup `bf928545a4fd3b2e590db41c3d1a8562832501e2`

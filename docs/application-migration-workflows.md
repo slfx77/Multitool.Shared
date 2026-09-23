@@ -9,7 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-Latest AWE `bf92854` pins Shared `775d1cc` and consumes additive
+Latest AWE `299c2bf` pins Shared `bf2127d` and preserves quadratic Granny 2
+scale/shear through the shared matrix sampler, explicit source-duration metadata,
+normalized export/import and native poses. Existing policies/clip clocks remain.
+All 281 focused portable cases, the retained-viewer mixer check and four
+actual AWE native captures pass; the exact-pin Release GUI build passes. Independent
+baked geometry matches both sampled poses exactly. Private GR2 corpus, live GUI/DPI,
+GR1 higher-degree behavior and broader release gates remain open. Exact boundaries
+are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Previous AWE `bf92854` pins Shared `775d1cc` and consumes additive
 material IOR through its existing native GLB adapter. Shared owns strict import,
 normalized export, material-copy retention, PBR shading and thumbnail revision v3.
 All 211 focused portable cases, 10 native pixel cases and three actual AWE

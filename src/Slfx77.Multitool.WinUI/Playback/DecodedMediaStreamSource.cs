@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Slfx77.Multitool.Core.Media;
 using Windows.Media.Core;
+using Windows.Media.Playback;
 using Windows.Media.MediaProperties;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -43,6 +44,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private NativeDecodedStartingState? _startingState;
     private bool _videoReady;
     private bool _audioReady;
+    private TimeSpan? _lastVideoEnd;
+    private TimeSpan? _lastAudioEnd;
+    private MediaPlaybackSession? _presentation;
 
     /// <summary>Configures native descriptors for a session aligned at TimelineOrigin without transferring ownership on failure.</summary>
     private DecodedMediaStreamSource(IDecodedMediaSession session, int maximumSamples, long maximumBytes)
@@ -250,6 +254,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
                 obsolete = [.. _requests];
                 discarded = [.. _submitted];
                 _submitted.Clear();
+                // The flushed tail is gone; the end may follow the next published sample, never the old one.
+                _lastVideoEnd = null;
+                _lastAudioEnd = null;
                 _videoReady = _video is null;
                 _audioReady = _audio is null;
                 announced = _startingState = new NativeDecodedStartingState(_version, position.Value, null, false);
@@ -363,7 +370,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             ValidateRequest(request);
             await using var decoded = await _session.ReadVideoAsync(request.Token).ConfigureAwait(false);
-            if (decoded is null) { PublishEnd(native, request, true); return; }
+            if (decoded is null) { await HoldEndAsync(true, request.Token).ConfigureAwait(false); PublishEnd(native, request, true); return; }
             ValidateSample(request, decoded.Generation);
             if (decoded.Image.Width != format.StoredWidth || decoded.Image.Height != format.StoredHeight)
                 throw new InvalidDataException("A decoded video frame changed the registered canvas geometry.");
@@ -391,7 +398,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             ValidateRequest(request);
             await using var decoded = await _session.ReadAudioAsync(AudioFramesPerSample, request.Token).ConfigureAwait(false);
-            if (decoded is null) { PublishEnd(native, request, false); return; }
+            if (decoded is null) { await HoldEndAsync(false, request.Token).ConfigureAwait(false); PublishEnd(native, request, false); return; }
             ValidateSample(request, decoded.Generation);
             if (decoded.Channels != format.Channels || decoded.SampleRate != format.SampleRate ||
                 decoded.FrameCount > AudioFramesPerSample)
@@ -428,6 +435,47 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         if (generation != _session.Generation) throw new OperationCanceledException(request.Token);
     }
 
+    /// <summary>Lets the owning native session lend its presentation clock so the end can wait for the queued tail.</summary>
+    /// <param name="presentation">The player's playback session, or null when the player is retired.</param>
+    internal void AttachPresentation(MediaPlaybackSession? presentation) => Volatile.Write(ref _presentation, presentation);
+
+    /// <summary>Defers a track's end until the presentation clock has passed its last published sample.</summary>
+    /// <param name="video">Whether the ended track is the video track.</param>
+    /// <param name="token">The request's token; a seek, stop or shutdown retires the deferral through it.</param>
+    /// <remarks>See <see cref="NativeEndOfStreamGate" /> for why the pipeline must not learn of the end early.</remarks>
+    private async Task HoldEndAsync(bool video, CancellationToken token)
+    {
+        TimeSpan? lastEnd;
+        lock (_gate) lastEnd = video ? _lastVideoEnd : _lastAudioEnd;
+        var presentation = Volatile.Read(ref _presentation);
+        if (lastEnd is null || presentation is null) return;
+        var held = new System.Diagnostics.Stopwatch();
+        TimeSpan? budget = null;
+        TimeSpan? clock = null;
+        var polls = 0;
+        while (true)
+        {
+            var running = false;
+            try
+            {
+                clock = presentation.Position;
+                running = presentation.PlaybackState == MediaPlaybackState.Playing;
+            }
+            catch (Exception failure) when (failure is System.Runtime.InteropServices.COMException or ObjectDisposedException or InvalidOperationException)
+            {
+                clock = null;
+            }
+            if (budget is null && clock is { } first) budget = NativeEndOfStreamGate.HoldBudget(lastEnd.Value, first);
+            if (NativeEndOfStreamGate.MayPublish(lastEnd, clock, running, held.Elapsed, budget ?? TimeSpan.Zero)) break;
+            if (running) held.Start();
+            else held.Stop();
+            polls++;
+            await Task.Delay(10, token).ConfigureAwait(false);
+        }
+        System.Diagnostics.Trace.WriteLine(FormattableString.Invariant(
+            $"DecodedEnd published track={(video ? "video" : "audio")} lastEnd={lastEnd.Value.Ticks} clock={clock?.Ticks} heldRunning={held.ElapsedMilliseconds} polls={polls}"));
+    }
+
     /// <summary>Publishes real end-of-stream only for a current successful decoder read.</summary>
     private void PublishEnd(MediaStreamSourceSampleRequest native, NativeDecodedMediaRequest request, bool video)
     {
@@ -448,6 +496,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             {
                 ValidateRequest(request);
                 _submitted.Add(sample, reservation);
+                if (video) _lastVideoEnd = timestamp + duration;
+                else _lastAudioEnd = timestamp + duration;
             }
             // A new native Starting invalidates its earlier sample requests. Never hold the state lock
             // across assignment: Windows may synchronously dispatch Processed on another thread.

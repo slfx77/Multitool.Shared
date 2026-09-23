@@ -155,8 +155,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
             player.MediaFailed += OnMediaFailed;
             _player = player;
             if (input.DecodedStream is { } decoded)
+            {
                 _seekCommands = new NativeDecodedSeekCoordinator(decoded, player, _preview,
                     error => ReportSeekFailure(player, error));
+                decoded.AttachPresentation(player.PlaybackSession);
+            }
             player.Source = input.Source;
             _preview.SetPlayer(player);
             if (autoPlay) Play();
@@ -264,8 +267,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _waveform = null;
         _seekCommands = null;
         Exception? failure = null;
-        try { commands?.Dispose(); }
+        try { input?.DecodedStream?.AttachPresentation(null); }
         catch (Exception ex) { failure = ex; }
+        try { commands?.Dispose(); }
+        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
         try { _preview.SetPlayer(null); }
         catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
         if (player is not null)

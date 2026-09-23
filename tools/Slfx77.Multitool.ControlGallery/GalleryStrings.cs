@@ -12,6 +12,9 @@ internal static class GalleryStrings
             ["en-US"] = new Dictionary<string, string>
             {
                 ["Gallery.Title"] = "Multitool control gallery",
+                ["Gallery.Export.Preparing"] = "Preparing {0} synthetic exports",
+                ["Gallery.Export.Progress"] = "Confirmed {0} of {1}; written {2}",
+                ["Gallery.Export.Terminal"] = "Export {0}: written {1} of {2}. Output: {3}. Details: {4}",
                 ["Gallery.Media"] = "Media controls",
                 ["Gallery.Waveform"] = "Audio waveform",
                 ["Gallery.Waveform.Description"] = "A shared native waveform follows the same Windows media session as the controls below. The two channels have opposite phase, with silent intervals. Replace the source during scanning, seek while playing or paused, change language, and leave this pane to exercise retained-state behavior.",

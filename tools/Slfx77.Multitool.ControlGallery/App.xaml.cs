@@ -87,6 +87,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new DecodedMediaProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--decoded-presentation-probe"
                 ? new DecodedPresentationProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--typed-export-probe"
+                ? new TypedExportProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2], inspection: true)
                 : arguments.Length == 3 && arguments[1] == "--scene-camera-gallery"

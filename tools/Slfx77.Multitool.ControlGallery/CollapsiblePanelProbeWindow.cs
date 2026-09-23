@@ -1149,7 +1149,13 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 inspectorPanelLoaded = workspace.InspectorPanel.IsLoaded,
                 browserBound = ReferenceEquals(workspace.BrowserPanel.PanelContent, browser),
                 inspectorBound = ReferenceEquals(workspace.InspectorPanel.PanelContent, inspector),
-                previewParent = VisualTreeHelper.GetParent(preview)?.GetType().FullName
+                previewParent = VisualTreeHelper.GetParent(preview)?.GetType().FullName,
+                previewParentLoaded = (VisualTreeHelper.GetParent(preview) as FrameworkElement)?.IsLoaded,
+                previewRootMatches = ReferenceEquals(preview.XamlRoot, workspace.XamlRoot),
+                previewWidth = preview.ActualWidth, previewVisibility = preview.Visibility.ToString(),
+                nativeChildren = ((Grid)workspace.FindName("ColumnsGrid")).Children.OfType<FrameworkElement>()
+                    .Select(child => new { type = child.GetType().Name, child.Name, child.IsLoaded, child.ActualWidth,
+                        column = Grid.GetColumn(child), visibility = child.Visibility.ToString() }).ToArray()
             };
             throw new InvalidOperationException("Native workspace state: " + JsonSerializer.Serialize(state), error);
         }

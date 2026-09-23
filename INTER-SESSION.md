@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `a143c44`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `ce12973`, Shared pin `a143c44`; committed baseline; asset-type filter edits now in progress |
+| `foundation` | Shared implementation and AWE migration | Shared `.worktrees/media-process-v1` at `7668c82`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `05c40fc`, exact Shared pin `7668c82`; both clean, native/consumer filter validation pending memory admission |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,8 +22,8 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **Integrated checkpoint:** Shared `a143c44` in `.worktrees/media-process-v1`;
-  AWE `ce12973` adopts the exact pin. Both checkouts are committed and clean.
+- **Last GUI-verified checkpoint:** Shared `a143c44` in `.worktrees/media-process-v1`;
+  AWE `ce12973` adopts the exact pin. This earlier checkpoint was committed and clean.
   Textures, Models and Archive use the shared native browser Actions flyout and
   ThumbnailCacheControl; Textures' duplicate clear handler is removed. Core
   cache/localization checks pass 39/39, final native checks pass 12/12, and the
@@ -45,22 +45,30 @@ and locally checked. Never move another session's branch or submodule underneath
   `CollapsedChanged`. Reuse it for tree/preview panels rather than adding another
   common implementation. Hiding a preview still deactivates playback through the
   existing presentation lifecycle; hiding only a file list must not do so.
-- **Current shared work:** asset-type visibility filtering in Core/Browsing
-  (`BrowserTypeFilterOption`, `BrowserTypeFilterSelection`) and
-  `WinUI/Browsing/BrowserTypeFilterControl`, hosted in `BrowserFilterToolbar.Filters`.
-  The consumer supplies ordinal kind IDs, localization keys and current counts;
-  `SelectedIds`, `IsSelected` and `Changed` expose visibility decisions. Refresh
-  retains surviving decisions and selects new kinds; explicit source reset can
-  select all. No export checks or preview ownership are acquired. AWE Archive is
-  the first adoption. These edits are not yet built or committed; BMT can prepare
-  its existing adapter but should wait for the verified exact pin.
+- **Committed shared filter:** Shared `7668c82`, AWE `05c40fc`, both clean.
+  Core/Browsing `BrowserTypeFilterOption` and `BrowserTypeFilterSelection` feed
+  `WinUI/Browsing/BrowserTypeFilterControl.Initialize(selection, localization,
+  automationId)`, hosted in `BrowserFilterToolbar.Filters`. The caller retains
+  state/localization and disposes the control. Supply ordinal kind IDs, label keys
+  and current counts; `SelectedIds`, `IsSelected`, `Changed` expose visibility.
+  Refresh preserves surviving decisions and selects new kinds; pass
+  `resetSelection: true` for explicit source resets. Common `Browser.AssetType.*`
+  labels include all requested BMT kinds. AWE Archive's existing filter projection
+  consumes this state without changing export checks or preview focus.
+- **Filter validation:** Core build and 41 focused type/filter checks pass at
+  `9808a21` (later Core edits only reuse test expectation arrays). The native build
+  attempt at `966d023` timed out before compilation: about 1.03 GiB free against
+  the 4 GiB gate. Final source also separates type automation IDs from `.All`
+  and imports focus helpers in the new probe. Native probe, AWE cabinet test,
+  exact-pin GUI build and interaction remain unrun. No build/test is active.
+  BMT can prepare the adapter; wait for a verified pin before adopting this control.
 - **BMT coordination:** `6f35ffc` scaling is queued for a coordinated merge after
-  this filter increment. Its three overlapping files and the latest reported
+  the filter validation gate. Its three overlapping files and the latest reported
   application checkpoint `42f16c59` are recorded; no BMT branch or pin is moved.
   No rebase is needed yet. Keep further Playback edits announced.
 - **Coordination repair:** the earlier stale-Codex-session diagnosis was incorrect.
   Bethesda is a Claude Code session; its existing UUID remains its publication
-  identity. The relay now supports `delivery: external`, configured for Bethesda,
+  identity. Main `4719657` supports `delivery: external`, configured for Bethesda,
   while foundation retains Codex delivery. No re-registration or tab name is
   needed. Graceful watcher restart loaded the correction (PID 13852); 27 focused
   tests pass. External updates remain pending without fabricated delivery receipts

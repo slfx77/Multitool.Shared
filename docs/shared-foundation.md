@@ -16,7 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE `ce12973` pins Shared `a143c44` and uses `ThumbnailCacheControl` in Textures,
+AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
+filter in Archive. Implementation and application wiring are committed; Core's
+41 affected checks pass. Native/AWE compilation, the cabinet regression and
+interaction remain pending after memory admission timed out. The exact files,
+receipts and next checks are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE `ce12973` pins Shared `a143c44` and uses `ThumbnailCacheControl` in Textures,
 Models and Archive. Shared owns the native Actions flyout, clear scheduling,
 localized status and retirement; the old Textures handler is removed. Core's 39
 affected cases and 12 final native checks pass. Consumer Release build and actual

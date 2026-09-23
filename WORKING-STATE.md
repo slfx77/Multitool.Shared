@@ -24,16 +24,52 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: shared browser actions and thumbnail-cache control
+## Current checkpoint: asset-type filters; native validation pending
+
+Shared production is clean at `7668c82b7bf403a4e264d8bda77a586a4432e805`. AWE is clean at
+`05c40fc058a325ead57762ced8e82701790ddae8`, with that exact Shared pin. The implementation and
+application wiring are committed; native/consumer acceptance has not passed yet.
+
+- Shared owns `Core/Browsing/BrowserTypeFilterOption.cs`,
+  `BrowserTypeFilterSelection.cs` and `WinUI/Browsing/BrowserTypeFilterControl.cs`.
+  The native checkbox panel uses the existing toolbar Filters slot, counts current
+  kinds, retains visibility decisions and updates captions in place. It owns no
+  export checks, source, preview or game classification.
+- AWE Archive adopts it in `App/Tabs/ArchiveTab.cs` and `ArchiveGalleryItem.cs`;
+  `Core/Browsing/CabinetAssetTypeHints.cs` supplies filename hints and counts.
+  Readable/Renamed filters stay alongside types. Source replacement resets types;
+  visibility changes keep checked exports and focused previews independent.
+- Added portable selection tests, one cabinet identity/export regression, and a
+  native control probe (`--browser-type-filter-probe`). The Core build and all
+  **41** focused type/filter tests pass at `9808a21`; later Core edits only reuse
+  two test expectation arrays to address CA1861. No Core production code changed.
+- `TypeFilterGalleryBuild01` at `966d023` timed out **before compilation** waiting
+  for admission. Free RAM was about 1.03 GiB against the maintained 4 GiB gate.
+  Native probe, AWE test/build and application interaction remain **unrun**. No
+  build/test process is active; no admission override or retry loop was used.
+- Receipts: `TestOutput/archive-waveform-20260914/TypeFilterCoreBuild01`,
+  `TypeFilterCoreTests01`, and `TypeFilterGalleryBuild01`. Final Shared source also
+  separates type automation IDs from the All control and imports native focus
+  helpers for the probe. Those native edits await compilation.
+
+Next: with sufficient RAM, build/run the native probe and focused AWE cabinet
+checks, then the exact-pin Release GUI build. Fix actual failures before adopting
+this pin into another consumer. The last built/startup-checked AWE checkpoint
+remains `ce12973` / `a143c44`. BMT's `6f35ffc` scaling merge is still queued.
+Mailbox correction `4719657` is committed, preserves the Claude author identity,
+and skips Codex delivery to Bethesda; 27 Python tests pass and watcher PID 13852
+was verified running. The queued older `2ca5eb6` notification changed no source.
+
+## Prior checkpoint: shared browser actions and thumbnail-cache control
 
 Handoff refreshed September 22, 2026, about 9:47 p.m. America/Chicago:
 [completed work, pending files, additional tasks and original planning inputs](docs/foundation-handoff-2026-09-22.md).
 All six milestones and TB1–TB6 remain active; no entire consumer migration is complete.
 
-Shared production is clean at `a143c44d4b71da2feda62de49efa70c34b819ad0` in
+At that checkpoint, Shared production was clean at `a143c44d4b71da2feda62de49efa70c34b819ad0` in
 `.worktrees/media-process-v1`. It adds `ThumbnailCacheControl`, an optional native
 Actions flyout in `BrowserFilterToolbar`, shared captions and a native lifecycle
-fixture. AWE is clean at `ce1297306c5eb418bc400adf5917605179e170f2`, pinning that
+fixture. AWE was clean at `ce1297306c5eb418bc400adf5917605179e170f2`, pinning that
 exact Shared commit. Its six formerly uncommitted adoption files are now committed:
 
 - `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs`.

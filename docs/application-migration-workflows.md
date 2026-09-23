@@ -9,7 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-AWE `ce12973` now pins Shared `a143c44`: Textures, Models and Archive use the
+AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
+filter in Archive. Implementation and application wiring are committed; Core's
+41 affected checks pass. Native/AWE compilation, the cabinet regression and
+interaction remain pending after memory admission timed out. The exact files,
+receipts and next checks are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE `ce12973` pins Shared `a143c44`: Textures, Models and Archive use the
 shared native thumbnail-cache action in `BrowserFilterToolbar.Actions`.
 Textures' application-owned clear handler is removed; all three drain the shared
 control before window services retire. Core's 39 affected checks and the final

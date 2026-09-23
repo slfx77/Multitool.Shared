@@ -16,24 +16,33 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-**Latest integrated checkpoint:** Shared's browser Actions flyout and thumbnail-cache
+**Latest committed implementation:** Shared `7668c82` / AWE `05c40fc` adds a
+shared native asset-type checkbox filter and Archive adoption. The Core build and
+41 focused filter tests pass at `9808a21`; the native build timed out before
+compilation because free RAM was below the 4 GiB admission gate. Native/AWE
+builds, the cabinet regression and interaction remain unrun. Both checkouts are
+clean; this is not a newly verified GUI checkpoint. Current files and next checks
+are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+**Last GUI-verified checkpoint:** Shared's browser Actions flyout and thumbnail-cache
 control are committed at `a143c44` and adopted by AWE `ce12973` in Textures, Models
 and Archive. Both checkouts are clean. All 12 final native assertions, the exact-pin
 Release GUI build and a real application startup/normal-close check pass. Full
 three-pane interaction and broader TB3 acceptance remain open.
 
-**Next implementation:** shared asset-type checkbox filtering and coordinated
-integration of Bethesda's scaling commit, while continuing AWE's remaining
+**Next:** finish the asset-type filter's native/AWE validation when admission is
+available, then coordinate Bethesda's scaling integration and AWE's remaining
 browser/domain/native fidelity work. Reuse the existing shared CollapsiblePanel
 for left and right panels rather than implementing another panel controller.
 
 A separate, owner-authorized Bethesda session has committed FLC/CEL Assets Stage B
 and native integer video scaling. Its Shared scaling commit `6f35ffc` is awaiting
-foundation integration. A BMT help-glyph sizing edit is uncommitted. Neversoft and
+foundation integration. BMT `42f16c59` commits the help-glyph sizing edit and gallery
+caption metadata; its HEAD was read without changing that checkout. Neversoft and
 Oregon Trail retain their earlier pinned checkpoints.
 
-**Snapshot:** September 22, 2026, refreshed after the 10:06 p.m. application check
-in America/Chicago. Later commits and canonical coordination updates supersede
+**Snapshot:** September 22, 2026, refreshed after the late-evening type-filter
+checkpoint and memory-admission timeout in America/Chicago. Later commits and canonical coordination updates supersede
 this snapshot. Original handoff preparation was at 9:47 p.m.; subsequent cache
 integration and watcher recovery are included here.
 
@@ -96,10 +105,10 @@ that those commits have been pushed or are publicly retrievable.
 | Purpose | Checkout | HEAD and Shared pin at this handoff | Working state |
 | --- | --- | --- | --- |
 | Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `f86dee1` before this record refresh; handoff checkpoint `d029a0e` | Partial-document publication protection committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
-| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `a143c44d4b71da2feda62de49efa70c34b819ad0` | Clean. Browser/cache controls and final native fixture committed; build and all 12 native checks pass. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `ce1297306c5eb418bc400adf5917605179e170f2`; Shared `a143c44d4b71da2feda62de49efa70c34b819ad0` | Clean, including submodule. All six cache-control adoption files are committed. Exact-pin Release build and real startup/normal close pass; full workflow interaction remains. |
+| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `7668c82b7bf403a4e264d8bda77a586a4432e805` | Clean. Type-filter implementation committed; Core checks pass. Native compilation/probe pending admission. Prior browser/cache checkpoint retains its passing evidence. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `05c40fc058a325ead57762ced8e82701790ddae8`; Shared `7668c82b7bf403a4e264d8bda77a586a4432e805` | Clean, including submodule. Archive type-filter adoption is committed; AWE tests/build and interaction remain unrun. Last GUI/startup-verified source is `ce12973` / `a143c44`. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
-| Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `c4a274f81c1d9201841f86484972507f1d433fa5` (handoff after implementation `0ea55151`); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. Only application edit observed: MainWindow.xaml help glyph, size 10 to 14, uncommitted. Local commits, not pushed. BMT owns its files and pin. |
+| Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `42f16c593b8862b509ea70488ace32bdd1655209` (reported caption metadata and help-glyph sizing); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. The later help-glyph size 14 and gallery-caption changes are committed; their wider GUI acceptance belongs to the BMT session. Local commits, not pushed. BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
 | CorpusTool retained build-support checkpoint | `C:/dev/Multitool-validation/20260912-build-v1/CorpusTool` | Detached `00cf58c6d3a44a53c7ec7fdbfb8e117fec7d069d`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. A source checkpoint, not fresh acceptance. |
 | CorpusTool original tree | `C:/dev/Multitool/CorpusTool` | `1f85d834e2c4da006cc04b2c5317d8c6fa826475` | Modified source/configuration/docs/build wrapper; preserve existing work. Its HEAD alone does not capture those changes. |
@@ -136,6 +145,7 @@ Paths in this table are relative to the named implementation checkout.
 
 | Work | Files | Implementation and next acceptance |
 | --- | --- | --- |
+| Shared/AWE asset-type filtering, committed; validation pending | Shared `Core/Browsing/BrowserTypeFilterOption.cs`, `BrowserTypeFilterSelection.cs`, `WinUI/Browsing/BrowserTypeFilterControl.cs`, resources, Core tests and ControlGallery probe; AWE `ArchiveTab.cs`, `ArchiveGalleryItem.cs`, `CabinetAssetTypeHints.cs` and its cabinet test | Shared `7668c82`, AWE `05c40fc`. Existing Filters dropdown, per-kind counts and shared localized checkboxes; no new export/preview owner. Core build and 41 affected checks pass at `9808a21`. Native compilation timed out at admission; native/AWE validation remains unrun. |
 | Shared browser/cache controls, committed | `src/Slfx77.Multitool.WinUI/Browsing/ThumbnailCacheControl.cs`, `BrowserFilterToolbar.xaml`, `BrowserFilterToolbar.xaml.cs`, `NOTICE.md`; `src/Slfx77.Multitool.Core/Resources/en-US.json`; `tools/Slfx77.Multitool.ControlGallery/ThumbnailCacheProbeWindow.cs` and `App.xaml.cs` | Final checkpoint `a143c44`. Optional native ellipsis Actions flyout, shared clear scheduling/status/localization, borrowed cache ownership and async retirement. No storage access on initialization. All 12 native checks pass; broader consumer acceptance remains. |
 | AWE Textures adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs` | Replaces the local clear button/handler with `ThumbnailCacheControl` in toolbar Actions; preserves preview/checks, reports failures through the workflow and drains retirement. |
 | AWE Models adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs` | Adds the same shared action; cache initialization tolerates either workflow/cache setup order and window disposal drains the control. |
@@ -284,10 +294,9 @@ the help glyph in the native caption region and routes input through
 `InputNonClientPointerSource`. Attempt seven later crashed while restoring a
 window: a negative caption inset reached `GridLength`. Attempt eight guards
 unusable metrics and queued refreshes, was committed at `8e324dc5`, and was
-accepted by the owner. The help glyph is still smaller than desired; that cosmetic
-follow-up remains open. Its current MainWindow.xaml edit changes the font size
-from 10 to 14; the edit is uncommitted and has no acceptance evidence in this
-snapshot. The BMT handoff records caption tradeoffs and payload hashes.
+accepted by the owner. The requested help-glyph increase from 10 to 14 is now committed
+at BMT `42f16c59`; the BMT session owns its visual acceptance. This handoff does
+not establish new GUI acceptance for that edit. The BMT handoff records caption tradeoffs and payload hashes.
 
 Useful findings for future Shared title-bar work: `GetRegionRects` can project an
 empty kind as null; `EnteringMoveSize` fires on caption presses, not just actual
@@ -351,7 +360,7 @@ prefer the existing headless/native probe; when a GUI launch is unavoidable, ann
 one scoped launch. Avoid repeating broad GUI tours for this handoff or small edits.
 
 Check current Git status before resuming; the independent session may advance its
-source after this snapshot. Its current uncommitted help-glyph edit remains BMT-owned.
+source after this snapshot. Its caption and gallery changes remain BMT-owned.
 
 The `Eee`/`Ee` compatibility mapping is resolved; synchronized actor playback is
 still unfinished. Preserve corpus boundaries: NIF 119/120 compared; SpeedTree ten
@@ -387,10 +396,12 @@ implementing or operating the program. They do not silently add product scope.
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
    preserve Bethesda's Claude author identity and its external delivery mode.
-2. Continue from clean `ce12973` / `a143c44`. The cache-control implementation,
-   exact-pin adoption, native checks and consumer build/startup are complete.
-   Preserve the remaining three-pane interaction gate. Next shared implementation
-   is asset-type checkbox filtering and the coordinated scaling merge; neither
+2. Continue from clean `05c40fc` / `7668c82`. Finish native type-filter and AWE
+   cabinet/build checks when the 4 GiB gate admits them; the first native build
+   attempt timed out before compilation. Prior `ce12973` / `a143c44` cache-control
+   build/startup evidence remains valid for that source. Preserve the remaining
+   three-pane interaction gate. Subsequent shared work
+   includes the coordinated scaling merge and remaining type-filter adoptions; neither
    requires repeating the completed cache fixture or earlier successful suites.
 3. Continue AWE's remaining operation/input ownership, browser/domain composition,
    renderer/export fidelity and interaction gates using its workflow checklist.

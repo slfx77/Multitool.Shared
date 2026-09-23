@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Rendering;
 
@@ -101,6 +102,22 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         if (!_sourceCancellation.IsCancellationRequested) _renderer.SetSelection(nodeIndex);
+    }
+
+    /// <summary>Reads raster coverage from the retained current frame without advancing animation or presenting another frame.</summary>
+    /// <param name="candidates">Original node and contiguous primitive ranges from the current source mapping.</param>
+    /// <param name="location">Exact current physical viewport and device pixel.</param>
+    /// <param name="faces">Additional posed-world face restriction.</param>
+    /// <param name="cancellationToken">Combined caller/source cancellation from the containing controller.</param>
+    /// <returns>Privately owned integer/depth observations in candidate order.</returns>
+    internal SceneInspectionPixel[] Inspect(IReadOnlyList<SceneInspectionCandidate> candidates,
+        SceneInspectionLocation location, InspectionTriangleFaces faces, CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        _operating = true;
+        try { return _renderer.Inspect(candidates, location, faces, cancellationToken); }
+        finally { _operating = false; }
     }
 
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>

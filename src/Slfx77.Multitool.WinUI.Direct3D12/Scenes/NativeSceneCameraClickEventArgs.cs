@@ -28,7 +28,7 @@ public sealed class NativeSceneCameraClickEventArgs : EventArgs
         Ordinal = ordinal;
     }
 
-    /// <summary>Gets normalized right/down panel coordinates; no half-pixel offset is inferred.</summary>
+    /// <summary>Gets continuous normalized right/down panel coordinates; raster queries select the containing device pixel.</summary>
     public Vector2 Position { get; }
     /// <summary>Gets the exact acknowledged request/sample/camera packet; generation zero can be valid.</summary>
     public NativeSceneViewSnapshot Snapshot { get; }

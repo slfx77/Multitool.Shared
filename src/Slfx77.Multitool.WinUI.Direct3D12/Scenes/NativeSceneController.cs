@@ -235,7 +235,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
             var token = linked?.Token ?? request.Token;
             token.ThrowIfCancellationRequested();
             var results = inspection.Query(request, pose, poseVersion, click.Snapshot.PresentedCamera!,
-                click.Position, faces, token);
+                click.Position, faces, width, height, token);
             token.ThrowIfCancellationRequested();
             if (!IsInspectionPacketCurrent(click) || !IsInspectionSourceCurrent(request) ||
                 !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||

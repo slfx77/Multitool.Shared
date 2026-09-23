@@ -11,6 +11,7 @@ cbuffer SceneConstants : register(b0)
     float4 AmbientColor;
     // X: alpha mode (0 opaque, 1 mask, 2 blend, 3 additive), Y: cutoff,
     // Z: unlit, W: normal policy (0 authored, 1 undefined, 2 flat current surface).
+    // Inspection repurposes W as query-face policy (0 both, 1 front, 2 back), corrected for rigid winding by its caller.
     float4 Flags;
     // X: normal basis (0 disabled, 1 authored, 2 derivatives), Y: XY scale.
     // Z/W: occlusion enabled/strength.
@@ -21,6 +22,7 @@ cbuffer SceneConstants : register(b0)
     float4 View;
     // XYZ: linear emission; W: texture bits (1 metallic-roughness, 2 specular strength, 4 emissive, 8 specular color).
     float4 Emission;
+    // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
     float2 SpecularColorGB;
 };
 
@@ -254,13 +256,47 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
     return result;
 }
 
+// Both visible and inspection passes use identical per-map UV staging, sampling and authored alpha factors.
+// Evaluate this before varying rejection so neighboring quad lanes supply ordinary texture derivatives.
+float4 SampleBaseSurface(PixelInput input)
+{
+    return BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+}
+
+// Keep opaque alpha independent of stored values and preserve the exact inclusive mask cutoff.
+// Visible shading calls this after its other derivative-dependent map reads; inspection needs only the base map.
+void ApplySurfaceAlpha(inout float4 surface)
+{
+    if (Flags.x == 1.0f)
+    {
+        clip(surface.a - Flags.y);
+        surface.a = 1.0f;
+    }
+    else if (Flags.x == 0.0f)
+    {
+        surface.a = 1.0f;
+    }
+}
+
+// An integer target preserves exact original instance/triangle identities and native raster depth.
+// Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
+// The caller clears depth between original nodes, retaining the nearest surviving triangle in each node.
+uint4 PSInspection(PixelInput input, uint triangle : SV_PrimitiveID, bool frontFace : SV_IsFrontFace) : SV_TARGET
+{
+    float4 surface = SampleBaseSurface(input);
+    ApplySurfaceAlpha(surface);
+    if (Flags.x >= 2.0f && surface.a <= 0.0f) discard;
+    if ((Flags.w == 1.0f && !frontFace) || (Flags.w == 2.0f && frontFace)) discard;
+    return uint4(asuint(SpecularColorGB.x), triangle + 1u, asuint(input.Position.z), 0u);
+}
+
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
 // Missing maps have bound fallback descriptors but do not activate their branches.
 float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
 {
     // The flag is constant across the draw; derivatives precede all varying branches.
     [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
-    float4 surface = BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+    float4 surface = SampleBaseSurface(input);
     // Sample outside the varying alpha/basis branches so implicit texture derivatives
     // remain defined for neighboring pixels, including masked edge fragments.
     float3 mapped = float3(0.0f, 0.0f, 1.0f);
@@ -286,15 +322,7 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
     [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
     [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
-    if (Flags.x == 1.0f)
-    {
-        clip(surface.a - Flags.y);
-        surface.a = 1.0f;
-    }
-    else if (Flags.x == 0.0f)
-    {
-        surface.a = 1.0f;
-    }
+    ApplySurfaceAlpha(surface);
 
     if (Flags.z != 0.0f) return surface;
 

@@ -557,7 +557,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         });
     }
 
-    /// <summary>Uses only shared stationary-click authority; every result is explicitly geometric, not pixel visibility evidence.</summary>
+    /// <summary>Uses shared stationary-click authority to inspect surviving raster coverage with source-bound identities.</summary>
     /// <param name="sender">The exact shared input owner.</param>
     /// <param name="click">The stationary click and its captured native camera/source authority.</param>
     private void OnClick(object? sender, NativeSceneCameraClickEventArgs click)

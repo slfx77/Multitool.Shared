@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Keeps one view's bounded source-domain selection without owning pose or native resources.</summary>
 /// <remarks>The controller serializes every call and clears the source reference before retirement callbacks.
-/// Provider requests borrow positions only inside Query; no workspace, ray request or callback is retained.</remarks>
+/// Queries borrow the current pose and staged renderer synchronously; no vertex buffers or native owners escape.</remarks>
 internal sealed class NativeSceneInspectionState
 {
     private readonly object _sourceIdentity = new();
@@ -18,7 +18,7 @@ internal sealed class NativeSceneInspectionState
     private SceneTriangleInspectionProvider? _provider;
     private ScenePresentationWorkspace? _presentation;
 
-    /// <summary>Allocates only bounded history and retains the explicit geometric provider limits.</summary>
+    /// <summary>Allocates only bounded history and retains the explicit source-mapping limits.</summary>
     /// <param name="limits">Exact preparation, scan and result bounds.</param>
     /// <param name="historyCapacity">Maximum retained previous targets.</param>
     internal NativeSceneInspectionState(SceneTriangleInspectionLimits limits, int historyCapacity)
@@ -29,7 +29,7 @@ internal sealed class NativeSceneInspectionState
         _selection = new InspectionSelection(historyCapacity, Math.Max(1, limits.MaximumResults));
     }
 
-    /// <summary>Gets the last applied geometric context, containing no source/native owner or pose reference.</summary>
+    /// <summary>Gets the last applied native click context, containing no source/native owner or pose reference.</summary>
     internal NativeSceneCameraClickEventArgs? EvidenceClick { get; private set; }
 
     /// <summary>Copies current target and original-node identity without exposing the mutable controller.</summary>
@@ -57,7 +57,7 @@ internal sealed class NativeSceneInspectionState
     }
 
     /// <summary>Expires query evidence while retaining stable target/history for the same source.</summary>
-    /// <returns>Whether public geometric evidence changed.</returns>
+    /// <returns>Whether public hit evidence changed.</returns>
     internal bool InvalidateEvidence()
     {
         var changed = _selection.CurrentResult is not null;
@@ -120,25 +120,32 @@ internal sealed class NativeSceneInspectionState
         return true;
     }
 
-    /// <summary>Prepares the stable mapping lazily and completes a callback-free synchronous geometric read.</summary>
+    /// <summary>Prepares the stable mapping and queries actual raster coverage without changing the displayed frame.</summary>
     /// <param name="request">Exact source already validated by the native controller.</param>
     /// <param name="pose">Borrowed active position workspace.</param>
     /// <param name="poseVersion">Local version captured with the acknowledged complete pair.</param>
     /// <param name="camera">Actual acknowledged camera.</param>
     /// <param name="position">Accepted normalized release coordinates.</param>
-    /// <param name="faces">Explicit world-winding geometric policy.</param>
+    /// <param name="faces">Additional world-winding restriction after material culling.</param>
+    /// <param name="width">Acknowledged physical surface width, rechecked by the controller after querying.</param>
+    /// <param name="height">Acknowledged physical surface height.</param>
     /// <param name="cancellationToken">Combined source and caller cancellation.</param>
     /// <returns>Privately owned scalar results, with no borrowed vertex memory.</returns>
     internal IReadOnlyList<InspectionResult> Query(NativeSceneRequest request, ScenePoseWorkspace pose,
         long poseVersion, CameraFrame camera, Vector2 position, InspectionTriangleFaces faces,
-        CancellationToken cancellationToken)
+        uint width, uint height, CancellationToken cancellationToken)
     {
         EnsureProvider(request, pose, cancellationToken);
         _presentation?.Update(pose, camera, cancellationToken);
+        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
         var provider = _provider!;
-        var query = new SceneTriangleInspectionRequest(provider.Domain, pose, poseVersion,
-            camera.CreateRay(position), faces, _presentation, preferExternalHits: true);
-        return provider.Query(query, cancellationToken);
+        var location = new SceneInspectionLocation(position, width, height);
+        var candidates = SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
+        var pixels = request.Playback!.Inspect(candidates, location, faces, cancellationToken);
+        var results = SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, camera,
+            location, _limits.MaximumResults, cancellationToken);
+        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
+        return results;
     }
 
     /// <summary>Applies an already completed batch using the existing cancellation and evidence semantics.</summary>

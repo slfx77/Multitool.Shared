@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Rendering;
@@ -33,6 +34,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private ScenePipelineResources? _pipeline;
     private SceneFrameTargets? _targets;
     private SceneSelectionOverlay? _selectionOverlay;
+    private SceneInspectionTargets? _inspectionTargets;
     private int? _selectedNodeIndex;
     private bool _selectionDirty = true;
     private bool _initializationAttempted;
@@ -226,6 +228,102 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         RenderTarget(target, default, readback, cancellationToken);
     }
 
+    /// <summary>Queries the already staged frame with one integer/depth result per original candidate node.</summary>
+    /// <param name="candidates">Conservative original node/primitive ranges, with no semantic identity aliases.</param>
+    /// <param name="location">Device pixel and derivative quad within the original physical viewport.</param>
+    /// <param name="faces">Additional posed-world winding restriction; material culling still applies.</param>
+    /// <param name="cancellationToken">Cancellation before recording, between nodes and after mandatory queue drain.</param>
+    /// <returns>Owned nearest surviving instance/triangle/depth pixels in candidate order; zero identifiers mean a miss.</returns>
+    /// <remarks>The same geometry, transforms, textures and samplers draw into a two-by-two target using
+    /// the original viewport scale. Each node receives fresh depth so opaque references do not prevent
+    /// repeated-click selection behind them. There is one recording, submission and fence for the batch.
+    /// No pose evaluation, camera change, visible presentation, selection overlay or playback tick occurs.</remarks>
+    internal SceneInspectionPixel[] Inspect(IReadOnlyList<SceneInspectionCandidate> candidates,
+        SceneInspectionLocation location, InspectionTriangleFaces faces, CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        ArgumentNullException.ThrowIfNull(candidates);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!_initialized || _device is null || _orderDirty || !_geometry!.HasPose ||
+            _geometry.PoseVersion != _sampleRevision)
+            throw new InvalidOperationException("Inspection requires an unchanged staged native frame.");
+        if (faces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
+            throw new ArgumentOutOfRangeException(nameof(faces));
+        VerifySamples();
+        if (candidates.Count == 0) return [];
+        foreach (var candidate in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (candidate.FirstInstance < 0 || candidate.InstanceCount <= 0 ||
+                candidate.FirstInstance > _pose.Instances.Count - candidate.InstanceCount)
+                throw new ArgumentException("Raster candidate has an invalid instance range.", nameof(candidates));
+            for (var index = candidate.FirstInstance; index < candidate.FirstInstance + candidate.InstanceCount; index++)
+                if (_pose.Instances[index].NodeIndex != candidate.NodeIndex)
+                    throw new ArgumentException("Raster candidate crosses source node identities.", nameof(candidates));
+        }
+        if (_inspectionTargets is null)
+        {
+            _inspectionTargets = new SceneInspectionTargets(_device);
+            _resources.Add(_inspectionTargets, "scene inspection targets and readback");
+        }
+        // Admission and shader creation precede recording; a budget failure cannot strand a command list.
+        _inspectionTargets.Prepare(candidates.Count, _budget.InspectionBytes);
+        _pipeline!.GetInspectionPipeline(false, false, _parameters.Wireframe);
+        cancellationToken.ThrowIfCancellationRequested();
+        _operating = true;
+        var recording = false;
+        try
+        {
+            var commands = _device.BeginFrame(_inspectionTargets, reportCompletion: false);
+            recording = true;
+            var (_, target) = _inspectionTargets.CurrentTarget();
+            commands.SetGraphicsRootSignature(_pipeline.RootSignature);
+            _textures!.Bind(commands);
+            // An even translation preserves the same quad lanes and implicit mip derivatives.
+            commands.RSSetViewport(new Viewport(-location.QuadX, -location.QuadY,
+                location.Width, location.Height, 0, 1));
+            commands.RSSetScissorRect(2, 2);
+            commands.OMSetRenderTargets(target, _inspectionTargets.DepthTarget);
+            commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+            for (var slot = 0; slot < candidates.Count; slot++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var candidate = candidates[slot];
+                commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 0));
+                commands.ClearDepthStencilView(_inspectionTargets.DepthTarget, ClearFlags.Depth, 1, 0);
+                for (var index = candidate.FirstInstance; index < candidate.FirstInstance + candidate.InstanceCount; index++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var node = _pose.Instances[index].NodeIndex;
+                    if (_presentation is not null && (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
+                    Draw(commands, index, inspection: true, faces);
+                }
+                _inspectionTargets.Record(commands, slot);
+            }
+            _device.EndFrame(_inspectionTargets);
+            recording = false;
+            return _inspectionTargets.Read(location.PixelX & 1, location.PixelY & 1, cancellationToken);
+        }
+        catch (OperationCanceledException canceled)
+        {
+            // Submitted copies and partially recorded clears have real resource lifetimes even when
+            // their results are obsolete. Drain them without changing the displayed frame or selection.
+            try
+            {
+                if (recording) _device.EndFrame(_inspectionTargets);
+                _device.PrepareResourceUpdates();
+            }
+            catch (Exception retirementFailure)
+            {
+                _faulted = true;
+                throw new AggregateException("Canceled inspection could not retire its native work.", canceled, retirementFailure);
+            }
+            throw;
+        }
+        catch { _faulted = true; throw; }
+        finally { _operating = false; }
+    }
+
     /// <summary>Stages and records one coherent scene through a common native pipeline for visible and offscreen targets.</summary>
     /// <param name="native">Exact target on the retained device.</param>
     /// <param name="frame">Viewport generation for a real presentation; ignored by offscreen capture.</param>
@@ -320,13 +418,20 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <summary>Records one original indexed primitive with its exact material and prepared normal diagnostic.</summary>
     /// <param name="commands">The current shared recorder, borrowed through the enclosing Render.</param>
     /// <param name="instanceIndex">Original source instance index retained by the draw ordering.</param>
-    private unsafe void Draw(ID3D12GraphicsCommandList commands, int instanceIndex)
+    /// <param name="inspection">Selects the integer surface query while borrowing the same geometry and bindings.</param>
+    /// <param name="faces">Additional posed-world winding restriction for inspection only.</param>
+    private unsafe void Draw(ID3D12GraphicsCommandList commands, int instanceIndex, bool inspection = false,
+        InspectionTriangleFaces faces = InspectionTriangleFaces.Both)
     {
         var instance = _pose.Instances[instanceIndex];
         var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
         var material = primitive.MaterialIndex is { } materialIndex ? _pose.Document.Materials[materialIndex] : null;
         var alphaMode = material?.AlphaMode ?? SceneAlphaMode.Opaque;
         var status = _normals.GetStatus(instanceIndex);
+        var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
+        var inspectionFaces = winding && faces != InspectionTriangleFaces.Both
+            ? faces == InspectionTriangleFaces.Front ? InspectionTriangleFaces.Back : InspectionTriangleFaces.Front
+            : faces;
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
         var projection = sky ? _skyProjection : _parameters.ViewProjection;
         // The correction is rigid. Rotating the world light into the original posed basis gives
@@ -349,7 +454,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
             light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
-                SceneShaderConstants.CreateNormalFlag(status)),
+                inspection ? (float)inspectionFaces : SceneShaderConstants.CreateNormalFlag(status)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
             new Vector4((float)(material?.LightingModel ?? SceneLightingModel.Lambert),
                 material?.MetallicFactor ?? 0, material?.RoughnessFactor ?? 1, material?.SpecularFactor ?? 1),
@@ -359,10 +464,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 (material?.SpecularTexture is not null ? 2 : 0) |
                 (material?.EmissiveTexture is not null ? 4 : 0) |
                 (material?.SpecularColorTexture is not null ? 8 : 0)),
-            material?.SpecularColorFactor);
-        var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
-        commands.SetPipelineState(_pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding,
-            sky, _parameters.Wireframe));
+            inspection ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
+                : material?.SpecularColorFactor);
+        commands.SetPipelineState(inspection
+            ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
+            : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         var binding = _textures!.GetBinding(material?.Texture);

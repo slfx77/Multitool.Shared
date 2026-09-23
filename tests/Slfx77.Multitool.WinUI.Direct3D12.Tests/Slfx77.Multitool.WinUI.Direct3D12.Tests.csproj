@@ -19,6 +19,11 @@
       covered by Slfx77.Multitool.WinUI.Tests; native behavior requires its separate rendering gates.
     -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionLocation.cs" Link="Scenes/SceneInspectionLocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidate.cs" Link="Scenes/SceneInspectionCandidate.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidates.cs" Link="Scenes/SceneInspectionCandidates.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionPixel.cs" Link="Scenes/SceneInspectionPixel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs" Link="Scenes/SceneRasterInspectionResults.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAuthoredMipAdmission.cs" Link="Scenes/SceneAuthoredMipAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneEncodedMipLevel.cs" Link="Scenes/SceneEncodedMipLevel.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />

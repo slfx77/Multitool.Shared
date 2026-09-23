@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Pins that the three independent allocation allowances stay attached to their own budgets.</summary>
+/// <summary>Pins independent scene and inspection allocation allowances to their corresponding renderer budgets.</summary>
 /// <remarks>
 ///     The public type takes geometry, texture and depth byte allowances and hands the renderer a
 ///     <c>SceneRenderBudget</c> carrying the same three. All three are <c>ulong</c> and positional, so
@@ -13,30 +13,37 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneLimitsTests
 {
+    /// <summary>Distinct explicit allowances reach their corresponding renderer fields.</summary>
     [Fact]
     public void EachAllowanceReachesItsOwnBudgetField()
     {
         // Three distinct values, so a transposition cannot coincide with the right answer.
-        var limits = new NativeSceneLimits(geometryBytes: 11, textureBytes: 22, depthBytes: 33);
+        var limits = new NativeSceneLimits(geometryBytes: 11, textureBytes: 22, depthBytes: 33, inspectionBytes: 44);
 
         Assert.Equal(11ul, limits.GeometryBytes);
         Assert.Equal(22ul, limits.TextureBytes);
         Assert.Equal(33ul, limits.DepthBytes);
+        Assert.Equal(44ul, limits.InspectionBytes);
 
         var budget = limits.Budget;
         Assert.Equal(11ul, budget.GeometryBytes);
         Assert.Equal(22ul, budget.TextureBytes);
         Assert.Equal(33ul, budget.DepthBytes);
+        Assert.Equal(44ul, budget.InspectionBytes);
     }
 
+    /// <summary>Zero disables each allocation while legacy three-argument callers retain bounded inspection defaults.</summary>
     [Fact]
     public void ZeroIsAdmittedAsAnAllowanceThatPermitsNothing()
     {
         // The constructor documents zero as "permits no geometry allocation" rather than as unset,
         // so it must not be treated as absent or replaced with a default.
         Assert.Equal(0ul, new NativeSceneLimits(0, 0, 0).Budget.GeometryBytes);
+        Assert.Equal(0ul, new NativeSceneLimits(0, 0, 0, 0).Budget.InspectionBytes);
+        Assert.Equal(8UL * 1024 * 1024, new NativeSceneLimits(0, 0, 0).Budget.InspectionBytes);
     }
 
+    /// <summary>Payload limits retain their unsigned width without narrowing or transposition.</summary>
     [Fact]
     public void TheFullUnsignedRangeSurvivesWithoutNarrowing()
     {

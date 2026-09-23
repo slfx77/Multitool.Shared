@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.Core.Inspection;
 
-/// <summary>States what geometry or fallback produced a hit, without claiming exact pixel visibility.</summary>
+/// <summary>States whether geometry, raster coverage or a qualified fallback produced a hit.</summary>
 public enum InspectionHitKind
 {
     /// <summary>Authored collision geometry or a provider's explicitly qualified collision soup.</summary>
@@ -10,5 +10,7 @@ public enum InspectionHitKind
     /// <summary>A conservative or screen-padded bounds fallback.</summary>
     Bounds,
     /// <summary>A map marker tested under the provider's marker policy.</summary>
-    MapMarker
+    MapMarker,
+    /// <summary>A provider's rasterized triangle covered the sampled pixel; wireframe coverage may lie outside its continuous geometric edge.</summary>
+    RasterizedTriangle
 }

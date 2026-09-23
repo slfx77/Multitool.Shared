@@ -53,7 +53,7 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// Inspector overlays are excluded from scene reproduction; <see cref="CaptureFrame"/> saves their actual displayed pixels.</remarks>
     public SceneCaptureState CaptureState() => _controller.CaptureState();
     /// <summary>Gets current source-bound inspection selection without exposing borrowed pose memory.</summary>
-    /// <remarks>Reading expires stale geometric evidence once and queues a notification only if state changed.</remarks>
+    /// <remarks>Reading expires stale hit evidence once and queues a notification only if state changed.</remarks>
     public NativeSceneInspectionSnapshot Inspection => _controller.Inspection;
     /// <summary>Creates source-bound visual ground and ceiling queries for an already adopted scene.</summary>
     /// <param name="eyeHeight">Positive adapter-selected eye height in document units.</param>
@@ -78,8 +78,8 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="graphics">Shared provider whose lifetime encloses this view and its retained failed owners.</param>
     public void Configure(Direct3D12Graphics graphics) => _controller.Configure(graphics);
 
-    /// <summary>Opts this view into bounded geometric inspection once, without sampling or acquiring a source.</summary>
-    /// <param name="limits">Exact preparation, scan and result limits; zero-result policy remains enforced.</param>
+    /// <summary>Opts this view into bounded raster inspection once, without sampling or acquiring a source.</summary>
+    /// <param name="limits">Exact source-mapping and result limits; zero-result policy remains enforced.</param>
     /// <param name="historyCapacity">Nonnegative maximum retained previous targets.</param>
     /// <exception cref="InvalidOperationException">Inspection was already configured or the thread is wrong.</exception>
     /// <exception cref="ArgumentNullException">The limits are null.</exception>
@@ -89,15 +89,18 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
 
     /// <summary>Queries an actual current click against the acknowledged active pose and publishes selection.</summary>
     /// <param name="click">Actual packet minted by this view's current registered camera input.</param>
-    /// <param name="faces">Explicit ordered world-triangle winding policy, independent of renderer culling.</param>
-    /// <param name="missBehavior">Selection policy for an accepted empty geometric result.</param>
+    /// <param name="faces">Additional ordered world-triangle winding policy; material culling still applies.</param>
+    /// <param name="missBehavior">Selection policy for an accepted empty raster result.</param>
     /// <param name="cancellationToken">Additional synchronous query/publication cancellation.</param>
     /// <returns>True for a complete accepted batch, including a miss; false for foreign, stale or consumed authority.</returns>
-    /// <remarks>No alpha, occlusion or rendered-pixel parity is claimed. Failure leaves target/history and click
-    /// consumption unchanged; cancellation after BeginQuery may clear CurrentResult under the existing Core contract.</remarks>
+    /// <remarks>Queries the acknowledged device pixel with the same prepared geometry, texture sampling, alpha and
+    /// rasterization as the visible scene. Results identify the nearest surviving triangle per source node; other
+    /// nodes do not occlude repeated-click candidates. Terrain-specific occlusion remains an adapter policy.
+    /// Failure leaves target/history and click consumption unchanged; cancellation after BeginQuery may clear
+    /// CurrentResult under the existing Core contract. No visible presentation or playback tick occurs.</remarks>
     /// <exception cref="InvalidOperationException">Inspection is unconfigured, busy, exceeds a budget or is off-thread.</exception>
     /// <exception cref="ArgumentException">A required input or face/miss policy is invalid.</exception>
-    /// <exception cref="ArithmeticException">Geometric evidence is unrepresentable.</exception>
+    /// <exception cref="ArithmeticException">Raster depth cannot be represented as a world position.</exception>
     /// <exception cref="OperationCanceledException">The admitted query was canceled before publication.</exception>
     public bool TryInspect(NativeSceneCameraClickEventArgs click, InspectionTriangleFaces faces,
         InspectionMissBehavior missBehavior, CancellationToken cancellationToken = default) =>

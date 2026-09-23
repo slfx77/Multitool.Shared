@@ -1,0 +1,130 @@
+using Slfx77.Multitool.Core.Media;
+
+namespace Slfx77.Multitool.ControlGallery;
+
+/// <summary>Observes a real decoder's ownership and defers one public seek to exercise cancellation during native bridge replacement.</summary>
+internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
+{
+    private readonly IDecodedMediaDecoder _inner;
+    private readonly object _gate = new();
+    private TaskCompletionSource? _nextSeekEntered;
+    private TaskCompletionSource? _nextSeekRelease;
+    private TaskCompletionSource? _activeSeekRelease;
+    private Task? _retirement;
+    private int _videoReads;
+    private int _audioReads;
+    private int _disposeCalls;
+    private int _lateCalls;
+    private int _canceledSeeks;
+
+    /// <summary>Takes ownership of an already admitted actual decoder without changing its formats or initial selection.</summary>
+    /// <param name="inner">The real FFmpeg decoder over the retained tiny fixture.</param>
+    internal MediaTrackSelectionProbeDecoder(IDecodedMediaDecoder inner) => _inner = inner;
+
+    /// <inheritdoc />
+    public DecodedMediaDescription Description => _inner.Description;
+
+    /// <inheritdoc />
+    public DecodedMediaTrackSelection Selection => _inner.Selection;
+
+    /// <summary>Actual video-read requests forwarded through the native bridge.</summary>
+    internal int VideoReads => Volatile.Read(ref _videoReads);
+
+    /// <summary>Actual audio-read requests forwarded through the native bridge.</summary>
+    internal int AudioReads => Volatile.Read(ref _audioReads);
+
+    /// <summary>Owning decoder retirement attempts; successful presentation changes must leave this at zero.</summary>
+    internal int DisposeCalls => Volatile.Read(ref _disposeCalls);
+
+    /// <summary>Calls incorrectly reaching the adapter after retirement begins.</summary>
+    internal int LateCalls => Volatile.Read(ref _lateCalls);
+
+    /// <summary>Deferred seeks actually canceled through their existing public cancellation token.</summary>
+    internal int CanceledSeeks => Volatile.Read(ref _canceledSeeks);
+
+    /// <inheritdoc />
+    public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
+    {
+        VerifyLive();
+        Interlocked.Increment(ref _videoReads);
+        return _inner.ReadVideoAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples, CancellationToken cancellationToken = default)
+    {
+        VerifyLive();
+        Interlocked.Increment(ref _audioReads);
+        return _inner.ReadAudioAsync(samples, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default)
+    {
+        VerifyLive();
+        TaskCompletionSource? entered;
+        TaskCompletionSource? release;
+        lock (_gate)
+        {
+            entered = _nextSeekEntered;
+            release = _nextSeekRelease;
+            _nextSeekEntered = null;
+            _nextSeekRelease = null;
+            _activeSeekRelease = release;
+        }
+        if (release is not null)
+        {
+            entered!.TrySetResult();
+            try { await release.Task.WaitAsync(cancellationToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) { Interlocked.Increment(ref _canceledSeeks); throw; }
+            finally { lock (_gate) _activeSeekRelease = null; }
+        }
+        return await _inner.SeekAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Defers the next real seek without changing its request, timeline or cancellation owner.</summary>
+    /// <returns>Completion when the replacement reaches its coordinated decoder seek.</returns>
+    internal Task BlockNextSeek()
+    {
+        lock (_gate)
+        {
+            if (_nextSeekEntered is not null || _activeSeekRelease is not null)
+                throw new InvalidOperationException("A probe seek is already deferred.");
+            _nextSeekEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _nextSeekRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            return _nextSeekEntered.Task;
+        }
+    }
+
+    /// <summary>Allows a deferred seek to continue after an actual pane-visibility transition.</summary>
+    internal void ReleaseBlockedSeek()
+    {
+        lock (_gate)
+        {
+            _activeSeekRelease?.TrySetResult();
+            _nextSeekRelease?.TrySetResult();
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        lock (_gate)
+        {
+            if (_retirement is null)
+            {
+                Interlocked.Increment(ref _disposeCalls);
+                _retirement = _inner.DisposeAsync().AsTask();
+            }
+            return new ValueTask(_retirement);
+        }
+    }
+
+    /// <summary>Detects a late bridge request without permitting it to touch the retired real decoder.</summary>
+    private void VerifyLive()
+    {
+        if (DisposeCalls == 0) return;
+        Interlocked.Increment(ref _lateCalls);
+        throw new ObjectDisposedException(nameof(MediaTrackSelectionProbeDecoder));
+    }
+}

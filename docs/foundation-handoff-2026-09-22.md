@@ -16,7 +16,40 @@ committed, adopted and checked. Mixed morph-target completion is also committed
 and adopted at Shared `1d68be3` / AWE `a6c8611`, with affected tests and the
 exact-pin GUI build passing.
 
-**Latest checked AWE increment:** Shared `7668c82` / AWE `05c40fc` adds a
+**Current native scene increment:** Shared `908add8` adds a native scene selector
+in the existing command row, explicit scene identity and retained adapter
+admission. AWE `6c2bcbe108e9a7b3dbdcebe8bac74e2dd5c8de4b` pins that exact commit
+and uses it for imported GLB previews. Scene choices preserve the document,
+validate selected roots/materials, reframe, preserve capture indices, report
+unsupported scenes and cancel stale work. Legacy ModelDocument multi-scene and
+union-capture rules are unchanged. `SceneSelectionGalleryBuild01` and all seven
+`SceneSelectionNative01` assertions pass, including normal closure and zero
+remaining graphics leases. AWE's portable build and 36 affected admission/capture
+tests pass at `02eaa1e`; follow-up `6c2bcbe` only groups method overloads to resolve
+S4136. `SceneSelectionAweGui01` passed with that new warning; final
+`SceneSelectionAweGui02` passes with 18 existing warnings and no new scene warnings. Actual AWE selector interaction,
+rendered/game-scene parity and native adoption-failure injection remain open.
+Shared production is now `2e0896f`, whose only follow-up change reuses the probe's
+coverage-label array to fix CA1861; application code is identical to `908add8`.
+`SceneSelectionGalleryBuild02` passes with 39 existing warnings and no new scene
+warnings. The seven native results belong to `908add8`; the probe-label-only
+follow-up does not repeat those successful native checks.
+
+The preceding viewport/image repair is Shared `ef4f8d6`, included in AWE's pin:
+ancestor collapse suspends native presentation once, expansion redraws without
+restarting animation, and image previews expose their outer automation identity.
+`ViewportVisibilityGalleryBuild01` and all ten `ViewportVisibilityNative01`
+assertions pass with normal closure and zero graphics leases.
+
+**Earlier checked AWE filter increment:** AWE `8a560a4` adopts Shared `9d32ace` and
+replaces Levels and Scripts category checkboxes with the shared filter control
+and selection state. Counts, domain labels, source-change decisions and explicit
+reference reveal are retained. Its portable build and 33 affected catalog/search/
+export checks pass. Follow-up `ab536c6` resolves one S3267 projection warning;
+the final exact-pin Release GUI build passes with 18 existing warnings and none
+added in the migrated files. Actual AWE workflow interaction remains open.
+
+**Earlier Archive filter increment:** Shared `7668c82` / AWE `05c40fc` adds a
 shared native asset-type checkbox filter and Archive adoption. The Core build and
 41 focused filter tests pass at `9808a21`. At the final pin, the native probe passes
 11/11 checks, AWE passes 19/19 affected cabinet/filter/export tests, and its Release
@@ -31,22 +64,25 @@ and Archive. Both checkouts are clean. All 12 final native assertions, the exact
 Release GUI build and a real application startup/normal-close check pass. Full
 three-pane interaction and broader TB3 acceptance remain open.
 
-**Next:** validate the integrated Bethesda scaling changes, then continue AWE's
-remaining browser/domain/native fidelity and workflow interaction. Reuse the existing shared CollapsiblePanel
+**Next:** continue AWE's remaining browser/domain/native fidelity and actual
+workflow interaction, including game-codec and noninteger-DPI checks. Reuse the existing shared CollapsiblePanel
 for left and right panels rather than implementing another panel controller.
 
 A separate, owner-authorized Bethesda session has committed FLC/CEL Assets Stage B
 and native integer video scaling. Its Shared scaling commit `6f35ffc` has been
 integrated at merge `8be814f`, including ownership and departure-lifecycle repairs.
 Core and WinUI builds and 58 affected tests pass. Follow-up `9d32ace` corrects
-documentation and probe-serialization warnings; its build is pending. The native
-probe did not start before the memory-admission timeout. This does not advance
-the AWE or BMT pin. BMT `42f16c59` commits the help-glyph sizing edit and gallery
+documentation and probe-serialization warnings; its gallery/WinUI build and all
+eight native scaling/lifecycle checks now pass with exit 0, one decoder and no
+calls after disposal. AWE adopts this pin above; BMT's pin is unchanged by that
+adoption. The earlier memory-admission timeout remains historical evidence.
+Noninteger-DPI pixels, game-codec parity and native detachment failure injection
+remain open. BMT `42f16c59` commits the help-glyph sizing edit and gallery
 caption metadata; its HEAD was read without changing that checkout. Neversoft and
 Oregon Trail retain their earlier pinned checkpoints.
 
-**Snapshot:** September 22, 2026, refreshed after the late-evening type-filter
-validation and during the scaling merge in America/Chicago. Later commits and canonical coordination updates supersede
+**Snapshot:** September 22, 2026, refreshed after the 11:57 p.m. scene-selector
+consumer checks in America/Chicago. Later commits and canonical coordination updates supersede
 this snapshot. Original handoff preparation was at 9:47 p.m.; subsequent cache
 integration and watcher recovery are included here.
 
@@ -108,9 +144,9 @@ that those commits have been pushed or are publicly retrievable.
 
 | Purpose | Checkout | HEAD and Shared pin at this handoff | Working state |
 | --- | --- | --- | --- |
-| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `f86dee1` before this record refresh; handoff checkpoint `d029a0e` | Partial-document publication protection committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
-| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `9d32ace8f5c76922bc399c0512a55b17448d837b`, following merge `8be814f` | Clean. Filter checks pass at preceding `7668c82`. Scaling/lifecycle repairs pass Core/WinUI compilation and 58 affected tests at `8be814f`; native runtime validation could not start before memory-admission timeout. Follow-up documentation/probe-warning fixes await compilation. |
-| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `05c40fc058a325ead57762ced8e82701790ddae8`; Shared `7668c82b7bf403a4e264d8bda77a586a4432e805` | Clean, including submodule, for the recorded checks. Archive filter adoption passes 19/19 affected tests and its Release GUI build. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
+| Shared records and coordination | `C:/dev/Multitool/Multitool.Shared` | `main`, `d0a5545` before this record refresh; original handoff checkpoint `d029a0e` | Partial-document publication protection and mixed-tool delivery are committed. Preserve peer changes in INTER-SESSION.md and docs/bethesda-session-handoff.md, and the pre-existing deletion of `src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt`. |
+| Shared production implementation | `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` | `work/video-batch-v1`, `2e0896f452ef883a0c5563f7bf844f14dde597f4`, following feature commit `908add8` | Clean; current native scene evidence and the probe-only follow-up are described above. Earlier: Scaling/lifecycle repairs pass Core/WinUI compilation and 58 affected tests at `8be814f`; final `9d32ace` gallery/WinUI build and 8/8 native checks pass. Noninteger-DPI pixels, game-codec parity and detachment failure injection remain open. |
+| AWE active integration | `C:/dev/Multitool-validation/20260912-integration/AweMultitool` | `migration/foundation-integration-v1`, `6c2bcbe108e9a7b3dbdcebe8bac74e2dd5c8de4b`; Shared `908add816805ceb9044b8dbf957b400948c771eb` | Clean, including submodule. Current GLB integration/evidence is above. Earlier: Levels/Scripts shared filters pass the portable build and 33 affected checks at `8a560a4`; final Release GUI build passes at `ab536c6` with 18 existing warnings. Actual workflow interaction remains open. Last startup/normal-close source is `ce12973` / `a143c44`. |
 | Neversoft retained integration | `C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool` | `migration/video-batch-v1`, `c19f092306ba0df29f63f4cca182c3a81a8863ab`; Shared `b089516208ea8e40c8d383f2c6929d5e592ecac0` | Application and submodule clean. Waits for its serial migration pass. |
 | Bethesda independent session | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` | `42f16c593b8862b509ea70488ace32bdd1655209` (reported caption metadata and help-glyph sizing); Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` | Scaling/Playback and FLC/CEL Assets Stage B committed; Shared submodule clean. The later help-glyph size 14 and gallery-caption changes are committed; their wider GUI acceptance belongs to the BMT session. Local commits, not pushed. BMT owns its files and pin. |
 | Oregon Trail retained integration | `C:/dev/Multitool-validation/20260912-build-v1/OTWINRe` | Detached `27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c`; Shared `2d498be3aac356795a983f34088bfddfd93686f8` | Application and submodule clean. Folder name is OTWINRe; application remains OregonTrailViewer. |
@@ -126,9 +162,9 @@ before continuing that application. Its older "in progress" and pin paragraphs a
 historical; the current source table and newer Stage B record take precedence.
 Preserve the canonical coordination ownership.
 
-The filter builds, tests and native probe below have terminal results. Scaling
-validation is the next active increment; inspect its current process handles rather
-than inferring build state from this snapshot. The AWE files below are committed. The
+The filter and scaling builds, tests and native probes below have terminal results.
+The Levels/Scripts adoption and follow-up projection cleanup are committed and
+the exact-pin GUI build passes. The
 notification watcher is a separate helper; do not infer its or
 BMT's process state from old PIDs.
 
@@ -150,6 +186,7 @@ Paths in this table are relative to the named implementation checkout.
 
 | Work | Files | Implementation and next acceptance |
 | --- | --- | --- |
+| AWE Levels/Scripts shared filters and scaling adoption, committed and checked | `LevelsTab.xaml` / `.xaml.cs`, `ScriptsTab.xaml` / `.xaml.cs`, `ScriptsTab.Audio.cs`, `LevelBrowserCatalog.cs`, `ScriptBrowserCatalog.cs` and their catalog tests | `8a560a4` adopts Shared `9d32ace`; portable build and 33 affected checks pass. `ab536c6` fixes one projection warning; final GUI build passes with 18 existing warnings. Shared owns native kind checkboxes, counts and selection; adapters retain domain categories, reference reveal and source policy. Actual consumer interaction remains open. |
 | Shared/AWE asset-type filtering, committed and checked | Shared `Core/Browsing/BrowserTypeFilterOption.cs`, `BrowserTypeFilterSelection.cs`, `WinUI/Browsing/BrowserTypeFilterControl.cs`, resources, Core tests and ControlGallery probe; AWE `ArchiveTab.cs`, `ArchiveGalleryItem.cs`, `CabinetAssetTypeHints.cs` and its cabinet test | Shared `7668c82`, AWE `05c40fc`. Existing Filters dropdown, per-kind counts and shared localized checkboxes; no new export/preview owner. Core build and 41 affected checks pass at `9808a21`; final native checks pass 11/11, AWE affected tests pass 19/19, and its Release GUI build passes. Actual consumer workflow interaction remains open. |
 | Shared browser/cache controls, committed | `src/Slfx77.Multitool.WinUI/Browsing/ThumbnailCacheControl.cs`, `BrowserFilterToolbar.xaml`, `BrowserFilterToolbar.xaml.cs`, `NOTICE.md`; `src/Slfx77.Multitool.Core/Resources/en-US.json`; `tools/Slfx77.Multitool.ControlGallery/ThumbnailCacheProbeWindow.cs` and `App.xaml.cs` | Final checkpoint `a143c44`. Optional native ellipsis Actions flyout, shared clear scheduling/status/localization, borrowed cache ownership and async retirement. No storage access on initialization. All 12 native checks pass; broader consumer acceptance remains. |
 | AWE Textures adoption, committed at `ce12973` | `src/AweMultitool/App/Tabs/TexturesTab.xaml` and `TexturesTab.xaml.cs` | Replaces the local clear button/handler with `ThumbnailCacheControl` in toolbar Actions; preserves preview/checks, reports failures through the workflow and drains retirement. |
@@ -162,6 +199,14 @@ Filter receipts in `TestOutput/archive-waveform-20260914/` are
 notifications, refreshed counts, retained focus/localization and retired rows.
 AWE checks cover kind classification, browsing and original export behavior.
 `TypeFilterGalleryBuild01` retains the earlier admission timeout.
+
+Later receipts in the same directory are `TypeFilterDomainAweTestsBuild01` and
+`TypeFilterDomainAweTests01` at `8a560a4` (33/33), and `TypeFilterDomainAweGui01`
+at `ab536c6`. `DecodedPresentationGalleryBuild02` and
+`DecodedPresentationNative02` validate Shared `9d32ace`; all eight native checks
+pass, covering decoder retention, observer isolation, pane departure/reentry and
+ordered retirement. The earlier scaling admission timeout remains recorded in
+`DecodedPresentationNative01`; these later results supersede its pending state.
 
 The former temporary pin mismatch is resolved at `ce12973`. The actual consumer
 build and startup pass. Exercise the real three-pane actions with source/selection
@@ -207,7 +252,7 @@ They are existing results, not new verification for this handoff.
 | Retained input ownership and Scenes exports | Shared `868cadb` / fixture repair `f4fc384`; AWE `419ff55` pins the final source. `RetainedReadOnlySource` owns an open file or borrows memory and supplies independently retained bounded cursors. AWE Audio and OMT textures delegate to it; Scenes exports transfer snapshot ownership through the existing job. `RetainedSourceCoreTests02` passes 14 new cases on Windows; `CoreLinux01` passes the same 14 under Ubuntu/.NET 10.0.12 using the Windows-built portable assembly. Another 35 existing range/job cases passed on unchanged production source. `RetainedSourceAweTests01` passes 78 ordinary cases and `Corpus01` passes six explicit Jimmy Neutron canvas cases. Portable and exact-pin GUI builds pass with 53/19 scoped warnings, none in changed files. | Picker/source-replacement interaction and broader consumer/platform gates. The source retains opened inputs; it does not freeze unopened files or external in-place edits. Bounded cursors do not imply bounded decoded output size. |
 | Gen4 browser, bounded parser and CLI/export compatibility | AWE `d810684`, fixture cleanup `aea0861`, source ownership `80be0b4`; final consumer `155d596` / Shared `341057c`. `Gen4BrowserAweTests01` passes 64 cases, including the available Nighty Nightmare corpus; `Tests02` passes 34 final affected fixture/CLI cases. Final `Gui02` passes with 46 scoped existing/imported/feed warnings and none in changed Gen4 files. | Actual filter/selection/localization/collapse interaction and broader acceptance. Parsed models remain content-sized; a lease does not freeze unopened loose-file bytes. |
 | Shared gallery check feedback | `661ae1f`, `c007e3d`, `53851fd`, fixture cleanup `341057c`. All three templates use display-only state plus explicit activation. `GalleryCheckNative03` and final `Native04` each pass 21 checks covering List/Thumbnail, mixed groups, stale containers, preview retention and rejection/disposal. AWE pins the repair. | Full affected consumer interaction; BMT retains its own guard and older pin. Initial `Native01/02` failures remain historical evidence, not current failures. |
-| Native decoded end-of-stream | BMT `71e738cf` merged with history at Shared `de85b18`; final `341057c`. `DecodedEndMergeCoreTests01` passes 19 gate/job cases; `Native01` passes eleven assertions for pause, seek, replay, end, replacement and retirement. Both tracks hold end until the native clock reaches the three-second tail; each decoder disposes once with no later calls. | Rendered pixels, measured A/V precision, additional game codecs and broader failure/platform coverage. The later scaling integration has its own pending validation above. |
+| Native decoded end-of-stream | BMT `71e738cf` merged with history at Shared `de85b18`; final `341057c`. `DecodedEndMergeCoreTests01` passes 19 gate/job cases; `Native01` passes eleven assertions for pause, seek, replay, end, replacement and retirement. Both tracks hold end until the native clock reaches the three-second tail; each decoder disposes once with no later calls. | Rendered pixels, measured A/V precision, additional game codecs and broader failure/platform coverage. The later scaling build and native fixture pass at the checkpoint above; remaining fidelity gaps stay open. |
 
 The new probe ownership warning was fixed at `341057c`; its final gallery build
 has 39 scoped warnings. AWE's initial Gen4 build failed on the SDK's implicit linker
@@ -242,7 +287,7 @@ linked ledgers; test totals are not additive coverage metrics.
 | AWE browser adoption | Textures/Archive/Audio shared controls; independent Audio export checks; Models cached hierarchy filtering; Levels category/search; Scenes, Gen4 and both Scripts lists use shared filtering without losing logical preview focus | Latest Scenes/Scripts/Levels/Gen4 filter interaction and remaining list/detail composition |
 | Recent source processing | Bounded OMT image metadata/ranges and held handles; shared generated-stream publication; bounded Audio recovery, canvas PNG, CLI carve and merged TSV exports; Scripts uses a 4096-byte encoded-line buffer and same-pass original-byte hashing | Parsed models and decoded pixels still allocate their outputs. Multi-input jobs do not yet guarantee frozen ownership of every unopened input; remaining materialization must be handled explicitly. |
 | Native playback | `MediaPlayerElement`/stock transport, controls below video, timestamps, scrubbing feedback, no casting, rounded presentation; pane departure stops/resets playback, language-only changes retain it | Consumer-specific replacement, codecs, track/platform requirements and full interaction coverage |
-| Custom decoded media | Shared `fd4fc9a`: owning tracks/samples, serialized bounded decoding, coordinated seek generations and one `MediaStreamSource` bridge. BMT FLC Stage A exposed premature end-of-stream; its `71e738cf` repair is now merged into foundation and pinned by AWE, with focused native evidence described above. BMT Stage B/scaling is separately committed at `0ea55151` / `6f35ffc`. | Integrate scaling into foundation with affected consumer checks; remaining NMT/BMT codecs, pixel/A-V timing and broader failure/platform checks. Earlier bridge tests did not cover the discovered final-frame loss. |
+| Custom decoded media | Shared `fd4fc9a`: owning tracks/samples, serialized bounded decoding, coordinated seek generations and one `MediaStreamSource` bridge. BMT FLC Stage A exposed premature end-of-stream; its `71e738cf` repair is now merged into foundation and pinned by AWE, with focused native evidence described above. BMT Stage B/scaling is separately committed at `0ea55151` / `6f35ffc`; foundation scaling integration now passes at `9d32ace`, adopted by AWE above. | Remaining game-codec, pixel/A-V timing and broader failure/platform checks. Earlier bridge tests did not cover the discovered final-frame loss. |
 | Scene conversion and export | Shared scene/GLB paths preserve hierarchy, skins, morphs, matrix animation, transforms and metadata. AWE adopted successive Granny bind/root-placement, scene union, effects, recovery and attribute-policy paths with compatibility tests | Remaining specialized writer policies, malformed/unsupported data, higher-degree Granny 1 scale/shear interpolation, proprietary textures/compressed blocks and full legacy writer retirement |
 | Native rendering and inspection | AWE native model/level pilot, exact occurrence picking, retained camera/selection, animation and later effect/material paths. Shared emission, derivative normal maps and standalone billboard/flipbook framing have native GPU/capture evidence | Existing fidelity declines stay explicit; these slices do not establish complete Bethesda rendering parity or all native consumer paths |
 | Native maps/details/capture | AWE uses shared `MapPreviewControl` in Scenes/Gen4 and optional OMT/GAM Levels maps; shared structured details adopted in several panes. Shared `827bd1f` / AWE `45fde23` adds viewport readback, PNG, portable view-state replay and `capture --view-state`, including exact retained-frame reproduction | Broader world/cell/layer semantics, all coordinates/units/navigation combinations, full domain adapters and consumer/platform coverage |
@@ -333,11 +378,12 @@ and early loops; the corrected BMT probe passes 13/13. Foundation merged this
 commit with history at `de85b18`; its later gate/job and native checks pass as
 recorded above. This documentation refresh does not move BMT's branch or pin.
 
-**Committed in BMT; awaiting foundation integration:** integer/pixel-art native
+**Committed in BMT and now integrated in foundation:** integer/pixel-art native
 video scaling, a Filtering toggle, resize re-presentation and FLC/CEL Assets Stage B.
 Shared `6f35ffcbe2d475db946e86f79ae0f87650058a5d` sits after `71e738cf` on
 `bethesda/decoded-eos-presentation-v1` in BMT's submodule. BMT adopts it at
-`0ea55151`; its current handoff commit is `c4a274f`. Neither was pushed.
+`0ea55151`; its Stage B handoff commit was `c4a274f`, before current `42f16c59`.
+Neither was pushed. Foundation integration and AWE adoption are recorded above.
 
 Changed Shared families include `NearestNeighborUpscaler`, `VideoPresentationFit`,
 `VideoPresentationPlanner`, `DecodedMediaStreamSource`, `NativeMediaSession`,
@@ -356,15 +402,16 @@ read for this handoff; foundation has not rerun them. The review build has not b
 published, and complete DPI/pixel-alignment acceptance remains open.
 
 Open scaling follow-ups: frame allocation grows with the square of the scale;
-consider pooling through the sample Processed lifetime. Fixed-row hosts,
-`PlayerReplaced` observer failures, deferred analyzer findings and 100/125/150%
-pixel alignment need completion. Remaining classic-video codecs and legacy NIF
-production dispatch also remain. Integrate the announced commit with its history
-and focused validation, preserving BMT's branch/pin and coordinating shared edits.
+consider pooling through the sample Processed lifetime. Fixed-row hosts, broader
+analyzer coverage and 100/125/150% pixel alignment need completion. Shared's
+`PlayerReplaced` observer isolation and pane-departure race now pass the native
+fixture at `9d32ace`; detachment failure injection remains open. Remaining
+classic-video codecs and legacy NIF production dispatch also remain. Preserve
+BMT's branch/pin and coordinate further shared edits.
 
 BMT also restated the shared asset-type filter requirement (video, sprite, texture,
-model, audio). The toolbar has a reusable Filters slot and consumer-specific filters,
-but a common type model/control and BMT adoption remain work. Do not replace the
+model, audio). The common type model/control now passes native checks and is
+adopted in AWE Archive, Levels and Scripts. BMT adoption remains work. Do not replace the
 existing checkbox/filter behavior with buttons or treat name search as type filtering.
 
 The latest owner feedback recorded by BMT limits focus-stealing UI Automation:
@@ -391,9 +438,9 @@ implementing or operating the program. They do not silently add product scope.
 | Parallel BMT handoff and inter-session notification system | September 20 operational addition to the serial plan | Self-delivery repair `c0089ec`; complete-document publication guard `f86dee1` passed 20 focused tests. Peer restored the truncated document. Restart repaired the old PATH and foundation delivery. The subsequent mixed-tool correction preserves Bethesda's Claude author UUID with external delivery; 27 focused tests pass and the restarted relay reports the correct mode. Independent Claude consumption is not verified here. [Instructions](inter-session-coordination.md) |
 | Excessive backup/cache storage response | Support task prompted by the owner's disk-space report, not a product feature | Routine full generations suspended; recorded duplicate cleanup completed. Historical receipts report about 3.445 GiB logical backup duplicates and 39.121 GiB allocated Linux package duplicates removed; this is not a claim that the reported 400 GB was fully recovered. [Retention and evidence](storage-retention.md) |
 | Build-speed, SDK and lock failures; memory-pressure crash | Operational investigations and regression repairs; maintained coordination itself is planned | SDK 10.0.400 disappeared during BMT work; 10.0.401 required ILLink.Tasks 10.0.12 in BMT and later AWE locks. NMT/OTV retain their existing checkpoints. A BMT build admitted at 1.64 GB free crashed the machine; current foundation and BMT work uses the default 4 GiB gate, one node and one build at a time. See BMT's handoff for its separate compiler/analyzer exception. Do not refresh every lock speculatively. |
-| BMT's twelve GUI corrections, caption hover/geometry, gallery-check crash and BSA regressions | User feedback and defects discovered during migration; not separate original deliverables | Earlier corrections and route B accepted; help-glyph size remains open. Common gallery repair passes native fixtures and is pinned by AWE; BMT adoption and broader interaction remain. |
-| Decoded final-frame loss and pixel-art video scaling | Final-frame loss is a defect found during planned custom-codec integration; the specific scaling/Filtering workflow is a later BMT owner request | End-of-stream fix integrated in BMT and foundation with native checks; AWE pins it. Scaling/Playback and FLC/CEL Assets Stage B are committed in BMT with helper/portable/native/GUI evidence. Foundation merge, remaining lifecycle/performance findings, publish and DPI acceptance remain. |
-| Reusable asset-type filter and thumbnail-cache action | Refinements of existing TB1/TB3/category-filter requirements, not new product scope | BMT's type-filter request is queued for shared composition. Cache action is committed and adopted in AWE; native checks and consumer build/startup pass, full interaction remains. |
+| BMT's twelve GUI corrections, caption hover/geometry, gallery-check crash and BSA regressions | User feedback and defects discovered during migration; not separate original deliverables | Earlier corrections and route B accepted; help-glyph size 14 and gallery captions are committed at `42f16c59`, with wider BMT interaction acceptance separate. Common gallery repair passes native fixtures and is pinned by AWE; BMT adoption and broader interaction remain. |
+| Decoded final-frame loss and pixel-art video scaling | Final-frame loss is a defect found during planned custom-codec integration; the specific scaling/Filtering workflow is a later BMT owner request | End-of-stream fix and scaling are integrated in foundation with native checks and adopted by AWE. BMT FLC/CEL Assets Stage B retains its peer helper/portable/native/GUI evidence. Remaining performance, codec, failure-injection, publish and DPI acceptance stay open. |
+| Reusable asset-type filter and thumbnail-cache action | Refinements of existing TB1/TB3/category-filter requirements, not new product scope | Shared type-filter control/state is checked and adopted in AWE Archive, Levels and Scripts; BMT adoption remains open. Cache action is committed and adopted in AWE; native checks and consumer build/startup pass, full interaction remains. |
 | Native rendering/capture/lifecycle and catalog-race repairs | Necessary implementation defects uncovered by planned fidelity and ownership checks | Many scoped fixes landed: resize/capture retirement, normal/effect framing, catalog stale-result protection, waveform/sample retirement and export compatibility. Preserve regression checks and remaining limitations; no broad engine-fidelity pass implied. |
 | Retail repacker missing update.esp / false-success repair; NMT worldzone compatibility | Specific defects found during planned recovery/CLI work | Recorded repairs preserve original regression expectations; broader repacker corpus and final consumer gates remain. [Repacker](repacker-baseline.md), [completion record](completion-program-2026-09-12.md) |
 | Desktop tooling connection and build evidence helper repairs | Session/environment support, not application functionality | BMT records later automation replay; earlier foundation GUI limitations remain attached to their receipts. Discover currently available tools instead of assuming an old connection failure or claiming unperformed visual checks. |
@@ -408,18 +455,18 @@ implementing or operating the program. They do not silently add product scope.
    private fixtures and other-session ownership. Do not create another routine
    clone, worktree, full backup or payload copy. The mailbox structure is repaired;
    preserve Bethesda's Claude author identity and its external delivery mode.
-2. Preserve AWE's checked `05c40fc` / `7668c82` checkpoint while completing the
-   production scaling merge and its focused ownership/native checks. Filter native
-   checks, AWE cabinet tests and the Release GUI build now pass; actual AWE
-   interaction remains open. Prior `ce12973` / `a143c44` cache-control startup
-   evidence remains valid for that source. Keep remaining three-pane interaction
-   and type-filter adoptions explicit without repeating completed unrelated suites.
+2. Continue from AWE `6c2bcbe` / Shared pin `908add8`; production Shared is `2e0896f` with only a probe-label allocation fix after that pin. Levels/Scripts filter adoption,
+   33 affected checks, the final Release GUI build and Shared scaling's eight
+   native checks pass. Actual AWE interaction remains open. Prior `ce12973` /
+   `a143c44` cache-control startup evidence remains valid for that source. Keep
+   remaining workflow interaction and cross-consumer adoption explicit without
+   repeating completed unrelated suites.
 3. Continue AWE's remaining operation/input ownership, browser/domain composition,
    renderer/export fidelity and interaction gates using its workflow checklist.
    Do not redo the completed architecture survey, Gen4 integration, gallery fixture,
    EOS merge, retained-input/Scenes ownership, mixed morph completion or already-streamed
-   Audio/TSV work. Coordinate the repaired `6f35ffc` scaling integration and verified
-   common asset-type filter with BMT; keep all pin adoption explicit.
+   Audio/TSV work. Coordinate the verified `9d32ace` scaling integration and common
+   asset-type filter with BMT; keep all pin adoption explicit.
 4. Validate meaningful increments with affected tests and relevant consumer builds
    and interaction. Keep exact source/pin/payload and known failures explicit.
    Avoid rerunning unrelated successful probes or producing a new audit package

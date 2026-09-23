@@ -16,7 +16,28 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
+Shared `908add8` adds retained native scene selection, and AWE `6c2bcbe` pins it
+for imported GLB previews. The selected roots drive admission, material checks,
+bounds, camera framing, capture and inspection. Legacy ModelDocument multi-scene
+and union-capture rules are unchanged. Seven native checks and 36 AWE checks pass;
+final `SceneSelectionAweGui02` passes with 18 existing warnings and no new scene warnings. Shared `2e0896f` only fixes a probe-label
+allocation warning and passes the final gallery build. AWE interaction, rendered
+parity and native adoption-failure injection remain open. This pin also includes
+`ef4f8d6`'s ancestor-visibility and image-accessibility repairs (10 native checks).
+Exact source boundaries and receipts are in [WORKING-STATE.md](../WORKING-STATE.md).
+
+Earlier AWE `8a560a4` adopts Shared `9d32ace` and replaces the Levels/Scripts category
+checkbox implementations with `BrowserTypeFilterControl` and
+`BrowserTypeFilterSelection`. Adapters supply domain labels/counts and retain
+source policy, reference reveal and preview/export ownership. The portable build
+and 33 affected catalog/search/export checks pass. Follow-up `ab536c6` resolves
+one S3267 projection warning; its exact-pin Release GUI build passes with 18
+existing warnings and none added in migrated files. Actual workflow interaction
+remains open. Receipts under `TestOutput/archive-waveform-20260914/` are
+`TypeFilterDomainAweTestsBuild01`, `TypeFilterDomainAweTests01` and
+`TypeFilterDomainAweGui01`.
+
+Earlier AWE `05c40fc` pins Shared `7668c82` for the new shared asset-type checkbox
 filter in Archive. Implementation and application wiring are committed; Core's
 41 affected checks, 11 native-control assertions, 19 AWE cabinet/export checks,
 and the exact-pin Release GUI build pass. Actual AWE Archive interaction remains
@@ -26,9 +47,13 @@ Shared merge `8be814f` integrates Bethesda's decoded-video scaling (`6f35ffc`),
 with retained input/decoder retirement, isolated replacement observers and
 playback-restore invalidation after pane departure. All 58 affected Core checks
 and WinUI compilation pass. Follow-up `9d32ace` fixes documentation and probe
-serialization warnings; its build is pending. Native validation could not start
-before memory-admission timeout. AWE retains `7668c82` during this separate
-increment. [WORKING-STATE.md](../WORKING-STATE.md) records current files and receipts.
+serialization warnings; its final gallery/WinUI build and all eight native
+scaling/lifecycle assertions pass, with exit 0, one retained decoder and no calls
+after disposal. Receipts are `DecodedPresentationGalleryBuild02` and
+`DecodedPresentationNative02`; the earlier admission timeout remains historical.
+AWE adopts this pin above. Noninteger-DPI pixels, game-codec parity and native
+detachment failure injection remain open. [WORKING-STATE.md](../WORKING-STATE.md)
+records current files and receipts.
 
 Earlier AWE `ce12973` pins Shared `a143c44` and uses `ThumbnailCacheControl` in Textures,
 Models and Archive. Shared owns the native Actions flyout, clear scheduling,

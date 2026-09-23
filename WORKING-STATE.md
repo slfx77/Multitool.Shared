@@ -24,63 +24,86 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current work: decoded-video scaling integration
+## Current work: native GLB scene selection
 
-AWE remains clean at `05c40fc058a325ead57762ced8e82701790ddae8`, pinning
-Shared `7668c82b7bf403a4e264d8bda77a586a4432e805`. Its filter increment now passes
-all **41** portable browser checks, **11** native-control assertions, **19** AWE
-cabinet/export checks, and the exact-pin Release GUI build. Native controls retain
-focus across count/language changes and reject retired checkbox callbacks. Full
-application Archive interaction and broader consumer migration remain open.
+**Current native scene increment:** Shared `908add8` adds a native scene selector
+in the existing command row, explicit scene identity and retained adapter
+admission. AWE `6c2bcbe108e9a7b3dbdcebe8bac74e2dd5c8de4b` pins that exact commit
+and uses it for imported GLB previews. Scene choices preserve the document,
+validate selected roots/materials, reframe, preserve capture indices, report
+unsupported scenes and cancel stale work. Legacy ModelDocument multi-scene and
+union-capture rules are unchanged. `SceneSelectionGalleryBuild01` and all seven
+`SceneSelectionNative01` assertions pass, including normal closure and zero
+remaining graphics leases. AWE's portable build and 36 affected admission/capture
+tests pass at `02eaa1e`; follow-up `6c2bcbe` only groups method overloads to resolve
+S4136. `SceneSelectionAweGui01` passed with that new warning; final
+`SceneSelectionAweGui02` passes with 18 existing warnings and no new scene warnings. Actual AWE selector interaction,
+rendered/game-scene parity and native adoption-failure injection remain open.
+Shared production is now `2e0896f`, whose only follow-up change reuses the probe's
+coverage-label array to fix CA1861; application code is identical to `908add8`.
+`SceneSelectionGalleryBuild02` passes with 39 existing warnings and no new scene
+warnings. The seven native results belong to `908add8`; the probe-label-only
+follow-up does not repeat those successful native checks.
 
-- Native build: `TypeFilterGalleryBuild02`; runtime: `TypeFilterNative01`, exit 0,
-  11/11, built executable SHA-256
-  `7DEAEF89676644DD01061B15CE9DF7C80C0FD45864BC75DA559E5B3B9F05875B`.
-- AWE: `TypeFilterAweTestsBuild01`, `TypeFilterAweTests01` (19/19, no skips),
-  `TypeFilterAweGui01` (18 reported warnings, no errors). No new filter diagnostics;
-  NuGet vulnerability-data lookup warnings remain an external verification gap.
-- Earlier `TypeFilterCoreBuild01`/`TypeFilterCoreTests01` pass at `9808a21`.
-  Later Core changes only reuse two test expectation arrays. The earlier native
-  build admission timeout remains in `TypeFilterGalleryBuild01`; it was terminal
-  before the later build started. All runs used the default 4 GiB gate.
-- All receipts are under main's ignored
-  `TestOutput/archive-waveform-20260914/`. These filter runs have finished.
+The preceding viewport/image repair is Shared `ef4f8d6`, included in AWE's pin:
+ancestor collapse suspends native presentation once, expansion redraws without
+restarting animation, and image previews expose their outer automation identity.
+`ViewportVisibilityGalleryBuild01` and all ten `ViewportVisibilityNative01`
+assertions pass with normal closure and zero graphics leases.
 
-Shared production `.worktrees/media-process-v1` is clean at
-`9d32ace8f5c76922bc399c0512a55b17448d837b`, following merge
-`8be814f58b8937eb076d36cb2d0db3823c0713b9` (parents `7668c82` and BMT `6f35ffc`).
-Foundation owns the scaling merge; BMT's files and pin
-are untouched. Auto-merge preserved the shared catalog and waveform cache.
-Current edits repair decoder release after failed/pre-adoption input retirement,
-contain post-adoption observer failures, and reject captured playback restoration
-after departure. Pending opening callbacks are detached when a player retires.
-`VideoPresentationOptions` and `VideoPresentationPlan` move to matching files.
+Current files are committed: Shared `Direct3D12/Scenes/NativeScenePresentation.cs`,
+`NativeScenePresenter.cs`, `NativeScenePreview.cs`, `NativeSceneSelectionControls.cs`,
+common resources and the native probe; AWE `NativeModelPresenter.cs`,
+`NativeGlbAdmission.cs`, `NativeModelPreviewAdmission.cs`, `NativeCapture.cs` and
+existing tests. Both source checkouts are clean after the scoped checks; no foundation build, test or native probe remains active.
+BMT's source, index, branch and pin remain owned by its parallel session.
 
-Current files: `Playback/NativeMediaSession.cs`, `NativeDecodedPresentation.cs`,
-`PreparedMediaInput.cs`, `NativePlayerReplacementNotification.cs`, the incoming
-scaling bridge/preview/layout files, Core/Media presentation types, focused Core
-owner/notification tests, and a new ControlGallery decoded-presentation probe.
-`DecodedPresentationCoreBuild01` and all **58** affected checks in
-`DecodedPresentationCoreTests01` pass at this exact committed source. No new
-diagnostic appeared in the added portable scaling/ownership files. AWE keeps its
-already checked filter pin while this separate Shared increment is prepared.
-`DecodedPresentationGalleryBuild01` passes at `8be814f`, with 18 reported warnings.
-`9d32ace` fixes its two CS1587 local-function documentation warnings by placing
-their behavior in the enclosing method's XML remarks, and the probe's CA1869 by
-reusing serialization options. No playback behavior changes in that follow-up.
+**Implemented:** AWE Levels and Scripts now instantiate the same shared native
+`BrowserTypeFilterControl` and retain `BrowserTypeFilterSelection` as Archive.
+The six old local checkboxes and their direct state reads are removed. Domain
+adapters supply labels and unfiltered counts, including zero-count categories;
+ordinary source changes retain choices. Explicit reference navigation reveals
+its target without resetting unrelated categories. Preview, camera, export,
+source and dialogue ownership remain with their existing controllers.
 
-`DecodedPresentationNative01` reached a terminal admission timeout without
-starting an application process: free memory subsequently measured 3.03 GiB
-against the retained 4 GiB gate. No native assertions ran. The receipt records the
-`8be814f` payload hash and the lack of a process; no application was forcibly closed.
-No foundation build/test/probe is active. Next, when memory admission permits:
-compile `9d32ace` and run the targeted native scaling/departure probe. Core's 58
-checks need not be repeated for this documentation/serialization-only follow-up.
-Game-codec and rendered-pixel parity at noninteger display scales remain open.
+Current application files: `App/Tabs/LevelsTab.xaml(.cs)`,
+`ScriptsTab.xaml(.cs)`, `ScriptsTab.Audio.cs`, `Core/Browsing/LevelBrowserCatalog.cs`,
+`ScriptBrowserCatalog.cs`, and their existing catalog tests. Implementation
+checkpoint `8a560a4` is followed by `ab536c6`, which resolves one new Sonar warning
+without changing count semantics. The exact Shared pin is part of the checkpoint.
 
-Mailbox correction `4719657` preserves Bethesda's Claude author identity and skips
-Codex delivery to that role; 27 Python tests pass. Watcher PID 13852 was verified
-running. The broader M1–M6/TB1–TB6 completion goal remains active.
+**Shared scaling complete for the scoped lifecycle gate:** merge `8be814f`
+preserves both parents (`7668c82` and BMT `6f35ffc`), the waveform cache and catalog.
+It repairs failed/pre-adoption input retirement, isolates replacement observers,
+and rejects captured playback restoration after a pane departure and return.
+Pending opening callbacks detach on retirement. Portable presentation types have
+matching files. Follow-up `9d32ace` corrects documentation and probe warnings.
+
+- `DecodedPresentationCoreBuild01` and **58/58** affected tests pass at `8be814f`.
+- `DecodedPresentationGalleryBuild02` passes at `9d32ace` with 39 existing/imported/
+  feed warnings, none in the changed playback/probe files. **Native02 passes all
+  8 assertions**, exits 0 and closes normally: scale 4 -> 7 -> 1 reuses one decoder,
+  subscriber failure does not break playback, held resize work cannot restore
+  playback after departure, and final release disposes once with no late calls.
+- `DecodedPresentationNative02/result.json` records exact assembly and executable
+  hashes. Native01's earlier admission timeout remains historical; it launched
+  no process. All runs retained the default 4 GiB gate.
+- AWE `TypeFilterDomainAweTestsBuild01` and **33/33** catalog/search/export checks
+  pass at `8a560a4` / `9d32ace`. `TypeFilterDomainAweGui01` passes against final
+  `ab536c6` / `9d32ace`, with 18 existing diagnostics and no new filter warnings.
+  No unrelated successful suite is being repeated.
+
+Receipts remain under ignored `TestOutput/archive-waveform-20260914/` in main.
+Actual AWE workflow interaction, game-codec parity, noninteger-DPI pixel
+correspondence and wider migration/release gates remain open. Earlier Archive
+filter evidence remains valid at `05c40fc` / `7668c82`: 41 Core checks, 11 native
+assertions, 19 AWE tests and Release GUI compilation. Its full interaction is also
+open; the previous startup/normal-close checkpoint is `ce12973` / `a143c44`.
+
+The mailbox watcher is running (PID13852, last checked September22). Bethesda
+retains its Claude author UUID with external delivery; foundation uses Codex
+notifications. No public push, release or routine backup was performed. All
+M1–M6/TB1–TB6 remain active.
 
 ## Prior checkpoint: shared browser actions and thumbnail-cache control
 

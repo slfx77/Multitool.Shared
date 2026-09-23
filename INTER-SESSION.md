@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `.worktrees/media-process-v1` clean at `9d32ace` after scaling merge `8be814f`; AWE clean at `05c40fc`, exact Shared pin `7668c82`; filter checks/GUI build pass, 58 scaling Core tests pass, native scaling check could not start before memory-admission timeout |
+| `foundation` | Shared implementation and AWE migration | Shared production `2e0896f` (runtime feature `908add8`); AWE clean `6c2bcbe`, exact Shared pin `908add8`; 7 native scene checks, 36 AWE checks and final Release GUI build pass; broader AWE interaction/fidelity remains open |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -42,14 +42,58 @@ and locally checked. Never move another session's branch or submodule underneath
   post-adoption `PlayerReplaced` subscriber exceptions, and invalidated captured
   position/play restoration after pane departure, including departure and return.
   Pending opening handlers detach on player retirement. Portable presentation
-  types now have matching files. All 58 affected Core tests and Core/WinUI builds
-  pass at `8be814f`. Follow-up `9d32ace` fixes local-function documentation and
-  probe serialization warnings without changing playback behavior; compilation
-  of that follow-up remains pending. The native probe reached its admission
-  timeout without launching a process (3.03 GiB subsequently free, 4 GiB gate).
-  No build/test/probe is active; native scaling acceptance is still open. The
-  reported CA1068 was not reproduced in these new token-last signatures. No BMT
-  files, branch or pin were changed; no rebase needed.
+  types now have matching files. All 58 affected Core tests pass at `8be814f`.
+  Follow-up `9d32ace` fixes documentation/probe warnings and passes its WinUI build
+  plus all 8 native checks: scale4 -> 7 -> 1 without reopening the decoder,
+  throwing-subscriber isolation, real playback, departure/return during held
+  re-presentation stays paused at zero, and exactly-once retirement with no late
+  calls. `DecodedPresentationNative02` exits 0 and records actual assembly hashes.
+  The prior memory-admission timeout remains historical; the 4 GiB default was
+  retained. Noninteger-DPI rendered-pixel and game-codec parity remain open.
+  This merge is now available for deliberate BMT adoption; no BMT files, branch
+  or pin were changed, and no rebase is needed.
+- **AWE follow-through:** `8a560a4` pins `9d32ace` and replaces Levels' and Scripts'
+  local category-checkbox presentation/state with the same shared control as
+  Archive. Domain adapters supply labels/counts; ordinary source changes retain
+  category choices, explicit reference navigation reveals the needed category,
+  and exports/preview/camera owners remain independent. AWE's 33 focused catalog/search/export checks pass at `8a560a4`; final
+  `ab536c6` GUI build passes with 18 existing diagnostics and no new filter
+  warnings. The final commit only simplifies kind projection for Sonar. Whole consumer
+  interaction and wider migration remain open.
+- **Peer viewport/image regressions fixed:** Shared `ef4f8d6` is committed and
+  available for deliberate adoption. `NativeViewport` now uses the existing
+  `PresentationActivity`: ancestor collapse suspends once, expansion redraws
+  without restarting animation, explicit inactivity survives expansion, and
+  transient hide/show is coalesced. `ImagePreviewControl` exposes its outer
+  automation identity through a group peer while preserving inner controls.
+  `ViewportVisibilityGalleryBuild01` passes (39 existing warnings); native
+  `ViewportVisibilityNative01` passes all 10 checks, closes normally and releases
+  every graphics lease. No BMT source/pin was changed. BMT can retire its local
+  collapse workaround only after deliberate adoption and consumer checks.
+- **Native source-scene selection is implemented:** Shared `908add8` adds
+  `NativeScenePresentation.SceneIndex` and optional `PrepareSceneAsync`, plus a
+  native selector in `NativeScenePreview`'s existing command row. Existing
+  four-argument/default-scene construction remains compatible. The callback
+  admits/measures requested roots within the same document and adapter identity;
+  unsupported choices report a visible error. Shared retains cancellation,
+  scene adoption, camera framing, capture/inspection indices and retirement.
+  Source replacement/disposal cancels pending work; language changes retain the
+  actual selected item, request and camera. AWE `02eaa1e` wires imported GLBs to
+  these APIs without re-decoding or changing the original export document.
+  Follow-up `6c2bcbe` only groups overloads for Sonar; exact pin remains `908add8`.
+  Legacy ModelDocument multi-scene admission and union-capture semantics remain
+  unchanged. BMT can use the optional contract after its own deliberate adoption;
+  no BMT file, branch or pin changed here.
+- **Scene checkpoint evidence:** `SceneSelectionGalleryBuild01` and all seven
+  `SceneSelectionNative01` checks pass at `908add8`, with normal closure and zero
+  graphics leases. AWE's portable build and 36 affected admission/capture tests
+  pass at `02eaa1e`; final `SceneSelectionAweGui02` passes at `6c2bcbe`, with 18
+  existing warnings and no new scene diagnostics. Shared production `2e0896f`
+  only reuses the probe's coverage-label array to fix CA1861; its final gallery
+  build passes with 39 existing warnings. No repeat of the successful native
+  fixture was needed for that metadata-only change. Actual AWE scene-selector
+  interaction, rendered/game-scene parity and native adoption-failure injection
+  remain open. All foundation build/test/probe processes are terminal.
 - **Existing layout and earlier extractions remain available:** reuse
   `WinUI/Layout/CollapsiblePanel` with each existing ColumnDefinition for tree and
   preview cards; `collapseToRight`, header/content slots, optional splitter,

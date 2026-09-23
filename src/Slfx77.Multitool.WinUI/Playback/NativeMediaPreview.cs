@@ -292,6 +292,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
         if (_playbackSession is not null) _playbackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
         _player = player;
+        _videoLayout.IsPreroll = false;
         _playbackSession = player?.PlaybackSession;
         _waveform.SetSession(_playbackSession);
         _element.SetMediaPlayer(player);
@@ -309,6 +310,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
                 StopForDeparture();
             }
         }
+    }
+
+    /// <summary>Suppresses intermediate native initialization frames only for this view's current borrowed player.</summary>
+    internal void SetPreroll(MediaPlayer player, bool preparing)
+    {
+        if (!_disposed && ReferenceEquals(player, _player)) _videoLayout.IsPreroll = preparing;
     }
 
     /// <summary>Propagates the window's language to the native element while retaining its player and stock controls.</summary>

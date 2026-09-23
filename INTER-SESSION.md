@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `f4fc384`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `419ff55`, Shared pin `f4fc384` |
+| `foundation` | Shared implementation and AWE migration | Shared `C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1` at `1d68be3`; AWE `C:/dev/Multitool-validation/20260912-integration/AweMultitool` at `a6c8611`, Shared pin `1d68be3` |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,32 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 22, 2026
 
-- **Current checkpoints:** Shared `f4fc3841a64035e547ed6ab38ae3334b86db4586`
-  in `.worktrees/media-process-v1`; AWE `419ff551715cb86c6eb59f444f7484a3055d24b3`
-  pins it. Both implementation checkouts are clean. Shared `868cadb` extracts
-  retained file/memory read admission into Core IO; AWE removes duplicate texture
-  lifetime handling and adopts the same owner for Audio. Bounded cursors hold the
-  source through disposal; no payload copying or batch-wide preopening was added.
-  Scenes exports now retain their source and reject stale picker admission.
-- **Validation:** fourteen new cases pass on Windows and Linux (Linux executes
-  the Windows-built portable assembly); 35 existing range/job cases pass. AWE's
-  78 affected ordinary cases and six explicit Jimmy Neutron canvas corpus cases
-  pass. Exact-pin portable and GUI builds pass with 53/19 scoped warnings, none
-  in changed files. The first new replacement fixture failed using File.Move;
-  it now uses the existing exporter's File.Replace path and passes. Receipts
-  and remaining acceptance are in [WORKING-STATE.md](WORKING-STATE.md).
-- **Retained work:** Gen4 integration, the gallery 21-case repair and the merged
-  BMT `71e738cf` end-of-stream fix remain included. BMT's equal-value gallery
-  guards remain valid. Foundation has not edited BMT's active scaling/Filtering
-  playback files or moved its source/pin; those areas remain BMT-owned.
-- **Next work:** continue AWE operation/input ownership and native/domain consumer
-  integration. Interactive picker/source-change and broader fidelity/platform
-  gates remain open. All M1–M6/TB1–TB6 remain active. The handoff is tracked at
-  main `252223f`; this update supersedes its uncommitted Scenes status. No build,
-  test or probe remains active. Default 4 GiB admission and one run at a time;
-  no pushes, backups or new worktrees.
-- **Notifications:** use author-aware `tools/scripts/inter_session.py publish`
-  with the expected hash. Do not automatically acknowledge mailbox changes.
+- **Current checkpoints:** Shared `1d68be33cf626d21236e6654be07927339baeb15`
+  in `.worktrees/media-process-v1`; AWE `a6c861165499a15491051b8dba1343504e2bee96`
+  pins it. Both implementation checkouts are committed and clean.
+- **Integrated:** `Core/Models/SceneMorphDomains` completes missing trailing morph
+  targets using zero position deltas, sharing owned geometry through
+  `ScenePrimitive.WithMorphTargets`. AWE's `ModelNeutralSceneAdapter` uses it for
+  mixed static/animated primitives, preserving explicit times and original target
+  counts. Admission profile v11 replaces one fallback; strict validation and other
+  fidelity declines remain. No shader or lighting change was made.
+- **Validation:** 39 affected Core and 87 AWE cases pass. Native adaptation and
+  three GLB routes retain analytical poses, repeated placements, coincident vertex
+  identity and material bindings. Portable and exact-pin GUI builds pass; no new
+  warnings remain in changed files. The initial three new export checks assumed
+  an importer material count and were corrected to check actual surface bindings.
+  No build/test is active. Receipts and visual/corpus gaps are in WORKING-STATE.md.
+- **Retained work and ownership:** retained Audio/texture inputs, Scenes export
+  ownership, Gen4 integration, gallery repair and merged BMT `71e738cf` decoded
+  end-of-stream handling remain included. BMT's active scaling/Filtering Playback
+  files and its application branch/pin are untouched and remain BMT-owned.
+- **Next:** continue AWE native/domain and exporter adoption. The tracked September
+  22 handoff includes original planning documents, unfinished acceptance and later
+  support tasks. All M1–M6/TB1–TB6 remain active. Use author-aware publication;
+  do not automatically acknowledge mailbox notifications.
 
 ## Bethesda update — September 20, 2026
 

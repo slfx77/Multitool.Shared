@@ -2,6 +2,12 @@
 
 ## Purpose and overall status
 
+**Post-handoff checkpoint:** AWE `a6c8611` now pins Shared `1d68be3`. The six
+morph-domain files described as unfinished in this snapshot are committed;
+39 Core and 87 AWE cases and the exact-pin GUI build pass. See the current
+[work log](../WORKING-STATE.md) for receipts and remaining fidelity gates. The
+dated snapshot below retains the state and peer ownership at handoff time.
+
 Continue the existing **Shared Multitool Foundation — Consolidated Completion
 Plan**. This is a status handoff, not a replacement plan. All six completion
 milestones, original requirement identifiers, TB1–TB6 and unfinished acceptance

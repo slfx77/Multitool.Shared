@@ -24,27 +24,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current uncommitted work: mixed morph-target domains
+## Current checkpoint: mixed morph-target domains
 
-September 22, 2026, handoff refresh: the full status and original planning inputs
-are in [the consolidated handoff](docs/foundation-handoff-2026-09-22.md).
-The committed baseline below passed its recorded checks. Both implementation
-checkouts now have additional uncommitted source; those edits have not been built.
+Shared `1d68be33cf626d21236e6654be07927339baeb15` in
+`.worktrees/media-process-v1` is adopted by AWE
+`a6c861165499a15491051b8dba1343504e2bee96` in its existing integration checkout.
+Both are committed and clean. This completes the six formerly uncommitted files
+listed in [the September 22 handoff](docs/foundation-handoff-2026-09-22.md).
 
-Shared `.worktrees/media-process-v1` modifies `Core/Models/ScenePrimitive.cs` and
-adds `SceneMorphDomains.cs` plus `SceneMorphDomainsTests.cs`. It completes missing
-trailing morph targets using cancellable zero position deltas while sharing owned
-geometry and retaining strict authored-data validation. AWE modifies
-`Core/Formats/Mesh/Conversion/ModelNeutralSceneAdapter.cs` and
-`NativeModelPreviewAdmission.cs`, and adds `MixedMorphDomainTests.cs`. The adapter
-uses the largest target domain, preserves explicit times and original counts,
-and increments its admission profile to v11. No shader or lighting change is made.
+Shared `SceneMorphDomains` completes missing trailing target ordinals with
+cancellable zero position deltas. `ScenePrimitive` shares already-owned immutable
+geometry and attributes when replacing its target list. Authored arrays, labels,
+weights and metadata remain intact; strict validation still rejects invalid data.
+AWE `ModelNeutralSceneAdapter` uses this implementation for mixed static/animated
+primitives, including a static first primitive. It retains explicit source times,
+records original counts in `aweAsePoseTiming.sourceTargetCounts`, and uses the v11
+native admission profile. Repeated instances read the completed target count in
+constant time. There is no shader or lighting change, and other fidelity declines
+and legacy writer policies remain explicit.
 
-The tests are written, not executed. AWE's current submodule pin does not contain
-the new helper. Next: review/commit/test Shared, deliberately adopt its exact pin,
-then commit and validate AWE's adapter/export tests and GUI build. No build was
-launched for this documentation refresh. BMT's Shared scaling/playback work and
-application files remain independently owned; see canonical INTER-SESSION.md.
+`MixedMorphCoreBuild01` passes with 43 existing warnings; `CoreTests01` passes
+39/39 affected cases. Final AWE `MixedMorphAweBuild02` passes with 27 scoped
+existing warnings and none in changed files; `Tests02` passes 87/87 cases, no
+skips. Tests cover static and authored poses, backward/repeated seeks, independent
+placements and coincident vertices, three actual GLB output routes and imported
+analytical poses, material bindings, metadata, malformed input and cancellation.
+Initial AWE `Tests01` passed 84/87: three new assertions assumed the importer had
+only the authored material. Its existing implicit glTF material remains valid;
+the final tests check each primitive's bound material instead. Two new analyzer
+warnings were fixed before the final run. Receipts are under main's ignored
+`TestOutput/archive-waveform-20260914/`.
+
+The exact-pin AWE GUI build `MixedMorphAweGui01` passes with 19 scoped
+existing/imported/feed warnings and none in changed files. No build or test remains
+active. All runs used default 4 GiB admission, isolated compilation and one
+build/test at a time, with clean frozen implementation checkouts. This advances native/export
+admission; rendered consumer interaction, wider corpus and final platform gates
+remain open. Continue AWE's remaining native/domain and exporter adoption from
+its workflow checklist. BMT's scaling/playback source and application pin are untouched.
 
 ## Last verified checkpoint: retained inputs and Scenes export ownership
 

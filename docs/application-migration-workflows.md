@@ -9,7 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-AWE's current retained-input increment is `419ff55` / Shared `f4fc384`: texture
+AWE's current scene increment is `a6c8611` / Shared `1d68be3`: mixed static and
+animated primitive domains now use Shared's target completion, preserving explicit
+timing and authored vertex identity. The 39 Core and 87 AWE cases pass; consumer
+build and remaining interaction/fidelity gates are in
+[WORKING-STATE.md](../WORKING-STATE.md). Other native/export declines remain open.
+
+AWE's earlier retained-input increment is `419ff55` / Shared `f4fc384`: texture
 and audio sources delegate common ownership to Shared, and Scenes exports retain
 their initiating source and reject stale picker admission. Focused Windows/Linux,
 canvas corpus and consumer build results are recorded in

@@ -317,7 +317,7 @@ internal sealed class TypedExportProbeWindow : Window, IAsyncDisposable
         {
             ObserveFactoryThread();
             _terminalFactoryCalls++;
-            var last = result.Results.LastOrDefault()?.Result;
+            var last = result.Results.Count == 0 ? null : result.Results[^1].Result;
             return DocumentText.Resource("Gallery.Export.Terminal", DocumentText.Raw(result.Outcome.ToString()),
                 result.Results.Count(item => item.Result.Error is null), planned,
                 DocumentText.Raw(last?.Path ?? ""), DocumentText.Raw(last?.Error ?? ""));
@@ -348,7 +348,7 @@ internal sealed class TypedExportProbeWindow : Window, IAsyncDisposable
     /// <param name="count">The expected confirmed prefix length.</param>
     /// <returns>True only for the unchanged ordered prefix with no missing or duplicate returns.</returns>
     private static bool HasOriginalResults(OperationJobResult<int, TypedExportProbeResult> operation,
-        IReadOnlyList<TypedExportProbeResult> results, int count) => operation.Results.Count == count &&
+        TypedExportProbeResult[] results, int count) => operation.Results.Count == count &&
         operation.Results.Select((item, index) => item.Index == index && item.Input == index &&
             ReferenceEquals(item.Result, results[index])).All(match => match);
 

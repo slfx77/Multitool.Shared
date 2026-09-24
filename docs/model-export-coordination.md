@@ -14,6 +14,21 @@ Current foundation source is canonical Shared `main` in
 `C:/dev/Multitool/Multitool.Shared`; AWE is in `C:/dev/Multitool/AweMultitool`.
 See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
+## Zero-normal GLB repair implementation
+
+Shared **71e647b** reconstructs only absent vertex-normal directions from indexed
+incident geometry through the same double-precision accumulator used by native
+normal preparation. Successful reconstruction is **Degraded**, reason
+`geometry.zero-normals-reconstructed`, with no invented angular bound. It preserves
+source data, separate vertex identities and authored unit normals, accounts for
+clockwise output winding, and retains explicit normal-morph deformation loss.
+Missing directions without usable incident area remain unsupported. Planning and
+application share the same recipe without allocating output vertices during planning.
+
+Implementation and focused tests are committed; build/test and BMT corpus acceptance
+are pending the existing memory admission gate. No application pin has adopted this
+repair. The earlier verified writer evidence does not establish this new behavior.
+
 ## Current AWE integration
 
 AWE **973a16a**, pinned to Shared **f01a27d**, preserves failed Granny 2 texture

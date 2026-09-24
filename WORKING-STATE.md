@@ -25,7 +25,49 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: shared portrait anatomy and AWE bindings
+## Current implementation: explicit zero-normal export repair
+
+Shared **71e647b** addresses the Bethesda-reported GLB refusal for zero-length
+vertex normals. `ModelGltfGeometry` now reconstructs only absent directions from
+area-weighted incident triangles and reports **Degraded** with reason
+`geometry.zero-normals-reconstructed`. It does not assert an angular bound where
+the source supplied no direction. Existing authored-normal normalization stays
+unchanged; source documents, vertex identities and seams remain intact. The
+material's clockwise-front rule is applied to the reconstructed directions as
+well as final triangle order. Normal morph deltas remain retained with explicit
+unbounded deformation evidence when their base normals change.
+
+`SceneMissingNormalAccumulator` shares the existing native preparation math with
+export planning/application. Planning allocates normal/area scratch storage,
+not derived vertex buffers. Degenerate, cancelling or unreferenced missing normals
+remain unsupported. Public `SceneVertexNormals.NormalizeAndRepair` retains its
+normalization threshold, exception behavior and atomic publication.
+
+**State:** implementation committed, **not yet built or tested**. No consumer pin
+has adopted this repair. Focused tests add actual GLB readback, winding, split-vertex,
+morph, source-immutability and non-reconstructible cases; existing normal tests must
+also run. This is not a claim that the reported BMT corpus item now converts.
+
+**Files:** Shared Media `SceneVertexNormals`, new `SceneMissingNormalAccumulator`,
+`ModelGltfGeometry`/`ModelGltfGeometryPlan`, `ModelGltfPrimitives`,
+`ModelGltfAdmission`, `ModelGltfLowering`, two existing admission/geometry tests,
+and new `SceneMissingNormalRepairTests`/`ModelGlbZeroNormalTests`.
+All source claims are released. AWE main remains **0f9545e / e0379b3** below;
+BMT source, staging and pin remain peer-owned and untouched.
+
+**Execution constraint:** default 4 GiB admission still prevents validation.
+`PortraitAnatomyCoreTests02` and `AwtGrannyPortraitBuild02` each timed out after
+120 seconds before test/build execution. All root handles are terminal. No
+minimum-memory override was used. Do not rerun already-passing historical checks;
+run the affected pending checks when admission permits.
+
+Next: build Shared Media tests at this committed source and run
+`*SceneVertexNormals*;*SceneMissingNormal*;*ModelGltfGeometry*;*ModelGltfPrimitiveAdmission*;*ModelGlbZeroNormal*;*SceneNormal*`.
+Then finish the pending Core portrait tests, AWE portable build/tests and Windows
+portrait capture at AWE's recorded source. No further consumer migration gate has
+passed, and all six milestones/TB1–TB6 remain active.
+
+## Pending acceptance: shared portrait anatomy and AWE bindings
 
 Shared **e0379b3** extracts `Core/Presentation/PortraitAnatomyBinding`: explicit
 source node identities, posed face-center/axes measurement, bounded region copying

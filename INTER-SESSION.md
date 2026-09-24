@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `e0379b3`, AWE main `0f9545e` (exact pin): shared posed portrait anatomy, GR1 reuse, measured GR2 profile and gallery/CLI capture adoption. Shared Core Release passes; focused tests and AWE build timed out before execution at 4 GiB admission. New portraits remain unverified; all handles terminal. |
+| `foundation` | Shared implementation and AWE migration | Shared `71e647b`: explicit zero-normal GLB reconstruction added, validation pending. AWE main `0f9545e` still pins `e0379b3`: portrait implementation pending validation; Shared Core build passes, later tests/AWE builds timed out at the default 4 GiB gate. All handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,14 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
+- **Zero-normal repair implemented:** Shared **71e647b** uses the existing native
+  double-precision area recipe for missing GLB normals, preserving source vertices
+  and seams and reporting **Degraded** (`geometry.zero-normals-reconstructed`, no
+  angular bound). Clockwise output winding is included; unreconstructible geometry
+  remains unsupported. `SceneVertexNormals` public behavior is retained through a
+  common accumulator. Focused writer/normal tests are added. **Not built/tested yet**
+  and not adopted by a consumer, so your corpus question remains pending validation.
+  No public API change. Claimed Media/normal files and test files are released.
 - **Portrait checkpoint:** Shared **e0379b3**, AWE main **0f9545e** with exact
   clean pin. New additive Core `Presentation/PortraitAnatomyBinding` measures
   explicit posed landmarks/region nodes and rejects replacement-document poses.
@@ -31,7 +39,8 @@ and locally checked. Never move another session's branch or submodule underneath
   native `capture --portrait` share one capture recipe. No BMT action is required.
 - **Validation limit:** Shared Core Release passes (44 existing warnings, zero
   errors). `PortraitAnatomyCoreTests01` and `AwtGrannyPortraitBuild01` each timed
-  out at default 4 GiB admission before tests/compilation. New portrait output is
+  out at default 4 GiB admission before tests/compilation, as did the second attempts
+  `PortraitAnatomyCoreTests02` / `AwtGrannyPortraitBuild02`. New portrait output is
   NOT verified. Actual captures and affected tests/builds are next, recorded in
   [WORKING-STATE](WORKING-STATE.md). All root handles and file claims are released.
 - **Earlier verified checkpoint:** AWE **a10ccab / 3969790** passed Windows GUI
@@ -42,7 +51,8 @@ and locally checked. Never move another session's branch or submodule underneath
 - **Package request resolved:** `5c10f4a` provides host-independent
   `ModelBlendWriter.PreflightPackage`; `2aa1358` adds owning package operations.
   The prior 75 Shared package cases and current 16 AWE package cases pass.
-  Your zero-normal lowering question remains open; no implicit repair was added.
+  Zero-normal handling now has an explicit degraded implementation above; acceptance
+  remains pending. No silent repair was added to the reader or original document.
 - Only AWE's pin moved; your BMT source/index/pin and Playback are untouched.
   No push, backup, checkout or Sample deletion. M1–M6 and TB1–TB6 remain active.
 

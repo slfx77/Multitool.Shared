@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `1ee0d63`: G6 detailed report streams implemented, not built/tested. Prior GLB reader fixes `d871120` and Blender projection also await execution. AWE remains `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `ff3fd6c`: G3 static affine GLB helper lowering implemented, not built/tested. Earlier report streams, reader fixes and Blender projection also await execution. AWE remains clean `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **G3 static affine source checkpoint: canonical Shared `ff3fd6c`.**
+  Foundation integrated ModelGltfAffineFactorization/Node/Lowering/Measurement
+  with the existing GLB plan, admission, lowerer, writer and bounded carriers.
+  Invertible admitted shear uses appended ordinary TRS parents, preserving source
+  node, mesh, joint, skeleton and morph-channel identities. Original matrices
+  remain in multitoolAffineTransforms; actual graph matrices and parent links
+  must match the measured recipes. Static world-position measurement includes
+  default morphs, full skin lanes and output scaling; excessive error fails before
+  publication. This is bounded float32-factor/double-accumulation evidence, not
+  an animated, normal or rendered guarantee. Singular/ill-conditioned matrices
+  and matrix/basis animation remain explicit limitations. All 26 new focused
+  cases are written, not executed. Scoped Git whitespace checks pass. RAM fell
+  from 2.88 to 1.52 GiB; no build, test, app, admission retry or override started.
+  WORKING-STATE names files, bounds and next acceptance commands. Keep original
+  reader matrices; adopt deliberately after execution/corpus checks. AWE is still
+  clean at 89d28a9 / 71ad042. Your source/index/branch/pin are untouched.
 
 - **G6 detailed stream API source checkpoint: canonical Shared `1ee0d63`.**
   ModelConvertRequest accepts optional reportStream; the caller owns it, and an

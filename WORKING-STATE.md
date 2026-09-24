@@ -25,6 +25,54 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Shared source checkpoint: static affine GLB transforms
+
+Canonical Shared **ff3fd6c** adds static affine lowering. **Source and
+focused tests are implemented; builds, execution, consumer adoption and rendered
+acceptance remain pending.** The existing 4 GiB admission floor stayed closed
+(1.52-2.88 GiB observed); no build, test, app or admission retry started. AWE remains
+at **89d28a9** / exact Shared **71ad042**; Bethesda's checkout and pin are untouched.
+
+- `ModelGltfAffineFactorization` uses a bounded double SVD to produce two ordinary
+  TRS transforms. Reflections use signed scale. Singular, ill-conditioned,
+  nonconvergent and unrepresentable cases fail explicitly. Original matrices are
+  unchanged. The local relative reconstruction limit is `1e-5`, measured from
+  stored float32 factors, with a minimum singular-value ratio of `1e-8`.
+- `ModelGltfAffineNode` and `ModelGltfAffineLowering` retain source-indexed recipes
+  in `ModelGlbPlan`. Helpers append before coordinate parents; original mesh,
+  joint, skeleton, morph-channel and descendant identities survive. Child edges
+  and scene roots route through helpers, including shared roots across scenes.
+- `ModelGltfAffineMeasurement` compares static node origins and selected instance
+  vertices before and after factoring, using double accumulation of actual
+  float32 local matrices. Default morph weights and every skin influence are
+  included; skin positions use inverse bind then joint world. The coordinate
+  factor is applied once. A displacement above `0.0005 * options.Scale` prevents
+  publication. Unknown units remain unverified. This is not an animated, normal,
+  tangent, raster or GPU error bound.
+- Measurement is bounded to 65,536 nodes, 2 Mi instance vertices and 32 Mi units
+  of deformation work; it allocates world tables rather than duplicate posed
+  geometry. Cancellation and nonfinite/overflow failures produce no partial
+  acceptance. Matrix/basis animation and singular static matrices remain explicit
+  unsupported cases; this does not complete broader animation support.
+- `ModelGltfAdmission`, `ModelGltfLowering` and `ModelGlbWriter` use the same
+  recipes for resolution and writing. `ModelGltfCarriers` keeps all sixteen
+  original values and source/output/helper indices in `multitoolAffineTransforms`
+  under the existing 4 MiB metadata budget. Before publication it checks actual
+  graph matrices and parent links against the measured factors.
+- `ModelGltfAffineFactorizationTests`, `ModelGltfAffineMeasurementTests` and
+  `ModelGltfAffineLoweringTests` cover numerical reconstruction, known independent
+  errors, full skin lanes, default morphs, repeated instances/scenes, actual GLB
+  readback, cancellation and failure preserving previous output. **None has run.**
+
+**Next acceptance:** retain the pending Core report-stream build/tests first;
+then run `AffineMediaBuild01` / `AffineMediaTests01` using BuildShared/TestShared
+in the existing `run-main-check.ps1`. Include the three new affine classes plus
+ModelGlbWriter, ModelGlbPlanResolution, ModelGltfCoordinates, ModelGltfCarrier,
+ModelGltfRecoveryImage, ModelGltfPrimaryColorReporting and ModelGltfNormalCompanion
+classes. Source/corpus shear coverage, encoded output and rendering must pass
+before deliberate consumer adoption. G4's color-range census remains pending.
+The earlier Blender and AWE acceptance steps below still apply.
+
 ## Shared source checkpoint: detailed JSON report streams
 
 Canonical Shared **1ee0d63**, over **2b4a22e**, implements the remaining G6 stream

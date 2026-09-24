@@ -16,6 +16,16 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 ## Current AWE integration
 
+Canonical Shared **ff3fd6c** adds static affine GLB helper lowering for G3.
+Original nodes retain mesh/joint/morph identity beneath appended TRS parents;
+original matrices remain in bounded `multitoolAffineTransforms` metadata. Both
+resolution and writing measure default-pose world positions, including full skin
+influences, before admitting rounding. Singular/ill-conditioned transforms and
+matrix/basis animation remain explicit limitations. This is a source checkpoint
+with 26 unexecuted focused cases; consumer adoption, encoded readback, corpus and
+rendered acceptance remain pending. Current-source files, budgets and commands
+are recorded in WORKING-STATE. No application pin changed.
+
 Canonical Shared **1ee0d63** adds an optional borrowed `ModelConvertRequest.ReportStream`
 for detailed JSON output using the same serial operation and version-one report writer
 as file reports. Both destinations can coexist and fail independently while model

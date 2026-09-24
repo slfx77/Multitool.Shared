@@ -17,7 +17,7 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source/writer contracts, bounded Processing and batch planning verified; serial execution, inspection and formatting implemented with checks pending; writers and application gates incomplete.
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source/writer contracts, bounded Processing, batch execution, inspection and formatting verified at the scoped checkpoints; GLB prerequisites verified, complete writers and application gates incomplete.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
@@ -27,7 +27,8 @@ milestones and acceptance requirements remain active.
 
 ## Current implementation: GLB texture and coordinate prerequisites
 
-Canonical Shared now contains bounded BC4/BC5 UNORM decoding, DDS level-zero
+Canonical Shared **`fe21cc5502cc8f125b9542028d0b16f60bc8cf1a`**, with correction
+**`0f6194a8411cb70efb07c26ec54fe97f24347d8b`**, contains bounded BC4/BC5 UNORM decoding, DDS level-zero
 inspection/decoding, coordinate planning/application, exact-path GLB publication,
 and an internal PNG-only model-writer profile in the existing SceneGltfBuilder.
 Active files are `Media/Images/Bc4Bc5Decoder`, `BcUnormChannelBlock`, `DdsImage*`
@@ -45,14 +46,35 @@ color space. It validates level zero only and does not claim lower-mip completen
 No normal-Z reconstruction, material lowering or complete writer registration is
 implied by these helpers. Source textures remain owned by the original document.
 
-The new source and tests await compilation and execution. Memory recovered above
-the unchanged 4 GiB floor after the earlier low-memory observation, allowing the
-next scoped committed-source check. No override or new backup was used. Next:
-Core build with the pending executor/inspection classes, followed by Media build
-and affected texture, coordinate, publication and legacy GLB checks. Full GLB
-admission/lowering/fidelity and application adoption remain incomplete. AWE stays
-`e33e63a` / `90a83f0`; Bethesda's reserved Blender paths and other peer edits are
-untouched. Exact results will be recorded after the checks finish.
+**Release builds pass; 127 Core and 303 Media checks pass, with no failures or
+skips.** The actual GLB checks cover serialized skin coordinates, rigid children,
+scene membership, sky camera translation, independent texture bindings, original
+PNG bytes, retained legacy DDS mip behavior and exact-path publication/cleanup.
+The 127 Core checks also close the previously pending execution, memory, read
+lifetime, inspection and formatting checks. These are synthetic and existing
+unit/integration fixtures, not application or private-corpus fidelity acceptance.
+
+The first Core run at `fe21cc5` passed compilation (54 warnings, zero errors) but
+failed two of 126 tests: caller cancellation reached the active item token too
+late. `0f6194a` fixes that shared ModelMemoryGate boundary while draining callbacks;
+both consumer regression assertions remain unchanged. It also removes a new
+publication-cleanup analyzer warning without changing encoding. The final Core
+build reports 53 warnings and Media 71; no diagnostic is emitted against the new
+scoped source/test files. Remaining baseline diagnostics belong to the quality work.
+
+Receipts under `TestOutput/archive-waveform-20260914` are
+`ModelInspectionCoreBuild01` / `ModelInspectionCoreTests01` for the initial result,
+then `ModelInspectionCoreBuild02` / `ModelInspectionCoreTests02` and
+`ModelGlbPrerequisiteMediaBuild01` / `ModelGlbPrerequisiteMediaTests01` for the
+passing checkpoint. All jobs are terminal. Memory recovered above the unchanged
+4 GiB floor; checks ran serially with isolated compilation, locked restore and
+no override, clone, backup or public operation.
+
+Next implementation: complete ModelGlbWriter admission/lowering/carriers, including
+source geometry/material interpretation, normal reconstruction and fidelity
+accounting; then real consumer integration. Linux/macOS and private-corpus gates
+remain unverified. AWE stays `e33e63a` / `90a83f0`; Bethesda's reserved Blender paths,
+source, index, branch and pin remain untouched.
 
 ## Previous checkpoint: full model inspection and result formatting
 
@@ -73,12 +95,12 @@ blocks, including partial edges, without pixel allocation. Adapters still own
 container offsets, layout interpretation and descriptor channel declarations.
 Usage and limits are in [the inspection README](src/Slfx77.Multitool.Core/Models/Inspection/README.md).
 
-Implementation is committed and reviewable in the main Shared checkout. **It has
-not been built or executed.** New scoped tests are authored: 34 texture metadata,
+Implementation is committed and reviewable in the main Shared checkout. It was
+unverified at `505ca4d`; the passing `0f6194a` runs above now cover it. Tests include 34 texture metadata,
 14 inspection operation, 14 formatter, nine read lifetime, 13 conversion-formatting
-and 60 Media BC1 cases. Counts describe authored cases, not successful validation.
-The four earlier executor/report/memory/platform-observer classes also await
-execution. The last fresh memory observation was 2.893 GiB; no new build was
+and 60 Media BC1 cases. The earlier executor/report/memory/platform-observer
+classes pass in the same current run. At the original checkpoint free memory was
+2.893 GiB; no new build was
 launched below the unchanged 4 GiB gate. No override, backup, clone or push occurred.
 
 The earlier `ModelExecutionCoreBuild03` at `40088ac` is now terminal: it timed out

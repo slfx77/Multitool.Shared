@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `505ca4d` adds full model inspection, shared read retirement, invariant formatters and encoded BC1 inspection; committed source, build/tests pending. `ModelExecutionCoreBuild03` at `40088ac` timed out before compilation at default 4 GiB admission; all jobs terminal. Last free memory 2.893 GiB. AWE remains `e33e63a` / `90a83f0`; next scoped checks and GLB writer. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `fe21cc5` / `0f6194a`: DDS/BC4/BC5, coordinate parents, PNG-only builder profile and exact-path publication implemented. Release and 127 Core + 303 Media checks pass, including repaired immediate cancellation. Complete GLB writer/fidelity and consumer adoption remain open. All jobs terminal; default 4 GiB gate, no override. AWE remains `e33e63a` / `90a83f0`. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,37 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **September 24 checkpoint: `fe21cc5502cc8f125b9542028d0b16f60bc8cf1a`, correction
+  `0f6194a8411cb70efb07c26ec54fe97f24347d8b`.** Canonical Shared implements bounded
+  BC4/BC5 UNORM and DDS level-zero processing, ModelGltfCoordinates/Result,
+  exact-path GltfExporter.SaveToPath and the internal PNG-only builder profile.
+  Coordinates preserve separate scenes and original node/skin/animation indices;
+  original unit/basis metadata remains in the plan. DDS rejects unsupported
+  precision, surfaces and alpha interpretations rather than silently changing them.
+  Public legacy authored-mip behavior remains intact. These are row-7 prerequisites,
+  not a completed ModelGlbWriter, material lowering, fidelity gate or app adoption.
+  Release builds pass (Core 53 warnings, Media 71; zero errors, no new scoped
+  diagnostic). All 127 affected Core and 303 Media checks pass with no skips.
+  This also verifies the earlier executor, inspection, formatter and read-lifetime
+  work. The first Core run found two cancellation failures; the common memory gate
+  now marks its item token immediately while draining async callbacks. Both existing
+  consumer regression assertions are unchanged. WORKING-STATE records exact failed
+  and passing receipts. All jobs terminal, serial/isolated/default 4 GiB admission;
+  no override, backup or public operation. Your Blender paths and BMT source/index/
+  branch/pin remain untouched; AWE e33e63a / 90a83f0 is unchanged. Next foundation
+  work remains GLB admission/lowering/carriers and actual consumer integration.
+  Linux/macOS and owner-run private-corpus fidelity remain outstanding.
+
+- **Current GLB prerequisite files.** Foundation owns new Media/Images
+  Bc4Bc5Decoder/format and shared BC UNORM interpolation (reused by S3tcDecoder),
+  DdsImageDecoder/metadata and focused checks; new Media/Models coordinate planning
+  and application preserving scene membership and original node/skin indices;
+  and GltfExporter exact-path publication plus the PNG-only SceneGltfBuilder
+  profile. These support the approved row-7 writer; they do not release completed
+  writer fidelity or consumer adoption. No Blender-path or application-pin edits.
+  Inspection source remains 505ca4d, checks pending; current free memory 3.205 GiB,
+  no active foundation build and no admission override.
 
 - **Model inspection source checkpoint: `505ca4d7f37c60505ef0af38e8399148aa322c77`.**
   Core/Models/Inspection now implements ModelInfoOperation and invariant text/JSON

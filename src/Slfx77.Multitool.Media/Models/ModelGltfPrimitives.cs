@@ -35,7 +35,7 @@ internal static class ModelGltfPrimitives
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
         var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit,
-            cancellationToken, colors.StorageFidelity);
+            colors.StorageFidelity, cancellationToken);
         var limitation = geometry.Limitation;
         if (!colors.IsSupported)
         {
@@ -67,7 +67,7 @@ internal static class ModelGltfPrimitives
         if (!colors.IsSupported)
             throw new NotSupportedException($"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
-            cancellationToken, colors.StorageFidelity);
+            colors.StorageFidelity, cancellationToken);
         var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
         if (colors.Colors is null) return new(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;

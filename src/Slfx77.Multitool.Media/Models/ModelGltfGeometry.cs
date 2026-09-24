@@ -34,16 +34,28 @@ internal static class ModelGltfGeometry
     /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
     /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
-    /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source by the color lowerer;
-    /// null keeps independent geometry calls self-contained.</param>
     /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
     /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default, ModelFidelityRow? primaryColorStorage = null)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, null, cancellationToken);
+
+    /// <summary>Measures geometry while reusing the composite caller's existing primary-color storage evidence.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive used for color admission.</param>
+    /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source by the color lowerer;
+    /// null keeps independent geometry calls self-contained.</param>
+    /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
+    /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
+    /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
+    internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, CancellationToken cancellationToken)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, cancellationToken,
-            primaryColorStorage, out _, out var limitation);
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, primaryColorStorage,
+            cancellationToken, out _, out var limitation);
         return new(rows, limitation);
     }
 
@@ -52,15 +64,26 @@ internal static class ModelGltfGeometry
     /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
     /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
-    /// <param name="primaryColorStorage">Optional storage row from color application to this same source;
-    /// its exact outcome, reason and bound are reused without scanning color tuples again.</param>
     /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
     /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default, ModelFidelityRow? primaryColorStorage = null)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        Apply(primitive, primitiveTarget, outputMetersPerUnit, null, cancellationToken);
+
+    /// <summary>Creates derived geometry and reuses storage evidence from color application to the same immutable source.</summary>
+    /// <param name="primitive">The structurally validated source retained by the composite caller.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="primaryColorStorage">Optional storage row from color application to this same source;
+    /// its exact outcome, reason and bound are reused without scanning color tuples again.</param>
+    /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
+    /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
+    internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, CancellationToken cancellationToken)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken,
-            primaryColorStorage, out var lowered, out _);
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, primaryColorStorage,
+            cancellationToken, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
 
@@ -69,13 +92,13 @@ internal static class ModelGltfGeometry
     /// <param name="target">Its original indexed identity.</param>
     /// <param name="scale">The output meters per input position unit.</param>
     /// <param name="apply">Whether derived geometry storage is permitted.</param>
-    /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="primaryColorStorage">Already computed primary color evidence, or null for independent admission.</param>
+    /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
-        double scale, bool apply, CancellationToken token, ModelFidelityRow? primaryColorStorage,
+        double scale, bool apply, ModelFidelityRow? primaryColorStorage, CancellationToken token,
         out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 using System.Numerics;
 using System.Text.Json.Nodes;
-using SharpGLTF.Schema2;
+using ModelRoot = SharpGLTF.Schema2.ModelRoot;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;

@@ -42,7 +42,8 @@ public sealed class ModelSourceProbeTests
         Assert.True(candidate.IsComplete);
         Assert.True(candidate.Content.SequenceEqual("MDL"u8));
         var reader = new ProbeReader("test.model", _ => Supported());
-        Assert.Throws<InvalidDataException>(() => new ModelSourceRegistry([reader]).Probe(candidate));
+        Assert.Throws<InvalidDataException>(() => new ModelSourceRegistry([reader], TestContext.Current.CancellationToken)
+            .Probe(candidate, TestContext.Current.CancellationToken));
         Assert.Equal(1, source.Input.Disposals);
         Assert.Equal(0, source.Disposals);
     }
@@ -114,9 +115,11 @@ public sealed class ModelSourceProbeTests
     public void ContentRecognitionDoesNotDependOnExtension()
     {
         var registry = new ModelSourceRegistry([new ProbeReader("test.model", candidate =>
-            candidate.Content.StartsWith("MDL1"u8) ? Supported() : ModelProbeResult.NotAModel)]);
-        Assert.Equal(ModelSourceSelectionKind.NotAModel, registry.Probe(Candidate("garbage"u8, "fake.nif")).Kind);
-        var recognized = registry.Probe(Candidate("MDL1"u8, "real.unknown"));
+            candidate.Content.StartsWith("MDL1"u8) ? Supported() : ModelProbeResult.NotAModel)],
+            TestContext.Current.CancellationToken);
+        Assert.Equal(ModelSourceSelectionKind.NotAModel,
+            registry.Probe(Candidate("garbage"u8, "fake.nif"), TestContext.Current.CancellationToken).Kind);
+        var recognized = registry.Probe(Candidate("MDL1"u8, "real.unknown"), TestContext.Current.CancellationToken);
         Assert.Equal(ModelSourceSelectionKind.Supported, recognized.Kind);
         Assert.NotNull(recognized.Reader);
         Assert.Equal(ModelProbeConfidence.Confirmed, Assert.Single(recognized.Matches).Result.Confidence);
@@ -131,14 +134,16 @@ public sealed class ModelSourceProbeTests
     {
         var unsupported = new ProbeReader("test.future", _ => new ModelProbeResult(ModelProbeKind.Unsupported,
             ModelProbeConfidence.Tentative, new(0, 4, "MDL1 future header"), "version 99 is not supported"));
-        var declined = new ModelSourceRegistry([unsupported]).Probe(Candidate("MDL1"u8));
+        var declined = new ModelSourceRegistry([unsupported], TestContext.Current.CancellationToken)
+            .Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken);
         Assert.Equal(ModelSourceSelectionKind.Unsupported, declined.Kind);
         Assert.Null(declined.Reader);
         Assert.Equal("version 99 is not supported", Assert.Single(declined.Matches).Result.Reason);
         var supported = new ProbeReader("test.current", _ => Supported());
         foreach (var readers in new IModelSourceReader[][] { [supported, unsupported], [unsupported, supported] })
         {
-            var ambiguous = new ModelSourceRegistry(readers).Probe(Candidate("MDL1"u8));
+            var ambiguous = new ModelSourceRegistry(readers, TestContext.Current.CancellationToken)
+                .Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken);
             Assert.Equal(ModelSourceSelectionKind.Ambiguous, ambiguous.Kind);
             Assert.Null(ambiguous.Reader);
             Assert.Equal(2, ambiguous.Matches.Count);
@@ -153,17 +158,19 @@ public sealed class ModelSourceProbeTests
     {
         var reader = new ProbeReader("test.original", _ => Supported());
         List<IModelSourceReader> readers = [reader];
-        var registry = new ModelSourceRegistry(readers);
+        var registry = new ModelSourceRegistry(readers, TestContext.Current.CancellationToken);
         readers.Clear();
         reader.FormatId = "test.changed";
         Assert.Same(reader, registry.GetReader("test.original"));
         Assert.Throws<KeyNotFoundException>(() => registry.GetReader("test.changed"));
         Assert.Throws<KeyNotFoundException>(() => registry.GetReader("TEST.ORIGINAL"));
-        Assert.Equal("test.original", Assert.Single(registry.Probe(Candidate("MDL1"u8)).Matches).FormatId);
+        Assert.Equal("test.original",
+            Assert.Single(registry.Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken).Matches).FormatId);
         Assert.Throws<NotSupportedException>(() => ((IList<ModelSourceRegistration>)registry.Registrations).Clear());
-        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([reader, reader]));
-        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([null!]));
-        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([new ProbeReader(".nif", _ => Supported())]));
+        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([reader, reader], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([null!], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([new ProbeReader(".nif", _ => Supported())],
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Lazy reader input has a fixed admission bound and is disposed when it exceeds that bound.</summary>
@@ -173,7 +180,7 @@ public sealed class ModelSourceProbeTests
         var count = 0;
         var disposed = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelSourceRegistry(Registrations(
-            () => count++, () => disposed = true)));
+            () => count++, () => disposed = true), TestContext.Current.CancellationToken));
         Assert.Equal(ModelSourceRegistry.MaximumReaders + 1, count);
         Assert.True(disposed);
     }
@@ -186,15 +193,16 @@ public sealed class ModelSourceProbeTests
         var laterCalls = 0;
         var registry = new ModelSourceRegistry([
             new ProbeReader("test.first", _ => { cancellation.Cancel(); return Supported(); }),
-            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })]);
+            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })], TestContext.Current.CancellationToken);
         var error = Assert.Throws<OperationCanceledException>(() => registry.Probe(Candidate("MDL1"u8), cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(0, laterCalls);
         var failure = new InvalidDataException("broken native header");
         var failing = new ModelSourceRegistry([
             new ProbeReader("test.broken", _ => throw failure),
-            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })]);
-        Assert.Same(failure, Assert.Throws<InvalidDataException>(() => failing.Probe(Candidate("MDL1"u8))));
+            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })], TestContext.Current.CancellationToken);
+        Assert.Same(failure, Assert.Throws<InvalidDataException>(() =>
+            failing.Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken)));
         Assert.Equal(0, laterCalls);
     }
 

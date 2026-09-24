@@ -8,19 +8,22 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Tests coverage against independently declared source identities, including silent-omission adversaries.</summary>
 public sealed class ModelSourceCoverageTests
 {
+    private static readonly string[] ExpectedSourceIdentities = ["block:0", "BLOCK:0", " block:0 "];
+
     /// <summary>A dropped parser row cannot shrink the source denominator or hide behind a matching total count.</summary>
     [Fact]
     public void IndependentCensusRejectsMissingRepeatedAndInventedClassifications()
     {
         ModelSourceElement[] census = [new("block:0", "NiNode"), new("block:1", "NiTriShape")];
-        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0")]));
-        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("block:0")]));
-        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("block:99")]));
-        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("BLOCK:1")]));
-        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), null!]));
-        Assert.Throws<ArgumentException>(() => Coverage([census[0], census[0]], [Typed("block:0"), Typed("block:1")]));
-        Assert.Throws<ArgumentException>(() => Coverage([null!], [Typed("block:0")]));
-        Assert.Throws<ArgumentException>(() => Coverage([], [Typed("block:0")]));
+        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("block:0")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("block:99")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), Typed("BLOCK:1")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage(census, [Typed("block:0"), null!], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage([census[0], census[0]], [Typed("block:0"), Typed("block:1")],
+            TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage([null!], [Typed("block:0")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => Coverage([], [Typed("block:0")], TestContext.Current.CancellationToken));
     }
 
     /// <summary>Exact identities and all dispositions survive collection mutation, repeated labels and reordered classification.</summary>
@@ -31,7 +34,8 @@ public sealed class ModelSourceCoverageTests
         List<ModelSourceElement> census = [new("block:0", "NiNode"), new("BLOCK:0", "NiNode"), new(" block:0 ", "NiNode")];
         List<ModelSourceClassification> rows = [new(" block:0 ", ModelSourceCoverageKind.Dropped, " corrupt strip stitch "),
             Typed("block:0"), new("BLOCK:0", ModelSourceCoverageKind.NativeOnly, "unsupported controller")];
-        var coverage = new ModelSourceCoverage(source, " header declares three original blocks ", census, rows);
+        var coverage = new ModelSourceCoverage(source, " header declares three original blocks ", census, rows,
+            TestContext.Current.CancellationToken);
         census.Clear();
         rows.Clear();
 
@@ -41,7 +45,7 @@ public sealed class ModelSourceCoverageTests
         Assert.Equal(1, coverage.TypedCount);
         Assert.Equal(1, coverage.NativeOnlyCount);
         Assert.Equal(1, coverage.DroppedCount);
-        Assert.Equal(new[] { "block:0", "BLOCK:0", " block:0 " }, coverage.Elements.Select(row => row.Identity));
+        Assert.Equal(ExpectedSourceIdentities, coverage.Elements.Select(row => row.Identity));
         Assert.Equal(" corrupt strip stitch ", coverage.GetClassification(" block:0 ").Reason);
         Assert.Equal(ModelSourceCoverageKind.Typed, coverage.GetClassification("block:0").Kind);
         Assert.Equal(ModelSourceCoverageKind.NativeOnly, coverage.GetClassification("BLOCK:0").Kind);
@@ -69,7 +73,7 @@ public sealed class ModelSourceCoverageTests
     public void ClassificationEnumerationCannotDefineOrMutateTheDenominator()
     {
         List<ModelSourceElement> census = [new("block:0", "NiNode"), new("block:1", "NiNode")];
-        Assert.Throws<ArgumentException>(() => Coverage(census, MutatingRows(census)));
+        Assert.Throws<ArgumentException>(() => Coverage(census, MutatingRows(census), TestContext.Current.CancellationToken));
         Assert.Empty(census);
     }
 
@@ -80,12 +84,12 @@ public sealed class ModelSourceCoverageTests
         var count = 0;
         var disposed = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => Coverage(CountedElements(
-            ModelSourceCoverage.MaximumElements + 2, () => count++, () => disposed = true), []));
+            ModelSourceCoverage.MaximumElements + 2, () => count++, () => disposed = true), [], TestContext.Current.CancellationToken));
         Assert.Equal(ModelSourceCoverage.MaximumElements + 1, count);
         Assert.True(disposed);
         var limit = ModelSourceCoverage.MaximumElements;
         var accepted = Coverage(Enumerable.Range(0, limit).Select(index => new ModelSourceElement($"b:{index}", "N")),
-            Enumerable.Range(0, limit).Select(index => Typed($"b:{index}")));
+            Enumerable.Range(0, limit).Select(index => Typed($"b:{index}")), TestContext.Current.CancellationToken);
         Assert.Equal(limit, accepted.TotalCount);
     }
 
@@ -96,7 +100,7 @@ public sealed class ModelSourceCoverageTests
         var count = 0;
         var disposed = false;
         Assert.Throws<ArgumentException>(() => Coverage([new("block:0", "NiNode")],
-            CountedRows(() => count++, () => disposed = true)));
+            CountedRows(() => count++, () => disposed = true), TestContext.Current.CancellationToken));
         Assert.Equal(2, count);
         Assert.True(disposed);
     }
@@ -108,7 +112,7 @@ public sealed class ModelSourceCoverageTests
         var count = 0;
         var disposed = false;
         var rows = LargeElements(() => count++, () => disposed = true);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Coverage(rows, []));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Coverage(rows, [], TestContext.Current.CancellationToken));
         Assert.InRange(count, 1, ModelSourceCoverage.MaximumElements - 1);
         Assert.True(disposed);
     }
@@ -136,7 +140,7 @@ public sealed class ModelSourceCoverageTests
     public void ReadResultOwnsIndependentModelAndCoverageReferences()
     {
         var document = new ModelDocument("test.model", "empty", [], [], []);
-        var coverage = Coverage([], []);
+        var coverage = Coverage([], [], TestContext.Current.CancellationToken);
         var result = new ModelReadResult(document, coverage);
         Assert.Same(document, result.Document);
         Assert.Same(coverage, result.Coverage);
@@ -147,7 +151,7 @@ public sealed class ModelSourceCoverageTests
 
     /// <summary>Constructs the independently sourced fixture census with the original cancellation token.</summary>
     private static ModelSourceCoverage Coverage(IEnumerable<ModelSourceElement> elements,
-        IEnumerable<ModelSourceClassification> rows, CancellationToken cancellationToken = default) =>
+        IEnumerable<ModelSourceClassification> rows, CancellationToken cancellationToken) =>
         new(new("source", "model.nif", "occurrence:4"), "header block table", elements, rows, cancellationToken);
 
     /// <summary>Records a typed source element without an invented reason.</summary>

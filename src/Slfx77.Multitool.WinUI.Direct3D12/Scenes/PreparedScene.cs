@@ -113,6 +113,7 @@ internal sealed class PreparedScene : IAsyncDisposable
     private static (SceneSampleEvaluator Evaluator, SceneSampleWorkspace Samples) PrepareSamples(
         NativeSceneInput input, NativeScenePreparationOptions options, CancellationToken cancellationToken)
     {
+        NativeSceneMaterialAdmission.Validate(input.Document, input.SceneIndex, cancellationToken);
         var evaluator = new SceneSampleEvaluator(input.Document, options.MinimumReciprocalCondition, cancellationToken);
         var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
         evaluator.EvaluateRest(samples, cancellationToken);

@@ -8,6 +8,103 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks native material admission against real validated documents and selected scene domains.</summary>
 public sealed class NativeSceneMaterialAdmissionTests
 {
+    /// <summary>Selected unresolved source interpretation reports its exact material and requirement before legacy pose construction.</summary>
+    /// <param name="sceneIndex">The selected scene and corresponding material identity in the fixture.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void SelectedSourcePreparationReportsExactRequirement(int sceneIndex)
+    {
+        var material = RequiringSourcePreparation();
+        var requirement = material.Source!.RequiredPreparation!;
+        var document = sceneIndex == 0 ? Document(material) : Document(new SceneMaterial("ready", Vector4.One), material);
+        var vertices = document.Meshes[sceneIndex].Primitives[0].Vertices;
+        SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, sceneIndex, TestContext.Current.CancellationToken));
+
+        Assert.Contains($"material {sceneIndex} ('pending appearance')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(requirement.Code, failure.Message, StringComparison.Ordinal);
+        Assert.Contains(requirement.Reason, failure.Message, StringComparison.Ordinal);
+        Assert.Same(material, document.Materials[sceneIndex]);
+        Assert.Same(requirement, document.Materials[sceneIndex].Source!.RequiredPreparation);
+        Assert.Same(vertices, document.Meshes[sceneIndex].Primitives[0].Vertices);
+    }
+
+    /// <summary>Unused and other-scene requirements remain intact without blocking selected material capability admission.</summary>
+    /// <param name="unreferenced">Whether no primitive references the material, rather than only another scene referencing it.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void UnselectedSourcePreparationDoesNotBlockSelectedMaterialAdmission(bool unreferenced)
+    {
+        var material = RequiringSourcePreparation();
+        var requirement = material.Source!.RequiredPreparation;
+        var document = unreferenced ? Document(material, omitMaterial: true) : Document(new SceneMaterial("ready", Vector4.One), material);
+
+        NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+
+        Assert.Same(material, document.Materials[unreferenced ? 0 : 1]);
+        Assert.Same(requirement, material.Source!.RequiredPreparation);
+    }
+
+    /// <summary>Material admission traverses selected descendants instead of checking only geometry attached to scene roots.</summary>
+    [Fact]
+    public void SelectedDescendantRetainsItsPreparationRequirement()
+    {
+        var material = RequiringSourcePreparation();
+        var original = Document(material);
+        var document = new ModelDocument(original.SourceFormat, original.Name, [new SceneDefinition("selected", [1])],
+            [original.Nodes[0], new SceneNode("parent", Matrix4x4.Identity, [0])], original.Meshes,
+            original.Materials, original.Images, original.Samplers);
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+
+        Assert.Contains("material 0 ('pending appearance')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(material.Source!.RequiredPreparation!.Code, failure.Message, StringComparison.Ordinal);
+        Assert.Same(material, document.Materials[0]);
+    }
+
+    /// <summary>Cancellation wins over unresolved preparation and leaves the same requirement available for a later retry.</summary>
+    [Fact]
+    public void CanceledSourcePreparationAdmissionCanRetryWithoutMutation()
+    {
+        var material = RequiringSourcePreparation();
+        var document = Document(material);
+        var requirement = material.Source!.RequiredPreparation;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cancellation.Cancel();
+
+        var canceled = Assert.ThrowsAny<OperationCanceledException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, cancellation.Token));
+        var retry = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+
+        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.Contains(requirement!.Code, retry.Message, StringComparison.Ordinal);
+        Assert.Same(requirement, material.Source!.RequiredPreparation);
+    }
+
+    /// <summary>Document admission rejects invalid scene indices before traversing selected geometry.</summary>
+    /// <param name="sceneIndex">A negative or out-of-range scene index.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void DocumentAdmissionRequiresAnExistingScene(int sceneIndex)
+    {
+        var document = Document(new SceneMaterial("ready", Vector4.One));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, sceneIndex, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Missing source ownership is rejected explicitly by the document overload.</summary>
+    [Fact]
+    public void DocumentAdmissionRejectsNullDocument() =>
+        Assert.Throws<ArgumentNullException>(() => NativeSceneMaterialAdmission.Validate(null!, 0, TestContext.Current.CancellationToken));
+
     /// <summary>Admits explicit PBR factors and all shared lighting-map channels without evaluating a pose.</summary>
     [Fact]
     public void ExplicitMetallicRoughnessUsesTheImplementedLightingProfile()
@@ -423,6 +520,13 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Throws<ArgumentNullException>(() =>
             NativeSceneMaterialAdmission.Validate(null!, TestContext.Current.CancellationToken));
     }
+
+    /// <summary>Derives a consistent source summary while retaining the reader's unresolved texture and alpha interpretation.</summary>
+    /// <returns>An immutable source material whose required preparation must remain explicit.</returns>
+    private static SceneMaterial RequiringSourcePreparation() => SceneMaterial.FromSource("pending appearance",
+        new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
+            requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture-interpretation-required",
+                "Texture selection and alpha classification require source-reader preparation.")));
 
     /// <summary>Creates an independently mapped material with a real valid document-relative binding.</summary>
     /// <param name="channel">The lighting channel to populate.</param>

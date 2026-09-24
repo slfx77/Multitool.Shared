@@ -2,17 +2,57 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Rejects selected material features that the native material shader cannot render.</summary>
+/// <summary>Rejects incomplete material preparation and features that the native material shader cannot render.</summary>
 /// <remarks>Checks the exact document and selected draw domain retained by a validated pose workspace.
 /// Admission does not evaluate a pose, decode images, allocate native resources or change material data.
 /// Default lit materials retain Lambert lighting. Explicit metallic-roughness materials use the native BRDF.</remarks>
 public static class NativeSceneMaterialAdmission
 {
+    /// <summary>Checks selected material capabilities before source lowering or pose allocation.</summary>
+    /// <param name="document">Owned source whose complete structure is validated without interpreting source materials.</param>
+    /// <param name="sceneIndex">The original scene selecting reachable placements and their materials.</param>
+    /// <param name="cancellationToken">Cancels structure validation and selected-node traversal.</param>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The selected scene does not exist.</exception>
+    /// <exception cref="InvalidDataException">Source structure is invalid.</exception>
+    /// <exception cref="NotSupportedException">A selected material still needs preparation or an unsupported shader feature.</exception>
+    /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
+    /// <remarks>This is material admission only. Success does not establish source lowering, pose compatibility,
+    /// image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
+    /// After structural validation, traversal takes linear time in reachable nodes, edges and primitives;
+    /// auxiliary space is linear in document nodes. No pixels, poses or native resources are allocated.</remarks>
+    public static void Validate(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        cancellationToken.ThrowIfCancellationRequested();
+        if ((uint)sceneIndex >= (uint)document.Scenes.Count)
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        SceneValidation.ValidateStructure(document, cancellationToken);
+        var visited = new bool[document.Nodes.Count];
+        var pending = new Stack<int>(document.Scenes[sceneIndex].RootNodeIndices);
+        while (pending.TryPop(out var nodeIndex))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (visited[nodeIndex]) continue;
+            visited[nodeIndex] = true;
+            var node = document.Nodes[nodeIndex];
+            if (node.MeshIndex is { } meshIndex)
+                foreach (var primitive in document.Meshes[meshIndex].Primitives)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (primitive.MaterialIndex is { } materialIndex)
+                        ValidateMaterial(document.Materials[materialIndex], materialIndex);
+                }
+            foreach (var child in node.Children) pending.Push(child);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
     /// <summary>Requires every material used by the selected scene to fit the implemented native shader.</summary>
     /// <param name="pose">Validated source and selected instances; no published pose is required.</param>
     /// <param name="cancellationToken">Cancellation checked before admission and for each selected draw.</param>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
-    /// <exception cref="NotSupportedException">A selected material requires an unimplemented lighting map or factor.</exception>
+    /// <exception cref="NotSupportedException">A selected material requires source preparation or an unimplemented lighting map or factor.</exception>
     /// <exception cref="OperationCanceledException">Admission is canceled.</exception>
     /// <remarks>Only selected materials are inspected. Unreferenced materials and materials used solely
     /// by another scene do not prevent preparation. Time is linear in selected draws; auxiliary space
@@ -27,13 +67,25 @@ public static class NativeSceneMaterialAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             if (primitive.MaterialIndex is not { } materialIndex) continue;
-            var material = document.Materials[materialIndex];
-            if (UnsupportedFeature(material) is { } feature)
-                throw new NotSupportedException(
-                    $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +
-                    "Native materials support unlit, Lambert and explicit metallic-roughness lighting with normal maps.");
+            ValidateMaterial(document.Materials[materialIndex], materialIndex);
         }
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Rejects incomplete interpretation before checking the ordinary material summary's shader needs.</summary>
+    /// <param name="material">The immutable material from either validated source or pose domain.</param>
+    /// <param name="materialIndex">Its original document index for actionable diagnostics.</param>
+    /// <exception cref="NotSupportedException">Preparation or shader support is incomplete.</exception>
+    private static void ValidateMaterial(SceneMaterial material, int materialIndex)
+    {
+        if (material.Source?.RequiredPreparation is { } preparation)
+            throw new NotSupportedException(
+                $"Native scene material {materialIndex} ('{material.Name}') requires source preparation " +
+                $"[{preparation.Code}]: {preparation.Reason}");
+        if (UnsupportedFeature(material) is { } feature)
+            throw new NotSupportedException(
+                $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +
+                "Native materials support unlit, Lambert and explicit metallic-roughness lighting with normal maps.");
     }
 
     /// <summary>Identifies the first unsupported active material feature without simplifying the source.</summary>

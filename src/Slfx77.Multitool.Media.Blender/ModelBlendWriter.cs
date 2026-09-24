@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Media.Blender.Package;
@@ -13,7 +14,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// then fails before any staging file or temporary directory exists. Every exception keeps its identity:
 /// <see cref="TimeoutException"/>, <see cref="Media.Processes.ProcessMemoryLimitException"/> and
 /// <see cref="OperationCanceledException"/> are never wrapped. Only a no-overwrite collision at commit becomes a skip.</remarks>
-public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver
+public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
     /// <summary>The message thrown by a write attempt without a located Blender.</summary>
     public const string NotLocatedMessage = "Blender was not located; run with --blender or save its path in the shared external-tools settings.";
@@ -38,6 +39,9 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver
 
     /// <inheritdoc />
     public string Format => BlendWriterEnvironment.BlendFormat;
+
+    /// <summary>The static admission conditions; dependency availability and model fidelity require their separate checks.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelBlendFormatMetadata.Description;
 
     /// <summary>Test seam: replacement search options; the explicit path from the option bag is applied on top.</summary>
     internal ExternalToolSearchOptions? SearchOptions { get; init; }

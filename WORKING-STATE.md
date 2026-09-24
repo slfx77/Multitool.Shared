@@ -25,6 +25,17 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Active implementation: model validation and format catalog
+
+AWE is adding the planned `mesh validate` route through the existing pixel-free
+Shared read/structure-validation lifetime with no writers. Shared now contains
+an additive registry-backed format catalog with bounded immutable metadata and
+common text/JSON formatters; GLB/Blender own their static admission descriptions.
+AWE supplies four original-reader revision/unit descriptions and `mesh formats`.
+Current files: Core `Models/Catalog`, both writer classes/metadata helpers,
+AWE `ModelWorkflow`, four readers, new commands and their focused tests.
+Compilation and consumer checks are pending; the prior verified source is below.
+
 ## Current verified increment: resolved writer fidelity
 
 AWE main **97d2193**, exact clean Shared pin **7c8c00b**, adds

@@ -22,6 +22,15 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
+- **Active next work:** planned model diagnostics. AWE `mesh validate` reuses
+  the existing Shared read/structure-validation lifetime with no writers. Shared
+  gains a bounded registry-backed format catalog, source unit/revision metadata
+  and static writer-admission descriptions for AWE `mesh formats`. Claimed files:
+  new Core model catalog contracts/formatters/tests, additive reader/writer
+  metadata and GLB/Blender descriptions; AWE workflow, new CLI routes and focused
+  tests. Existing registries and operation owners remain. No Bethesda edits or
+  pin changes are requested.
+
 - **Shared API:** `7c8c00b` (implementation `6e8f88a`) supplies
   `IModelFidelityResolver`, `ModelWriterRegistry.ResolveFidelity` and opt-in
   `ModelInfoRequest.ResolveFidelity`. The existing operation uses conversion

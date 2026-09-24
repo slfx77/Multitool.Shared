@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -8,7 +9,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>Register this instance with ModelWriterRegistry for the shared GUI/CLI operation.
 /// Unsupported features remain explicit in Plan and prevent conversion rather than becoming placeholder output.
 /// This writer does not change application commands or register itself as a renderer capability.</remarks>
-public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver
+public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
     private readonly long _maximumImageWorkingBytes;
 
@@ -23,6 +24,9 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver
 
     /// <summary>The invariant registry and output-extension identity.</summary>
     public string Format => "glb";
+
+    /// <summary>The static admission conditions; individual model fidelity still requires an actual plan.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelGlbFormatMetadata.Description;
 
     /// <summary>Validates the empty writer option bag without decoding pixels or invoking an external tool.</summary>
     /// <param name="options">Writer-specific options; unknown settings are rejected.</param>

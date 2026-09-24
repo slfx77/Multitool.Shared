@@ -285,6 +285,9 @@ internal static class BlendReasonCodes
     /// <summary>Every inverse bind is rigid and becomes a bone rest pose.</summary>
     public const string BindRigid = "bind-rigid";
 
+    /// <summary>Near-rigid inverse binds use a measured static rest projection with evaluated-output verification.</summary>
+    public const string BindProjected = "bind-rigid-projected";
+
     /// <summary>Non-rigid binds split into a bone rest pose and a helper empty carrying the remainder.</summary>
     public const string BindHelperEmpty = "bind-helper-empty";
 

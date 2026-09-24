@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
 
-/// <summary>The package v2 <c>manifest.json</c>: a mirror of the document graph plus the streams and images that carry its buffers.</summary>
-/// <param name="PackageVersion">Always <see cref="CurrentPackageVersion"/>; the script refuses any other value first.</param>
+/// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
+/// <param name="PackageVersion">Version two for existing handling, or version three when bind projection and evaluated-error verification are required.</param>
 /// <param name="Name">The document label.</param>
 /// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
 /// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
@@ -38,6 +38,9 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     int AnimationCount, IReadOnlyList<BlenderPackageFidelityManifest> Fidelity,
     [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras)
 {
-    /// <summary>The package layout revision this writer produces and the script requires.</summary>
+    /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
+
+    /// <summary>Requires explicit bind projection and measured-output verification; older version-two importers reject it.</summary>
+    public const int BindProjectionPackageVersion = 3;
 }

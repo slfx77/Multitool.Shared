@@ -57,13 +57,14 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var skins = new List<BlenderPackageSkinManifest>(document.Skins.Count);
-        foreach (var skin in document.Skins)
+        for (var skinIndex = 0; skinIndex < document.Skins.Count; skinIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var skin = document.Skins[skinIndex];
             var binds = new List<IReadOnlyList<float>>(skin.InverseBindMatrices.Count);
             foreach (var matrix in skin.InverseBindMatrices) binds.Add(ToArray(matrix));
             skins.Add(new BlenderPackageSkinManifest(skin.Name, skin.JointNodeIndices, binds.AsReadOnly(), Name(skin.BindMode),
-                skin.SkeletonRootNodeIndex, skin.ExtrasJson));
+                skin.SkeletonRootNodeIndex, skin.ExtrasJson, request.BindProjections[skinIndex]));
         }
 
         var layerSets = new List<BlenderPackageLayerSetManifest>(document.LayerSets.Count);
@@ -91,7 +92,9 @@ internal static class BlenderPackageManifestBuilder
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
-        var manifest = new BlenderPackageManifest(BlenderPackageManifest.CurrentPackageVersion, document.Name, document.SourceFormat,
+        var version = request.BindProjections.Any(static projection => projection is not null)
+            ? BlenderPackageManifest.BindProjectionPackageVersion : BlenderPackageManifest.CurrentPackageVersion;
+        var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson);

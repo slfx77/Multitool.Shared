@@ -41,7 +41,7 @@ internal static class BlendAdmission
         AddSamplerRows(document, rows, cancellationToken);
         var materials = AddMaterialRows(document, options, rows, cancellationToken);
         AddMeshRows(document, options.Scale, rows, cancellationToken);
-        AddSkinRows(document, options, rootScale, rows, cancellationToken);
+        var bindProjections = AddSkinRows(document, options, rootScale, rows, cancellationToken);
         AddNodeRows(document, rows, cancellationToken);
         AddAnimationRows(document, rows, cancellationToken);
 
@@ -57,7 +57,7 @@ internal static class BlendAdmission
         {
             throw new InvalidDataException("The Blender plan's fidelity rows exceed the shared report budget: " + error.Message, error);
         }
-        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials);
+        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections);
         return new BlendWritePlan(document, environment, options, report, recipe, cancellationToken);
     }
 
@@ -661,9 +661,17 @@ internal static class BlendAdmission
         return basis == Math.Floor(basis) && change == Math.Floor(change) && Math.Abs(basis + change) < IntegerMorphLimit;
     }
 
-    private static void AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
+    /// <summary>Records existing bind handling or a measured near-rigid static projection, retaining every original matrix.</summary>
+    /// <param name="document">The validated source, including all skinned instances and hierarchy.</param>
+    /// <param name="options">Output scale used by the positional budget.</param>
+    /// <param name="rootScale">Source meters per unit multiplied by output scale, used by legacy diagnostics.</param>
+    /// <param name="rows">The feature rows receiving one bind classification per skin.</param>
+    /// <param name="cancellationToken">Cancels hierarchy, joint and influenced-vertex analysis.</param>
+    /// <returns>Skin-ordered projection decisions; null retains the existing rigid, singular or affine-helper path.</returns>
+    private static IReadOnlyList<BlendBindProjection?> AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
         List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
+        var projections = new BlendBindProjection?[document.Skins.Count];
         for (var index = 0; index < document.Skins.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -673,6 +681,14 @@ internal static class BlendAdmission
             {
                 rows.Add(Row(target, "bind", ModelFidelityOutcome.Exact, BlendReasonCodes.BindJointLocalIdentity,
                     F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: rest pose from the joint nodes, mt_bind = jointLocalIdentity.")));
+                continue;
+            }
+            if (BlendBindProjectionAnalysis.TryCreate(document, index, options.Scale, cancellationToken) is { } projection)
+            {
+                projections[index] = projection;
+                rows.Add(Row(target, "bind", ModelFidelityOutcome.Approximated, BlendReasonCodes.BindProjected,
+                    F($"Near-rigid binds of '{Clip(skin.Name)}' use explicit orthonormalized rest matrices with a modeled static world-position error of {projection.MaximumErrorMeters:R} m. Original inverse binds remain in mt_bind_matrices. Blender must measure actual evaluated positions within {projection.MaximumAllowedErrorMeters:R} m before saving; posed error is not established."),
+                    BlendFidelityBounds.Position(options.Scale, projection.MaximumErrorMeters)));
                 continue;
             }
             var analysis = BlendBindAnalysis.Analyze(document, index, cancellationToken);
@@ -692,6 +708,7 @@ internal static class BlendAdmission
                 F($"Non-rigid binds of '{Clip(skin.Name)}' retain the full affine remainder on helper empties and exact matrices in mt_bind_matrices. Blender constraint evaluation has no established output-space error bound; the axis-scale decomposition's rest residual of {analysis.MaximumResidual * rootScale:R} m is not used as that bound."),
                 BlendFidelityBounds.Position(options.Scale)));
         }
+        return Array.AsReadOnly(projections);
     }
 
     private static void AddNodeRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: 0BSD
-"""Build a .blend file from a Multitool Blender package (package version 2).
+"""Build a .blend file from a Multitool Blender package (version 2, or version 3 with static bind projection).
 
 Provenance
 ----------
@@ -36,7 +36,7 @@ Package contract (manifest.json member names read by this script)
 The C# records in ``Slfx77.Multitool.Media.Blender/Package`` are the
 authority; the names below are their camelCase JSON names, nulls omitted.
 
-Top level: ``packageVersion`` (must be 2), ``name``, ``sourceFormat``,
+Top level: ``packageVersion`` (2 normally; 3 requires explicit ``skins[].bindProjection``), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -89,7 +89,11 @@ Blender representation
   object's world transform (or that of a helper empty carrying the
   non-rigid remainder) through a world-space COPY_TRANSFORMS constraint, so
   the deformation is joint_world x inverse_bind as the source defines it.
-  Influences become vertex groups with N weights per vertex.
+  Influences become vertex groups with N weights per vertex. Version 3
+  bindProjection records supply Float32 bone rests and double source joint
+  worlds; they omit the bind remainder deliberately. Every affected static
+  instance must pass a measured output-space dependency-graph check before
+  save. This does not establish posed fidelity or saved-file readback.
 * Materials are node graphs compiled from the exact render state and the
   ordered texture layers; blended surfaces draw ``E + T * Cd`` as an
   emission (or scaled lit) term plus a Transparent BSDF, alpha tests mix
@@ -114,6 +118,7 @@ import re
 import sys
 import tempfile
 import zipfile
+from contextlib import closing
 
 import numpy as np
 
@@ -121,6 +126,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 PACKAGE_VERSION = 2
+BIND_PROJECTION_PACKAGE_VERSION = 3
 MINIMUM_BLENDER = (5, 0, 0)
 
 F32 = np.dtype("<f4")
@@ -148,6 +154,12 @@ V_FLIP_CONTAINERS = frozenset()
 # deviation takes the helper-empty path. (The NMT gate this replaces
 # rejected such binds outright.)
 RIGID_BIND_TOLERANCE = 0.0
+
+# The explicit static approximation recipe is separate from the exact rigid gate.
+BIND_PROJECTION_TOLERANCE = 1e-5
+BIND_PROJECTION_BATCH_VERTICES = 4096
+BIND_PROJECTION_BATCH_BYTES = 1024 * 1024
+BIND_PROJECTION_MAXIMUM_JOINTS = 65536
 
 # Node-graph property names shared by materials and meshes.
 VERTEX_COLOR_LAYER = "Color"
@@ -353,6 +365,21 @@ class Package:
         except UnicodeDecodeError as error:
             raise PackageError("manifest.json is not UTF-8: %s" % error)
         return _parse_manifest_text(text)
+
+    def open_stream(self, stream, component_type, components, count, what):
+        """Open a checked packed stream for bounded sequential reads; the caller owns its lifetime."""
+        path = _stream_path(stream, what)
+        dtype = COMPONENT_DTYPES[component_type]
+        stride = components * dtype.itemsize
+        if (str(stream.get("componentType")) != component_type
+                or _optional_int(stream.get("components")) != components
+                or _optional_int(stream.get("count")) != count
+                or _optional_int(stream.get("byteStride")) != stride
+                or _optional_int(stream.get("byteLength")) != count * stride):
+            raise PackageError("%s has a mismatched packed stream declaration." % what)
+        if path not in self._names or self._zip.getinfo(path).file_size != count * stride:
+            raise PackageError("%s has missing or mismatched encoded bytes." % what)
+        return self._zip.open(path, "r")
 
     def read_stream(self, stream, component_type, components, count, what):
         """Read one packed stream as an (count, components) array after checking its manifest.
@@ -1485,6 +1512,9 @@ class _BuildContext:
         self.armatures = {}              # skin index -> (armature object, bone names by joint)
         self.billboard_target = None     # the mt_billboard_target empty, created on first use
         self.weighted_meshes = set()     # mesh datablock names whose vertex weights are written
+        self.bind_projections = {}       # skin index -> admitted static recipe and exact source matrices
+        self.bind_projection_errors = [] # actual dependency-graph errors, populated only after all guards pass
+        self.bind_projection_worlds = None # original double worlds shared by projected skins
 
 
 # ---------------------------------------------------------------------------
@@ -2720,6 +2750,121 @@ def _rigid_part(array):
     return result
 
 
+def _projection_number(value, what):
+    """Require a finite nonnegative numeric recipe value, excluding JSON booleans and numeric strings."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+        raise PackageError("%s must be a finite nonnegative number." % what)
+    return float(value)
+
+
+def _projection_matrix(values, what, single=False):
+    """Decode a finite affine recipe/source matrix, rounding declared Float32 fields before double arithmetic."""
+    if (not isinstance(values, list) or len(values) != 16
+            or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                   or not math.isfinite(value) for value in values)):
+        raise PackageError("%s must contain sixteen finite numeric matrix values." % what)
+    matrix = np.asarray(values, dtype=np.float64).reshape(4, 4).T
+    if single:
+        if np.max(np.abs(matrix)) > np.finfo(np.float32).max:
+            raise PackageError("%s exceeds its Float32 matrix domain." % what)
+        matrix = matrix.astype(F32).astype(np.float64)
+    if not np.array_equal(matrix[3], np.array([0.0, 0.0, 0.0, 1.0])):
+        raise PackageError("%s is not affine." % what)
+    return matrix
+
+
+def _projection_source_worlds(manifest):
+    """Compose original packed Float32 local matrices in double, independently of Blender object decomposition."""
+    nodes = manifest.get("nodes") or []
+    worlds = [None] * len(nodes)
+    for start in range(len(nodes)):
+        chain, seen = [], set()
+        index = start
+        while index is not None and worlds[index] is None:
+            if index in seen:
+                raise PackageError("A bind projection source hierarchy contains a cycle.")
+            seen.add(index)
+            chain.append(index)
+            parent = nodes[index].get("parent")
+            if parent is not None and (isinstance(parent, bool) or not isinstance(parent, int)
+                                       or not 0 <= parent < len(nodes)):
+                raise PackageError("A bind projection source hierarchy has an invalid parent.")
+            index = parent
+        for index in reversed(chain):
+            local = _projection_matrix(nodes[index].get("localMatrix"), "projection node %d" % index, single=True)
+            parent = nodes[index].get("parent")
+            worlds[index] = local if parent is None else worlds[parent] @ local
+            if not np.all(np.isfinite(worlds[index])):
+                raise PackageError("A bind projection source world matrix is nonfinite.")
+    return worlds
+
+
+def _projection_fidelity_row(ctx, skin_index, allowed, analytic_error):
+    """Require the single planned approximation row matching this recipe and its accepted output-space bound."""
+    rows = [row for row in ctx.manifest.get("fidelity") or []
+            if (row.get("target") or {}).get("kind") == "Skin"
+            and (row.get("target") or {}).get("index") == skin_index and row.get("featureId") == "bind"]
+    if (len(rows) != 1 or rows[0].get("pending") or rows[0].get("outcome") != "Approximated"
+            or rows[0].get("reasonCode") != "bind-rigid-projected"
+            or rows[0].get("boundsDomain") != "position" or rows[0].get("boundsUnit") != "m"
+            or _projection_number(rows[0].get("maximumError"), "bind fidelity maximumError") != allowed
+            or _projection_number(rows[0].get("observedError"), "bind fidelity observedError") != analytic_error):
+        raise PackageError("Skin %d has no matching bounded bind-projection fidelity row." % skin_index)
+    return rows[0]
+
+
+def _read_bind_projection(ctx, skin_index, skin, joints, binds):
+    """Validate an explicit C# rest recipe and source worlds without deriving another rest projection in Python."""
+    projection = skin.get("bindProjection")
+    if projection is None:
+        return None
+    if not isinstance(projection, dict) or not 1 <= len(joints) <= BIND_PROJECTION_MAXIMUM_JOINTS:
+        raise PackageError("Skin %d has an invalid bind projection." % skin_index)
+    rest_values = projection.get("restMatrices")
+    world_values = projection.get("jointWorldMatrices")
+    if (not isinstance(rest_values, list) or not isinstance(world_values, list)
+            or len(rest_values) != len(joints) or len(world_values) != len(joints) or len(binds) != len(joints)):
+        raise PackageError("Skin %d bind-projection matrix counts do not match its palette." % skin_index)
+    error = _projection_number(projection.get("maximumErrorMeters"), "bind projection maximumErrorMeters")
+    allowed = _projection_number(projection.get("maximumAllowedErrorMeters"), "bind projection maximumAllowedErrorMeters")
+    option_scale = _projection_number((ctx.manifest.get("root") or {}).get("optionScale"), "root optionScale")
+    if option_scale <= 0 or allowed <= 0 or allowed > 0.0005 * option_scale or error > allowed:
+        raise PackageError("Skin %d bind projection exceeds its accepted position budget." % skin_index)
+    row = _projection_fidelity_row(ctx, skin_index, allowed, error)
+    for node in ctx.manifest.get("nodes") or []:
+        if node.get("billboard") is not None or node.get("presentation") is not None:
+            raise PackageError("Bind projection does not admit camera-dependent node presentation.")
+    if ctx.bind_projection_worlds is None:
+        ctx.bind_projection_worlds = _projection_source_worlds(ctx.manifest)
+    source_worlds = ctx.bind_projection_worlds
+    rests, worlds, inverse_binds = [], [], []
+    for ordinal, joint in enumerate(joints):
+        if not 0 <= joint < len(source_worlds):
+            raise PackageError("Skin %d bind projection references an absent joint." % skin_index)
+        rest = _projection_matrix(rest_values[ordinal], "projected rest %d" % ordinal, single=True)
+        world = _projection_matrix(world_values[ordinal], "projected joint world %d" % ordinal)
+        inverse_bind = _projection_matrix(binds[ordinal], "original inverse bind %d" % ordinal, single=True)
+        for matrix, label in ((rest, "rest"), (inverse_bind, "inverse bind")):
+            linear = matrix[:3, :3]
+            if (np.max(np.abs(linear.T @ linear - np.eye(3))) > BIND_PROJECTION_TOLERANCE
+                    or float(np.linalg.det(linear)) <= 0):
+                raise PackageError("Skin %d projected %s is not a proper near-rigid matrix." % (skin_index, label))
+        bind = np.linalg.inv(inverse_bind)
+        if (np.max(np.abs(rest[:3, :3] - bind[:3, :3])) > 4 * BIND_PROJECTION_TOLERANCE
+                or not np.allclose(rest[:3, 3], bind[:3, 3], rtol=4 * np.finfo(np.float32).eps,
+                                   atol=4 * np.finfo(np.float32).eps)):
+            raise PackageError("Skin %d projected rest does not match its original inverse bind." % skin_index)
+        if not np.allclose(world, source_worlds[joint], rtol=1e-10, atol=1e-12):
+            raise PackageError("Skin %d bind projection has a stale or mismatched joint world." % skin_index)
+        rests.append(rest)
+        worlds.append(world)
+        inverse_binds.append(inverse_bind)
+    result = {"rests": rests, "worlds": worlds, "inverseBinds": inverse_binds,
+              "maximumErrorMeters": error, "allowed": allowed, "row": row}
+    ctx.bind_projections[skin_index] = result
+    return result
+
+
 def _skin_joint_plan(ctx, skin_index, skin):
     """Per joint: (rest matrix, helper local matrix or None, method), with the exact deformation math.
 
@@ -2739,11 +2884,19 @@ def _skin_joint_plan(ctx, skin_index, skin):
         raise PackageError("Skin %d has %d joints and %d inverse binds." % (skin_index, len(joints), len(binds)))
     if not binds and mode != "JointLocalIdentity":
         raise PackageError("Skin %d has no inverse binds but is not a joint-local identity skin." % skin_index)
+    projection = _read_bind_projection(ctx, skin_index, skin, joints, binds)
+    if projection is not None and mode != "InverseBind":
+        raise PackageError("Only inverse-bind skins support a bind projection.")
     plan = []
     for joint_index, node_index in enumerate(joints):
         if not 0 <= node_index < len(ctx.nodes):
             raise PackageError("Skin %d names the absent joint node %d." % (skin_index, node_index))
         record = ctx.nodes[node_index]
+        if projection is not None:
+            rest = projection["rests"][joint_index]
+            helper = None if _is_identity(record.child_inverse) else np.eye(4)
+            plan.append((rest, helper, "approximatedRigid"))
+            continue
         inverse_bind = (_row_major_array(binds[joint_index], "skin %d inverse bind %d" % (skin_index, joint_index))
                         if binds else np.eye(4))
         if mode == "JointLocalIdentity":
@@ -2861,6 +3014,7 @@ def _make_armature(ctx, skin_index, skin):
     _set_prop(obj, "mt_skin_index", skin_index)
     _set_prop(obj, "mt_bind", "jointLocalIdentity" if mode == "JointLocalIdentity" else "inverseBind")
     _set_prop(obj, "mt_bind_matrices", binds)
+    _set_prop(obj, "mt_bind_projection", skin.get("bindProjection"))
     _set_prop(obj, "mt_bind_joints", joint_rows)
     _set_prop(obj, "mt_skeleton_root", skin.get("skeletonRoot"))
     _set_prop(obj, "mt_extras", skin.get("extras"))
@@ -2938,6 +3092,156 @@ def _bind_skin(ctx, obj, geometry, primitive, skin_index):
     modifier.object = armature
     modifier.use_vertex_groups = True
     modifier.use_bone_envelopes = False
+
+
+def _projection_read_batch(stream, dtype, count, components, what):
+    """Read exactly one bounded source batch, retaining its original scalar bits until explicit promotion."""
+    length = count * components * dtype.itemsize
+    data = stream.read(length)
+    if len(data) != length:
+        raise PackageError("%s ended before its declared source vertex domain." % what)
+    return np.frombuffer(data, dtype=dtype).reshape(count, components)
+
+
+def _projection_vertex_batches(ctx, primitive, geometry):
+    """Stream original skin lanes once in bounded vertex batches; the initial recipe excludes morphs and point welding."""
+    influences = primitive.get("influences")
+    if primitive.get("points") is not None or primitive.get("morphs"):
+        raise PackageError("%s bind projection does not support point welding or morph deformation." % geometry.label)
+    if not isinstance(influences, dict):
+        raise PackageError("%s bind projection has no original influences." % geometry.label)
+    lanes = _optional_int(influences.get("influencesPerVertex"), 0)
+    if not 1 <= lanes <= BIND_PROJECTION_MAXIMUM_JOINTS:
+        raise PackageError("%s bind projection exceeds its bounded influence domain." % geometry.label)
+    count = geometry.vertex_count
+    size = min(BIND_PROJECTION_BATCH_VERTICES, max(1, BIND_PROJECTION_BATCH_BYTES // (4 * lanes)))
+    with ctx.package.open_stream(influences.get("joints"), "Int32", lanes, count,
+                                 geometry.label + " projection joints") as joints_stream:
+        with ctx.package.open_stream(influences.get("weights"), "Float32", lanes, count,
+                                     geometry.label + " projection weights") as weights_stream:
+            for start in range(0, count, size):
+                length = min(size, count - start)
+                joints = _projection_read_batch(joints_stream, I32, length, lanes, geometry.label + " joints")
+                weights = _projection_read_batch(weights_stream, F32, length, lanes, geometry.label + " weights")
+                yield start, joints, weights
+            if joints_stream.read(1) or weights_stream.read(1):
+                raise PackageError("%s has trailing skin samples outside its declared domain." % geometry.label)
+
+
+def _projection_expected_positions(positions, joints, weights, transforms, root):
+    """Evaluate the original complete weighted skin in double; no group merging, clamping or renormalization changes the reference."""
+    positions = np.asarray(positions, dtype=np.float64)
+    weights = weights.astype(np.float64)
+    if (not np.all(np.isfinite(positions)) or not np.all(np.isfinite(weights))
+            or np.any(joints < 0) or np.any(joints >= len(transforms))):
+        raise PackageError("Bind projection has invalid source positions, weights or joint indices.")
+    count, lanes = joints.shape
+    # Admission requires every merged group to be representable and a nonzero normalized Blender row.
+    keys = np.repeat(np.arange(count, dtype=np.int64), lanes) * len(transforms) + joints.ravel()
+    unique, inverse = np.unique(keys, return_inverse=True)
+    groups = np.zeros(len(unique), dtype=np.float64)
+    np.add.at(groups, inverse, weights.ravel())
+    if np.any(groups < 0) or np.any(groups > 1):
+        raise PackageError("Bind projection would clamp an authored vertex-group weight.")
+    sums = np.zeros(count, dtype=np.float64)
+    np.add.at(sums, unique // len(transforms), groups.astype(F32).astype(np.float64))
+    if np.any(sums <= 0) or not np.all(np.isfinite(sums)):
+        raise PackageError("Bind projection has a vertex without representable nonzero influences.")
+    result = np.zeros((count, 3), dtype=np.float64)
+    for lane in range(lanes):
+        transform = transforms[joints[:, lane]]
+        moved = np.einsum("bij,bj->bi", transform[:, :3, :3], positions) + transform[:, :3, 3]
+        result += weights[:, lane, None] * moved
+    result = result @ root[:3, :3].T + root[:3, 3]
+    if not np.all(np.isfinite(result)):
+        raise PackageError("Bind projection source evaluation produced nonfinite world positions.")
+    return result
+
+
+def _projection_residual(expected, actual, allowed, what):
+    """Reject changed domains and any nonfinite or out-of-budget measured world-space position error."""
+    actual = np.asarray(actual, dtype=np.float64)
+    if actual.shape != expected.shape or not np.all(np.isfinite(actual)) or not np.all(np.isfinite(expected)):
+        raise PackageError("%s has a changed or nonfinite evaluated vertex domain." % what)
+    differences = actual - expected
+    # Scaling the norm avoids squaring otherwise representable large finite residuals.
+    scale = np.max(np.abs(differences), axis=1) if len(differences) else np.empty(0)
+    nonzero = scale != 0
+    lengths = np.zeros(len(scale), dtype=np.float64)
+    lengths[nonzero] = scale[nonzero] * np.sqrt(np.sum((differences[nonzero] / scale[nonzero, None]) ** 2, axis=1))
+    error = float(np.max(lengths)) if len(lengths) else 0.0
+    if not math.isfinite(error) or error > allowed:
+        raise PackageError("%s measured bind-projection error %.17g m exceeds %.17g m." % (what, error, allowed))
+    return error
+
+
+def _measure_bind_projection(ctx, node_index, mesh_index, primitive_index, obj, skin_index, recipe, depsgraph, root):
+    """Measure one actual evaluated skin instance while releasing Blender's temporary mesh on every exit."""
+    node = ctx.manifest["nodes"][node_index]
+    mesh_entry = ctx.manifest["meshes"][mesh_index]
+    primitive = mesh_entry["primitives"][primitive_index]
+    geometry = ctx.geometry[(mesh_index, primitive_index)]
+    if node.get("morphWeights") or mesh_entry.get("morphWeights") or primitive.get("morphs"):
+        raise PackageError("%s bind projection does not support rest morph weights." % geometry.label)
+    modifiers = list(obj.modifiers)
+    if (len(modifiers) != 1 or modifiers[0].type != "ARMATURE"
+            or modifiers[0].object != ctx.armatures[skin_index][0]):
+        raise PackageError("%s bind projection has an unsupported modifier stack." % geometry.label)
+    evaluated = obj.evaluated_get(depsgraph)
+    evaluated_mesh = evaluated.to_mesh()
+    try:
+        if evaluated_mesh is None or len(evaluated_mesh.vertices) != len(geometry.representatives):
+            raise PackageError("%s bind projection changed the evaluated vertex count." % geometry.label)
+        if len(geometry.vertex_to_blender) != geometry.vertex_count:
+            raise PackageError("%s bind projection has an incomplete representative map." % geometry.label)
+        actual_world = _from_matrix(evaluated.matrix_world)
+        transforms = np.asarray([world @ inverse_bind for world, inverse_bind
+                                 in zip(recipe["worlds"], recipe["inverseBinds"], strict=True)])
+        maximum = 0.0
+        with closing(_projection_vertex_batches(ctx, primitive, geometry)) as batches:
+            for start, joints, weights in batches:
+                stop = start + len(joints)
+                mapped = geometry.vertex_to_blender[start:stop]
+                if np.any(mapped < 0) or np.any(mapped >= len(evaluated_mesh.vertices)):
+                    raise PackageError("%s bind projection has an invalid representative map." % geometry.label)
+                expected = _projection_expected_positions(geometry.positions[start:stop], joints, weights, transforms, root)
+                actual = np.asarray([tuple(evaluated_mesh.vertices[int(index)].co) for index in mapped], dtype=np.float64)
+                actual = actual @ actual_world[:3, :3].T + actual_world[:3, 3]
+                maximum = max(maximum, _projection_residual(expected, actual, recipe["allowed"], geometry.label))
+        return maximum
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def _verify_bind_projections(ctx):
+    """Verify every projected skin against actual dependency-graph output before updating fidelity or permitting a save."""
+    if not ctx.bind_projections:
+        return
+    root = _projection_matrix((ctx.manifest.get("root") or {}).get("matrix"), "projection output root", single=True)
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    errors = {index: 0.0 for index in ctx.bind_projections}
+    instances = {index: 0 for index in ctx.bind_projections}
+    for node_index, mesh_index, primitive_index, obj in ctx.primitive_objects:
+        skin_index = ctx.manifest["nodes"][node_index].get("skin")
+        recipe = ctx.bind_projections.get(skin_index)
+        if recipe is None:
+            continue
+        error = _measure_bind_projection(ctx, node_index, mesh_index, primitive_index, obj, skin_index,
+                                         recipe, depsgraph, root)
+        errors[skin_index] = max(errors[skin_index], error)
+        instances[skin_index] += 1
+    if any(count == 0 for count in instances.values()):
+        raise PackageError("A bind projection has no evaluated skin instance; its runtime error cannot be established.")
+    description = (" Blender's static dependency-graph world positions were compared with the original skin after import; "
+                   "the reported maximum is the measured output error in meters. Posed error is not established.")
+    for skin_index, error in errors.items():
+        row = ctx.bind_projections[skin_index]["row"]
+        row["observedError"] = error
+        row["description"] = row.get("description", "") + description
+        _set_prop(ctx.armatures[skin_index][0], "mt_bind_projection_error_meters", error)
+    _set_prop(ctx.root, "mt_fidelity", ctx.manifest.get("fidelity"))
+    ctx.bind_projection_errors = [{"skinIndex": index, "maximumErrorMeters": error} for index, error in errors.items()]
 
 
 # ---------------------------------------------------------------------------
@@ -3542,11 +3846,11 @@ def _apply_document_metadata(ctx):
 
 def _summary(ctx, output_path):
     """The one-line JSON result for stdout."""
-    return {
+    result = {
         "schema": "multitool.blender-import/1",
         "output": os.path.basename(output_path),
         "blender": bpy.app.version_string,
-        "packageVersion": PACKAGE_VERSION,
+        "packageVersion": ctx.manifest["packageVersion"],
         "nodes": len(ctx.nodes),
         "primitiveMeshes": len(ctx.geometry),
         "primitiveObjects": len(ctx.primitive_objects),
@@ -3557,6 +3861,9 @@ def _summary(ctx, output_path):
         "layerSets": len(ctx.manifest.get("layerSets") or []),
         "animationCount": _optional_int(ctx.manifest.get("animationCount"), 0),
     }
+    if ctx.bind_projection_errors:
+        result["bindProjectionErrors"] = ctx.bind_projection_errors
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -3567,8 +3874,11 @@ def _summary(ctx, output_path):
 def _check_manifest(manifest):
     """The version gate and the cut-1a scope, before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version != PACKAGE_VERSION:
-        raise PackageError("Package version %d is required; the package declares %r." % (PACKAGE_VERSION, version))
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION):
+        raise PackageError("Package version 2 or 3 is required; the package declares %r." % version)
+    projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
+    if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
+        raise PackageError("Bind projection requires package version 3; unprojected packages must use version 2.")
     if manifest.get("animations"):
         raise PackageError("The package carries animation data, which is cut 1b; this importer writes static "
                            "scenes only (cut 1a).")
@@ -3597,6 +3907,7 @@ def _build(ctx):
     _make_layer_collections(ctx)
     _attach_native_states(ctx)
     _apply_document_metadata(ctx)
+    _verify_bind_projections(ctx)
 
 
 def _save(output_path):

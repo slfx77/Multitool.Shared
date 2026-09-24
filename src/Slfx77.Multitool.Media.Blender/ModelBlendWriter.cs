@@ -123,6 +123,7 @@ public sealed class ModelBlendWriter : IModelWriter
             var run = RunOverride is { } stub
                 ? await stub(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false)
                 : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false);
+            resolved = BlendBindProjectionReceipt.Resolve(plan, run, cancellationToken);
             ReportMemory(request.Progress, run);
             var memory = run.MemoryUsage is { } observed
                 ? new ModelWriterMemoryUsage(observed.PeakPrivateMemoryBytes, observed.PeakWorkingSetBytes,

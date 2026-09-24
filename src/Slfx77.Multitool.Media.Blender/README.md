@@ -12,11 +12,23 @@ Shared `ModelOutputPlanner` owns destination collisions and existing-output skip
 The writer also rechecks direct requests and publication-time collisions.
 
 Planning classifies the static scene, materials and source metadata without decoding
-images. Writing produces the deterministic v2 package, runs the copied
+images. Writing produces a deterministic package, runs the copied
 `blender/import_model.py` through `MediaProcessRunner`, validates a staged blend file,
 and publishes beside the requested destination. Native process ownership, timeouts,
 memory limits and cancellation belong to Processing. External process/job memory is
 returned separately from host observations through `ModelWriteResult.WriterMemory`.
+
+Near-rigid inverse binds can use an explicit static approximation. Admission retains
+the original matrices and measures projected rest positions in output meters across
+all affected instances, including parent transforms and stored influence weights.
+Eligible projections use package v3 so older importers cannot silently ignore them;
+other inputs retain package v2 and their existing bind handling. The importer compares
+actual Blender dependency-graph positions with the original source deformation before
+saving. An invalid, missing or over-budget measurement prevents publication, and a
+successful writer result reports the evaluated error. The limit is 0.5 mm times the
+output scale. This establishes no posed-animation or normal-direction bound. Morphs,
+point-domain geometry and presentation transforms remain outside this projection path.
+Real Blender and corpus checks for the projection are still pending.
 
 Ordinary transmission maps its factor times the texture's linear red channel to
 Principled Transmission Weight. The package retains independent sampling identity.

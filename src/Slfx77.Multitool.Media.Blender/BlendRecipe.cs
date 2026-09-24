@@ -4,9 +4,9 @@ using Slfx77.Multitool.Media.Blender.Package;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>The typed decisions admission made for one document: the root transform, image packing and blend graphs.</summary>
-/// <remarks>The recipe holds no decoded pixels, process or parser handles; it references the document's own
-/// immutable payloads by index only.</remarks>
+/// <summary>The typed root, image, material and bounded bind decisions made for one document.</summary>
+/// <remarks>The recipe owns projection matrices and references source payloads by index;
+/// it holds no decoded pixels, process or parser handles.</remarks>
 internal sealed class BlendRecipe
 {
     /// <summary>Snapshots the recipe lists.</summary>
@@ -16,9 +16,11 @@ internal sealed class BlendRecipe
     /// <param name="rootRotationRadians">The rotation angle about the axis.</param>
     /// <param name="imagePacking">One packing decision per document image.</param>
     /// <param name="materials">One compiled blend recipe per document material, or null for an opaque or undeclared blend.</param>
+    /// <param name="bindProjections">Optional static bind projections in skin order; null entries retain the existing bind handling.</param>
     /// <exception cref="ArgumentNullException">A list is null.</exception>
     public BlendRecipe(Matrix4x4 rootMatrix, double rootScale, Vector3 rootRotationAxis, double rootRotationRadians,
-        IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials)
+        IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials,
+        IEnumerable<BlendBindProjection?>? bindProjections = null)
     {
         ArgumentNullException.ThrowIfNull(imagePacking);
         ArgumentNullException.ThrowIfNull(materials);
@@ -28,6 +30,7 @@ internal sealed class BlendRecipe
         RootRotationRadians = rootRotationRadians;
         ImagePacking = Array.AsReadOnly(imagePacking.ToArray());
         Materials = Array.AsReadOnly(materials.ToArray());
+        BindProjections = Array.AsReadOnly(bindProjections?.ToArray() ?? []);
     }
 
     /// <summary>The root matrix the script applies once on the root empty.</summary>
@@ -47,4 +50,7 @@ internal sealed class BlendRecipe
 
     /// <summary>The per-material compiled blend graph, parallel to the document materials; null when not blended.</summary>
     public IReadOnlyList<BlendMaterialRecipe?> Materials { get; }
+
+    /// <summary>The owned static bind projections, parallel to document skins when supplied by admission.</summary>
+    public IReadOnlyList<BlendBindProjection?> BindProjections { get; }
 }

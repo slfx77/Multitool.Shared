@@ -14,10 +14,11 @@ public sealed class BlenderPackageRequest
     /// <param name="options">The immutable common options supplying the output scale and layer selection.</param>
     /// <param name="fidelity">The feature report to embed; a resolved report when the caller has one.</param>
     /// <param name="imagePacking">One packing decision per document image, in image order.</param>
+    /// <param name="bindProjections">Optional immutable static rest projections, parallel to skins and their fidelity decisions.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
-    /// <exception cref="ArgumentException">The packing sequence length differs from the image count or contains an undefined value.</exception>
+    /// <exception cref="ArgumentException">Packing or projection counts, values or fidelity decisions do not match the document and options.</exception>
     public BlenderPackageRequest(ModelDocument document, ModelConvertOptions options, ModelFidelityReport fidelity,
-        IEnumerable<BlenderPackageImagePacking> imagePacking)
+        IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendBindProjection?>? bindProjections = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -35,6 +36,28 @@ public sealed class BlenderPackageRequest
         Options = options;
         Fidelity = fidelity;
         ImagePacking = Array.AsReadOnly(packing);
+        var projections = bindProjections?.ToArray() ?? new BlendBindProjection?[document.Skins.Count];
+        if (projections.Length != document.Skins.Count)
+            throw new ArgumentException("One optional bind projection is required per skin.", nameof(bindProjections));
+        var bindRows = fidelity.Rows.Where(static row => row.Target.Kind == SceneElementKind.Skin && row.FeatureId == "bind")
+            .ToDictionary(static row => row.Target.Index.GetValueOrDefault(-1));
+        for (var skinIndex = 0; skinIndex < projections.Length; skinIndex++)
+        {
+            var projection = projections[skinIndex];
+            var row = bindRows.GetValueOrDefault(skinIndex);
+            if ((projection is not null) != (row?.ReasonCode == BlendReasonCodes.BindProjected))
+                throw new ArgumentException("A bind projection and its planned fidelity row must agree.", nameof(bindProjections));
+            if (projection is null) continue;
+            var skin = document.Skins[skinIndex];
+            if (skin.BindMode != SceneSkinBindMode.InverseBind || projection.RestMatrices.Count != skin.JointNodeIndices.Count ||
+                projection.JointWorldMatrices.Count != skin.JointNodeIndices.Count ||
+                row is not { Outcome: ModelFidelityOutcome.Approximated, Bounds: { } bounds } ||
+                bounds.ObservedError != projection.MaximumErrorMeters ||
+                bounds.MaximumError != projection.MaximumAllowedErrorMeters ||
+                projection.MaximumAllowedErrorMeters != BlendFidelityBounds.PositionMaximumMeters * options.Scale)
+                throw new ArgumentException("The bind projection does not match its skin, options and fidelity bound.", nameof(bindProjections));
+        }
+        BindProjections = Array.AsReadOnly(projections);
     }
 
     /// <summary>The exact source document, never modified by packaging.</summary>
@@ -49,6 +72,9 @@ public sealed class BlenderPackageRequest
     /// <summary>The owned per-image packing decisions, parallel to <see cref="ModelDocument.Images"/>.</summary>
     public IReadOnlyList<BlenderPackageImagePacking> ImagePacking { get; }
 
+    /// <summary>The owned optional near-rigid projections in skin order; original inverse binds remain authoritative.</summary>
+    public IReadOnlyList<BlendBindProjection?> BindProjections { get; }
+
     /// <summary>Builds a request from an admitted writer plan, optionally substituting the write-time resolved report.</summary>
     /// <param name="plan">The plan holding the document, options and pre-resolution report.</param>
     /// <param name="imagePacking">The admission's per-image packing decisions, in image order.</param>
@@ -59,6 +85,7 @@ public sealed class BlenderPackageRequest
         ModelFidelityReport? resolvedFidelity = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking);
+        var projections = plan is BlendWritePlan blendPlan ? blendPlan.Recipe.BindProjections : null;
+        return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking, projections);
     }
 }

@@ -10,6 +10,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="BindMode">The <c>SceneSkinBindMode</c> member name: <c>InverseBind</c> or <c>JointLocalIdentity</c>.</param>
 /// <param name="SkeletonRoot">The authored armature root node index, or null.</param>
 /// <param name="Extras">The skin's object-shaped extras JSON verbatim, or null.</param>
+/// <param name="BindProjection">Optional owned near-rigid rest projection and positional budget; original inverse binds remain unchanged.</param>
 public sealed record BlenderPackageSkinManifest(string Name, IReadOnlyList<int> Joints,
     IReadOnlyList<IReadOnlyList<float>> InverseBinds, string BindMode, int? SkeletonRoot,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras,
+    BlendBindProjection? BindProjection = null);

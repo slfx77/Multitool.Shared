@@ -15,14 +15,28 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current portrait integration:** AWE main **0f9545e** pins Shared **e0379b3**.
-Shared owns posed landmark measurement; AWE supplies authored GR1 anatomy and the
-measured GR2 Biologist/Winthorp profile. Gallery artwork and `capture --portrait`
-share one native capture recipe, with unsupported-profile fallbacks kept explicit.
-Shared Core Release passes (44 warnings, no errors); focused tests were not admitted
-at the default 4 GiB memory gate. AWE portable build also timed out before compilation;
-AWE tests, Windows build and actual portrait images remain pending. This is implementation and adoption, not TB4 acceptance or general GR2
-actor support. Exact files and receipts are in [WORKING-STATE](../WORKING-STATE.md).
+**Current AWE implementation:** main **58f91c7**, exact Shared **e0379b3**, adds
+Models > Export > Source JSON through the same Shared-backed dump as `mesh dump`.
+Source/shape/animation and options are captured before the picker, source ownership
+survives navigation, and staging prevents failed generation from replacing output.
+Optional units and native detail stay separate from writer format/scale. The new
+job includes source/companion collision protection and ten focused cases. The
+portable build timed out before compilation at the default 4 GiB gate; build,
+test execution and GUI interaction remain pending. See AWE
+`docs/model-source-json.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Current portrait integration:** AWE main **b78472a** (implementation **0f9545e**)
+pins Shared **e0379b3**. Shared owns posed landmark measurement; AWE supplies
+Granny 1 anatomy and the measured GR2 Biologist/Winthorp profile. Gallery artwork
+and `capture --portrait` share native framing, with unsupported-profile fallbacks
+kept explicit. Shared Core Release and **51/51** portrait cases pass. AWE portable
+Release and **134/134** affected tests pass, including staged Granny corpus cases.
+The first AWE test run exposed an incorrect global-forward assumption, corrected
+against independently measured source landmarks. Windows GUI Release passes at
+b78472a (19 warnings, zero errors); actual portrait captures timed out before
+execution at the default memory gate and remain pending. Full TB4 acceptance, interactive gallery coverage
+and general GR2 actor support remain open. Exact sources and receipts are in
+[WORKING-STATE](../WORKING-STATE.md).
 
 **Previous dump integration:** AWE **a10ccab** (adoption **7cbeecd**) pins Shared **3969790** and adds
 `mesh dump [--native]` over Shared's exact JSON writer and retained inspection

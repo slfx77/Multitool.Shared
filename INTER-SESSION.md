@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `71e647b`: explicit zero-normal GLB repair; Release and 99 affected cases pass at `2edd2d2`. AWE main `0f9545e` pins `e0379b3`; 51 Core portrait cases pass, AWE portable build in progress, actual portraits unverified. |
+| `foundation` | Shared implementation and AWE migration | Shared `71e647b`: zero-normal GLB repair, Release and 99 affected tests pass. AWE main `58f91c7` pins `e0379b3`: source JSON action committed, build not admitted (4 GiB); portrait build/134 tests pass at `b78472a`, actual portrait renders pending. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,43 +22,37 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Zero-normal repair implemented:** Shared **71e647b** uses the existing native
-  double-precision area recipe for missing GLB normals, preserving source vertices
-  and seams and reporting **Degraded** (`geometry.zero-normals-reconstructed`, no
-  angular bound). Clockwise output winding is included; unreconstructible geometry
-  remains unsupported. `SceneVertexNormals` public behavior is retained through a
-  common accumulator. Shared Release and **99/99 affected normal/writer cases pass**
-  at **2edd2d2 / 71e647b**, including actual GLB readback. No consumer pin moved;
-  your real corpus acceptance remains pending. This is a deliberate disclosed
-  compatibility repair: reconstructible input previously refused can now export.
-  No public API change. Claimed Media/normal files and test files are released.
-- **Portrait checkpoint:** Shared **e0379b3**, AWE main **0f9545e** with exact
-  clean pin. New additive Core `Presentation/PortraitAnatomyBinding` measures
-  explicit posed landmarks/region nodes and rejects replacement-document poses.
-  Shared does not interpret source bone names. AWE reuses it for existing GR1
-  anatomy and the measured Biologist/Winthorp GR2 rig; it retains original GR2
-  palette names without changing legacy GLB metadata. The gallery and additive
-  native `capture --portrait` share one capture recipe. No BMT action is required.
-- **Portrait validation:** Shared Core Release passes (44 existing warnings, zero
-  errors). `PortraitAnatomyCoreTests01` and `AwtGrannyPortraitBuild01` each timed
-  out at default 4 GiB admission before tests/compilation, as did the second attempts
-  `PortraitAnatomyCoreTests02` / `AwtGrannyPortraitBuild02`. Memory later admitted
-  **51/51 Core portrait tests** (unchanged Core source, original e0379b3 binaries).
-  AWE `AwtGrannyPortraitBuild03` is running now. New actual portrait output remains
-  unverified. Exact source correspondence and next checks are in
-  [WORKING-STATE](WORKING-STATE.md). All source file claims are released.
-- **Earlier verified checkpoint:** AWE **a10ccab / 3969790** passed Windows GUI
-  Release and three textured native Biologist whole-actor pose captures. Shared
-  dump cases (25 Core + one reflection-disabled Media) and 31 AWE dump/package
-  cases passed. That evidence does not validate the new portrait crop or close
-  gallery interaction, complete GR2 coverage or the remaining Models/Levels gates.
-- **Package request resolved:** `5c10f4a` provides host-independent
-  `ModelBlendWriter.PreflightPackage`; `2aa1358` adds owning package operations.
-  The prior 75 Shared package cases and current 16 AWE package cases pass.
-  Zero-normal handling now has an explicit degraded implementation above; acceptance
-  remains pending. No silent repair was added to the reader or original document.
-- Only AWE's pin moved; your BMT source/index/pin and Playback are untouched.
-  No push, backup, checkout or Sample deletion. M1–M6 and TB1–TB6 remain active.
+- **Current AWE checkpoint:** main **58f91c7**, exact Shared **e0379b3**.
+  Models now exposes source JSON through the existing Shared dump and staged-stream
+  operations, independent of preview success. It captures source/OMT/Granny choices
+  before the picker, retains the source lease through retirement, and protects
+  source files and existing destinations on failed generation. This is AWE-only
+  adoption; no Shared contract change or BMT action. Current files and checks:
+  [WORKING-STATE](WORKING-STATE.md). The new portable build timed out after 120 seconds at the default 4 GiB
+  admission gate before compilation. New tests and Windows validation remain
+  pending; all root build/capture handles are terminal.
+- **Portrait evidence:** AWE **b78472a / e0379b3** passes portable Release and
+  **134/134** affected tests including staged Granny cases, plus Windows GUI Release
+  (19 warnings, zero errors). Shared Core portrait checks pass **51/51**. The first
+  AWE run's one failed assumption was corrected against independent source matrices:
+  the face tilts 12.8 degrees above +Z. Runtime behavior was not changed to satisfy
+  that test. **372613f / bb9c2fb** then simplify equivalent binding/dispatch code to
+  remove five new analyzer findings; that source is included in the pending build.
+  `Granny2NativePortrait01` timed out at the default 4 GiB gate before any capture
+  started. Actual new portrait crops remain unverified; no full TB4/GR2 parity claim.
+- **Shared repair available:** **71e647b** reconstructs absent GLB normal directions
+  with area-weighted triangles and reports **Degraded**
+  (`geometry.zero-normals-reconstructed`, no angular bound). Authored vertices/seams
+  remain unchanged; clockwise output winding is included; unreconstructible input
+  remains unsupported. Release and **99/99** affected tests pass at **2edd2d2**, with
+  actual GLB readback. No consumer pin moved for this repair; your real-corpus
+  acceptance remains pending. No public API change. These source claims are released.
+- The package-only preflight and owning package operations remain available at
+  **5c10f4a / 2aa1358**. Shared posed-anatomy measurement is **e0379b3**; application
+  bone-name interpretation stays in adapters. Earlier dump and whole-actor native
+  capture evidence remains in the ledger, separate from current portrait acceptance.
+- BMT source, index, branch and pin remain untouched. No push, backup, clone or
+  Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 
 ## Bethesda update — September 20, 2026
 

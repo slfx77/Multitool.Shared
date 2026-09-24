@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks actual GLB front-face conversion independently of vertex channels and reflected coordinate parents.</summary>
 public sealed class ModelGlbWindingTests : IDisposable
 {
+    private static readonly int[] JointIndices = [0, 1, 2, 3, 4];
+    private static readonly float[] JointWeights = [.5f, .25f, .125f, .0625f, .0625f];
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-model-glb-winding-").FullName;
 
     /// <summary>Mixed source windings produce equivalent fronts while authored channels, source declarations and transform hierarchy survive.</summary>
@@ -74,7 +76,7 @@ public sealed class ModelGlbWindingTests : IDisposable
             Assert.Equal(originalVertices[index], original.Vertices);
             Assert.Equal(index == 0 ? SceneFaceWinding.Clockwise : SceneFaceWinding.CounterClockwise,
                 source.Materials[index].RenderState!.FrontFace);
-            Assert.Equal(new int[] { 0, 1, 2, 3, 4 }, original.SkinInfluences!.JointIndices.Take(5));
+            Assert.Equal(JointIndices, original.SkinInfluences!.JointIndices.Take(5));
             var expected = index == 0 ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact;
             var target = new SceneElementRef(SceneElementKind.Primitive, 0, index);
             Assert.Equal(expected, Assert.Single(plan.Fidelity.Rows,
@@ -149,8 +151,8 @@ public sealed class ModelGlbWindingTests : IDisposable
             new(new(0, 1, 2), Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
         Vector3[] deltas = [new(0, 0, .125f), new(0, 0, .25f), new(0, 0, .5f)];
         var morph = new SceneMorphTarget("posed", deltas, flat ? null : deltas, flat ? null : deltas);
-        var influences = new SceneSkinInfluences(5, Enumerable.Range(0, 3).SelectMany(_ => new[] { 0, 1, 2, 3, 4 }),
-            Enumerable.Range(0, 3).SelectMany(_ => new[] { .5f, .25f, .125f, .0625f, .0625f }));
+        var influences = new SceneSkinInfluences(5, Enumerable.Range(0, 3).SelectMany(_ => JointIndices),
+            Enumerable.Range(0, 3).SelectMany(_ => JointWeights));
         var tangents = flat ? null : new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3));
         var normalMode = flat ? SceneNormalMode.Flat : SceneNormalMode.Vertex;
         var primitives = new ScenePrimitive[]
@@ -174,7 +176,7 @@ public sealed class ModelGlbWindingTests : IDisposable
     private static SceneMaterial Material(string name, SceneFaceWinding frontFace, SceneStencilDrawMode? stencil) =>
         new(name, Vector4.One)
         {
-            RenderState = new(depth: new SceneDepthState(true, true, SceneCompareFunction.LessOrEqual), stencil: stencil is { } mode ? new SceneStencilState(mode) : null,
+            RenderState = new(depth: new SceneDepthState(true, true, SceneCompareFunction.LessEqual), stencil: stencil is { } mode ? new SceneStencilState(mode) : null,
                 cull: SceneCullMode.Back, frontFace: frontFace)
         };
 

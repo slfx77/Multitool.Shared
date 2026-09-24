@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Current checkpoint: original Granny conversion and native timeline execution
 
-AWE main **3e9b7fe**, original conversion **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
+AWE main **a171fab**, original conversion **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
 Granny 1/2 readers to `ModelWorkflow`. Models and `mesh convert` pass immutable,
 explicit own/external animation choices to the same Shared conversion operation.
 Inputs retain source occurrences, hashes, independent section/tag coverage and
@@ -44,9 +44,19 @@ mapping reuses the extracted `ModelFileSource` mapping without acquiring another
 browser source. Existing workflow/CLI overloads remain. Six ownership/path cases
 and two parser cases are added, unrun. Source is committed and the AWE tree clean.
 
-This continuation observed 1.07–2.61 GiB free RAM and no live compiler or test.
-No build admission retry, test, app or memory override was attempted. The prior
-fixes and this source-root increment still require a current-source build.
+AWE **a171fab** scopes explicit animation-path enumeration to its normalized parent
+folder while retaining exact path/occurrence matching. Texture resolution indexes
+the already bounded and precedence-ordered catalog by name once; each distinct
+texture no longer recomputes names across every catalog entry. Requested-name
+limits, ambiguity checks, decoding fallback and source ownership remain unchanged.
+Six additional cases cover folder scope, multiple names, missing entries, malformed
+preferred art, duplicate occurrences and the 257-match limit. They are unrun; no
+elapsed-time performance claim is made. Changed files are `GrannyModelSourceOptions`,
+`GrannyModelSourceTextures` and their reader/texture/source-fixture tests.
+
+The source-root continuation observed 1.07–2.61 GiB free RAM; the lookup continuation
+observed 1.55–1.57 GiB. Neither started a build admission retry, test, app or memory
+override. The prior fixes and both increments require a current-source build.
 
 Active files are the Granny source readers/helpers in
 `src/AweMultitool/Core/Formats/Mesh/Sources`, `ModelWorkflow`,
@@ -92,7 +102,7 @@ warnings remain quality work, including NU1900 vulnerability-service availabilit
 Next commands use the existing coordinated runner: `BuildAwt`, then `TestAwt`
 with the six classes in `OriginalGrannyAweTests01/result.json` plus
 `AweMultitool.Tests.Core.Formats.Mesh.ModelFileSourceTests`, then `BuildGui`.
-Do not run the stale test binary as evidence for b9f8a42 or 3e9b7fe. Free RAM fell to 1.81 GiB
+Do not run the stale test binary as evidence for b9f8a42, 3e9b7fe or a171fab. Free RAM fell to 1.81 GiB
 after Build03 timed out; no retry or override. All foundation jobs are terminal.
 All execution retained one isolated node and the default 4 GiB floor. No public
 operation, backup, new checkout or payload copy occurred.

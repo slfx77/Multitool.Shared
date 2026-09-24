@@ -15,7 +15,7 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** **3e9b7fe**, original conversion **8c9362f**, unchanged Shared **5927e81**, committed in
+**Current AWE source:** **a171fab**, original conversion **8c9362f**, unchanged Shared **5927e81**, committed in
 the main checkout. Original Granny 1/2 conversion is registered and connected to
 Models and CLI through the same Shared operation. Explicit animation selection,
 source occurrences, hashes, bounded reads and existing texture precedence survive.
@@ -23,6 +23,10 @@ source occurrences, hashes, bounded reads and existing texture precedence surviv
 source-relative mapping while preserving named output paths and the containing-folder
 default. New ownership/parser cases are unrun; no admission retry occurred while
 RAM remained below 4 GiB. This is committed source, not a passed consumer gate.
+`a171fab` indexes the ordered loose-art catalog by stem and scopes explicit clip
+queries to their parent folder. Existing precedence, occurrence identity, fallback
+and budgets remain. Six additional behavioral cases are unrun; source checks pass,
+with no build retry below the gate. No measured runtime gain is claimed.
 Metadata-only inspection remains unsupported; typed appearance interpretation and
 synchronous parser limits are explicit. Portable Release passes at **6b3bef2**;
 83 focused tests there pass 75 and fail eight. **b9f8a42** fixes source-unit validation,

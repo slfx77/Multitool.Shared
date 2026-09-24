@@ -22,7 +22,17 @@ before treating ordinary material summaries as executable. Defaults for existing
 materials are unchanged. Twenty-one new cases are unrun; source checks pass.
 The AWE integration below adopts this source; execution remains pending.
 
-**Current AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
+**Current AWE source:** main **f66db3c**, exact clean Shared **575891b**, exposes
+explicit Granny own/external animation and occurrence selection on `mesh info`
+through the same CLI option owner as conversion. `CreateInspectionRequest` retains
+immutable choices and reserves the same external companion allowance. Default
+rest pose, optional inspection units, existing overloads/output and source-root
+ownership remain. Nine additional cases are unrun; source checks pass and main is
+clean. Build05 at **182cb95 / 575891b** timed out before admission despite the initial
+4.04 GiB observation; no compiler/test started, override or second attempt occurred.
+Current build/GUI/corpus acceptance and the pending checks remain open.
+
+**Previous AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
 Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and
 explicit animation share the conversion producer. External candidates and every
 embedded image/mip constituent retain separate source identities and original

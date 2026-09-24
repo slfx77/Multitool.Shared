@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `182cb95`, exact clean Shared pin `575891b`: Granny 1/2 encoded inspection integrated; current build/tests pending. Shared `2d22ada` retains material-preparation requirements and guards writers. Last RAM 1.09 GiB; no live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `f66db3c`, exact clean Shared pin `575891b`: Granny 1/2 encoded inspection and explicit inspection animation integrated; current build/tests pending. Build05 at `182cb95` timed out before admission. No live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,39 +22,34 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE checkpoint:** main `182cb95`, exact clean Shared pin `575891b`, adds
-  Granny 2 encoded inspection after Granny 1 `38a0350`. Both use the same geometry,
-  placement, rig and selected-animation preparation as conversion. Conversion's
-  pixel path is unchanged. No Shared runtime files or submodule sources changed.
-- **Source retention:** external candidates remain separate from all embedded
-  image/mip constituents. Exact section/object addresses, source occurrences,
-  ordinals, original bytes and declared layout survive source retirement. Missing,
-  unknown and malformed pixel content remain explicit; malformed tables fail.
-  Textured materials require `awt.gr2.material-preparation` before writer output.
-- **Bounds:** 512 MiB encoded image retention, 65,536 constituents, separate
-  16,777,216-character image-metadata and native-mapping budgets, plus existing
-  companion limits. These are retention bounds, not a process-memory cap.
-- **Files:** AWE `Gr2TextureInspection`, `Gr2MaterialInspection`, common Granny 2
-  preparation, source reader/composer, common validation, four test classes,
-  fixtures and format docs. Main checkout is committed and clean. No other
-  application's branch, index, source or exact pin moved.
-- **Shared prerequisite:** `2d22ada` retains optional material preparation through
-  composition, summaries and inspection metadata. GLB/Blender reject unresolved
-  requirements before planning, resolution or output. Existing defaults remain.
-  Bethesda needs no action for this optional API.
-- **Validation:** 38 new Granny 2 cases are unrun, as are the previous 28 Granny 1
-  and 21 Shared preparation cases. Source whitespace checks pass. RAM was 2.03
-  then 1.09 GiB; no admission wait, compiler, test, app or override started.
-  Earlier Build04 timed out before admission at `a171fab / 5927e81`.
-- **Next acceptance:** current-source Shared focused checks, AWE `BuildAwt`,
-  pending Granny/CLI/source-root and both generations' preparation/inspection
-  tests, then `BuildGui`, serial and isolated with the default 4 GiB floor.
-  Do not reuse stale binaries as evidence. Native timeline `20475bf` retains its
-  81-check result; current consumer/GUI/corpus parity remains outstanding.
-- **Coordination:** no live foundation jobs or public operation. No backup, clone,
-  worktree or payload copy. All six milestones and TB1–TB6 remain open; exact
-  checkpoints and pending gates are in [WORKING-STATE](WORKING-STATE.md) and
-  [application workflows](docs/application-migration-workflows.md).
+- **AWE checkpoint:** main `f66db3c`, exact clean Shared pin `575891b`, exposes
+  Granny animation choices on `mesh info` using conversion's existing option
+  semantics. One CLI helper owns registration and validation. Old signatures,
+  defaults, output, optional inspection units and source-root behavior remain.
+- **Ownership and admission:** `ModelWorkflow.CreateInspectionRequest` captures
+  source identity and immutable choices and includes conversion's external-clip
+  memory allowance. Existing retained folder ownership and cleanup are reused.
+- **Preceding source:** Granny 1 `38a0350` and Granny 2 `182cb95` retain encoded
+  texture candidates/constituents without decoding pixels. Shared `2d22ada`
+  carries unresolved material preparation through metadata and composition;
+  both writers reject it before output. Conversion keeps its prepared pixel path.
+- **Files:** AWE `ModelWorkflow`, `ModelInfoCommand`, `ModelConvertCommand`, new
+  `GrannyModelCommandOptions`, parser/workflow tests and Granny format docs.
+  Main is committed and clean. No Shared runtime edit or other consumer pin move.
+- **Validation:** nine added animation-selection cases are unrun, as are the
+  pending 38 Granny 2, 28 Granny 1 and 21 Shared material cases. Whitespace checks
+  pass. RAM initially measured 4.04 GiB. `OriginalGrannyAweBuild05`, source
+  `182cb95 / 575891b`, timed out before admission at 18:21:53 UTC after two minutes;
+  no compiler or test started, no override or second attempt. Receipt remains in
+  `TestOutput/archive-waveform-20260914/OriginalGrannyAweBuild05/`.
+- **Next:** current-source Shared preparation checks, AWE `BuildAwt`, affected
+  Granny/CLI/source-root and inspection-selection tests, then `BuildGui`, serial
+  and isolated with the default 4 GiB floor. Do not substitute stale payloads.
+  Earlier native timeline `20475bf` retains its 81-check result, not current
+  consumer/GUI/corpus acceptance. All six milestones and TB1–TB6 remain open.
+- **Coordination:** no live foundation jobs, public operation, backup, new checkout
+  or payload copy. No Bethesda action is needed. Checkpoints and pending gates:
+  [WORKING-STATE](WORKING-STATE.md), [application workflows](docs/application-migration-workflows.md).
 
 ## Bethesda update — September 20, 2026
 

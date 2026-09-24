@@ -25,7 +25,35 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Granny 2 inspection integration
+## Current checkpoint: explicit animation in model inspection
+
+AWE main **f66db3c**, exact clean Shared pin **575891b**, exposes the same explicit
+Granny animation options on `mesh info` and `mesh convert`. One application CLI
+helper owns their declarations and token-based usage validation. Existing command
+signatures, defaults, output schemas and source-root behavior remain. Inspection
+still permits unknown units and defaults to the rest pose.
+
+`ModelWorkflow.CreateInspectionRequest` snapshots the selected source occurrence
+and reader options, using conversion's external-animation memory allowance when
+needed. The loose-file overload retains the existing folder owner and cleanup.
+Four workflow cases exercise immutable capture, memory-policy parity, actual Shared
+inspection with own/external clips, occurrence selection and cancellation. Parser
+coverage adds five cases while retaining conversion checks. All nine are unrun.
+
+**Build attempt:** free RAM measured 4.04 GiB, then the maintained isolated one-node
+`OriginalGrannyAweBuild05` request at **182cb95 / 575891b** timed out before admission
+(2026-09-24 18:19:51–18:21:53 UTC). No compiler or test started; the source stayed
+clean during the attempt. Receipt: `TestOutput/archive-waveform-20260914/OriginalGrannyAweBuild05/result.json`;
+`stderr.txt` records the admission timeout. No override or repeated attempt.
+
+Current source is committed and clean, with whitespace checks passing. Active files
+are `ModelWorkflow`, `ModelInfoCommand`, `ModelConvertCommand`,
+`GrannyModelCommandOptions`, the two focused test classes and Granny format docs.
+Current-source build/test/GUI acceptance remains open. Next checks remain Shared
+preparation tests, AWE `BuildAwt`, pending Granny/CLI/source-root tests including
+`ModelInspectionSelectionTests`, then `BuildGui`. Other consumer pins did not move.
+
+## Previous checkpoint: Granny 2 inspection integration
 
 AWE main **182cb95**, exact clean Shared pin **575891b**, extends original model
 inspection to Granny 2. Both Granny readers now advertise inspection without pixel

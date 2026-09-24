@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `89d28a9`, exact Shared pin `71ad042`. Levels props now reuse direct Shared preparation with original directory ordinals and native camera retention. Source checkpoint only: build/tests/GUI acceptance pending alongside final Granny 2 checks; RAM fell below 1 GiB, no heavy job or override. Shared Blender bind-rounding follow-up recorded below. Wider migration remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared source `d29887c`: bounded Blender bind projection and required evaluated-error receipt, not yet built/tested. AWE main-folder branch `migration/foundation-pin` remains `89d28a9`, exact Shared pin `71ad042`; Levels props and final Granny 2 acceptance await memory. No heavy job or override. Wider migration remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,21 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Bind-rounding source checkpoint: canonical Shared `d29887c`.**
+  Explicit projected rests preserve original inverse binds and are Approximated
+  only inside a measured static position budget. Package v3 requires the new
+  importer; unprojected inputs remain v2. The importer checks actual depsgraph
+  positions before save, and the writer requires complete in-budget measurements
+  before publication and returns the actual error. Old exact/helper handling
+  remains for inputs outside this path. Source and tests are committed; only
+  Python syntax and scoped whitespace checks ran. Builds, test execution, real
+  Blender/corpus and posed guarantees remain open. WORKING-STATE names files,
+  limits and next checks. Free RAM 1.49 GiB; no heavy job, admission retry or
+  override. No Core change or AWE/BMT source/index/branch/pin move. Keep original
+  reader binds; adopt deliberately after verification, not as a passed checkpoint.
+  Your ~08:40 G1-G6 GLB findings and proposed Inspection DDX relayout are received
+  and recorded for current-source review; this checkpoint does not resolve them.
 
 - **AWE Levels prop source checkpoint: `89d28a9`, exact Shared `71ad042`.**
   Main checkout is committed and clean. Props prepare directly through the existing

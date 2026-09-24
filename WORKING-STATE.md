@@ -25,7 +25,7 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active source work: Levels prop integration
+## AWE source checkpoint awaiting acceptance: Levels prop integration
 
 AWE main-folder source **89d28a9**, over **ba2abd6**, retains exact Shared
 pin **71ad042**. This checkpoint is **implemented, not built or accepted**.
@@ -64,28 +64,56 @@ source replacement and native failure retirement remain unverified. No milestone
 application migration or release gate is complete. Shared runtime/API and BMT
 source/index/branch/pin are untouched.
 
-## Incoming Shared task: Blender bind rounding
+## Shared source checkpoint: Blender bind rounding
 
 Bethesda's September 24 ~07:45 mailbox update reports 2,255 skinned files and
 90,509 bone transforms, with all rotation Gram deviations below 1e-5. Its probe
 is at `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/TestOutput/bind-orthonormality-20260924/`.
-This exposes an overly broad Degraded classification worth repairing; it does
-not yet prove a positional error bound or distinguish rounding from small
-authored scale/shear. No Blender source was changed in this checkpoint.
+It motivated canonical Shared source **d29887c**, over **0bb6648**. This is
+**implemented, not built or accepted**. The change does not infer whether a small
+stored scale/shear was authored or introduced by rounding.
 
-Source review identifies the next implementation: an explicit Approximated
-projection with matching C#/Python math, exact original inverse-bind retention,
-child/helper compensation, and the actual weighted rest-world error in meters.
-Changing `RigidTolerance` alone would promote cases to Exact without implementing
-that projection. The current importer retains `IB * R` as a helper; existing
-`BlendBindAnalysis.MaximumResidual` measures a different reconstruction. The
-proposed per-influence bound requires unchanged nonnegative normalized weights
-and rigid complete world transforms; Shared allows broader weights and parent
-transforms. Unbounded/out-of-budget cases stay Degraded, and posed guarantees
-require those additional bounds. Real saved-file/depsgraph readback remains
-necessary. This is follow-up to the existing row-6/cut-1a fidelity work, not a new
-program. Foundation owns the Shared change; BMT should retain original reader
-binds rather than normalize them to accommodate the writer.
+- `BlendBindProjectionAnalysis` measures explicit projected rest matrices across
+  every affected instance, using original inverse binds, complete joint worlds,
+  stored weights and the packed output-root transform. Proper near-rigid matrices
+  within the 1e-5 Gram tolerance can receive an Approximated row when static
+  displacement fits 0.5 mm times output scale. Exact binds keep their existing
+  path; unsupported or over-budget projections retain previous handling.
+- `BlendBindProjection`, admission/recipe and package mapping retain original
+  inverse binds separately from owned projected rests and double joint worlds.
+  Projected packages require v3; unprojected packages remain v2. Old importers
+  must reject v3 rather than ignore a projection they cannot verify.
+- `Python/import_model.py` consumes the supplied rests and checks actual Blender
+  dependency-graph world positions against original source deformation before
+  saving. Original influence streams are read in bounded batches (at most 1 MiB
+  and 4,096 vertices). Evaluated meshes and stream cursors retire on failure.
+  `BlendBindProjectionReceipt` requires one complete, finite, in-budget measurement
+  per projected skin before `ModelBlendWriter` publishes; the returned report uses
+  actual error, while the original plan retains its analytical estimate.
+- Admission caps nodes/joints/primitives at 65,536, affected vertices at 2 Mi and
+  influence lanes at 32 Mi per skin analysis. Morphs, point-domain geometry,
+  presentation transforms and clamped/invalid weights are outside this path.
+  No posed-animation or normal-direction bound is claimed.
+- New analyzer, receipt and publication tests plus eight Python tests cover
+  transforms, weights, ownership, malformed evidence and existing-output retention.
+  **None has run.** Python syntax parsing and scoped whitespace checks pass.
+
+**Next acceptance:** build the Blender test project at this committed source,
+run its affected C# and Python tests once, then validate saved-file/depsgraph
+behavior in real Blender against the cut-1a fixtures. Free RAM remained below
+4 GiB (1.49 GiB last observed); no build, test, app or admission wait started and
+no override was used. AWE's source/pin and all BMT source/index/branch/pins remain
+unchanged. This supports existing row-6/cut-1a fidelity work; it does not complete
+application adoption or the wider program. Readers must retain original binds.
+
+**Incoming reader-integration findings:** Bethesda's September 24 ~08:40 update
+lists GLB recovery-image derivations, primary-color omission reporting, sheared
+node admission, out-of-range primary colors, Xbox specular/normal routing, and
+public fidelity/report formatting. It also proposes block-only DDX relayout for
+Inspection reads. These G1–G6 findings are recorded against its reviewed source
+`1877ea0`, not established as current defects or resolved by d29887c. Review the
+existing implementations and accepted design before changing these contracts;
+keep original source values and explicit degradation reporting.
 
 ## Pending acceptance: direct Granny 2 prepared appearance
 

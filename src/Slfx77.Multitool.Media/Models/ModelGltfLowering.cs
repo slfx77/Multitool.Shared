@@ -79,7 +79,7 @@ internal static class ModelGltfLowering
     /// <param name="fidelity">Receives resolved normal-processing evidence.</param>
     /// <param name="token">Cancels processing between materials.</param>
     /// <returns>Portable materials in the draw plan's output order.</returns>
-    private static IReadOnlyList<SceneMaterial> Materials(ModelGlbPlan plan, ModelGltfImageWorkspace images,
+    private static List<SceneMaterial> Materials(ModelGlbPlan plan, ModelGltfImageWorkspace images,
         ModelGltfFidelityResolution fidelity, CancellationToken token)
     {
         var result = new List<SceneMaterial>(plan.Draw.UsedMaterialIndices.Count);
@@ -105,7 +105,7 @@ internal static class ModelGltfLowering
     /// <param name="fidelity">Receives exact source-feature results.</param>
     /// <param name="token">Cancels per primitive and inside geometry conversion.</param>
     /// <returns>Reusable meshes retaining morph domains and complete original influence buffers.</returns>
-    private static IReadOnlyList<SceneMesh> Meshes(ModelGlbPlan plan, ModelGltfImageWorkspace images,
+    private static List<SceneMesh> Meshes(ModelGlbPlan plan, ModelGltfImageWorkspace images,
         ModelGltfFidelityResolution fidelity, CancellationToken token)
     {
         var result = new List<SceneMesh>(plan.Draw.UsedMeshIndices.Count);
@@ -168,7 +168,7 @@ internal static class ModelGltfLowering
     /// <param name="map">Receives original-to-output skin indices; unbound skins retain minus one.</param>
     /// <param name="token">Cancels node and palette traversal.</param>
     /// <returns>Skins preserving joint node identities, palette order and authored matrices.</returns>
-    private static IReadOnlyList<SceneSkin> Skins(ModelGlbPlan plan, int[] map, CancellationToken token)
+    private static List<SceneSkin> Skins(ModelGlbPlan plan, int[] map, CancellationToken token)
     {
         var used = new bool[map.Length];
         for (var index = 0; index < plan.Document.Nodes.Count; index++)

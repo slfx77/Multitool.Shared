@@ -22,7 +22,7 @@ internal static class ModelGltfMaterials
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(materialIndex);
-        if (materialIndex >= source.Materials.Count) throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(materialIndex, source.Materials.Count);
         cancellationToken.ThrowIfCancellationRequested();
         var original = source.Materials[materialIndex];
         var summary = original.Source is { } declared

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -269,7 +270,7 @@ internal static class ModelGltfLayers
     /// <param name="ids">Validated exact source IDs.</param>
     /// <param name="token">Cancels ID resolution and declaration scans.</param>
     /// <returns>Selected original layer ordinals.</returns>
-    private static IReadOnlyList<int> SelectLayers(ModelDocument document, ModelLayerSelection selection,
+    private static ReadOnlyCollection<int> SelectLayers(ModelDocument document, ModelLayerSelection selection,
         Dictionary<string, int> ids, CancellationToken token)
     {
         var requested = new HashSet<int>();
@@ -368,7 +369,7 @@ internal static class ModelGltfLayers
     /// <param name="limitation">Any unresolved hierarchy variant.</param>
     /// <param name="token">Cancels row creation.</param>
     /// <returns>Frozen metadata rows with stable ordinal feature identities.</returns>
-    private static IReadOnlyList<ModelFidelityRow> Evidence(ModelDocument document, ModelLayerSelection selection,
+    private static ReadOnlyCollection<ModelFidelityRow> Evidence(ModelDocument document, ModelLayerSelection selection,
         string? limitation, CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Document);

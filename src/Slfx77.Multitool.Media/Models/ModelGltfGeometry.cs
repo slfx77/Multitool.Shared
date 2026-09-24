@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -67,7 +68,7 @@ internal static class ModelGltfGeometry
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
-    private static IReadOnlyList<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
+    private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
         double scale, bool apply, CancellationToken token, out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -273,7 +274,7 @@ internal static class ModelGltfGeometry
     /// <param name="normalsChanged">Whether the base normal domain was normalized.</param>
     /// <param name="token">Cancels every target and vertex scan.</param>
     /// <param name="unsupported">Receives a reason when float32 deltas cannot be represented.</param>
-    /// <returns>Derived targets only when application was requested.</param>
+    /// <returns>Derived targets only when application was requested.</returns>
     private static SceneMorphTarget[]? LowerMorphs(ScenePrimitive source, SceneElementRef target, double scale,
         List<ModelFidelityRow> rows, bool apply, bool normalsChanged, CancellationToken token, ref string? unsupported)
     {

@@ -97,11 +97,11 @@ public sealed class ScenePrimitive
     /// <summary>Explicit source point identities for every split vertex, including the original point-domain size.</summary>
     public ScenePointIndices? PointIndices { get; init; }
     /// <summary>Owned typed source streams in original order; duplicate names retain independent list identities.</summary>
+    /// <remarks>Reading returns the owned ordered snapshot. Initialization copies immutable stream references
+    /// under the primitive's count and byte limits.</remarks>
     public IReadOnlyList<SceneAttributeStream> Attributes
     {
-        /// <summary>Returns the owned ordered source attribute snapshot.</summary>
         get => _attributes;
-        /// <summary>Copies immutable stream references under the primitive's count and byte limits.</summary>
         init => _attributes = SceneSourceGeometryValidation.CopyAttributes(value);
     }
     /// <summary>The exact attribute-list ordinal supplying primary RGB/RGBA color, or null to retain legacy vertex colors.</summary>

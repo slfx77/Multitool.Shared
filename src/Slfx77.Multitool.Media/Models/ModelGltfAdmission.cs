@@ -45,7 +45,7 @@ internal static class ModelGltfAdmission
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, IDictionary<int, ModelGltfMaterialPlan> materials,
-        IDictionary<int, ModelGltfImagePlan> images, List<string> limitations, CancellationToken token)
+        Dictionary<int, ModelGltfImagePlan> images, List<string> limitations, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;

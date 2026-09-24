@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 23, 2026. The completion program remains incomplete. All six milestones,
+Updated September 24, 2026. The completion program remains incomplete. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -17,7 +17,7 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source/writer contracts and bounded Processing verified; batch planning in progress, writers and application gates incomplete.
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source/writer contracts, bounded Processing and batch planning verified; serial execution, inspection and formatting implemented with checks pending; writers and application gates incomplete.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
@@ -25,7 +25,50 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: serial model execution and memory admission
+## Current implementation: full model inspection and result formatting
+
+Canonical Shared **`505ca4d7f37c60505ef0af38e8399148aa322c77`** implements
+`Core/Models/Inspection/ModelInfoOperation` and invariant text/JSON output. The
+operation uses the same full-read validation and input/cache retirement as
+conversion through `Core/Models/Sources/ModelReadLifetime`. Read purpose is additive:
+conversion remains the default; readers explicitly opt into inspection without pixel
+decoding. Pure writer discovery/planning produces independent results without
+calling Write or launching tools. Results retain metadata, source coverage and
+bounded fidelity rows without geometry, encoded image bytes or source-bound plans.
+
+Active files are the new `Core/Models/Inspection` directory, `ModelReadLifetime` /
+`ModelReadPurpose`, the existing reader/context and conversion integration,
+`ModelConvertTextFormatter`, common `ModelTextOutput`, encoded image span access,
+and Media `Images/Bc1BlockInspector`. The BC1 helper inspects exact linear level-zero
+blocks, including partial edges, without pixel allocation. Adapters still own
+container offsets, layout interpretation and descriptor channel declarations.
+Usage and limits are in [the inspection README](src/Slfx77.Multitool.Core/Models/Inspection/README.md).
+
+Implementation is committed and reviewable in the main Shared checkout. **It has
+not been built or executed.** New scoped tests are authored: 34 texture metadata,
+14 inspection operation, 14 formatter, nine read lifetime, 13 conversion-formatting
+and 60 Media BC1 cases. Counts describe authored cases, not successful validation.
+The four earlier executor/report/memory/platform-observer classes also await
+execution. The last fresh memory observation was 2.893 GiB; no new build was
+launched below the unchanged 4 GiB gate. No override, backup, clone or push occurred.
+
+The earlier `ModelExecutionCoreBuild03` at `40088ac` is now terminal: it timed out
+before compilation after two minutes at memory admission. Its receipt is under
+`TestOutput/archive-waveform-20260914/ModelExecutionCoreBuild03`. That attempt did
+not validate `305734e`, the new inspection checkpoint or any pending tests.
+
+Next acceptance: one Release Core build and the affected executor, memory,
+inspection, formatter, texture and lifetime classes; one Release Media build and
+`Bc1BlockInspectorTests`, through the maintained serial/default-memory coordinator.
+Next implementation remains the independent GLB writer/lowering and real consumer
+wiring. Actual source adapters must opt into and verify pixel-free inspection;
+typed palettes and unsequenced pose/property-track reporting remain later contract
+work. Native/GLB/Blender fidelity, GUI/CLI adoption and Linux/macOS execution remain
+separate incomplete gates. AWE stays **`e33e63a` / `90a83f0`**. BMT source, index,
+branch and pin are untouched; its reserved Blender draft and other peer changes
+remain outside this checkpoint. All foundation jobs are terminal.
+
+## Previous checkpoint: serial model execution and memory admission
 
 Canonical Shared `Core/Models/Export` now contains `ModelConvertOperation`, its
 request/compact result contracts, streamed report writer, and `ModelMemoryGate`

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `9e9a4be` adds serial model conversion, memory policy and streaming reports; Release compiles (49 warnings, zero errors). Cleanup `305734e` fixes the two new warnings; its build timed out before compilation at the unchanged 4 GiB admission gate. Tests authored but not run. Earlier planning checkpoint verified at `8188f71`; AWE remains `e33e63a` / `90a83f0`. All jobs terminal; next scoped execution checks, model info/formatting and GLB writer. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `505ca4d` adds full model inspection, shared read retirement, invariant formatters and encoded BC1 inspection; committed source, build/tests pending. `ModelExecutionCoreBuild03` at `40088ac` timed out before compilation at default 4 GiB admission; all jobs terminal. Last free memory 2.893 GiB. AWE remains `e33e63a` / `90a83f0`; next scoped checks and GLB writer. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,32 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Model inspection source checkpoint: `505ca4d7f37c60505ef0af38e8399148aa322c77`.**
+  Core/Models/Inspection now implements ModelInfoOperation and invariant text/JSON
+  formatters, including multitool.mesh-info/1. Conversion and inspection share
+  ModelReadLifetime for full reads, exact census identity, validation and ordered
+  input/cache retirement. ModelReadContext.Purpose defaults to Conversion; an
+  inspection reader must explicitly implement SupportsInspectionWithoutPixelDecoding
+  (default false) and honor Inspection without decoding pixels. This is additive
+  source compatibility for existing conversion callers; adapters must deliberately
+  opt in for info. Info invokes only writer Preflight/Plan, never Write or launch.
+  Payload-free results retain source points/faces, metadata, bounded census/fidelity
+  and explicit unknowns, pending rows, per-writer failures and failed cleanup handles.
+  Shared conversion text formatting and line escaping are implemented too.
+  SceneImagePayload.Content exposes a read-only span; ModelTextureInspector uses
+  original descriptors or legacy PNG headers without payload clones. Media's new
+  Bc1BlockInspector.UsesTransparency accepts an exact linear level-zero block slice
+  and checks actual in-bounds transparent selectors. Container offsets and platform
+  relayout stay adapter responsibilities. Your Blender paths remain untouched.
+  This is committed SOURCE, not a built or tested adapter checkpoint. Authored Core
+  inspection/formatting/lifetime tests and Media BC1 tests have not run. Earlier
+  executor tests remain pending. Build03 at 40088ac timed out before compilation at
+  unchanged 4 GiB admission; all jobs terminal, last free observation 2.893 GiB,
+  no new attempt below admission and no override. WORKING-STATE records exact files
+  and next scoped checks. Foundation next owns GLB; palettes and later animation
+  vocabulary remain open. AWE e33e63a / 90a83f0 and BMT source/index/branch/pin are
+  unchanged. No push, backup or payload copy. Canonical Shared main is reviewable.
 
 - **Serial model execution checkpoint: `9e9a4be`, cleanup `305734e`.**
   Core now implements IExecutableOperation<ModelConvertRequest,ModelConvertResult>

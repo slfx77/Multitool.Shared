@@ -70,6 +70,27 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         return ValueTask.FromResult(environment);
     }
 
+    /// <summary>Validates options for package inspection without consulting the host's Blender installation or settings.</summary>
+    /// <param name="options">The borrowed writer option bag; all keys and values receive the normal syntactic validation.</param>
+    /// <param name="cancellationToken">Cancels before or after option validation.</param>
+    /// <returns>An environment for <see cref="Plan"/> and <see cref="WritePackageAsync"/>, with no resolved executable.</returns>
+    /// <remarks>This method performs no filesystem discovery, settings access, version probing or process execution.
+    /// An explicit Blender path is validated as a path but is not resolved. The environment still declares that
+    /// writing a .blend file requires an executable; <see cref="WriteAsync"/> cannot use it to launch Blender.
+    /// Use <see cref="PreflightAsync"/> when actual .blend conversion is requested.</remarks>
+    /// <exception cref="ArgumentNullException">The option bag is null.</exception>
+    /// <exception cref="ArgumentException">A key or value is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
+    public static ModelWriterEnvironment PreflightPackage(IReadOnlyDictionary<string, string> options,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        var parsed = BlendWriterOptions.Parse(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new BlendWriterEnvironment(parsed, null);
+    }
+
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The environment was not produced by this writer's preflight.</exception>
     /// <exception cref="InvalidDataException">The document is structurally invalid or needs more rows than the report accepts.</exception>
@@ -181,7 +202,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     }
 
     /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
-    /// <param name="plan">A plan produced by this writer.</param>
+    /// <param name="plan">A plan produced by this writer, including one using <see cref="PreflightPackage"/>.</param>
     /// <param name="packagePath">The fully qualified destination zip path.</param>
     /// <param name="cancellationToken">Cancels packaging.</param>
     /// <returns>Completion of the package write.</returns>

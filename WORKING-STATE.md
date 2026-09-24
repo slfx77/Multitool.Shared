@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Current increment: managed Granny 2 Bink texture decoding
 
-AWE main **b00e19e**, exact clean Shared pin **f01a27d**, implements encoding-3
+AWE main **8c0751e** (implementation **a877395**), exact clean Shared pin **f01a27d**, implements encoding-3
 texture decoding for both entropy revisions. The bounded managed codec lives in
 AWE `Core/Formats/Granny/Textures/`; `Gr2TextureDecoder` and
 `GrannyTextureExporter` use it for production model/texture preparation and every
@@ -45,25 +45,64 @@ bounds terminal lookahead to one zero word; the rerun passes without skips.
 The developer-only oracle also builds; its runtime and private fixtures are not
 production dependencies or distributed assets.
 
-**Active acceptance:** b00e19e adds scaled-RGB/raw variant checks, updates the
-Biologist companion-selection regression, and documents the production codec.
-Its portable build stopped before compilation after the default 4 GiB admission
-timed out; available physical memory fell below 1 GiB during the wait. Complete texture export/companion integration
-and the Windows GUI build remain pending. Main source includes the owned codec and
-its MIT upstream attribution; owned newer entropy code remains 0BSD. Imported
-notices are distributed explicitly. No broad license conversion is inferred.
-The initial raw-variant probe timed out at the default 4 GiB gate without
-executing; subsequent build/test admission succeeded at the same default.
+**Current verified source:** a877395 passes portable Release and **37/37**
+additional focused cases, no skips. All 1,480 supported staged textures decode
+and export through the production path. Raw subformats 0â€“7 and scaled-RGB
+subformats 2/7 match the native reference; companion precedence and Biologist's
+embedded texture also pass. Earlier Build03/04 admission timeouts remain historical
+receipts; Build05 and Tests03 ran at the unchanged default 4 GiB gate.
+
+**Thumbnail implementation:** the managed-texture appearance profile invalidates
+old cached artwork. Explicit Granny animation selection now samples the first
+authored clip at zero, matching the Models viewer, instead of rendering rest.
+The tooltip identifies the selected clip without inventing a registered idle.
+Recipe v12 retains exact source/companion/animation identity and existing verified
+idle face framing. Five new portable cases cover selection, multi-clip defaults,
+source/texture invalidation and shared/application pseudo-localized messages.
+Granny 2 still uses explicit full-model framing until its face binding is implemented.
+
+**Active acceptance:** Windows GUI Release passes at 3d33291 (documentation on
+a877395). Its one new catalog-type warning is fixed in 8c0751e; the final build is
+running. The first GUI attempt timed out at default 4 GiB admission before
+compilation; the retry admitted normally after memory recovered. Native textured
+actor captures remain pending.
+Main source includes the owned codec and its
+MIT upstream attribution; owned newer entropy code remains 0BSD. Imported notices
+are distributed explicitly. No broad license conversion is inferred.
 
 Receipts: `TestOutput/archive-waveform-20260914/Gr2BinkManagedBuild01`,
 `Gr2BinkManagedTests01` (historical failures), `Gr2BinkOracleBuild01`,
 `Gr2BinkManagedBuild02`, `Gr2BinkManagedTests02`,
-`Gr2BinkManagedBuild03` (terminal admission timeout at b00e19e). Build02 has 24 existing
-warnings and none in the new codec files. No GUI launch, rendered actor parity,
-platform-release gate, push, backup or new checkout is claimed. Textured native
-actor rendering remains the next integration step after pending acceptance;
-all build/test handles are terminal; all M1–M6/TB1–TB6 work stays
-tracked in the existing program.
+`Gr2BinkManagedBuild03`/`04` (terminal admission timeouts),
+`Gr2BinkManagedBuild05`, `Gr2BinkManagedTests03`, and
+`Gr2BinkManagedGuiBuild01` (terminal admission timeout), `Gr2BinkManagedGuiBuild02`
+(passed), and `Gr2BinkManagedGuiBuild03` (running). Build02 has 24 existing warnings and none
+in the new codec files. No rendered actor parity or platform-release gate is
+claimed. No push, backup or new checkout. All M1â€“M6/TB1â€“TB6 work stays tracked
+in the existing program.
+
+**Current files:** AWE `Core/Formats/Granny/Textures`, `Gr2ModelAppearanceBuilder`,
+`ModelThumbnailPreparation`/`ModelThumbnailAnimation`, `ModelPreviewBuilder`,
+`App/Helpers/ModelThumbnailSource`, `ModelsTab`, `ModelThumbnailStringCatalog`,
+the application string catalog, codec/export and thumbnail tests. Shared runtime
+remains unchanged. The next acceptance step is actual native rendering at the
+same committed consumer and pin, then the remaining portrait and Models/Levels gates.
+
+## Current Shared repair: Blender package-only preflight
+
+`ModelBlendWriter.PreflightPackage` validates the ordinary option syntax without
+consulting settings, PATH, executable files or versions. Its plan can be passed
+to `WritePackageAsync`; ordinary `.blend` conversion still needs normal preflight
+and a resolved executable. `RequiresExecutable` remains true, describing the
+`.blend` writer rather than implying that a package environment can execute it.
+
+This addresses Bethesda's reported stale/unreadable tool-setting failure during
+package inspection. Existing package fidelity/publication behavior is unchanged.
+Files: `Media.Blender/ModelBlendWriter.cs`, its README and
+`ModelBlendPackagePreflightTests.cs` (11 cases). Implementation and focused checks
+are committed for building; current-source build/test acceptance is pending.
+No application adopts the new API or changes pins yet. The zero-normal lowering
+question from Bethesda remains open; no silent normal replacement was added.
 
 ## Previous verified increment: unresolved Granny 2 texture preparation
 
@@ -103,8 +142,8 @@ push or other consumer pin change occurred; main AWE and its pin are clean.
 formatter and focused tests; AWE Granny preparation/inspection helpers,
 `ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeCapture` and focused tests.
 
-**Next runtime work:** implement bounded Granny 2 encoding-3 texture decoding.
-Production currently handles raw/S3TC only. The existing x86 Granny2Oracle and
+**Next work at that historical checkpoint (implemented above):** bounded Granny 2
+encoding-3 texture decoding. Production then handled raw/S3TC only. The existing x86 Granny2Oracle and
 locally supplied LCP runtime expose a reference decoder; they are not production
 codec integration. Granny 1 BIKi requires a complete container and cannot be fed
 this headerless stream unchanged. Use independently checked opaque/alpha/mip

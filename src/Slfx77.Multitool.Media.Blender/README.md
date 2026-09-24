@@ -11,6 +11,15 @@ before full reads while information commands can still produce metadata-only pla
 Shared `ModelOutputPlanner` owns destination collisions and existing-output skips.
 The writer also rechecks direct requests and publication-time collisions.
 
+For package inspection, call `ModelBlendWriter.PreflightPackage(options)`, then
+`writer.Plan(...)` and `ModelBlendWriter.WritePackageAsync(...)`. This public path
+validates the same option syntax without reading external-tool settings, searching
+PATH, checking executable files or probing versions. It works even when the saved
+Blender selection is stale or unavailable. The returned environment has no resolved
+executable and still declares the `.blend` writer's executable requirement; it cannot
+be used to bypass ordinary conversion preflight or launch Blender. Package generation
+retains its existing document validation, fidelity and output behavior.
+
 Planning classifies the static scene, materials and source metadata without decoding
 images. Writing produces a deterministic package, runs the copied
 `blender/import_model.py` through `MediaProcessRunner`, validates a staged blend file,

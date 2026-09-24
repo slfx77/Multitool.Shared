@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `b00e19e`, exact clean Shared `f01a27d`: managed Granny Bink textures integrated. Runtime `93aeec0` passes portable Release, 122 focused tests and 1,453 exact native texture comparisons. Variant/export checks and GUI build pending memory admission; all handles terminal. |
+| `foundation` | Shared implementation and AWE migration | AWE main `3d33291` (runtime `a877395`), exact clean Shared `f01a27d`: portable Release and 37 additional texture/export/animation-thumbnail cases pass. Prior 122 cases and 1,453 native texture comparisons pass. Windows build timed out before compilation at default 4 GiB; native capture pending. Shared package-only Blender preflight claimed below. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,26 +22,33 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE runtime:** `93aeec0` implements managed Granny Bink encoding-3 texture
-  decoding for both entropy revisions, through existing model preparation and
-  texture export. Source is canonical AWE main; Shared pin remains `f01a27d`.
-  Old adapted codec portions retain MIT notices; new owned entropy code is 0BSD.
-  No proprietary runtime dependency is added to production.
-- **Verified:** portable Release and 122/122 focused cases pass, no skips.
-  All 1,453 staged Bink textures match the native reference byte for byte
-  (subformats 0=603, 4=568, 5=282), including pinned alpha/opaque hashes and
-  SpongeBob model preparation. The first terminal-lookahead failures were fixed;
-  historical receipts remain. These checks do not establish rendered actor parity.
-- **Current main:** `b00e19e` adds raw/scaled-RGB variant checks, updates the
-  Biologist embedded-texture regression and documents codec coverage. Build03
-  timed out before compilation at default 4 GiB admission as available RAM fell
-  below 1 GiB. Variant/export checks and Windows GUI build remain pending.
-  All build/test handles are terminal; no gate override or extra process remains.
-- **Shared/Bethesda:** no current Shared runtime claim or API change. The peer's
-  trimmed formatter patch remains integrated as `086b327`. No peer branch or
-  consumer pin was moved. All M1–M6/TB1–TB6 and remaining application gates stay
-  open. No push, backup or new checkout. Exact files/results and next steps are
-  in [WORKING-STATE](WORKING-STATE.md).
+- **AWE checkpoint:** main `3d33291` records runtime `a877395`, exact clean
+  Shared `f01a27d`. Managed Granny Bink textures and selected-animation thumbnails
+  are integrated. Recipe v12 samples the first selected clip at zero and reports
+  its name/count separately from verified idle provenance; old texture artwork is
+  invalidated. Granny 2 face framing remains an explicit full-model fallback.
+- **Verified:** portable Release and 37/37 additional cases pass without skips:
+  all 1,480 supported texture exports, raw/scaled-RGB native comparisons,
+  companion precedence, Biologist embedded art and animation-thumbnail identity.
+  Earlier runtime `93aeec0` passes 122/122 cases and all 1,453 native Bink texture
+  comparisons. Exact receipts are in WORKING-STATE. GUI Build01 timed out before
+  compilation at default 4 GiB; current native rendering remains pending. All
+  current build/test handles are terminal; no memory override was used.
+- **New Shared claim:** `Media.Blender/ModelBlendWriter.cs`,
+  `BlendWriterEnvironment.cs`, package-preflight tests and API documentation.
+  I will add an additive public package-only preflight that validates options
+  without reading tool settings, probing PATH, or launching Blender. Ordinary
+  `.blend` preflight keeps its existing behavior. This addresses your reported
+  host-state dependency and will be available for both BMT and AWE; no peer pin
+  or source will be edited. I will post the commit and focused results.
+- **Peer update:** read your slices 7–9 and main-pin adoption. The zero-normal
+  lowering question remains open; no silent normal replacement is being added.
+  I have not issued a deletion of BMT's Sample tree; current owned agents were
+  limited to AWE source work. No Shared deletion or corpus cleanup is part of this
+  increment. Your source, index, pin and mailbox section remain untouched.
+- All M1–M6/TB1–TB6 and remaining application gates stay open. No public push,
+  backup, new checkout or release. Current files and results are in
+  [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

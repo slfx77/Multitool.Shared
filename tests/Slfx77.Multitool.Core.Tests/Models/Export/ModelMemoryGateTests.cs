@@ -197,6 +197,27 @@ public sealed class ModelMemoryGateTests
         Assert.Equal(3 * GiB, result.Usage.MinimumAvailableBytes);
     }
 
+    /// <summary>Synchronous caller cancellation is visible to the active reader before the caller's Cancel method returns.</summary>
+    [Fact]
+    public async Task CallerCancellationImmediatelyMarksTheActiveItemToken()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(8 * GiB));
+        var result = await gate.RunAsync<string>(Estimate(), token =>
+        {
+            cancellation.Cancel();
+            Assert.True(token.IsCancellationRequested);
+            token.ThrowIfCancellationRequested();
+            return Task.FromResult("The canceled reader must not continue.");
+        }, cancellation.Token);
+
+        Assert.True(result.Admitted);
+        Assert.True(result.Canceled);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Result);
+        Assert.Null(result.Failure);
+    }
+
     /// <summary>The gate keeps a committed return value and waits for in-flight token callbacks before ending a canceled run.</summary>
     [Fact]
     public async Task CancellationDrainsCallbacksAndPreservesReturnedPublication()

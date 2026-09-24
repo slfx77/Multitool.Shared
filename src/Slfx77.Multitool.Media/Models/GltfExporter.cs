@@ -137,7 +137,6 @@ public static class GltfExporter
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, "." + stageStem + "." + Guid.NewGuid().ToString("N") + ".tmp");
         var owned = false;
-        Exception? failure = null;
         try
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -152,20 +151,20 @@ public static class GltfExporter
             owned = false;
             return output;
         }
-        catch (Exception error) { failure = error; throw; }
-        finally
+        catch (Exception failure)
         {
             if (owned)
             {
                 try { File.Delete(temporary); }
-                catch (Exception cleanup) when (failure is not null &&
-                    cleanup is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
+                catch (Exception cleanup) when (cleanup is not
+                    (OutOfMemoryException or StackOverflowException or AccessViolationException))
                 {
                     // Preserve an original fatal failure instead of disguising it as a recoverable aggregate.
                     if (failure is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
                         throw new AggregateException("GLB publication and owned staging cleanup both failed.", failure, cleanup);
                 }
             }
+            throw;
         }
     }
 

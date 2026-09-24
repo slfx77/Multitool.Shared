@@ -79,6 +79,10 @@ public sealed class ModelMemoryGate
         using var monitorStop = new CancellationTokenSource();
         using var monitorWait = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, monitorStop.Token);
         var monitorReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task? callerCancellation = null;
+        // CancelAsync changes the requested flag before it returns, while callbacks execute asynchronously.
+        // The monitor may also request cancellation; whichever call wins retains and drains its callback task.
+        var callerRegistration = cancellationToken.UnsafeRegister(_ => callerCancellation = itemCancellation.CancelAsync(), null);
         var monitor = MonitorAsync(state, itemCancellation, monitorReady, monitorStop.Token, monitorWait.Token, cancellationToken);
         T? result = default;
         Exception? actionFailure = null;
@@ -93,8 +97,21 @@ public sealed class ModelMemoryGate
         catch (Exception exception) when (!IsFatal(exception)) { actionFailure = exception; }
         finally
         {
-            await monitorStop.CancelAsync().ConfigureAwait(false);
-            await monitor.ConfigureAwait(false);
+            try
+            {
+                await monitorStop.CancelAsync().ConfigureAwait(false);
+                await monitor.ConfigureAwait(false);
+            }
+            finally
+            {
+                // Unregister and await any forwarding callback before reading its task or disposing the item CTS.
+                await callerRegistration.DisposeAsync().ConfigureAwait(false);
+                try
+                {
+                    if (callerCancellation is not null) await callerCancellation.ConfigureAwait(false);
+                }
+                catch (Exception exception) { state.Failure = Combine(state.Failure, exception); }
+            }
         }
         return new(result, Combine(state.Failure, actionFailure), true, cancellationToken.IsCancellationRequested,
             state.MemoryPressure, state.Snapshot(estimate, admissionWait));

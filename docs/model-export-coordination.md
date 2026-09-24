@@ -15,8 +15,8 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 | Design rows | Owner | State and boundary |
 | --- | --- | --- |
-| 2 | Foundation | Mechanical root-type/file rename committed at `5e343a7`: 153 current source/test/tool/API-documentation files; other `Scene*` types and serialized names preserved. Freeze released. AWE `b57f6d6` adopts exact `5e343a7` and keeps its 2D type; post-rename compilation and adoption validation pending. |
-| 3 | Foundation | Partial additive Core implementation; focused checks pass before the root rename, whose compilation is pending. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Remaining render/image/topology/timing vocabulary and source/writer contracts are pending. |
+| 2 | Foundation | Mechanical root-type/file rename committed at `5e343a7`: 153 current source/test/tool/API-documentation files; other `Scene*` types and serialized names preserved. Freeze released. AWE `b57f6d6` adopts exact `5e343a7` and keeps its 2D type; renamed Core graph compiles at `b8c4ed2`; complete consumer compilation and adoption validation pending. |
+| 3 | Foundation | Partial additive Core implementation; earlier focused checks pass, and the renamed Core graph compiles; new image tests remain pending. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Source-image payload/descriptor/derivation vocabulary is implemented at `b8c4ed2` (`88ab93c` warning cleanup), tests pending. Remaining render/topology/timing/palette vocabulary and source/writer contracts are pending. |
 | 4 | Foundation | Pending plans, operations and shared external-tool settings. Extend existing ownership and operation machinery. |
 | 5 | Foundation | Pending `Media.Processing` extraction, deadlines, watchdog and external-tool services. Preserve current streaming, bounded pipes, cancellation and ordered retirement. |
 | 6 | Bethesda | Reserved: new `src/Slfx77.Multitool.Media.Blender/**`, including its project file, writer, package, Python importer and notices; `tools/blender/readback.py`. Begin executable integration after the Foundation contract checkpoint. |
@@ -45,10 +45,11 @@ and validation state tracked in [WORKING-STATE.md](../WORKING-STATE.md):
   preserves the new metadata.
 
 The additive contracts passed 88 focused Core checks and the affected Media clone
-coverage at `cfc2959`, before the mechanical rename. The remaining render/image/
-topology/timing vocabulary, source/writer contracts and Processing extraction are
-pending. There is no complete contract checkpoint for Blender or active rename
-freeze. Current consumer pins and exact verification boundaries are in WORKING-STATE.
+coverage at `cfc2959`, before the mechanical rename. The source-image slice now
+retains original/standard/derived payloads, descriptors and typed normal-Z interpretation; Core compilation passed but tests and warning-fix
+rebuild are pending. Remaining render/topology/timing/palette vocabulary, source/
+writer contracts and Processing extraction are pending. There is no complete
+contract checkpoint for Blender or active rename freeze. Current consumer pins and exact verification boundaries are in WORKING-STATE.
 
 ## Integration conditions and next step
 

@@ -25,13 +25,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current source: model root rename and AWE adoption
+## Current Shared source: original texture data and provenance
+
+Canonical Shared `main` is **`88ab93c8ffc11cea1c895e36f61dd467bd48b8e6`**.
+Implementation commit `b8c4ed2` adds the source-image portion of design row 3;
+`88ab93c` addresses its six new compiler/analyzer warnings. AWE remains
+`b57f6d6` / exact Shared `5e343a7`; this image slice is not adopted there yet.
+
+- `Models/SceneImagePayload.cs` owns exact encoded bytes and SHA-256. Its default
+  512 MiB per-payload limit is caller-adjustable, checked before allocation;
+  asynchronous writes borrow the destination without another payload copy.
+- `SceneTextureDescriptor`, `SceneTextureMip` and their enums preserve format codes,
+  dimensions, channel layout, color-space evidence and authored/missing/unknown
+  mip declarations. Per-face/array completeness and palette interpretation remain
+  reader work; aggregate mip declarations do not claim those details are covered.
+- `SceneImageSource`, `SceneStandardImagePayload` and `SceneImageDerivation` keep
+  original data, reader-declared lossless re-containerization and produced recovery
+  output separate. Explicit missing reasons, platform-companion origin and exact
+  input-image indices survive. Standard-payload evidence is a reader declaration;
+  the contract does not prove encoded-content equivalence or complete the DDX gate.
+- `SceneImageDisplayTransform` / `SceneNormalZReconstruction` describe unbaked normal
+  reconstruction. Palette cycling and other display transforms remain outstanding.
+- `SceneImage` adds a source-only constructor; the legacy PNG constructor remains.
+  `SceneImageSourceValidation` validates derivation indices/cycles iteratively.
+  Structural validation accepts exact source forms; strict validation/evaluation
+  rejects them until explicit writer lowering. CopyContent cannot return raw source
+  bytes as though they were a PNG. Existing PNG defaults remain unchanged.
+
+`SourceImageCoreBuild01` passed at `b8c4ed2` (51 warnings, zero errors), compiling
+Core and the earlier root rename through the selected test-project graph.
+`SourceImageCoreTests01` timed out before execution at the default 4 GiB admission
+gate. **No new image tests ran.** The six scoped warning fixes in `88ab93c` have
+not been rebuilt. All foundation jobs are terminal; no repeat admission after the
+timeout. This partial vocabulary does not complete source readers, GLB/Blender
+writers, Processing or any fidelity gate.
+
+Next: build current Core, run the image/mip/material/ownership checks listed in the
+failed-admission receipt, then Media and the existing AWE rename adoption checks.
+Keep the exact prior consumer evidence below separate from this unverified source.
+
+## Model root rename and AWE adoption
 
 Canonical Shared `main` contains **`5e343a7c968588f1d6fdd37f3c1d3ec899e7ad7b`**:
 the approved one-commit `SceneDocument` → `ModelDocument` root/file rename across
 153 source/test/tool/current API-documentation files. Other `Scene*` names,
 serialized fields, historical receipts and the accepted design copy are unchanged.
-The short rename freeze is released. **Post-rename compilation is pending.**
+The short rename freeze is released. Core compilation through `SourceImageCoreBuild01`
+passes; the complete AWE/renderer/tool compilation and consumer checks are pending.
 AWE **`b57f6d69fc698ef46ad603e17d43bb1adad75e13`** in its main checkout adopts
 that exact Shared pin. Its separate 2D `SceneDocument` remains byte-unchanged,
 and the old mesh conversion type is `LegacyModelDocument`. The adoption contains
@@ -40,7 +80,7 @@ complete adoption checkpoint has not yet been built or tested.
 
 All foundation authoring remains in the canonical main folders; framework changes
 are not authored in consumer submodules. No BMT source, branch, index or pin moved.
-No heavy job remains active. The latest attempted AWE diagnostic-only rebuild
+No heavy job remains active. The earlier attempted AWE diagnostic-only rebuild
 (`DecodedPosterAweGuiBuild03`, `b62a465` / `d26bad8`) timed out before compilation
 at the unchanged 4 GiB admission gate; last free-memory observation was 3.1 GiB.
 No repeated admission attempt was made after that timeout.
@@ -49,8 +89,8 @@ No repeated admission attempt was made after that timeout.
 
 Source checkpoint **`094b834`**, carried through the rename, partially implements
 design row 3. Core Release and **88 focused model checks passed at `cfc2959`**;
-affected additive Media clone checks passed there too. The later rename has not
-been compiled and is not a new test result.
+affected additive Media clone checks passed there too. The renamed Core graph now
+compiles; post-rename tests have not run.
 
 - Core `Models/SceneUnits.cs`, `SceneSourceBasis.cs`, `SceneHandedness.cs` and
   `SceneValueProvenance.cs` preserve declared source coordinates and evidence.
@@ -63,8 +103,8 @@ been compiled and is not a new test result.
   strict validation and pose evaluation reject unlowered coordinates and absolute
   morphs. Media `Models/SceneAdditiveInterchange.cs` preserves metadata on copies.
 
-Remaining render/image/topology/timing vocabulary, writer/operation contracts and
-Processing extraction remain open. This is not the complete API checkpoint needed
+Remaining render/topology/timing vocabulary, palette and richer image interpretation,
+writer/operation contracts and Processing extraction remain open. This is not the complete API checkpoint needed
 for Blender integration. Source-hashed reviews affected by renaming require the
 normal M6 refresh; old review records were not rewritten as current evidence.
 

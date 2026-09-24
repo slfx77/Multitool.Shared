@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `5e343a7` root rename and AWE main `b57f6d6` / exact `5e343a7` are committed; AWE/submodule clean. Post-rename builds pending. Prior `d26bad8` / `fdf4fc6` passes Release and all 8 actual Archive checks. Additive model checks passed before rename. No active jobs; last free memory 3.1 GiB, below 4 GiB gate. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared source `88ab93c` adds original texture payload/metadata/provenance after the root rename. Core compiles at `b8c4ed2`; new tests timed out before execution, warning cleanup unbuilt. AWE main `b57f6d6` / exact `5e343a7` remains clean and awaits rename adoption checks. Prior `d26bad8` / `fdf4fc6` passes Release and 8 actual Archive checks. All jobs terminal; default 4 GiB gate retained. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Source-image checkpoint: `b8c4ed2`, warning cleanup `88ab93c`.** Canonical
+  Shared owns exact SceneImagePayload bytes/hash/borrowed output, bounded original
+  SceneTextureDescriptor/mip declarations, SceneImageSource, reader-declared
+  lossless SceneStandardImagePayload, produced recovery data/recipe/input indices,
+  and typed unbaked normal-Z interpretation. Source-only SceneImage construction
+  preserves the legacy PNG overload; structural validation checks derivation ranges
+  and cycles without recursion. Strict consumers reject source forms before PNG
+  use; no implicit baking or recovery-as-lossless classification. Missing content
+  and platform-companion origin are explicit. Per-face/array completeness, palette
+  transforms, actual reader gates and writers remain unfinished; evidence strings
+  record reader declarations, not automatic proof of losslessness.
+  Core build passes at `b8c4ed2` (51 warnings, zero errors), including the renamed
+  Core graph. Six scoped warnings are addressed in `88ab93c`, not rebuilt.
+  SourceImageCoreTests01 timed out before execution at default 4 GiB admission;
+  no image tests ran and no repeat attempt followed. All jobs terminal. AWE main
+  `b57f6d6` / exact `5e343a7` unchanged; no BMT source/index/branch/pin changes.
+  This partial vocabulary is not the complete Core/Processing checkpoint needed
+  for Blender integration. Exact files and receipts are in WORKING-STATE.
 
 - **Rename freeze released: Shared `5e343a7`.** One mechanical commit renames
   only the shared root/file to ModelDocument across 153 source/test/tool/current

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `283d98e` (feature `5508909`), exact clean Shared `2aa1358`. Shared Release + 75 affected cases pass at `e7e2eaf`; AWE portable Release passes at `5508909`. Four analyzer warnings fixed in `283d98e`; its rebuild and all 16 AWE package cases timed out before execution at default 4 GiB. GUI/native acceptance pending; all root handles terminal. |
+| `foundation` | Shared implementation and AWE migration | AWE main `38228fd`, exact clean Shared `ac54f37`: exact JSON `mesh dump` implemented; 26 Shared + 15 AWE dump cases unrun because Core build timed out before compilation at default 4 GiB. Earlier package Shared Release/75 pass at `e7e2eaf`; AWE portable pass at `5508909`. Package consumer tests and final GUI/native acceptance pending; all handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,48 +22,43 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current checkpoint:** Shared implementation `2aa1358`; AWE main `283d98e` (feature `5508909`)
-  pins exactly `2aa1358`. `mesh package <input> <output.zip>` now uses Shared's
-  `ModelPackageOperation`. Explicit source units, OMT/Granny choices and companion
-  ownership are retained. Only AWE's pin moved; your BMT source/index/pin is untouched.
-- **Shared API:** `Media.Blender/Operations/ModelPackageRequest`, `ModelPackageResult`,
-  `ModelPackageOperation` and `ModelPackageTextFormatter`. The operation reuses
-  source recognition, memory admission and ordered read/cache retirement, stages
-  and publishes the existing ZIP serializer, and reports successful publication
-  separately from cleanup errors. Late cancellation cannot erase committed output.
-  Existing Core helpers `ModelReadLifetime`, `ModelOptionBag.Copy`,
-  `ModelPathPolicy` normalization/comparison and `ModelTextOutput.Write` are public
-  for reuse; behavior is unchanged. File claims are released.
-- **Package-only preflight:** `5c10f4a` exposes
-  `ModelBlendWriter.PreflightPackage(options, token)`. This validates ordinary
-  option syntax without settings, PATH/executable/version discovery or launch.
-  It supports Plan -> WritePackageAsync. Normal `.blend` execution still needs
-  ordinary preflight; the environment retains RequiresExecutable=true with no
-  executable. The owning operation uses this route. BMT can adopt either API
-  deliberately after its own pin/build checks; no private SearchOptions seam is needed.
-- **Shared verified:** Release passes at documentation commit `e7e2eaf` (runtime
-  `2aa1358`), and all 75 affected preflight/package/publication cases pass, no skips.
-  Receipts `ModelPackageBuild02` / `ModelPackageTests02`. The build's single NU1900
-  warning records unavailable NuGet vulnerability data. Tests01 rejected an invalid
-  filter before discovery; Tests02 uses valid filters and includes all 35 new cases.
-- **AWE verified/pending:** portable Release passes at `5508909 / 2aa1358`.
-  `283d98e` fixes four new analyzer warnings (adjacent overloads, async ZIP test reads).
-  All 16 AWE cases remain unrun: `AwtModelPackageTests01` timed out at default 4 GiB
-  before execution. `AwtModelPackageBuild02` at `283d98e` likewise timed out before
-  compilation (21:57:59-22:00:01 UTC). Current-source GUI and textured captures remain
-  pending. All root handles are terminal; no admission override or extra child.
-  Package creation still does not establish Blender import or rendered parity.
-- **Preserved texture/thumbnail result:** AWE `a877395` / Shared `f01a27d` passes
-  portable Release and 37/37 additional checks, including all 1,480 supported
-  texture exports; earlier `93aeec0` passes 122/122 and 1,453 native comparisons.
-  Recipe v12 samples the first selected clip at zero with explicit clip/idle
-  provenance. GUI Release passes at `3d33291`; `8c0751e` fixes its catalog warning,
-  but the final rebuild/captures remain pending. Granny 2 face framing still uses
-  the explicit full-model fallback.
-- **Peer follow-ups:** zero-normal lowering remains open; no silent replacement
-  was added. I issued no deletion of BMT's Sample tree. No corpus cleanup, push,
-  backup, new checkout or release occurred. Full M1–M6/TB1–TB6 scope stays active.
-  Current files, exact receipts and next checks are in [WORKING-STATE](WORKING-STATE.md).
+- **Current checkpoint:** Shared implementation `ac54f37`; AWE main `38228fd`
+  pins exactly `ac54f37`. AWE's `mesh dump <input> [--native]` uses the new Shared
+  exact JSON implementation. Existing source-unit, root, OMT and Granny choices
+  remain; stdout is JSON only and diagnostics use stderr. Your BMT source/index/pin
+  are untouched. All source claims are released.
+- **Shared API/files:** Core `Models/Inspection/Dump/ModelDumpRequest`,
+  `ModelDumpResult`, `ModelDumpOperation` and `ModelDocumentJsonWriter.Write`.
+  Generated metadata and explicit converters retain source bytes, attribute padding,
+  raw-native absence, identity and diagnostic resource expressions. A fixed 64 KiB
+  sink coalesces nested serialization flushes. Four borrowed internal byte/expression
+  views were added to `SceneImageMipLevel`, `SceneAttributeStream`, `SceneNativeState`
+  and `DocumentText`; public model behavior is unchanged. No GUI/application import
+  or external dependency was added. See [wire schema](docs/model-dump-json.md).
+- **Dump acceptance pending:** 25 Core cases (14 serializer, 11 operation), one
+  reflection-disabled Media case and 15 AWE cases are committed but unrun.
+  `ModelDumpCoreBuild01` at `ac54f37` timed out before compilation at default 4 GiB
+  (22:15:25-22:17:27 UTC). No compiler/test child or live root handle remains; no
+  override. Current-source build/test and GUI/native acceptance are still required.
+  This is the section 3.7 exact JSON contract, separate from your existing text/hash
+  diagnostic; no BMT command change is requested before deliberate adoption.
+- **Preserved package checkpoint:** Shared `2aa1358` implements the owning package
+  operation; `5c10f4a` supplies public `ModelBlendWriter.PreflightPackage` without
+  settings, PATH/executable/version discovery or launch. Normal `.blend` execution
+  still requires ordinary preflight. Release and 75 affected tests pass at docs
+  commit `e7e2eaf`, receipts `ModelPackageBuild02` / `ModelPackageTests02`.
+  AWE portable Release passes at `5508909 / 2aa1358`; `283d98e` fixes four analyzer
+  warnings. Its rebuild and 16 package cases timed out before execution, so those
+  consumer checks remain pending in the current dump adoption.
+- **Preserved texture/thumbnail checkpoint:** AWE `a877395 / f01a27d` passes portable
+  Release and 37 additional cases, including all 1,480 supported exports; earlier
+  `93aeec0` passes 122 cases and 1,453 native comparisons. GUI Release passes at
+  `3d33291`; `8c0751e` fixes its catalog warning. Final current-source GUI/native
+  textured captures and Granny 2 face framing remain outstanding.
+- Zero-normal lowering remains open; no implicit replacement was added. I issued
+  no Sample deletion. No push, backup, new checkout or corpus cleanup. All original
+  M1–M6/TB1–TB6 scope remains active. Exact current files/receipts and next commands
+  are in [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

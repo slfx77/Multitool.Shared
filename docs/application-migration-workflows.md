@@ -15,7 +15,14 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current package increment:** AWE **283d98e** (feature **5508909**) pins Shared
+**Current dump integration:** AWE **38228fd** pins Shared **ac54f37** and adds
+`mesh dump [--native]` over Shared's exact JSON writer and retained inspection
+operation. Optional units and existing OMT/Granny/source-root choices are preserved.
+The serializer and command are implemented; 25 Core, one Media and 15 AWE cases
+are committed but unrun. Core compilation, consumer build/tests and GUI/native
+checks remain acceptance work. See [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous package increment:** AWE **283d98e** (feature **5508909**) pins Shared
 **2aa1358** and adds `mesh package` through Shared's owning operation. Explicit
 units, source-root/OMT/Granny choices, no-overwrite behavior and terminal accounting
 are preserved. Package preflight never discovers or launches Blender. Shared

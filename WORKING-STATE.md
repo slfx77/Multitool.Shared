@@ -27,18 +27,40 @@ milestones and acceptance requirements remain active.
 
 ## Current implementation: exact model JSON dump
 
-Shared `Core/Models/Inspection/Dump` is being implemented with a generated
-serialization contract, explicit exact-payload converters, bounded output and the
-existing read/memory lifetime. Private byte views and diagnostic expression views
-remain internal. AWE adopts it through `ModelDumpCommand` and `ModelWorkflow`.
-Original byte content, attribute stride padding, raw-native absence, source identity
-and typed diagnostic arguments are retained; hashes and localized display text do
-not replace original state. The CLI writes JSON only to stdout and failures to stderr.
+Shared **ac54f37** implements `Core/Models/Inspection/Dump`: source-generated
+serialization, explicit exact-payload converters, bounded output and the existing
+read/memory lifetime. The four new byte/expression views remain internal. AWE
+**38228fd**, exact clean Shared **ac54f37**, adopts it through `mesh dump <input>
+[--native]`, `ModelDumpCommand` and `ModelWorkflow`. Only AWE's pin moved.
 
-Files and focused tests are under active implementation; this is not a build or
-acceptance checkpoint. No new heavy process has started while memory remains below
-4 GiB. The package/AWE checks below remain pending at their exact recorded sources.
-All six milestones, original requirements and TB1–TB6 remain in scope.
+The schema retains geometry, animation, original image bytes, attribute stride
+padding, raw-native absence, source identities and typed diagnostic arguments.
+Strings containing isolated UTF-16 surrogates have an explicit exact binary form.
+A 64 KiB sink coalesces nested serializer drains. Output stays borrowed, and
+completed JSON remains recorded through late cancellation or failed retirement.
+The CLI writes JSON only to stdout and failures to stderr. See the
+[wire schema and ownership contract](docs/model-dump-json.md).
+
+**Acceptance pending:** 25 new Core cases (14 serializer, 11 operation), one
+reflection-disabled Media case and 15 AWE cases are committed but unrun.
+`ModelDumpCoreBuild01` at `ac54f37` timed out before compilation at default
+4 GiB (22:15:25-22:17:27 UTC). No compiler/test child started; all root handles
+are terminal. Documentation changed during the wait; implementation stayed fixed.
+No dump behavior is treated as verified from source review. The earlier package
+consumer checks (16 AWE cases), final GUI build and native captures also remain
+pending; their passing earlier receipts remain tied to their original sources.
+
+**Current files:** Shared `Core/Models/Inspection/Dump`, four internal views in
+`DocumentText`, `SceneImageMipLevel`, `SceneAttributeStream` and `SceneNativeState`,
+five serializer test/helper files, operation test/helper and the Media trimmed-host
+case; AWE `ModelDumpCommand`, registration, `ModelWorkflow`, command/workflow tests,
+README and `docs/model-dump-workflow.md`. All source claims are released.
+
+Next: compile Core and run `*ModelDocumentJson*;*ModelDumpOperationTests`, compile
+Media.Tests and run `*ModelDocumentJsonWriterReflectionTests`, then build/test AWE
+(`*ModelDump*;*ModelPackage*`) against its exact pin before GUI/native acceptance.
+No push, new checkout, backup or corpus cleanup. All six milestones and TB1–TB6
+remain active; exact serialization does not establish reader or rendering fidelity.
 
 ## Previous increment: shared model package preparation
 

@@ -38,14 +38,16 @@ writer parity. AWE **5508909 / 2aa1358** now implements package preparation
 through Shared's `ModelPackageOperation`, retaining source ownership, the normal
 memory policy and staged publication without discovering Blender. Shared Release and 75 affected tests pass at documentation commit `e7e2eaf`.
 AWE portable Release passes at `5508909`; four analyzer repairs are in `283d98e`.
-The 16 application cases and final GUI/native acceptance remain pending; dump and
-later census work stay outstanding.
+The 16 application cases and final GUI/native acceptance remain pending.
+Dump implementation is recorded below; its acceptance and later census remain open.
 
-The remaining `mesh dump` follows section 3.7's exact JSON contract. BMT's existing
-text/hash diagnostic is not that serializer: bulk bytes, attribute stride padding,
-native absent-versus-empty state and diagnostic resource expressions must remain
-recoverable. Reuse the shared read lifetime through serialization; do not use the
-summary-only `ModelInfoResult` or report hashes as retained exact values.
+Shared **ac54f37** and AWE **38228fd / ac54f37** implement section 3.7's
+`mesh dump [--native]` exact JSON route. It preserves original payload bytes,
+attribute padding, native absent/empty state and diagnostic expressions through
+the existing source/memory lifetime. It does not reuse BMT's text/hash diagnostic
+or the summary-only `ModelInfoResult`. The [schema](model-dump-json.md) and source
+are committed; 26 Shared and 15 AWE cases and builds remain unverified. Dump
+acceptance and later census work remain open.
 
 Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and

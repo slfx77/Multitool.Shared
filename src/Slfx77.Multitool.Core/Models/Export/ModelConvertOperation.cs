@@ -1,0 +1,256 @@
+using Slfx77.Multitool.Core.Models.Sources;
+using Slfx77.Multitool.Core.Operations;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Executes shared model planning, serial reads/writes, memory admission and streaming result reporting.</summary>
+/// <remarks>Callers retain existing source and companion leases through completion. Any returned unretired handles
+/// keep that requirement active until their caller resolves disposal. Successful outputs are never rolled back.
+/// One instance rejects concurrent execution; GUI and CLI register the same operation implementation.</remarks>
+public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertRequest, ModelConvertResult>
+{
+    private readonly ModelOutputPlanner _planner;
+    private readonly ModelWriterRegistry _writers;
+    private readonly ModelMemoryGate _memory;
+    private readonly TimeProvider _timeProvider;
+    private int _running;
+
+    /// <summary>Composes the existing registries, complete planner and explicit shared memory policy.</summary>
+    /// <param name="planner">The shared path/probe/preflight implementation.</param>
+    /// <param name="writers">The same writer registry supplied to the planner.</param>
+    /// <param name="memory">The shared gate with a real platform observation provider.</param>
+    /// <param name="timeProvider">Optional monotonic elapsed-time source.</param>
+    public ModelConvertOperation(ModelOutputPlanner planner, ModelWriterRegistry writers, ModelMemoryGate memory,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(planner);
+        ArgumentNullException.ThrowIfNull(writers);
+        ArgumentNullException.ThrowIfNull(memory);
+        if (!ReferenceEquals(planner.WriterRegistry, writers))
+            throw new ArgumentException("Model planning and execution must use the same writer registry.", nameof(writers));
+        _planner = planner; _writers = writers; _memory = memory; _timeProvider = timeProvider ?? TimeProvider.System;
+    }
+
+    /// <summary>Plans before conversion and returns all per-item outcomes after execution and retirement.</summary>
+    /// <param name="request">The existing source snapshot and exact adapter dependencies.</param>
+    /// <param name="cancellationToken">Cancels planning or item work independently of navigation.</param>
+    /// <returns>Compact terminal accounting, including committed outputs from canceled or partially failed runs.</returns>
+    /// <remarks>Cancellation during planning propagates before any conversion. After planning it becomes terminal
+    /// accounting. A requested report is finalized using an independent lifetime after item cancellation so partial
+    /// outcomes can still be published; report failures remain separate from model outputs.</remarks>
+    /// <exception cref="InvalidOperationException">This operation instance already has a running batch.</exception>
+    public Task<ModelConvertResult> ExecuteAsync(ModelConvertRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
+            throw new InvalidOperationException("This model conversion operation already has an active batch.");
+        return Task.Run(async () =>
+        {
+            try { return await ExecuteCoreAsync(request, cancellationToken).ConfigureAwait(false); }
+            finally { Volatile.Write(ref _running, 0); }
+        }, CancellationToken.None);
+    }
+
+    /// <summary>Owns one optional report publication while allowing model work to survive report IO failures.</summary>
+    private async Task<ModelConvertResult> ExecuteCoreAsync(ModelConvertRequest request, CancellationToken cancellationToken)
+    {
+        var plan = await _planner.PlanAsync(request.Output, cancellationToken).ConfigureAwait(false);
+        var state = new ModelConvertRunState(plan);
+        var started = _timeProvider.GetTimestamp();
+        string? reportPath = null;
+        if (plan.Report is { } reportPlan)
+        {
+            try
+            {
+                reportPath = await reportPlan.PublishAsync(async (stream, _) =>
+                {
+                    await using var report = new ModelConvertReportWriter(stream, plan);
+                    await RunItemsAsync(request, plan, state, report, cancellationToken).ConfigureAwait(false);
+                    if (state.ReportFailure is not null) throw new IOException(state.ReportFailure);
+                    await report.CompleteAsync(CreateResult(plan, state, started, null)).ConfigureAwait(false);
+                }, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception error) when (IsItemFailure(error)) { state.ReportFailure ??= Bound(error.Message); }
+        }
+        if (!state.Started)
+            await RunItemsAsync(request, plan, state, null, cancellationToken).ConfigureAwait(false);
+        return CreateResult(plan, state, started, reportPath);
+    }
+
+    /// <summary>Executes at most one document at a time and flushes detailed rows before releasing each result.</summary>
+    private async Task RunItemsAsync(ModelConvertRequest request, ModelOutputPlan plan, ModelConvertRunState state,
+        ModelConvertReportWriter? report, CancellationToken cancellationToken)
+    {
+        state.Started = true;
+        foreach (var item in plan.Items)
+        {
+            state.Canceled |= cancellationToken.IsCancellationRequested;
+            ModelConversionDetail detail;
+            if (item.Outcome is { } terminal)
+                detail = new(new ModelConversionItemResult(item, terminal, item.Reason));
+            else if (!plan.CanExecute)
+                detail = new(new ModelConversionItemResult(item, ModelItemOutcome.NotAttempted, "Global model planning failed."));
+            else if (state.Canceled)
+                detail = new(new ModelConversionItemResult(item, ModelItemOutcome.Canceled, "Conversion canceled before this item."));
+            else if (state.MemoryStopped || state.RetirementStopped)
+                detail = new(new ModelConversionItemResult(item, ModelItemOutcome.NotAttempted,
+                    state.MemoryStopped ? "Memory admission or observation stopped the batch." : "A previous item's resources did not retire."));
+            else
+                detail = await RunItemAsync(request, plan, item, state, cancellationToken).ConfigureAwait(false);
+            state.Items.Add(detail.Result);
+            if (report is not null && state.ReportFailure is null)
+            {
+                try { await report.WriteItemAsync(detail).ConfigureAwait(false); }
+                catch (Exception error) when (IsItemFailure(error)) { state.ReportFailure = Bound(error.Message); }
+            }
+            try { request.Progress?.Report(detail.Result); }
+            catch (Exception error) when (IsItemFailure(error)) { state.ObserverFailure ??= Bound(error.Message); }
+        }
+        state.Canceled |= cancellationToken.IsCancellationRequested;
+    }
+
+    /// <summary>Applies memory policy around the full read/write/retirement boundary and preserves late committed results.</summary>
+    private async Task<ModelConversionDetail> RunItemAsync(ModelConvertRequest request, ModelOutputPlan plan,
+        ModelOutputItem item, ModelConvertRunState state, CancellationToken cancellationToken)
+    {
+        var started = _timeProvider.GetTimestamp();
+        ModelMemoryEstimate estimate;
+        try
+        {
+            // A destination can appear after the probe. Recheck before cache creation or a full source read.
+            if (!plan.Request.Options.Overwrite && File.Exists(item.OutputPath))
+                return new(new ModelConversionItemResult(item, ModelItemOutcome.Skipped, "appeared during run"));
+            estimate = request.EstimateMemory(item.Input) ?? throw new InvalidDataException("The adapter returned no memory estimate.");
+            if (item.Input.Source.Length is { } length && estimate.SourceBytes < length)
+                throw new InvalidDataException("The model memory estimate is smaller than the declared source length.");
+        }
+        catch (Exception error) when (IsItemFailure(error))
+        {
+            return new(new ModelConversionItemResult(item, ModelItemOutcome.Failed, error.Message));
+        }
+        var run = await _memory.RunAsync(estimate,
+            token => ConvertItemAsync(request, plan, item, state, token), cancellationToken).ConfigureAwait(false);
+        state.Canceled |= run.Canceled;
+        state.MemoryStopped |= run.MemoryPressure || run.Failure is not null && !run.Canceled;
+        var detail = run.Result;
+        if (detail is null)
+        {
+            var outcome = run.Canceled ? ModelItemOutcome.Canceled : !run.Admitted && run.MemoryPressure
+                ? ModelItemOutcome.NotAttempted : ModelItemOutcome.Failed;
+            detail = new(new ModelConversionItemResult(item, outcome,
+                run.Failure?.Message ?? (run.MemoryPressure ? "Memory policy stopped this item." : "Conversion returned no result.")));
+        }
+        var result = detail.Result;
+        if (run.Admitted && run.MemoryPressure && result.Outcome is not (ModelItemOutcome.Converted or ModelItemOutcome.Skipped))
+            result = Copy(result, ModelItemOutcome.Failed, "Memory watchdog stopped this item.");
+        else if (run.Failure is not null && result.Outcome is ModelItemOutcome.Converted or ModelItemOutcome.Skipped)
+        {
+            // The writer may already have committed while a monitor or cancellation callback failed.
+            result = Copy(result, result.Outcome, result.Reason, Combine(result.CleanupFailure, run.Failure.Message));
+            state.RetirementStopped = true;
+        }
+        state.RetirementStopped |= result.CleanupFailure is not null;
+        result = new ModelConversionItemResult(item, result.Outcome, result.Reason, result.BytesWritten,
+            result.Coverage, result.Fidelity, run.Usage, _timeProvider.GetElapsedTime(started), result.CleanupFailure,
+            result.UnretiredInput, result.UnretiredCache);
+        return detail with { Result = result };
+    }
+
+    /// <summary>Reads one source into one document, invokes one writer, then drains input and per-item cache ownership.</summary>
+    private async Task<ModelConversionDetail> ConvertItemAsync(ModelConvertRequest request, ModelOutputPlan plan,
+        ModelOutputItem item, ModelConvertRunState state, CancellationToken cancellationToken)
+    {
+        Stream? input = null;
+        IModelReadCacheScope? cache = null;
+        ModelSourceCoverage? coverage = null;
+        ModelFidelityReport? fidelity = null;
+        ModelWriteResult? written = null;
+        Exception? failure = null;
+        string? cleanupFailure = null;
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!plan.Request.Options.Overwrite && File.Exists(item.OutputPath))
+                return new ModelConversionDetail(new ModelConversionItemResult(item, ModelItemOutcome.Skipped, "appeared during run"));
+            RemoveObservedStages(item, plan.Request.Options.Overwrite, cancellationToken);
+            cache = request.CreateCache(item.Input) ?? throw new InvalidDataException("The adapter returned no per-item cache scope.");
+            if (!state.TryAcquireCache(cache))
+            {
+                cache = null;
+                throw new InvalidDataException("The adapter reused a model cache scope from another item.");
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            input = await item.Input.Source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
+            var context = new ModelReadContext(item.Input.Source, input, cache, request.NativeDetail,
+                request.AppOptions, request.CompanionResolver);
+            var read = item.Selection!.Reader!.Read(item.Input.Source, context, cancellationToken)
+                ?? throw new InvalidDataException("The model reader returned no document.");
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!read.Coverage.Source.Equals(item.Input.Source.Reference))
+                throw new InvalidDataException("The model reader substituted the source coverage occurrence.");
+            coverage = read.Coverage;
+            SceneValidation.ValidateStructure(read.Document, cancellationToken);
+            var writePlan = _writers.Plan(read.Document, plan.Environment!, plan.Request.Options, cancellationToken);
+            fidelity = writePlan.Fidelity;
+            written = await _writers.WriteAsync(new ModelWriteRequest(writePlan, item.OutputPath!), cancellationToken).ConfigureAwait(false);
+            fidelity = written.Fidelity;
+        }
+        catch (Exception error) when (IsItemFailure(error)) { failure = error; }
+        finally
+        {
+            if (input is not null)
+            {
+                try { await input.DisposeAsync().ConfigureAwait(false); input = null; }
+                catch (Exception error) when (IsItemFailure(error)) { cleanupFailure = Bound(error.Message); }
+            }
+            if (cache is not null)
+            {
+                try { await cache.DisposeAsync().ConfigureAwait(false); cache = null; }
+                catch (Exception error) when (IsItemFailure(error)) { cleanupFailure = Combine(cleanupFailure, error.Message); }
+            }
+        }
+        var outcome = written?.Outcome ?? (failure is OperationCanceledException && cancellationToken.IsCancellationRequested
+            ? ModelItemOutcome.Canceled : failure is NotSupportedException ? ModelItemOutcome.Unsupported : ModelItemOutcome.Failed);
+        var result = new ModelConversionItemResult(item, outcome, written?.Reason ?? failure?.Message,
+            written?.BytesWritten ?? 0, coverage is null ? null : new ModelCoverageSummary(coverage),
+            fidelity is null ? null : new ModelFidelitySummary(fidelity), cleanupFailure: cleanupFailure,
+            unretiredInput: input, unretiredCache: cache);
+        return new ModelConversionDetail(result, coverage, fidelity);
+    }
+
+    /// <summary>Removes only observed exact staging matches when the user selected overwrite.</summary>
+    private static void RemoveObservedStages(ModelOutputItem item, bool overwrite, CancellationToken cancellationToken)
+    {
+        if (!overwrite || item.OutputPath is null) return;
+        var parent = Path.GetDirectoryName(item.OutputPath);
+        var name = Path.GetFileName(item.OutputPath);
+        foreach (var stage in item.OrphanedStages)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!ModelPathPolicy.Comparer.Equals(Path.GetDirectoryName(stage), parent) ||
+                !ModelOutputPlanner.TryStageOutputName(Path.GetFileName(stage), out var outputName) ||
+                !ModelPathPolicy.Comparer.Equals(outputName, name))
+                throw new InvalidDataException("An observed model staging file no longer matches its planned output.");
+            File.Delete(stage);
+        }
+    }
+
+    /// <summary>Copies compact accounting while preserving already committed bytes and outstanding ownership.</summary>
+    private static ModelConversionItemResult Copy(ModelConversionItemResult result, ModelItemOutcome outcome,
+        string? reason, string? cleanupFailure = null) => new(result.Item, outcome, reason, result.BytesWritten,
+        result.Coverage, result.Fidelity, result.Memory, result.Elapsed, cleanupFailure ?? result.CleanupFailure,
+        result.UnretiredInput, result.UnretiredCache);
+
+    /// <summary>Builds the terminal result without copying detailed tables or decoded model content.</summary>
+    private ModelConvertResult CreateResult(ModelOutputPlan plan, ModelConvertRunState state, long started, string? reportPath) =>
+        new(plan, state.Items, state.Canceled, state.MemoryStopped, _timeProvider.GetElapsedTime(started),
+            reportPath, state.ReportFailure, state.ObserverFailure);
+
+    /// <summary>Combines bounded failure text without retaining exception graphs across batch items.</summary>
+    private static string Combine(string? first, string second) => Bound(first is null ? second : first + "; " + second);
+    /// <summary>Retains a bounded actionable prefix of application or OS diagnostics.</summary>
+    private static string Bound(string message) => message.Length <= 2048 ? message : message[..2048] + " [truncated]";
+    /// <summary>Allows ordinary per-item failures while propagating process-corrupting or memory-exhaustion faults.</summary>
+    private static bool IsItemFailure(Exception error) => error is not (OutOfMemoryException or StackOverflowException or AccessViolationException);
+}

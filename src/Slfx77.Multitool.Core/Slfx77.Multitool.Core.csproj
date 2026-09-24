@@ -5,6 +5,7 @@
     <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Slfx77.Multitool.Core.Tests" />
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>

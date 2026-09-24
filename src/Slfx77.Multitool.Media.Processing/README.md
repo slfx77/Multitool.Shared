@@ -42,3 +42,26 @@ directory acceptance, a minimum version, and a metadata profile. The bounded
 version cache records file identity and applicable installation-directory evidence.
 Version metadata is preliminary admission; an external writer must still verify
 the tool's actual runtime version and its output. No executable is bundled here.
+
+The model batch executor in Core uses `Models.ModelProcessMemoryObserver.CreateGate()`
+from this assembly for real observations. It reuses `ProcessMemorySnapshot.Capture`
+for the current application process; it does not create another OS-memory reader.
+The gate admits each item at `max(4 GiB, 8 * sourceBytes + companionBytes + 2 GiB)`,
+polls every five seconds for up to one minute, and cancels running work below
+2 GiB available. Applications declare source lengths and companion allowances
+with provenance; an unknown length is not implicitly zero. External writers
+still apply their own process/job limits in addition to this application gate.
+
+`Core.Models.Export.ModelConvertOperation` takes the planner, its exact writer
+registry and this gate. Its `ModelConvertRequest` borrows existing source leases
+and a companion resolver, and accepts factories for fresh per-item cache scopes
+and explained memory estimates. Callers retain every source owner through the
+returned task and any explicitly returned unretired handles. A failed disposal
+stops later items and returns the failed stream/cache handle without retrying it.
+
+The executor retains compact per-item totals and streams full source coverage,
+writer fidelity and memory evidence into an optional JSON report. It never
+retains the completed model in the batch result. Model outputs survive individual
+failures and cancellation. Report publication never overwrites an existing file;
+a canceled run can still publish its partial accounting after decoder retirement.
+A report failure is explicit and does not discard successful model conversions.

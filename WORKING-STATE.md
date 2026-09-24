@@ -25,7 +25,28 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: model batch destination and report planning
+## Current implementation: serial model execution and memory admission
+
+Canonical Shared `Core/Models/Export` now contains `ModelConvertOperation`, its
+request/compact result contracts, streamed report writer, and `ModelMemoryGate`
+with explained estimates and observed usage. `Media.Processing/Models` supplies
+`ModelProcessMemoryObserver`, reusing the existing OS/process observations.
+Focused executor, report, memory-policy and platform-adapter tests are in
+`Core.Tests/Models/Export`. Core.Tests now has internal access for these checks.
+This implementation is awaiting its first committed-source build and test run.
+
+The executor preserves existing skips before full reads, uses one fresh cache
+and document at a time, reports individual failures, returns failed retirement
+handles, and stops later work when memory or cleanup fails. Detailed coverage and
+fidelity stream into the optional report instead of accumulating in batch results.
+Windows/Linux/macOS execution and real writer/consumer fidelity are separate gates.
+
+Next acceptance step: scoped Release build and executor/report/memory tests.
+Next implementation: model inspection and user-facing result formatting, then the
+independent GLB writer and real consumer wiring. Bethesda owns Blender. AWE and
+all other consumer pins remain unchanged.
+
+## Previous checkpoint: model batch destination and report planning
 
 Canonical Shared `Core/Models/Export` now contains `ModelInputExpansion`,
 `ModelInputItem`/`ModelInputOrigin`, `ModelOutputRequest`/`Item`/`Plan`/`Planner`,

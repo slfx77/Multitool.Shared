@@ -1,0 +1,335 @@
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+
+namespace Slfx77.Multitool.Core.Tests;
+
+/// <summary>Exercises exact memory policy and retired action accounting using synthetic counters and manually advanced timers.</summary>
+public sealed class ModelMemoryGateTests
+{
+    private const long GiB = 1024L * 1024 * 1024;
+
+    /// <summary>The estimate retains its evidence and never lowers the fixed admission floor.</summary>
+    [Fact]
+    public void EstimateUsesCheckedSourceExpansionAndMandatoryReserve()
+    {
+        var small = new ModelMemoryEstimate(0, 0, "Empty synthetic source with no companions.");
+        var large = new ModelMemoryEstimate(GiB, GiB / 4, "Known source length and NIF companion allowance.");
+        Assert.Equal(4 * GiB, small.RequiredAvailableBytes);
+        Assert.Equal(10 * GiB + GiB / 4, large.RequiredAvailableBytes);
+        Assert.Equal(GiB, large.SourceBytes);
+        Assert.Equal(GiB / 4, large.CompanionBytes);
+        Assert.Contains("NIF", large.Evidence, StringComparison.Ordinal);
+        Assert.Throws<OverflowException>(() => new ModelMemoryEstimate(long.MaxValue, 0, "Overflow."));
+        Assert.Throws<OverflowException>(() => new ModelMemoryEstimate(0, long.MaxValue, "Overflow."));
+    }
+
+    /// <summary>Invalid evidence and negative counters cannot silently become permissive admission estimates.</summary>
+    [Fact]
+    public void InvalidEstimatesAndObservationsRejectAtConstruction()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryEstimate(-1, 0, "Negative source."));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryEstimate(0, -1, "Negative companion."));
+        Assert.Throws<ArgumentException>(() => new ModelMemoryEstimate(0, 0, " "));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryEstimate(0, 0, new string('x', 4097)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemorySample(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemorySample(0, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemorySample(0, 0, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryUsage(Estimate(), 0, 0, -1, TimeSpan.Zero));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryUsage(Estimate(), 0, 0, 0, TimeSpan.FromTicks(-1)));
+    }
+
+    /// <summary>Persistently low availability prevents the action, polls for one minute and reports pressure rather than fabricated failure.</summary>
+    [Fact]
+    public async Task AdmissionTimesOutAfterTwelveFiveSecondWaits()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var captures = 0;
+        var executions = 0;
+        var gate = new ModelMemoryGate(() =>
+        {
+            Interlocked.Increment(ref captures);
+            return new ModelMemorySample(3 * GiB);
+        }, clock);
+        var run = gate.RunAsync(Estimate(), _ =>
+        {
+            executions++;
+            return Task.FromResult("unexpected");
+        }, TestContext.Current.CancellationToken);
+        for (var index = 0; index < 12; index++)
+        {
+            await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+            clock.Advance(TimeSpan.FromSeconds(5));
+        }
+        var result = await run;
+        Assert.False(result.Admitted);
+        Assert.False(result.Canceled);
+        Assert.True(result.MemoryPressure);
+        Assert.Null(result.Failure);
+        Assert.Null(result.Result);
+        Assert.Equal(0, executions);
+        Assert.Equal(13, captures);
+        Assert.Equal(TimeSpan.FromSeconds(60), result.Usage.AdmissionWait);
+        Assert.Equal(3 * GiB, result.Usage.MinimumAvailableBytes);
+    }
+
+    /// <summary>Recovered availability admits exactly one action without losing low-water evidence from the wait.</summary>
+    [Fact]
+    public async Task AdmissionRecoversAtTheNextPoll()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var available = 3 * GiB;
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(Interlocked.Read(ref available)), clock);
+        var run = gate.RunAsync(Estimate(), _ => Task.FromResult("converted"), TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Interlocked.Exchange(ref available, 4 * GiB);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var result = await run;
+        Assert.True(result.Admitted);
+        Assert.Equal("converted", result.Result);
+        Assert.Null(result.Failure);
+        Assert.False(result.MemoryPressure);
+        Assert.Equal(TimeSpan.FromSeconds(5), result.Usage.AdmissionWait);
+        Assert.Equal(3 * GiB, result.Usage.MinimumAvailableBytes);
+        Assert.Null(result.Usage.PeakPrivateBytes);
+        Assert.Null(result.Usage.PeakWorkingSetBytes);
+    }
+
+    /// <summary>A pre-canceled caller neither samples memory nor invokes application work.</summary>
+    [Fact]
+    public async Task PreCanceledRunDoesNotObserveOrExecute()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var gate = new ModelMemoryGate(() => throw new InvalidOperationException("Observer must not run."));
+        var result = await gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Action must not run."), cancellation.Token);
+        Assert.True(result.Canceled);
+        Assert.False(result.Admitted);
+        Assert.Null(result.Failure);
+        Assert.Null(result.Usage.MinimumAvailableBytes);
+    }
+
+    /// <summary>A missing mandatory physical counter prevents admission and preserves its actual diagnostic.</summary>
+    [Fact]
+    public async Task AdmissionObservationFailurePreventsTheAction()
+    {
+        var failure = new IOException("Operating-system observation unavailable.");
+        var gate = new ModelMemoryGate(() => throw failure);
+        var result = await gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Action must not run."),
+            TestContext.Current.CancellationToken);
+        Assert.Same(failure, result.Failure);
+        Assert.False(result.Admitted);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Usage.MinimumAvailableBytes);
+    }
+
+    /// <summary>A running item crossing the 2 GiB reserve receives cancellation and reports pressure for the batch stop decision.</summary>
+    [Fact]
+    public async Task WatchdogCancelsRunningWorkBelowReserve()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var available = 8 * GiB;
+        var started = Signal();
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(Interlocked.Read(ref available)), clock);
+        var run = gate.RunAsync<string>(Estimate(), async token =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return "unreachable";
+        }, TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Interlocked.Exchange(ref available, GiB);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var result = await run;
+        Assert.True(result.Admitted);
+        Assert.True(result.MemoryPressure);
+        Assert.False(result.Canceled);
+        Assert.Null(result.Result);
+        Assert.Null(result.Failure);
+        Assert.Equal(GiB, result.Usage.MinimumAvailableBytes);
+    }
+
+    /// <summary>Loss of the physical-memory observer cancels an active action and retains that failure independently of pressure.</summary>
+    [Fact]
+    public async Task MonitorObservationFailureCancelsTheAction()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var fail = 0;
+        var failure = new IOException("Counter disappeared.");
+        var started = Signal();
+        var gate = new ModelMemoryGate(() => Volatile.Read(ref fail) == 0 ? new ModelMemorySample(8 * GiB) : throw failure, clock);
+        var run = gate.RunAsync<string>(Estimate(), async token =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return "unreachable";
+        }, TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Volatile.Write(ref fail, 1);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var result = await run;
+        Assert.Same(failure, result.Failure);
+        Assert.True(result.Admitted);
+        Assert.False(result.MemoryPressure);
+        Assert.False(result.Canceled);
+    }
+
+    /// <summary>Sampled peaks retain unavailable counters as unknown and do not impose the admission threshold during active work.</summary>
+    [Fact]
+    public async Task UsageCollectsIndependentProcessPeaksAndPhysicalMinimum()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var sample = new ModelMemorySample(8 * GiB, 100, 200);
+        var finish = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
+        var run = gate.RunAsync(Estimate(), _ => finish.Task, TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Volatile.Write(ref sample, new ModelMemorySample(3 * GiB, 300, 150));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        finish.TrySetResult("done");
+        var result = await run;
+        Assert.Equal("done", result.Result);
+        Assert.False(result.MemoryPressure);
+        Assert.Equal(300, result.Usage.PeakPrivateBytes);
+        Assert.Equal(200, result.Usage.PeakWorkingSetBytes);
+        Assert.Equal(3 * GiB, result.Usage.MinimumAvailableBytes);
+    }
+
+    /// <summary>The gate keeps a committed return value and waits for in-flight token callbacks before ending a canceled run.</summary>
+    [Fact]
+    public async Task CancellationDrainsCallbacksAndPreservesReturnedPublication()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var callbackEntered = Signal();
+        using var callbackReleased = new ManualResetEventSlim();
+        var actionRegistered = Signal();
+        var finishAction = Signal();
+        var actionReturned = Signal();
+        var testCancellation = TestContext.Current.CancellationToken;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(8 * GiB), clock);
+        var run = gate.RunAsync(Estimate(), async token =>
+        {
+            using var registration = token.Register(() =>
+            {
+                callbackEntered.TrySetResult();
+                callbackReleased.Wait(testCancellation);
+            });
+            actionRegistered.TrySetResult();
+            await finishAction.Task.WaitAsync(testCancellation);
+            actionReturned.TrySetResult();
+            return "committed";
+        }, cancellation.Token);
+        try
+        {
+            await actionRegistered.Task.WaitAsync(TestContext.Current.CancellationToken);
+            await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+            await cancellation.CancelAsync();
+            await callbackEntered.Task.WaitAsync(TestContext.Current.CancellationToken);
+            finishAction.TrySetResult();
+            await actionReturned.Task.WaitAsync(TestContext.Current.CancellationToken);
+            Assert.False(run.IsCompleted);
+        }
+        finally
+        {
+            finishAction.TrySetResult();
+            callbackReleased.Set();
+        }
+        var result = await run;
+        Assert.Equal("committed", result.Result);
+        Assert.True(result.Canceled);
+        Assert.True(result.Admitted);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Failure);
+    }
+
+    /// <summary>A reserve drop between admission and the immediate execution sample cancels before the action opens its input.</summary>
+    [Fact]
+    public async Task ImmediateReserveDropPreventsAdmittedAction()
+    {
+        var captures = 0;
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(Interlocked.Increment(ref captures) == 1 ? 8 * GiB : GiB));
+        var result = await gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must remain unopened."),
+            TestContext.Current.CancellationToken);
+        Assert.True(result.Admitted);
+        Assert.True(result.MemoryPressure);
+        Assert.Null(result.Result);
+        Assert.Null(result.Failure);
+        Assert.Equal(2, captures);
+    }
+
+    /// <summary>A writer that finishes its commit while pressure cancellation arrives keeps its successful returned publication.</summary>
+    [Fact]
+    public async Task PressurePreservesReturnedPublication()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var available = 8 * GiB;
+        var started = Signal();
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(Interlocked.Read(ref available)), clock);
+        var run = gate.RunAsync(Estimate(), async token =>
+        {
+            started.TrySetResult();
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            return "committed";
+        }, TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Interlocked.Exchange(ref available, GiB);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var result = await run;
+        Assert.Equal("committed", result.Result);
+        Assert.True(result.MemoryPressure);
+        Assert.Null(result.Failure);
+    }
+
+    /// <summary>Exceptions from owned token callbacks are observed after those callbacks drain, alongside a returned action result.</summary>
+    [Fact]
+    public async Task CancellationCallbackFailureIsRetained()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var registered = Signal();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(8 * GiB), clock);
+        var run = gate.RunAsync(Estimate(), async token =>
+        {
+            var wait = Task.Delay(Timeout.InfiniteTimeSpan, token);
+            using var registration = token.Register(() => throw new IOException("Callback failure."));
+            registered.TrySetResult();
+            try { await wait; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            return "committed";
+        }, cancellation.Token);
+        await registered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var result = await run;
+        Assert.Equal("committed", result.Result);
+        Assert.True(result.Canceled);
+        Assert.Contains(Assert.IsType<AggregateException>(result.Failure).InnerExceptions,
+            error => error is IOException { Message: "Callback failure." });
+    }
+
+    /// <summary>Independent attempts do not inherit earlier pressure or failure observations.</summary>
+    [Fact]
+    public async Task LaterRunDoesNotInheritPriorObservationFailure()
+    {
+        var failed = true;
+        var gate = new ModelMemoryGate(() => failed ? throw new IOException("Transient observation failure.") : new ModelMemorySample(8 * GiB));
+        var first = await gate.RunAsync(Estimate(), _ => Task.FromResult(1), TestContext.Current.CancellationToken);
+        failed = false;
+        var second = await gate.RunAsync(Estimate(), _ => Task.FromResult(2), TestContext.Current.CancellationToken);
+        Assert.IsType<IOException>(first.Failure);
+        Assert.Equal(2, second.Result);
+        Assert.Null(second.Failure);
+        Assert.True(second.Admitted);
+        Assert.False(second.MemoryPressure);
+    }
+
+    /// <summary>Supplies a small, documented synthetic estimate with the fixed 4 GiB admission floor.</summary>
+    private static ModelMemoryEstimate Estimate() => new(16, 0, "Synthetic source; no companion allocations.");
+
+    /// <summary>Creates a continuation-safe lifecycle marker for asynchronous ownership assertions.</summary>
+    private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+}

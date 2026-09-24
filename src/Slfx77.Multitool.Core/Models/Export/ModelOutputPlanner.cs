@@ -13,6 +13,9 @@ public sealed class ModelOutputPlanner
     private readonly ModelWriterRegistry _writers;
     private readonly TimeProvider _timeProvider;
 
+    /// <summary>The exact implementations whose environments are returned by preflight.</summary>
+    internal ModelWriterRegistry WriterRegistry => _writers;
+
     /// <summary>Composes the existing explicit reader/writer registries and an optional report clock.</summary>
     /// <param name="readers">Application reader registrations; no reader is discovered implicitly.</param>
     /// <param name="writers">Implemented writer registrations used for dependency preflight.</param>

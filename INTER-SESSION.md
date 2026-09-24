@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `9534150`: transmission/source-blend implementation `3fd5b90`, Media/Core verified at `1154f77`, Blender at `d75e952`, native portable admission tests at `9534150`. 433 Media + 135 Core + 282 Blender + 78 native + 4 Python checks pass. Actual rendering/consumer gates remain open; application pins unchanged. All jobs terminal; serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared implementation `63a5447`; AWE main-folder branch `migration/foundation-pin` at `fc06637`, exact Shared pin `63a5447`. Direct ASE source reader and shared mesh info/convert wired. Portable and Windows Release pass; 104 focused checks pass, 10 corpus checks skip. Built CLI JSON/GLB/skip smoke passes at `ab66d08`; lossless/rendered and GUI adoption gates remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,31 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct-reader checkpoint: `fc0663760484bd4724b759b3128362b5225d559e`.**
+  Main folder `C:/dev/Multitool/AweMultitool`, existing `migration/foundation-pin`
+  branch; initial source `36d0c2d`, locked project adoption `ab66d08`, exact Shared
+  pin `63a54472e1a8c7804ce338531fa92081cc946435`. The strict ASE 200 reader builds
+  Shared ModelDocument directly without legacy welding, with independent original
+  tag coverage, retained geometry/frame/native data, bounded encoded companions,
+  exact source provenance and explicit missing/ambiguous textures. Thin mesh info
+  and mesh convert commands invoke Shared operations and the GLB/Blender writers.
+  Physical units remain unresolved: info can retain Unknown; conversion requires
+  an explicit source-meters-per-unit assumption, separate from writer scale. The
+  canonical design unit row and AWE scope doc record this boundary. Existing mesh
+  and ase commands stay. Portable/Windows Release pass at fc06637 with 26/23 emitted
+  warnings, zero errors and no changed-file diagnostic. 104 scoped checks pass;
+  ten private-corpus checks skip. Built CLI smoke at ab66d08 passes JSON, GLB and
+  unchanged-hash existing-output skip; direct accessor/matrix readback confirms
+  the coordinate transform. GLB reports eight dropped rows: lossless/rendered
+  parity remains open, as do donors, OMT, game-wide textures, richer fidelity and
+  GUI operation adoption. Blender is discovered, never launched by this info
+  smoke; owner-run Blender gates remain open. Your BMT source/index/branch/pin
+  and peer edits are untouched. No Shared runtime API change, public operation,
+  backup or payload copy. All jobs terminal, serial/isolated/one node/default
+  4 GiB. Exact receipts and next implementation are in WORKING-STATE. No peer
+  action requested for this application-owned slice.
+
 
 - **Transmission checkpoint released: `9534150c60f9d04a1438be67ad7251479a488e5e`.**
   Implementation `3fd5b90` adds Core ordinary transmission factor/map, validation,

@@ -25,12 +25,67 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: transmission and source blend preparation
+## Current implementation: AWE direct ASE model workflow
+
+Main AWE folder `C:/dev/Multitool/AweMultitool`, existing branch
+`migration/foundation-pin`, contains source **36d0c2ddead3b4772070ba65c94e0a8382724248**
+and lock adoption **ab66d08**, with diagnostic cleanup **fc0663760484bd4724b759b3128362b5225d559e**
+and exact Shared pin **63a54472e1a8c7804ce338531fa92081cc946435**.
+Framework implementation remains authored in canonical Shared; the application
+submodule was advanced deliberately from the prior `90a83f0` pin. No other
+application branch, index or pin moved.
+
+New AWE `Core/Formats/Mesh/Sources` files implement direct ASE 200 reading, an
+independent original-tag census, bounded encoded companions, source provenance,
+explicit unit assumptions and composition over Shared model operations. Strict
+parsing is opt-in; the existing ASE/mesh conversion routes remain. Original
+points, corner identities, UVW, object/material order, empty nodes and accepted
+frame ticks/absolute targets survive without welding. `mesh info` and
+`mesh convert` use Shared registries, writers, memory gate and formatting.
+
+The new commands accept individual loose ASE files. No physical source scale is
+invented: inspection reports Unknown, conversion requires an explicit assumed
+meters-per-unit factor, and `--scale` remains an additional multiplier. Donors,
+OMT registration, full-game texture sources, richer materials and GUI/rendered
+parity remain outstanding. The [AWE workflow scope](../AweMultitool/docs/ase-shared-model-workflow.md)
+records supported boundaries and limits. Actual Blender and owner-run fidelity
+checks remain open.
+
+**Verified portable:** dependency restore and Release builds pass through the
+default 4 GiB gate. The exact lock update adds only Shared Processing/Blender
+project edges. Build01 at `ab66d08` emitted 93 warnings; cleanup `fc06637` passes
+Build02 with 26 existing emitted warnings and no changed-file diagnostic. Both
+scoped runs pass **104 checks**, with **10 explicit private-corpus skips** and
+zero failures. These are scoped results, not a full diagnostic or fixture census.
+
+The actual built CLI at `ab66d08` passes JSON inspection (`multitool.mesh-info/1`),
+GLB conversion and an existing-output skip with identical file hash. Direct GLB
+accessor/matrix readback shows original 100-unit coordinates beneath the expected
+0.01 meter/basis root. The writer reports eight dropped rows on that smoke;
+syntax and this coordinate check do not establish lossless or rendered parity.
+Blender 5.1.1 is located during pure inspection planning; it was not launched.
+
+Receipts under `TestOutput/archive-waveform-20260914/`: `AseWorkflowRestore01`,
+`AseWorkflowBuild01/02`, `AseWorkflowTests01/02`, `AseWorkflowSmoke01` (including
+binary hash and `glb-readback.json`). Windows Release compilation passes at
+`fc06637` as `AseWorkflowGuiBuild01`: 23 emitted warnings, zero errors and no
+changed-file diagnostics. Existing Win2D AnyCPU reference and unavailable NuGet
+vulnerability-metadata warnings remain visible; this is not a warning-free release
+claim. No new GUI interaction or publish is claimed. All jobs are terminal;
+execution was serial and isolated, with one node and the unchanged 4 GiB gate.
+
+Next implementation is AWE source fidelity and production integration: account
+for the GLB smoke's omitted rows, preserve donor/game texture resolution under
+leases, extend strict admission using actual supported assets, and connect the
+same operation to the model workflow. Those tasks remain part of the existing
+milestones and R1–R24 program, not a new plan. No public operation or backup ran.
+
+## Earlier checkpoint: transmission and source blend preparation
 
 Canonical Shared `main` contains implementation **3fd5b9089ea58237da5e3d3faae5c4a02c62e5de**,
 test disambiguation `1154f77`, SPDX correction `d75e952`, and native test alias repair
 **9534150c60f9d04a1438be67ad7251479a488e5e**. All framework edits are in this repository.
-AWE's source and Shared pin remain `e33e63a` / `90a83f0`; peer BMT source/index/pin
+AWE's source and Shared pin at this earlier checkpoint were `e33e63a` / `90a83f0`; peer BMT source/index/pin
 and its documentation/license edits are preserved.
 
 - Core adds `SceneMaterial.TransmissionFactor` and `TransmissionTexture`, including

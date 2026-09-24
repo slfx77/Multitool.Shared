@@ -4,9 +4,12 @@ September 23, 2026. This records an accepted addition to the existing six-milest
 completion program; it does not replace that program or complete any migration gate.
 
 The Bethesda session supplied the owner-approved [revision 3 design](design/model-document-design-20260923.md)
-with rulings R1â€“R24. This is an unchanged copy of its application design document,
+with rulings R1â€“R24. The original imported application design document had
 SHA-256 `aac9b38cc934398c83e19e07b9d5b54024ec2320f1437e54cf14bba1f5a55f5b`. Its cited worktrees, source counts and
 AWE "live checkout" are historical evidence, not current implementation locations.
+The foundation's ASE unit-table row now records an explicit caller assumption and
+an unresolved game-scale gate; the archived original hash above is not a hash of
+that later clarification.
 Current foundation source is canonical Shared `main` in
 `C:/dev/Multitool/Multitool.Shared`; AWE is in `C:/dev/Multitool/AweMultitool`.
 See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.

@@ -422,7 +422,8 @@ Three FFmpeg searches move onto the locator as each app adopts: BMT App/Helpers/
 | Van Buren B3D, Oblivion PSP RenderWare (bethesda, cut 4) | 1.0 | Assumed (weak) | RenderWare/Jefferson convention (recalled) | RE-7 |
 | NMT THPS3–PG (NMT session) | 0.0254 (1 inch) | Assumed (strong) | Inferred from an engine constant's name, `SUB_INCH_PRECISION = 16` in THUG render.h, cited at NMT Core/Formats/Mesh/Ps2Scene/Scene/Ps2SceneFile.cs:18; also ThawPs2ReplayVertexDecoder.cs:9, NgcColBspNode.cs:27. A name is not a measurement. | RE-15 |
 | NMT THPS PSX (NMT session) | 1/63, plus per-mesh divisors 2.25 and 36 as scale nodes | Assumed (divisors ReverseEngineered) | A bench seat of 28.444 units ≈ 0.45 m (NMT Core/Formats/Mesh/Conversion/MeshLevelPolicy.cs:25); divisors at NMT Core/Formats/Mesh/Psx/PsxMeshHeaderReader.cs:99, 141. The Blender-only 0.02 (NMT BlenderExporter/import_package.py:62, 71) retires. | RE-16 |
-| AWE ASE/OMT (foundation, cut 4) | Stated before registration | — | No unit evidence in AWE code (grep) | foundation |
+| AWE ASE (foundation, initial direct reader) | Explicit positive `source-meters-per-unit` read option; no default conversion factor | Assumed when explicitly supplied; Unknown for inspection without it | No verified physical-unit evidence in the existing adapter. `mesh convert` requires the explicit factor and records its assumption; writer `--scale` remains an additional output multiplier. This enables deliberate conversion, not a verified game-unit default or completed cut-4 parity. | foundation; physical-scale evidence outstanding |
+| AWE OMT (foundation, cut 4) | Stated before registration | — | Not registered by the initial direct ASE source workflow. Existing OMT workflows remain. | foundation |
 | BOS Xbox and PS2 | Not registered | — | Position scale is an undecoded shader constant (BMT Core/Formats/BrotherhoodOfSteel/BosXboxMesh.cs:5-6) | RE-8 |
 
 ### 4.2 Timing

@@ -15,7 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current main-folder checkpoint:** Shared `90a83f0` and AWE `e33e63a` with that
+**Current AWE model checkpoint:** main-folder branch `migration/foundation-pin`
+at `fc06637`, exact Shared submodule `63a5447`. The direct ASE reader and thin
+`mesh info` / `mesh convert` commands now invoke Shared operations and writers.
+Portable Release passes with no changed-file warnings; 104 selected checks pass
+and 10 private-corpus checks skip. The built CLI at preceding source `ab66d08`
+produces valid JSON and a GLB with the declared coordinate transform; an existing
+output is skipped without changing its hash. Original declaration retention and
+writer fidelity remain distinct: the small GLB smoke reports eight explicit
+dropped rows, so it is not a lossless or rendered-parity gate. Windows Release
+compilation also passes at `fc06637`; no new GUI adoption or interaction is claimed. Units require an
+explicit caller assumption until physical-scale evidence exists. Donors, OMT,
+game-wide texture sources, richer material/animation fidelity and platform/release
+checks remain outstanding. WORKING-STATE names the exact files and receipts.
+
+**Earlier main-folder checkpoint:** Shared `90a83f0` and AWE `e33e63a` with that
 exact submodule pin. Shared retains original texture payloads, polygon faces, point
 identities and typed attribute streams, with strict rejection before unsupported
 legacy consumption. The root ModelDocument rename is adopted in AWE; its separate

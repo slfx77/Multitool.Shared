@@ -3,6 +3,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Registers executable writers explicitly and checks their returned plans against the analyzed input.</summary>
 public sealed class ModelWriterRegistry
 {
+    /// <summary>The inclusive maximum number of explicitly registered writers.</summary>
+    public const int MaximumWriters = 256;
     private readonly Dictionary<string, IModelWriter> _byFormat = new(StringComparer.Ordinal);
 
     /// <summary>Snapshots a bounded writer set, rejecting duplicate or malformed invariant format IDs.</summary>
@@ -14,7 +16,7 @@ public sealed class ModelWriterRegistry
         var copy = new List<IModelWriter>();
         foreach (var writer in writers)
         {
-            if (writer is null || copy.Count == 256)
+            if (writer is null || copy.Count == MaximumWriters)
                 throw new ArgumentException("Writer registrations must be non-null and bounded.", nameof(writers));
             var format = writer.Format;
             ValidateFormat(format);

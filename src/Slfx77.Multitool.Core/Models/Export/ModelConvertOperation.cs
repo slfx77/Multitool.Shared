@@ -161,61 +161,33 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
     private async Task<ModelConversionDetail> ConvertItemAsync(ModelConvertRequest request, ModelOutputPlan plan,
         ModelOutputItem item, ModelConvertRunState state, CancellationToken cancellationToken)
     {
-        Stream? input = null;
-        IModelReadCacheScope? cache = null;
-        ModelSourceCoverage? coverage = null;
+        var lifetime = new ModelReadLifetime();
         ModelFidelityReport? fidelity = null;
         ModelWriteResult? written = null;
         Exception? failure = null;
-        string? cleanupFailure = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!plan.Request.Options.Overwrite && File.Exists(item.OutputPath))
                 return new ModelConversionDetail(new ModelConversionItemResult(item, ModelItemOutcome.Skipped, "appeared during run"));
             RemoveObservedStages(item, plan.Request.Options.Overwrite, cancellationToken);
-            cache = request.CreateCache(item.Input) ?? throw new InvalidDataException("The adapter returned no per-item cache scope.");
-            if (!state.TryAcquireCache(cache))
-            {
-                cache = null;
-                throw new InvalidDataException("The adapter reused a model cache scope from another item.");
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            input = await item.Input.Source.OpenReadAsync(cancellationToken).ConfigureAwait(false);
-            var context = new ModelReadContext(item.Input.Source, input, cache, request.NativeDetail,
-                request.AppOptions, request.CompanionResolver);
-            var read = item.Selection!.Reader!.Read(item.Input.Source, context, cancellationToken)
-                ?? throw new InvalidDataException("The model reader returned no document.");
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!read.Coverage.Source.Equals(item.Input.Source.Reference))
-                throw new InvalidDataException("The model reader substituted the source coverage occurrence.");
-            coverage = read.Coverage;
-            SceneValidation.ValidateStructure(read.Document, cancellationToken);
+            var read = await lifetime.ReadAsync(item.Input.Source, item.Selection!.Reader!,
+                () => request.CreateCache(item.Input), state.TryAcquireCache, request.NativeDetail,
+                request.AppOptions, request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken).ConfigureAwait(false);
             var writePlan = _writers.Plan(read.Document, plan.Environment!, plan.Request.Options, cancellationToken);
             fidelity = writePlan.Fidelity;
             written = await _writers.WriteAsync(new ModelWriteRequest(writePlan, item.OutputPath!), cancellationToken).ConfigureAwait(false);
             fidelity = written.Fidelity;
         }
         catch (Exception error) when (IsItemFailure(error)) { failure = error; }
-        finally
-        {
-            if (input is not null)
-            {
-                try { await input.DisposeAsync().ConfigureAwait(false); input = null; }
-                catch (Exception error) when (IsItemFailure(error)) { cleanupFailure = Bound(error.Message); }
-            }
-            if (cache is not null)
-            {
-                try { await cache.DisposeAsync().ConfigureAwait(false); cache = null; }
-                catch (Exception error) when (IsItemFailure(error)) { cleanupFailure = Combine(cleanupFailure, error.Message); }
-            }
-        }
+        finally { await lifetime.RetireAsync().ConfigureAwait(false); }
+        var coverage = lifetime.Coverage;
         var outcome = written?.Outcome ?? (failure is OperationCanceledException && cancellationToken.IsCancellationRequested
             ? ModelItemOutcome.Canceled : failure is NotSupportedException ? ModelItemOutcome.Unsupported : ModelItemOutcome.Failed);
         var result = new ModelConversionItemResult(item, outcome, written?.Reason ?? failure?.Message,
             written?.BytesWritten ?? 0, coverage is null ? null : new ModelCoverageSummary(coverage),
-            fidelity is null ? null : new ModelFidelitySummary(fidelity), cleanupFailure: cleanupFailure,
-            unretiredInput: input, unretiredCache: cache);
+            fidelity is null ? null : new ModelFidelitySummary(fidelity), cleanupFailure: lifetime.CleanupFailure,
+            unretiredInput: lifetime.UnretiredInput, unretiredCache: lifetime.UnretiredCache);
         return new ModelConversionDetail(result, coverage, fidelity);
     }
 

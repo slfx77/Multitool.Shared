@@ -10,6 +10,8 @@ internal sealed class ModelConversionTestReader : IModelSourceReader
 
     /// <summary>The same stable content identity used by the probe fixture.</summary>
     public string FormatId => _probe.FormatId;
+    /// <summary>Whether this fixture admits full inspection without image pixel decoding.</summary>
+    public bool SupportsInspectionWithoutPixelDecoding { get; set; }
     /// <summary>The ordered exact item/context pairs dispatched for full reading.</summary>
     internal List<(ModelSourceItem Item, ModelReadContext Context)> Reads { get; } = [];
     /// <summary>A callback that asserts ownership, substitutes model results or introduces an item-specific failure.</summary>

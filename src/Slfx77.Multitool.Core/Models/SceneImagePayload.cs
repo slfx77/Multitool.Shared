@@ -36,6 +36,10 @@ public sealed class SceneImagePayload
     /// <summary>The exact number of retained encoded bytes.</summary>
     public int ByteLength => _content.Length;
 
+    /// <summary>Provides a borrowed read-only view of the exact encoded bytes without allocating a copy.</summary>
+    /// <remarks>The view retains no parser or stream and must not be used to mutate the owned storage.</remarks>
+    public ReadOnlySpan<byte> Content => _content;
+
     /// <summary>The lowercase SHA-256 digest of the retained bytes, independent of the container label.</summary>
     public string Sha256 { get; }
 

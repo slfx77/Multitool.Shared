@@ -10,10 +10,12 @@ public sealed class ModelReadContext
     /// <param name="nativeDetail">The explicitly requested native byte retention level.</param>
     /// <param name="appOptions">Opaque application strings copied into a bounded immutable ordinal snapshot.</param>
     /// <param name="companionResolver">Borrowed resolver; null uses existing retained-source sibling/basename resolution.</param>
+    /// <param name="purpose">Conversion by default; inspection requires complete geometry and metadata without image pixel decoding.</param>
     /// <exception cref="ArgumentException">The input is unreadable, positioned past its start, or an option/detail is invalid.</exception>
     public ModelReadContext(ModelSourceItem item, Stream input, IModelReadCacheScope cacheScope,
         ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
-        IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null)
+        IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null,
+        ModelReadPurpose purpose = ModelReadPurpose.Conversion)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(input);
@@ -21,10 +23,12 @@ public sealed class ModelReadContext
         if (!input.CanRead || (input.CanSeek && input.Position != 0))
             throw new ArgumentException("The borrowed input must be readable at source start.", nameof(input));
         if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        if (!Enum.IsDefined(purpose)) throw new ArgumentOutOfRangeException(nameof(purpose));
         Item = item;
         Input = input;
         CacheScope = cacheScope;
         NativeDetail = nativeDetail;
+        Purpose = purpose;
         AppOptions = ModelOptionBag.Copy(appOptions);
         CompanionResolver = companionResolver ?? ResolveWithinSourceAsync;
     }
@@ -37,6 +41,8 @@ public sealed class ModelReadContext
     public IModelReadCacheScope CacheScope { get; }
     /// <summary>The native raw-byte retention policy.</summary>
     public ModelNativeDetail NativeDetail { get; }
+    /// <summary>The read's purpose; inspection retains full model semantics without decoding image pixels.</summary>
+    public ModelReadPurpose Purpose { get; }
     /// <summary>Immutable opaque application options, interpreted only by the application's reader.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }
     /// <summary>The borrowed resolver; all returned source owners stay retained by its caller.</summary>

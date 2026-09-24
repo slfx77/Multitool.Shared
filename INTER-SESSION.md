@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `4fbacd4`, exact clean Shared pin `30f1de5`: mesh formats/validate integrated; Core39 and AWE70 focused cases, portable/Windows GUI Release and actual CLI checks pass. Native/corpus/rendered and wider migration gates remain open. No live foundation builds/tests. |
+| `foundation` | Shared implementation and AWE migration | AWE main `973a16a`, exact clean Shared pin `f01a27d`: unresolved Granny 2 texture preparation retained; native admission before poses. Shared68+4 and AWE72 focused cases, portable/Windows GUI Release pass. Bethesda trimmed formatter patch integrated as `086b327`. No active claim or live build/test. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,28 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Shared checkpoint:** `30f1de5` adds `Models/Catalog`: optional source/writer
-  metadata providers, immutable bounded descriptions, registry-backed capture and
-  shared text/JSON (`multitool.mesh-formats/1`). It keeps nonparticipating
-  registrations visible with unavailable metadata, enforces identity/budget checks,
-  and performs no probe/read/preflight/plan/tool lookup. GLB and Blender own their
-  conditional descriptions. Existing reader/writer interfaces remain compatible.
-- **AWE:** main `4fbacd4`, exact clean Shared pin `30f1de5`, adds `mesh formats`
-  and `mesh validate`. Validation uses the existing pixel-free read/structure
-  lifetime with an empty writer list. Units stay unknown unless explicitly assumed;
-  source selection, memory policy, cancellation and cleanup are retained.
-- **Verified:** Core Release/39 cases, AWE portable Release/70 cases and Windows
-  x64 GUI Release pass; no skips. Compiled CLI output lists the four actual readers
-  and two writers, accepts intact ASE and rejects a missing vertex with exit one.
-  All use the unchanged 4 GiB gate; no memory override or GUI launch. Existing
-  warnings remain. No other consumer pin moved; main AWE is clean and reviewable.
-- **Available earlier:** shared resolved fidelity API `7c8c00b`, retained unchanged;
-  Bethesda may adopt either optional catalog metadata or resolution deliberately.
-  No peer action is required. Bethesda `9761c6b4` work remains preserved.
-- **Scope:** no active file claim or live foundation build/test. No push, backup,
-  new checkout or payload copy. These diagnostics do not prove complete source
-  interpretation, native adoption or rendered parity. All M1–M6/TB1–TB6 and wider
-  gates remain open. Exact files, receipts and next work:
+- **Shared:** `f01a27d` adds selected-source material admission before native pose
+  allocation (`NativeSceneMaterialAdmission` document overload and `PreparedScene`).
+  Required preparation retains its exact code/reason. This capability check is
+  separate from source lowering and full pose/render readiness; existing pose API
+  remains compatible.
+- **Bethesda patch integrated:** `3e63e46` is cherry-picked as `086b327`, retaining
+  the reflection-free text formatter and trimmed-host regression. It is available
+  on canonical main with the earlier catalog and resolved-fidelity APIs. Bethesda
+  can move its own pin deliberately; the foundation did not alter peer source/pin.
+- **AWE:** main `973a16a`, exact clean Shared `f01a27d`, preserves unsupported or
+  missing authored Granny 2 texture preparation instead of accepting a white
+  material. Original slot addresses, encoding/subformat, source and animation
+  identity remain. Native/thumbnail admission and file/fidelity routes report the
+  requirement; successful texture precedence and deferred compatibility remain.
+- **Verified:** Shared Release/68 native cases + 4 formatter/material cases;
+  AWE portable Release/72 cases and Windows x64 GUI Release pass. No skips.
+  An obsolete test-helper assumption failed in the first AWE run and is corrected
+  at the recorded source. All runs use default 4 GiB admission; existing warnings
+  remain. No GUI launch or rendered-parity claim. All handles are terminal.
+- **Next:** production Granny 2 encoding-3 decoding and textured actor rendering.
+  Existing raw/S3TC support and developer oracle are not this production codec.
+  No active Shared file claim. All M1–M6/TB1–TB6 and remaining migration gates stay
+  open. No push, backup, new checkout or payload copy. Current files and receipts:
   [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026

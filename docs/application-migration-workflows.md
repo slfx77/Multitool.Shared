@@ -15,25 +15,23 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **4fbacd4**, exact clean Shared **30f1de5**, adds
-`mesh validate` using Shared's existing read/structure-validation lifetime without
-writers, and `mesh formats` using the new bounded registry-backed Shared catalog.
-Optional descriptions retain unavailable metadata explicitly; AWE declares only
-its four current original-source readers and Unknown physical units. Shared owns
-formatting and GLB/Blender conditional admission descriptions.
+**Current AWE source:** main **973a16a**, exact clean Shared **f01a27d**, retains
+unresolved authored Granny 2 textures through the original reader, preview,
+thumbnail admission and writer fidelity. Native preparation rejects the actual
+requirement before pose allocation; successful companions/codecs and untextured
+materials retain existing behavior. The compatibility browser remains explicit.
 
-**Verified integration:** Core Release/39 cases, AWE portable Release/70 cases and
-Windows x64 GUI Release pass, none skipped. Compiled CLI catalogs list four readers
-and two writers; intact ASE validation succeeds and malformed ASE validation fails
-with its missing-vertex error and exit one. Source, pin and application tree remain
-clean. No other consumer pin moved. Exact receipts and current files are in
-[WORKING-STATE](../WORKING-STATE.md).
+**Verified integration:** Shared Release/68 native cases and 4 formatter/material
+cases; AWE portable Release/72 focused cases and Windows x64 GUI Release pass,
+no skips. All runs use the default 4 GiB gate; no GUI launch. The first AWE run's obsolete render-ready test assertion was corrected
+at 973a16a; its successful rerun is recorded separately. Current files and exact
+receipts are in [WORKING-STATE](../WORKING-STATE.md).
 
-These commands do not prove complete source interpretation or rendered fidelity.
-Native Models/Levels integration, richer materials/animation, actual GUI/corpus and
-release gates remain open, alongside remaining dump/package/census routes. The
-previous **97d2193 / 7c8c00b** checkpoint retains its resolved-fidelity evidence,
-and **bee6a72 / 575891b** retains its 204-case Granny/report evidence.
+Encoding-3 production decoding, textured actor rendering and wider native
+Models/Levels acceptance remain open. These admission changes do not supply the
+missing codec. The earlier **4fbacd4 / 30f1de5** catalog/validation commands,
+**97d2193 / 7c8c00b** resolved-fidelity work and **bee6a72 / 575891b** Granny/report
+checks remain preserved. No other application's pin moved.
 
 **Previous AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
 Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and

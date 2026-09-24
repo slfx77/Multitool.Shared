@@ -25,7 +25,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current verified increment: model validation and registered formats
+## Current verified increment: unresolved Granny 2 texture preparation
+
+AWE main **973a16a**, exact clean Shared pin **f01a27d**, retains an explicit
+material-preparation requirement when authored Granny 2 textures have neither a
+usable companion nor a successful decoder result. Truly untextured materials and
+successful external/codec/embedded precedence are preserved. Exact material and
+texture addresses, encoding/subformat, source identity and selected animation stay
+available. Preview and thumbnail admission report the requirement; file export
+rejects it. The existing deferred compatibility preview remains separate.
+
+Shared checks selected material requirements before native pose allocation and
+keeps unreferenced materials outside this capability check. This is not source
+lowering or proof that every source scene can be rendered. Shared **086b327** also
+integrates Bethesda's `3e63e46` trimmed-host text formatter fix without moving its
+consumer pin.
+
+**Verification:** Shared Release builds and **68/68** native material cases plus
+**4/4** formatter/material-preparation cases pass. AWE **973a16a / f01a27d** passes
+portable Release, **72/72** affected consumer cases and Windows x64 GUI Release.
+No cases are skipped: **144 focused cases total**. The first AWE test run at
+73d749c passed 71/72; 973a16a corrects its obsolete render-ready test assertion
+and the new S6618 warning. The rerun passes. Existing warnings remain; final scoped
+build counts are Native 19, Media 72, AWE portable 24 and GUI 13, not full warning
+inventories. No new warning was reported in the changed runtime files.
+
+Receipts under `TestOutput/archive-waveform-20260914/`:
+`Gr2PreparationNativeBuild01`, `Gr2PreparationNativeTests01`,
+`Gr2PreparationMediaBuild01`, `Gr2PreparationMediaTests01`,
+`Gr2PreparationAweBuild02`, `Gr2PreparationAweTests02`,
+`Gr2PreparationAweGuiBuild01`. First AWE Build01/Tests01 are retained as historical
+failure evidence. All builds used serial isolated compilation and default 4 GiB
+admission. All handles are terminal. No GUI launch, current corpus capture, public
+push or other consumer pin change occurred; main AWE and its pin are clean.
+
+**Files:** Shared `NativeSceneMaterialAdmission`, `PreparedScene`, inspection text
+formatter and focused tests; AWE Granny preparation/inspection helpers,
+`ModelPreviewPreparation`, `NativeGlbAdmission`, `NativeCapture` and focused tests.
+
+**Next runtime work:** implement bounded Granny 2 encoding-3 texture decoding.
+Production currently handles raw/S3TC only. The existing x86 Granny2Oracle and
+locally supplied LCP runtime expose a reference decoder; they are not production
+codec integration. Granny 1 BIKi requires a complete container and cannot be fed
+this headerless stream unchanged. Use independently checked opaque/alpha/mip
+outputs, then validate actual textured actor rendering. No fresh corpus/rendered
+claim is made here. All wider M1–M6/TB1–TB6 work remains open.
+
+## Previous verified increment: model validation and registered formats
 
 AWE main **4fbacd4**, exact clean Shared pin **30f1de5**, adds the accepted
 `mesh validate` and `mesh formats` routes. Main application source is committed
@@ -73,16 +119,6 @@ made only in the canonical repository. All builds and tests are terminal.
 acceptance; remaining `mesh dump`/`mesh package` routes and later census work;
 GUI/corpus/platform/release gates and every outstanding M1–M6/TB1–TB6 requirement.
 These diagnostics do not complete AWE migration.
-
-**Next concrete runtime slice:** Granny 2 conversion currently records an
-unsupported authored texture in `Gr2ModelBuilder.TextureIndex` but allows a null
-texture slot to become a plain white material. Carry that unresolved source
-requirement through `Gr2PreparedModel.SourceMaterials` into conversion/native
-admission, preserving successful companion/codec precedence and retained source
-identity. `NativeSceneMaterialAdmission` also needs to honor selected materials'
-`RequiredPreparation`. Existing encoding-3 fixtures and recorded biologist white
-surfaces cover the defect. This fixes truthful preparation/admission; actual
-encoding-3 decoding and textured rendered parity remain separate required work.
 
 ## Previous verified increment: resolved writer fidelity
 

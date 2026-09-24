@@ -101,8 +101,9 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.SceneCameraGalleryWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-animation-gallery"
                 ? new Rendering.SceneAnimationGalleryWindow(arguments[2])
-                : arguments.Length == 4 && arguments[1] == "--native-scene-view-probe"
-                ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3])
+                : arguments.Length is 4 or 5 && arguments[1] == "--native-scene-view-probe" &&
+                    (arguments.Length == 4 || arguments[4] == "--run-and-close")
+                ? new Rendering.SceneViewProbeWindow(arguments[2], arguments[3], arguments.Length == 5)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-selection-probe"
                 ? new Rendering.SceneSelectionProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-viewport-visibility-probe"

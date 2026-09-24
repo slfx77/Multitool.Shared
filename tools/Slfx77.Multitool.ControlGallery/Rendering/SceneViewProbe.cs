@@ -40,6 +40,9 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     private int _observedExpected;
     private int _stateNotifications;
 
+    /// <summary>Whether every native prerequisite and source retirement check has completed.</summary>
+    internal bool IsDisposed => _disposed;
+
     /// <summary>Publishes the shared native owner before allocating any device or scene.</summary>
     /// <param name="trace">Window-owned trace retained through cleanup.</param>
     /// <param name="output">Fresh evidence directory.</param>

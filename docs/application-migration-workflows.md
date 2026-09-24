@@ -15,21 +15,24 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Shared composition prerequisite:** canonical source `ac2bda3` adds the actual
-normalized model composer, sharing template resources while retaining independent
-node/joint forests, clips, source mappings, layers and flipbooks per placement.
-Six synthetic facts are written, not executed. AWE stays at `4c3f1ce` / `71ad042`;
-its direct whole-level adapter and simultaneous template animation still require
-integration after the pending Core validation and deliberate pin adoption.
+**Current AWE source:** main-folder **6f2d9db**, exact Shared **71ad042**.
+The GAM parser now shares bounded span/stream logic across Levels, Scripts and
+CLI; source cancellation reaches story-gate discovery and entity reads. Existing
+entity visibility and raw-floor queries remain single application implementations.
+Portable Release passes, as do 31 parser/floor/GAM-script corpus checks and 19
+Granny 2 appearance/metadata/corpus checks. `LevelsPropTests01` also passed 65
+related portable checks before the scoped warning cleanup. Windows Release
+`GamLevelsGuiBuild01` passes with 23 warnings and zero errors; GUI/capture were
+not launched. Limits and exact receipts are in WORKING-STATE.
 
-**Active AWE whole-level preparation:** main-folder source `4c3f1ce`, exact
-Shared pin `71ad042`. Existing assembly now reuses extracted entity visibility and
-bounded raw-floor queries; duplicate rules were removed. Nine synthetic cases
-cover floor semantics, borrowed-source retirement, cancellation and cache limits,
-but are not executed. Direct whole-level Shared composition, sky/entities and
-per-instance animation remain unfinished. This checkpoint and earlier Levels prop
-and Granny 2 source still require the combined current-source acceptance pass.
-See WORKING-STATE for current files, bounds and the serial validation backlog.
+**Shared whole-level prerequisite:** canonical composer **ac2bda3** is verified
+by the 90-check Core pass at **bc36a03**. Shared media repair **872deb4** passes
+116 focused GLB/image/draw checks; Blender **4ea7634** passes 102 focused C# checks,
+with eight Python projection checks on unchanged importer source. These results
+do not complete actual Blender rendering or AWE consumer adoption. AWE's direct
+whole-level composition, sky/entities, simultaneous template animation and native
+Granny 2 capture remain open. Retain one EntityPlacer when adopting the composer.
+The other consumers' pins and Bethesda-owned work remain untouched.
 
 **Current AWE Levels prop integration:** main-folder source `89d28a9`,
 over `ba2abd6`, exact Shared pin `71ad042` unchanged. Catalog rows now retain full

@@ -25,12 +25,50 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Latest execution — September 24, 2026
+
+Receipts are under `TestOutput/archive-waveform-20260914/`. All jobs used the
+maintained coordinator, one node, isolated builds and the default 4 GiB floor.
+No overrides, payload copies, backups, pushes or consumer pin changes.
+
+| Scope | Committed source | Evidence | Result |
+| --- | --- | --- | --- |
+| Core composition/report streams | bc36a03 | ReportStreamCoreBuild01 / Tests01 | Release, 90/90 |
+| GLB affine, recovery, colors, companions, resolution and draw resources | 872deb4 | AffineMediaBuild02 / Tests02 | Release, 116/116 |
+| Blender bind projection, receipts and packages | 4ea7634 | BindProjectionBuild03 / Tests03 | Release, 102/102 |
+| Python projection importer helpers | 23cc561 | BindProjectionPythonTests01 | 8/8; unchanged by 4ea7634 |
+| AWE bounded GAM/floor rules and existing GAM/script corpus | 6f2d9db / 71ad042 | LevelsPropBuild02 / GamFloorFinalTests01 | Release, 31/31 |
+| AWE Granny 2 appearance/metadata/corpus | 6f2d9db / 71ad042 | Gr2AppearanceFinalTests02 | 19/19 |
+| AWE Windows GUI | 6f2d9db / 71ad042 | GamLevelsGuiBuild01 | Release, 23 warnings, zero errors; not launched |
+
+**Repairs found by execution:** `AffineMediaTests01` passed 75/81; six unchanged
+companion tests exposed missing image preparation/remapping inputs. **872deb4**
+fixes `ModelGltfDrawSelection`, `ModelGltfAdmission` and `ModelGltfDrawPlan`;
+recognized scalar inputs are admitted and precision-checked before packing, while
+final compaction still removes unsampled originals and preserves ownership checks.
+`BindProjectionTests01` passed 88/102: fourteen receipt tests incorrectly applied
+legacy validation to declared NIF units. **23cc561** / **4ea7634** use structural
+source validation and retain every assertion; the private collection-return
+analyzer warning is also fixed. Build02 failed on my initial incorrect instance
+API call. Tests02 then mistakenly used the prior binary: its local qualification
+explicitly rejects it as current-source acceptance. Build03/Tests03 supersede it;
+all original failed/invalid receipts are preserved.
+
+Repository-wide analyzer cleanup remains open. The Core build reported 48
+warnings, final Media build 98 and final Blender build 8, including existing
+project findings and unavailable NuGet vulnerability-data access. These are
+observed build totals, not new-warning counts or blanket exceptions. The private
+report-test CA1859 remains for the quality pass. Actual Blender saved-file/render
+corpus, native Granny 2 capture, direct whole-level adoption and final platform
+publishes remain outstanding. Historical source checkpoints below retain their
+initial execution status; this table records the subsequent acceptance results.
+
 ## Active Shared checkpoint: normalized scene composition
 
 Canonical Shared **ac2bda3** implements `Core/Models/Composition`: public
 `ModelSceneComposer`, `ModelScenePlacement`, `ModelCompositionResult` and exact
 forward/reverse `ModelCompositionMap`; internal admission, resource, animation,
-metadata and graph builders. AWE remains clean **4c3f1ce** / **71ad042**. Neither
+metadata and graph builders. AWE is now clean **6f2d9db** / **71ad042**. Neither
 application pin nor Bethesda source was changed.
 
 - Identical immutable source objects share meshes, material preparation, images
@@ -60,46 +98,55 @@ application pin nor Bethesda source was changed.
 
 Six focused synthetic facts cover actual rest/animated poses, outside-scene joints,
 independent/shared identities, source mappings, original payloads, layers/flipbooks,
-cancellation and bounded producer disposal. **None has executed.** Scoped whitespace
-checks and targeted source review pass. RAM reached 3.96 GiB, then fell to 3.45 GiB;
-no build, test, app, admission retry or override started. Source is checkpointed.
+cancellation and bounded producer disposal. `ReportStreamCoreBuild01` at **bc36a03**
+passes; `ReportStreamCoreTests01` passes all **90** affected checks, including these
+six facts, report streams, default morphs and native state. No Core code changed in
+the later media/Blender repairs. This closes the queued synthetic execution step.
 
-Next acceptance: the pending `ReportStreamCoreBuild01` builds this current Core;
-add `ModelSceneComposerTests`, `SceneMorphDefaultsTests` and `SceneNativeStateTests`
-to its existing report-stream test pass. Media/Blender and AWE gates remain queued
-serially. After execution, AWE can adopt the composer and finish direct terrain,
-sky and entity preparation using its single placement implementation. Simultaneous
-per-template animation selection, full-level consumer integration, rendered parity
-and release readiness remain unfinished; this API checkpoint does not pass them.
+Next: deliberate AWE composer adoption and direct terrain, sky and entity
+preparation using its single placement implementation. Simultaneous per-template
+animation selection, full-level consumer integration, rendered parity and release
+readiness remain unfinished.
 
-## Active AWE checkpoint: reusable level placement rules
+## Active AWE checkpoint: bounded GAM and level preparation
 
-Main checkout **4c3f1ce**, exact Shared pin **71ad042**, is committed and clean.
-`LevelAssembler` now uses `LevelEntityVisibility` and `LevelFloorQuery`; the old
-copies are removed. Spawn/story precedence, original property spellings, raw
-engine coordinates, collision geometry, polygon fans and the one-unit floor
-cutoff remain. The floor cache now observes both cancellation lifetimes on cached
-queries and rejects more than four Mi triangles instead of growing indefinitely.
-Completed data owns its positions; canceled or over-budget preparation never
-publishes a partial cache. The existing partial-I/O behavior remains explicit.
+Main checkout **6f2d9db**, exact Shared **71ad042**, is committed and clean.
+GAM implementation **bc01ac2** replaces whole-file buffering in `LevelAssembler`,
+`GamScriptCatalog` and CLI `GamCommand`. `GamFile` uses one generic parser over
+`IGamInput`, `GamSpanInput` and `GamStreamInput`; existing span calls remain valid.
+The stream overload borrows a declared window, supports nonseekable short reads,
+leaves trailing bytes unread and never closes the caller's stream. `ParseFile`
+owns its handle. Original Latin1 names/text, raw bytes, checksum overflow/status,
+consumed offsets, CLI fields and output conventions survive.
 
-Nine focused synthetic cases cover the floor rules, source retirement, both
-cancellation lifetimes and budget rejection. Source/API and scoped whitespace
-checks pass; **builds and tests have not run**. The numeric cache capacity ceiling
-is 144 MiB, with up to 216 MiB during array growth, excluding the source, parsed
-shape and collection overhead. Observed free RAM is 2.79 GiB; no admission retry,
-override, build, test or app was started.
+Reads are at most 16 KiB, with cancellation before/after each read. Admission
+limits are 64 MiB input, 65,536 objects and one Mi aggregate property rows, with
+the existing 1,024-property per-object limit. These are explicit input limits,
+not a total catalog/process memory ceiling. An already-blocked synchronous read
+cannot be interrupted inside an arbitrary caller stream. The Levels story picker
+passes its source token; full assembly links source and operation cancellation.
 
-This extracts application-owned game rules for reuse; **direct whole-level
-Shared scene composition is unfinished**. Sky, placed templates, per-instance
-animation and game material behavior still need integration. Do not introduce a
-second EntityPlacer or describe the extraction as completed level migration.
+The earlier **4c3f1ce** placement extraction remains: shared application rules in
+`LevelEntityVisibility` and `LevelFloorQuery`, original story/spawn precedence,
+raw collision floors, polygon fans and the one-unit cutoff. Its four-Mi-triangle
+ceiling bounds numeric capacity to 144 MiB (up to 216 MiB during growth), excluding
+source/shape/collection overhead. Source retirement and cached cancellation pass.
 
-Next acceptance: include `LevelFloorQueryTests` and unchanged `LevelAssemblyTests`
-in the pending current-source AWE build/test pass below, alongside Levels prop and
-Granny 2 coverage. The Shared report-stream, affine and Blender execution backlog
-remains first in the serial queue when the default 4 GiB floor admits it. Consumer
-pins and the peer Bethesda checkout remain unchanged.
+**Verification:** `LevelsPropBuild01` at bc01ac2 passed with 35 warnings;
+`LevelsPropTests01` passed 65 checks and excluded 21 explicit corpus cases.
+**6f2d9db** removes the nine new test-token warnings and floor-loop S3267.
+`LevelsPropBuild02` passes with 25 existing warnings and zero errors;
+`GamFloorFinalTests01` passes all 31 tests, including the unchanged GAM/script
+corpus (35 files / 3,299 first-game objects) and 20 parser/floor synthetic cases.
+The aggregate property ceiling is implemented but not exercised by a million-row
+fixture. `Gr2AppearanceFinalTests02` also passes all 19 appearance/metadata/corpus
+checks on this built source. `GamLevelsGuiBuild01` passes Windows Release with
+23 warnings and zero errors. No GUI or native capture was launched in this pass.
+
+Direct whole-level Shared composition, sky/entities, per-template animation,
+full level corpus/rendered parity and broader release readiness remain open.
+The consumer pin is unchanged; the newly verified canonical composer is not yet
+adopted. No BMT source, index, branch or pin was changed.
 
 ## Shared source checkpoint: static affine GLB transforms
 
@@ -332,10 +379,9 @@ tracked in the GLB source checkpoint above. They are not resolved by d29887c.
 
 The Granny 2 source checkpoint is **ba2abd6**. This slice begins at **49d00a0**
 over **4908ed8**, with corrections **8b24b6f** and exact Shared **71ad042**
-unchanged. Portable Release and affected portable checks have passed at the
-receipts below; corrected corpus, final Windows and native capture acceptance
-remain in progress. Granny 1 below
-remains the latest completed native-payload checkpoint.
+unchanged. Current-source portable/Windows Release and all 19 final appearance,
+metadata and corpus checks pass at **6f2d9db**. Native capture acceptance remains
+open; Granny 1 below remains the latest inspected native-payload checkpoint.
 
 - `Gr2ModelBuilder.PrepareModel` now accumulates globally indexed nodes, multiple
   rigs, mesh instances, exact placements/binds, materials and selected animation
@@ -384,20 +430,21 @@ The correction retains both the 54-track and 28-distinct-bone requirements;
 the failed run is not acceptance. **8b24b6f** also removes three scoped diagnostics
 and updates the loop projection. `Gr2AppearanceBuild02` passes with **26 warnings, zero errors**; its
 remaining S3267 finding is corrected by the three-line count projection in
-**ba2abd6**, which has not been rebuilt. Existing warnings are not waived.
+**ba2abd6**, now included in the successful current-source builds above.
+Existing warnings are not waived.
 Receipts are under `TestOutput/archive-waveform-20260914/`.
 
-**Pending because of memory admission:** `Gr2AppearanceFinalTests01` terminated
-at **11:46:55 UTC** with an admission timeout; **no tests executed**. Measured
-free RAM was **1.81 GiB** during the wait and **1.33 GiB** afterward, below the unchanged **4 GiB** floor. No override or
-further heavy job was started; all jobs are terminal. The corrected 54-track /
-28-bone corpus assertion therefore has not passed, and **ba2abd6** is not a
-verified final payload. Once admission permits, the ordered checks are
-`Gr2AppearanceBuild03`, `Gr2AppearanceFinalTests02` (the three new classes with
-explicit cases enabled), `Gr2AppearanceGuiBuild01`, then native capture with
-`FixtureSet=Granny2Idle`, `ExpectedCommit=ba2abd6` and
-`BuildRun=Gr2AppearanceGuiBuild01`. Final Windows and capture evidence remain
-open; earlier receipts retain their actual source and failures.
+**Initial admission failure:** `Gr2AppearanceFinalTests01` terminated at
+11:46:55 UTC without executing tests, below the default 4 GiB floor. That receipt
+remains unchanged. Later admission allowed `LevelsPropBuild02` and
+`Gr2AppearanceFinalTests02` at **6f2d9db** / **71ad042**: all 19 final checks pass,
+including the corrected 54-track / 28-bone corpus assertions. The exact-source
+Windows `GamLevelsGuiBuild01` also passes (23 warnings, zero errors).
+
+**Next acceptance:** native capture with `FixtureSet=Granny2Idle`,
+`ExpectedCommit=6f2d9dbbabb5004ef47c09db091b19e144ee9295` and
+`BuildRun=GamLevelsGuiBuild01`, followed by inspected image correspondence and
+retirement evidence. Actual interactive GUI and broader fidelity remain open.
 
 Budgets are independent: **512 MiB each** for prepared geometry, encoded images
 and animation; **64 MiB per native-state packet**, **128 MiB aggregate raw plus

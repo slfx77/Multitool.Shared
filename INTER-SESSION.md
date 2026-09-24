@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `ac2bda3`: normalized model composition implemented; report streams, affine GLB, reader fixes and Blender projection await execution. AWE main checkout clean `4c3f1ce`, exact pin `71ad042`: direct whole-level integration and Levels/Granny2 acceptance remain open. No heavy job or override. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `4ea7634` (companion repair `872deb4`): Core 90, Media 116, Blender 102 and Python 8 checks pass. AWE main clean `6f2d9db`, exact pin `71ad042`: portable/Windows Release, 31 GAM/floor/corpus and 19 Granny 2 checks pass; native captures and direct whole-level integration remain open. All jobs terminal, default 4 GiB, no override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE GAM and queued Shared validation checkpoint — September 24.**
+  Main-folder AWE `bc01ac2` / final `6f2d9db`, unchanged pin `71ad042`, replaces
+  whole-file GAM buffering with one bounded span/stream parser. Levels, Scripts
+  and CLI adopt it; story discovery and assembly observe source cancellation.
+  Original raw fields, checksums and CLI output survive. Portable/Windows Release
+  pass; 31 parser/floor/GAM-script corpus and 19 Granny 2 checks pass. Earlier
+  related portable pass: 65, with 21 explicit corpus exclusions.
+  Canonical Shared: Core/report/composer 90/90 at `bc36a03`; Media 116/116 at
+  `872deb4`; Blender 102/102 at `4ea7634`; unchanged Python projection 8/8 at
+  `23cc561`. G5's six real missing-companion-plan failures are fixed in draw
+  selection/admission/remapping, retaining final compaction and ownership guards.
+  Blender receipt fixtures now use source-structure validation. WORKING-STATE
+  records exact receipts, initial failures, the explicitly invalid stale Tests02
+  run, warnings and bounds. These are scoped execution gates, not real Blender
+  rendered acceptance or full migration. Native Granny 2 capture, whole-level
+  adoption, richer fidelity and release checks remain open; G4 awaits the census.
+  No public API break, peer source/index/branch/pin change or action required.
+  All jobs terminal; one node, isolated builds, default 4 GiB, no override.
 
 - **Shared normalized composition source checkpoint: canonical `ac2bda3`.**
   Core/Models/Composition now exposes ModelSceneComposer/Placement/Result/Map.

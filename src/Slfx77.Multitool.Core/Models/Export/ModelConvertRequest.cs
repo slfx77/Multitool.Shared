@@ -15,10 +15,14 @@ public sealed class ModelConvertRequest
     /// <param name="appOptions">Application-specific read options, copied into a bounded immutable bag.</param>
     /// <param name="companionResolver">Optional existing resolver under the caller's retained companion owners.</param>
     /// <param name="progress">Optional compact progress; observers must not retain decoded data or block retirement.</param>
+    /// <param name="reportStream">Optional caller-owned writable stream receiving the existing detailed JSON report,
+    /// independently of an optional report file. Retain exclusive write access until execution completes; the operation
+    /// neither seeks nor closes it. Writes apply backpressure and must complete for report retirement. An unusable or
+    /// failing stream records ReportFailure while model conversion continues; failed streams may contain partial JSON.</param>
     public ModelConvertRequest(ModelOutputRequest output, Func<ModelInputItem, IModelReadCacheScope> createCache,
         Func<ModelInputItem, ModelMemoryEstimate> estimateMemory, ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
         IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null,
-        IProgress<ModelConversionItemResult>? progress = null)
+        IProgress<ModelConversionItemResult>? progress = null, Stream? reportStream = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(createCache);
@@ -26,6 +30,7 @@ public sealed class ModelConvertRequest
         if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
         Output = output; CreateCache = createCache; EstimateMemory = estimateMemory; NativeDetail = nativeDetail;
         AppOptions = ModelOptionBag.Copy(appOptions); CompanionResolver = companionResolver; Progress = progress;
+        ReportStream = reportStream;
     }
     /// <summary>The immutable inputs and shared destination policy.</summary>
     public ModelOutputRequest Output { get; }
@@ -41,4 +46,6 @@ public sealed class ModelConvertRequest
     public ModelCompanionResolver? CompanionResolver { get; }
     /// <summary>The optional compact per-item observer.</summary>
     public IProgress<ModelConversionItemResult>? Progress { get; }
+    /// <summary>The optional borrowed detailed JSON destination; never disposed, rewound or truncated by conversion.</summary>
+    public Stream? ReportStream { get; }
 }

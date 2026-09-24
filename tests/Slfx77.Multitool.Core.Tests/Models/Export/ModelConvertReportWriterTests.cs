@@ -202,9 +202,25 @@ public sealed class ModelConvertReportWriterTests
         await Assert.ThrowsAsync<IOException>(() => writer.WriteItemAsync(new(result)).AsTask());
         await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteItemAsync(new(result)).AsTask());
         await Assert.ThrowsAsync<InvalidOperationException>(() => writer.CompleteAsync(Final(plan, [result])));
-        output.FailWrites = false;
         await writer.DisposeAsync();
         Assert.True(output.CanWrite);
+        Assert.Equal(0, output.Length);
+    }
+
+    /// <summary>A constructor-time header flush failure preserves the original error and leaves its borrowed stream open.</summary>
+    [Fact]
+    public async Task HeaderFailureDoesNotRetryOrCloseBorrowedStream()
+    {
+        await using var source = new ModelOutputTestSource();
+        var item = Item(source);
+        var baseline = Plan([item]);
+        var warnings = Enumerable.Repeat(new ModelPlanIssue("large-header", new string('x', 2048), 0), 40).ToList();
+        var plan = new ModelOutputPlan(baseline.Request, [item], null, baseline.Environment, [], warnings);
+        using var output = new ModelReportTestStream { FailWrites = true };
+        Assert.Throws<IOException>(() => new ModelConvertReportWriter(output, plan));
+        Assert.True(output.CanWrite);
+        Assert.Equal(0, output.Length);
+        Assert.Empty(source.Opened);
     }
 
     /// <summary>Creates one metadata-only planned input without opening its payload or creating directories.</summary>

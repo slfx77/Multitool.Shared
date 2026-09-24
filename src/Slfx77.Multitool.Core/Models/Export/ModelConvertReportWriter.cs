@@ -27,15 +27,26 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(plan);
         if (!output.CanWrite) throw new ArgumentException("The report stream must be writable.", nameof(output));
         _json = new Utf8JsonWriter(output);
-        _json.WriteStartObject();
-        _json.WriteNumber("version", 1);
-        _json.WriteNumber("plannedItems", plan.Items.Count);
-        _json.WriteString("outputPath", plan.Request.OutputPath);
-        _json.WriteString("requestedReportPath", plan.Request.ReportPath);
-        WriteOptions(plan.Request.Options);
-        WriteIssues("planWarnings", plan.Warnings);
-        WriteIssues("planErrors", plan.Errors);
-        _json.WriteStartArray("items");
+        try
+        {
+            _json.WriteStartObject();
+            _json.WriteNumber("version", 1);
+            _json.WriteNumber("plannedItems", plan.Items.Count);
+            _json.WriteString("outputPath", plan.Request.OutputPath);
+            _json.WriteString("requestedReportPath", plan.Request.ReportPath);
+            WriteOptions(plan.Request.Options);
+            WriteIssues("planWarnings", plan.Warnings);
+            WriteIssues("planErrors", plan.Errors);
+            _json.WriteStartArray("items");
+        }
+        catch
+        {
+            // Header diagnostics can flush during construction, before a caller can own this writer.
+            // Discard pending JSON and release its buffer without writing to or closing the failed stream.
+            _json.Reset(Stream.Null);
+            _json.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Writes and flushes a terminal item, including every census and fidelity row, before returning.</summary>
@@ -117,13 +128,14 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         finally { _writing = false; }
     }
 
-    /// <summary>Releases the JSON buffer, preserving ownership of the caller's stream even after partial failure.</summary>
+    /// <summary>Releases the JSON buffer; failed reports discard pending bytes without retrying the borrowed stream.</summary>
     /// <returns>Completion of the writer's remaining buffered output.</returns>
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
         if (_writing) throw new InvalidOperationException("A report write must finish before disposal.");
         _disposed = true;
+        if (_faulted) _json.Reset(Stream.Null);
         await _json.DisposeAsync().ConfigureAwait(false);
     }
 

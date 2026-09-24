@@ -52,35 +52,61 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
         }, CancellationToken.None);
     }
 
-    /// <summary>Owns one optional report publication while allowing model work to survive report IO failures.</summary>
+    /// <summary>Streams detailed results to independent optional file and caller-owned destinations without repeating conversion.</summary>
     private async Task<ModelConvertResult> ExecuteCoreAsync(ModelConvertRequest request, CancellationToken cancellationToken)
     {
         var plan = await _planner.PlanAsync(request.Output, cancellationToken).ConfigureAwait(false);
         var state = new ModelConvertRunState(plan);
         var started = _timeProvider.GetTimestamp();
         string? reportPath = null;
-        if (plan.Report is { } reportPlan)
+        var borrowed = request.ReportStream is { } output
+            ? new ModelConvertReportSink(output, plan,
+                failure => state.ReportFailure = Combine(state.ReportFailure, "Stream report: " + failure))
+            : null;
+        try
         {
-            try
+            if (plan.Report is { } reportPlan)
             {
-                reportPath = await reportPlan.PublishAsync(async (stream, _) =>
+                string? fileFailure = null;
+                try
                 {
-                    await using var report = new ModelConvertReportWriter(stream, plan);
-                    await RunItemsAsync(request, plan, state, report, cancellationToken).ConfigureAwait(false);
-                    if (state.ReportFailure is not null) throw new IOException(state.ReportFailure);
-                    await report.CompleteAsync(CreateResult(plan, state, started, null)).ConfigureAwait(false);
-                }, CancellationToken.None).ConfigureAwait(false);
+                    reportPath = await reportPlan.PublishAsync(async (stream, _) =>
+                    {
+                        var report = new ModelConvertReportSink(stream, plan,
+                            failure =>
+                            {
+                                fileFailure = failure;
+                                state.ReportFailure = Combine(state.ReportFailure, failure);
+                            });
+                        try
+                        {
+                            await RunItemsAsync(request, plan, state, report, borrowed, cancellationToken).ConfigureAwait(false);
+                            await report.CompleteAsync(CreateResult(plan, state, started, null)).ConfigureAwait(false);
+                        }
+                        finally { await report.DisposeAsync().ConfigureAwait(false); }
+                        if (report.Failure is not null) throw new IOException(report.Failure);
+                    }, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception error) when (IsItemFailure(error))
+                {
+                    if (fileFailure is null) state.ReportFailure = Combine(state.ReportFailure, error.Message);
+                }
             }
-            catch (Exception error) when (IsItemFailure(error)) { state.ReportFailure ??= Bound(error.Message); }
+            if (!state.Started)
+                await RunItemsAsync(request, plan, state, null, borrowed, cancellationToken).ConfigureAwait(false);
+            if (borrowed is not null)
+                await borrowed.CompleteAsync(CreateResult(plan, state, started, reportPath)).ConfigureAwait(false);
         }
-        if (!state.Started)
-            await RunItemsAsync(request, plan, state, null, cancellationToken).ConfigureAwait(false);
+        finally
+        {
+            if (borrowed is not null) await borrowed.DisposeAsync().ConfigureAwait(false);
+        }
         return CreateResult(plan, state, started, reportPath);
     }
 
     /// <summary>Executes at most one document at a time and flushes detailed rows before releasing each result.</summary>
     private async Task RunItemsAsync(ModelConvertRequest request, ModelOutputPlan plan, ModelConvertRunState state,
-        ModelConvertReportWriter? report, CancellationToken cancellationToken)
+        ModelConvertReportSink? report, ModelConvertReportSink? borrowedReport, CancellationToken cancellationToken)
     {
         state.Started = true;
         foreach (var item in plan.Items)
@@ -99,11 +125,8 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
             else
                 detail = await RunItemAsync(request, plan, item, state, cancellationToken).ConfigureAwait(false);
             state.Items.Add(detail.Result);
-            if (report is not null && state.ReportFailure is null)
-            {
-                try { await report.WriteItemAsync(detail).ConfigureAwait(false); }
-                catch (Exception error) when (IsItemFailure(error)) { state.ReportFailure = Bound(error.Message); }
-            }
+            if (report is not null) await report.WriteItemAsync(detail).ConfigureAwait(false);
+            if (borrowedReport is not null) await borrowedReport.WriteItemAsync(detail).ConfigureAwait(false);
             try { request.Progress?.Report(detail.Result); }
             catch (Exception error) when (IsItemFailure(error)) { state.ObserverFailure ??= Bound(error.Message); }
         }

@@ -25,7 +25,68 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: timeline seeking, bounded input and GLB colors
+## Current checkpoint: original Granny conversion and native timeline execution
+
+AWE main **b9f8a42**, implementation **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
+Granny 1/2 readers to `ModelWorkflow`. Models and `mesh convert` pass immutable,
+explicit own/external animation choices to the same Shared conversion operation.
+Inputs retain source occurrences, hashes, independent section/tag coverage and
+native records; existing complete appearance producers remain the typed model
+implementation. External textures preserve existing loose-art precedence and
+exclude unrelated actor portraits. No new exporter or application playback clock.
+
+Active files are the Granny source readers/helpers in
+`src/AweMultitool/Core/Formats/Mesh/Sources`, `ModelWorkflow`,
+`Core/Operations/GrannyConversionSelection`, ModelsTab, ModelConvertCommand,
+common application strings and focused tests. All are committed in the main
+application checkout. Original inspection without pixel decoding is still
+unsupported. Synchronous parser/decoder cancellation remains at call boundaries;
+encoded, expanded and pixel limits are not hard process-memory caps. Full original
+file retention is optional and limited to 128 MiB. External animation adds a
+conservative 4 GiB admission allowance; precise companion estimates remain work.
+
+Canonical Shared **da5c6c9** adds opt-in `--run-and-close` to the existing native
+scene probe. **20475bf** corrects a probe assertion to observe the retained renderer
+request token: the completed preparation token is intentionally detached.
+`TimelinePresentationGalleryBuild03` passes x64 Release (24 warnings, zero errors).
+`TimelinePresentationNative02` passes **81 checks**, including actual independent
+clock advancement, paired poses, copied capture layers, stop/departure, source
+replacement and stale commands. All three sources release once; native leases and
+the window device reach zero before the window closes. Twelve capture records are
+retained, but no independent pixel-oracle acceptance is claimed by this run.
+Native01's assertion failure is retained in its receipt; it also shut down cleanly.
+The local launcher initially omitted the `win-x64` directory; that pre-launch
+failure is corrected, with no application started in that attempt.
+
+Execution receipts are under `TestOutput/archive-waveform-20260914/`:
+
+| Receipt | Exact source | Result |
+| --- | --- | --- |
+| `OriginalGrannyAweBuild01` | AWE `8c9362f` / Shared `5927e81` | CS0136 option-variable collision; five warnings, one error. |
+| `OriginalGrannyAweBuild02` | AWE `6b3bef2` / Shared `5927e81` | Portable Release passes; 26 warnings, zero errors. |
+| `OriginalGrannyAweTests01` | AWE `6b3bef2` / Shared `5927e81` | 83 tests: 75 pass, eight fail, no skips. |
+| `OriginalGrannyAweBuild03` | AWE `b9f8a42` / Shared `5927e81` | Timed out before admission; no compiler or test ran. |
+
+The eight failures reduce to source units sent through legacy preview validation,
+a malformed Granny CLI option throwing inside its validator, and a synthetic GR2
+fixture with its relocation/data regions reversed. **b9f8a42** uses structural
+source validation, preserves CLI parser errors without typed reads during validation,
+and repairs the fixture. It also fixes both new test-only warnings (CS1587/S6966).
+These fixes are committed but not yet revalidated. **6b3bef2** had already fixed
+the first compiler error and all three new runtime analyzer findings. Other build
+warnings remain quality work, including NU1900 vulnerability-service availability.
+
+Next commands use the existing coordinated runner: `BuildAwt`, then `TestAwt`
+with the six classes in `OriginalGrannyAweTests01/result.json`, then `BuildGui`.
+Do not run the stale test binary as evidence for b9f8a42. Free RAM fell to 1.81 GiB
+after Build03 timed out; no retry or override. All foundation jobs are terminal.
+All execution retained one isolated node and the default 4 GiB floor. No public
+operation, backup, new checkout or payload copy occurred.
+Actual consumer conversion, corpus/rendered fidelity, Levels transport/capture
+replay, complete original-format inspection and release/platform gates remain open.
+The six-milestone program and TB1–TB6 are unchanged. No peer source or pin moved.
+
+## Previous checkpoint: timeline seeking, bounded input and GLB colors
 
 Canonical Shared **917f99a** adds absolute-time entry for seekable timelines whose
 aggregate duration is unknown. It uses the existing `PlaybackController`, native
@@ -84,7 +145,7 @@ The peer also reports a whole-solution x64 PRI merge failure for companion apps;
 per-project builds pass. This remains a
 solution/package acceptance gap, not a change made by this foundation checkpoint.
 
-## Latest execution — September 24, 2026
+## Earlier execution — September 24, 2026
 
 All receipts are in `TestOutput/archive-waveform-20260914/`. Each build/test ran
 serially through the maintained coordinator with one isolated build node, locked

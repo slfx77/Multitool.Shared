@@ -15,7 +15,24 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** **a55f2af**, exact Shared pin **5927e81**, clean in the
+**Current AWE source:** **b9f8a42**, implementation **8c9362f**, unchanged Shared **5927e81**, committed in
+the main checkout. Original Granny 1/2 conversion is registered and connected to
+Models and CLI through the same Shared operation. Explicit animation selection,
+source occurrences, hashes, bounded reads and existing texture precedence survive.
+Metadata-only inspection remains unsupported; typed appearance interpretation and
+synchronous parser limits are explicit. Portable Release passes at **6b3bef2**;
+83 focused tests there pass 75 and fail eight. **b9f8a42** fixes source-unit validation,
+malformed CLI options and the synthetic GR2 layout, but its rebuild timed out before
+4 GiB admission. Current tests and Windows GUI compilation remain unverified; do not
+substitute the older payload. All foundation jobs are terminal, with no override.
+
+Canonical Shared **20475bf** passes the actual mounted timeline probe: **81 checks**
+and clean window/device/source retirement. This verifies Shared timing and lifecycle;
+it does not complete AWE integration, corpus or rendered-pixel parity. Its opt-in
+automatic mode is **da5c6c9**; the initial temporary-token assertion is corrected.
+Exact current receipts and next acceptance are in [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE source:** **a55f2af**, exact Shared pin **5927e81**, clean in the
 main checkout. Production code is unchanged from **17ae076**; the last commit
 only propagates test cancellation. Granny inputs and catalog inspection use
 bounded, cancellable Shared reads. Unknown-duration timelines have absolute-time

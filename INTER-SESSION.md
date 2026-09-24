@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared source `bfe9683`: absolute seek `917f99a`, bounded reads `5927e81`, G4 colors `0c09488`; 93 Media and 127 Core checks pass. AWE main clean `a55f2af`, exact pin `5927e81`; production `17ae076` passes x64 Release, current portable build and 14 checks pass (3 corpus exclusions). Native interaction/rendered parity remain open. All jobs terminal; default 4 GiB, no override. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `20475bf`: actual native timeline probe passes 81 checks and retires all sources/device. AWE main `b9f8a42`, exact pin `5927e81`: original Granny conversion, GUI/CLI selection; preceding `6b3bef2` portable build passes, 75/83 tests pass. Eight failures fixed in current source but rebuild timed out before 4 GiB admission; tests/GUI compile pending. All jobs terminal; no override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Integrated source checkpoint — September 24:** AWE main `b9f8a42`,
+  implementation `8c9362f`, unchanged pin `5927e81`, registers original Granny 1/2
+  conversion and explicit GUI/CLI animation selection through Shared's existing
+  operation/writers. Native records, source occurrences/hashes and companion
+  precedence survive; typed appearance interpretation remains explicit. No-pixel
+  inspection remains unsupported. Canonical Shared `da5c6c9` adds an opt-in native
+  probe run/close mode; `20475bf` fixes its temporary-versus-adopted token assertion.
+  Current x64 gallery Release passes; the actual mounted probe passes 81 checks,
+  with all sources and GPU leases/device retired. No independent pixel-oracle claim.
+  AWE portable Release passes at `6b3bef2`; 83 affected tests pass 75 and fail eight.
+  Current `b9f8a42` fixes source-unit validation, malformed CLI option handling,
+  the synthetic GR2 layout and new test warnings. Its rebuild timed out before
+  admission; current tests and Windows compile remain unverified. All jobs terminal,
+  default 4 GiB, no override (1.81 GiB free observed). WORKING-STATE has exact files,
+  receipts and next commands. No Shared runtime/API break or Bethesda source,
+  index, branch or pin move; no peer action needed. No public operation or backup.
 
 - **Verified source checkpoint — September 24:** Shared `bfe9683` includes
   absolute unknown-duration seeking (`917f99a`) and bounded cancellable source

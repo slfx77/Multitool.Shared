@@ -46,6 +46,19 @@ leave partial output; callers needing atomic files must stage their destination.
 Cancellation arriving during retirement does not erase completed output, while
 cleanup failures still produce a failure exit code.
 
+Each write copies the generated context's default options to retain the declared
+camel-case policy and complete converter registration, while keeping session state
+private. Constructing a parameterless context does not apply those defaults.
+
+The generator reports five `SYSLIB1225` warnings for unused reflection-style
+metadata: the span-taking constructors of `SceneImagePayload`, `SceneAttributeStream`
+and `SceneImageMipLevel`, plus `SceneImagePayload.Content` and
+`SceneImage.LegacyContent`. Their explicit dump converters write the complete byte
+payloads instead; deserialization is unsupported. This narrow generator limitation
+does not justify changing public model constructors or omitting bytes. The focused
+payload tests and reflection-disabled host test exercise the actual converters.
+These five diagnostics remain visible rather than globally suppressed.
+
 This is a write-only diagnostic schema. Serialization proves that the retained
 document was emitted; reader completeness, rendered fidelity and export parity
 require their separate acceptance checks.

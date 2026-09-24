@@ -15,12 +15,16 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current dump integration:** AWE **38228fd** pins Shared **ac54f37** and adds
+**Current dump integration:** AWE **a10ccab** (adoption **7cbeecd**) pins Shared **3969790** and adds
 `mesh dump [--native]` over Shared's exact JSON writer and retained inspection
 operation. Optional units and existing OMT/Granny/source-root choices are preserved.
-The serializer and command are implemented; 25 Core, one Media and 15 AWE cases
-are committed but unrun. Core compilation, consumer build/tests and GUI/native
-checks remain acceptance work. See [WORKING-STATE](../WORKING-STATE.md).
+Shared Release, 25 Core and one reflection-disabled Media case pass. AWE portable
+Release and 31 dump/package cases pass at **7cbeecd**; **a10ccab** only fixes a
+test-array analyzer warning. Windows GUI Release and three textured native Biologist
+captures (rest, idle at zero and 0.5 seconds) pass at **a10ccab / 3969790**.
+Gallery interaction, face framing and broader rendering parity remain open. The first dump
+test run exposed missing generated serializer options; **3969790** fixes them.
+See [WORKING-STATE](../WORKING-STATE.md).
 
 **Previous package increment:** AWE **283d98e** (feature **5508909**) pins Shared
 **2aa1358** and adds `mesh package` through Shared's owning operation. Explicit
@@ -28,7 +32,9 @@ units, source-root/OMT/Granny choices, no-overwrite behavior and terminal accoun
 are preserved. Package preflight never discovers or launches Blender. Shared
 Release and 75 affected cases pass at documentation commit **e7e2eaf**. AWE portable
 Release passes at **5508909**; **283d98e** fixes four new analyzer warnings. The
-16 AWE cases, final GUI build and native captures remain pending memory admission.
+16 AWE package cases now pass with the 15 dump cases at **7cbeecd / 3969790**.
+The current GUI build and scoped native captures also pass; broader rendering
+and release acceptance remain separate.
 See [WORKING-STATE](../WORKING-STATE.md) for exact current receipts.
 
 **Previous verified AWE implementation:** **8c0751e** (thumbnail change **a877395**), exact Shared **f01a27d**, implements
@@ -41,9 +47,10 @@ and selected-animation thumbnail preparation. Recipe v12 renders the first selec
 clip at zero and reports its identity; it preserves registered-idle semantics and
 invalidates older texture artwork. Windows GUI Release passes at 3d33291; 8c0751e
 fixes the new catalog-type warning but its final rebuild timed out at admission.
-The first GUI attempt also timed out before compilation at the unchanged 4 GiB gate. Native textured
-actor rendering, Granny 2 face framing and broader Models/Levels parity remain
-outstanding; texture-byte equality does not close them.
+The first GUI attempt also timed out before compilation at the unchanged 4 GiB gate.
+The current Biologist captures above close the scoped native texture/pose check.
+Granny 2 face framing and broader Models/Levels parity remain outstanding;
+texture-byte equality and one actor's captures do not close them.
 
 The previous **973a16a / f01a27d** unresolved-material requirements remain for
 unimplemented revisions/missing images. External/codec/embedded precedence and

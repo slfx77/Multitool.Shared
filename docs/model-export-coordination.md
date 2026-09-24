@@ -38,7 +38,9 @@ writer parity. AWE **5508909 / 2aa1358** now implements package preparation
 through Shared's `ModelPackageOperation`, retaining source ownership, the normal
 memory policy and staged publication without discovering Blender. Shared Release and 75 affected tests pass at documentation commit `e7e2eaf`.
 AWE portable Release passes at `5508909`; four analyzer repairs are in `283d98e`.
-The 16 application cases and final GUI/native acceptance remain pending.
+The 16 application package cases now pass at **7cbeecd / 3969790** alongside
+15 dump cases. GUI Release and three scoped native actor captures pass at
+**a10ccab / 3969790**; interactive adoption and broader rendering gates remain open.
 Dump implementation is recorded below; its acceptance and later census remain open.
 
 Shared **ac54f37** and AWE **38228fd / ac54f37** implement section 3.7's
@@ -46,8 +48,13 @@ Shared **ac54f37** and AWE **38228fd / ac54f37** implement section 3.7's
 attribute padding, native absent/empty state and diagnostic expressions through
 the existing source/memory lifetime. It does not reuse BMT's text/hash diagnostic
 or the summary-only `ModelInfoResult`. The [schema](model-dump-json.md) and source
-are committed; 26 Shared and 15 AWE cases and builds remain unverified. Dump
-acceptance and later census work remain open.
+are committed. **3969790** fixes per-write generated options after the first run
+exposed omitted converters and camel-case names. Shared Release and all 26 scoped
+Shared cases pass; AWE **7cbeecd / 3969790** passes portable Release and all 31
+dump/package cases without skips. **a10ccab** only fixes a test-array warning.
+GUI Release and three native textured Biologist pose captures pass at
+**a10ccab / 3969790**. Face framing, interactive/native parity and later census
+work remain open; offscreen captures do not establish those gates.
 
 Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and

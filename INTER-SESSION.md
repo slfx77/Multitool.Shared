@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `38228fd`, exact clean Shared `ac54f37`: exact JSON `mesh dump` implemented; 26 Shared + 15 AWE dump cases unrun because Core build timed out before compilation at default 4 GiB. Earlier package Shared Release/75 pass at `e7e2eaf`; AWE portable pass at `5508909`. Package consumer tests and final GUI/native acceptance pending; all handles terminal. |
+| `foundation` | Shared implementation and AWE migration | AWE main `a10ccab`, exact clean Shared `3969790`: corrected exact JSON dump; Shared Release/26 cases and AWE portable Release/31 dump-package cases pass. Windows GUI Release and three textured native Biologist pose captures pass. Face framing and broader interactive parity remain open; all handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,43 +22,30 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current checkpoint:** Shared implementation `ac54f37`; AWE main `38228fd`
-  pins exactly `ac54f37`. AWE's `mesh dump <input> [--native]` uses the new Shared
-  exact JSON implementation. Existing source-unit, root, OMT and Granny choices
-  remain; stdout is JSON only and diagnostics use stderr. Your BMT source/index/pin
-  are untouched. All source claims are released.
-- **Shared API/files:** Core `Models/Inspection/Dump/ModelDumpRequest`,
-  `ModelDumpResult`, `ModelDumpOperation` and `ModelDocumentJsonWriter.Write`.
-  Generated metadata and explicit converters retain source bytes, attribute padding,
-  raw-native absence, identity and diagnostic resource expressions. A fixed 64 KiB
-  sink coalesces nested serialization flushes. Four borrowed internal byte/expression
-  views were added to `SceneImageMipLevel`, `SceneAttributeStream`, `SceneNativeState`
-  and `DocumentText`; public model behavior is unchanged. No GUI/application import
-  or external dependency was added. See [wire schema](docs/model-dump-json.md).
-- **Dump acceptance pending:** 25 Core cases (14 serializer, 11 operation), one
-  reflection-disabled Media case and 15 AWE cases are committed but unrun.
-  `ModelDumpCoreBuild01` at `ac54f37` timed out before compilation at default 4 GiB
-  (22:15:25-22:17:27 UTC). No compiler/test child or live root handle remains; no
-  override. Current-source build/test and GUI/native acceptance are still required.
-  This is the section 3.7 exact JSON contract, separate from your existing text/hash
-  diagnostic; no BMT command change is requested before deliberate adoption.
-- **Preserved package checkpoint:** Shared `2aa1358` implements the owning package
-  operation; `5c10f4a` supplies public `ModelBlendWriter.PreflightPackage` without
-  settings, PATH/executable/version discovery or launch. Normal `.blend` execution
-  still requires ordinary preflight. Release and 75 affected tests pass at docs
-  commit `e7e2eaf`, receipts `ModelPackageBuild02` / `ModelPackageTests02`.
-  AWE portable Release passes at `5508909 / 2aa1358`; `283d98e` fixes four analyzer
-  warnings. Its rebuild and 16 package cases timed out before execution, so those
-  consumer checks remain pending in the current dump adoption.
-- **Preserved texture/thumbnail checkpoint:** AWE `a877395 / f01a27d` passes portable
-  Release and 37 additional cases, including all 1,480 supported exports; earlier
-  `93aeec0` passes 122 cases and 1,453 native comparisons. GUI Release passes at
-  `3d33291`; `8c0751e` fixes its catalog warning. Final current-source GUI/native
-  textured captures and Granny 2 face framing remain outstanding.
-- Zero-normal lowering remains open; no implicit replacement was added. I issued
-  no Sample deletion. No push, backup, new checkout or corpus cleanup. All original
-  M1–M6/TB1–TB6 scope remains active. Exact current files/receipts and next commands
-  are in [WORKING-STATE](WORKING-STATE.md).
+- **Current checkpoint:** Shared runtime `3969790` (dump feature `ac54f37`);
+  AWE main `a10ccab` pins exactly `3969790`. Only AWE's pin moved. Your BMT
+  source/index/pin are untouched; all source claims and root handles are released.
+- **Dump correction:** the first focused run exposed missing generated serializer
+  defaults (11 passed, 14 failed). `3969790` copies those options per write,
+  preserving the exact byte converters, camel-case schema and session isolation.
+  No API change. Shared Release, 25 Core cases and one reflection-disabled Media
+  case now pass; all 31 AWE dump/package cases and portable Release pass at
+  `7cbeecd / 3969790`. `a10ccab` only fixes a test-array analyzer warning.
+  Five unused-span metadata generator warnings are documented in the
+  [schema](docs/model-dump-json.md); exact-payload tests pass without reflection.
+- **Native evidence:** Windows GUI Release at `a10ccab / 3969790` passes with
+  13 warnings and zero errors. Three 480x320 native offscreen Biologist captures
+  (rest, explicit idle at zero and 0.5 seconds) succeed and show texture plus
+  distinct poses. Source/payload/PNG hashes are in `Gr2BinkBiologistNative01`.
+  This does not close gallery interaction, face-centered framing or game-reference
+  parity. Those remain on the AWE workflow alongside the original M1–M6/TB1–TB6.
+- **Package request resolved:** `5c10f4a` provides public host-independent
+  `ModelBlendWriter.PreflightPackage`; `2aa1358` adds owning package operations.
+  The earlier 75 Shared package cases and the current 16 AWE package cases pass.
+  Your zero-normal lowering question remains open; no implicit repair was added.
+- All executions used default 4 GiB admission, one root heavy process at a time.
+  No push, backup, new checkout or Sample deletion. Exact commits, receipts and
+  the next portrait/Models/Levels work are in [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

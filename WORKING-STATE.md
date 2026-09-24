@@ -27,10 +27,10 @@ milestones and acceptance requirements remain active.
 
 ## Current implementation: exact model JSON dump
 
-Shared **ac54f37** implements `Core/Models/Inspection/Dump`: source-generated
+Shared **3969790** (feature **ac54f37**) implements `Core/Models/Inspection/Dump`: source-generated
 serialization, explicit exact-payload converters, bounded output and the existing
 read/memory lifetime. The four new byte/expression views remain internal. AWE
-**38228fd**, exact clean Shared **ac54f37**, adopts it through `mesh dump <input>
+**a10ccab** (adoption **7cbeecd**, feature **38228fd**), exact clean Shared **3969790**, adopts it through `mesh dump <input>
 [--native]`, `ModelDumpCommand` and `ModelWorkflow`. Only AWE's pin moved.
 
 The schema retains geometry, animation, original image bytes, attribute stride
@@ -41,14 +41,38 @@ completed JSON remains recorded through late cancellation or failed retirement.
 The CLI writes JSON only to stdout and failures to stderr. See the
 [wire schema and ownership contract](docs/model-dump-json.md).
 
-**Acceptance pending:** 25 new Core cases (14 serializer, 11 operation), one
-reflection-disabled Media case and 15 AWE cases are committed but unrun.
-`ModelDumpCoreBuild01` at `ac54f37` timed out before compilation at default
-4 GiB (22:15:25-22:17:27 UTC). No compiler/test child started; all root handles
-are terminal. Documentation changed during the wait; implementation stayed fixed.
-No dump behavior is treated as verified from source review. The earlier package
-consumer checks (16 AWE cases), final GUI build and native captures also remain
-pending; their passing earlier receipts remain tied to their original sources.
+**Verified:** Shared Release builds and all 25 new Core cases (14 serializer,
+11 operation) plus the reflection-disabled Media case pass at **3969790**.
+AWE portable Release and all **31/31** dump/package cases pass at
+**7cbeecd / 3969790**. The following **a10ccab** only names an existing expected
+test array to fix CA1861; application runtime is unchanged. No skips.
+
+The first Core build succeeded at **9e89603 / ac54f37**, but its tests passed
+11 and failed 14: a parameterless generated context omitted the declared naming
+policy and converters. **3969790** copies generated default options into a
+private per-write context; the same tests now pass. Seven new Shared test warnings
+are also fixed. Five visible `SYSLIB1225` diagnostics concern unused span metadata;
+their narrow exception and converter coverage are in the schema document.
+The earlier `ModelDumpCoreBuild01` remains a pre-compilation admission timeout.
+
+Receipts: `ModelDumpCoreBuild02` / `ModelDumpCoreTests01` (historical failure),
+`ModelDumpCoreBuild03` / `ModelDumpCoreTests02`, `ModelDumpMediaBuild01` /
+`ModelDumpMediaTests01`, and `AwtModelDumpBuild01` / `AwtModelDumpTests01`, all
+under `TestOutput/archive-waveform-20260914`. All used default 4 GiB admission.
+Windows GUI Release also passes at **a10ccab / 3969790** in
+`AwtModelDumpGuiBuild01` (13 warnings, zero errors). All handles are terminal.
+
+**Native capture:** `Gr2BinkBiologistNative01` runs that exact Windows payload
+against `biologist_model.GR2` and explicit `biologist_idle1.GR2`: all three
+480×320 offscreen captures return zero and show a textured, complete actor.
+Rest, idle at zero and idle at 0.5 seconds are distinct; the two idle captures
+show pose changes. Each reports 2,452 triangles and only the existing
+`awt.gr2.derived-appearance` diagnostic. The receipt includes source, animation,
+executable, assembly and PNG hashes; it contains no usable peak-memory value.
+Images remain in ignored TestOutput (about 64 KiB total), not the repository.
+This is production native capture evidence, not game-reference image parity:
+automatic framing varies by pose. It does not validate gallery interaction,
+face-centered portrait framing, all characters or full Models/Levels fidelity.
 
 **Current files:** Shared `Core/Models/Inspection/Dump`, four internal views in
 `DocumentText`, `SceneImageMipLevel`, `SceneAttributeStream` and `SceneNativeState`,
@@ -56,9 +80,9 @@ five serializer test/helper files, operation test/helper and the Media trimmed-h
 case; AWE `ModelDumpCommand`, registration, `ModelWorkflow`, command/workflow tests,
 README and `docs/model-dump-workflow.md`. All source claims are released.
 
-Next: compile Core and run `*ModelDocumentJson*;*ModelDumpOperationTests`, compile
-Media.Tests and run `*ModelDocumentJsonWriterReflectionTests`, then build/test AWE
-(`*ModelDump*;*ModelPackage*`) against its exact pin before GUI/native acceptance.
+Next: Granny 2 face binding and portrait framing, followed by the remaining
+Models/Levels interaction and fidelity gates in the application workflow.
+Do not repeat the passing scoped portable checks without a relevant source change.
 No push, new checkout, backup or corpus cleanup. All six milestones and TB1–TB6
 remain active; exact serialization does not establish reader or rendering fidelity.
 
@@ -146,11 +170,11 @@ idle face framing. Five new portable cases cover selection, multi-clip defaults,
 source/texture invalidation and shared/application pseudo-localized messages.
 Granny 2 still uses explicit full-model framing until its face binding is implemented.
 
-**Active acceptance:** Windows GUI Release passes at 3d33291 (documentation on
+**Historical acceptance:** Windows GUI Release passes at 3d33291 (documentation on
 a877395). Its one new catalog-type warning is fixed in 8c0751e; that final rebuild
 timed out at default 4 GiB admission before compilation. The first GUI attempt also timed out before
-compilation; the retry admitted normally after memory recovered. Native textured
-actor captures remain pending.
+compilation; the retry admitted normally after memory recovered. The current-source
+GUI/native capture closure is recorded in the first section above.
 Main source includes the owned codec and its
 MIT upstream attribution; owned newer entropy code remains 0BSD. Imported notices
 are distributed explicitly. No broad license conversion is inferred.
@@ -171,8 +195,8 @@ in the existing program.
 `ModelThumbnailPreparation`/`ModelThumbnailAnimation`, `ModelPreviewBuilder`,
 `App/Helpers/ModelThumbnailSource`, `ModelsTab`, `ModelThumbnailStringCatalog`,
 the application string catalog, codec/export and thumbnail tests. Shared runtime
-remains unchanged. The next acceptance step is actual native rendering at the
-same committed consumer and pin, then the remaining portrait and Models/Levels gates.
+at that checkpoint remains unchanged. Current native rendering is verified above;
+face-centered portraits and the remaining Models/Levels gates stay open.
 
 ## Previous verified increment: unresolved Granny 2 texture preparation
 

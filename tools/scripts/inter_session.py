@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit two-session notifications for the repository's canonical INTER-SESSION.md."""
+"""Explicit peer-session notifications for the repository's canonical INTER-SESSION.md."""
 
 import argparse
 from contextlib import contextmanager
@@ -18,7 +18,29 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 DOCUMENT = ROOT / "INTER-SESSION.md"
 STATE_DIR = ROOT / "TestOutput" / "inter-session"
-ROLES = ("foundation", "bethesda")
+ROLE_FILE = Path(__file__).resolve().with_name("inter-session-roles.json")
+ROLE_NAME = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
+
+
+def load_roles(path):
+    """Read the owner-approved role roster: unique lowercase slugs in canonical order."""
+    data = json.loads(Path(path).read_text("utf-8"))
+    roles = data.get("roles") if isinstance(data, dict) else None
+    if not isinstance(roles, list) or not roles:
+        raise ValueError("The role roster must list at least one role")
+    if any(not isinstance(role, str) or not ROLE_NAME.match(role) for role in roles):
+        raise ValueError("Roles must be lowercase slugs of 2-32 letters, digits or hyphens")
+    if len(set(roles)) != len(roles):
+        raise ValueError("The role roster contains a duplicate role")
+    return tuple(roles)
+
+
+ROLES = load_roles(ROLE_FILE)
+
+
+def role_pattern():
+    """Match any rostered role name, longest first so a prefix cannot shadow a longer role."""
+    return "|".join(re.escape(role) for role in sorted(ROLES, key=len, reverse=True))
 DELIVERY_MODES = ("codex", "external")
 ROUTING = "peer-v1"
 
@@ -35,9 +57,9 @@ def notification_hashes(content):
     for line in content.decode("utf-8-sig").splitlines():
         heading = re.match(r"^##\s+(.+?)\s*$", line)
         if heading:
-            update = re.match(r"^(foundation|bethesda) update(?:\s|$)", heading[1], re.IGNORECASE)
+            update = re.match(rf"^({role_pattern()}) update(?:\s|$)", heading[1], re.IGNORECASE)
             owner = update[1].lower() if update else None
-        row = re.match(r"^\|\s*`(foundation|bethesda)`\s*\|", line, re.IGNORECASE)
+        row = re.match(rf"^\|\s*`({role_pattern()})`\s*\|", line, re.IGNORECASE)
         line_owner = row[1].lower() if row else owner
         if line.strip():
             for role in ROLES:
@@ -56,7 +78,7 @@ def publication_structure(content):
     for line in content.decode("utf-8-sig").splitlines():
         heading = re.match(r"^##\s+(.+?)\s*$", line)
         if heading:
-            update = re.match(r"^(foundation|bethesda) update(?:\s|$)", heading[1], re.IGNORECASE)
+            update = re.match(rf"^({role_pattern()}) update(?:\s|$)", heading[1], re.IGNORECASE)
             section = "role:" + update[1].lower() if update else "shared:" + heading[1].casefold()
             if section in sections:
                 raise ValueError("Coordination draft contains a duplicate section: " + heading[1])
@@ -64,7 +86,7 @@ def publication_structure(content):
         elif re.match(r"^#\s+\S", line):
             title = True
         else:
-            row = re.match(r"^\|\s*`(foundation|bethesda)`\s*\|", line, re.IGNORECASE)
+            row = re.match(rf"^\|\s*`({role_pattern()})`\s*\|", line, re.IGNORECASE)
             if row:
                 role = row[1].lower()
                 if role in rows:
@@ -78,20 +100,22 @@ def publication_structure(content):
 def validate_publication(current, content):
     """Reject truncated structured handoffs before changing the document or acknowledgement state.
 
-    Existing shared sections and their prose must remain present, as must both role
-    updates and ownership rows. Wording, dates and additional sections may change;
-    this is a completeness check, not a restriction on who may edit their contents.
-    Legacy unstructured documents retain their existing publication behavior.
+    Existing shared sections and their prose must remain present, as must every role
+    update and ownership row already in the document. A newly rostered role joins by
+    publishing its own nonempty update and row; until then it cannot block its peers.
+    Wording, dates and additional sections may change; this is a completeness check,
+    not a restriction on who may edit their contents. Legacy unstructured documents
+    retain their existing publication behavior.
     """
-    previous, _, had_title = publication_structure(current)
+    previous, previous_rows, had_title = publication_structure(current)
     if not any("role:" + role in previous for role in ROLES):
         return
     proposed, rows, has_title = publication_structure(content)
-    required = set(previous) | {"role:" + role for role in ROLES}
+    required = set(previous)
     missing = sorted(required - set(proposed))
-    empty = sorted(section for section in required & set(proposed)
+    empty = sorted(section for section in set(proposed)
                    if not proposed[section] and (previous.get(section) or section.startswith("role:")))
-    absent_rows = [role for role in ROLES if not rows.get(role)]
+    absent_rows = [role for role in ROLES if (role in previous_rows or role in rows) and not rows.get(role)]
     if missing or empty or absent_rows or (had_title and not has_title):
         details = []
         if missing:
@@ -160,7 +184,7 @@ class Relay:
                 raise ValueError("Local state contains an unrecognized role")
             threads = [str(uuid.UUID(item["thread"])) for item in recipients.values()]
             if len(set(threads)) != len(threads):
-                raise ValueError("The two roles must name distinct sessions")
+                raise ValueError("Each role must name a distinct session")
             if any(item.get("delivery", "codex") not in DELIVERY_MODES for item in recipients.values()):
                 raise ValueError("Local state contains an unrecognized delivery mode")
             yield data
@@ -173,13 +197,13 @@ class Relay:
     def register(self, role, thread, delivery="codex"):
         """Return current canonical text and baseline only the explicitly registered recipient."""
         if role not in ROLES:
-            raise ValueError("Role must be foundation or bethesda")
+            raise ValueError("Role must be one of: " + ", ".join(ROLES))
         if delivery not in DELIVERY_MODES:
             raise ValueError("Delivery must be codex or external")
         thread = str(uuid.UUID(thread))
         with self.state() as data:
             if any(item["thread"] == thread for name, item in data["recipients"].items() if name != role):
-                raise ValueError("The two roles must name distinct sessions")
+                raise ValueError("Each role must name a distinct session")
             content = self.document.read_bytes()
             digest = hashlib.sha256(content).hexdigest()
             hashes = notification_hashes(content)
@@ -200,7 +224,7 @@ class Relay:
         hash so returning to Codex still delivers meaningful pending changes.
         """
         if role not in ROLES:
-            raise ValueError("Role must be foundation or bethesda")
+            raise ValueError("Role must be one of: " + ", ".join(ROLES))
         if delivery not in DELIVERY_MODES:
             raise ValueError("Delivery must be codex or external")
         with self.state() as data:
@@ -410,7 +434,7 @@ def stop(relay):
 
 
 def main():
-    """Expose only the canonical mailbox and explicitly registered foundation/bethesda roles."""
+    """Expose only the canonical mailbox and explicitly registered roles from the roster."""
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)

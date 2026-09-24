@@ -1,4 +1,4 @@
-"""Exercise the two-session relay without contacting any real session."""
+"""Exercise the peer-session relay without contacting any real session."""
 from __future__ import annotations
 
 import importlib.util
@@ -17,6 +17,7 @@ sys.modules[SPEC.name] = relay
 SPEC.loader.exec_module(relay)
 
 THREADS = ("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222")
+PAIR = ("foundation", "bethesda")
 
 
 def role_document(foundation_row="Foundation owns shared work", bethesda_row="Bethesda owns app work",
@@ -38,7 +39,14 @@ def role_document(foundation_row="Foundation owns shared work", bethesda_row="Be
 
 
 class RelayTests(unittest.TestCase):
+    """Two-role behavior, independent of how many roles the committed roster lists."""
+
+    roles = ("foundation", "bethesda")
+
     def setUp(self):
+        roster = patch.object(relay, "ROLES", self.roles)
+        roster.start()
+        self.addCleanup(roster.stop)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
@@ -82,6 +90,7 @@ class RelayTests(unittest.TestCase):
         self.relay.dispatch()
 
     def test_exact_roles_and_registration_validation(self):
+        self.assertEqual(relay.load_roles(relay.ROLE_FILE), ("foundation", "bethesda", "documents"))
         self.assertEqual(relay.ROLES, ("foundation", "bethesda"))
         with self.assertRaises(ValueError):
             self.relay.register("unexpected", THREADS[0])
@@ -300,7 +309,7 @@ class RelayTests(unittest.TestCase):
             queue.assert_not_called()
 
     def test_owned_sections_notify_only_the_peer_in_both_directions(self):
-        for index, role in enumerate(relay.ROLES):
+        for index, role in enumerate(PAIR):
             with self.subTest(author=role):
                 self.register_structured()
                 content = role_document(**{f"{role}_update": f"{role} finished another task"})
@@ -314,7 +323,7 @@ class RelayTests(unittest.TestCase):
                 self.assertEqual(len(self.attempts), 1)
 
     def test_owned_table_rows_notify_only_the_peer_in_both_directions(self):
-        for index, role in enumerate(relay.ROLES):
+        for index, role in enumerate(PAIR):
             with self.subTest(author=role):
                 self.register_structured()
                 self.change(role_document(**{f"{role}_row": "Changed ownership and handoff status"}))
@@ -398,7 +407,7 @@ class RelayTests(unittest.TestCase):
         self.assertEqual([thread for thread, _ in self.messages], [THREADS[1], THREADS[1]])
 
     def test_publish_acknowledges_origin_even_for_shared_changes(self):
-        for index, role in enumerate(relay.ROLES):
+        for index, role in enumerate(PAIR):
             with self.subTest(author=role):
                 self.register_structured()
                 expected_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
@@ -468,7 +477,7 @@ class RelayTests(unittest.TestCase):
 
     def test_publish_accepts_complete_reworded_handoff_in_both_directions(self):
         """Completeness permits refreshed dates, shared wording, peer content and new common sections."""
-        for index, role in enumerate(relay.ROLES):
+        for index, role in enumerate(PAIR):
             with self.subTest(author=role):
                 self.register_structured()
                 expected_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
@@ -528,6 +537,137 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(len(temporary_paths), 1)
         self.assertFalse(temporary_paths[0].exists())
         self.assertEqual(list(self.root.glob(self.document.name + ".*.tmp")), [])
+        self.assertEqual(self.attempts, [])
+
+
+THREE_THREADS = THREADS + ("33333333-3333-4333-8333-333333333333",)
+DOCUMENTS_ROW = "| `documents` | Documents owns its application work |\n"
+
+
+def three_role_document(documents_row="Documents owns its application work",
+                        documents_update="Documents is ready", **kwargs):
+    """Add a third role's ownership row and update section to the two-role document."""
+    content = role_document(**kwargs)
+    content = content.replace("| `bethesda` |", f"| `documents` | {documents_row} |\n| `bethesda` |", 1)
+    return content.replace("## Shared protocol",
+                           f"## Documents update — current\n{documents_update}\n\n## Shared protocol", 1)
+
+
+class RosterTests(unittest.TestCase):
+    def test_invalid_rosters_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "roles.json"
+            for label, text in {
+                "empty": '{"roles": []}', "not a list": '{"roles": "foundation"}',
+                "not an object": '["foundation"]', "uppercase": '{"roles": ["Foundation"]}',
+                "too short": '{"roles": ["a"]}', "space": '{"roles": ["peer role"]}',
+                "leading digit": '{"roles": ["1role"]}', "duplicate": '{"roles": ["foundation", "foundation"]}',
+            }.items():
+                with self.subTest(roster=label):
+                    path.write_text(text, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        relay.load_roles(path)
+            path.write_text('{"roles": ["foundation", "corpus-tool"]}', encoding="utf-8")
+            self.assertEqual(relay.load_roles(path), ("foundation", "corpus-tool"))
+
+    def test_adding_a_role_keeps_existing_notification_hashes(self):
+        """Existing receipts stay valid: a new role's text reaches the original roles either way."""
+        for content in (role_document(), three_role_document()):
+            encoded = content.encode("utf-8")
+            with patch.object(relay, "ROLES", ("foundation", "bethesda")):
+                before = relay.notification_hashes(encoded)
+            with patch.object(relay, "ROLES", ("foundation", "bethesda", "documents")):
+                after = relay.notification_hashes(encoded)
+            self.assertEqual(before, {role: after[role] for role in before})
+
+    def test_longer_role_is_not_shadowed_by_its_prefix(self):
+        content = ("# Coordination\n\n| Role | Ownership |\n| --- | --- |\n"
+                   "| `doc` | Short role |\n| `docs` | Long role |\n\n"
+                   "## Doc update\nShort.\n\n## Docs update\nLong.\n").encode("utf-8")
+        with patch.object(relay, "ROLES", ("doc", "docs")):
+            sections, rows, _ = relay.publication_structure(content)
+        self.assertIn("role:doc", sections)
+        self.assertIn("role:docs", sections)
+        self.assertEqual(rows, {"doc": True, "docs": True})
+
+
+class ThreeRoleRelayTests(RelayTests):
+    """Run every two-role case with a third rostered role present, then exercise that role."""
+
+    roles = ("foundation", "bethesda", "documents")
+
+    def test_exact_roles_and_registration_validation(self):
+        self.assertEqual(relay.ROLES, self.roles)
+        self.relay.register("foundation", THREADS[0])
+        with self.assertRaises(ValueError):
+            self.relay.register("documents", THREADS[0])
+        with self.assertRaises(ValueError):
+            self.relay.register("unexpected", THREE_THREADS[2])
+        self.assertEqual(list(self.relay.status()["recipients"]), ["foundation"])
+
+    def register_three(self, content):
+        self.document.write_bytes(content.encode("utf-8"))
+        for role, thread in zip(self.roles, THREE_THREADS):
+            self.relay.register(role, thread)
+        self.messages.clear()
+        self.attempts.clear()
+
+    def test_owned_text_notifies_every_other_role(self):
+        for index, role in enumerate(self.roles):
+            expected = [thread for other, thread in enumerate(THREE_THREADS) if other != index]
+            with self.subTest(author=role, part="update"):
+                self.register_three(three_role_document())
+                self.change(three_role_document(**{f"{role}_update": f"{role} finished another task"}))
+                self.settle()
+                self.assertCountEqual([thread for thread, _ in self.messages], expected)
+            with self.subTest(author=role, part="row"):
+                self.register_three(three_role_document())
+                self.change(three_role_document(**{f"{role}_row": "Changed ownership"}))
+                self.settle()
+                self.assertCountEqual([thread for thread, _ in self.messages], expected)
+
+    def test_shared_text_notifies_all_three_roles(self):
+        self.register_three(three_role_document())
+        self.change(three_role_document(shared="A common protocol change"))
+        self.settle()
+        self.assertCountEqual([thread for thread, _ in self.messages], THREE_THREADS)
+
+    def test_new_role_joins_by_publishing_without_blocking_existing_roles(self):
+        self.register_three(role_document())
+        digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        common = "Foundation updates before the new role joins"
+        shared_only = role_document(shared=common).encode("utf-8")
+        digest = self.relay.publish(THREADS[0], shared_only, digest)
+        for label, draft in {
+            "empty update": three_role_document(documents_update="", shared=common),
+            "empty row": three_role_document(documents_row="", shared=common),
+        }.items():
+            with self.subTest(draft=label):
+                with self.assertRaisesRegex(ValueError, "complete canonical handoff"):
+                    self.relay.publish(THREE_THREADS[2], draft.encode("utf-8"), digest)
+        joined = three_role_document(shared=common).encode("utf-8")
+        self.assertEqual(self.relay.publish(THREE_THREADS[2], joined, digest), hashlib.sha256(joined).hexdigest())
+        digest = hashlib.sha256(joined).hexdigest()
+        for label, draft in {
+            "missing new update": role_document(shared="Later common text").replace(
+                "| `bethesda` |", DOCUMENTS_ROW + "| `bethesda` |", 1),
+            "missing new row": three_role_document(shared="Later common text").replace(DOCUMENTS_ROW, ""),
+        }.items():
+            with self.subTest(draft=label):
+                with self.assertRaisesRegex(ValueError, "complete canonical handoff"):
+                    self.relay.publish(THREADS[0], draft.encode("utf-8"), digest)
+        self.assertEqual(self.document.read_bytes(), joined)
+
+    def test_removed_role_in_local_state_is_rejected_without_mutation(self):
+        self.register_three(three_role_document())
+        state_file = self.root / "state" / "state.json"
+        before = state_file.read_bytes()
+        with patch.object(relay, "ROLES", ("foundation", "bethesda")):
+            with self.assertRaisesRegex(ValueError, "unrecognized role"):
+                self.relay.status()
+            with self.assertRaisesRegex(ValueError, "unrecognized role"):
+                self.relay.dispatch()
+        self.assertEqual(state_file.read_bytes(), before)
         self.assertEqual(self.attempts, [])
 
 

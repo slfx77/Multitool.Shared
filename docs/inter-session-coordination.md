@@ -1,7 +1,7 @@
 # Local session coordination
 
-The owner authorized a foundation session and a separate Bethesda session.
-Both use the single live file
+The owner authorizes each participating session; the current roles are listed in
+`tools/scripts/inter-session-roles.json`. Every session uses the single live file
 `C:/dev/Multitool/Multitool.Shared/INTER-SESSION.md`, regardless of their checkout
 or pinned Shared version. Commit the coordination document with meaningful
 checkpoints; do not copy it into each consumer as a second live mailbox.
@@ -39,6 +39,29 @@ The command requires an existing role and changes no acknowledgement hash. It
 clears obsolete Codex queue errors and retry deadlines for that recipient.
 `--delivery codex` switches back without silently acknowledging pending content.
 Unknown roles and invalid modes are rejected without changing stored state.
+
+## Role roster
+
+`tools/scripts/inter-session-roles.json` lists the owner-approved roles in order.
+Role names are unique lowercase slugs of 2 to 32 letters, digits or hyphens; the
+relay rejects any other roster at startup. Ownership routing is unchanged for any
+number of roles: a role's `## <Role> update` section and its backtick-delimited row
+in the checkpoint table belong to that role, and everything else is shared text.
+Owned text is relevant to every other registered role; shared text is relevant to all.
+
+Adding a role to the roster does not change the notification hashes of existing
+roles, because text that a new role owns is peer text to them either way. A newly
+rostered role joins by registering and then publishing its own nonempty update
+section and ownership row. Until it has done so, publications by other roles are
+not required to contain them. Once present, they are kept like every other role's.
+
+An already-running watcher holds the roster it loaded, and an older watcher rejects
+any registered role it does not know. After changing the roster, gracefully `stop`
+the watcher and `start` it again from an environment where `codex` is available,
+confirm with `status` that existing registrations are intact, and only then
+register the new role. Removing a role from the roster makes the relay reject local
+state that still names it; retire that registration deliberately rather than
+editing the state file.
 
 ## Delivery
 
@@ -91,8 +114,8 @@ command share the same state lock. Remove the temporary draft after publication.
 Use this command for all session-authored updates when practical; direct edits to
 owned rows and sections remain supported for existing sessions.
 Publication also rejects truncated structured drafts: keep the document title,
-preamble, existing shared sections, both nonempty role updates and populated
-ownership rows. Dates and section contents may change. A rejected draft leaves
+preamble, existing shared sections, and every nonempty role update and populated
+ownership row already in the document. Dates and section contents may change. A rejected draft leaves
 the canonical file and acknowledgement state unchanged. Always supply the complete
 document, even when editing only one role's section.
 Concurrent publication commands are serialized. Direct editors do not take the
@@ -168,3 +191,13 @@ delivery, legacy defaults, validation without state mutation, failed-queue clean
 publication in both directions, pending-update preservation and CLI identity
 preservation. The external watcher's delivery or consumption is not established
 by those checks.
+
+September 24 roster generalization: the relay reads its roles from
+`inter-session-roles.json` instead of a fixed pair, and adds the owner-authorized
+`documents` role for the DocumentMultitool session. Publication requires only the
+role sections and rows already present, so a newly rostered role cannot block its
+peers before it joins. The focused suite passes 61 tests: every earlier case runs
+unchanged with two roles and again with a third rostered role present, alongside
+roster validation, prefix-safe role matching, stable hashes for existing roles,
+routing among three roles, a new role joining through publication, and rejection
+of state that names a removed role. No live notification was sent.

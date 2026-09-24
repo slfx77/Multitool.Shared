@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Blender writer for the shared model document: package v2, static admission and bounded Blender execution for Multitool applications.</Description>
+    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Slfx77.Multitool.Media.Blender.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+    <ProjectReference Include="../Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/Media.Blender/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Media.Blender/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Update="Python/import_model.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="blender/import_model.py" />
+  </ItemGroup>
+</Project>

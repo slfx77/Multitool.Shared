@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: 0BSD
+using System.Text.Json.Serialization;
+
+namespace Slfx77.Multitool.Media.Blender.Package;
+
+/// <summary>The full document material row: portable fields, every binding, the exact source values and the render state.</summary>
+/// <param name="Name">The material label, stored as <c>mt_name</c>.</param>
+/// <param name="BaseColor">The portable RGBA factor.</param>
+/// <param name="Texture">The base-color binding, or null.</param>
+/// <param name="AlphaMode">The <c>SceneAlphaMode</c> member name already selected by the reader.</param>
+/// <param name="AlphaCutoff">The mask threshold.</param>
+/// <param name="DoubleSided">Whether both faces are visible.</param>
+/// <param name="Unlit">Whether lighting is baked into the surface.</param>
+/// <param name="LightingModel">The <c>SceneLightingModel</c> member name.</param>
+/// <param name="NormalTexture">The tangent-space normal binding, or null.</param>
+/// <param name="NormalScale">The normal perturbation strength.</param>
+/// <param name="MetallicRoughnessTexture">The packed metallic-roughness binding, or null.</param>
+/// <param name="MetallicFactor">The metalness multiplier.</param>
+/// <param name="RoughnessFactor">The roughness multiplier.</param>
+/// <param name="IndexOfRefraction">The dielectric index of refraction, or zero for the glTF effective-infinity convention.</param>
+/// <param name="SpecularTexture">The specular strength binding read from alpha, or null.</param>
+/// <param name="SpecularFactor">The specular strength multiplier.</param>
+/// <param name="SpecularColorTexture">The dielectric specular color binding, or null.</param>
+/// <param name="SpecularColorFactor">Linear RGB multipliers for dielectric specular color.</param>
+/// <param name="OcclusionTexture">The ambient-occlusion binding read from red, or null.</param>
+/// <param name="OcclusionStrength">The occlusion strength.</param>
+/// <param name="EmissiveTexture">The emissive binding, or null.</param>
+/// <param name="EmissiveFactor">The linear RGB emission multipliers.</param>
+/// <param name="EmissiveStrength">The multiplier applied to linear emission after its factor and texture.</param>
+/// <param name="Source">The exact source factors and ordered layers, or null for a portable-only material.</param>
+/// <param name="RenderState">The exact source render state, or null when undeclared.</param>
+/// <param name="Extras">The material's object-shaped extras JSON verbatim, or null.</param>
+public sealed record BlenderPackageMaterialManifest(string Name, IReadOnlyList<float> BaseColor,
+    BlenderPackageTextureBindingManifest? Texture, string AlphaMode, float AlphaCutoff, bool DoubleSided, bool Unlit,
+    string LightingModel, BlenderPackageTextureBindingManifest? NormalTexture, float NormalScale,
+    BlenderPackageTextureBindingManifest? MetallicRoughnessTexture, float MetallicFactor, float RoughnessFactor,
+    float IndexOfRefraction, BlenderPackageTextureBindingManifest? SpecularTexture, float SpecularFactor,
+    BlenderPackageTextureBindingManifest? SpecularColorTexture, IReadOnlyList<float> SpecularColorFactor,
+    BlenderPackageTextureBindingManifest? OcclusionTexture, float OcclusionStrength,
+    BlenderPackageTextureBindingManifest? EmissiveTexture, IReadOnlyList<float> EmissiveFactor, float EmissiveStrength,
+    BlenderPackageMaterialSourceManifest? Source, BlenderPackageRenderStateManifest? RenderState,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);

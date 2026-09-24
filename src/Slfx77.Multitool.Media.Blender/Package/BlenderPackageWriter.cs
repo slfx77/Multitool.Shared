@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: 0BSD
+using System.IO.Compression;
+using System.Text.Json;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender.Package;
+
+/// <summary>Writes the package v2 zip Blender's import script consumes: a deterministic archive of manifest, streams and images.</summary>
+/// <remarks>Entry order is fixed (<c>manifest.json</c>, streams in document order, images by SHA-256), every entry is
+/// stored uncompressed with the MS-DOS epoch timestamp, and identical documents produce identical bytes. The plan
+/// is built completely before the file is created; any failure after that deletes the partial file. No image is
+/// decoded or re-encoded, and no process is started.</remarks>
+public static class BlenderPackageWriter
+{
+    /// <summary>The first entry of every package.</summary>
+    public const string ManifestEntryName = "manifest.json";
+
+    /// <summary>The timestamp stamped on every entry: the start of the MS-DOS range, so no write time leaks into the bytes.</summary>
+    public static readonly DateTimeOffset EntryTimestamp = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+    /// <summary>Plans the manifest without writing anything.</summary>
+    /// <param name="request">The bound document, options, report and packing decisions.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout the traversal.</param>
+    /// <returns>The manifest a write of this request would embed.</returns>
+    /// <exception cref="ArgumentNullException">The request is null.</exception>
+    /// <exception cref="InvalidDataException">The document is structurally invalid or a packing decision does not fit its image.</exception>
+    public static BlenderPackageManifest BuildManifest(BlenderPackageRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        return BlenderPackageManifestBuilder.Build(request, cancellationToken).Manifest;
+    }
+
+    /// <summary>Writes the package for an admitted plan.</summary>
+    /// <param name="plan">The plan holding the document, options and report.</param>
+    /// <param name="imagePacking">The admission's per-image packing decisions, in image order.</param>
+    /// <param name="zipPath">The fully qualified path of the package to create; it must not exist.</param>
+    /// <param name="progress">An optional borrowed progress sink for the <c>package</c> phase.</param>
+    /// <param name="cancellationToken">Cancels planning and writing; a canceled write leaves no file.</param>
+    /// <returns>The embedded manifest and the file's exact size.</returns>
+    public static Task<BlenderPackageWriteResult> WriteAsync(ModelWritePlan plan, IEnumerable<BlenderPackageImagePacking> imagePacking,
+        string zipPath, IProgress<ModelWriteProgress>? progress = null, CancellationToken cancellationToken = default) =>
+        WriteAsync(BlenderPackageRequest.FromPlan(plan, imagePacking), zipPath, progress, cancellationToken);
+
+    /// <summary>Plans the package, then writes it as a new file in the fixed entry order.</summary>
+    /// <param name="request">The bound document, options, report and packing decisions.</param>
+    /// <param name="zipPath">The fully qualified path of the package to create; it must not exist.</param>
+    /// <param name="progress">An optional borrowed progress sink for the <c>package</c> phase.</param>
+    /// <param name="cancellationToken">Cancels planning and writing; a canceled write leaves no file.</param>
+    /// <returns>The embedded manifest and the file's exact size.</returns>
+    /// <exception cref="ArgumentNullException">The request or path is null.</exception>
+    /// <exception cref="ArgumentException">The path is not fully qualified.</exception>
+    /// <exception cref="InvalidDataException">The document is structurally invalid or a packing decision does not fit its image.</exception>
+    /// <exception cref="IOException">The file already exists (it is left untouched) or the file system fails after the file was created (the partial file is removed).</exception>
+    public static async Task<BlenderPackageWriteResult> WriteAsync(BlenderPackageRequest request, string zipPath,
+        IProgress<ModelWriteProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(zipPath);
+        if (!Path.IsPathFullyQualified(zipPath))
+            throw new ArgumentException("The package path must be fully qualified.", nameof(zipPath));
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var layout = BlenderPackageManifestBuilder.Build(request, cancellationToken);
+        var manifestBytes = JsonSerializer.SerializeToUtf8Bytes(layout.Manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var fullPath = Path.GetFullPath(zipPath);
+        var entryCount = 1 + layout.Streams.Count + layout.Images.Count;
+
+        // CreateNew throws when the path already exists; that file is not ours, so it is never deleted. Only once this
+        // call has created the file does a later failure remove the partial package.
+        var file = new FileStream(fullPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16, useAsync: true);
+        ZipArchive? archive = null;
+        try
+        {
+            archive = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true);
+            await WriteEntryAsync(archive, ManifestEntryName, (stream, token) => stream.WriteAsync(manifestBytes, token), cancellationToken).ConfigureAwait(false);
+
+            var primitivesDone = 0;
+            foreach (var entry in layout.Streams)
+            {
+                await WriteEntryAsync(archive, entry.Path, entry.Write, cancellationToken).ConfigureAwait(false);
+                if (!entry.EndsPrimitive) continue;
+                primitivesDone++;
+                progress?.Report(new ModelWriteProgress("package", "primitives", primitivesDone, layout.PrimitiveCount));
+            }
+
+            var imagesDone = 0;
+            foreach (var entry in layout.Images)
+            {
+                await WriteEntryAsync(archive, entry.Path, entry.Write, cancellationToken).ConfigureAwait(false);
+                imagesDone++;
+                progress?.Report(new ModelWriteProgress("package", "images", imagesDone, layout.Images.Count));
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            archive.Dispose();
+            archive = null;
+            var bytesWritten = file.Length;
+            var result = new BlenderPackageWriteResult(layout.Manifest, fullPath, bytesWritten, entryCount);
+            progress?.Report(new ModelWriteProgress("package", "bytes", bytesWritten, bytesWritten));
+            cancellationToken.ThrowIfCancellationRequested();
+            await file.DisposeAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
+        }
+        catch
+        {
+            try { archive?.Dispose(); }
+            catch { /* Preserve the primary failure while retiring every owned resource. */ }
+            try { await file.DisposeAsync().ConfigureAwait(false); }
+            catch { /* A failed flush must not prevent deletion or replace cancellation. */ }
+            TryDelete(fullPath);
+            throw;
+        }
+    }
+
+    /// <summary>Creates one stored entry with the fixed timestamp and writes its bytes.</summary>
+    /// <param name="archive">The open archive in create mode.</param>
+    /// <param name="path">The entry path.</param>
+    /// <param name="write">The deferred write of the entry's bytes.</param>
+    /// <param name="cancellationToken">Cancellation checked before the entry is created.</param>
+    /// <returns>Completion of the entry.</returns>
+    private static async Task WriteEntryAsync(ZipArchive archive, string path, Func<Stream, CancellationToken, ValueTask> write,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entry = archive.CreateEntry(path, CompressionLevel.NoCompression);
+        entry.LastWriteTime = EntryTimestamp;
+        var stream = entry.Open();
+        try
+        {
+            await write(stream, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            try { await stream.DisposeAsync().ConfigureAwait(false); }
+            catch { /* Retain the entry write's failure if its final flush also fails. */ }
+            throw;
+        }
+        await stream.DisposeAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>Removes a partial package without masking the failure that caused it.</summary>
+    /// <param name="path">The package path.</param>
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (IOException)
+        {
+            // The original failure is more important than the cleanup failure.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The original failure is more important than the cleanup failure.
+        }
+    }
+}

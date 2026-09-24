@@ -1,0 +1,800 @@
+# SPDX-License-Identifier: 0BSD
+"""Deterministic readback of a .blend (or an imported GLB) for the Media.Blender hops D and F.
+
+Run inside Blender 5.0 or newer:
+
+    blender --background --factory-startup --python-exit-code 1 --python tools/blender/readback.py -- \\
+        (--blend <file.blend> | --import-glb <file.glb>) --out <dump.json> [options]
+
+or with the .blend on Blender's own command line::
+
+    blender --background <file.blend> --python tools/blender/readback.py -- --out <dump.json>
+
+in which case the already loaded file is read.
+
+The dump follows the schema ``multitool.blender-readback/1``. Every list is sorted by ordinal name (Python's
+default code-point ordering), every scalar is Blender's stored value, and every bulk array is reported as
+the SHA-256 of its little-endian packed bytes plus its element count. ``--include-values`` embeds the arrays
+themselves for tolerance comparisons, such as the 0.1 degree custom-normal tolerance, which the caller
+applies; this script never rounds. Nothing is written back to the .blend.
+
+Exit codes: 0 success; 2 usage or Blender version failure; 3 an ``--expect-*`` assertion failed (the dump is
+still written first); 1 any unhandled error (Blender's ``--python-exit-code``).
+
+Only the standard library plus bpy, mathutils and addon_utils are used. The Blender version gate in ``main``
+runs before any other bpy use; nothing here asserts, because ``-O`` strips assertions.
+"""
+
+import argparse
+import array
+import hashlib
+import json
+import os
+import sys
+from collections import Counter
+
+SCHEMA = "multitool.blender-readback/1"
+MINIMUM_BLENDER = (5, 0, 0)
+DEFAULT_TOLERANCE = 1e-6
+UPSTREAM_SEARCH_DEPTH = 8
+
+# Attribute data types that foreach_get can fill into a typed array: (RNA property, array typecode, components).
+_FOREACH_ATTRIBUTE_LAYOUTS = {
+    "FLOAT": ("value", "f", 1),
+    "INT": ("value", "i", 1),
+    "FLOAT_VECTOR": ("vector", "f", 3),
+    "FLOAT_COLOR": ("color", "f", 4),
+    "BYTE_COLOR": ("color_srgb", "f", 4),
+    "FLOAT2": ("vector", "f", 2),
+    "INT32_2D": ("value", "i", 2),
+    "QUATERNION": ("value", "f", 4),
+    "FLOAT4X4": ("value", "f", 16),
+}
+
+# Constraint fields worth reporting for the billboard constraints import_model.py creates.
+_CONSTRAINT_FIELDS = (
+    "subtarget", "track_axis", "up_axis", "lock_axis", "use_target_z",
+    "use_x", "use_y", "use_z", "invert_x", "invert_y", "invert_z",
+    "mix_mode", "target_space", "owner_space",
+)
+
+
+def _sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _packed_bytes(typecode, values):
+    packed = array.array(typecode, values)
+    if sys.byteorder != "little":
+        packed.byteswap()
+    return packed.tobytes()
+
+
+def _typed_buffer(typecode, count):
+    zero = 0.0 if typecode in ("f", "d") else 0
+    return array.array(typecode, [zero]) * count
+
+
+def _bulk(collection, attribute, typecode, components, include_values):
+    """Report one foreach_get-able property as count, SHA-256 and optionally the flat values."""
+    count = len(collection)
+    buffer = _typed_buffer(typecode, count * components)
+    if count > 0:
+        collection.foreach_get(attribute, buffer)
+    entry = {"count": count, "components": components, "sha256": _sha256(_packed_bytes(typecode, buffer))}
+    if include_values:
+        entry["values"] = [float(v) if typecode == "f" else int(v) for v in buffer]
+    return entry
+
+
+def _bulk_list(values, typecode, components, include_values):
+    """Report values gathered by a Python loop (bool, int8 and other non-foreach properties)."""
+    entry = {
+        "count": len(values) // components if components else len(values),
+        "components": components,
+        "sha256": _sha256(_packed_bytes(typecode, values)),
+    }
+    if include_values:
+        entry["values"] = list(values)
+    return entry
+
+
+def _vector(value):
+    return [float(component) for component in value]
+
+
+def _matrix(value):
+    return [[float(value[row][column]) for column in range(4)] for row in range(4)]
+
+
+def _property_value(value):
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if hasattr(value, "to_dict"):
+        converted = value.to_dict()
+        return {key: _property_value(converted[key]) for key in sorted(converted)}
+    if hasattr(value, "to_list"):
+        return [_property_value(item) for item in value.to_list()]
+    if isinstance(value, (bytes, bytearray)):
+        return {"bytes_sha256": _sha256(bytes(value)), "length": len(value)}
+    try:
+        return [_property_value(item) for item in value]
+    except TypeError:
+        return repr(value)
+
+
+def _custom_properties(id_block):
+    return {key: _property_value(id_block[key]) for key in sorted(id_block.keys()) if key.startswith("mt_")}
+
+
+def _socket_default(socket):
+    if not hasattr(socket, "default_value"):
+        return None
+    value = socket.default_value
+    if isinstance(value, (bool, int, float, str)):
+        return value
+    try:
+        return [float(component) for component in value]
+    except TypeError:
+        return repr(value)
+
+
+def _dump_modifier(modifier):
+    entry = {"name": modifier.name, "type": modifier.type, "show_viewport": modifier.show_viewport,
+             "show_render": modifier.show_render}
+    target = getattr(modifier, "object", None)
+    entry["object"] = target.name if target is not None else None
+    if modifier.type == "ARMATURE":
+        entry["use_vertex_groups"] = modifier.use_vertex_groups
+        entry["use_bone_envelopes"] = modifier.use_bone_envelopes
+        entry["use_deform_preserve_volume"] = modifier.use_deform_preserve_volume
+    return entry
+
+
+def _dump_constraint(constraint):
+    entry = {"name": constraint.name, "type": constraint.type, "mute": constraint.mute,
+             "influence": float(constraint.influence)}
+    target = getattr(constraint, "target", None)
+    entry["target"] = target.name if target is not None else None
+    for field in _CONSTRAINT_FIELDS:
+        if hasattr(constraint, field):
+            entry[field] = _property_value(getattr(constraint, field))
+    return entry
+
+
+def _vertex_group_weights(obj, include_values):
+    """Per-group (vertex index, weight) pairs read from the mesh's deform layer, sorted by group index."""
+    if obj.type != "MESH" or len(obj.vertex_groups) == 0:
+        return []
+    indices = {group.index: array.array("i") for group in obj.vertex_groups}
+    weights = {group.index: array.array("f") for group in obj.vertex_groups}
+    for vertex in obj.data.vertices:
+        for element in vertex.groups:
+            if element.group in indices:
+                indices[element.group].append(vertex.index)
+                weights[element.group].append(element.weight)
+    groups = []
+    for group in sorted(obj.vertex_groups, key=lambda g: g.index):
+        entry = {
+            "name": group.name,
+            "index": group.index,
+            "lock_weight": group.lock_weight,
+            "count": len(indices[group.index]),
+            "sha256": _sha256(_packed_bytes("i", indices[group.index]) + _packed_bytes("f", weights[group.index])),
+        }
+        if include_values:
+            entry["vertices"] = list(indices[group.index])
+            entry["weights"] = [float(w) for w in weights[group.index]]
+        groups.append(entry)
+    return groups
+
+
+def _dump_object(obj, include_values):
+    data = obj.data
+    return {
+        "name": obj.name,
+        "type": obj.type,
+        "data": data.name if data is not None else None,
+        "parent": obj.parent.name if obj.parent is not None else None,
+        "parent_type": obj.parent_type,
+        "parent_bone": obj.parent_bone,
+        "matrix_local": _matrix(obj.matrix_local),
+        "matrix_parent_inverse": _matrix(obj.matrix_parent_inverse),
+        "matrix_world": _matrix(obj.matrix_world),
+        "location": _vector(obj.location),
+        "rotation_mode": obj.rotation_mode,
+        "scale": _vector(obj.scale),
+        "hide_viewport": obj.hide_viewport,
+        "hide_render": obj.hide_render,
+        "hide_select": obj.hide_select,
+        "empty_display_type": obj.empty_display_type if obj.type == "EMPTY" else None,
+        "collections": sorted(collection.name for collection in obj.users_collection),
+        "material_slots": [slot.material.name if slot.material is not None else None for slot in obj.material_slots],
+        "modifiers": [_dump_modifier(modifier) for modifier in obj.modifiers],
+        "constraints": [_dump_constraint(constraint) for constraint in obj.constraints],
+        "vertex_groups": _vertex_group_weights(obj, include_values),
+        "properties": _custom_properties(obj),
+    }
+
+
+def _dump_attribute(attribute, include_values):
+    entry = {
+        "name": attribute.name,
+        "domain": attribute.domain,
+        "data_type": attribute.data_type,
+        "is_internal": attribute.is_internal,
+        "is_required": attribute.is_required,
+    }
+    layout = _FOREACH_ATTRIBUTE_LAYOUTS.get(attribute.data_type)
+    if layout is not None:
+        rna_property, typecode, components = layout
+        entry["values"] = _bulk(attribute.data, rna_property, typecode, components, include_values)
+    elif attribute.data_type == "BOOLEAN":
+        entry["values"] = _bulk_list([1 if item.value else 0 for item in attribute.data], "b", 1, include_values)
+    elif attribute.data_type == "INT8":
+        entry["values"] = _bulk_list([int(item.value) for item in attribute.data], "b", 1, include_values)
+    elif attribute.data_type == "STRING":
+        joined = "\0".join(item.value for item in attribute.data).encode("utf-8")
+        entry["values"] = {"count": len(attribute.data), "components": 1, "sha256": _sha256(joined)}
+    else:
+        entry["values"] = {"count": len(attribute.data), "components": None, "sha256": None,
+                           "unsupported_data_type": attribute.data_type}
+    return entry
+
+
+def _dump_shape_keys(mesh, include_values):
+    key = mesh.shape_keys
+    if key is None:
+        return None
+    blocks = []
+    for index, block in enumerate(key.key_blocks):
+        blocks.append({
+            "index": index,
+            "name": block.name,
+            "relative_key": block.relative_key.name if block.relative_key is not None else None,
+            "value": float(block.value),
+            "mute": block.mute,
+            "slider_min": float(block.slider_min),
+            "slider_max": float(block.slider_max),
+            "vertex_group": block.vertex_group,
+            "interpolation": block.interpolation,
+            "coordinates": _bulk(block.data, "co", "f", 3, include_values),
+        })
+    return {
+        "name": key.name,
+        "use_relative": key.use_relative,
+        "reference_key": key.reference_key.name if key.reference_key is not None else None,
+        "eval_time": float(key.eval_time),
+        "key_blocks": blocks,
+        "properties": _custom_properties(key),
+    }
+
+
+def _dump_mesh(mesh, include_values, object_names):
+    polygon_sizes = _typed_buffer("i", len(mesh.polygons))
+    if len(mesh.polygons) > 0:
+        mesh.polygons.foreach_get("loop_total", polygon_sizes)
+    histogram = Counter(int(size) for size in polygon_sizes)
+    uv_maps = []
+    for layer in sorted(mesh.uv_layers, key=lambda item: item.name):
+        uv_maps.append({
+            "name": layer.name,
+            "active": layer.active,
+            "active_render": layer.active_render,
+            "values": _bulk(layer.uv, "vector", "f", 2, include_values),
+        })
+    colors = []
+    for attribute in sorted(mesh.color_attributes, key=lambda item: item.name):
+        rna_property = "color_srgb" if attribute.data_type == "BYTE_COLOR" else "color"
+        colors.append({
+            "name": attribute.name,
+            "domain": attribute.domain,
+            "data_type": attribute.data_type,
+            "source_property": rna_property,
+            "values": _bulk(attribute.data, rna_property, "f", 4, include_values),
+        })
+    active_color = mesh.color_attributes.active_color
+    render_color = mesh.color_attributes.render_color_index
+    return {
+        "name": mesh.name,
+        "users": mesh.users,
+        "objects": sorted(object_names),
+        "vertex_count": len(mesh.vertices),
+        "edge_count": len(mesh.edges),
+        "loop_count": len(mesh.loops),
+        "polygon_count": len(mesh.polygons),
+        "polygon_size_histogram": [[size, histogram[size]] for size in sorted(histogram)],
+        "positions": _bulk(mesh.vertices, "co", "f", 3, include_values),
+        "loop_vertex_indices": _bulk(mesh.loops, "vertex_index", "i", 1, include_values),
+        "polygon_loop_starts": _bulk(mesh.polygons, "loop_start", "i", 1, include_values),
+        "polygon_loop_totals": _bulk_list(polygon_sizes, "i", 1, include_values),
+        "polygon_material_indices": _bulk(mesh.polygons, "material_index", "i", 1, include_values),
+        "polygon_use_smooth": _bulk_list([1 if polygon.use_smooth else 0 for polygon in mesh.polygons], "b", 1,
+                                         include_values),
+        "uv_maps": uv_maps,
+        "color_attributes": colors,
+        "active_color_attribute": active_color.name if active_color is not None else None,
+        "render_color_index": render_color,
+        "custom_normals": {
+            "has_custom_normals": mesh.has_custom_normals,
+            "corner_normals": _bulk(mesh.corner_normals, "vector", "f", 3, include_values),
+        },
+        "attributes": [_dump_attribute(attribute, include_values)
+                       for attribute in sorted(mesh.attributes, key=lambda item: item.name)],
+        "shape_keys": _dump_shape_keys(mesh, include_values),
+        "materials": [material.name if material is not None else None for material in mesh.materials],
+        "properties": _custom_properties(mesh),
+    }
+
+
+def _dump_node(node):
+    entry = {
+        "name": node.name,
+        "type": node.bl_idname,
+        "label": node.label,
+        "mute": node.mute,
+        "inputs": [],
+        "outputs": [socket.identifier for socket in node.outputs],
+    }
+    for socket in sorted(node.inputs, key=lambda item: item.identifier):
+        entry["inputs"].append({
+            "identifier": socket.identifier,
+            "name": socket.name,
+            "type": socket.type,
+            "is_linked": socket.is_linked,
+            "enabled": socket.enabled,
+            "default_value": _socket_default(socket),
+        })
+    if node.bl_idname == "ShaderNodeBsdfPrincipled":
+        entry["principled"] = {socket.name: _socket_default(socket) for socket in node.inputs}
+    if node.bl_idname == "ShaderNodeTexImage":
+        entry["image"] = node.image.name if node.image is not None else None
+        entry["interpolation"] = node.interpolation
+        entry["extension"] = node.extension
+        entry["projection"] = node.projection
+    if node.bl_idname == "ShaderNodeGroup":
+        entry["node_tree"] = node.node_tree.name if node.node_tree is not None else None
+    if node.bl_idname == "ShaderNodeMath":
+        entry["operation"] = node.operation
+        entry["use_clamp"] = node.use_clamp
+    if node.bl_idname == "ShaderNodeMix":
+        entry["data_type"] = node.data_type
+        entry["blend_type"] = node.blend_type
+        entry["clamp_factor"] = node.clamp_factor
+        entry["clamp_result"] = node.clamp_result
+    if node.bl_idname == "ShaderNodeAttribute":
+        entry["attribute_name"] = node.attribute_name
+        entry["attribute_type"] = node.attribute_type
+    if node.bl_idname == "ShaderNodeUVMap":
+        entry["uv_map"] = node.uv_map
+    if node.bl_idname == "ShaderNodeVectorMath":
+        entry["operation"] = node.operation
+    return entry
+
+
+def _dump_node_tree(tree):
+    if tree is None:
+        return None
+    links = []
+    for link in tree.links:
+        links.append({
+            "from_node": link.from_node.name,
+            "from_socket": link.from_socket.identifier,
+            "to_node": link.to_node.name,
+            "to_socket": link.to_socket.identifier,
+            "is_valid": link.is_valid,
+        })
+    links.sort(key=lambda item: (item["from_node"], item["from_socket"], item["to_node"], item["to_socket"]))
+    output = tree.get_output_node("ALL") if hasattr(tree, "get_output_node") else None
+    return {
+        "name": tree.name,
+        "nodes": [_dump_node(node) for node in sorted(tree.nodes, key=lambda item: item.name)],
+        "links": links,
+        "output_node": output.name if output is not None else None,
+        "node_type_histogram": [[kind, count] for kind, count in
+                                sorted(Counter(node.bl_idname for node in tree.nodes).items())],
+    }
+
+
+def _dump_material(material):
+    return {
+        "name": material.name,
+        "use_nodes": material.use_nodes,
+        "surface_render_method": material.surface_render_method,
+        "blend_method": getattr(material, "blend_method", None),
+        "shadow_method": getattr(material, "shadow_method", None),
+        "use_backface_culling": material.use_backface_culling,
+        "use_backface_culling_shadow": getattr(material, "use_backface_culling_shadow", None),
+        "use_transparent_shadow": getattr(material, "use_transparent_shadow", None),
+        "pass_index": material.pass_index,
+        "diffuse_color": _vector(material.diffuse_color),
+        "node_tree": _dump_node_tree(material.node_tree if material.use_nodes else None),
+        "properties": _custom_properties(material),
+    }
+
+
+def _dump_image(image):
+    packed = image.packed_file
+    return {
+        "name": image.name,
+        "source": image.source,
+        "file_format": image.file_format,
+        "filepath_basename": os.path.basename(image.filepath_raw) if image.filepath_raw else None,
+        "is_packed": packed is not None,
+        "packed_length": packed.size if packed is not None else None,
+        "packed_sha256": _sha256(bytes(packed.data)) if packed is not None else None,
+        "colorspace": image.colorspace_settings.name,
+        "alpha_mode": image.alpha_mode,
+        "size": [int(image.size[0]), int(image.size[1])],
+        "channels": image.channels,
+        "depth": image.depth,
+        "is_float": image.is_float,
+        "properties": _custom_properties(image),
+    }
+
+
+def _dump_bone(bone, bone_type):
+    axis, roll = bone_type.AxisRollFromMatrix(bone.matrix_local.to_3x3())
+    return {
+        "name": bone.name,
+        "parent": bone.parent.name if bone.parent is not None else None,
+        "head_local": _vector(bone.head_local),
+        "tail_local": _vector(bone.tail_local),
+        "roll": float(roll),
+        "axis": _vector(axis),
+        "length": float(bone.length),
+        "use_connect": bone.use_connect,
+        "use_deform": bone.use_deform,
+        "use_inherit_rotation": bone.use_inherit_rotation,
+        "inherit_scale": bone.inherit_scale,
+        "use_local_location": bone.use_local_location,
+        "matrix_local": _matrix(bone.matrix_local),
+        "properties": _custom_properties(bone),
+    }
+
+
+def _dump_armature(obj, bone_type):
+    armature = obj.data
+    pose_bones = []
+    if obj.pose is not None:
+        for pose_bone in sorted(obj.pose.bones, key=lambda item: item.name):
+            pose_bones.append({
+                "name": pose_bone.name,
+                "rotation_mode": pose_bone.rotation_mode,
+                "location": _vector(pose_bone.location),
+                "rotation_quaternion": _vector(pose_bone.rotation_quaternion),
+                "rotation_euler": _vector(pose_bone.rotation_euler),
+                "scale": _vector(pose_bone.scale),
+                "matrix_basis": _matrix(pose_bone.matrix_basis),
+                "properties": _custom_properties(pose_bone),
+            })
+    return {
+        "object": obj.name,
+        "name": armature.name,
+        "pose_position": armature.pose_position,
+        "bones": [_dump_bone(bone, bone_type) for bone in sorted(armature.bones, key=lambda item: item.name)],
+        "pose_bones": pose_bones,
+        "properties": _custom_properties(armature),
+    }
+
+
+def _dump_collection(collection):
+    return {
+        "name": collection.name,
+        "hide_viewport": collection.hide_viewport,
+        "hide_render": collection.hide_render,
+        "hide_select": collection.hide_select,
+        "objects": sorted(obj.name for obj in collection.objects),
+        "children": sorted(child.name for child in collection.children),
+        "properties": _custom_properties(collection),
+    }
+
+
+def _dump_layer_collection(layer_collection):
+    return {
+        "name": layer_collection.name,
+        "exclude": layer_collection.exclude,
+        "hide_viewport": layer_collection.hide_viewport,
+        "holdout": layer_collection.holdout,
+        "indirect_only": layer_collection.indirect_only,
+        "is_visible": layer_collection.is_visible,
+        "children": [_dump_layer_collection(child)
+                     for child in sorted(layer_collection.children, key=lambda item: item.name)],
+    }
+
+
+def _dump_fcurve(fcurve, include_values):
+    keys = _typed_buffer("f", len(fcurve.keyframe_points) * 2)
+    if len(fcurve.keyframe_points) > 0:
+        fcurve.keyframe_points.foreach_get("co", keys)
+    entry = {
+        "data_path": fcurve.data_path,
+        "array_index": fcurve.array_index,
+        "extrapolation": fcurve.extrapolation,
+        "mute": fcurve.mute,
+        "group": fcurve.group.name if fcurve.group is not None else None,
+        "keyframe_count": len(fcurve.keyframe_points),
+        "keyframes_sha256": _sha256(_packed_bytes("f", keys)),
+        "interpolation_histogram": [[kind, count] for kind, count in
+                                    sorted(Counter(point.interpolation for point in fcurve.keyframe_points).items())],
+    }
+    if include_values:
+        entry["keyframes"] = [float(value) for value in keys]
+    return entry
+
+
+def _dump_action(action, include_values):
+    entry = {
+        "name": action.name,
+        "frame_range": _vector(action.frame_range),
+        "use_frame_range": action.use_frame_range,
+        "properties": _custom_properties(action),
+    }
+    layers = getattr(action, "layers", None)
+    slots = getattr(action, "slots", None)
+    entry["slotted_api"] = layers is not None and slots is not None
+    if not entry["slotted_api"]:
+        return entry
+    entry["slots"] = [{"identifier": slot.identifier, "target_id_type": slot.target_id_type}
+                      for slot in sorted(slots, key=lambda item: item.identifier)]
+    entry["layers"] = []
+    for layer in layers:
+        strips = []
+        for strip in layer.strips:
+            bags = []
+            for bag in strip.channelbags:
+                bags.append({
+                    "slot": bag.slot.identifier if bag.slot is not None else None,
+                    "fcurves": sorted((_dump_fcurve(fcurve, include_values) for fcurve in bag.fcurves),
+                                      key=lambda item: (item["data_path"], item["array_index"])),
+                })
+            strips.append({"type": strip.type, "channelbags": bags})
+        entry["layers"].append({"name": layer.name, "influence": float(layer.influence),
+                                "mix_mode": layer.mix_mode, "strips": strips})
+    return entry
+
+
+def _dump_scene(scene, view_layer):
+    units = scene.unit_settings
+    view = scene.view_settings
+    markers = sorted(({"name": marker.name, "frame": marker.frame,
+                       "camera": marker.camera.name if marker.camera is not None else None}
+                      for marker in scene.timeline_markers), key=lambda item: (item["frame"], item["name"]))
+    return {
+        "name": scene.name,
+        "unit_settings": {
+            "system": units.system,
+            "scale_length": float(units.scale_length),
+            "length_unit": units.length_unit,
+            "system_rotation": units.system_rotation,
+            "mass_unit": units.mass_unit,
+            "time_unit": units.time_unit,
+            "temperature_unit": units.temperature_unit,
+        },
+        "view_settings": {
+            "view_transform": view.view_transform,
+            "look": view.look,
+            "exposure": float(view.exposure),
+            "gamma": float(view.gamma),
+        },
+        "display_device": scene.display_settings.display_device,
+        "frame_start": scene.frame_start,
+        "frame_end": scene.frame_end,
+        "frame_current": scene.frame_current,
+        "fps": scene.render.fps,
+        "fps_base": float(scene.render.fps_base),
+        "markers": markers,
+        "objects": sorted(obj.name for obj in scene.objects),
+        "collection": scene.collection.name,
+        "layer_collections": _dump_layer_collection(view_layer.layer_collection),
+        "properties": _custom_properties(scene),
+    }
+
+
+def _dump_roots(objects):
+    roots = []
+    for obj in objects:
+        if "mt_units" in obj.keys() or "mt_basis" in obj.keys():
+            roots.append({
+                "name": obj.name,
+                "type": obj.type,
+                "matrix_world": _matrix(obj.matrix_world),
+                "matrix_local": _matrix(obj.matrix_local),
+                "properties": _custom_properties(obj),
+            })
+    return roots
+
+
+def build_dump(bpy, mode, include_values):
+    """Build the whole readback dictionary from the currently loaded data."""
+    object_names_by_mesh = {}
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.data is not None:
+            object_names_by_mesh.setdefault(obj.data.name, []).append(obj.name)
+    objects = sorted(bpy.data.objects, key=lambda item: item.name)
+    node_groups = []
+    for tree in sorted(bpy.data.node_groups, key=lambda item: item.name):
+        if tree.bl_idname == "ShaderNodeTree":
+            node_groups.append(_dump_node_tree(tree))
+    return {
+        "schema": SCHEMA,
+        "mode": mode,
+        "blender_version": list(bpy.app.version),
+        "blender_version_string": bpy.app.version_string,
+        "include_values": include_values,
+        "scenes": [_dump_scene(scene, scene.view_layers[0]) for scene in
+                   sorted(bpy.data.scenes, key=lambda item: item.name)],
+        "roots": _dump_roots(objects),
+        "objects": [_dump_object(obj, include_values) for obj in objects],
+        "meshes": [_dump_mesh(mesh, include_values, object_names_by_mesh.get(mesh.name, []))
+                   for mesh in sorted(bpy.data.meshes, key=lambda item: item.name)],
+        "materials": [_dump_material(material) for material in
+                      sorted(bpy.data.materials, key=lambda item: item.name)],
+        "node_groups": node_groups,
+        "images": [_dump_image(image) for image in sorted(bpy.data.images, key=lambda item: item.name)],
+        "armatures": [_dump_armature(obj, bpy.types.Bone) for obj in objects if obj.type == "ARMATURE"],
+        "collections": [_dump_collection(collection) for collection in
+                        sorted(bpy.data.collections, key=lambda item: item.name)],
+        "actions": [_dump_action(action, include_values) for action in
+                    sorted(bpy.data.actions, key=lambda item: item.name)],
+    }
+
+
+def _principled(material_entry):
+    tree = material_entry["node_tree"]
+    if tree is None:
+        return None, None
+    for node in tree["nodes"]:
+        if node["type"] == "ShaderNodeBsdfPrincipled":
+            return node["name"], node["principled"]
+    return None, None
+
+
+def _upstream_image(material_entry, node_name, socket_identifier):
+    """Find an Image Texture feeding the named socket through at most UPSTREAM_SEARCH_DEPTH nodes."""
+    tree = material_entry["node_tree"]
+    if tree is None:
+        return None
+    nodes = {node["name"]: node for node in tree["nodes"]}
+    incoming = {}
+    for link in tree["links"]:
+        incoming.setdefault(link["to_node"], []).append(link)
+    frontier = [(link["from_node"], 1) for link in incoming.get(node_name, [])
+                if link["to_socket"] == socket_identifier]
+    seen = set()
+    while frontier:
+        name, depth = frontier.pop(0)
+        if name in seen or depth > UPSTREAM_SEARCH_DEPTH:
+            continue
+        seen.add(name)
+        node = nodes.get(name)
+        if node is not None and node["type"] == "ShaderNodeTexImage" and node.get("image"):
+            return node["image"]
+        frontier.extend((link["from_node"], depth + 1) for link in incoming.get(name, []))
+    return None
+
+
+def check_expectations(dump, args):
+    """Return the list of failed --expect-* assertions; an empty list means every expectation held."""
+    failures = []
+    checks = [("Transmission Weight", args.expect_transmission), ("IOR", args.expect_ior),
+              ("Roughness", args.expect_roughness), ("Metallic", args.expect_metallic)]
+    if args.expect_opaque:
+        checks.append(("Transmission Weight", 0.0))
+    requested = any(expected is not None for _, expected in checks) or args.expect_base_color_image \
+        or args.expect_emission_image or args.expect_material is not None
+    if not requested:
+        return failures
+    candidates = [material for material in dump["materials"]
+                  if args.expect_material is None or material["name"] == args.expect_material]
+    if args.expect_material is not None and not candidates:
+        failures.append("material '%s' was not found" % args.expect_material)
+        return failures
+    checked = 0
+    for material in candidates:
+        node_name, principled = _principled(material)
+        if principled is None:
+            if args.expect_material is not None:
+                failures.append("material '%s' has no Principled BSDF node" % material["name"])
+            continue
+        checked += 1
+        for name, expected in checks:
+            if expected is None:
+                continue
+            actual = principled.get(name)
+            if not isinstance(actual, (int, float)) or abs(float(actual) - expected) > args.expect_tolerance:
+                failures.append("material '%s': %s is %r, expected %r (tolerance %r)"
+                                % (material["name"], name, actual, expected, args.expect_tolerance))
+        if args.expect_base_color_image and _upstream_image(material, node_name, "Base Color") is None:
+            failures.append("material '%s': Base Color is not fed by an Image Texture" % material["name"])
+        if args.expect_emission_image and _upstream_image(material, node_name, "Emission Color") is None:
+            failures.append("material '%s': Emission Color is not fed by an Image Texture" % material["name"])
+    if checked == 0:
+        failures.append("no material with a Principled BSDF node was found")
+    return failures
+
+
+def parse_arguments(argv):
+    parser = argparse.ArgumentParser(prog="readback.py", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--blend", help="the .blend to open; omitted when Blender already loaded it")
+    source.add_argument("--import-glb", help="a GLB to import through io_scene_gltf2 into an empty scene")
+    parser.add_argument("--out", required=True, help="the JSON dump to write")
+    parser.add_argument("--include-values", action="store_true", help="embed bulk arrays, not only their hashes")
+    parser.add_argument("--expect-material", help="restrict --expect-* checks to one material name")
+    parser.add_argument("--expect-transmission", type=float, help="required Principled Transmission Weight")
+    parser.add_argument("--expect-ior", type=float, help="required Principled IOR")
+    parser.add_argument("--expect-roughness", type=float, help="required Principled Roughness")
+    parser.add_argument("--expect-metallic", type=float, help="required Principled Metallic")
+    parser.add_argument("--expect-opaque", action="store_true", help="require Transmission Weight 0")
+    parser.add_argument("--expect-base-color-image", action="store_true",
+                        help="require Base Color to be fed by an Image Texture")
+    parser.add_argument("--expect-emission-image", action="store_true",
+                        help="require Emission Color to be fed by an Image Texture")
+    parser.add_argument("--expect-tolerance", type=float, default=DEFAULT_TOLERANCE,
+                        help="absolute tolerance for numeric expectations")
+    return parser.parse_args(argv)
+
+
+def _script_arguments():
+    if "--" not in sys.argv:
+        return []
+    return sys.argv[sys.argv.index("--") + 1:]
+
+
+def _load_source(bpy, args):
+    if args.import_glb is not None:
+        import addon_utils
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        if addon_utils.enable("io_scene_gltf2", default_set=False) is None:
+            sys.stderr.write("readback: the io_scene_gltf2 add-on could not be enabled\n")
+            return None
+        bpy.ops.import_scene.gltf(filepath=os.path.abspath(args.import_glb))
+        return "glb"
+    if args.blend is not None:
+        bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.blend), load_ui=False)
+        return "blend"
+    if not bpy.data.filepath:
+        sys.stderr.write("readback: pass --blend, --import-glb, or a .blend on Blender's command line\n")
+        return None
+    return "blend"
+
+
+def main():
+    import bpy
+    version = tuple(bpy.app.version)
+    if version < MINIMUM_BLENDER:
+        sys.stderr.write("readback: Blender %d.%d.%d or newer is required; running %s\n"
+                         % (MINIMUM_BLENDER + (bpy.app.version_string,)))
+        return 2
+    args = parse_arguments(_script_arguments())
+    mode = _load_source(bpy, args)
+    if mode is None:
+        return 2
+    dump = build_dump(bpy, mode, args.include_values)
+    failures = check_expectations(dump, args)
+    dump["expectations"] = {"checked": bool(failures) or _expectations_requested(args), "failures": failures}
+    out_path = os.path.abspath(args.out)
+    out_dir = os.path.dirname(out_path)
+    if out_dir and not os.path.isdir(out_dir):
+        os.makedirs(out_dir)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as stream:
+        json.dump(dump, stream, indent=1, sort_keys=True, ensure_ascii=True)
+        stream.write("\n")
+    sys.stderr.write("readback: wrote %s\n" % out_path)
+    if failures:
+        for failure in failures:
+            sys.stderr.write("readback: expectation failed: %s\n" % failure)
+        return 3
+    return 0
+
+
+def _expectations_requested(args):
+    return any(value is not None for value in (args.expect_transmission, args.expect_ior, args.expect_roughness,
+                                                args.expect_metallic, args.expect_material)) \
+        or args.expect_opaque or args.expect_base_color_image or args.expect_emission_image
+
+
+if __name__ == "__main__":
+    sys.exit(main())

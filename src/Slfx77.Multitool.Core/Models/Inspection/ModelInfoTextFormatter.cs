@@ -51,6 +51,17 @@ public static class ModelInfoTextFormatter
             }
             Line(destination, "fidelity", result.Writers.Count == 0 ? "none registered or selected" :
                 string.Join(" | ", result.Writers.Select(WriterSummary)));
+            foreach (var writer in result.Writers)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Line(destination, writer.Format + ".executableAvailability", writer.RequiresExecutable switch
+                {
+                    null => "unknown",
+                    false => "not required",
+                    true when writer.ExecutableLocated == true => "located (not runtime-verified)",
+                    _ => "not located"
+                });
+            }
             if (verbose) WriteDetails(destination, result, document, cancellationToken);
         }
         if (result.Status != ModelInfoStatus.Completed) Line(destination, "status", result.Status.ToString());

@@ -71,7 +71,13 @@ public sealed class ModelOutputPlanner
         }
         if (errors.Count == 0)
         {
-            try { environment = await _writers.PreflightAsync(request.Options, cancellationToken).ConfigureAwait(false); }
+            try
+            {
+                environment = await _writers.PreflightAsync(request.Options, cancellationToken).ConfigureAwait(false);
+                if (environment.RequiresExecutable && environment.ExecutablePath is null)
+                    AddIssue(errors, "writer-executable-missing",
+                        "The " + environment.Format + " writer requires an external executable that preflight could not locate.");
+            }
             catch (Exception error) when (IsPlanningFailure(error))
             {
                 AddIssue(errors, "writer-preflight", error.Message);

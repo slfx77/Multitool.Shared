@@ -134,6 +134,12 @@ public static class ModelInfoJsonFormatter
             destination.WriteString("failure", writer.Failure);
             destination.WriteString("executablePath", writer.ExecutablePath);
             destination.WriteString("executableVersion", writer.ExecutableVersion?.ToString());
+            destination.WritePropertyName("requiresExecutable");
+            if (writer.RequiresExecutable is { } required) destination.WriteBooleanValue(required);
+            else destination.WriteNullValue();
+            destination.WritePropertyName("executableLocated");
+            if (writer.ExecutableLocated is { } located) destination.WriteBooleanValue(located);
+            else destination.WriteNullValue();
             destination.WritePropertyName("fidelity");
             if (writer.Fidelity is not { } fidelity) destination.WriteNullValue();
             else

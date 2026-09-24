@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: 0BSD
+using System.Text.Json.Serialization;
+
+namespace Slfx77.Multitool.Media.Blender.Package;
+
+/// <summary>The package v2 <c>manifest.json</c>: a mirror of the document graph plus the streams and images that carry its buffers.</summary>
+/// <param name="PackageVersion">Always <see cref="CurrentPackageVersion"/>; the script refuses any other value first.</param>
+/// <param name="Name">The document label.</param>
+/// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
+/// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
+/// <param name="Units">The units declaration for <c>mt_units</c>.</param>
+/// <param name="Basis">The basis declaration for <c>mt_basis</c>.</param>
+/// <param name="Root">The one root transform the script applies on <c>mt_root</c>.</param>
+/// <param name="LayerSelection">The conversion's layer policy.</param>
+/// <param name="DefaultScene">The initially selected scene index.</param>
+/// <param name="Scenes">Ordered scene definitions with their root nodes.</param>
+/// <param name="Nodes">Nodes in exact index order with derived parents.</param>
+/// <param name="Meshes">Reusable meshes in exact index order.</param>
+/// <param name="Materials">Materials in exact index order.</param>
+/// <param name="Images">Images in exact index order; stored bytes are shared by SHA-256.</param>
+/// <param name="Samplers">Sampling policies in exact index order.</param>
+/// <param name="Skins">Joint palettes in exact index order.</param>
+/// <param name="LayerSets">Source node groups in original order.</param>
+/// <param name="NativeStates">Native-state rows in source order, payloads verbatim.</param>
+/// <param name="AnimationCount">The number of document animations; none are packaged before the animation cut.</param>
+/// <param name="Fidelity">The feature report rows in writer order.</param>
+/// <param name="Extras">The document's object-shaped extras JSON verbatim, or null.</param>
+/// <remarks>The manifest carries no timestamps, machine identifiers or absolute paths. Every matrix is sixteen row-major
+/// values of a row-vector matrix (v' = v × M; translation in elements 12–14); a column-vector consumer transposes it.
+/// Every enum-valued field is the shared contract's member name.</remarks>
+public sealed record BlenderPackageManifest(int PackageVersion, string Name, string SourceFormat, string? SourceIdentity,
+    BlenderPackageUnitsManifest Units, BlenderPackageBasisManifest Basis, BlenderPackageRootManifest Root,
+    BlenderPackageLayerSelectionManifest LayerSelection, int DefaultScene, IReadOnlyList<BlenderPackageSceneManifest> Scenes,
+    IReadOnlyList<BlenderPackageNodeManifest> Nodes, IReadOnlyList<BlenderPackageMeshManifest> Meshes,
+    IReadOnlyList<BlenderPackageMaterialManifest> Materials, IReadOnlyList<BlenderPackageImageManifest> Images,
+    IReadOnlyList<BlenderPackageSamplerManifest> Samplers, IReadOnlyList<BlenderPackageSkinManifest> Skins,
+    IReadOnlyList<BlenderPackageLayerSetManifest> LayerSets, IReadOnlyList<BlenderPackageNativeStateManifest> NativeStates,
+    int AnimationCount, IReadOnlyList<BlenderPackageFidelityManifest> Fidelity,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras)
+{
+    /// <summary>The package layout revision this writer produces and the script requires.</summary>
+    public const int CurrentPackageVersion = 2;
+}

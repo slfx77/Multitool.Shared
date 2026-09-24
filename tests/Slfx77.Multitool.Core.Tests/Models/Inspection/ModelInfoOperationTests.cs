@@ -413,6 +413,44 @@ public sealed class ModelInfoOperationTests
         Assert.Equal(0, source.SourceDisposals);
     }
 
+    /// <summary>A missing executable does not discard metadata or prevent the writer's pixel-free admission report.</summary>
+    [Fact]
+    public async Task RequiredMissingExecutableRetainsMetadataAndWriterFidelity()
+    {
+        await using var source = new ModelOutputTestSource();
+        var input = Input(source);
+        var reader = Reader();
+        var environment = new ModelWriterContractTestEnvironment("blend", requiresExecutable: true);
+        var fidelity = new ModelFidelityReport(
+        [
+            new(new(SceneElementKind.Image, 0), "texture/storage", null, "pending-decode", "Texture pixels are not decoded during inspection.")
+        ], TestContext.Current.CancellationToken);
+        var writer = new ModelWriterContractTestWriter("blend")
+        {
+            OnPreflight = (_, _) => ValueTask.FromResult<ModelWriterEnvironment>(environment),
+            OnPlan = (document, actual, options, token) => new ModelWriterContractTestPlan(document, actual, options, fidelity, token)
+        };
+
+        var result = await Operation([reader], writer).ExecuteAsync(Request(input), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelInfoStatus.Completed, result.Status);
+        Assert.Equal(0, result.ExitCode);
+        Assert.NotNull(result.Document);
+        Assert.Equal(3, result.Document.Vertices);
+        var inspected = Assert.Single(result.Writers);
+        Assert.True(inspected.RequiresExecutable);
+        Assert.False(inspected.ExecutableLocated);
+        Assert.Null(inspected.ExecutablePath);
+        Assert.Null(inspected.Failure);
+        Assert.NotNull(inspected.Fidelity);
+        Assert.Same(fidelity, inspected.Fidelity);
+        Assert.Equal(1, inspected.Fidelity.PendingCount);
+        Assert.Equal(1, writer.PreflightCalls);
+        Assert.Equal(1, writer.PlanCalls);
+        Assert.Equal(0, writer.WriteCalls);
+        Assert.Equal(2, source.StreamDisposals);
+    }
+
     /// <summary>Creates one exact archive-occurrence mapping without creating filesystem content.</summary>
     private static ModelInputItem Input(ModelOutputTestSource source, byte[]? payload = null, string? occurrence = null) =>
         ModelInputItem.ContainerEntry(source.Add("nested/same.mesh", payload, occurrence),

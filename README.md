@@ -9,6 +9,7 @@ buildable and releasable.
 | Slfx77.Multitool.Core | Asset sources, leased browsing sessions, selection, media contracts, preferences, and localization |
 | Slfx77.Multitool.Media.Processing | External process ownership, bounded pipes, streaming and input retirement; independent of model writers |
 | Slfx77.Multitool.Media | Portable processing and normalized exports |
+| Slfx77.Multitool.Media.Blender | Direct model-to-Blender package and external writer; independent of Media and SharpGLTF |
 | Slfx77.Multitool.WinUI | Shared application presentation, Explore, previews, controls and Windows adapters |
 | Slfx77.Multitool.DevTools | Dependency and method inventories, graph generation, and review validation |
 

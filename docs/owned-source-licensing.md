@@ -7,6 +7,16 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Blender writer integration
+
+The row-6 handoff supplies owned C# and Python source under the owner's approved
+R10 relicensing decision. [Media.Blender/NOTICE.md](../src/Slfx77.Multitool.Media.Blender/NOTICE.md)
+records NMT donor commit `83b7ec3d`, exact donor ranges and hashes, and the peer's
+authorship/import review. Foundation preserves that evidence when integrating the
+draft; it does not replace it with a claim that every application license is resolved.
+The writer, package and importer use 0BSD. Blender's own license and any imported
+dependencies remain separate; this project does not bundle Blender.
+
 ## Completed scope: packed component decoding
 
 `Media/Images/PackedPixelDecoder.cs` extracts raw little-endian pixel traversal

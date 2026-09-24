@@ -10,6 +10,8 @@ public sealed class ModelInfoWriterResult
     {
         Format = format; Fidelity = fidelity;
         ExecutablePath = environment?.ExecutablePath; ExecutableVersion = environment?.ExecutableVersion;
+        RequiresExecutable = environment?.RequiresExecutable;
+        ExecutableLocated = environment is null ? null : environment.ExecutablePath is not null;
         Failure = ModelInfoResult.Bound(failure);
     }
     /// <summary>The invariant registered or explicitly requested writer ID.</summary>
@@ -20,6 +22,10 @@ public sealed class ModelInfoWriterResult
     public string? ExecutablePath { get; }
     /// <summary>The tool version from metadata, not a runtime version check.</summary>
     public Version? ExecutableVersion { get; }
+    /// <summary>Whether writing requires an external executable, or null when preflight failed before returning an environment.</summary>
+    public bool? RequiresExecutable { get; }
+    /// <summary>Whether preflight resolved an executable path, or null when no environment was returned; this is not runtime verification.</summary>
+    public bool? ExecutableLocated { get; }
     /// <summary>A bounded discovery/admission failure; null on successful planning.</summary>
     public string? Failure { get; }
 }

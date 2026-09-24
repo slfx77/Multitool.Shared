@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Core.Settings;
+using Slfx77.Multitool.Media.Blender.Package;
+using Slfx77.Multitool.Media.Processing.Tools;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>The Blender model writer: locates Blender at preflight, plans purely, then packages, runs and commits.</summary>
+/// <remarks>Preflight never launches Blender and never saves a discovered path. A document plans without Blender
+/// (<see cref="ModelWriterEnvironment.ExecutablePath"/> null) so information commands can report fidelity; a write
+/// then fails before any staging file or temporary directory exists. Every exception keeps its identity:
+/// <see cref="TimeoutException"/>, <see cref="Media.Processes.ProcessMemoryLimitException"/> and
+/// <see cref="OperationCanceledException"/> are never wrapped. Only a no-overwrite collision at commit becomes a skip.</remarks>
+public sealed class ModelBlendWriter : IModelWriter
+{
+    /// <summary>The message thrown by a write attempt without a located Blender.</summary>
+    public const string NotLocatedMessage = "Blender was not located; run with --blender or save its path in the shared external-tools settings.";
+
+    private const string PackagePhase = "package";
+    private const string BlenderPhase = "blender";
+    private const string BytesUnit = "bytes";
+    private const string TemporaryDirectoryPrefix = "multitool-blender-";
+    private const string PackageFileName = "package.zip";
+
+    private readonly ExternalToolSettings _settings;
+    private readonly ExternalToolVersionProbe _versionProbe;
+
+    /// <summary>Creates the writer over the shared external-tool settings and a bounded metadata cache.</summary>
+    /// <param name="settings">The shared store; composition roots pass their instance and tests an isolated file. Null uses the default per-user store.</param>
+    /// <param name="versionProbe">An optional shared metadata cache; null creates one for this writer.</param>
+    public ModelBlendWriter(ExternalToolSettings? settings = null, ExternalToolVersionProbe? versionProbe = null)
+    {
+        _settings = settings ?? new ExternalToolSettings();
+        _versionProbe = versionProbe ?? new ExternalToolVersionProbe();
+    }
+
+    /// <inheritdoc />
+    public string Format => BlendWriterEnvironment.BlendFormat;
+
+    /// <summary>Test seam: replacement search options; the explicit path from the option bag is applied on top.</summary>
+    internal ExternalToolSearchOptions? SearchOptions { get; init; }
+
+    /// <summary>Test seam: replaces the Blender process with a stub taking the environment, package path and staged path.</summary>
+    internal Func<BlendWriterEnvironment, string, string, CancellationToken, Task<BlenderRunResult>>? RunOverride { get; init; }
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentException">The option bag has an unknown key or an invalid value.</exception>
+    /// <exception cref="InvalidDataException">An explicit or saved selection is stale, unreadable, not executable, of unknown version or too old.</exception>
+    public ValueTask<ModelWriterEnvironment> PreflightAsync(IReadOnlyDictionary<string, string> options,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        var parsed = BlendWriterOptions.Parse(options);
+        var search = (SearchOptions ?? new ExternalToolSearchOptions()) with { ExplicitPath = parsed.ExplicitBlenderPath };
+        var lookup = new ExternalToolLocator(_settings, _versionProbe).Locate(BlenderToolDescriptor.Create(), search);
+        cancellationToken.ThrowIfCancellationRequested();
+        ModelWriterEnvironment environment = lookup.Status switch
+        {
+            ExternalToolLookupStatus.Found => new BlendWriterEnvironment(parsed, lookup.Location),
+            ExternalToolLookupStatus.NotFound => new BlendWriterEnvironment(parsed, null),
+            _ => throw new InvalidDataException(lookup.Problem + "\n" + string.Join("\n", lookup.Probed))
+        };
+        return ValueTask.FromResult(environment);
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentException">The environment was not produced by this writer's preflight.</exception>
+    /// <exception cref="InvalidDataException">The document is structurally invalid or needs more rows than the report accepts.</exception>
+    public ModelWritePlan Plan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(environment);
+        ArgumentNullException.ThrowIfNull(options);
+        if (environment is not BlendWriterEnvironment blendEnvironment)
+            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.", nameof(environment));
+        cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.ValidateStructure(document, cancellationToken);
+        return BlendAdmission.Plan(document, blendEnvironment, options, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
+    /// <exception cref="InvalidOperationException">Blender was not located; nothing is staged.</exception>
+    /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
+    /// <remarks>An existing no-overwrite destination skips before executable checks or preparation. No progress
+    /// observer is invoked after publication, so its failure cannot change a committed output's outcome.</remarks>
+    public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Plan is not BlendWritePlan plan)
+            throw new ArgumentException("The request's plan was not produced by the Blender writer.", nameof(request));
+        var environment = plan.BlendEnvironment;
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
+            return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
+                plan.Fidelity, "The planned output already exists.");
+        if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
+        var resolved = BlendAdmission.Resolve(plan, environment);
+        var outputDirectory = Path.GetDirectoryName(request.OutputPath)
+            ?? throw new ArgumentException("The output path has no directory.", nameof(request));
+
+        string? temporaryDirectory = null;
+        string? stagedPath = null;
+        try
+        {
+            temporaryDirectory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
+            var packagePath = Path.Combine(temporaryDirectory, PackageFileName);
+            var packageRequest = BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking, resolved);
+            var package = await BlenderPackageWriter.WriteAsync(packageRequest, packagePath,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+            var packageLength = package.BytesWritten;
+            request.Progress?.Report(new ModelWriteProgress(PackagePhase, BytesUnit, packageLength, packageLength));
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Directory.CreateDirectory(outputDirectory);
+            stagedPath = BlendOutputCommit.CreateStagedPath(request.OutputPath);
+            var run = RunOverride is { } stub
+                ? await stub(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false)
+                : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false);
+            ReportMemory(request.Progress, run);
+            var memory = run.MemoryUsage is { } observed
+                ? new ModelWriterMemoryUsage(observed.PeakPrivateMemoryBytes, observed.PeakWorkingSetBytes,
+                    observed.MinimumAvailablePhysicalMemoryBytes, observed.PeakJobMemoryBytes)
+                : null;
+
+            // Publication is the last observable action; observers cannot turn a committed file into a failure.
+            return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
+                run.StandardError, cancellationToken, memory);
+        }
+        finally
+        {
+            if (stagedPath is not null) BlendOutputCommit.DeleteStaged(stagedPath);
+            if (temporaryDirectory is not null) DeleteTemporaryDirectory(temporaryDirectory);
+        }
+    }
+
+    /// <summary>Returns the write-time report for a plan without staging or running anything, for fidelity commands.</summary>
+    /// <param name="plan">A plan produced by this writer.</param>
+    /// <param name="environment">The exact environment the plan was made with.</param>
+    /// <param name="cancellationToken">Cancels before resolution.</param>
+    /// <returns>The report whose rows keep their planned identities.</returns>
+    /// <exception cref="ArgumentException">The plan or environment was not produced by this writer, or they disagree.</exception>
+    public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(environment);
+        if (plan is not BlendWritePlan blendPlan)
+            throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        if (environment is not BlendWriterEnvironment blendEnvironment)
+            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.", nameof(environment));
+        cancellationToken.ThrowIfCancellationRequested();
+        return BlendAdmission.Resolve(blendPlan, blendEnvironment);
+    }
+
+    /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
+    /// <param name="plan">A plan produced by this writer.</param>
+    /// <param name="packagePath">The fully qualified destination zip path.</param>
+    /// <param name="cancellationToken">Cancels packaging.</param>
+    /// <returns>Completion of the package write.</returns>
+    /// <exception cref="ArgumentException">The plan was not produced by this writer or the path is not fully qualified.</exception>
+    public static Task WritePackageAsync(ModelWritePlan plan, string packagePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentException.ThrowIfNullOrWhiteSpace(packagePath);
+        if (plan is not BlendWritePlan blendPlan)
+            throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        if (!Path.IsPathFullyQualified(packagePath))
+            throw new ArgumentException("The package path must be fully qualified.", nameof(packagePath));
+        cancellationToken.ThrowIfCancellationRequested();
+        var packageRequest = BlenderPackageRequest.FromPlan(blendPlan, blendPlan.Recipe.ImagePacking);
+        return BlenderPackageWriter.WriteAsync(packageRequest, Path.GetFullPath(packagePath),
+            cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Reports the runner's available peak through progress before publication.</summary>
+    /// <param name="progress">The optional borrowed sink.</param>
+    /// <param name="run">The completed run.</param>
+    /// <remarks>The returned result separately retains all observed counters and explicit unknown values.</remarks>
+    private static void ReportMemory(IProgress<ModelWriteProgress>? progress, BlenderRunResult run)
+    {
+        if (progress is null || run.MemoryUsage is not { } memory) return;
+        var peak = memory.PeakJobMemoryBytes ?? memory.PeakPrivateMemoryBytes ?? memory.PeakWorkingSetBytes;
+        if (peak is { } bytes && bytes >= 0) progress.Report(new ModelWriteProgress(BlenderPhase, BytesUnit, bytes));
+    }
+
+    /// <summary>Removes the package's temporary directory without masking the operation's own failure.</summary>
+    /// <param name="directory">The owned temporary directory.</param>
+    private static void DeleteTemporaryDirectory(string directory)
+    {
+        try
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Cleanup never replaces the write's result.
+        }
+    }
+}

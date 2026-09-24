@@ -153,7 +153,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
         state.RetirementStopped |= result.CleanupFailure is not null;
         result = new ModelConversionItemResult(item, result.Outcome, result.Reason, result.BytesWritten,
             result.Coverage, result.Fidelity, run.Usage, _timeProvider.GetElapsedTime(started), result.CleanupFailure,
-            result.UnretiredInput, result.UnretiredCache);
+            result.UnretiredInput, result.UnretiredCache, result.WriterMemory);
         return detail with { Result = result };
     }
 
@@ -187,7 +187,8 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
         var result = new ModelConversionItemResult(item, outcome, written?.Reason ?? failure?.Message,
             written?.BytesWritten ?? 0, coverage is null ? null : new ModelCoverageSummary(coverage),
             fidelity is null ? null : new ModelFidelitySummary(fidelity), cleanupFailure: lifetime.CleanupFailure,
-            unretiredInput: lifetime.UnretiredInput, unretiredCache: lifetime.UnretiredCache);
+            unretiredInput: lifetime.UnretiredInput, unretiredCache: lifetime.UnretiredCache,
+            writerMemory: written?.WriterMemory);
         return new ModelConversionDetail(result, coverage, fidelity);
     }
 
@@ -212,7 +213,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
     private static ModelConversionItemResult Copy(ModelConversionItemResult result, ModelItemOutcome outcome,
         string? reason, string? cleanupFailure = null) => new(result.Item, outcome, reason, result.BytesWritten,
         result.Coverage, result.Fidelity, result.Memory, result.Elapsed, cleanupFailure ?? result.CleanupFailure,
-        result.UnretiredInput, result.UnretiredCache);
+        result.UnretiredInput, result.UnretiredCache, result.WriterMemory);
 
     /// <summary>Builds the terminal result without copying detailed tables or decoded model content.</summary>
     private ModelConvertResult CreateResult(ModelOutputPlan plan, ModelConvertRunState state, long started, string? reportPath) =>

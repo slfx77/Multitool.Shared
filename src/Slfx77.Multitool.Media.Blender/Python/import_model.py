@@ -1,0 +1,3611 @@
+# SPDX-License-Identifier: 0BSD
+"""Build a .blend file from a Multitool Blender package (package version 2).
+
+Provenance
+----------
+Generic sections of this file were moved from NeversoftMultitool
+``src/NeversoftMultitool/BlenderExporter/import_package.py`` at commit
+``83b7ec3d`` (LF-normalized SHA-256
+``5bfb95d7db101610f506949e6c7e6b9f24e87bf36ce861fe3023447a8125ae50``),
+authored by the repository owner and relicensed under 0BSD; see NOTICE.md
+for the donor table. Moved ranges (NMT line numbers at that commit):
+1-63 constants, 119-122 scene clear, 295-318 setters, 377-402 node helpers,
+1388-1500 per-axis wrap sampler group, 1729-1734 enabled-socket lookup,
+1977-2021 RGBA constants and mixes, 2155-2176 math helpers, 2246-2270
+FLOAT_COLOR corners, 2273-2290 and 2513-2523 matrix transposes, 2729-2760
+rigid-bind gate, 2763-2882 armature building, 3186-3192 float buffers,
+3602-3619 scene view transform. The animation ranges (including
+3279-3382, ``_make_animations``) are reserved for cut 1b and are not in this
+file. Everything else here is a rewrite against the Multitool ModelDocument
+package contract. No platform recipe (PSX, PS2, PSP, RenderWare) was moved
+and no Blender source is copied; only the bpy API is used.
+
+Command line
+------------
+``blender --background --factory-startup --python-exit-code 1
+--python import_model.py -- --package <zip> --output <staged .blend>``
+
+Exit codes: 0 after the .blend is saved; 2 for a Blender older than 5.0 or
+a malformed command line (checked before any bpy data call); 1 for a
+package that violates this contract (one ``import_model:`` line on stderr)
+or any other failure (Blender's ``--python-exit-code 1``). One compact JSON
+summary line is written to stdout on success; progress goes to stderr.
+
+Package contract (manifest.json member names read by this script)
+------------------------------------------------------------------
+The C# records in ``Slfx77.Multitool.Media.Blender/Package`` are the
+authority; the names below are their camelCase JSON names, nulls omitted.
+
+Top level: ``packageVersion`` (must be 2), ``name``, ``sourceFormat``,
+``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
+declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
+provenance, evidence, declared}``, ``root{matrix[16], scale,
+metersPerUnit, optionScale, rotation}``, ``layerSelection{mode, ids}``,
+``defaultScene``, ``scenes[]{name, rootNodes, extras}``, ``nodes[]``,
+``meshes[]``, ``materials[]``, ``images[]``, ``samplers[]``, ``skins[]``,
+``layerSets[]``, ``nativeStates[]``, ``animationCount``, ``fidelity[]``,
+``extras``. Cut 1a packages count animations but carry none; a package
+that carries an ``animations`` member is refused (cut 1b).
+
+Every buffer is a stream manifest ``{path, componentType, components,
+count, byteStride, byteLength}`` naming a little-endian zip entry
+``streams/mesh_MMMM_prim_PPPP.<name>.bin``; the names are ``position``
+f32x3, ``normal`` f32x3, ``color`` f32x4, ``uv{k}`` f32x2, ``tangent``
+f32x4, ``indices`` i32, ``faces.sizes`` and ``faces.corners`` i32,
+``points`` i32, ``skin.joints`` i32xN and ``skin.weights`` f32xN,
+``morph_TTTT.positions|deltas|normals|tangents`` f32x3 and ``attr_AAAA``
+(the attribute's own component type and stride). Images are entries
+``images/<sha256>.<ext>`` named by ``images[].path``.
+
+The members ``payload``, ``extras`` and ``details`` hold verbatim JSON; the
+manifest parser keeps their exact text (member order, escaping and number
+spelling) and the custom properties store that text unchanged.
+
+Enum values are the shared contract's member names and are matched
+case-insensitively. Matrices are 16 numbers in System.Numerics row-major
+(row-vector) order and are transposed into mathutils' column-vector
+convention.
+
+Blender representation
+----------------------
+* One empty ``mt_root`` carries the units/basis root matrix; every scene
+  object descends from it. The scene stays metric at unit scale 1.0.
+* Every node is an object with real parenting under ``mt_root``. A node
+  whose mesh has exactly one primitive, no skin and no shear becomes that
+  primitive's mesh object; any other node is an empty with one child object
+  per primitive. Shear is carried by the children's
+  ``matrix_parent_inverse``. Skinned primitive objects are parented to the
+  root with an identity transform, because the skin ignores the node's own
+  transform.
+* Meshes: one datablock per document primitive, shared by every node that
+  instances the mesh. Blender vertices are the used source points when the
+  primitive declares point indices (n-gons welded), else the primitive
+  vertices. UV maps ``uv{k}``, the ``Color`` attribute (BYTE_COLOR for
+  eight-bit sources, FLOAT_COLOR otherwise), custom normals plus the exact
+  ``mt_source_normal`` corner attribute, ``mt_source_tangent`` and every
+  attribute stream as ``mt_attr_<name>`` are written with ``foreach_set``.
+* Skins: one armature per skin under the root; each bone's rest is the
+  rigid part of the bind pose, and each pose bone copies its joint node
+  object's world transform (or that of a helper empty carrying the
+  non-rigid remainder) through a world-space COPY_TRANSFORMS constraint, so
+  the deformation is joint_world x inverse_bind as the source defines it.
+  Influences become vertex groups with N weights per vertex.
+* Materials are node graphs compiled from the exact render state and the
+  ordered texture layers; blended surfaces draw ``E + T * Cd`` as an
+  emission (or scaled lit) term plus a Transparent BSDF, alpha tests mix
+  toward a transparent branch, and culling follows cull mode, front face and
+  stencil draw mode (culling Blender's front faces reverses the primitive's
+  winding). A material gets one datablock per vertex-color variant its
+  primitives need (BYTE_COLOR versus FLOAT_COLOR storage, gamma versus
+  linear multiplication); ``mt_vertex_color_variant`` names it.
+* Billboards are constraints toward the ``mt_billboard_target`` empty.
+* Layer sets are collections ``mt_layer:<id>`` nested by node ancestry;
+  visibility follows the manifest's layer selection.
+* Every datablock carries ``mt_name``; native state is ``mt_native``
+  (verbatim rows) on the element it describes.
+
+Requires Blender 5.0 or newer (checked before any bpy data call).
+"""
+
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import zipfile
+
+import numpy as np
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+PACKAGE_VERSION = 2
+MINIMUM_BLENDER = (5, 0, 0)
+
+F32 = np.dtype("<f4")
+I32 = np.dtype("<i4")
+
+# Blender's per-mesh UV map limit for uv_layers.new(). Sets at or beyond it
+# are written as FLOAT2 corner attributes with the same uv{k} name and are
+# sampled through an Attribute node, so materials never depend on the limit.
+UV_LAYER_LIMIT = 8
+
+# Bone and empty display length in output meters; cosmetic, never used for deformation.
+BONE_DISPLAY_METERS = 0.1
+
+# Normal offset applied to geometry whose material declares a depth bias,
+# in output meters at output scale 1 (plan section 1.9: 0.0005 x output scale, inclusive).
+DEPTH_BIAS_OFFSET_METERS = 0.0005
+
+# DDS V-flip switch per image container class (design D:629). Off by
+# default: no container is flipped until the owner-run probe says so.
+V_FLIP_CONTAINERS = frozenset()
+
+# Rigid-bind gate: the largest deviation of an inverse bind's linear Gram
+# matrix from identity still treated as a rotation. Equal to the C#
+# BlendBindAnalysis.RigidTolerance so admission and import agree; a larger
+# deviation takes the helper-empty path. (The NMT gate this replaces
+# rejected such binds outright.)
+RIGID_BIND_TOLERANCE = 0.0
+
+# Node-graph property names shared by materials and meshes.
+VERTEX_COLOR_LAYER = "Color"
+SOURCE_NORMAL_ATTRIBUTE = "mt_source_normal"
+SOURCE_TANGENT_ATTRIBUTE = "mt_source_tangent"
+
+
+class PackageError(RuntimeError):
+    """A package, manifest or stream did not match the version-2 contract."""
+
+
+class RawJson(str):
+    """The exact text of one JSON value from the manifest, kept verbatim."""
+
+    __slots__ = ()
+
+
+# ---------------------------------------------------------------------------
+# Startup checks and arguments
+# ---------------------------------------------------------------------------
+
+
+def _require_blender_version():
+    """Stop with exit code 2 before any data call when Blender is too old."""
+    if tuple(bpy.app.version) < MINIMUM_BLENDER:
+        sys.stderr.write(
+            "Blender %d.%d.%d or newer is required; running %s\n"
+            % (MINIMUM_BLENDER[0], MINIMUM_BLENDER[1], MINIMUM_BLENDER[2],
+               bpy.app.version_string))
+        sys.stderr.flush()
+        sys.exit(2)
+
+
+def _parse_arguments(argv):
+    """Return (package_path, output_path) from the arguments after ``--``."""
+    if "--" in argv:
+        args = argv[argv.index("--") + 1:]
+    else:
+        args = []
+    package = None
+    output = None
+    index = 0
+    while index < len(args):
+        flag = args[index]
+        value = args[index + 1] if index + 1 < len(args) else None
+        if flag == "--package" and value is not None:
+            package = value
+        elif flag == "--output" and value is not None:
+            output = value
+        else:
+            sys.stderr.write("Unrecognized or incomplete argument: %s\n" % flag)
+            sys.exit(2)
+        index += 2
+    if not package or not output:
+        sys.stderr.write("Usage: -- --package <zip> --output <staged .blend>\n")
+        sys.exit(2)
+    return package, output
+
+
+# ---------------------------------------------------------------------------
+# Manifest parsing with verbatim payloads
+# ---------------------------------------------------------------------------
+
+
+# Members whose values are stored verbatim (C# BlenderPackageRawJsonConverter).
+_RAW_MEMBERS = frozenset(("payload", "extras", "details"))
+# Members parsed in one C-level call because nothing inside them is kept raw
+# (raw_decode parses whole objects and arrays, so a raw member's end is
+# found at C speed too).
+_FAST_MEMBERS = frozenset(("fidelity",))
+_WHITESPACE = re.compile(r"[ \t\n\r]*")
+
+
+def _parse_manifest_text(text):
+    """Parse manifest JSON, keeping the exact text of payload/extras/details values.
+
+    Objects keep member order. A duplicate member name is refused: the C#
+    writer never emits one and a last-wins reading could hide a defect.
+    """
+    decoder = json.JSONDecoder()
+    length = len(text)
+
+    def skip(index):
+        return _WHITESPACE.match(text, index).end()
+
+    def fail(index, what):
+        raise PackageError("manifest.json is malformed at offset %d: %s." % (index, what))
+
+    def leaf(index):
+        try:
+            return decoder.raw_decode(text, index)
+        except json.JSONDecodeError as error:
+            fail(index, error.msg)
+
+    def value(index):
+        index = skip(index)
+        if index >= length:
+            fail(index, "unexpected end")
+        if text[index] == "{":
+            return parse_object(index + 1)
+        if text[index] == "[":
+            return parse_array(index + 1)
+        return leaf(index)
+
+    def parse_object(index):
+        result = {}
+        index = skip(index)
+        if text.startswith("}", index):
+            return result, index + 1
+        while True:
+            index = skip(index)
+            if not text.startswith('"', index):
+                fail(index, "a member name was expected")
+            key, index = leaf(index)
+            index = skip(index)
+            if not text.startswith(":", index):
+                fail(index, "':' was expected")
+            index = skip(index + 1)
+            if key in result:
+                fail(index, "duplicate member '%s'" % key)
+            if key in _RAW_MEMBERS:
+                _, end = leaf(index)
+                result[key] = RawJson(text[index:end])
+                index = end
+            elif key in _FAST_MEMBERS:
+                result[key], index = leaf(index)
+            else:
+                result[key], index = value(index)
+            index = skip(index)
+            if text.startswith(",", index):
+                index += 1
+                continue
+            if text.startswith("}", index):
+                return result, index + 1
+            fail(index, "',' or '}' was expected")
+
+    def parse_array(index):
+        result = []
+        index = skip(index)
+        if text.startswith("]", index):
+            return result, index + 1
+        while True:
+            item, index = value(index)
+            result.append(item)
+            index = skip(index)
+            if text.startswith(",", index):
+                index += 1
+                continue
+            if text.startswith("]", index):
+                return result, index + 1
+            fail(index, "',' or ']' was expected")
+
+    parsed, end = value(0)
+    if skip(end) != length:
+        fail(end, "trailing content")
+    if not isinstance(parsed, dict):
+        fail(0, "the root is not an object")
+    return parsed
+
+
+# ---------------------------------------------------------------------------
+# Package reading
+# ---------------------------------------------------------------------------
+
+
+# numpy little-endian dtypes by SceneAttributeComponentType member name.
+COMPONENT_DTYPES = {
+    "Int8": np.dtype("<i1"), "UInt8": np.dtype("<u1"), "Int16": np.dtype("<i2"),
+    "UInt16": np.dtype("<u2"), "Int32": np.dtype("<i4"), "UInt32": np.dtype("<u4"),
+    "Int64": np.dtype("<i8"), "UInt64": np.dtype("<u8"), "Float32": np.dtype("<f4"),
+    "Float64": np.dtype("<f8"),
+}
+
+
+class Package:
+    """Reads manifest and streams from the package zip by entry path."""
+
+    def __init__(self, path):
+        try:
+            self._zip = zipfile.ZipFile(path, "r")
+        except (OSError, zipfile.BadZipFile) as error:
+            raise PackageError("The package '%s' cannot be opened: %s" % (path, error))
+        self._names = frozenset(self._zip.namelist())
+
+    def close(self):
+        """Close the underlying archive."""
+        self._zip.close()
+
+    def has(self, name):
+        """Whether an entry exists under exactly this path."""
+        return name in self._names
+
+    def read(self, name):
+        """Return an entry's bytes or raise a PackageError naming the entry."""
+        if name not in self._names:
+            raise PackageError("The package has no entry '%s'." % name)
+        return self._zip.read(name)
+
+    def read_manifest(self):
+        """Parse manifest.json with member order and verbatim payloads preserved."""
+        try:
+            text = self.read("manifest.json").decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise PackageError("manifest.json is not UTF-8: %s" % error)
+        return _parse_manifest_text(text)
+
+    def read_stream(self, stream, component_type, components, count, what):
+        """Read one packed stream as an (count, components) array after checking its manifest.
+
+        The declared component type, components, count, stride and byte
+        length must all agree with what the caller requires; the entry's
+        size must equal the declared byte length.
+        """
+        path = _stream_path(stream, what)
+        declared_type = str(stream.get("componentType"))
+        if declared_type != component_type:
+            raise PackageError("%s is %s; %s is required." % (what, declared_type, component_type))
+        dtype = COMPONENT_DTYPES[component_type]
+        if _optional_int(stream.get("components")) != components:
+            raise PackageError("%s declares %s components; %d are required."
+                               % (what, stream.get("components"), components))
+        if _optional_int(stream.get("count")) != count:
+            raise PackageError("%s declares %s tuples; %d are required." % (what, stream.get("count"), count))
+        stride = components * dtype.itemsize
+        if _optional_int(stream.get("byteStride")) != stride:
+            raise PackageError("%s declares stride %s; %d is required." % (what, stream.get("byteStride"), stride))
+        data = self.read(path)
+        if len(data) != count * stride or _optional_int(stream.get("byteLength")) != len(data):
+            raise PackageError("%s has %d bytes; %d are declared and %d required."
+                               % (what, len(data), _optional_int(stream.get("byteLength"), -1), count * stride))
+        values = np.frombuffer(data, dtype=dtype)
+        return values.reshape((count, components)) if components != 1 else values
+
+    def read_tuples(self, stream, what):
+        """Read a possibly padded attribute stream as (count, components) values of its own type."""
+        path = _stream_path(stream, what)
+        component_type = str(stream.get("componentType"))
+        dtype = COMPONENT_DTYPES.get(component_type)
+        if dtype is None:
+            raise PackageError("%s has the unknown component type '%s'." % (what, component_type))
+        components = _optional_int(stream.get("components"), 0)
+        count = _optional_int(stream.get("count"), -1)
+        stride = _optional_int(stream.get("byteStride"), 0)
+        if not 1 <= components <= 16 or count < 0 or stride < components * dtype.itemsize:
+            raise PackageError("%s declares an impossible layout (%s x %d, stride %d)."
+                               % (what, component_type, components, stride))
+        data = self.read(path)
+        if len(data) != count * stride or _optional_int(stream.get("byteLength")) != len(data):
+            raise PackageError("%s has %d bytes; %d are declared." % (what, len(data), count * stride))
+        rows = np.frombuffer(data, dtype=np.uint8).reshape((count, stride))
+        packed = np.ascontiguousarray(rows[:, :components * dtype.itemsize])
+        return packed.view(dtype).reshape((count, components))
+
+    def extract(self, name, directory):
+        """Write one entry into a directory (flat file name) and return its path."""
+        data = self.read(name)
+        target = os.path.join(directory, os.path.basename(name.replace("\\", "/")))
+        with open(target, "wb") as handle:
+            handle.write(data)
+        return target
+
+
+def _stream_path(stream, what):
+    """The entry path of a stream manifest; refuses a missing or non-relative path."""
+    if not isinstance(stream, dict):
+        raise PackageError("%s has no stream manifest." % what)
+    path = stream.get("path")
+    if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path or ".." in path.split("/"):
+        raise PackageError("%s names the invalid entry %r." % (what, path))
+    return path
+
+
+# ---------------------------------------------------------------------------
+# Manifest value helpers
+# ---------------------------------------------------------------------------
+
+
+def _json(value):
+    """Compact JSON text for a custom property; RawJson values are embedded verbatim."""
+    parts = []
+    _json_write(value, parts)
+    return "".join(parts)
+
+
+def _json_write(value, out):
+    """Append one value's compact JSON text, preserving dict order."""
+    if isinstance(value, RawJson):
+        out.append(str(value))
+    elif isinstance(value, dict):
+        out.append("{")
+        for position, (key, item) in enumerate(value.items()):
+            if position:
+                out.append(",")
+            out.append(json.dumps(str(key), ensure_ascii=False))
+            out.append(":")
+            _json_write(item, out)
+        out.append("}")
+    elif isinstance(value, (list, tuple)):
+        out.append("[")
+        for position, item in enumerate(value):
+            if position:
+                out.append(",")
+            _json_write(item, out)
+        out.append("]")
+    else:
+        out.append(json.dumps(value, ensure_ascii=False, allow_nan=False))
+
+
+def _enum(value, allowed, default=None, what="value"):
+    """Match an enum spelled by name (any case) against the allowed names."""
+    if value is None:
+        if default is not None:
+            return default
+        raise PackageError("A required %s enum is missing." % what)
+    text = str(value).replace("_", "").replace("-", "").lower()
+    for candidate in allowed:
+        if candidate.lower() == text:
+            return candidate
+    raise PackageError("Unknown %s '%s'; expected one of %s." % (what, value, ", ".join(allowed)))
+
+
+def _vec(value, count, default=None):
+    """Return a tuple of ``count`` floats from a list or an x/y/z/w object."""
+    if value is None:
+        if default is not None:
+            return tuple(float(component) for component in default)
+        raise PackageError("A required %d-component vector is missing." % count)
+    if isinstance(value, dict):
+        lowered = {str(key).lower(): component for key, component in value.items()}
+        keys = ("x", "y", "z", "w")[:count]
+        missing = [key for key in keys if key not in lowered]
+        if missing:
+            raise PackageError("Vector object lacks component(s) %s." % ", ".join(missing))
+        return tuple(float(lowered[key]) for key in keys)
+    values = [float(component) for component in value]
+    if len(values) != count:
+        raise PackageError("Expected a %d-component vector, found %d values." % (count, len(values)))
+    return tuple(values)
+
+
+def _matrix_from_row_major(values):
+    """Transpose 16 System.Numerics row-vector values into a mathutils Matrix.
+
+    Moved from NMT (_flat_matrix): the manifest stores M11..M44 in row-major
+    order with translation in M41..M43, so Blender receives translation in
+    the final column.
+    """
+    values = [float(component) for component in (values or [])]
+    if len(values) != 16:
+        raise PackageError("A matrix requires exactly 16 components; found %d." % len(values))
+    return Matrix((
+        (values[0], values[4], values[8], values[12]),
+        (values[1], values[5], values[9], values[13]),
+        (values[2], values[6], values[10], values[14]),
+        (values[3], values[7], values[11], values[15]),
+    ))
+
+
+def _matrix_to_row_major(matrix):
+    """Inverse of _matrix_from_row_major, for storing exact values as properties."""
+    return [float(matrix[row][column]) for column in range(4) for row in range(4)]
+
+
+def _trs_from_manifest(trs):
+    """Return (translation Vector, rotation Quaternion, scale Vector) from a trs object."""
+    translation = Vector(_vec(trs.get("translation"), 3, (0.0, 0.0, 0.0)))
+    x, y, z, w = _vec(trs.get("rotation"), 4, (0.0, 0.0, 0.0, 1.0))
+    rotation = Quaternion((w, x, y, z))
+    scale = Vector(_vec(trs.get("scale"), 3, (1.0, 1.0, 1.0)))
+    return translation, rotation, scale
+
+
+def _optional_float(value, default):
+    """Read an optional finite number."""
+    return default if value is None else float(value)
+
+
+def _optional_int(value, default=None):
+    """Read an optional integer, accepting JSON numbers spelled as floats."""
+    if value is None:
+        return default
+    return int(value)
+
+
+def _set_prop(owner, name, value):
+    """Store a custom property; dictionaries and lists are stored as JSON text, None is skipped."""
+    if value is None:
+        return
+    if isinstance(value, (dict, list, tuple)) and not _is_number_list(value):
+        owner[name] = _json(value)
+    elif isinstance(value, tuple):
+        owner[name] = list(value)
+    else:
+        owner[name] = value
+
+
+def _is_number_list(value):
+    """Whether a list/tuple holds only numbers (storable as an ID property array)."""
+    if isinstance(value, dict) or len(value) == 0:
+        return False
+    return all(isinstance(item, (int, float)) and not isinstance(item, bool) for item in value)
+
+
+def _progress(message):
+    """Write one progress line to stderr (stdout carries the JSON summary)."""
+    sys.stderr.write(message + "\n")
+    sys.stderr.flush()
+
+
+# ---------------------------------------------------------------------------
+# Scene setup
+# ---------------------------------------------------------------------------
+
+
+def _clear_scene():
+    """Delete the factory-startup objects and their orphaned datablocks (moved from NMT)."""
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+    for collection in (bpy.data.meshes, bpy.data.materials, bpy.data.lights,
+                       bpy.data.cameras, bpy.data.images, bpy.data.node_groups):
+        for block in list(collection):
+            if block.users == 0:
+                collection.remove(block)
+    # The factory "Collection" is empty now; every object this script makes
+    # is linked to the scene collection or to an mt_layer collection.
+    for child in list(bpy.context.scene.collection.children):
+        if len(child.all_objects) == 0:
+            bpy.data.collections.remove(child)
+
+
+def _apply_scene_settings(manifest):
+    """Metric units at scale 1.0 and the Standard view transform (moved from NMT)."""
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    scene.unit_settings.length_unit = "METERS"
+    # Game colors are display-referred; AgX would tonemap them. The Standard
+    # transform shows the stored values.
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    _set_prop(scene, "mt_name", str(manifest.get("name") or ""))
+    _set_prop(scene, "mt_source_format", str(manifest.get("sourceFormat") or ""))
+    identity = manifest.get("sourceIdentity")
+    if identity is not None:
+        _set_prop(scene, "mt_source_identity", str(identity))
+    default_scene = manifest.get("defaultScene")
+    if default_scene is not None:
+        _set_prop(scene, "mt_default_scene", int(default_scene))
+    scenes = manifest.get("scenes")
+    if scenes:
+        _set_prop(scene, "mt_scenes", scenes)
+
+
+def _root_scale(manifest):
+    """The scale baked into the root (meters per unit x export scale)."""
+    root = manifest.get("root") or {}
+    if root.get("scale") is not None:
+        return float(root["scale"])
+    units = manifest.get("units") or {}
+    return float(units.get("metersPerUnit") or 1.0)
+
+
+def _make_root(manifest):
+    """Create the units/basis root empty carrying the root matrix and metadata."""
+    root = manifest.get("root") or {}
+    matrix = _matrix_from_row_major(root["matrix"]) if root.get("matrix") is not None else Matrix.Identity(4)
+    obj = bpy.data.objects.new("mt_root", None)
+    obj.empty_display_type = "PLAIN_AXES"
+    obj.empty_display_size = 1.0
+    bpy.context.scene.collection.objects.link(obj)
+    # The root matrix may contain a non-uniform scale or rotation; storing it
+    # through matrix_parent_inverse would hide it, so decompose it onto the
+    # object (units/basis roots are scale x rotation, always decomposable).
+    obj.rotation_mode = "QUATERNION"
+    obj.matrix_world = matrix
+    _set_prop(obj, "mt_name", "mt_root")
+    _set_prop(obj, "mt_root_matrix", _matrix_to_row_major(matrix))
+    _set_prop(obj, "mt_root_scale", _root_scale(manifest))
+    if manifest.get("units") is not None:
+        _set_prop(obj, "mt_units", manifest["units"])
+    if manifest.get("basis") is not None:
+        _set_prop(obj, "mt_basis", manifest["basis"])
+    if manifest.get("fidelity") is not None:
+        _set_prop(obj, "mt_fidelity", manifest["fidelity"])
+    if manifest.get("sourceIdentity") is not None:
+        _set_prop(obj, "mt_source_identity", str(manifest["sourceIdentity"]))
+    _set_prop(obj, "mt_source_format", str(manifest.get("sourceFormat") or ""))
+    if manifest.get("layerSelection") is not None:
+        _set_prop(obj, "mt_layer_selection", manifest["layerSelection"])
+    if manifest.get("extras") is not None:
+        _set_prop(obj, "mt_extras", manifest["extras"])
+    return obj
+
+
+# ---------------------------------------------------------------------------
+# Images
+# ---------------------------------------------------------------------------
+
+
+# Layer roles whose samples are colors (sRGB images); every other role reads
+# data (Non-Color). Mirrors BlenderPackageImageMapper.IsColorRole.
+COLOR_ROLES = ("BaseColor", "Glow", "Detail", "Dark", "Decal", "LightMap",
+               "SpecularColor", "Environment")
+
+
+def _image_color_space(entry, image_index):
+    """Blender color space for one image from the manifest's role-derived value.
+
+    ``sRGB`` and ``Non-Color`` are used as declared. ``Mixed`` (bound by
+    both color and data roles) loads as sRGB; data bindings then re-encode
+    the sample in the node graph, so one Blender image serves both. An
+    unbound image (no value) follows its descriptor's declared color space.
+    """
+    declared = entry.get("colorSpace")
+    if declared is not None:
+        text = str(declared).replace("-", "").replace("_", "").replace(" ", "").lower()
+        if text in ("srgb", "mixed"):
+            return "sRGB"
+        if text == "noncolor":
+            return "Non-Color"
+        raise PackageError("Image %d declares the unknown color space '%s'." % (image_index, declared))
+    descriptor = entry.get("payloadDescriptor") or entry.get("descriptor") or {}
+    if str(descriptor.get("colorSpace") or "").lower() == "linear":
+        return "Non-Color"
+    return "sRGB"
+
+
+def _material_layers(material):
+    """The material's ordered source layers (only a source declaration carries layers)."""
+    return (material.get("source") or {}).get("layers") or []
+
+
+def _load_images(ctx):
+    """Load every packaged image once, pack it, and return the Blender images by index.
+
+    A missing image (manifest entry with ``missing``) yields None and no
+    datablock. Two document images sharing one payload become two Blender
+    images (one per document image) loaded from the same extracted file.
+    """
+    images = []
+    extracted = {}
+    for index, entry in enumerate(ctx.manifest.get("images") or []):
+        name = str(entry.get("name") or ("image_%04d" % index))
+        if entry.get("missing") is not None or not entry.get("path"):
+            if entry.get("missing") is None:
+                raise PackageError("Image %d has neither a stored payload nor a missing reason." % index)
+            images.append(None)
+            continue
+        entry_path = _stream_path({"path": entry.get("path")}, "image %d" % index)
+        sha = str(entry.get("sha256") or "").lower()
+        container = str(entry.get("container") or "")
+        path = extracted.get(entry_path)
+        if path is None:
+            path = ctx.package.extract(entry_path, ctx.directory)
+            extracted[entry_path] = path
+        if entry.get("byteLength") is not None and os.path.getsize(path) != int(entry["byteLength"]):
+            raise PackageError("Image %d ('%s') holds %d bytes; %s are declared."
+                               % (index, name, os.path.getsize(path), entry["byteLength"]))
+        image = bpy.data.images.load(path, check_existing=False)
+        image.name = name
+        color_space = _image_color_space(entry, index)
+        image.colorspace_settings.name = color_space
+        descriptor = entry.get("payloadDescriptor") or entry.get("descriptor") or {}
+        alpha = str(descriptor.get("alphaMeaning") or "")
+        if color_space == "Non-Color":
+            image.alpha_mode = "CHANNEL_PACKED"
+        elif alpha.lower() == "premultiplied":
+            image.alpha_mode = "PREMUL"
+        image.pack()
+        # Detach the temp path without reloading; the packed bytes are the data.
+        image.filepath_raw = "//mt_images/" + os.path.basename(entry_path)
+        _set_prop(image, "mt_name", name)
+        _set_prop(image, "mt_image_index", index)
+        _set_prop(image, "mt_sha256", sha)
+        _set_prop(image, "mt_source_container", container)
+        _set_prop(image, "mt_color_space", color_space)
+        _set_prop(image, "mt_role_color_space", entry.get("colorSpace"))
+        for key, prop in (("packing", "mt_packing"), ("originalContainer", "mt_original_container"),
+                          ("descriptor", "mt_descriptor"), ("payloadDescriptor", "mt_payload_descriptor"),
+                          ("origin", "mt_origin"), ("location", "mt_source_location"),
+                          ("standardPayloadNote", "mt_standard_payload_note"),
+                          ("standardPayloadEvidence", "mt_standard_payload_evidence"),
+                          ("derivation", "mt_derivation"), ("displayTransforms", "mt_display_transforms"),
+                          ("legacyMipLevelCount", "mt_legacy_mip_level_count"), ("extras", "mt_extras")):
+            value = entry.get(key)
+            if value is not None and value != []:
+                _set_prop(image, prop, value)
+        images.append(image)
+    return images
+
+
+# ---------------------------------------------------------------------------
+# Material enums (names match the Core enums; matching is case-insensitive)
+# ---------------------------------------------------------------------------
+
+
+LAYER_ROLES = ("BaseColor", "Normal", "Specular", "SpecularColor", "Glow", "Parallax",
+               "Environment", "EnvironmentMask", "Detail", "Dark", "Decal", "LightMap",
+               "Occlusion", "MetallicRoughness")
+BLEND_INPUTS = ("Zero", "SourceColor", "DestinationColor", "SourceAlpha",
+                "DestinationAlpha", "SourceAlphaSaturate")
+BLEND_OPERATIONS = ("Add", "Subtract", "ReverseSubtract", "Min", "Max")
+COMPARE_FUNCTIONS = ("Never", "Less", "Equal", "LessEqual", "Greater", "NotEqual",
+                     "GreaterEqual", "Always")
+TEXTURE_CHANNELS = ("Red", "Green", "Blue", "Alpha", "Zero", "One")
+WRAP_MODES = ("Repeat", "ClampToEdge", "MirroredRepeat")
+TEXTURE_FILTERS = ("Automatic", "Nearest", "Linear", "NearestMipmapNearest",
+                   "LinearMipmapNearest", "NearestMipmapLinear", "LinearMipmapLinear")
+ALPHA_MODES = ("Opaque", "Mask", "Blend", "Additive")
+LIGHTING_MODELS = ("Lambert", "MetallicRoughness", "Phong", "BlinnPhong")
+CULL_MODES = ("None", "Front", "Back", "FrontAndBack")
+FACE_WINDINGS = ("CounterClockwise", "Clockwise")
+STENCIL_DRAW_MODES = ("CounterClockwise", "Clockwise", "Both")
+VERTEX_COLOR_SOURCES = ("Ignore", "Emissive", "AmbientDiffuse")
+VERTEX_LIGHTING_MODES = ("Emissive", "EmissiveAmbientDiffuse")
+NORMAL_GREENS = ("Up", "Down")
+COLOR_SPACES = ("Unknown", "Srgb", "Linear")
+
+# Which accumulator chain each layer role feeds; roles absent here are
+# packed but left unwired (Degraded rows in the admission).
+ROLE_CHAIN = {
+    "BaseColor": "base", "Detail": "base", "Dark": "base", "Decal": "base", "LightMap": "base",
+    "Glow": "glow", "Normal": "normal", "Specular": "specular",
+    "SpecularColor": "specularColor", "MetallicRoughness": "metallicRoughness",
+    "Occlusion": "occlusion",
+}
+BLENDER_EXTENSION = {"Repeat": "REPEAT", "ClampToEdge": "EXTEND", "MirroredRepeat": "MIRROR"}
+
+
+# ---------------------------------------------------------------------------
+# Node graph helpers
+# ---------------------------------------------------------------------------
+
+
+def _is_socket(value):
+    """Whether a pipeline value is a live node socket rather than a constant."""
+    return isinstance(value, bpy.types.NodeSocket)
+
+
+def _enabled_socket(sockets, name):
+    """Return the enabled socket with a repeated UI name (Mix has several). Moved from NMT."""
+    for socket in sockets:
+        if socket.name == name and socket.enabled:
+            return socket
+    return None
+
+
+class _Graph:
+    """Creates deterministically named nodes in one node tree and plugs values into inputs."""
+
+    def __init__(self, tree, prefix):
+        self.tree = tree
+        self.prefix = prefix
+        self._count = 0
+
+    def node(self, kind, name):
+        """Create a node with a stable name and a cosmetic grid location."""
+        node = self.tree.nodes.new(kind)
+        self._count += 1
+        node.name = node.label = "%s_%03d_%s" % (self.prefix, self._count, name)
+        node.location = ((self._count % 10) * 240.0, -(self._count // 10) * 200.0)
+        return node
+
+    def link(self, output, input_socket):
+        """Connect an output socket to an input socket."""
+        self.tree.links.new(output, input_socket)
+
+    def plug(self, value, input_socket):
+        """Link a socket, or assign a constant scalar/tuple to the input's default."""
+        if _is_socket(value):
+            self.link(value, input_socket)
+            return
+        kind = input_socket.type
+        if kind == "VALUE":
+            input_socket.default_value = float(value)
+        elif kind == "VECTOR":
+            components = _as_components(value, 3)
+            input_socket.default_value = components
+        elif kind == "RGBA":
+            components = _as_components(value, 4)
+            input_socket.default_value = components
+        else:
+            raise PackageError("Cannot assign a constant to a %s socket." % kind)
+
+    def math(self, operation, a, b=None, clamp=False, name=None):
+        """A Math node; returns its Value output."""
+        node = self.node("ShaderNodeMath", name or operation.lower())
+        node.operation = operation
+        node.use_clamp = clamp
+        self.plug(a, node.inputs[0])
+        if b is not None:
+            self.plug(b, node.inputs[1])
+        return node.outputs["Value"]
+
+    def vmath(self, operation, a, b=None, name=None):
+        """A Vector Math node; returns its Vector output."""
+        node = self.node("ShaderNodeVectorMath", name or operation.lower())
+        node.operation = operation
+        self.plug(a, node.inputs[0])
+        if b is not None:
+            self.plug(b, node.inputs[1])
+        return node.outputs["Vector"]
+
+    def vscale(self, vector, scalar):
+        """Vector Math SCALE: vector times a scalar socket or constant."""
+        node = self.node("ShaderNodeVectorMath", "scale")
+        node.operation = "SCALE"
+        self.plug(vector, node.inputs[0])
+        self.plug(scalar, node.inputs["Scale"])
+        return node.outputs["Vector"]
+
+    def combine(self, x, y, z):
+        """Combine XYZ from three scalar values."""
+        node = self.node("ShaderNodeCombineXYZ", "combine")
+        self.plug(x, node.inputs["X"])
+        self.plug(y, node.inputs["Y"])
+        self.plug(z, node.inputs["Z"])
+        return node.outputs["Vector"]
+
+    def separate(self, vector):
+        """Separate a color/vector value into (x, y, z) sockets."""
+        node = self.node("ShaderNodeSeparateXYZ", "separate")
+        self.plug(vector, node.inputs["Vector"])
+        return node.outputs["X"], node.outputs["Y"], node.outputs["Z"]
+
+
+def _as_components(value, count):
+    """Expand a scalar or tuple into ``count`` float components (alpha defaults to 1)."""
+    if isinstance(value, (int, float)):
+        return tuple([float(value)] * 3 + [1.0])[:count] if count == 4 else tuple([float(value)] * count)
+    values = [float(component) for component in value]
+    if len(values) == count:
+        return tuple(values)
+    if len(values) == 3 and count == 4:
+        return tuple(values + [1.0])
+    if len(values) == 4 and count == 3:
+        return tuple(values[:3])
+    raise PackageError("Cannot expand %d components into %d." % (len(values), count))
+
+
+# Value algebra: a value is a NodeSocket, a float (scalar), or a 3-tuple (RGB).
+# Constant inputs fold in Python doubles; sockets create nodes.
+
+
+def _mul_rgb(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return tuple(x * y for x, y in zip(_as_components(a, 3), _as_components(b, 3)))
+    if not _is_socket(b) and _as_components(b, 3) == (1.0, 1.0, 1.0):
+        return a
+    if not _is_socket(a) and _as_components(a, 3) == (1.0, 1.0, 1.0):
+        return b
+    return g.vmath("MULTIPLY", a, b)
+
+
+def _add_rgb(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return tuple(x + y for x, y in zip(_as_components(a, 3), _as_components(b, 3)))
+    if not _is_socket(b) and _as_components(b, 3) == (0.0, 0.0, 0.0):
+        return a
+    if not _is_socket(a) and _as_components(a, 3) == (0.0, 0.0, 0.0):
+        return b
+    return g.vmath("ADD", a, b)
+
+
+def _sub_rgb(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return tuple(x - y for x, y in zip(_as_components(a, 3), _as_components(b, 3)))
+    if not _is_socket(b) and _as_components(b, 3) == (0.0, 0.0, 0.0):
+        return a
+    return g.vmath("SUBTRACT", a, b)
+
+
+def _min_rgb(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return tuple(min(x, y) for x, y in zip(_as_components(a, 3), _as_components(b, 3)))
+    return g.vmath("MINIMUM", a, b)
+
+
+def _max_rgb(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return tuple(max(x, y) for x, y in zip(_as_components(a, 3), _as_components(b, 3)))
+    return g.vmath("MAXIMUM", a, b)
+
+
+def _scale_rgb(g, rgb, scalar):
+    """RGB value times a scalar value."""
+    if not _is_socket(rgb) and not _is_socket(scalar):
+        return tuple(x * float(scalar) for x in _as_components(rgb, 3))
+    if not _is_socket(scalar) and float(scalar) == 1.0:
+        return rgb
+    return g.vscale(rgb, scalar)
+
+
+def _clamp_rgb(g, rgb):
+    if not _is_socket(rgb):
+        return tuple(min(1.0, max(0.0, x)) for x in _as_components(rgb, 3))
+    return _min_rgb(g, _max_rgb(g, rgb, (0.0, 0.0, 0.0)), (1.0, 1.0, 1.0))
+
+
+def _broadcast(g, scalar):
+    """A scalar value as an RGB value."""
+    if not _is_socket(scalar):
+        value = float(scalar)
+        return (value, value, value)
+    return g.combine(scalar, scalar, scalar)
+
+
+def _component(g, rgb, index):
+    """One RGB component as a scalar value."""
+    if not _is_socket(rgb):
+        return _as_components(rgb, 3)[index]
+    return g.separate(rgb)[index]
+
+
+def _mul_f(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return float(a) * float(b)
+    if not _is_socket(b) and float(b) == 1.0:
+        return a
+    if not _is_socket(a) and float(a) == 1.0:
+        return b
+    return g.math("MULTIPLY", a, b)
+
+
+def _add_f(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return float(a) + float(b)
+    if not _is_socket(b) and float(b) == 0.0:
+        return a
+    if not _is_socket(a) and float(a) == 0.0:
+        return b
+    return g.math("ADD", a, b)
+
+
+def _sub_f(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return float(a) - float(b)
+    if not _is_socket(b) and float(b) == 0.0:
+        return a
+    return g.math("SUBTRACT", a, b)
+
+
+def _min_f(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return min(float(a), float(b))
+    return g.math("MINIMUM", a, b)
+
+
+def _max_f(g, a, b):
+    if not _is_socket(a) and not _is_socket(b):
+        return max(float(a), float(b))
+    return g.math("MAXIMUM", a, b)
+
+
+def _clamp_f(g, value):
+    if not _is_socket(value):
+        return min(1.0, max(0.0, float(value)))
+    node = g.node("ShaderNodeClamp", "clamp")
+    node.clamp_type = "MINMAX"
+    g.link(value, node.inputs["Value"])
+    node.inputs["Min"].default_value = 0.0
+    node.inputs["Max"].default_value = 1.0
+    return node.outputs["Result"]
+
+
+# ---------------------------------------------------------------------------
+# Shared node groups: sRGB curves and the per-axis wrap sampler
+# ---------------------------------------------------------------------------
+
+
+def _channel_function_group(name, build_channel):
+    """Create (once) a group applying one scalar function to each RGB channel."""
+    group = bpy.data.node_groups.get(name)
+    if group is not None:
+        return group
+    group = bpy.data.node_groups.new(name, "ShaderNodeTree")
+    group.interface.new_socket(name="Color", in_out="INPUT", socket_type="NodeSocketColor")
+    group.interface.new_socket(name="Color", in_out="OUTPUT", socket_type="NodeSocketColor")
+    g = _Graph(group, name)
+    inputs = g.node("NodeGroupInput", "input")
+    outputs = g.node("NodeGroupOutput", "output")
+    channels = g.separate(inputs.outputs["Color"])
+    results = [build_channel(g, channel) for channel in channels]
+    g.link(g.combine(results[0], results[1], results[2]), outputs.inputs["Color"])
+    return group
+
+
+def _srgb_encode_channel(g, x):
+    """Linear to sRGB-encoded: x <= 0.0031308 ? 12.92 x : 1.055 x^(1/2.4) - 0.055."""
+    positive = g.math("MAXIMUM", x, 0.0)
+    linear_part = g.math("MULTIPLY", positive, 12.92)
+    powered = g.math("POWER", positive, 1.0 / 2.4)
+    curve_part = g.math("SUBTRACT", g.math("MULTIPLY", powered, 1.055), 0.055)
+    mask = g.math("LESS_THAN", positive, 0.0031308)
+    return _add_f(g, _mul_f(g, mask, linear_part),
+                  _mul_f(g, g.math("SUBTRACT", 1.0, mask), curve_part))
+
+
+def _srgb_decode_channel(g, x):
+    """sRGB-encoded to linear: x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055)^2.4."""
+    positive = g.math("MAXIMUM", x, 0.0)
+    linear_part = g.math("DIVIDE", positive, 12.92)
+    curve_part = g.math("POWER", g.math("DIVIDE", g.math("ADD", positive, 0.055), 1.055), 2.4)
+    mask = g.math("LESS_THAN", positive, 0.04045)
+    return _add_f(g, _mul_f(g, mask, linear_part),
+                  _mul_f(g, g.math("SUBTRACT", 1.0, mask), curve_part))
+
+
+def _srgb_curve_group(encode):
+    """The shared sRGB encode or decode node group (design D:622)."""
+    if encode:
+        return _channel_function_group("mt_srgb_encode", _srgb_encode_channel)
+    return _channel_function_group("mt_srgb_decode", _srgb_decode_channel)
+
+
+def _apply_group(g, group, rgb):
+    """Run an RGB value through a Color -> Color node group."""
+    node = g.node("ShaderNodeGroup", group.name)
+    node.node_tree = group
+    g.plug(rgb, node.inputs["Color"])
+    return node.outputs["Color"]
+
+
+def _new_rgba_mix(tree, factor, color_a, color_b, prefix):
+    """RGBA Mix node with socket or constant operands (moved from NMT, both operands may be sockets)."""
+    node = tree.nodes.new("ShaderNodeMix")
+    node.data_type = "RGBA"
+    node.name = node.label = prefix
+    factor_input = _enabled_socket(node.inputs, "Factor")
+    a_input = _enabled_socket(node.inputs, "A")
+    b_input = _enabled_socket(node.inputs, "B")
+    result = _enabled_socket(node.outputs, "Result")
+    if factor_input is None or a_input is None or b_input is None or result is None:
+        raise RuntimeError("Blender RGBA Mix sockets are unavailable")
+    for value, target in ((factor, factor_input), (color_a, a_input), (color_b, b_input)):
+        if _is_socket(value):
+            tree.links.new(value, target)
+        elif target.type == "VALUE":
+            target.default_value = float(value)
+        else:
+            target.default_value = _as_components(value, 4)
+    return result
+
+
+def _wrap_sampler_group(image, wrap_u, wrap_v, nearest):
+    """Portable sampling with independent axes; mixed linear uses base-level taps.
+
+    Moved from NMT (_new_standard_unlit_image_node). Folding UVs before a single
+    linear lookup loses repeat seam taps. Address each integer texel instead,
+    then interpolate the decoded RGB and alpha. Native LOD, quantized filtering
+    and authored mip selection are separate.
+    """
+    name = "mt_sampler %s %s/%s %s" % (image.name, wrap_u, wrap_v, "nearest" if nearest else "bilinear")
+    existing = bpy.data.node_groups.get(name)
+    if existing is not None:
+        return existing
+    width, height = image.size
+    if width < 1 or height < 1:
+        raise PackageError("Image '%s' has no pixels to sample." % image.name)
+    group = bpy.data.node_groups.new(name, "ShaderNodeTree")
+    group.interface.new_socket(name="Vector", in_out="INPUT", socket_type="NodeSocketVector")
+    group.interface.new_socket(name="Color", in_out="OUTPUT", socket_type="NodeSocketColor")
+    group.interface.new_socket(name="Alpha", in_out="OUTPUT", socket_type="NodeSocketFloat")
+
+    def node(kind, label):
+        result = group.nodes.new(kind)
+        result.name = result.label = "mt_sampler_" + label
+        return result
+
+    def math_node(operation, label, *values):
+        result = node("ShaderNodeMath", label)
+        result.operation = operation
+        for index, value in enumerate(values):
+            if isinstance(value, (int, float)):
+                result.inputs[index].default_value = value
+            else:
+                group.links.new(value, result.inputs[index])
+        return result.outputs[0]
+
+    inputs = node("NodeGroupInput", "INPUT")
+    split = node("ShaderNodeSeparateXYZ", "UV")
+    group.links.new(inputs.outputs["Vector"], split.inputs["Vector"])
+
+    def axis(component, size, wrap):
+        scaled = math_node("MULTIPLY", component + "_SCALED", split.outputs[component], size)
+        texel = scaled if nearest else math_node("SUBTRACT", component + "_TEXEL", scaled, 0.5)
+        lower = math_node("FLOOR", component + "_LOWER", texel)
+        fraction = math_node("SUBTRACT", component + "_FRACTION", texel, lower)
+        taps = (lower,) if nearest else (lower, math_node("ADD", component + "_UPPER", lower, 1.0))
+        centers = []
+        for index, tap in enumerate(taps):
+            label = component + "_" + str(index)
+            if wrap == "ClampToEdge":
+                positive = math_node("MAXIMUM", label + "_POSITIVE", tap, 0.0)
+                addressed = math_node("MINIMUM", label + "_CLAMPED", positive, size - 1)
+            else:
+                period_size = size * (2 if wrap == "MirroredRepeat" else 1)
+                quotient = math_node("DIVIDE", label + "_QUOTIENT", tap, period_size)
+                period = math_node("FLOOR", label + "_PERIOD", quotient)
+                cycles = math_node("MULTIPLY", label + "_CYCLES", period, period_size)
+                addressed = math_node("SUBTRACT", label + "_WRAPPED", tap, cycles)
+                if wrap == "MirroredRepeat":
+                    reflected = math_node("SUBTRACT", label + "_REFLECTED", 2 * size - 1, addressed)
+                    addressed = math_node("MINIMUM", label + "_MIRRORED", addressed, reflected)
+            center = math_node("ADD", label + "_CENTER", addressed, 0.5)
+            centers.append(math_node("DIVIDE", label + "_UV", center, size))
+        return centers, fraction
+
+    u, fu = axis("X", width, wrap_u)
+    v, fv = axis("Y", height, wrap_v)
+    samples = {}
+    for y, v_coord in enumerate(v):
+        for x, u_coord in enumerate(u):
+            suffix = str(x) + str(y)
+            coord = node("ShaderNodeCombineXYZ", "TAP_UV_" + suffix)
+            group.links.new(u_coord, coord.inputs["X"])
+            group.links.new(v_coord, coord.inputs["Y"])
+            tap = node("ShaderNodeTexImage", "TEXTURE_" + suffix)
+            tap.image = image
+            tap.interpolation = "Closest"
+            tap.extension = "EXTEND"
+            group.links.new(coord.outputs["Vector"], tap.inputs["Vector"])
+            samples[x, y] = (tap.outputs["Color"], tap.outputs["Alpha"])
+
+    def mix(label, factor, low, high):
+        color = _new_rgba_mix(group, factor, low[0], high[0], "mt_sampler_" + label + "_COLOR")
+        delta = math_node("SUBTRACT", label + "_ALPHA_DELTA", high[1], low[1])
+        weighted = math_node("MULTIPLY", label + "_ALPHA_WEIGHT", delta, factor)
+        alpha = math_node("ADD", label + "_ALPHA", low[1], weighted)
+        return color, alpha
+
+    color, alpha = samples[0, 0] if nearest else mix(
+        "BILINEAR", fv, mix("ROW_0", fu, samples[0, 0], samples[1, 0]),
+        mix("ROW_1", fu, samples[0, 1], samples[1, 1]))
+    output = node("NodeGroupOutput", "OUTPUT")
+    group.links.new(color, output.inputs["Color"])
+    group.links.new(alpha, output.inputs["Alpha"])
+    return group
+
+
+# ---------------------------------------------------------------------------
+# Texture sampling: UV routing and image nodes
+# ---------------------------------------------------------------------------
+
+
+def _flip_v(g, uv):
+    """Mapping node computing (u, 1 - v): the Blender/source UV origin flip."""
+    node = g.node("ShaderNodeMapping", "flip_v")
+    node.vector_type = "POINT"
+    g.link(uv, node.inputs["Vector"])
+    node.inputs["Location"].default_value = (0.0, 1.0, 0.0)
+    node.inputs["Rotation"].default_value = (0.0, 0.0, 0.0)
+    node.inputs["Scale"].default_value = (1.0, -1.0, 1.0)
+    return node.outputs["Vector"]
+
+
+def _binding_uv_set(binding):
+    """The coordinate set a binding samples: the effective set (after any override)."""
+    effective = binding.get("effectiveTextureCoordinateSet")
+    if effective is not None:
+        return int(effective)
+    transform = binding.get("transform") or {}
+    if transform.get("textureCoordinateOverride") is not None:
+        return int(transform["textureCoordinateOverride"])
+    return _optional_int(binding.get("textureCoordinateSet"), 0)
+
+
+def _uv_map_socket(g, set_index):
+    """The corner UV vector of set ``uv{k}``: a UV Map node, or an Attribute node past the layer limit."""
+    name = "uv%d" % set_index
+    if set_index < UV_LAYER_LIMIT:
+        node = g.node("ShaderNodeUVMap", name)
+        node.uv_map = name
+        return node.outputs["UV"]
+    node = g.node("ShaderNodeAttribute", name)
+    node.attribute_type = "GEOMETRY"
+    node.attribute_name = name
+    return node.outputs["Vector"]
+
+
+def _uv_socket(g, binding, container):
+    """The UV vector for a binding: its UV map, optional transform and image-class flip."""
+    transform = binding.get("transform")
+    uv = _uv_map_socket(g, _binding_uv_set(binding))
+    flip_image = container.lower() in V_FLIP_CONTAINERS
+    if transform is None and not flip_image:
+        return uv
+    # Transforms are authored in source UV space (V down); the mesh stores
+    # Blender-space UVs, so flip into source space, transform, flip back.
+    uv = _flip_v(g, uv)
+    if transform is not None:
+        offset = _vec(transform.get("offset"), 2, (0.0, 0.0))
+        scale = _vec(transform.get("scale"), 2, (1.0, 1.0))
+        rotation = _optional_float(transform.get("rotation"), 0.0)
+        node = g.node("ShaderNodeMapping", "uv_transform")
+        node.vector_type = "POINT"
+        g.link(uv, node.inputs["Vector"])
+        node.inputs["Location"].default_value = (offset[0], offset[1], 0.0)
+        node.inputs["Rotation"].default_value = (0.0, 0.0, rotation)
+        node.inputs["Scale"].default_value = (scale[0], scale[1], 1.0)
+        uv = node.outputs["Vector"]
+    if flip_image:
+        uv = _flip_v(g, uv)
+    return _flip_v(g, uv)
+
+
+def _sampler_settings(ctx, binding):
+    """(wrapU, wrapV, nearest) for a binding's sampler index; the index must exist."""
+    index = _optional_int(binding.get("sampler"), -1)
+    samplers = ctx.manifest.get("samplers") or []
+    if not 0 <= index < len(samplers):
+        raise PackageError("A texture binding names the absent sampler %d." % index)
+    sampler = samplers[index]
+    wrap_u = _enum(sampler.get("wrapU"), WRAP_MODES, "Repeat", "wrap mode")
+    wrap_v = _enum(sampler.get("wrapV"), WRAP_MODES, "Repeat", "wrap mode")
+    mag = _enum(sampler.get("magFilter"), TEXTURE_FILTERS, "Automatic", "texture filter")
+    minification = _enum(sampler.get("minFilter"), TEXTURE_FILTERS, "Automatic", "texture filter")
+    if mag == "Automatic":
+        nearest = minification.startswith("Nearest")
+    else:
+        nearest = mag == "Nearest"
+    return wrap_u, wrap_v, nearest
+
+
+def _sample_binding(g, ctx, binding):
+    """Sample a binding's image; returns (rgb socket, alpha socket, image entry) or None when missing."""
+    image_index = _optional_int(binding.get("image"), -1)
+    if not 0 <= image_index < len(ctx.images):
+        raise PackageError("A texture binding names the absent image %d." % image_index)
+    if ctx.images[image_index] is None:
+        ctx.missing.append(image_index)
+        return None
+    image = ctx.images[image_index]
+    entry = (ctx.manifest.get("images") or [])[image_index]
+    container = str(entry.get("container") or "")
+    wrap_u, wrap_v, nearest = _sampler_settings(ctx, binding)
+    uv = _uv_socket(g, binding, container)
+    if wrap_u == wrap_v:
+        texture = g.node("ShaderNodeTexImage", "image%d" % image_index)
+        texture.image = image
+        texture.extension = BLENDER_EXTENSION[wrap_u]
+        texture.interpolation = "Closest" if nearest else "Linear"
+        g.link(uv, texture.inputs["Vector"])
+        _set_prop(texture, "mt_sampler", "closest" if nearest else "linear")
+        return texture.outputs["Color"], texture.outputs["Alpha"], entry
+    group = _wrap_sampler_group(image, wrap_u, wrap_v, nearest)
+    texture = g.node("ShaderNodeGroup", "sampler%d" % image_index)
+    texture.node_tree = group
+    g.link(uv, texture.inputs["Vector"])
+    _set_prop(texture, "mt_sampler", "base_level_nearest" if nearest else "base_level_bilinear")
+    return texture.outputs["Color"], texture.outputs["Alpha"], entry
+
+
+# ---------------------------------------------------------------------------
+# Layer algebra (SceneTextureLayer.Evaluate): swizzle, constant, equations, scale, clamp
+# ---------------------------------------------------------------------------
+
+
+def _swizzled(g, rgb, alpha, swizzle):
+    """Apply the channel selection (four SceneTextureChannel names); identity returns the inputs."""
+    names = list(swizzle or ("Red", "Green", "Blue", "Alpha"))
+    if len(names) != 4:
+        raise PackageError("A texture swizzle needs four channel names; found %d." % len(names))
+    selectors = tuple(_enum(name, TEXTURE_CHANNELS, what="texture channel") for name in names)
+    if selectors == ("Red", "Green", "Blue", "Alpha"):
+        return rgb, alpha
+    channels = None
+
+    def select(selector):
+        nonlocal channels
+        if selector == "Zero":
+            return 0.0
+        if selector == "One":
+            return 1.0
+        if selector == "Alpha":
+            return alpha
+        if channels is None:
+            channels = g.separate(rgb)
+        return channels[("Red", "Green", "Blue").index(selector)]
+
+    values = [select(selector) for selector in selectors]
+    if selectors[:3] == ("Red", "Green", "Blue"):
+        out_rgb = rgb
+    else:
+        out_rgb = g.combine(values[0], values[1], values[2])
+    return out_rgb, values[3]
+
+
+def _blend_term(term):
+    """Parse a blend term into (constant4, scale4, input)."""
+    constant = _vec(term.get("constant"), 4, (0.0, 0.0, 0.0, 0.0))
+    scale = _vec(term.get("scale"), 4, (0.0, 0.0, 0.0, 0.0))
+    selector = _enum(term.get("input"), BLEND_INPUTS, "Zero", "blend input")
+    return constant, scale, selector
+
+
+def _term_rgb(g, term, s_rgb, s_a, d_rgb, d_a):
+    """RGB value of Constant + Scale x Input for the color channels."""
+    constant, scale, selector = _blend_term(term)
+    k = constant[:3]
+    s = scale[:3]
+    if selector == "Zero" or s == (0.0, 0.0, 0.0):
+        return k
+    if selector == "SourceColor":
+        value = s_rgb
+    elif selector == "DestinationColor":
+        value = d_rgb
+    elif selector == "SourceAlpha":
+        value = _broadcast(g, s_a)
+    elif selector == "DestinationAlpha":
+        value = _broadcast(g, d_a)
+    else:  # SourceAlphaSaturate: min(Sa, 1 - Da) replicated
+        value = _broadcast(g, _min_f(g, s_a, _sub_f(g, 1.0, d_a)))
+    return _add_rgb(g, k, _mul_rgb(g, s, value))
+
+
+def _term_alpha(g, term, s_a, d_a):
+    """Scalar value of Constant + Scale x Input for the alpha channel."""
+    constant, scale, selector = _blend_term(term)
+    k = constant[3]
+    s = scale[3]
+    if selector == "Zero" or s == 0.0:
+        return k
+    if selector in ("SourceColor", "SourceAlpha"):
+        value = s_a
+    elif selector in ("DestinationColor", "DestinationAlpha"):
+        value = d_a
+    else:  # SourceAlphaSaturate: alpha is one
+        value = 1.0
+    return _add_f(g, k, _mul_f(g, s, value))
+
+
+def _apply_operation_rgb(g, operation, src, dst):
+    if operation == "Add":
+        return _add_rgb(g, src, dst)
+    if operation == "Subtract":
+        return _sub_rgb(g, src, dst)
+    if operation == "ReverseSubtract":
+        return _sub_rgb(g, dst, src)
+    if operation == "Min":
+        return _min_rgb(g, src, dst)
+    return _max_rgb(g, src, dst)
+
+
+def _apply_operation_alpha(g, operation, src, dst):
+    if operation == "Add":
+        return _add_f(g, src, dst)
+    if operation == "Subtract":
+        return _sub_f(g, src, dst)
+    if operation == "ReverseSubtract":
+        return _sub_f(g, dst, src)
+    if operation == "Min":
+        return _min_f(g, src, dst)
+    return _max_f(g, src, dst)
+
+
+def _equation_rgb(g, equation, s_rgb, s_a, d_rgb, d_a):
+    """Evaluate a SceneBlendEquation for RGB with both colors known in the shader."""
+    operation = _enum(equation.get("operation"), BLEND_OPERATIONS, "Add", "blend operation")
+    source = _mul_rgb(g, s_rgb, _term_rgb(g, equation.get("sourceFactor") or {}, s_rgb, s_a, d_rgb, d_a))
+    destination = _mul_rgb(g, d_rgb, _term_rgb(g, equation.get("destinationFactor") or {}, s_rgb, s_a, d_rgb, d_a))
+    result = _apply_operation_rgb(g, operation, source, destination)
+    if bool(equation.get("clamp", True)):
+        result = _clamp_rgb(g, result)
+    return result
+
+
+def _equation_alpha(g, equation, s_a, d_a):
+    """Evaluate a SceneBlendEquation for alpha with both values known in the shader."""
+    operation = _enum(equation.get("operation"), BLEND_OPERATIONS, "Add", "blend operation")
+    source = _mul_f(g, s_a, _term_alpha(g, equation.get("sourceFactor") or {}, s_a, d_a))
+    destination = _mul_f(g, d_a, _term_alpha(g, equation.get("destinationFactor") or {}, s_a, d_a))
+    result = _apply_operation_alpha(g, operation, source, destination)
+    if bool(equation.get("clamp", True)):
+        result = _clamp_f(g, result)
+    return result
+
+
+def _apply_layer(g, layer, sample_rgb, sample_a, acc_rgb, acc_a):
+    """One layer of the shared algebra: swizzle, constant, ops, result scale, clamp."""
+    s_rgb, s_a = _swizzled(g, sample_rgb, sample_a, layer.get("swizzle"))
+    constant = _vec(layer.get("constant"), 4, (1.0, 1.0, 1.0, 1.0))
+    s_rgb = _mul_rgb(g, s_rgb, constant[:3])
+    s_a = _mul_f(g, s_a, constant[3])
+    color_op = layer.get("colorOp") or _MODULATE_EQUATION
+    alpha_op = layer.get("alphaOp") or _MODULATE_EQUATION
+    out_rgb = _equation_rgb(g, color_op, s_rgb, s_a, acc_rgb, acc_a)
+    out_a = _equation_alpha(g, alpha_op, s_a, acc_a)
+    result_scale = _vec(layer.get("resultScale"), 4, (1.0, 1.0, 1.0, 1.0))
+    out_rgb = _mul_rgb(g, out_rgb, result_scale[:3])
+    out_a = _mul_f(g, out_a, result_scale[3])
+    if bool(layer.get("clampResult", False)):
+        out_rgb = _clamp_rgb(g, out_rgb)
+        out_a = _clamp_f(g, out_a)
+    return out_rgb, out_a
+
+
+# Sample x accumulator, unclamped: the equation a portable binding implies.
+_MODULATE_EQUATION = {
+    "sourceFactor": {"constant": [0.0, 0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0, 1.0],
+                     "input": "DestinationColor"},
+    "destinationFactor": {"constant": [0.0, 0.0, 0.0, 0.0], "scale": [0.0, 0.0, 0.0, 0.0],
+                          "input": "Zero"},
+    "operation": "Add",
+    "clamp": False,
+}
+
+
+# ---------------------------------------------------------------------------
+# Build context
+# ---------------------------------------------------------------------------
+
+
+class _BuildContext:
+    """Every datablock one import creates, keyed by document identity.
+
+    The context is created by main() and passed to every builder; the script
+    keeps no module-level mutable state.
+    """
+
+    def __init__(self, manifest, package, directory):
+        self.manifest = manifest
+        self.package = package
+        self.directory = directory
+        self.root = None                 # the mt_root empty
+        self.images = []                 # per document image: bpy image, or None when missing
+        self.missing = []                # image indices the material being built could not sample
+        self.material_keys = []          # per material: vertex-color variant keys, first-use order
+        self.materials = {}              # (material index, key) -> bpy material
+        self.reverse_winding = []        # per material: whether its primitives' faces are reversed
+        self.depth_bias = []             # per material: whether its geometry takes the normal offset
+        self.geometry = {}               # (mesh index, primitive index) -> _PrimitiveGeometry
+        self.nodes = []                  # per node: _NodeRecord
+        self.primitive_objects = []      # (node index, mesh index, primitive index, object) in creation order
+        self.armatures = {}              # skin index -> (armature object, bone names by joint)
+        self.billboard_target = None     # the mt_billboard_target empty, created on first use
+        self.weighted_meshes = set()     # mesh datablock names whose vertex weights are written
+
+
+# ---------------------------------------------------------------------------
+# Material variants, culling and blend compilation
+# ---------------------------------------------------------------------------
+
+
+COLOR_ENCODINGS = ("UnsignedByteNormalized", "UnsignedShortNormalized", "FloatingPoint")
+_BLEND_SIGNS = {"Add": (1.0, 1.0), "Subtract": (1.0, -1.0), "ReverseSubtract": (-1.0, 1.0)}
+
+
+def _vertex_color_key(primitive):
+    """(domain, storage) of a primitive's vertex colors, which selects a material variant.
+
+    Storage ``byte`` means the attribute is BYTE_COLOR, which Blender decodes
+    from sRGB before the shader sees it, so the graph re-encodes it to reach
+    the stored values; ``float`` is read raw. Domain ``gamma`` multiplies in
+    the display-encoded space (declared Srgb, and Unknown, which legacy
+    vertex colors always report and design D:621 assumes to be sRGB for the
+    cut-1a NIF source); ``linear`` multiplies as declared. A primitive that
+    names a primary color attribute (``primaryColorAttribute``) declares the
+    space of that stream, whose normalized samples fill the color stream.
+    """
+    encoding = _enum(primitive.get("colorEncoding"), COLOR_ENCODINGS, what="color encoding")
+    space = _enum(primitive.get("colorSpace"), COLOR_SPACES, "Unknown", "color space")
+    return ("linear" if space == "Linear" else "gamma",
+            "byte" if encoding == "UnsignedByteNormalized" else "float")
+
+
+def _material_variant_keys(manifest):
+    """Per material, the vertex-color keys of the primitives that use it, in first-use order."""
+    materials = manifest.get("materials") or []
+    keys = [[] for _ in materials]
+    for mesh_index, mesh in enumerate(manifest.get("meshes") or []):
+        for primitive_index, primitive in enumerate(mesh.get("primitives") or []):
+            index = primitive.get("material")
+            if index is None:
+                continue
+            index = int(index)
+            if not 0 <= index < len(materials):
+                raise PackageError("Mesh %d primitive %d names the absent material %d."
+                                   % (mesh_index, primitive_index, index))
+            key = _vertex_color_key(primitive)
+            if key not in keys[index]:
+                keys[index].append(key)
+    return [entry if entry else [("gamma", "float")] for entry in keys]
+
+
+def _culling(entry):
+    """(use_backface_culling, reverse_winding, label) from cull mode, front face, stencil and doubleSided.
+
+    Blender draws counterclockwise faces as front faces. Culling the faces
+    Blender considers front is expressed by reversing the primitive's face
+    winding at build time and culling back faces (the Converted rows).
+    """
+    state = entry.get("renderState") or {}
+    front_clockwise = _enum(state.get("frontFace"), FACE_WINDINGS, "CounterClockwise",
+                            "face winding") == "Clockwise"
+    if state.get("cull") is not None:
+        mode = _enum(state.get("cull"), CULL_MODES, what="cull mode")
+        if mode == "None":
+            return False, False, "none"
+        if mode == "FrontAndBack":
+            return True, False, "frontAndBack"
+        reverse = (mode == "Front") != front_clockwise
+        return True, reverse, "cull%s%s" % (mode, "-reversed" if reverse else "")
+    stencil = state.get("stencil")
+    if stencil is not None:
+        draw = _enum(stencil.get("drawMode"), STENCIL_DRAW_MODES, what="stencil draw mode")
+        if draw == "Both":
+            return False, False, "stencilBoth"
+        return True, draw == "Clockwise", "stencil%s" % draw
+    if bool(entry.get("doubleSided", False)):
+        return False, False, "doubleSided"
+    return True, False, "singleSided"
+
+
+def _has_depth_bias(entry):
+    """Whether the material declares a nonzero depth bias (the normal-offset rows)."""
+    depth = (entry.get("renderState") or {}).get("depth")
+    if depth is None:
+        return False
+    return float(depth.get("constantBias") or 0.0) != 0.0 or float(depth.get("slopeBias") or 0.0) != 0.0
+
+
+def _blend_component(equation, component):
+    """One component of BlendGraphCompiler.CompileComponent: (status, E terms, T terms).
+
+    Terms are [constant, S, Sa, S*S, S*Sa] coefficients of the drawn graph
+    ``E + clamp(T) * Cd``, with S the source component and Sa the source
+    alpha. The status is ``Affine``, ``NonAffine`` or ``DestinationAlpha``
+    exactly as the C# admission classifies it.
+    """
+    operation = _enum(equation.get("operation"), BLEND_OPERATIONS, "Add", "blend operation")
+    if operation not in _BLEND_SIGNS:
+        return "NonAffine", None, None
+    source_sign, destination_sign = _BLEND_SIGNS[operation]
+    s_constant, s_scale, s_input = _blend_term(equation.get("sourceFactor") or {})
+    d_constant, d_scale, d_input = _blend_term(equation.get("destinationFactor") or {})
+    emission = [0.0, source_sign * s_constant[component], 0.0, 0.0, 0.0]
+    transmission = [destination_sign * d_constant[component], 0.0, 0.0, 0.0, 0.0]
+    if s_scale[component] != 0.0:
+        value = source_sign * s_scale[component]
+        if s_input == "SourceColor":
+            emission[3] += value
+        elif s_input == "SourceAlpha":
+            emission[4] += value
+        elif s_input == "DestinationColor":
+            transmission[1] += value
+        elif s_input == "SourceAlphaSaturate" and component == 3:
+            emission[1] += value
+        elif s_input != "Zero":
+            return "DestinationAlpha", None, None
+    if d_scale[component] != 0.0:
+        value = destination_sign * d_scale[component]
+        if d_input == "SourceColor":
+            transmission[1] += value
+        elif d_input == "SourceAlpha":
+            transmission[2] += value
+        elif d_input == "DestinationColor":
+            return "NonAffine", None, None
+        elif d_input == "SourceAlphaSaturate" and component == 3:
+            transmission[0] += value
+        elif d_input != "Zero":
+            return "DestinationAlpha", None, None
+    return "Affine", emission, transmission
+
+
+def _compile_blend_state(blend):
+    """The structural pass of BlendGraphCompiler.Compile: (class, E terms x4, T terms x4)."""
+    worst = "Affine"
+    emission = []
+    transmission = []
+    for component in range(4):
+        equation = blend.get("alphaEquation" if component == 3 else "colorEquation") or {}
+        status, e, t = _blend_component(equation, component)
+        if status == "NonAffine":
+            worst = "NonAffine"
+        elif status == "DestinationAlpha" and worst != "NonAffine":
+            worst = "DestinationAlpha"
+        emission.append(e)
+        transmission.append(t)
+    return worst, emission, transmission
+
+
+def _portable_blend_terms(alpha_mode):
+    """E/T terms of the portable alpha modes: Blend E = Sa*S, T = 1 - Sa; Additive E = Sa*S, T = 1."""
+    if alpha_mode == "Blend":
+        return [[0.0, 0.0, 0.0, 0.0, 1.0]] * 4, [[1.0, 0.0, -1.0, 0.0, 0.0]] * 4
+    if alpha_mode == "Additive":
+        return [[0.0, 0.0, 0.0, 0.0, 1.0]] * 4, [[1.0, 0.0, 0.0, 0.0, 0.0]] * 4
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Surface values: layers, portable slots, vertex color, occlusion, view angle
+# ---------------------------------------------------------------------------
+
+
+class _Surface:
+    """Per-material shading values (node sockets or constants) in Blender's linear space."""
+
+    __slots__ = ("base_rgb", "alpha", "emission", "normal", "roughness", "metallic",
+                 "specular_level", "specular_tint", "ior", "lit")
+
+    def __init__(self):
+        self.base_rgb = (1.0, 1.0, 1.0)
+        self.alpha = 1.0
+        self.emission = (0.0, 0.0, 0.0)
+        self.normal = None
+        self.roughness = 1.0
+        self.metallic = 0.0
+        self.specular_level = 0.5
+        self.specular_tint = (1.0, 1.0, 1.0)
+        self.ior = 1.5
+        self.lit = True
+
+
+def _srgb_encode_value(x):
+    """Python mirror of the mt_srgb_encode group for one constant channel."""
+    x = max(float(x), 0.0)
+    return 12.92 * x if x < 0.0031308 else 1.055 * math.pow(x, 1.0 / 2.4) - 0.055
+
+
+def _srgb_decode_value(x):
+    """Python mirror of the mt_srgb_decode group for one constant channel."""
+    x = max(float(x), 0.0)
+    return x / 12.92 if x < 0.04045 else math.pow((x + 0.055) / 1.055, 2.4)
+
+
+def _srgb(g, rgb, encode):
+    """Encode (linear to sRGB) or decode an RGB value; constants fold in Python."""
+    if not _is_socket(rgb):
+        function = _srgb_encode_value if encode else _srgb_decode_value
+        return tuple(function(component) for component in _as_components(rgb, 3))
+    return _apply_group(g, _srgb_curve_group(encode), rgb)
+
+
+def _sample(g, ctx, binding, want_color):
+    """Sample a binding in the domain its role reads; None when the image is missing.
+
+    Color roles read linear values, data roles the stored values. An image
+    whose Blender color space differs from the role (a ``Mixed`` image, or
+    an unbound-by-role declaration) is converted here with the sRGB groups.
+    """
+    sampled = _sample_binding(g, ctx, binding)
+    if sampled is None:
+        return None
+    rgb, alpha, _entry = sampled
+    space = ctx.images[int(binding.get("image"))].colorspace_settings.name
+    if want_color and space == "Non-Color":
+        rgb = _srgb(g, rgb, False)
+    elif not want_color and space != "Non-Color":
+        rgb = _srgb(g, rgb, True)
+    return rgb, alpha
+
+
+def _run_chain(g, ctx, layers, chain, rgb, alpha):
+    """Apply every layer of one role chain in source order; returns (rgb, alpha, layers applied)."""
+    applied = 0
+    for layer in layers:
+        role = _enum(layer.get("role"), LAYER_ROLES, what="layer role")
+        if ROLE_CHAIN.get(role) != chain:
+            continue
+        sampled = _sample(g, ctx, layer.get("binding") or {}, role in COLOR_ROLES)
+        if sampled is None:
+            continue
+        rgb, alpha = _apply_layer(g, layer, sampled[0], sampled[1], rgb, alpha)
+        applied += 1
+    return rgb, alpha, applied
+
+
+def _first_chain_uv_set(layers, chain):
+    """The UV set of the first layer feeding a chain (the normal map's tangent space)."""
+    for layer in layers:
+        if ROLE_CHAIN.get(_enum(layer.get("role"), LAYER_ROLES, what="layer role")) == chain:
+            return _binding_uv_set(layer.get("binding") or {})
+    return 0
+
+
+def _unwired_layer_nodes(g, ctx, layers):
+    """Parallax, Environment and EnvironmentMask layers: the image is packed and shown, not wired."""
+    for index, layer in enumerate(layers):
+        role = _enum(layer.get("role"), LAYER_ROLES, what="layer role")
+        if role in ROLE_CHAIN:
+            continue
+        image_index = _optional_int((layer.get("binding") or {}).get("image"), -1)
+        if not 0 <= image_index < len(ctx.images):
+            raise PackageError("Layer %d names the absent image %d." % (index, image_index))
+        if ctx.images[image_index] is None:
+            ctx.missing.append(image_index)
+            continue
+        node = g.node("ShaderNodeTexImage", "unwired_%s" % role)
+        node.image = ctx.images[image_index]
+        _set_prop(node, "mt_layer_index", index)
+        _set_prop(node, "mt_role", role)
+
+
+def _rgba(value, default):
+    """(rgb tuple, alpha float) from a manifest RGBA list."""
+    components = _vec(value, 4, default)
+    return components[:3], components[3]
+
+
+def _layered_surface(g, ctx, entry, source, surface):
+    """Fill the surface from the ordered source layers with Shared's per-role accumulators."""
+    layers = _material_layers(entry)
+    surface.base_rgb, surface.alpha = _rgba(source.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
+    surface.base_rgb, surface.alpha, _ = _run_chain(g, ctx, layers, "base", surface.base_rgb, surface.alpha)
+
+    emissive = _vec(source.get("emissiveColor"), 3, (0.0, 0.0, 0.0))
+    glow, _, _ = _run_chain(g, ctx, layers, "glow", emissive, 1.0)
+    surface.emission = _mul_rgb(g, glow, _broadcast(g, _optional_float(source.get("emissiveMultiplier"), 1.0)))
+
+    normal, _, normal_layers = _run_chain(g, ctx, layers, "normal", (1.0, 1.0, 1.0), 1.0)
+    if normal_layers:
+        green = ((source.get("normalGreen") or {}).get("green"))
+        scale = _optional_float(source.get("normalScale"), _optional_float(entry.get("normalScale"), 1.0))
+        surface.normal = _normal_map(g, normal, _first_chain_uv_set(layers, "normal"),
+                                     _enum(green, NORMAL_GREENS, "Up", "normal green") == "Down", scale)
+
+    strength = _optional_float(source.get("specularFactor"), 1.0)
+    _, specular, _ = _run_chain(g, ctx, layers, "specular", (strength, strength, strength), strength)
+    surface.specular_level = _mul_f(g, specular, 0.5)
+    tint = _vec(source.get("specularColor"), 3, (1.0, 1.0, 1.0))
+    surface.specular_tint, _, _ = _run_chain(g, ctx, layers, "specularColor", tint, 1.0)
+
+    roughness = _optional_float(source.get("roughnessFactor"), 1.0)
+    metallic = _optional_float(source.get("metallicFactor"), 0.0)
+    packed, _, _ = _run_chain(g, ctx, layers, "metallicRoughness", (1.0, roughness, metallic), 1.0)
+    surface.roughness = _component(g, packed, 1)
+    surface.metallic = _component(g, packed, 2)
+
+    occlusion, _, occlusion_layers = _run_chain(g, ctx, layers, "occlusion", (1.0, 1.0, 1.0), 1.0)
+    if occlusion_layers:
+        _apply_occlusion(g, surface, _component(g, occlusion, 0),
+                         _optional_float(source.get("occlusionStrength"), 1.0))
+    surface.ior = _optional_float(source.get("indexOfRefraction"),
+                                  _optional_float(entry.get("indexOfRefraction"), 1.5))
+    _unwired_layer_nodes(g, ctx, layers)
+
+
+def _portable_surface(g, ctx, entry, surface):
+    """Fill the surface from the portable slots (a material with no source declaration)."""
+    surface.base_rgb, surface.alpha = _rgba(entry.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
+    sampled = _sample(g, ctx, entry["texture"], True) if entry.get("texture") else None
+    if sampled is not None:
+        surface.base_rgb = _mul_rgb(g, surface.base_rgb, sampled[0])
+        surface.alpha = _mul_f(g, surface.alpha, sampled[1])
+
+    emission = _vec(entry.get("emissiveFactor"), 3, (0.0, 0.0, 0.0))
+    surface.emission = _mul_rgb(g, emission, _broadcast(g, _optional_float(entry.get("emissiveStrength"), 1.0)))
+    sampled = _sample(g, ctx, entry["emissiveTexture"], True) if entry.get("emissiveTexture") else None
+    if sampled is not None:
+        surface.emission = _mul_rgb(g, surface.emission, sampled[0])
+
+    sampled = _sample(g, ctx, entry["normalTexture"], False) if entry.get("normalTexture") else None
+    if sampled is not None:
+        surface.normal = _normal_map(g, sampled[0], _binding_uv_set(entry["normalTexture"]), False,
+                                     _optional_float(entry.get("normalScale"), 1.0))
+
+    surface.roughness = _optional_float(entry.get("roughnessFactor"), 1.0)
+    surface.metallic = _optional_float(entry.get("metallicFactor"), 0.0)
+    sampled = (_sample(g, ctx, entry["metallicRoughnessTexture"], False)
+               if entry.get("metallicRoughnessTexture") else None)
+    if sampled is not None:
+        _, green, blue = g.separate(sampled[0])
+        surface.roughness = _mul_f(g, green, surface.roughness)
+        surface.metallic = _mul_f(g, blue, surface.metallic)
+
+    strength = _optional_float(entry.get("specularFactor"), 1.0)
+    sampled = _sample(g, ctx, entry["specularTexture"], False) if entry.get("specularTexture") else None
+    if sampled is not None:
+        strength = _mul_f(g, sampled[1], strength)
+    surface.specular_level = _mul_f(g, strength, 0.5)
+    surface.specular_tint = _vec(entry.get("specularColorFactor"), 3, (1.0, 1.0, 1.0))
+    sampled = _sample(g, ctx, entry["specularColorTexture"], True) if entry.get("specularColorTexture") else None
+    if sampled is not None:
+        surface.specular_tint = _mul_rgb(g, surface.specular_tint, sampled[0])
+
+    sampled = _sample(g, ctx, entry["occlusionTexture"], False) if entry.get("occlusionTexture") else None
+    if sampled is not None:
+        _apply_occlusion(g, surface, _component(g, sampled[0], 0),
+                         _optional_float(entry.get("occlusionStrength"), 1.0))
+    surface.ior = _optional_float(entry.get("indexOfRefraction"), 1.5)
+
+
+def _apply_occlusion(g, surface, occlusion, strength):
+    """Ambient-occlusion multiply: base *= 1 + strength * (occlusion - 1)."""
+    factor = _add_f(g, 1.0 - strength, _mul_f(g, occlusion, strength))
+    surface.base_rgb = _mul_rgb(g, surface.base_rgb, _broadcast(g, factor))
+
+
+def _normal_map(g, color, set_index, green_down, scale):
+    """A tangent-space Normal Map node; the green convention and normal scale are handled in nodes."""
+    if green_down:
+        red, green, blue = g.separate(color)
+        color = g.combine(red, _sub_f(g, 1.0, green), blue)
+    if scale != 1.0:
+        centered = _sub_rgb(g, _scale_rgb(g, color, 2.0), (1.0, 1.0, 1.0))
+        scaled = _mul_rgb(g, centered, (scale, scale, 1.0))
+        color = _scale_rgb(g, _add_rgb(g, scaled, (1.0, 1.0, 1.0)), 0.5)
+    node = g.node("ShaderNodeNormalMap", "normal_map")
+    node.space = "TANGENT"
+    if set_index < UV_LAYER_LIMIT:
+        node.uv_map = "uv%d" % set_index
+    node.inputs["Strength"].default_value = 1.0
+    g.plug(color, node.inputs["Color"])
+    return node.outputs["Normal"]
+
+
+def _apply_lighting_model(source, entry, surface):
+    """Principled inputs per lighting model (the document-level lighting row)."""
+    declared = (source or {}).get("lightingModel", entry.get("lightingModel"))
+    model = _enum(declared, LIGHTING_MODELS, "Lambert", "lighting model")
+    if model == "Lambert":
+        surface.roughness = 1.0
+        surface.metallic = 0.0
+        surface.specular_level = 0.0
+    elif model in ("Phong", "BlinnPhong"):
+        glossiness = (source or {}).get("glossiness")
+        if glossiness is not None and float(glossiness) > -2.0:
+            surface.roughness = math.sqrt(2.0 / (float(glossiness) + 2.0))
+    return model
+
+
+def _vertex_color_use(state):
+    """(source, neutral scale RGBA, alpha affects opacity); undeclared state multiplies base color."""
+    use = state.get("vertexColorUse")
+    if use is None:
+        return "AmbientDiffuse", (1.0, 1.0, 1.0, 1.0), True
+    # The lighting mode is validated and kept in mt_render_state; lit versus
+    # unlit shading follows the material's own unlit declaration.
+    _enum(use.get("lighting"), VERTEX_LIGHTING_MODES, what="vertex lighting mode")
+    return (_enum(use.get("source"), VERTEX_COLOR_SOURCES, what="vertex color source"),
+            _vec(use.get("neutralScale"), 4, (1.0, 1.0, 1.0, 1.0)),
+            bool(use.get("useAlphaForOpacity", True)))
+
+
+def _apply_vertex_color(g, surface, state, key):
+    """Route the Color attribute into base color or emission per the declared source (D:578, D:621)."""
+    source, neutral, use_alpha = _vertex_color_use(state)
+    if source == "Ignore" and not use_alpha:
+        return
+    node = g.node("ShaderNodeVertexColor", "vertex_color")
+    node.layer_name = VERTEX_COLOR_LAYER
+    domain, storage = key
+    raw = node.outputs["Color"]
+    if storage == "byte":
+        raw = _srgb(g, raw, True)
+    raw = _mul_rgb(g, raw, neutral[:3])
+    if source == "AmbientDiffuse":
+        if domain == "gamma":
+            surface.base_rgb = _srgb(g, _mul_rgb(g, _srgb(g, surface.base_rgb, True), raw), False)
+        else:
+            surface.base_rgb = _mul_rgb(g, surface.base_rgb, raw)
+    elif source == "Emissive":
+        surface.emission = _add_rgb(g, surface.emission, _srgb(g, raw, False) if domain == "gamma" else raw)
+    if use_alpha:
+        surface.alpha = _mul_f(g, surface.alpha, _mul_f(g, node.outputs["Alpha"], neutral[3]))
+
+
+def _view_angle_factor(g, ramp):
+    """The clamped linear opacity ramp over the normal/view dot product (SceneViewAngleOpacity)."""
+    if ramp is None or not bool(ramp.get("enabled", True)):
+        return 1.0
+    start = float(ramp.get("startCosine"))
+    stop = float(ramp.get("stopCosine"))
+    start_opacity = float(ramp.get("startOpacity"))
+    stop_opacity = float(ramp.get("stopOpacity"))
+    span = stop - start
+    if span == 0.0 or abs(span) < float(ramp.get("degenerateSpanTolerance") or 0.0):
+        weight = float(ramp.get("degenerateWeight", 0.5))
+    else:
+        if bool(ramp.get("absoluteDot", True)):
+            layer = g.node("ShaderNodeLayerWeight", "view_angle")
+            layer.inputs["Blend"].default_value = 0.5
+            dot = _sub_f(g, 1.0, layer.outputs["Facing"])
+        else:
+            geometry = g.node("ShaderNodeNewGeometry", "view_angle")
+            product = g.node("ShaderNodeVectorMath", "view_dot")
+            product.operation = "DOT_PRODUCT"
+            g.link(geometry.outputs["Normal"], product.inputs[0])
+            g.link(geometry.outputs["Incoming"], product.inputs[1])
+            # Blender flips the shading normal toward the viewer; undo it on back faces.
+            sign = _sub_f(g, 1.0, _mul_f(g, geometry.outputs["Backfacing"], 2.0))
+            dot = _mul_f(g, product.outputs["Value"], sign)
+        weight = _clamp_f(g, g.math("DIVIDE", _sub_f(g, dot, start), span))
+    return _add_f(g, start_opacity, _mul_f(g, weight, stop_opacity - start_opacity))
+
+
+# ---------------------------------------------------------------------------
+# Closures: Principled, emission, blend graph, alpha test
+# ---------------------------------------------------------------------------
+
+
+def _principled_closure(g, surface):
+    """A Principled BSDF carrying the lit surface; alpha is handled by the blend graph."""
+    node = g.node("ShaderNodeBsdfPrincipled", "principled")
+    g.plug(surface.base_rgb, node.inputs["Base Color"])
+    g.plug(surface.metallic, node.inputs["Metallic"])
+    g.plug(surface.roughness, node.inputs["Roughness"])
+    # IndexOfRefraction 0 is the glTF effective-infinity convention.
+    node.inputs["IOR"].default_value = 1000.0 if surface.ior == 0.0 else max(1.0, surface.ior)
+    g.plug(surface.specular_level, node.inputs["Specular IOR Level"])
+    g.plug(surface.specular_tint, node.inputs["Specular Tint"])
+    node.inputs["Alpha"].default_value = 1.0
+    g.plug(surface.emission, node.inputs["Emission Color"])
+    node.inputs["Emission Strength"].default_value = 1.0
+    if surface.normal is not None:
+        g.link(surface.normal, node.inputs["Normal"])
+    return node.outputs["BSDF"]
+
+
+def _emission_closure(g, color, name):
+    """An Emission shader of strength 1 carrying an exact linear color."""
+    node = g.node("ShaderNodeEmission", name)
+    g.plug(color, node.inputs["Color"])
+    node.inputs["Strength"].default_value = 1.0
+    return node.outputs["Emission"]
+
+
+def _transparent_closure(g, color):
+    """A Transparent BSDF passing the destination through ``color``."""
+    node = g.node("ShaderNodeBsdfTransparent", "transparent")
+    g.plug(color, node.inputs["Color"])
+    return node.outputs["BSDF"]
+
+
+def _add_closures(g, first, second):
+    """Add Shader of two optional closures."""
+    if first is None:
+        return second
+    if second is None:
+        return first
+    node = g.node("ShaderNodeAddShader", "add")
+    g.link(first, node.inputs[0])
+    g.link(second, node.inputs[1])
+    return node.outputs["Shader"]
+
+
+def _mix_closures(g, factor, first, second):
+    """Mix Shader: (1 - factor) * first + factor * second; an absent closure contributes nothing."""
+    node = g.node("ShaderNodeMixShader", "mix")
+    g.plug(factor, node.inputs["Fac"])
+    if first is not None:
+        g.link(first, node.inputs[1])
+    if second is not None:
+        g.link(second, node.inputs[2])
+    return node.outputs["Shader"]
+
+
+def _poly_rgb(g, terms, s_rgb, s_a):
+    """c0 + c1*S + c2*Sa + c3*S*S + c4*S*Sa per RGB channel; ``terms`` holds three 5-term lists."""
+    c0, c1, c2, c3, c4 = (tuple(terms[channel][power] for channel in range(3)) for power in range(5))
+    result = c0
+    if any(c1):
+        result = _add_rgb(g, result, _mul_rgb(g, c1, s_rgb))
+    if any(c2):
+        result = _add_rgb(g, result, _mul_rgb(g, c2, _broadcast(g, s_a)))
+    if any(c3):
+        result = _add_rgb(g, result, _mul_rgb(g, c3, _mul_rgb(g, s_rgb, s_rgb)))
+    if any(c4):
+        result = _add_rgb(g, result, _mul_rgb(g, c4, _scale_rgb(g, s_rgb, s_a)))
+    return result
+
+
+def _uniform_source_scale(terms):
+    """(k0, k1) when E = S * (k0 + k1 * Sa) with one k for R, G and B, else None."""
+    rgb = terms[:3]
+    if any(term[0] != 0.0 or term[2] != 0.0 or term[3] != 0.0 for term in rgb):
+        return None
+    if len({term[1] for term in rgb}) != 1 or len({term[4] for term in rgb}) != 1:
+        return None
+    return rgb[0][1], rgb[0][4]
+
+
+def _blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, record):
+    """Draw E + clamp(T) * Cd: the emission term plus a Transparent BSDF (plan section 1.14 item 5).
+
+    An unlit surface's source color is a value, so E is an exact Emission.
+    A lit surface keeps its lighting when E is the lit closure scaled by
+    k(Sa) within [0, 1] (Mix Shader); otherwise E falls back to the unlit
+    color and the record says so. T reads the unlit color when it depends
+    on the source color.
+    """
+    alpha = surface.alpha
+    emission = None
+    route = "unlit-emission"
+    scale = _uniform_source_scale(emission_terms) if surface.lit else None
+    if surface.lit and scale is not None and 0.0 <= min(scale[0], scale[0] + scale[1]) \
+            and max(scale[0], scale[0] + scale[1]) <= 1.0:
+        route = "lit-scaled"
+        factor = _add_f(g, scale[0], _mul_f(g, alpha, scale[1]))
+        if _is_socket(factor) or float(factor) != 0.0:
+            lit = _principled_closure(g, surface)
+            emission = lit if not _is_socket(factor) and float(factor) == 1.0 else _mix_closures(g, factor, None, lit)
+    else:
+        if surface.lit:
+            route = "lit-emission-fallback"
+        value = _max_rgb(g, _poly_rgb(g, emission_terms[:3], unlit_color, alpha), (0.0, 0.0, 0.0))
+        if _is_socket(value) or any(component != 0.0 for component in _as_components(value, 3)):
+            emission = _emission_closure(g, value, "blend_emission")
+    transmission = _clamp_rgb(g, _poly_rgb(g, transmission_terms[:3], unlit_color, alpha))
+    record["route"] = route
+    record["transmissionReadsSourceColor"] = any(
+        term[1] != 0.0 or term[3] != 0.0 or term[4] != 0.0 for term in transmission_terms[:3])
+    transparent = None
+    if _is_socket(transmission) or any(component != 0.0 for component in transmission):
+        transparent = _transparent_closure(g, transmission)
+    closure = _add_closures(g, emission, transparent)
+    return closure if closure is not None else _emission_closure(g, (0.0, 0.0, 0.0), "blend_black")
+
+
+def _float32_neighbors(value):
+    """(largest float32 <= value, smallest float32 >= value); equal when value is a float32."""
+    rounded = np.float32(value)
+    if float(rounded) == value:
+        return float(rounded), float(rounded)
+    if float(rounded) < value:
+        return float(rounded), float(np.nextafter(rounded, np.float32(np.inf)))
+    return float(np.nextafter(rounded, np.float32(-np.inf))), float(rounded)
+
+
+def _compare(g, value, reference, function):
+    """1 where ``value (function) reference`` holds, else 0, exactly for float32 inputs.
+
+    The double reference is replaced by its float32 neighbors so the GPU's
+    single-precision comparison selects the same values the double one does.
+    """
+    lower, upper = _float32_neighbors(float(reference))
+    exact = lower == upper
+
+    def less(a, b):
+        return float(a < b) if not _is_socket(a) else g.math("LESS_THAN", a, b)
+
+    def greater(a, b):
+        return float(a > b) if not _is_socket(a) else g.math("GREATER_THAN", a, b)
+
+    if function == "Never":
+        return 0.0
+    if function == "Always":
+        return 1.0
+    if function == "Less":
+        return less(value, upper)
+    if function == "LessEqual":
+        return _sub_f(g, 1.0, greater(value, lower))
+    if function == "Greater":
+        return greater(value, lower)
+    if function == "GreaterEqual":
+        return _sub_f(g, 1.0, less(value, upper))
+    if function == "Equal":
+        return _mul_f(g, _sub_f(g, 1.0, less(value, upper)), _sub_f(g, 1.0, greater(value, lower))) if exact else 0.0
+    return _add_f(g, less(value, upper), greater(value, lower)) if exact else 1.0
+
+
+def _alpha_test_closure(g, closure, alpha, function, reference):
+    """Mix toward a fully transparent branch where the alpha comparison fails."""
+    passed = _compare(g, alpha, reference, function)
+    if not _is_socket(passed):
+        return closure if float(passed) == 1.0 else _transparent_closure(g, (1.0, 1.0, 1.0))
+    return _mix_closures(g, passed, _transparent_closure(g, (1.0, 1.0, 1.0)), closure)
+
+
+def _set_if_exposed(owner, name, value):
+    """Set an optional setting only when this Blender exposes it (an RNA property lookup, not a version switch).
+
+    Used only where the value is cosmetic or an optional refinement, never
+    for data the fidelity report depends on.
+    """
+    if name in owner.bl_rna.properties:
+        setattr(owner, name, value)
+
+
+# ---------------------------------------------------------------------------
+# Material assembly
+# ---------------------------------------------------------------------------
+
+
+def _material_surface(g, ctx, entry, key):
+    """Compute the surface values of one material variant, in the order the source applies them."""
+    surface = _Surface()
+    source = entry.get("source")
+    state = entry.get("renderState") or {}
+    if source is not None:
+        _layered_surface(g, ctx, entry, source, surface)
+    else:
+        _portable_surface(g, ctx, entry, surface)
+    surface.lit = not bool(entry.get("unlit", False))
+    model = _apply_lighting_model(source, entry, surface)
+    _apply_vertex_color(g, surface, state, key)
+    surface.alpha = _mul_f(g, surface.alpha, _view_angle_factor(g, state.get("viewAngleOpacity")))
+    return surface, model
+
+
+def _material_blend(entry):
+    """(E terms, T terms, record) of the drawn blend, or (None, None, record) for an opaque surface."""
+    state = entry.get("renderState") or {}
+    alpha_mode = _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode")
+    blend = state.get("blend")
+    record = {"alphaMode": alpha_mode}
+    if blend is not None and not bool(blend.get("enabled", True)):
+        record["source"] = "renderState"
+        record["class"] = "Disabled"
+        return None, None, record
+    if blend is not None:
+        klass, emission, transmission = _compile_blend_state(blend)
+        record["class"] = klass
+        if klass == "Affine":
+            record["source"] = "renderState"
+            record["emission"] = emission
+            record["transmission"] = transmission
+            return emission, transmission, record
+        record["fallback"] = "alphaMode"
+    portable = _portable_blend_terms(alpha_mode)
+    record["source"] = record.get("source", "alphaMode")
+    if portable is None:
+        return None, None, record
+    record["emission"], record["transmission"] = portable
+    return portable[0], portable[1], record
+
+
+def _build_material(ctx, index, key, culling):
+    """Create one material variant: surface values, lighting, blend graph, alpha test and settings."""
+    entry = ctx.manifest["materials"][index]
+    name = str(entry.get("name") or ("material_%04d" % index))
+    material = bpy.data.materials.new(name)
+    # Blender 5 materials may always carry a node tree; set use_nodes only where it still gates one.
+    if material.node_tree is None or ("use_nodes" in material.bl_rna.properties and not material.use_nodes):
+        material.use_nodes = True
+    tree = material.node_tree
+    for node in list(tree.nodes):
+        tree.nodes.remove(node)
+    g = _Graph(tree, "mt")
+    ctx.missing = []
+    state = entry.get("renderState") or {}
+
+    surface, model = _material_surface(g, ctx, entry, key)
+    unlit_color = _add_rgb(g, surface.base_rgb, surface.emission)
+    emission_terms, transmission_terms, blend_record = _material_blend(entry)
+    blended = emission_terms is not None
+    if blended:
+        closure = _blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, blend_record)
+    elif surface.lit:
+        closure = _principled_closure(g, surface)
+    else:
+        closure = _emission_closure(g, unlit_color, "unlit")
+
+    tested = False
+    alpha_test = state.get("alphaTest")
+    if alpha_test is not None:
+        if bool(alpha_test.get("enabled", True)):
+            function = _enum(alpha_test.get("compare"), COMPARE_FUNCTIONS, what="alpha compare function")
+            closure = _alpha_test_closure(g, closure, surface.alpha, function, float(alpha_test.get("reference")))
+            tested = True
+    elif blend_record.get("source") == "alphaMode" and blend_record["alphaMode"] == "Mask":
+        closure = _alpha_test_closure(g, closure, surface.alpha, "GreaterEqual",
+                                      _optional_float(entry.get("alphaCutoff"), 0.5))
+        tested = True
+
+    output = g.node("ShaderNodeOutputMaterial", "output")
+    output.target = "ALL"
+    g.link(closure, output.inputs["Surface"])
+
+    use_culling, _reverse, culling_label = culling
+    material.surface_render_method = "BLENDED" if blended else "DITHERED"
+    material.use_backface_culling = use_culling
+    if blended or tested:
+        _set_if_exposed(material, "use_transparent_shadow", True)
+    base, alpha = _rgba(entry.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
+    material.diffuse_color = tuple(min(1.0, max(0.0, component)) for component in base + (alpha,))
+
+    _set_prop(material, "mt_name", name)
+    _set_prop(material, "mt_material_index", index)
+    _set_prop(material, "mt_vertex_color_variant", {"domain": key[0], "storage": key[1]})
+    _set_prop(material, "mt_lighting_model", model)
+    _set_prop(material, "mt_blend_graph", blend_record)
+    _set_prop(material, "mt_culling", culling_label)
+    portable = {member: value for member, value in entry.items()
+                if member not in ("source", "renderState", "extras")}
+    _set_prop(material, "mt_portable", portable)
+    _set_prop(material, "mt_render_state", entry.get("renderState"))
+    _set_prop(material, "mt_material_source", entry.get("source"))
+    if _has_depth_bias(entry):
+        _set_prop(material, "mt_depth_bias", state.get("depth"))
+    _set_prop(material, "mt_draw_order", state.get("drawOrder"))
+    if ctx.missing:
+        _set_prop(material, "mt_missing_images", sorted(set(ctx.missing)))
+    _set_prop(material, "mt_extras", entry.get("extras"))
+    return material
+
+
+def _make_materials(ctx):
+    """Build every material in index order, one datablock per vertex-color variant in first-use order."""
+    ctx.material_keys = _material_variant_keys(ctx.manifest)
+    for index, entry in enumerate(ctx.manifest.get("materials") or []):
+        culling = _culling(entry)
+        ctx.reverse_winding.append(culling[1])
+        ctx.depth_bias.append(_has_depth_bias(entry))
+        for key in ctx.material_keys[index]:
+            ctx.materials[(index, key)] = _build_material(ctx, index, key, culling)
+    _progress("import_model: %d materials" % len(ctx.materials))
+
+
+# ---------------------------------------------------------------------------
+# Geometry: one mesh datablock per primitive, n-gons welded over point indices
+# ---------------------------------------------------------------------------
+
+
+NORMAL_MODES = ("Vertex", "Flat")
+PRIMITIVE_PURPOSES = ("Render", "Collision", "Shadow", "Occluder", "Helper", "NoDraw")
+ATTRIBUTE_DOMAINS = ("Vertex", "Point", "Face", "FaceCorner")
+ATTRIBUTE_COMPONENT_TYPES = tuple(COMPONENT_DTYPES)
+
+
+def _attribute_layout(component_type, components, normalized):
+    """(Blender data type, RNA value property) per BlendAdmission.ClassifyAttribute, or None.
+
+    None is the admission's ``attribute-unrepresentable`` row: the stream
+    stays in the package only and is listed in ``mt_attributes``.
+    """
+    if component_type == "Float32":
+        return {1: ("FLOAT", "value"), 2: ("FLOAT2", "vector"), 3: ("FLOAT_VECTOR", "vector"),
+                4: ("FLOAT_COLOR", "color")}.get(components)
+    if component_type == "Int32":
+        return {1: ("INT", "value"), 2: ("INT32_2D", "value")}.get(components)
+    if component_type == "Int8" and components == 1:
+        return "INT8", "value"
+    if component_type == "UInt8" and components == 4 and normalized:
+        return "BYTE_COLOR", "color_srgb"
+    if component_type in ("UInt8", "Int16", "UInt16") and components == 1:
+        return "INT", "value"
+    return None
+
+
+class _PrimitiveGeometry:
+    """A built primitive mesh and the index maps the skin and morph steps need."""
+
+    __slots__ = ("mesh", "label", "vertex_count", "vertex_to_blender", "representatives", "welded",
+                 "positions", "shape_keys_done")
+
+    def __init__(self, mesh, label, vertex_count, vertex_to_blender, representatives, welded, positions):
+        self.mesh = mesh
+        self.label = label
+        self.vertex_count = vertex_count
+        self.vertex_to_blender = vertex_to_blender      # per primitive vertex: Blender vertex index
+        self.representatives = representatives          # per Blender vertex: first primitive vertex
+        self.welded = welded
+        self.positions = positions                      # primitive positions, float32 (n, 3)
+        self.shape_keys_done = False
+
+    def to_blender(self, per_vertex, what):
+        """Reduce a per-primitive-vertex array to Blender vertices, requiring welded vertices to agree."""
+        if not self.welded:
+            return per_vertex
+        reduced = per_vertex[self.representatives]
+        if not np.array_equal(reduced[self.vertex_to_blender], per_vertex):
+            mismatch = int(np.nonzero(np.any((reduced[self.vertex_to_blender] != per_vertex)
+                                             .reshape(len(per_vertex), -1), axis=1))[0][0])
+            raise PackageError("%s: vertex %d shares a source point with vertex %d but has different %s."
+                               % (self.label, mismatch, int(self.representatives[self.vertex_to_blender[mismatch]]),
+                                  what))
+        return reduced
+
+
+def _reversed_corner_order(sizes):
+    """Corner permutation reversing each face's winding while keeping its first corner."""
+    total = int(sizes.sum())
+    start = np.repeat(np.cumsum(sizes) - sizes, sizes)
+    size = np.repeat(sizes, sizes)
+    offset = np.arange(total, dtype=np.int64) - start
+    return start + (size - offset) % size
+
+
+def _read_topology(ctx, primitive, vertex_count, label):
+    """(face sizes, corner vertex indices in source order, whether faces were declared) for one primitive."""
+    faces = primitive.get("faces")
+    if faces is not None:
+        face_count = _optional_int(faces.get("faceCount"), -1)
+        corner_count = _optional_int(faces.get("cornerCount"), -1)
+        sizes = ctx.package.read_stream(faces.get("sizes"), "Int32", 1, face_count, label + " face sizes")
+        corners = ctx.package.read_stream(faces.get("corners"), "Int32", 1, corner_count,
+                                          label + " face corners")
+        if face_count and int(sizes.min()) < 3:
+            raise PackageError("%s declares a face with fewer than three corners." % label)
+        if int(sizes.sum(dtype=np.int64)) != corner_count:
+            raise PackageError("%s face sizes sum to %d; %d corners are declared."
+                               % (label, int(sizes.sum(dtype=np.int64)), corner_count))
+    else:
+        index_count = _optional_int(primitive.get("indexCount"), -1)
+        corners = ctx.package.read_stream(primitive.get("indices"), "Int32", 1, index_count, label + " indices")
+        if index_count % 3 != 0:
+            raise PackageError("%s has %d triangle indices, not a multiple of three." % (label, index_count))
+        sizes = np.full(index_count // 3, 3, dtype=np.int32)
+    if len(corners) and (int(corners.min()) < 0 or int(corners.max()) >= vertex_count):
+        raise PackageError("%s references a vertex outside its %d vertices." % (label, vertex_count))
+    return sizes.astype(np.int32), corners.astype(np.int64), faces is not None
+
+
+def _weld(ctx, primitive, positions, vertex_count, label):
+    """(vertex_to_blender, representatives, point ids, welded) from the primitive's point indices."""
+    points = primitive.get("points")
+    if points is None:
+        identity = np.arange(vertex_count, dtype=np.int64)
+        return identity, identity, None, False
+    point_count = _optional_int(points.get("pointCount"), -1)
+    point_of_vertex = ctx.package.read_stream(points.get("indices"), "Int32", 1, vertex_count, label + " points")
+    if vertex_count and (int(point_of_vertex.min()) < 0 or int(point_of_vertex.max()) >= point_count):
+        raise PackageError("%s maps a vertex outside its %d source points." % (label, point_count))
+    used, first, inverse = np.unique(point_of_vertex, return_index=True, return_inverse=True)
+    geometry = _PrimitiveGeometry(None, label, vertex_count, inverse.astype(np.int64),
+                                  first.astype(np.int64), True, positions)
+    geometry.to_blender(positions, "positions")
+    return inverse.astype(np.int64), first.astype(np.int64), used, True
+
+
+def _faces_without_repeated_vertices(sizes, blender_corners):
+    """Per-face mask of faces whose corners name distinct Blender vertices.
+
+    Blender cannot store a face that repeats a vertex. For a triangle such a
+    face covers no area (strip degenerates are the common case), but its
+    topology and corner data are lost; admission explicitly reports Dropped.
+    """
+    face_count = len(sizes)
+    if face_count == 0:
+        return np.ones(0, dtype=bool)
+    if int(sizes.min()) == 3 and int(sizes.max()) == 3:
+        tri = blender_corners.reshape(-1, 3)
+        return (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])
+    keep = np.ones(face_count, dtype=bool)
+    start = 0
+    for face, size in enumerate(sizes.tolist()):
+        block = blender_corners[start:start + size].tolist()
+        if len(set(block)) != size:
+            keep[face] = False
+        start += size
+    return keep
+
+
+def _set_face_sizes(mesh, sizes, label):
+    """Write polygon starts (and sizes where this Blender stores them separately), then verify sizes."""
+    mesh.polygons.foreach_set("loop_start", (np.cumsum(sizes) - sizes).astype(np.int32))
+    totals = np.empty(len(sizes), dtype=np.int32)
+    if len(sizes):
+        mesh.polygons.foreach_get("loop_total", totals)
+        if not np.array_equal(totals, sizes):
+            mesh.polygons.foreach_set("loop_total", sizes)
+            mesh.polygons.foreach_get("loop_total", totals)
+    if not np.array_equal(totals, sizes):
+        raise PackageError("%s: Blender did not accept the face sizes." % label)
+
+
+def _write_uv_sets(ctx, mesh, primitive, corners, vertex_count, label):
+    """UV maps uv{k} per corner with (u, 1 - v); sets past the layer limit become FLOAT2 corner attributes."""
+    for set_index, stream in enumerate(primitive.get("uv") or []):
+        values = ctx.package.read_stream(stream, "Float32", 2, vertex_count, "%s uv%d" % (label, set_index))
+        corner = values[corners].astype(F32)
+        corner[:, 1] = np.float32(1.0) - corner[:, 1]
+        name = "uv%d" % set_index
+        if set_index < UV_LAYER_LIMIT:
+            layer = mesh.uv_layers.new(name=name, do_init=False)
+            if layer is None or layer.name != name:
+                raise PackageError("%s: Blender refused UV map %s." % (label, name))
+            layer.uv.foreach_set("vector", corner.ravel())
+        else:
+            attribute = mesh.attributes.new(name, "FLOAT2", "CORNER")
+            attribute.data.foreach_set("vector", corner.ravel())
+
+
+def _write_colors(ctx, mesh, primitive, corners, vertex_count, welded, label):
+    """The primary Color attribute: BYTE_COLOR raw bytes or FLOAT_COLOR raw floats, POINT or CORNER."""
+    colors = ctx.package.read_stream(primitive.get("color"), "Float32", 4, vertex_count, label + " colors")
+    encoding = _enum(primitive.get("colorEncoding"), COLOR_ENCODINGS, what="color encoding")
+    byte = encoding == "UnsignedByteNormalized"
+    values = colors[corners] if welded else colors
+    attribute = mesh.color_attributes.new(VERTEX_COLOR_LAYER, "BYTE_COLOR" if byte else "FLOAT_COLOR",
+                                          "CORNER" if welded else "POINT")
+    # BYTE_COLOR stores sRGB-encoded bytes: color_srgb writes the stored byte
+    # values exactly, where .color would re-encode them from linear. The bulk
+    # float path keeps FLOAT_COLOR's signed and HDR values (moved from NMT).
+    attribute.data.foreach_set("color_srgb" if byte else "color", np.ascontiguousarray(values, dtype=F32).ravel())
+    return encoding
+
+
+def _write_normals(ctx, mesh, primitive, corners, vertex_count, face_count, label):
+    """Exact corner attribute mt_source_normal, smooth flags, and custom normals for Vertex mode."""
+    normals = ctx.package.read_stream(primitive.get("normal"), "Float32", 3, vertex_count, label + " normals")
+    corner = np.ascontiguousarray(normals[corners], dtype=F32)
+    attribute = mesh.attributes.new(SOURCE_NORMAL_ATTRIBUTE, "FLOAT_VECTOR", "CORNER")
+    attribute.data.foreach_set("vector", corner.ravel())
+    mode = _enum(primitive.get("normalMode"), NORMAL_MODES, "Vertex", "normal mode")
+    smooth = mode == "Vertex"
+    if face_count:
+        mesh.polygons.foreach_set("use_smooth", np.full(face_count, smooth, dtype=bool))
+    if smooth and len(corner):
+        mesh.normals_split_custom_set(corner)
+    return mode
+
+
+def _write_tangents(ctx, mesh, primitive, corners, vertex_count, welded, label):
+    """Authored tangents (xyz plus handedness) as the FLOAT_COLOR attribute mt_source_tangent (Metadata)."""
+    stream = primitive.get("tangent")
+    if stream is None:
+        return
+    tangents = ctx.package.read_stream(stream, "Float32", 4, vertex_count, label + " tangents")
+    values = tangents[corners] if welded else tangents
+    attribute = mesh.attributes.new(SOURCE_TANGENT_ATTRIBUTE, "FLOAT_COLOR", "CORNER" if welded else "POINT")
+    attribute.data.foreach_set("color", np.ascontiguousarray(values, dtype=F32).ravel())
+
+
+def _attribute_elements(domain, values, context):
+    """(Blender domain, per-element values) of one attribute stream, or raise on a count mismatch."""
+    count = len(values)
+    if domain == "Vertex":
+        expected = context["vertex_count"]
+        result = ("CORNER", values[context["corners"]]) if context["welded"] else ("POINT", values)
+    elif domain == "Point":
+        if context["points"] is None:
+            raise PackageError("%s declares a Point attribute without point indices." % context["label"])
+        expected = context["point_count"]
+        result = ("POINT", values[context["points"]])
+    elif domain == "Face":
+        expected = context["source_face_count"]
+        kept = context["kept_faces"]
+        result = ("FACE", values if kept is None else values[kept])
+    else:
+        expected = context["source_corner_count"]
+        result = ("CORNER", values[context["corner_order"]])
+    if count != expected:
+        raise PackageError("%s: a %s attribute has %d tuples; %d are required."
+                           % (context["label"], domain, count, expected))
+    return result
+
+
+def _write_attributes(ctx, mesh, primitive, context):
+    """Every typed attribute stream as a named attribute mt_attr_<name>; returns the mt_attributes rows."""
+    rows = []
+    for index, declared in enumerate(primitive.get("attributes") or []):
+        component_type = _enum(declared.get("componentType"), ATTRIBUTE_COMPONENT_TYPES, what="component type")
+        components = _optional_int(declared.get("components"), 0)
+        normalized = bool(declared.get("normalized", False))
+        domain = _enum(declared.get("domain"), ATTRIBUTE_DOMAINS, what="attribute domain")
+        row = {"index": index, "name": declared.get("name"), "semantic": declared.get("semantic"),
+               "domain": domain, "componentType": component_type, "components": components,
+               "normalized": normalized, "count": declared.get("count"),
+               "colorSpace": declared.get("colorSpace"), "colorSpaceProvenance": declared.get("colorSpaceProvenance")}
+        layout = _attribute_layout(component_type, components, normalized)
+        if layout is None:
+            row["blenderName"] = None
+            rows.append(row)
+            continue
+        values = ctx.package.read_tuples(declared.get("stream"), "%s attribute %d" % (context["label"], index))
+        blender_domain, elements = _attribute_elements(domain, values, context)
+        data_type, rna_property = layout
+        if data_type in ("FLOAT", "FLOAT2", "FLOAT_VECTOR", "FLOAT_COLOR"):
+            flat = np.ascontiguousarray(elements, dtype=F32).ravel()
+        elif data_type == "BYTE_COLOR":
+            flat = (np.ascontiguousarray(elements, dtype=F32) / np.float32(255.0)).ravel()
+        else:
+            flat = np.ascontiguousarray(elements, dtype=I32).ravel()
+        requested = "mt_attr_%s" % declared.get("name")
+        attribute = mesh.attributes.new(requested, data_type, blender_domain)
+        if attribute.name != requested:
+            mesh.attributes.remove(attribute)
+            attribute = mesh.attributes.new("mt_attr_%04d" % index, data_type, blender_domain)
+        attribute.data.foreach_set(rna_property, flat)
+        row["blenderName"] = attribute.name
+        row["blenderType"] = data_type
+        row["blenderDomain"] = blender_domain
+        rows.append(row)
+    return rows
+
+
+def _activate_primary_color(mesh):
+    """Make the Color attribute the active and render color (FLOAT_COLOR metadata attributes also count)."""
+    colors = mesh.color_attributes
+    for index, attribute in enumerate(colors):
+        if attribute.name == VERTEX_COLOR_LAYER:
+            _set_if_exposed(colors, "active_color_index", index)
+            _set_if_exposed(colors, "render_color_index", index)
+            return
+
+
+def _build_primitive_mesh(ctx, mesh_index, primitive_index):
+    """Create one primitive's mesh datablock from faces (or triangles) and every per-element stream."""
+    mesh_entry = ctx.manifest["meshes"][mesh_index]
+    primitive = mesh_entry["primitives"][primitive_index]
+    label = "mesh %d primitive %d" % (mesh_index, primitive_index)
+    vertex_count = _optional_int(primitive.get("vertexCount"), -1)
+    if vertex_count < 1:
+        raise PackageError("%s declares no vertices." % label)
+    positions = ctx.package.read_stream(primitive.get("position"), "Float32", 3, vertex_count, label + " positions")
+    sizes, source_corners, from_faces = _read_topology(ctx, primitive, vertex_count, label)
+    material_index = primitive.get("material")
+    reverse = material_index is not None and ctx.reverse_winding[int(material_index)]
+    corner_order = (_reversed_corner_order(sizes) if reverse
+                    else np.arange(len(source_corners), dtype=np.int64))
+    corners = source_corners[corner_order]
+    vertex_to_blender, representatives, points, welded = _weld(ctx, primitive, positions, vertex_count, label)
+    source_face_count = len(sizes)
+    source_corner_count = len(corners)
+    keep = _faces_without_repeated_vertices(sizes, vertex_to_blender[corners])
+    degenerate = int(len(keep) - int(keep.sum()))
+    kept_faces = None
+    if degenerate:
+        corner_keep = np.repeat(keep, sizes)
+        sizes = sizes[keep]
+        corners = corners[corner_keep]
+        corner_order = corner_order[corner_keep]
+        kept_faces = np.nonzero(keep)[0]
+        _progress("%s: %d face(s) repeat a vertex and are omitted (Blender cannot store them)." % (label, degenerate))
+
+    name = str(mesh_entry.get("name") or ("mesh_%04d" % mesh_index))
+    if len(mesh_entry.get("primitives") or []) > 1:
+        name = "%s.%03d" % (name, primitive_index)
+    mesh = bpy.data.meshes.new(name)
+    mesh.vertices.add(len(representatives))
+    mesh.vertices.foreach_set("co", np.ascontiguousarray(positions[representatives], dtype=F32).ravel())
+    mesh.loops.add(len(corners))
+    mesh.loops.foreach_set("vertex_index", vertex_to_blender[corners].astype(np.int32))
+    mesh.polygons.add(len(sizes))
+    _set_face_sizes(mesh, sizes, label)
+    mesh.update(calc_edges=True)
+
+    _write_uv_sets(ctx, mesh, primitive, corners, vertex_count, label)
+    encoding = _write_colors(ctx, mesh, primitive, corners, vertex_count, welded, label)
+    normal_mode = _write_normals(ctx, mesh, primitive, corners, vertex_count, len(sizes), label)
+    _write_tangents(ctx, mesh, primitive, corners, vertex_count, welded, label)
+    context = {"label": label, "vertex_count": vertex_count, "corners": corners, "welded": welded,
+               "points": points, "point_count": _optional_int((primitive.get("points") or {}).get("pointCount")),
+               "face_count": len(sizes), "corner_count": len(corners), "corner_order": corner_order,
+               "source_face_count": source_face_count, "kept_faces": kept_faces,
+               "source_corner_count": source_corner_count}
+    attributes = _write_attributes(ctx, mesh, primitive, context)
+    if welded:
+        identity = mesh.attributes.new("mt_point_index", "INT", "POINT")
+        identity.data.foreach_set("value", points.astype(np.int32))
+    _activate_primary_color(mesh)
+    if material_index is not None:
+        mesh.materials.append(ctx.materials[(int(material_index), _vertex_color_key(primitive))])
+    mesh.update()
+
+    _set_prop(mesh, "mt_name", str(mesh_entry.get("name") or ""))
+    _set_prop(mesh, "mt_primitive_name", str(primitive.get("name") or ""))
+    _set_prop(mesh, "mt_mesh_index", mesh_index)
+    _set_prop(mesh, "mt_primitive_index", primitive_index)
+    _set_prop(mesh, "mt_purpose", _enum(primitive.get("purpose"), PRIMITIVE_PURPOSES, "Render", "purpose"))
+    _set_prop(mesh, "mt_normal_mode", normal_mode)
+    _set_prop(mesh, "mt_normal_provenance", primitive.get("normalProvenance"))
+    _set_prop(mesh, "mt_color_encoding", encoding)
+    _set_prop(mesh, "mt_color_space", {"colorSpace": primitive.get("colorSpace"),
+                                       "provenance": primitive.get("colorSpaceProvenance"),
+                                       "attribute": primitive.get("primaryColorAttribute")})
+    _set_prop(mesh, "mt_topology", "faces" if from_faces else "triangles")
+    if degenerate:
+        _set_prop(mesh, "mt_degenerate_faces_omitted", degenerate)
+    _set_prop(mesh, "mt_winding_reversed", bool(reverse))
+    if welded:
+        _set_prop(mesh, "mt_point_count", context["point_count"])
+    if attributes:
+        _set_prop(mesh, "mt_attributes", attributes)
+    _set_prop(mesh, "mt_mesh_extras", mesh_entry.get("extras"))
+    _set_prop(mesh, "mt_extras", primitive.get("extras"))
+    return _PrimitiveGeometry(mesh, label, vertex_count, vertex_to_blender, representatives, welded, positions)
+
+
+def _make_meshes(ctx):
+    """Build every primitive's mesh datablock in document order (shared by every instancing node)."""
+    for mesh_index, mesh_entry in enumerate(ctx.manifest.get("meshes") or []):
+        for primitive_index in range(len(mesh_entry.get("primitives") or [])):
+            ctx.geometry[(mesh_index, primitive_index)] = _build_primitive_mesh(ctx, mesh_index, primitive_index)
+    _progress("import_model: %d primitive meshes" % len(ctx.geometry))
+
+
+# ---------------------------------------------------------------------------
+# Skins: armatures, helper empties, vertex groups
+# ---------------------------------------------------------------------------
+
+
+SKIN_BIND_MODES = ("InverseBind", "JointLocalIdentity")
+
+
+def _clip_name(text, limit=63):
+    """Truncate a datablock or bone name to Blender's byte limit without splitting a character."""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= limit:
+        return text
+    return encoded[:limit].decode("utf-8", errors="ignore")
+
+
+def _row_major_array(values, what):
+    """16 row-major manifest values as a float64 numpy 4x4 in column-vector convention."""
+    values = [float(component) for component in (values or [])]
+    if len(values) != 16:
+        raise PackageError("%s needs 16 matrix components; found %d." % (what, len(values)))
+    return np.array(values, dtype=np.float64).reshape((4, 4)).T
+
+
+def _to_matrix(array):
+    """A float64 numpy 4x4 as a mathutils Matrix."""
+    return Matrix([[float(array[row, column]) for column in range(4)] for row in range(4)])
+
+
+def _from_matrix(matrix):
+    """A mathutils Matrix as a float64 numpy 4x4."""
+    return np.array([[matrix[row][column] for column in range(4)] for row in range(4)], dtype=np.float64)
+
+
+def _is_rigid(array):
+    """Mirror of BlendBindAnalysis.IsRigid: an orthonormal linear part (Gram within tolerance), det > 0."""
+    linear = array[:3, :3]
+    gram = linear.T @ linear
+    if np.max(np.abs(gram - np.eye(3))) > RIGID_BIND_TOLERANCE:
+        return False
+    return float(np.linalg.det(linear)) > 0.0
+
+
+def _rigid_part(array):
+    """The rotation-plus-translation part of an affine matrix by Gram-Schmidt on its axes.
+
+    Follows BlendBindAnalysis.DecompositionDifference (first axis kept,
+    second orthogonalized, third their cross product) but always returns a
+    proper rotation: a reflection stays in the helper's remainder, because a
+    bone rest cannot hold one.
+    """
+    x = array[:3, 0]
+    y = array[:3, 1]
+    x_length = float(np.linalg.norm(x))
+    if x_length == 0.0:
+        return np.eye(4)
+    u1 = x / x_length
+    y = y - float(u1 @ y) * u1
+    y_length = float(np.linalg.norm(y))
+    if y_length == 0.0:
+        return np.eye(4)
+    u2 = y / y_length
+    result = np.eye(4)
+    result[:3, 0] = u1
+    result[:3, 1] = u2
+    result[:3, 2] = np.cross(u1, u2)
+    result[:3, 3] = array[:3, 3]
+    return result
+
+
+def _skin_joint_plan(ctx, skin_index, skin):
+    """Per joint: (rest matrix, helper local matrix or None, method), with the exact deformation math.
+
+    The deformation is P_j * R_j^-1 with P_j the pose bone's armature-space
+    matrix and R_j its rest. Pose bones copy a world transform, so P_j is
+    the joint node's document-world matrix J_j, or J_j * H_j through a helper
+    empty. Choosing H_j = IB_j * R_j makes P_j * R_j^-1 = J_j * IB_j exactly
+    for any rest R_j; the rest is the rigid part of the bind pose, and a
+    helper is needed only when that part differs from the bind pose.
+    """
+    mode = _enum(skin.get("bindMode"), SKIN_BIND_MODES, "InverseBind", "skin bind mode")
+    joints = [int(joint) for joint in (skin.get("joints") or [])]
+    binds = skin.get("inverseBinds") or []
+    if not joints:
+        raise PackageError("Skin %d has no joints." % skin_index)
+    if binds and len(binds) != len(joints):
+        raise PackageError("Skin %d has %d joints and %d inverse binds." % (skin_index, len(joints), len(binds)))
+    if not binds and mode != "JointLocalIdentity":
+        raise PackageError("Skin %d has no inverse binds but is not a joint-local identity skin." % skin_index)
+    plan = []
+    for joint_index, node_index in enumerate(joints):
+        if not 0 <= node_index < len(ctx.nodes):
+            raise PackageError("Skin %d names the absent joint node %d." % (skin_index, node_index))
+        record = ctx.nodes[node_index]
+        inverse_bind = (_row_major_array(binds[joint_index], "skin %d inverse bind %d" % (skin_index, joint_index))
+                        if binds else np.eye(4))
+        if mode == "JointLocalIdentity":
+            rest = _rigid_part(_from_matrix(record.world))
+            method = "jointLocalIdentity"
+        else:
+            determinant = float(np.linalg.det(inverse_bind[:3, :3]))
+            if determinant == 0.0 or not math.isfinite(determinant):
+                plan.append((np.eye(4), None, "singular"))
+                continue
+            rest = _rigid_part(np.linalg.inv(inverse_bind))
+            method = "rigid" if _is_rigid(inverse_bind) else "helper"
+        helper = inverse_bind @ rest
+        if method == "rigid" and np.array_equal(helper, np.eye(4)) and _is_identity(record.child_inverse):
+            helper = None
+        elif method == "rigid":
+            method = "rigidHelper"
+        plan.append((rest, helper, method))
+    return mode, joints, binds, plan
+
+
+def _bone_names(ctx, joints):
+    """Unique bone names from the joint nodes' names, each within Blender's name limit."""
+    names = []
+    used = set()
+    for joint_index, node_index in enumerate(joints):
+        base = str(ctx.manifest["nodes"][node_index].get("name") or "")
+        candidate = _clip_name(base) if base else "joint_%04d" % joint_index
+        if candidate in used:
+            suffix = ".j%04d" % joint_index
+            candidate = _clip_name(base, 63 - len(suffix)) + suffix
+        used.add(candidate)
+        names.append(candidate)
+    return names
+
+
+def _joint_parent(ctx, joints, joint_index):
+    """The joint index of the nearest ancestor node that is also a joint of this skin, or None."""
+    positions = {node_index: index for index, node_index in enumerate(joints)}
+    parent = ctx.manifest["nodes"][joints[joint_index]].get("parent")
+    seen = set()
+    while parent is not None and parent not in seen:
+        seen.add(parent)
+        if parent in positions:
+            return positions[parent]
+        parent = ctx.manifest["nodes"][int(parent)].get("parent")
+    return None
+
+
+def _make_armature(ctx, skin_index, skin):
+    """One armature per skin under mt_root; bones rest at the rigid bind pose and copy their joints."""
+    mode, joints, binds, plan = _skin_joint_plan(ctx, skin_index, skin)
+    name = str(skin.get("name") or ("skin_%04d" % skin_index))
+    data = bpy.data.armatures.new(name)
+    obj = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = ctx.root
+    names = _bone_names(ctx, joints)
+    length = BONE_DISPLAY_METERS / max(_root_scale(ctx.manifest), 1e-30)
+
+    view_layer = bpy.context.view_layer
+    view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    try:
+        created = []
+        for joint_index, bone_name in enumerate(names):
+            bone = data.edit_bones.new(bone_name)
+            bone.head = (0.0, 0.0, 0.0)
+            bone.tail = (0.0, length, 0.0)
+            bone.matrix = _to_matrix(plan[joint_index][0])
+            created.append(bone)
+        for joint_index, bone in enumerate(created):
+            parent = _joint_parent(ctx, joints, joint_index)
+            if parent is not None:
+                bone.parent = created[parent]
+        names = [bone.name for bone in created]
+    finally:
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    joint_rows = []
+    for joint_index, bone_name in enumerate(names):
+        node_index = joints[joint_index]
+        record = ctx.nodes[node_index]
+        _rest, helper_matrix, method = plan[joint_index]
+        target = record.object
+        if helper_matrix is not None:
+            target = bpy.data.objects.new(_clip_name("%s mt_bind" % bone_name), None)
+            target.empty_display_type = "PLAIN_AXES"
+            target.empty_display_size = length
+            bpy.context.scene.collection.objects.link(target)
+            target.parent = record.object
+            target.matrix_parent_inverse = record.child_inverse @ _to_matrix(helper_matrix)
+            _set_prop(target, "mt_name", bone_name)
+            _set_prop(target, "mt_bind", "helper")
+            _set_prop(target, "mt_skin_index", skin_index)
+            _set_prop(target, "mt_joint_index", joint_index)
+            record.owned.append(target)
+        pose_bone = obj.pose.bones[bone_name]
+        pose_bone.rotation_mode = "QUATERNION"
+        if method != "singular":
+            constraint = pose_bone.constraints.new("COPY_TRANSFORMS")
+            constraint.name = "mt_joint"
+            constraint.target = target
+            constraint.target_space = "WORLD"
+            constraint.owner_space = "WORLD"
+            constraint.mix_mode = "REPLACE"
+        _set_prop(pose_bone, "mt_joint_index", joint_index)
+        bone = data.bones[bone_name]
+        _set_prop(bone, "mt_name", str(ctx.manifest["nodes"][node_index].get("name") or ""))
+        _set_prop(bone, "mt_joint_index", joint_index)
+        _set_prop(bone, "mt_node_index", node_index)
+        joint_rows.append({"joint": joint_index, "node": node_index, "bone": bone_name, "method": method})
+
+    _set_prop(obj, "mt_name", name)
+    _set_prop(obj, "mt_skin_index", skin_index)
+    _set_prop(obj, "mt_bind", "jointLocalIdentity" if mode == "JointLocalIdentity" else "inverseBind")
+    _set_prop(obj, "mt_bind_matrices", binds)
+    _set_prop(obj, "mt_bind_joints", joint_rows)
+    _set_prop(obj, "mt_skeleton_root", skin.get("skeletonRoot"))
+    _set_prop(obj, "mt_extras", skin.get("extras"))
+    _set_prop(data, "mt_name", name)
+    _set_prop(data, "mt_skin_index", skin_index)
+    owner = skin.get("skeletonRoot")
+    ctx.nodes[int(owner if owner is not None else joints[0])].owned.append(obj)
+    ctx.armatures[skin_index] = (obj, names)
+
+
+def _make_armatures(ctx):
+    """Build every skin's armature in index order."""
+    for skin_index, skin in enumerate(ctx.manifest.get("skins") or []):
+        _make_armature(ctx, skin_index, skin)
+
+
+def _write_weights(ctx, obj, geometry, influences, joint_count):
+    """N influence lanes per vertex as vertex-group weights; duplicate joints in one vertex are summed.
+
+    Zero sums add no membership. Blender stores weights in [0, 1]; the count
+    of sums it had to clamp is returned so the object can record it.
+    """
+    lanes = _optional_int(influences.get("influencesPerVertex"), 0)
+    if lanes < 1:
+        raise PackageError("%s declares %d influences per vertex." % (geometry.label, lanes))
+    count = geometry.vertex_count
+    joints = ctx.package.read_stream(influences.get("joints"), "Int32", lanes, count, geometry.label + " skin joints")
+    weights = ctx.package.read_stream(influences.get("weights"), "Float32", lanes, count,
+                                      geometry.label + " skin weights")
+    joints = joints.reshape((count, lanes))
+    weights = weights.reshape((count, lanes))
+    if count and (int(joints.min()) < 0 or int(joints.max()) >= joint_count):
+        raise PackageError("%s references a joint outside its skin's %d joints." % (geometry.label, joint_count))
+    joints = geometry.to_blender(joints, "skin joints")
+    weights = geometry.to_blender(weights, "skin weights")
+    vertices = np.repeat(np.arange(len(joints), dtype=np.int64), lanes)
+    keys = vertices * joint_count + joints.ravel().astype(np.int64)
+    unique, inverse = np.unique(keys, return_inverse=True)
+    sums = np.zeros(len(unique), dtype=np.float64)
+    np.add.at(sums, inverse, weights.ravel().astype(np.float64))
+    keep = sums != 0.0
+    unique = unique[keep]
+    sums = sums[keep]
+    clamped = int(np.count_nonzero((sums < 0.0) | (sums > 1.0)))
+    groups = obj.vertex_groups
+    member_vertices = unique // joint_count
+    member_joints = unique % joint_count
+    for joint in np.unique(member_joints):
+        mask = member_joints == joint
+        joint_vertices = member_vertices[mask]
+        joint_weights = sums[mask].astype(np.float32)
+        for weight in np.unique(joint_weights):
+            groups[int(joint)].add(joint_vertices[joint_weights == weight].tolist(), float(weight), "REPLACE")
+    return clamped
+
+
+def _bind_skin(ctx, obj, geometry, primitive, skin_index):
+    """Vertex groups named after the bones (group index = joint index) and an Armature modifier."""
+    if skin_index not in ctx.armatures:
+        raise PackageError("A node names the absent skin %d." % skin_index)
+    armature, names = ctx.armatures[skin_index]
+    influences = primitive.get("influences")
+    _set_prop(obj, "mt_skin_index", skin_index)
+    if influences is None:
+        _set_prop(obj, "mt_bind", "noInfluences")
+        return
+    for bone_name in names:
+        obj.vertex_groups.new(name=bone_name)
+    if geometry.label not in ctx.weighted_meshes:
+        clamped = _write_weights(ctx, obj, geometry, influences, len(names))
+        ctx.weighted_meshes.add(geometry.label)
+        if clamped:
+            _set_prop(geometry.mesh, "mt_skin_weights_clamped", clamped)
+    modifier = obj.modifiers.new(name="Armature", type="ARMATURE")
+    modifier.object = armature
+    modifier.use_vertex_groups = True
+    modifier.use_bone_envelopes = False
+
+
+# ---------------------------------------------------------------------------
+# Shape keys: stored-form morph targets
+# ---------------------------------------------------------------------------
+
+
+def _apply_shape_keys(ctx, obj, geometry, mesh_index, primitive_index):
+    """Basis plus one shape key per target, absolute or base + delta in float32; all or nothing.
+
+    Shape keys belong to the mesh datablock, so the first object that uses
+    the primitive creates them for every instance. Values come from the
+    mesh's rest weights; per-node overrides stay in the node's
+    ``mt_morph_weights``.
+    """
+    if geometry.shape_keys_done:
+        return
+    mesh_entry = ctx.manifest["meshes"][mesh_index]
+    targets = mesh_entry["primitives"][primitive_index].get("morphs") or []
+    geometry.shape_keys_done = True
+    if not targets:
+        return
+    weights = mesh_entry.get("morphWeights")
+    if weights is None:
+        weights = [0.0] * len(targets)
+    if len(weights) != len(targets):
+        raise PackageError("%s has %d morph targets and %d rest weights."
+                           % (geometry.label, len(targets), len(weights)))
+    coordinates = []
+    rows = []
+    for target_index, target in enumerate(targets):
+        what = "%s morph %d" % (geometry.label, target_index)
+        form = str(target.get("form"))
+        if form == "absolute":
+            values = ctx.package.read_stream(target.get("absolutePositions"), "Float32", 3, geometry.vertex_count,
+                                             what + " positions")
+        elif form == "relative":
+            deltas = ctx.package.read_stream(target.get("positionDeltas"), "Float32", 3, geometry.vertex_count,
+                                             what + " deltas")
+            values = np.add(geometry.positions, deltas, dtype=F32)
+        else:
+            raise PackageError("%s has the unknown form '%s'." % (what, form))
+        coordinates.append(np.ascontiguousarray(geometry.to_blender(values, "morph %d positions" % target_index),
+                                                dtype=F32))
+        rows.append({"name": target.get("name"), "form": form,
+                     "normalDeltas": target.get("normalDeltas") is not None,
+                     "tangentDeltas": target.get("tangentDeltas") is not None})
+    obj.shape_key_add(name="Basis", from_mix=False)
+    for target_index, target in enumerate(targets):
+        block = obj.shape_key_add(name=_clip_name(str(target.get("name") or ("morph_%04d" % target_index))),
+                                  from_mix=False)
+        block.data.foreach_set("co", coordinates[target_index].ravel())
+        weight = float(weights[target_index])
+        block.slider_min = max(-10.0, min(0.0, weight))
+        block.slider_max = min(10.0, max(1.0, weight))
+        block.value = weight
+    key = geometry.mesh.shape_keys
+    _set_prop(key, "mt_name", str(mesh_entry.get("name") or ""))
+    _set_prop(key, "mt_morph_targets", rows)
+    _set_prop(key, "mt_morph_weights", [float(weight) for weight in weights])
+    _set_prop(geometry.mesh, "mt_morph_weights", [float(weight) for weight in weights])
+
+
+# ---------------------------------------------------------------------------
+# Objects: one per node, real parenting under mt_root
+# ---------------------------------------------------------------------------
+
+
+NODE_ROLES = ("Transform", "Joint", "Helper", "Marker", "Collision", "NoDraw")
+BILLBOARD_AIMS = ("CameraPlane", "CameraPosition")
+BILLBOARD_ROLLS = ("Camera", "FixedUp")
+BILLBOARD_MODES = ("None", "AxialY", "CameraPlane")
+LAYER_SELECTION_MODES = ("Default", "All", "Explicit")
+
+
+class _NodeRecord:
+    """A node's object, its exact document-world matrix and what its children compose with."""
+
+    __slots__ = ("index", "entry", "object", "world", "child_inverse", "owned")
+
+    def __init__(self, index, entry, obj, world, child_inverse):
+        self.index = index
+        self.entry = entry
+        self.object = obj
+        self.world = world                  # document-space world matrix W (without the root)
+        self.child_inverse = child_inverse  # matrix_parent_inverse every child of this node uses
+        self.owned = [obj]                  # Blender objects that belong to this node (layer sets)
+
+
+def _is_identity(matrix):
+    """Whether a mathutils matrix is exactly the identity."""
+    return all(matrix[row][column] == (1.0 if row == column else 0.0) for row in range(4) for column in range(4))
+
+
+def _has_shear(matrix):
+    """Whether two axes of the linear part are not orthogonal (the C# NodeShearParentInverse test)."""
+    axes = [Vector((matrix[0][column], matrix[1][column], matrix[2][column])) for column in range(3)]
+    for first, second in ((0, 1), (0, 2), (1, 2)):
+        scale = math.sqrt(axes[first].length_squared * axes[second].length_squared)
+        if scale > 0.0 and abs(axes[first].dot(axes[second])) > 1e-6 * scale:
+            return True
+    return False
+
+
+def _node_local(entry, index):
+    """(local matrix L, translation, rotation, scale, residual) for one node.
+
+    Authored TRS is used as stored. A matrix node is decomposed into
+    location, rotation and scale (a reflection becomes negative scale); a
+    shear the decomposition cannot hold is the residual X = D^-1 * L, which
+    the node's children apply through matrix_parent_inverse (D:580).
+    """
+    local = _matrix_from_row_major(entry.get("localMatrix"))
+    if entry.get("trs") is not None:
+        translation, rotation, scale = _trs_from_manifest(entry["trs"])
+        return local, translation, rotation, scale, Matrix.Identity(4)
+    translation, rotation, scale = local.decompose()
+    if not _has_shear(local):
+        return local, translation, rotation, scale, Matrix.Identity(4)
+    basis = Matrix.LocRotScale(translation, rotation, scale)
+    try:
+        residual = basis.inverted() @ local
+    except ValueError:
+        raise PackageError("Node %d has a singular local matrix." % index)
+    return local, translation, rotation, scale, residual
+
+
+def _node_worlds(ctx):
+    """Document-world matrices W_i = W_parent * L_i for every node (no root), cycle-checked."""
+    nodes = ctx.manifest.get("nodes") or []
+    worlds = [None] * len(nodes)
+    for start in range(len(nodes)):
+        chain = []
+        index = start
+        while index is not None and worlds[index] is None:
+            if index in chain:
+                raise PackageError("Node %d is its own ancestor." % index)
+            chain.append(index)
+            parent = nodes[index].get("parent")
+            if parent is not None and not 0 <= int(parent) < len(nodes):
+                raise PackageError("Node %d names the absent parent %s." % (index, parent))
+            index = None if parent is None else int(parent)
+        for index in reversed(chain):
+            parent = nodes[index].get("parent")
+            local = _matrix_from_row_major(nodes[index].get("localMatrix"))
+            worlds[index] = local if parent is None else worlds[int(parent)] @ local
+    return worlds
+
+
+def _billboard_offset(entry):
+    """(pivot, anchor) vectors when a typed billboard declares a nonzero one, else None."""
+    billboard = entry.get("billboard")
+    if billboard is None:
+        return None
+    pivot = Vector(_vec(billboard.get("pivot"), 3, (0.0, 0.0, 0.0)))
+    anchor = Vector(_vec(billboard.get("anchor"), 3, (0.0, 0.0, 0.0)))
+    if pivot.length_squared == 0.0 and anchor.length_squared == 0.0:
+        return None
+    return pivot, anchor
+
+
+def _display_size(ctx):
+    """Empty display size: BONE_DISPLAY_METERS in document units under the root."""
+    return BONE_DISPLAY_METERS / max(_root_scale(ctx.manifest), 1e-30)
+
+
+def _create_node_object(ctx, index, entry, world):
+    """Create a node's object: the primitive's mesh object, or an empty for everything else."""
+    name = str(entry.get("name") or ("node_%04d" % index))
+    mesh_index = entry.get("mesh")
+    primitives = []
+    if mesh_index is not None:
+        if not 0 <= int(mesh_index) < len(ctx.manifest.get("meshes") or []):
+            raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
+        primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
+    _local, translation, rotation, scale, residual = _node_local(entry, index)
+    offset = _billboard_offset(entry)
+    single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None)
+    data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
+    obj = bpy.data.objects.new(name, data)
+    if data is None:
+        obj.empty_display_type = "PLAIN_AXES"
+        obj.empty_display_size = _display_size(ctx)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.rotation_mode = "QUATERNION"
+    obj.location = translation
+    obj.rotation_quaternion = rotation
+    obj.scale = scale
+    child_inverse = residual
+    if offset is not None:
+        child_inverse = residual @ Matrix.Translation(-offset[0])
+    record = _NodeRecord(index, entry, obj, world, child_inverse)
+
+    _set_prop(obj, "mt_name", name)
+    _set_prop(obj, "mt_node_index", index)
+    _set_prop(obj, "mt_local_matrix", [float(value) for value in entry.get("localMatrix") or []])
+    if entry.get("role") is not None:
+        _set_prop(obj, "mt_role", _enum(entry.get("role"), NODE_ROLES, what="node role"))
+    _set_prop(obj, "mt_presentation", entry.get("presentation"))
+    _set_prop(obj, "mt_billboard", entry.get("billboard"))
+    if entry.get("morphWeights") is not None:
+        _set_prop(obj, "mt_morph_weights", [float(weight) for weight in entry["morphWeights"]])
+    if mesh_index is not None:
+        _set_prop(obj, "mt_mesh_index", int(mesh_index))
+    if entry.get("skin") is not None:
+        _set_prop(obj, "mt_skin_index", int(entry["skin"]))
+    if not _is_identity(residual):
+        _set_prop(obj, "mt_shear_residual", _matrix_to_row_major(residual))
+    _set_prop(obj, "mt_extras", entry.get("extras"))
+    if single:
+        _set_prop(obj, "mt_primitive_index", 0)
+        ctx.primitive_objects.append((index, int(mesh_index), 0, obj))
+    return record, primitives
+
+
+def _create_primitive_objects(ctx, record, primitives):
+    """One child object per primitive; skinned primitives sit under mt_root with an identity transform."""
+    entry = record.entry
+    if not primitives or record.object.data is not None:
+        return
+    mesh_index = int(entry["mesh"])
+    name = record.object.name
+    skinned = entry.get("skin") is not None
+    for primitive_index in range(len(primitives)):
+        geometry = ctx.geometry[(mesh_index, primitive_index)]
+        obj = bpy.data.objects.new(_clip_name("%s.%03d" % (name, primitive_index)), geometry.mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        if skinned:
+            obj.parent = ctx.root
+        else:
+            obj.parent = record.object
+            obj.matrix_parent_inverse = record.child_inverse
+        _set_prop(obj, "mt_name", str(entry.get("name") or ""))
+        _set_prop(obj, "mt_node_index", record.index)
+        _set_prop(obj, "mt_mesh_index", mesh_index)
+        _set_prop(obj, "mt_primitive_index", primitive_index)
+        record.owned.append(obj)
+        ctx.primitive_objects.append((record.index, mesh_index, primitive_index, obj))
+
+
+def _make_objects(ctx):
+    """Create every node object in index order, then parent them, then their primitive objects."""
+    nodes = ctx.manifest.get("nodes") or []
+    worlds = _node_worlds(ctx)
+    pending = []
+    for index, entry in enumerate(nodes):
+        record, primitives = _create_node_object(ctx, index, entry, worlds[index])
+        ctx.nodes.append(record)
+        pending.append(primitives)
+    for record in ctx.nodes:
+        parent = record.entry.get("parent")
+        if parent is None:
+            record.object.parent = ctx.root
+        else:
+            record.object.parent = ctx.nodes[int(parent)].object
+            record.object.matrix_parent_inverse = ctx.nodes[int(parent)].child_inverse
+    for record, primitives in zip(ctx.nodes, pending):
+        _place_billboard_anchor(ctx, record)
+        _create_primitive_objects(ctx, record, primitives)
+    _progress("import_model: %d nodes, %d primitive objects" % (len(ctx.nodes), len(ctx.primitive_objects)))
+
+
+def _place_billboard_anchor(ctx, record):
+    """Move a billboard node's origin to the facing anchor (document offset from its origin)."""
+    offset = _billboard_offset(record.entry)
+    if offset is None:
+        return
+    parent = record.entry.get("parent")
+    parent_world = Matrix.Identity(4) if parent is None else ctx.nodes[int(parent)].world
+    anchor_world = record.world.translation + offset[1]
+    try:
+        record.object.location = parent_world.inverted() @ anchor_world
+    except ValueError:
+        raise PackageError("Billboard node %d has a singular parent transform." % record.index)
+
+
+def _bind_all(ctx):
+    """Skins, shape keys and depth-bias offsets on every primitive object, in creation order."""
+    meters = DEPTH_BIAS_OFFSET_METERS * _optional_float((ctx.manifest.get("root") or {}).get("optionScale"), 1.0)
+    for node_index, mesh_index, primitive_index, obj in ctx.primitive_objects:
+        geometry = ctx.geometry[(mesh_index, primitive_index)]
+        primitive = ctx.manifest["meshes"][mesh_index]["primitives"][primitive_index]
+        skin = ctx.nodes[node_index].entry.get("skin")
+        _apply_shape_keys(ctx, obj, geometry, mesh_index, primitive_index)
+        if skin is not None:
+            _bind_skin(ctx, obj, geometry, primitive, int(skin))
+        material = primitive.get("material")
+        if material is not None and ctx.depth_bias[int(material)]:
+            world = Matrix.Identity(4) if skin is not None else ctx.nodes[node_index].world
+            _apply_depth_offset(obj, meters, world, _root_scale(ctx.manifest))
+
+
+def _apply_depth_offset(obj, meters, world, root_scale):
+    """Displace along vertex normals by the admitted offset, converted to the object's local units."""
+    axes = [Vector((world[0][column], world[1][column], world[2][column])).length for column in range(3)]
+    scale = root_scale * (sum(axes) / 3.0)
+    if scale <= 0.0 or not math.isfinite(scale):
+        raise PackageError("Object '%s' has no usable scale for its depth-bias offset." % obj.name)
+    modifier = obj.modifiers.new(name="mt_depth_bias", type="DISPLACE")
+    modifier.direction = "NORMAL"
+    modifier.space = "LOCAL"
+    modifier.mid_level = 0.0
+    modifier.strength = meters / scale
+    _set_prop(obj, "mt_depth_bias_offset_meters", meters)
+
+
+# ---------------------------------------------------------------------------
+# Billboards: constraints toward mt_billboard_target
+# ---------------------------------------------------------------------------
+
+
+def _billboard_target(ctx):
+    """The shared facing target (cameras are cut 2): an empty the user may move or parent to a camera."""
+    if ctx.billboard_target is None:
+        target = bpy.data.objects.new("mt_billboard_target", None)
+        target.empty_display_type = "SPHERE"
+        target.empty_display_size = BONE_DISPLAY_METERS
+        target.location = (0.0, -10.0, 0.0)
+        bpy.context.scene.collection.objects.link(target)
+        _set_prop(target, "mt_name", "mt_billboard_target")
+        _set_prop(bpy.context.scene, "mt_billboard_target", target.name)
+        ctx.billboard_target = target
+    return ctx.billboard_target
+
+
+def _axis(vector, tolerance=1e-6):
+    """('X'|'Y'|'Z', sign) when a direction lies on one axis, else None."""
+    if vector is None:
+        return None
+    direction = Vector(vector)
+    if direction.length == 0.0:
+        return None
+    direction.normalize()
+    for index, name in enumerate(("X", "Y", "Z")):
+        others = [abs(direction[other]) for other in range(3) if other != index]
+        if max(others) <= tolerance:
+            return name, 1 if direction[index] > 0.0 else -1
+    return None
+
+
+def _track_axis(axis):
+    """The constraint track-axis enum for an (axis, sign) pair."""
+    return ("TRACK_" if axis[1] > 0 else "TRACK_NEGATIVE_") + axis[0]
+
+
+def _constraint(obj, kind, name, target, **settings):
+    """Add one constraint with its settings; returns a description row."""
+    constraint = obj.constraints.new(kind)
+    constraint.name = name
+    constraint.target = target
+    for setting, value in settings.items():
+        setattr(constraint, setting, value)
+    row = {"type": kind, "target": target.name}
+    row.update(settings)
+    return row
+
+
+def _typed_billboard_constraints(ctx, record, billboard):
+    """Constraints for a SceneBillboard; ([rows], note) with no rows when the state is unresolved."""
+    obj = record.object
+    aim = billboard.get("aim")
+    rigid = billboard.get("rigid")
+    if aim is None or rigid is None:
+        return [], "unresolved aim or rotation policy; no constraint (raw mode kept in mt_billboard)"
+    aim = _enum(aim, BILLBOARD_AIMS, what="billboard aim")
+    if billboard.get("front") is None or billboard.get("up") is None:
+        return [], "source front or up is unresolved; no inferred constraint"
+    front = _axis(_vec(billboard["front"], 3))
+    up = _axis(_vec(billboard["up"], 3))
+    if front is None or up is None:
+        return [], "front or up is not axis-aligned in node space; no constraint"
+    target = _billboard_target(ctx)
+    roll = billboard.get("roll")
+    if billboard.get("lockedAxis") is not None:
+        locked_document = Vector(_vec(billboard["lockedAxis"], 3))
+        locked = _axis(record.world.to_3x3().inverted_safe() @ locked_document)
+        if locked is None or locked[0] == front[0]:
+            return [], "locked axis is not a node axis distinct from the front axis; no constraint"
+        return [_constraint(obj, "LOCKED_TRACK", "mt_billboard", target, lock_axis="LOCK_" + locked[0],
+                            track_axis=_track_axis(front))], "locked axis"
+    if aim == "CameraPosition" and bool(rigid):
+        if roll is None:
+            return [], "non-minimized camera-position roll is unresolved; no inferred constraint"
+        if up[1] < 0 or up[0] == front[0]:
+            return [_constraint(obj, "DAMPED_TRACK", "mt_billboard", target, track_axis=_track_axis(front))], \
+                "negative or parallel up axis: minimum-arc tracking approximates the roll"
+        use_target_z = roll is not None and _enum(roll, BILLBOARD_ROLLS, what="billboard roll") == "Camera"
+        return [_constraint(obj, "TRACK_TO", "mt_billboard", target, track_axis=_track_axis(front),
+                            up_axis="UP_" + up[0], use_target_z=use_target_z)], "track to target position"
+    if aim == "CameraPlane" and bool(rigid) and front == ("Z", 1) and up == ("Y", 1):
+        return [_constraint(obj, "COPY_ROTATION", "mt_billboard", target, mix_mode="REPLACE",
+                            target_space="WORLD", owner_space="WORLD")], "camera plane"
+    note = "minimum-arc rotation" if not bool(rigid) else "camera plane with non-default axes approximated"
+    return [_constraint(obj, "DAMPED_TRACK", "mt_billboard", target, track_axis=_track_axis(front))], note
+
+
+def _legacy_billboard_constraints(ctx, record, mode):
+    """Constraints for the legacy normalized +Y-up, +Z-front presentation billboard."""
+    obj = record.object
+    target = _billboard_target(ctx)
+    if mode == "CameraPlane":
+        return [_constraint(obj, "COPY_ROTATION", "mt_billboard", target, mix_mode="REPLACE",
+                            target_space="WORLD", owner_space="WORLD")], "legacy camera plane"
+    rows = [_constraint(obj, "COPY_ROTATION", "mt_billboard_reset", ctx.root, mix_mode="REPLACE",
+                        target_space="WORLD", owner_space="WORLD"),
+            _constraint(obj, "LOCKED_TRACK", "mt_billboard", target, lock_axis="LOCK_Y", track_axis="TRACK_Z")]
+    return rows, "legacy axial Y"
+
+
+def _apply_billboards(ctx):
+    """Billboard constraints per node (plan section 1.14 item 11); axes stay in the source basis."""
+    for record in ctx.nodes:
+        billboard = record.entry.get("billboard")
+        presentation = record.entry.get("presentation") or {}
+        legacy = _enum(presentation.get("legacyBillboard"), BILLBOARD_MODES, "None", "billboard mode")
+        if billboard is not None:
+            rows, note = _typed_billboard_constraints(ctx, record, billboard)
+        elif legacy != "None":
+            rows, note = _legacy_billboard_constraints(ctx, record, legacy)
+        else:
+            continue
+        _set_prop(record.object, "mt_billboard_constraint", {"constraints": rows, "note": note})
+        if billboard is not None and billboard.get("rawMode") is not None:
+            _set_prop(record.object, "mt_billboard_raw_mode", int(billboard["rawMode"]))
+
+
+# ---------------------------------------------------------------------------
+# Layer sets: collections mt_layer:<id>, hidden unless selected
+# ---------------------------------------------------------------------------
+
+
+def _layer_visibility(layer_sets, selection):
+    """Visible flag per set: Default and All show default-on sets, Explicit exactly the selected ids."""
+    mode = _enum(selection.get("mode"), LAYER_SELECTION_MODES, "Default", "layer selection mode")
+    selected = [str(identity) for identity in (selection.get("ids") or [])]
+    known = {str(layer.get("id")) for layer in layer_sets}
+    for identity in selected:
+        if identity not in known:
+            raise PackageError("The selected layer '%s' is not in this model." % identity)
+    if mode == "Explicit":
+        return mode, [str(layer.get("id")) in selected for layer in layer_sets]
+    return mode, [bool(layer.get("defaultOn", False)) for layer in layer_sets]
+
+
+def _enclosing_set(ctx, membership, layer_index, members):
+    """The set enclosing a set: the one listing the nearest proper ancestor of its first member."""
+    if not members:
+        return None
+    parent = ctx.manifest["nodes"][members[0]].get("parent")
+    seen = set()
+    while parent is not None and parent not in seen:
+        seen.add(parent)
+        owners = [index for index in membership.get(int(parent), []) if index != layer_index]
+        if owners:
+            return owners[0]
+        parent = ctx.manifest["nodes"][int(parent)].get("parent")
+    return None
+
+
+def _make_layer_collections(ctx):
+    """One collection per layer set, nested by node ancestry; every owned object moves into its sets."""
+    layer_sets = ctx.manifest.get("layerSets") or []
+    if not layer_sets:
+        return
+    mode, visible = _layer_visibility(layer_sets, ctx.manifest.get("layerSelection") or {})
+    membership = {}
+    members_by_set = []
+    for layer_index, layer in enumerate(layer_sets):
+        members = [int(member) for member in (layer.get("members") or [])]
+        for member in members:
+            if not 0 <= member < len(ctx.nodes):
+                raise PackageError("Layer set '%s' names the absent node %d." % (layer.get("id"), member))
+            if layer_index not in membership.setdefault(member, []):
+                membership[member].append(layer_index)
+        members_by_set.append(members)
+
+    collections = []
+    for layer_index, layer in enumerate(layer_sets):
+        identity = str(layer.get("id"))
+        collection = bpy.data.collections.new(_clip_name("mt_layer:" + identity))
+        collection.hide_viewport = not visible[layer_index]
+        collection.hide_render = not visible[layer_index]
+        _set_prop(collection, "mt_name", str(layer.get("label") or ""))
+        _set_prop(collection, "mt_layer_id", identity)
+        _set_prop(collection, "mt_default_on", bool(layer.get("defaultOn", False)))
+        _set_prop(collection, "mt_exclusive_group", layer.get("exclusiveGroup"))
+        _set_prop(collection, "mt_source_kind", str(layer.get("sourceKind") or ""))
+        _set_prop(collection, "mt_members", members_by_set[layer_index])
+        _set_prop(collection, "mt_visible", visible[layer_index])
+        _set_prop(collection, "mt_layer_selection_mode", mode)
+        collections.append(collection)
+
+    parents = [_enclosing_set(ctx, membership, index, members_by_set[index]) for index in range(len(layer_sets))]
+    for layer_index, collection in enumerate(collections):
+        parent, seen = parents[layer_index], {layer_index}
+        while parent is not None and parent not in seen:
+            seen.add(parent)
+            parent = parents[parent]
+        owner = collections[parents[layer_index]] if parents[layer_index] is not None and parent is None \
+            else bpy.context.scene.collection
+        owner.children.link(collection)
+
+    scene_collection = bpy.context.scene.collection
+    for record in ctx.nodes:
+        owners = _nearest_membership(ctx, membership, record.index)
+        if not owners:
+            continue
+        for obj in record.owned:
+            for layer_index in owners:
+                collections[layer_index].objects.link(obj)
+            if scene_collection.objects.get(obj.name) is not None:
+                scene_collection.objects.unlink(obj)
+
+
+def _nearest_membership(ctx, membership, node_index):
+    """Sets listing the node itself or its nearest ancestor that any set lists."""
+    index = node_index
+    seen = set()
+    while index is not None and index not in seen:
+        seen.add(index)
+        if index in membership:
+            return membership[index]
+        parent = ctx.manifest["nodes"][index].get("parent")
+        index = None if parent is None else int(parent)
+    return []
+
+
+# ---------------------------------------------------------------------------
+# Native state and document metadata
+# ---------------------------------------------------------------------------
+
+
+ELEMENT_KINDS = ("Document", "Scene", "Node", "Mesh", "Primitive", "Material", "Image", "Sampler", "Skin",
+                 "Animation", "MorphTarget")
+
+
+def _native_owners(ctx, target):
+    """The Blender datablocks that carry one native-state row's element (never dispatched on its kind)."""
+    kind = _enum(target.get("kind"), ELEMENT_KINDS, what="element kind")
+    index = _optional_int(target.get("index"))
+    primitive = _optional_int(target.get("primitiveIndex"))
+
+    def require(count, what):
+        if index is None or not 0 <= index < count:
+            raise PackageError("A native-state row names the absent %s %s." % (what, index))
+
+    if kind == "Document":
+        return [ctx.root]
+    if kind in ("Scene", "Sampler", "Animation"):
+        return [bpy.context.scene]
+    if kind == "Node":
+        require(len(ctx.nodes), "node")
+        return [ctx.nodes[index].object]
+    if kind == "Material":
+        require(len(ctx.material_keys), "material")
+        return [ctx.materials[(index, key)] for key in ctx.material_keys[index]]
+    if kind == "Image":
+        require(len(ctx.images), "image")
+        return [ctx.images[index] if ctx.images[index] is not None else bpy.context.scene]
+    if kind == "Skin":
+        if index not in ctx.armatures:
+            raise PackageError("A native-state row names the absent skin %s." % index)
+        return [ctx.armatures[index][0]]
+    require(len(ctx.manifest.get("meshes") or []), "mesh")
+    primitives = ctx.manifest["meshes"][index].get("primitives") or []
+    if kind == "Mesh":
+        return [ctx.geometry[(index, position)].mesh for position in range(len(primitives))]
+    if primitive is None or not 0 <= primitive < len(primitives):
+        raise PackageError("A native-state row names the absent primitive %s of mesh %d." % (primitive, index))
+    mesh = ctx.geometry[(index, primitive)].mesh
+    if kind == "MorphTarget" and mesh.shape_keys is not None:
+        return [mesh.shape_keys]
+    return [mesh]
+
+
+def _attach_native_states(ctx):
+    """``mt_native`` on every element with native states: the rows verbatim, in source order."""
+    rows_by_owner = {}
+    owners = {}
+    for row in ctx.manifest.get("nativeStates") or []:
+        for owner in _native_owners(ctx, row.get("target") or {}):
+            key = owner.as_pointer()
+            owners[key] = owner
+            rows_by_owner.setdefault(key, []).append(row)
+    for key, rows in rows_by_owner.items():
+        _set_prop(owners[key], "mt_native", rows)
+
+
+def _apply_document_metadata(ctx):
+    """Scene-level records: samplers, missing images, the animation count and the package version."""
+    scene = bpy.context.scene
+    manifest = ctx.manifest
+    _set_prop(scene, "mt_package_version", int(manifest.get("packageVersion")))
+    _set_prop(scene, "mt_samplers", manifest.get("samplers") or None)
+    missing = [{"index": index, "image": entry} for index, entry in enumerate(manifest.get("images") or [])
+               if entry.get("missing") is not None]
+    _set_prop(scene, "mt_missing_images", missing or None)
+    count = _optional_int(manifest.get("animationCount"), 0)
+    _set_prop(scene, "mt_animation_count", count)
+    _set_prop(ctx.root, "mt_animation_count", count)
+
+
+def _summary(ctx, output_path):
+    """The one-line JSON result for stdout."""
+    return {
+        "schema": "multitool.blender-import/1",
+        "output": os.path.basename(output_path),
+        "blender": bpy.app.version_string,
+        "packageVersion": PACKAGE_VERSION,
+        "nodes": len(ctx.nodes),
+        "primitiveMeshes": len(ctx.geometry),
+        "primitiveObjects": len(ctx.primitive_objects),
+        "materials": len(ctx.materials),
+        "images": sum(1 for image in ctx.images if image is not None),
+        "missingImages": sum(1 for image in ctx.images if image is None),
+        "armatures": len(ctx.armatures),
+        "layerSets": len(ctx.manifest.get("layerSets") or []),
+        "animationCount": _optional_int(ctx.manifest.get("animationCount"), 0),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Import, save and entry point
+# ---------------------------------------------------------------------------
+
+
+def _check_manifest(manifest):
+    """The version gate and the cut-1a scope, before any scene data is touched."""
+    version = manifest.get("packageVersion")
+    if isinstance(version, bool) or version != PACKAGE_VERSION:
+        raise PackageError("Package version %d is required; the package declares %r." % (PACKAGE_VERSION, version))
+    if manifest.get("animations"):
+        raise PackageError("The package carries animation data, which is cut 1b; this importer writes static "
+                           "scenes only (cut 1a).")
+    count = _optional_int(manifest.get("animationCount"), 0)
+    if count:
+        _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
+                  "importing the static scene" % count)
+    pending = sum(1 for row in manifest.get("fidelity") or [] if row.get("pending"))
+    if pending:
+        _progress("import_model: warning: %d fidelity row(s) are still pending" % pending)
+
+
+def _build(ctx):
+    """Create the whole scene in document index order (plan section 1.14 item 2)."""
+    _clear_scene()
+    _apply_scene_settings(ctx.manifest)
+    ctx.root = _make_root(ctx.manifest)
+    ctx.images = _load_images(ctx)
+    _progress("import_model: %d images" % len(ctx.images))
+    _make_materials(ctx)
+    _make_meshes(ctx)
+    _make_objects(ctx)
+    _make_armatures(ctx)
+    _bind_all(ctx)
+    _apply_billboards(ctx)
+    _make_layer_collections(ctx)
+    _attach_native_states(ctx)
+    _apply_document_metadata(ctx)
+
+
+def _save(output_path):
+    """Save the staged .blend (zstd-compressed) and confirm a non-empty file exists."""
+    path = os.path.abspath(output_path)
+    result = bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, check_existing=False)
+    if "FINISHED" not in result:
+        raise PackageError("Blender did not save '%s' (%s)." % (path, ", ".join(sorted(result))))
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        raise PackageError("Blender reported a save but '%s' is missing or empty." % path)
+
+
+def _import(package_path, output_path):
+    """Read, check and build the package, then save; returns the summary."""
+    package = Package(package_path)
+    try:
+        manifest = package.read_manifest()
+        _check_manifest(manifest)
+        with tempfile.TemporaryDirectory(prefix="mt-import-", ignore_cleanup_errors=True) as directory:
+            ctx = _BuildContext(manifest, package, directory)
+            _build(ctx)
+        _save(output_path)
+        return _summary(ctx, output_path)
+    finally:
+        package.close()
+
+
+def main():
+    """Entry point: version gate, arguments, import; exit 0 only after a saved, non-empty .blend."""
+    _require_blender_version()
+    package_path, output_path = _parse_arguments(sys.argv)
+    try:
+        summary = _import(package_path, output_path)
+    except PackageError as error:
+        sys.stderr.write("import_model: %s\n" % error)
+        sys.stderr.flush()
+        sys.exit(1)
+    sys.stdout.write(_json(summary) + "\n")
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

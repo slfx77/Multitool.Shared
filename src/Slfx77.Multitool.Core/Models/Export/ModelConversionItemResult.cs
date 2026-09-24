@@ -9,12 +9,14 @@ public sealed class ModelConversionItemResult
     internal ModelConversionItemResult(ModelOutputItem item, ModelItemOutcome outcome, string? reason,
         long bytesWritten = 0, ModelCoverageSummary? coverage = null, ModelFidelitySummary? fidelity = null,
         ModelMemoryUsage? memory = null, TimeSpan elapsed = default, string? cleanupFailure = null,
-        Stream? unretiredInput = null, IModelReadCacheScope? unretiredCache = null)
+        Stream? unretiredInput = null, IModelReadCacheScope? unretiredCache = null,
+        ModelWriterMemoryUsage? writerMemory = null)
     {
         Item = item; Outcome = outcome; Reason = Limit(reason); BytesWritten = bytesWritten;
         Coverage = coverage; Fidelity = fidelity; Memory = memory; Elapsed = elapsed;
         CleanupFailure = Limit(cleanupFailure);
         UnretiredInput = unretiredInput; UnretiredCache = unretiredCache;
+        WriterMemory = writerMemory;
     }
     /// <summary>The original planned occurrence and destination.</summary>
     public ModelOutputItem Item { get; }
@@ -30,6 +32,8 @@ public sealed class ModelConversionItemResult
     public ModelFidelitySummary? Fidelity { get; }
     /// <summary>The item's admission and observed process-memory evidence.</summary>
     public ModelMemoryUsage? Memory { get; }
+    /// <summary>The external writer's memory evidence, distinct from host observations and admission estimates.</summary>
+    public ModelWriterMemoryUsage? WriterMemory { get; }
     /// <summary>The elapsed item time, including memory admission and retirement.</summary>
     public TimeSpan Elapsed { get; }
     /// <summary>Any retirement failure reported separately from an already committed output.</summary>

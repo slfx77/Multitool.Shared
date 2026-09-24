@@ -10,9 +10,10 @@ public abstract class ModelWriterEnvironment
     /// <param name="validatedOptions">Exact validated settings, including defaults resolved by the writer.</param>
     /// <param name="executablePath">Optional fully qualified tool path, never an implicit working-directory lookup.</param>
     /// <param name="executableVersion">A version read from metadata, or null when absent or unknown.</param>
+    /// <param name="requiresExecutable">Whether writing requires a resolved external executable; pure planning remains available without it.</param>
     /// <exception cref="ArgumentException">The format, option bag or executable path is invalid.</exception>
     protected ModelWriterEnvironment(string format, IReadOnlyDictionary<string, string>? validatedOptions = null,
-        string? executablePath = null, Version? executableVersion = null)
+        string? executablePath = null, Version? executableVersion = null, bool requiresExecutable = false)
     {
         ModelWriterRegistry.ValidateFormat(format);
         if (executablePath is not null && !Path.IsPathFullyQualified(executablePath))
@@ -21,6 +22,7 @@ public abstract class ModelWriterEnvironment
         Options = ModelOptionBag.Copy(validatedOptions);
         ExecutablePath = executablePath is null ? null : Path.GetFullPath(executablePath);
         ExecutableVersion = executableVersion;
+        RequiresExecutable = requiresExecutable;
     }
 
     /// <summary>The exact registered writer format.</summary>
@@ -31,4 +33,6 @@ public abstract class ModelWriterEnvironment
     public string? ExecutablePath { get; }
     /// <summary>Metadata-derived version evidence, not proof of the version a future process will execute.</summary>
     public Version? ExecutableVersion { get; }
+    /// <summary>Whether writing requires an external executable; a null path means it has not been located.</summary>
+    public bool RequiresExecutable { get; }
 }

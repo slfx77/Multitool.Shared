@@ -69,6 +69,7 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             await WriteCoverageAsync(detail.Coverage, result.Coverage).ConfigureAwait(false);
             await WriteFidelityAsync(detail.Fidelity, result.Fidelity).ConfigureAwait(false);
             WriteMemory(result.Memory);
+            WriteWriterMemory(result.WriterMemory);
             _json.WriteEndObject();
             await _json.FlushAsync().ConfigureAwait(false);
             _totals[(int)result.Outcome]++;
@@ -293,6 +294,18 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         WriteNullableNumber("peakWorkingSetBytes", memory.PeakWorkingSetBytes);
         WriteNullableNumber("minimumAvailableBytes", memory.MinimumAvailableBytes);
         _json.WriteNumber("admissionWaitSeconds", memory.AdmissionWait.TotalSeconds);
+        _json.WriteEndObject();
+    }
+
+    /// <summary>Writes external process and job counters without conflating them with host memory.</summary>
+    private void WriteWriterMemory(ModelWriterMemoryUsage? memory)
+    {
+        if (memory is null) { _json.WriteNull("writerMemory"); return; }
+        _json.WriteStartObject("writerMemory");
+        WriteNullableNumber("peakPrivateBytes", memory.PeakPrivateBytes);
+        WriteNullableNumber("peakWorkingSetBytes", memory.PeakWorkingSetBytes);
+        WriteNullableNumber("minimumAvailableBytes", memory.MinimumAvailableBytes);
+        WriteNullableNumber("peakJobBytes", memory.PeakJobBytes);
         _json.WriteEndObject();
     }
 

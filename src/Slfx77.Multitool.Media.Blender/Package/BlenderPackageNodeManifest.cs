@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: 0BSD
+using System.Text.Json.Serialization;
+
+namespace Slfx77.Multitool.Media.Blender.Package;
+
+/// <summary>One document node as the script creates it: an object with real parenting, an exact local matrix and its source metadata.</summary>
+/// <param name="Name">The node label; repeated names are allowed and go into <c>mt_name</c>.</param>
+/// <param name="Parent">The parent node index derived from the document's child lists, or null for a topological root.</param>
+/// <param name="Children">Exact child node indices in source order.</param>
+/// <param name="LocalMatrix">Sixteen row-major values of the authored row-vector local matrix (v' = v × M; translation in elements 12–14).</param>
+/// <param name="Trs">The authored translation, rotation and scale, or null for a matrix-only node.</param>
+/// <param name="Mesh">The reusable mesh index, or null for a node without geometry.</param>
+/// <param name="Skin">The skin palette index bound to this instance, or null.</param>
+/// <param name="Role">The <c>SceneNodeRole</c> member name, or null for an ordinary node.</param>
+/// <param name="MorphWeights">Instance rest weights overriding the mesh defaults, or null to inherit them.</param>
+/// <param name="Billboard">The exact source billboard state, or null.</param>
+/// <param name="Presentation">Sky, legacy billboard and flipbook rules, or null.</param>
+/// <param name="Extras">The node's object-shaped extras JSON verbatim, or null.</param>
+public sealed record BlenderPackageNodeManifest(string Name, int? Parent, IReadOnlyList<int> Children,
+    IReadOnlyList<float> LocalMatrix, BlenderPackageTrsManifest? Trs, int? Mesh, int? Skin, string? Role,
+    IReadOnlyList<float>? MorphWeights, BlenderPackageBillboardManifest? Billboard,
+    BlenderPackagePresentationManifest? Presentation,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);

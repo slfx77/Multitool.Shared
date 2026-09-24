@@ -25,7 +25,39 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: direct model GLB writer
+## Current implementation: Blender writer integration
+
+Foundation is integrating the handed-off row-6 source in this canonical checkout.
+The original 118 source/test hashes matched the peer's manifest before integration.
+Only test source was copied from its named draft directory; no sandbox, payload
+copy, application pin update or backup was created.
+
+Active files are `src/Slfx77.Multitool.Media.Blender`, `tools/blender/readback.py`,
+`tests/Slfx77.Multitool.Media.Blender.Tests`, solution wiring and the small Core
+writer/environment/result/inspection changes. The writer references Core and
+Media.Processing only, with no Media/SharpGLTF or GLB intermediate. Common planning
+already owns known-output skips (G7); direct writes now skip before preparation too.
+The package/writer fixes preserve cancellation and primary cleanup failures, capture
+output length before publication, and prevent observer failures after publication.
+
+Core's additive `RequiresExecutable` contract resolves G15: a missing required tool
+is a conversion planning error, while info retains pure admission with explicit
+availability. `ModelWriterMemoryUsage` and `WriterMemory` on writer/item results
+resolve G3b for completed invocations; report counters retain nulls and stay separate
+from host observations. Foundation owns the integrated tests (G14).
+
+Canonical compilation and checks are pending. The peer's 258 passed / 1 skipped
+tests were from an earlier sandbox, not this source. The static cut explicitly
+drops animation clips for the approved later animation cut. Real Blender execution,
+sampled rendered/readback fidelity and consumer adoption remain open. Shared bounds/
+reason-code consistency (G8), safe single structural validation (G12), and later
+animation vocabulary (G13) remain outstanding. Standalone Plan still validates input.
+Blend algebra now uses conservative polynomial bounds instead of finite samples.
+Near-rigid binds retain their affine remainder, missing billboard axes remain
+explicit limitations, and omitted source face data is reported as Dropped. These
+corrections do not claim real Blender fidelity.
+
+## Verified prior implementation: direct model GLB writer
 
 Canonical Shared **53c00121285a0248a5d7e757baccf1526846d285** on `main` adds the executable
 `ModelGlbWriter` and its `ModelGltfAdmission` / `ModelGltfLowering` pipeline.

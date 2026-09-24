@@ -445,6 +445,42 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
+    /// <summary>Only a required, unlocated executable prevents conversion; in-process writers preserve their default behavior.</summary>
+    /// <param name="required">Whether the writer requires an external executable.</param>
+    /// <param name="located">Whether preflight returned a resolved path.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ExecutableRequirementIsCheckedBeforeAnyFullReadOrWriterPlan(bool required, bool located)
+    {
+        await using var source = new ModelOutputTestSource();
+        var input = ModelInputItem.File(source.Add("model.nif"), At("input/model.nif"));
+        var reader = new ModelOutputTestReader();
+        var environment = new ModelWriterContractTestEnvironment("blend", requiresExecutable: required,
+            executablePath: located ? At("tools/blender.exe") : null);
+        var writer = new ModelWriterContractTestWriter("blend")
+        {
+            OnPreflight = (_, _) => ValueTask.FromResult<ModelWriterEnvironment>(environment)
+        };
+
+        var plan = await Planner(reader, writer).PlanAsync(new([input], At("output"), new("blend")),
+            TestContext.Current.CancellationToken);
+
+        Assert.Same(environment, plan.Environment);
+        Assert.Equal(required, environment.RequiresExecutable);
+        Assert.Equal(!required || located, plan.CanExecute);
+        if (required && !located)
+        {
+            var issue = Assert.Single(plan.Errors);
+            Assert.Equal("writer-executable-missing", issue.Code);
+            Assert.Contains("blend", issue.Message, StringComparison.Ordinal);
+        }
+        else Assert.Empty(plan.Errors);
+        AssertPlanningOnly(reader, writer);
+        Assert.False(Directory.Exists(_directory));
+    }
+
     /// <summary>A pre-canceled caller prevents source inspection and writer dependency discovery.</summary>
     [Fact]
     public async Task PreCancellationNeverOpensSourcesOrPreflights()

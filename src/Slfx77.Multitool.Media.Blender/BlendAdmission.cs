@@ -1,0 +1,940 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Purely classifies every feature instance of a document for the Blender writer, one row per instance.</summary>
+/// <remarks>Admission never decodes pixels, reads files or starts Blender. Rows are keyed by exact element index
+/// and an ordinal feature id; display names never participate in identity. Every Approximated row carries an
+/// observed error established at plan time within its bound, as the shared row constructor requires.</remarks>
+internal static class BlendAdmission
+{
+    private const double IntegerMorphLimit = 1 << 24;
+    private const int ClipLength = 512;
+    private static readonly SceneElementRef DocumentTarget = new(SceneElementKind.Document);
+
+    /// <summary>Plans the document and returns the plan holding the same document, environment and options references.</summary>
+    /// <param name="document">The structurally validated read-once document.</param>
+    /// <param name="environment">The Blender preflight result; a null executable path does not block planning.</param>
+    /// <param name="options">The immutable common options.</param>
+    /// <param name="cancellationToken">Cancels traversal.</param>
+    /// <returns>The plan with its fidelity report and typed recipe.</returns>
+    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="InvalidDataException">The document needs more rows or text than the shared report accepts.</exception>
+    public static BlendWritePlan Plan(ModelDocument document, BlendWriterEnvironment environment,
+        ModelConvertOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(environment);
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var rows = new List<ModelFidelityRow>();
+        var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
+        var rootScale = metersPerUnit * options.Scale;
+        ComputeRoot(document, rootScale, out var rootMatrix, out var rootAxis, out var rootRadians);
+        AddDocumentRows(document, options, rootScale, rootAxis, rootRadians, rows, cancellationToken);
+        var packing = AddImageRows(document, rows, cancellationToken);
+        AddSamplerRows(document, rows, cancellationToken);
+        var materials = AddMaterialRows(document, options, rows, cancellationToken);
+        AddMeshRows(document, options.Scale, rows, cancellationToken);
+        AddSkinRows(document, options, rootScale, rows, cancellationToken);
+        AddNodeRows(document, rows, cancellationToken);
+        AddAnimationRows(document, rows, cancellationToken);
+
+        if (rows.Count > ModelFidelityReport.MaximumRows)
+            throw new InvalidDataException(FormattableString.Invariant(
+                $"The Blender plan needs {rows.Count} fidelity rows, above the shared limit of {ModelFidelityReport.MaximumRows}."));
+        ModelFidelityReport report;
+        try
+        {
+            report = new ModelFidelityReport(rows, cancellationToken);
+        }
+        catch (ArgumentException error)
+        {
+            throw new InvalidDataException("The Blender plan's fidelity rows exceed the shared report budget: " + error.Message, error);
+        }
+        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials);
+        return new BlendWritePlan(document, environment, options, report, recipe, cancellationToken);
+    }
+
+    /// <summary>Returns the write-time report; no cut-1a row is pending, so the planned report is returned unchanged.</summary>
+    /// <param name="plan">The admitted plan.</param>
+    /// <param name="environment">The exact environment the plan was made with.</param>
+    /// <returns>The report whose rows keep their planned identities.</returns>
+    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="ArgumentException">The environment is not the plan's environment.</exception>
+    /// <exception cref="InvalidOperationException">The plan carries a pending row this cut cannot resolve.</exception>
+    public static ModelFidelityReport Resolve(BlendWritePlan plan, BlendWriterEnvironment environment)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(environment);
+        if (!ReferenceEquals(plan.Environment, environment))
+            throw new ArgumentException("The plan was admitted against a different preflight environment.", nameof(environment));
+        if (plan.Fidelity.PendingCount != 0)
+            throw new InvalidOperationException("The Blender plan carries pending rows, which this cut has no resolver for.");
+        return plan.Fidelity;
+    }
+
+    /// <summary>Computes the root scale and the exact source-up-to-+Z rotation.</summary>
+    private static void ComputeRoot(ModelDocument document, double scale, out Matrix4x4 matrix,
+        out Vector3 axis, out double radians)
+    {
+        axis = Vector3.Zero;
+        radians = 0;
+        var rotation = Matrix4x4.Identity;
+        if (document.SourceBasis?.Up is { } declared)
+        {
+            double ux = declared.X, uy = declared.Y, uz = declared.Z;
+            var length = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            ux /= length;
+            uy /= length;
+            uz /= length;
+            var cx = uy;
+            var cy = -ux;
+            var sin = Math.Sqrt(cx * cx + cy * cy);
+            if (sin < 1e-12)
+            {
+                if (uz < 0)
+                {
+                    axis = Vector3.UnitX;
+                    radians = Math.PI;
+                }
+            }
+            else
+            {
+                axis = new Vector3((float)(cx / sin), (float)(cy / sin), 0);
+                radians = Math.Atan2(sin, uz);
+            }
+            rotation = radians == 0 ? Matrix4x4.Identity
+                : ExactCardinalRotation(declared) ?? Matrix4x4.CreateFromAxisAngle(axis, (float)radians);
+        }
+        matrix = Matrix4x4.CreateScale((float)scale) * rotation;
+    }
+
+    /// <summary>Returns the exact quarter- or half-turn matrix for a cardinal up direction, or null otherwise.</summary>
+    private static Matrix4x4? ExactCardinalRotation(Vector3 up)
+    {
+        if (up.X == 0 && up.Z == 0 && up.Y > 0) return Rows(1, 0, 0, 0, 0, 1, 0, -1, 0);
+        if (up.X == 0 && up.Z == 0 && up.Y < 0) return Rows(1, 0, 0, 0, 0, -1, 0, 1, 0);
+        if (up.Y == 0 && up.Z == 0 && up.X > 0) return Rows(0, 0, 1, 0, 1, 0, -1, 0, 0);
+        if (up.Y == 0 && up.Z == 0 && up.X < 0) return Rows(0, 0, -1, 0, 1, 0, 1, 0, 0);
+        if (up.X == 0 && up.Y == 0 && up.Z < 0) return Rows(1, 0, 0, 0, -1, 0, 0, 0, -1);
+        return null;
+    }
+
+    /// <summary>Builds a rotation from three exact rows in the row-vector convention.</summary>
+    private static Matrix4x4 Rows(float m11, float m12, float m13, float m21, float m22, float m23,
+        float m31, float m32, float m33) =>
+        new(m11, m12, m13, 0, m21, m22, m23, 0, m31, m32, m33, 0, 0, 0, 0, 1);
+
+    private static void AddDocumentRows(ModelDocument document, ModelConvertOptions options, double rootScale,
+        Vector3 rootAxis, double rootRadians, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var lit = 0;
+        var lambert = 0;
+        var specular = 0;
+        foreach (var material in document.Materials)
+        {
+            // The exact source response is authoritative: SceneMaterial.FromSource lowers a Phong or Blinn-Phong
+            // source to the portable metallic-roughness model, so reading the portable field would report it Exact.
+            var source = material.Source;
+            if (source?.Unlit ?? material.Unlit) continue;
+            lit++;
+            switch (source?.LightingModel ?? material.LightingModel)
+            {
+                case SceneLightingModel.Lambert: lambert++; break;
+                case SceneLightingModel.Phong or SceneLightingModel.BlinnPhong: specular++; break;
+            }
+        }
+        if (specular > 0)
+            rows.Add(Row(DocumentTarget, "lightingModel", ModelFidelityOutcome.Degraded, BlendReasonCodes.LightingSpecularModel,
+                F($"{specular} of {lit} lit materials declare a Phong or Blinn-Phong response, which has no exact Principled form; glossiness maps to roughness by sqrt(2/(g+2)) and the exact source values stay in mt_material_source.")));
+        else if (lambert > 0)
+            rows.Add(Row(DocumentTarget, "lightingModel", ModelFidelityOutcome.Converted, BlendReasonCodes.LightingLambert,
+                F($"{lambert} of {lit} lit materials are Lambert: Principled with roughness 1 and specular level 0.")));
+        else
+            rows.Add(Row(DocumentTarget, "lightingModel", ModelFidelityOutcome.Exact, BlendReasonCodes.LightingMetallicRoughness,
+                lit == 0 ? "No lit material; every surface is unlit." : F($"All {lit} lit materials use the metallic-roughness model Principled reproduces.")));
+
+        var units = document.Units;
+        rows.Add(Row(DocumentTarget, "units", ModelFidelityOutcome.Converted, BlendReasonCodes.UnitsRoot,
+            F($"Root scale {rootScale:R} = {(units?.MetersPerUnit ?? 1):R} m/unit ({(units?.Provenance ?? SceneValueProvenance.Unknown)}{(units is null ? ", legacy fallback" : "")}) x output scale {options.Scale:R}, applied once on the root empty and rounded to float32 ({((float)rootScale):R}).")));
+
+        var basis = document.SourceBasis;
+        var rotationText = rootRadians == 0 ? "identity rotation"
+            : F($"{rootRadians * 180 / Math.PI:R} degrees about ({rootAxis.X:R}, {rootAxis.Y:R}, {rootAxis.Z:R})");
+        var upText = basis?.Up is { } up ? F($"source up ({up.X:R}, {up.Y:R}, {up.Z:R})") : "no declared source up";
+        if (basis?.Handedness == SceneHandedness.LeftHanded)
+            rows.Add(Row(DocumentTarget, "basis", ModelFidelityOutcome.Degraded, BlendReasonCodes.BasisLeftHanded,
+                F($"{upText} to +Z by {rotationText}; the declared left-handed basis needs a reflection the root rotation does not apply.")));
+        else
+            rows.Add(Row(DocumentTarget, "basis", ModelFidelityOutcome.Converted, BlendReasonCodes.BasisRoot,
+                F($"{upText} to +Z by {rotationText} on the root empty ({(basis?.Provenance ?? SceneValueProvenance.Unknown)}); the scene stays metric at unit scale 1.")));
+
+        rows.Add(Row(DocumentTarget, "sourceIdentity", ModelFidelityOutcome.Metadata, BlendReasonCodes.SourceIdentity,
+            F($"Format '{Clip(document.SourceFormat)}', name '{Clip(document.Name)}', identity {(document.SourceIdentity is null ? "(none)" : "'" + Clip(document.SourceIdentity) + "'")} carried as mt_source_format, mt_name and mt_source_identity.")));
+
+        foreach (var layer in document.LayerSets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var feature = "layerSets/" + layer.Id;
+            if (feature.Length > 1024)
+                throw new InvalidDataException("A layer-set identity is too long for a fidelity row.");
+            rows.Add(Row(DocumentTarget, feature, ModelFidelityOutcome.Exact, BlendReasonCodes.LayerSetCollection,
+                F($"Collection mt_layer:{Clip(layer.Id)} with {layer.Members.Count} members, default {(layer.DefaultOn ? "on" : "off")}{(layer.ExclusiveGroup is null ? "" : ", exclusive group '" + Clip(layer.ExclusiveGroup) + "'")}; visibility follows the {options.Layers.Mode} layer selection.")));
+        }
+    }
+
+    private static System.Collections.ObjectModel.ReadOnlyCollection<BlenderPackageImagePacking> AddImageRows(ModelDocument document,
+        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        var packing = new BlenderPackageImagePacking[document.Images.Count];
+        for (var index = 0; index < document.Images.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var image = document.Images[index];
+            var target = new SceneElementRef(SceneElementKind.Image, index);
+            if (image.Source is not { } source)
+            {
+                packing[index] = BlenderPackageImagePacking.LegacyPng;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Exact, BlendReasonCodes.ImageLegacyPng,
+                    F($"Legacy PNG image '{Clip(image.Name)}' ({image.ByteLength} bytes) packed unchanged and loaded with images.load then pack().")));
+                continue;
+            }
+            if (source.Original is not { } original)
+            {
+                if (source.Derivation?.Payload is { } produced)
+                {
+                    packing[index] = BlenderPackageImagePacking.Derivation;
+                    rows.Add(Row(target, "packing", ModelFidelityOutcome.Converted, BlendReasonCodes.ImageDerived,
+                        F($"Produced image '{Clip(image.Name)}' from recipe '{Clip(source.Derivation.Recipe)}' packed as its {Clip(produced.Container)} payload ({produced.ByteLength} bytes).")));
+                }
+                else
+                {
+                    packing[index] = BlenderPackageImagePacking.Missing;
+                    rows.Add(Row(target, "missing", ModelFidelityOutcome.Degraded, BlendReasonCodes.ImageMissing,
+                        F($"Image '{Clip(image.Name)}' ({Clip(source.Container)}) has no content: {Clip(source.MissingReason ?? "no reason recorded")}. Its bindings keep mt_native and build no image node.")));
+                }
+                continue;
+            }
+            var readable = IsBlenderReadableContainer(original.Container);
+            if (source.Descriptor.IsCube == true)
+            {
+                packing[index] = readable || source.StandardPayload is null
+                    ? BlenderPackageImagePacking.Original : BlenderPackageImagePacking.StandardPayload;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Degraded, BlendReasonCodes.ImageCubeMap,
+                    F($"Cube map '{Clip(image.Name)}' ({Clip(original.Container)}) is packed but not wired in cut 1.")));
+            }
+            else if (readable)
+            {
+                packing[index] = BlenderPackageImagePacking.Original;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Exact, BlendReasonCodes.ImageOriginal,
+                    F($"Original {Clip(original.Container)} bytes of '{Clip(image.Name)}' ({original.ByteLength} bytes, sha256 {original.Sha256}) packed unchanged.")));
+            }
+            else if (source.StandardPayload is { } standard)
+            {
+                packing[index] = BlenderPackageImagePacking.StandardPayload;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Converted, BlendReasonCodes.ImageStandardPayload,
+                    F($"Original {Clip(original.Container)} of '{Clip(image.Name)}' is not loadable; the reader's lossless {Clip(standard.Payload.Container)} payload is packed ({Clip(standard.Note)}; evidence: {Clip(standard.Evidence)}).")));
+            }
+            else if (source.Derivation?.Payload is { } recovery)
+            {
+                packing[index] = BlenderPackageImagePacking.Derivation;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Degraded, BlendReasonCodes.ImageRecovery,
+                    F($"Original {Clip(original.Container)} of '{Clip(image.Name)}' is not loadable; the recovery output of recipe '{Clip(source.Derivation.Recipe)}' is packed as {Clip(recovery.Container)}{(source.Derivation.Reason is null ? "" : " (" + Clip(source.Derivation.Reason) + ")")}.")));
+            }
+            else
+            {
+                packing[index] = BlenderPackageImagePacking.Original;
+                rows.Add(Row(target, "packing", ModelFidelityOutcome.Degraded, BlendReasonCodes.ImageContainerUnsupported,
+                    F($"Original {Clip(original.Container)} of '{Clip(image.Name)}' is packed, but Blender's image loader does not read that container and no lossless substitute exists.")));
+            }
+        }
+        return Array.AsReadOnly(packing);
+    }
+
+    /// <summary>Whether a container label names a format Blender's OpenImageIO loader reads.</summary>
+    /// <param name="container">The reader's exact container label.</param>
+    /// <returns>True for dds, png and tga, compared without case and with an optional leading dot.</returns>
+    internal static bool IsBlenderReadableContainer(string container)
+    {
+        var label = container.Trim().TrimStart('.');
+        return label.Equals("dds", StringComparison.OrdinalIgnoreCase) ||
+               label.Equals("png", StringComparison.OrdinalIgnoreCase) ||
+               label.Equals("tga", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void AddSamplerRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Samplers.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var sampler = document.Samplers[index];
+            var target = new SceneElementRef(SceneElementKind.Sampler, index);
+            rows.Add(Row(target, "wrap", ModelFidelityOutcome.Exact, BlendReasonCodes.SamplerWrapGroup,
+                F($"Wrap U {sampler.WrapU}, V {sampler.WrapV} through the per-axis mt_sampler node group.")));
+            var (outcome, reason, text) = ClassifyFilter(sampler);
+            rows.Add(Row(target, "filter", outcome, reason,
+                F($"Minification {sampler.MinFilter}, magnification {sampler.MagFilter}: {text}")));
+        }
+    }
+
+    private static (ModelFidelityOutcome, string, string) ClassifyFilter(SceneSampler sampler)
+    {
+        static bool IsLinear(SceneTextureFilter filter) => filter is SceneTextureFilter.Automatic or SceneTextureFilter.Linear;
+        if (IsLinear(sampler.MinFilter) && IsLinear(sampler.MagFilter))
+            return (ModelFidelityOutcome.Exact, BlendReasonCodes.SamplerFilterLinear, "linear image interpolation.");
+        if (sampler.MinFilter == SceneTextureFilter.Nearest && sampler.MagFilter == SceneTextureFilter.Nearest)
+            return (ModelFidelityOutcome.Exact, BlendReasonCodes.SamplerFilterClosest, "closest image interpolation.");
+        return (ModelFidelityOutcome.Metadata, BlendReasonCodes.SamplerFilterMetadata,
+            "the image node has one interpolation and no mip control, so the declared filters are kept in mt_sampler.");
+    }
+
+    private static System.Collections.ObjectModel.ReadOnlyCollection<BlendMaterialRecipe?> AddMaterialRows(ModelDocument document, ModelConvertOptions options,
+        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        var recipes = new BlendMaterialRecipe?[document.Materials.Count];
+        for (var index = 0; index < document.Materials.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var material = document.Materials[index];
+            var target = new SceneElementRef(SceneElementKind.Material, index);
+            if (material.Source is { } source)
+                rows.Add(Row(target, "source", ModelFidelityOutcome.Metadata, BlendReasonCodes.MaterialSource,
+                    F($"Source values and {source.Layers.Count} layers of '{Clip(material.Name)}' carried verbatim as mt_material_source.")));
+            if (material.Unlit)
+                rows.Add(Row(target, "shading", ModelFidelityOutcome.Exact, BlendReasonCodes.ShadingUnlit,
+                    "Unlit surface: emission-only graph with no lighting response."));
+
+            var state = material.RenderState;
+            if (state?.Blend is { } blend)
+            {
+                recipes[index] = AddBlendRow(target, blend, rows);
+                AddBlendLightingRow(target, material, recipes[index], rows);
+            }
+            else
+                rows.Add(AlphaModeRow(target, material));
+
+            if (state?.AlphaTest is { } test)
+                rows.Add(test.Enabled
+                    ? Row(target, "renderState/alphaTest", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaTestCompare,
+                        F($"Alpha {test.Compare} {test.Reference:R}{(test.RawReference is { } raw ? " (raw " + raw.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")" : "")} as a Math compare on the undivided reference into a transparent branch."))
+                    : Row(target, "renderState/alphaTest", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaTestDisabled,
+                        "The declared alpha test is disabled; its parameters stay in mt_render_state."));
+
+            if (state?.Depth is { } depth) rows.Add(DepthRow(target, depth, options.Scale));
+            if (state?.DrawOrder is { } order)
+                rows.Add(Row(target, "renderState/drawOrder", ModelFidelityOutcome.Metadata, BlendReasonCodes.DrawOrder,
+                    F($"Priority {order.Priority}, sort {order.Sort} kept as mt_draw_order.")));
+            if (state?.Stencil is { } stencil)
+            {
+                rows.Add(Row(target, "renderState/stencil/drawMode", ModelFidelityOutcome.Converted, BlendReasonCodes.StencilDrawMode,
+                    F($"Draw mode {stencil.DrawMode} becomes backface culling {(stencil.DrawMode == SceneStencilDrawMode.Both ? "off" : "on with the winding it selects")}.")));
+                if (stencil.Test is { } stencilTest)
+                    rows.Add(stencilTest.Enabled
+                        ? Row(target, "renderState/stencil/test", ModelFidelityOutcome.Degraded, BlendReasonCodes.StencilTest,
+                            F($"Stencil {stencilTest.Compare} reference {stencilTest.Reference} has no Blender representation; kept in mt_render_state."))
+                        : Row(target, "renderState/stencil/test", ModelFidelityOutcome.Exact, BlendReasonCodes.StencilTestDisabled,
+                            "The declared stencil test is disabled; its parameters stay in mt_render_state."));
+            }
+            if (state?.Cull is { } cull) rows.Add(CullRow(target, cull, state.FrontFace));
+            if (state?.VertexColorUse is { } use)
+                rows.Add(Row(target, "renderState/vertexColorUse", ModelFidelityOutcome.Exact, BlendReasonCodes.VertexColorSource,
+                    F($"Vertex RGB to {use.Source} with lighting {use.Lighting}, neutral scale ({use.NeutralScale.X:R}, {use.NeutralScale.Y:R}, {use.NeutralScale.Z:R}, {use.NeutralScale.W:R}), alpha {(use.UseAlphaForOpacity ? "affects" : "does not affect")} opacity, through an attribute node.")));
+            if (state?.ViewAngleOpacity is { } ramp)
+                rows.Add(ramp.Enabled
+                    ? Row(target, "renderState/viewAngleOpacity", ModelFidelityOutcome.Exact, BlendReasonCodes.ViewAngleLayerWeight,
+                        F($"Opacity ramp {ramp.StartOpacity:R} at cos {ramp.StartCosine:R} to {ramp.StopOpacity:R} at cos {ramp.StopCosine:R}{(ramp.AbsoluteDot ? " (absolute dot)" : "")} through a Layer Weight node."))
+                    : Row(target, "renderState/viewAngleOpacity", ModelFidelityOutcome.Exact, BlendReasonCodes.ViewAngleDisabled,
+                        "The declared view-angle ramp is disabled; its parameters stay in mt_render_state."));
+
+            if (material.Source is { } layered)
+            {
+                for (var layer = 0; layer < layered.Layers.Count; layer++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var occurrence = layered.Layers[layer];
+                    var (outcome, reason, text) = ClassifyLayer(occurrence.Role);
+                    rows.Add(Row(target, F($"layers/{layer}"), outcome, reason,
+                        F($"{occurrence.Role} layer on image {occurrence.Binding.ImageIndex}, sampler {occurrence.Binding.SamplerIndex}, UV set {occurrence.Binding.EffectiveTextureCoordinateSet}: {text}")));
+                    if (occurrence.Binding.Transform is { } transform)
+                        rows.Add(Row(target, F($"layers/{layer}/transform"), ModelFidelityOutcome.Exact, BlendReasonCodes.UvTransformMapping,
+                            F($"Offset ({transform.Offset.X:R}, {transform.Offset.Y:R}), scale ({transform.Scale.X:R}, {transform.Scale.Y:R}), rotation {transform.Rotation:R} rad through a Mapping node.")));
+                }
+            }
+            else
+            {
+                AddSlotRow(target, "textures/baseColor", material.Texture, "Base Color", rows);
+                AddSlotRow(target, "textures/normal", material.NormalTexture, "Normal", rows);
+                AddSlotRow(target, "textures/metallicRoughness", material.MetallicRoughnessTexture, "Metallic and Roughness", rows);
+                AddSlotRow(target, "textures/specular", material.SpecularTexture, "Specular IOR Level", rows);
+                AddSlotRow(target, "textures/specularColor", material.SpecularColorTexture, "Specular Tint", rows);
+                AddSlotRow(target, "textures/occlusion", material.OcclusionTexture, "ambient occlusion multiply", rows);
+                AddSlotRow(target, "textures/emissive", material.EmissiveTexture, "Emission Color", rows);
+            }
+        }
+        return Array.AsReadOnly(recipes);
+    }
+
+    /// <summary>Reports a lit surface whose blend the importer can only draw with the unlit color.</summary>
+    /// <remarks>Mirrors <c>_blend_closure</c> in <c>Python/import_model.py</c>: lighting survives only when the emission
+    /// is <c>S × (k0 + k1 × Sa)</c> with one k0 and one k1 for R, G and B and the factor staying in [0, 1] over the
+    /// source alpha range, and when the transmission does not read the source color.</remarks>
+    private static void AddBlendLightingRow(SceneElementRef target, SceneMaterial material, BlendMaterialRecipe? recipe,
+        List<ModelFidelityRow> rows)
+    {
+        if (recipe is null || recipe.Class is BlendGraphClass.NonAffine or BlendGraphClass.DestinationAlpha) return;
+        if (material.Source?.Unlit ?? material.Unlit) return;
+        var color = recipe.Emission.Take(3).ToArray();
+        var uniform = color.All(term => term.Constant == 0 && term.SourceAlpha == 0 && term.SourceColorSquared == 0)
+            && color.Select(term => term.SourceColor).Distinct().Count() == 1
+            && color.Select(term => term.SourceColorAlpha).Distinct().Count() == 1;
+        var keepsLighting = uniform && Math.Min(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) >= 0
+            && Math.Max(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) <= 1;
+        var transmissionReadsSource = recipe.Transmission.Take(3)
+            .Any(term => term.SourceColor != 0 || term.SourceColorSquared != 0 || term.SourceColorAlpha != 0);
+        if (keepsLighting && !transmissionReadsSource) return;
+        rows.Add(Row(target, "renderState/blend/lighting", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendLitFallback,
+            keepsLighting
+                ? "The transmission term reads the source color, which the importer takes from the unlit color; the lit response does not tint the destination."
+                : "The source term is not the lit color scaled by one factor in [0, 1], so the importer draws the unlit color and lighting is lost for this blend."));
+    }
+
+    private static BlendMaterialRecipe? AddBlendRow(SceneElementRef target, SceneBlendState blend, List<ModelFidelityRow> rows)
+    {
+        if (!blend.Enabled)
+        {
+            rows.Add(Row(target, "renderState/blend", ModelFidelityOutcome.Exact, BlendReasonCodes.BlendDisabled,
+                "Blending is declared disabled, so the surface is opaque; the equations stay in mt_render_state."));
+            return null;
+        }
+        var recipe = BlendGraphCompiler.Compile(blend);
+        var equations = F($"color {Describe(blend.ColorEquation)}, alpha {Describe(blend.AlphaEquation)}");
+        var row = recipe.Class switch
+        {
+            BlendGraphClass.Exact => Row(target, "renderState/blend", ModelFidelityOutcome.Exact, BlendReasonCodes.BlendGraph,
+                F($"Emission plus Transparent graph E + T*Cd reproduces {equations}; polynomial extrema establish zero algebraic error over normalized RGBA. Actual Blender shading remains a separate validation gate."), BlendFidelityBounds.Color(0)),
+            BlendGraphClass.Approximated => Row(target, "renderState/blend", ModelFidelityOutcome.Approximated, BlendReasonCodes.BlendGraph,
+                F($"Emission plus Transparent graph, with E clamped at zero and T to [0, 1], has a conservative error bound of {recipe.ObservedError!.Value:R} against {equations} over normalized RGBA."),
+                BlendFidelityBounds.Color(recipe.ObservedError)),
+            BlendGraphClass.OutOfBound => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendOutOfBound,
+                F($"Emission plus Transparent graph cannot be admitted within the color bound for {equations}; its conservative error bound is {(recipe.ObservedError is { } error ? error.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "unrepresentable")}. The exact equations stay in mt_render_state."),
+                recipe.ObservedError is { } finite ? BlendFidelityBounds.Color(finite) : null),
+            BlendGraphClass.NonAffine => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendNonAffine,
+                F($"{equations} is not affine in the destination color (Min, Max or a destination factor reading destination color); no plan-time graph exists.")),
+            _ => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendDestinationAlpha,
+                F($"{equations} reads destination alpha, which no plan-time graph can evaluate."))
+        };
+        rows.Add(row);
+        return recipe;
+    }
+
+    private static ModelFidelityRow AlphaModeRow(SceneElementRef target, SceneMaterial material) => material.AlphaMode switch
+    {
+        SceneAlphaMode.Mask => Row(target, "alphaMode", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaMask,
+            F($"Portable mask: alpha compared against cutoff {material.AlphaCutoff:R} into a transparent branch.")),
+        SceneAlphaMode.Blend => Row(target, "alphaMode", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaBlend,
+            "Portable blend: E = Sa*S, T = 1 - Sa in the emission plus transparent graph."),
+        SceneAlphaMode.Additive => Row(target, "alphaMode", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaAdditive,
+            "Portable additive: E = Sa*S, T = 1 in the emission plus transparent graph."),
+        _ => Row(target, "alphaMode", ModelFidelityOutcome.Exact, BlendReasonCodes.AlphaOpaque, "Portable opaque surface.")
+    };
+
+    private static ModelFidelityRow DepthRow(SceneElementRef target, SceneDepthState depth, double outputScale)
+    {
+        if (depth.ConstantBias != 0 || depth.SlopeBias != 0)
+        {
+            var offset = BlendFidelityBounds.PositionMaximumMeters * outputScale;
+            return Row(target, "renderState/depth", ModelFidelityOutcome.Approximated, BlendReasonCodes.DepthBiasOffset,
+                F($"Depth bias constant {depth.ConstantBias:R}, slope {depth.SlopeBias:R} (test {depth.Test}, write {depth.Write}) becomes a normal offset of {offset:R} m at output scale; Blender has no per-object sort offset, and the declared bias stays in mt_depth_bias."),
+                BlendFidelityBounds.Position(outputScale, offset));
+        }
+        if (!depth.Test)
+            return Row(target, "renderState/depth", ModelFidelityOutcome.Degraded, BlendReasonCodes.DepthTestDisabled,
+                "Depth testing is disabled on geometry without a bias; Blender always tests depth.");
+        if (depth.Compare is not (SceneCompareFunction.Less or SceneCompareFunction.LessEqual))
+            return Row(target, "renderState/depth", ModelFidelityOutcome.Degraded, BlendReasonCodes.DepthCompareUnsupported,
+                F($"Depth comparison {depth.Compare} is not the less or less-equal test Blender applies."));
+        return Row(target, "renderState/depth", ModelFidelityOutcome.Exact, BlendReasonCodes.DepthState,
+            F($"Depth test {depth.Compare}, write {depth.Write}."));
+    }
+
+    private static ModelFidelityRow CullRow(SceneElementRef target, SceneCullMode cull, SceneFaceWinding? frontFace) => cull switch
+    {
+        SceneCullMode.None => Row(target, "renderState/cull", ModelFidelityOutcome.Exact, BlendReasonCodes.CullNone, "Both faces drawn; backface culling off."),
+        SceneCullMode.Back => Row(target, "renderState/cull", ModelFidelityOutcome.Exact, BlendReasonCodes.CullBack,
+            F($"Back faces culled with front face {frontFace}.")),
+        SceneCullMode.Front => Row(target, "renderState/cull", ModelFidelityOutcome.Converted, BlendReasonCodes.CullFront,
+            F($"Front faces culled: winding {frontFace} reversed under backface culling.")),
+        _ => Row(target, "renderState/cull", ModelFidelityOutcome.Degraded, BlendReasonCodes.CullFrontAndBack,
+            "Both orientations culled; nothing is drawn and no material setting expresses that.")
+    };
+
+    private static (ModelFidelityOutcome, string, string) ClassifyLayer(SceneTextureLayerRole role) => role switch
+    {
+        SceneTextureLayerRole.BaseColor => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerBaseColor, "base color through the layer algebra."),
+        SceneTextureLayerRole.Normal => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerNormal, "Normal Map node with the declared green convention handled in nodes."),
+        SceneTextureLayerRole.Specular => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerSpecular, "scalar specular from the swizzled channel."),
+        SceneTextureLayerRole.SpecularColor => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerSpecularColor, "Specular Tint input."),
+        SceneTextureLayerRole.Glow => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerGlow, "emission through the layer algebra."),
+        SceneTextureLayerRole.Detail => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerDetail, "mix chain on its own UV set."),
+        SceneTextureLayerRole.Dark => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerDark, "mix chain on its own UV set."),
+        SceneTextureLayerRole.Decal => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerDecal, "mix chain on its own UV set."),
+        SceneTextureLayerRole.LightMap => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerLightMap, "multiply mix on its own UV set."),
+        SceneTextureLayerRole.Occlusion => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerOcclusion, "ambient occlusion multiply."),
+        SceneTextureLayerRole.MetallicRoughness => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerMetallicRoughness, "Principled inputs through the declared swizzle."),
+        SceneTextureLayerRole.Parallax => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerParallaxUnwired, "image packed but not wired."),
+        _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerEnvironmentUnwired, "image packed but not wired in cut 1.")
+    };
+
+    private static void AddSlotRow(SceneElementRef target, string feature, SceneTextureBinding? binding, string input,
+        List<ModelFidelityRow> rows)
+    {
+        if (binding is not { } texture) return;
+        rows.Add(Row(target, feature, ModelFidelityOutcome.Exact, BlendReasonCodes.TextureSlot,
+            F($"Image {texture.ImageIndex}, sampler {texture.SamplerIndex}, UV set {texture.EffectiveTextureCoordinateSet}{(texture.Transform is null ? "" : " with a Mapping node")} into {input}.")));
+    }
+
+    private static void AddMeshRows(ModelDocument document, double outputScale, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
+        {
+            var mesh = document.Meshes[meshIndex];
+            for (var primitiveIndex = 0; primitiveIndex < mesh.Primitives.Count; primitiveIndex++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var primitive = mesh.Primitives[primitiveIndex];
+                var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
+                var (repeatedTriangles, repeatedPolygons) = CountRepeatedVertexFaces(primitive);
+                var omitted = repeatedTriangles + repeatedPolygons;
+                rows.Add(primitive.Faces is { } faces
+                    ? Row(target, "topology", ModelFidelityOutcome.Exact, BlendReasonCodes.FacesNgon,
+                        F($"{faces.FaceCount - omitted} retained source polygons created as n-gons{(primitive.PointIndices is { } points ? " welded over " + points.PointCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + " points" : "")}; omitted faces have a separate fidelity row."))
+                    : Row(target, "topology", ModelFidelityOutcome.Exact, BlendReasonCodes.Triangles,
+                        F($"{primitive.Indices.Count / 3 - omitted} retained triangles over {primitive.Vertices.Count} vertices created directly; omitted triangles have a separate fidelity row.")));
+                if (omitted > 0)
+                    rows.Add(Row(target, "topology/degenerate", ModelFidelityOutcome.Dropped, BlendReasonCodes.FacesRepeatVertex,
+                        F($"{omitted} faces repeat a vertex, including {repeatedPolygons} polygons that may cover area. Blender omits them and retains only the count in mt_degenerate_faces_omitted, not their corner records or face attributes. This loss does not satisfy the cut-1a acceptance gate.")));
+                rows.Add(Row(target, "uv/0", ModelFidelityOutcome.Exact, BlendReasonCodes.UvMap, "Vertex texture coordinates as UV map uv0 with the V axis flipped once."));
+                for (var set = 1; set <= primitive.AdditionalTextureCoordinates.Count; set++)
+                    rows.Add(Row(target, F($"uv/{set}"), ModelFidelityOutcome.Exact, BlendReasonCodes.UvMap,
+                        F($"Additional texture-coordinate set {set} as UV map uv{set} with the V axis flipped once.")));
+                if (BlendPrimaryColor.Stream(primitive) is { } primaryColor)
+                    AddPrimaryColorRows(target, primitive, primaryColor, rows, cancellationToken);
+                else
+                {
+                    rows.Add(primitive.ColorEncoding switch
+                    {
+                        SceneColorEncoding.UnsignedByteNormalized => Row(target, "color/storage", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorByte, "Eight-bit vertex colors stored as BYTE_COLOR with mt_color_space."),
+                        SceneColorEncoding.FloatingPoint => Row(target, "color/storage", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorFloat, "Floating-point vertex colors stored as FLOAT_COLOR with mt_color_space."),
+                        _ => Row(target, "color/storage", ModelFidelityOutcome.Converted, BlendReasonCodes.ColorEncoding, "Sixteen-bit vertex colors widened to FLOAT_COLOR; float32 round-trips every 16-bit value and mt_color_encoding keeps the source encoding.")
+                    });
+                    rows.Add(Row(target, "color/shading", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorShadingGraph,
+                        "Vertex-color shading multiplies in the declared color space through the sRGB curve node group."));
+                }
+                rows.Add(primitive.NormalMode == SceneNormalMode.Flat
+                    ? Row(target, "normals", ModelFidelityOutcome.Exact, BlendReasonCodes.NormalsFlat, "Flat shading; normals derive from each polygon.")
+                    : Row(target, "normals", ModelFidelityOutcome.Exact, BlendReasonCodes.NormalsCustom,
+                        F($"Authored normals ({(primitive.NormalProvenance?.Kind.ToString() ?? "provenance undeclared")}{(primitive.NormalProvenance?.RuleId is { } rule ? ", " + Clip(rule) : "")}) set as custom normals and kept exactly in the corner attribute mt_source_normal.")));
+                if (primitive.Tangents is not null)
+                    rows.Add(Row(target, "tangents", ModelFidelityOutcome.Metadata, BlendReasonCodes.TangentsAttribute,
+                        "Authored tangents carried as the named attribute mt_source_tangent; Blender derives shading tangents from the UV map."));
+                for (var attribute = 0; attribute < primitive.Attributes.Count; attribute++)
+                {
+                    var stream = primitive.Attributes[attribute];
+                    var (outcome, reason, type) = ClassifyAttribute(stream);
+                    rows.Add(Row(target, F($"attributes/{attribute}"), outcome, reason,
+                        F($"Attribute '{Clip(stream.Name)}' ({Clip(stream.Semantic)}, {stream.Domain}, {stream.ComponentType} x{stream.Components}{(stream.Normalized ? " normalized" : "")}, {stream.Count} tuples) as {type}.")));
+                }
+                if (primitive.Purpose != ScenePrimitivePurpose.Render)
+                    rows.Add(Row(target, "purpose", ModelFidelityOutcome.Metadata, BlendReasonCodes.PrimitivePurpose,
+                        F($"Purpose {primitive.Purpose} kept in the manifest and mt_native; the geometry is created as an ordinary mesh object.")));
+                if (primitive.SkinInfluences is { } influences)
+                {
+                    rows.Add(Row(target, "skin/vertexGroups", ModelFidelityOutcome.Exact, BlendReasonCodes.SkinVertexGroups,
+                        F($"{influences.InfluencesPerVertex} influence lanes per vertex as vertex-group weights.")));
+                    rows.Add(WeightSumRow(target, primitive, influences, cancellationToken));
+                }
+                for (var targetIndex = 0; targetIndex < primitive.MorphTargets.Count; targetIndex++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var morph = primitive.MorphTargets[targetIndex];
+                    var morphTarget = new SceneElementRef(SceneElementKind.MorphTarget, meshIndex, primitiveIndex, targetIndex);
+                    rows.Add(MorphPositionRow(morphTarget, primitive, morph, cancellationToken));
+                    if (morph.NormalDeltas is not null)
+                        rows.Add(Row(morphTarget, "normals", ModelFidelityOutcome.Degraded, BlendReasonCodes.MorphNormalDeltas,
+                            "Authored normal deltas have no shape-key carrier; Blender recomputes shape-key normals."));
+                    if (morph.TangentDeltas is not null)
+                        rows.Add(Row(morphTarget, "tangents", ModelFidelityOutcome.Degraded, BlendReasonCodes.MorphTangentDeltas,
+                            "Authored tangent deltas have no shape-key carrier."));
+                }
+            }
+        }
+    }
+
+    private static (ModelFidelityOutcome, string, string) ClassifyAttribute(SceneAttributeStream stream) =>
+        (stream.ComponentType, stream.Components) switch
+        {
+            (SceneAttributeComponentType.Float32, 1) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "FLOAT"),
+            (SceneAttributeComponentType.Float32, 2) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "FLOAT2"),
+            (SceneAttributeComponentType.Float32, 3) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "FLOAT_VECTOR"),
+            (SceneAttributeComponentType.Float32, 4) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "FLOAT_COLOR"),
+            (SceneAttributeComponentType.Int32, 1) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "INT"),
+            (SceneAttributeComponentType.Int32, 2) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "INT32_2D"),
+            (SceneAttributeComponentType.Int8, 1) => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "INT8"),
+            (SceneAttributeComponentType.UInt8, 4) when stream.Normalized => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "BYTE_COLOR"),
+            (SceneAttributeComponentType.UInt8 or SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16, 1) =>
+                (ModelFidelityOutcome.Converted, BlendReasonCodes.AttributeWidened, "INT (widened without changing values)"),
+            _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.AttributeUnrepresentable, "no Blender attribute type; the stream stays in the package only")
+        };
+
+    private static ModelFidelityRow WeightSumRow(SceneElementRef target, ScenePrimitive primitive,
+        SceneSkinInfluences influences, CancellationToken cancellationToken)
+    {
+        double deviation = 0;
+        var stride = influences.InfluencesPerVertex;
+        for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
+        {
+            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            double sum = 0;
+            for (var lane = 0; lane < stride; lane++) sum += influences.Weights[vertex * stride + lane];
+            deviation = Math.Max(deviation, Math.Abs(sum - 1));
+        }
+        if (deviation == 0)
+            return Row(target, "skin/weightSum", ModelFidelityOutcome.Exact, BlendReasonCodes.WeightsNormalized,
+                "Every vertex's weights sum to one.", BlendFidelityBounds.Weight(0));
+        if (deviation <= BlendFidelityBounds.WeightMaximum)
+            return Row(target, "skin/weightSum", ModelFidelityOutcome.Approximated, BlendReasonCodes.WeightsRenormalized,
+                F($"Weight sums deviate from one by at most {deviation:R}; the armature modifier normalizes at deform time."),
+                BlendFidelityBounds.Weight(deviation));
+        return Row(target, "skin/weightSum", ModelFidelityOutcome.Degraded, BlendReasonCodes.WeightsUnnormalized,
+            F($"Weight sums deviate from one by up to {deviation:R}, above the weight bound; the source weights are stored as authored."),
+            BlendFidelityBounds.Weight(deviation));
+    }
+
+    private static ModelFidelityRow MorphPositionRow(SceneElementRef target, ScenePrimitive primitive, SceneMorphTarget morph,
+        CancellationToken cancellationToken)
+    {
+        if (morph.AbsolutePositions is not null)
+            return Row(target, "positions", ModelFidelityOutcome.Exact, BlendReasonCodes.MorphAbsolute,
+                F($"Absolute positions of '{Clip(morph.Name)}' become shape-key coordinates unchanged."));
+        if (IsIntegerSum(primitive.Vertices, morph.PositionDeltas, cancellationToken))
+            return Row(target, "positions", ModelFidelityOutcome.Converted, BlendReasonCodes.MorphRelativeInteger,
+                F($"Integer base positions and deltas of '{Clip(morph.Name)}' below 2^24 sum exactly in float32."));
+        return Row(target, "positions", ModelFidelityOutcome.Approximated, BlendReasonCodes.MorphRelativeSum,
+            F($"Deltas of '{Clip(morph.Name)}' added to the base in float32; a correctly rounded sum is within 0.5 ulp per component."),
+            BlendFidelityBounds.Morph(BlendFidelityBounds.MorphMaximumUlp));
+    }
+
+    /// <summary>Whether every base position and delta is integral and every sum stays below 2^24 in magnitude.</summary>
+    private static bool IsIntegerSum(IReadOnlyList<SceneVertex> vertices, IReadOnlyList<Vector3> deltas, CancellationToken cancellationToken)
+    {
+        if (deltas.Count != vertices.Count) return false;
+        for (var index = 0; index < vertices.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var position = vertices[index].Position;
+            var delta = deltas[index];
+            if (!IsIntegerComponent(position.X, delta.X) || !IsIntegerComponent(position.Y, delta.Y) || !IsIntegerComponent(position.Z, delta.Z))
+                return false;
+        }
+        return true;
+    }
+
+    private static bool IsIntegerComponent(float position, float delta)
+    {
+        double basis = position, change = delta;
+        return basis == Math.Floor(basis) && change == Math.Floor(change) && Math.Abs(basis + change) < IntegerMorphLimit;
+    }
+
+    private static void AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
+        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Skins.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var skin = document.Skins[index];
+            var target = new SceneElementRef(SceneElementKind.Skin, index);
+            if (skin.BindMode == SceneSkinBindMode.JointLocalIdentity)
+            {
+                rows.Add(Row(target, "bind", ModelFidelityOutcome.Exact, BlendReasonCodes.BindJointLocalIdentity,
+                    F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: rest pose from the joint nodes, mt_bind = jointLocalIdentity.")));
+                continue;
+            }
+            var analysis = BlendBindAnalysis.Analyze(document, index, cancellationToken);
+            if (analysis.Singular)
+            {
+                rows.Add(Row(target, "bind", ModelFidelityOutcome.Degraded, BlendReasonCodes.BindSingular,
+                    F($"Skin '{Clip(skin.Name)}' has a singular inverse bind matrix with no bind pose; the exact matrices stay in mt_bind.")));
+                continue;
+            }
+            if (analysis.Rigid)
+            {
+                rows.Add(Row(target, "bind", ModelFidelityOutcome.Exact, BlendReasonCodes.BindRigid,
+                    F($"All {skin.JointNodeIndices.Count} inverse binds of '{Clip(skin.Name)}' are rigid within {BlendBindAnalysis.RigidTolerance:R} and become bone rest poses; the exact matrices stay in mt_bind.")));
+                continue;
+            }
+            rows.Add(Row(target, "bind", ModelFidelityOutcome.Degraded, BlendReasonCodes.BindHelperEmpty,
+                F($"Non-rigid binds of '{Clip(skin.Name)}' retain the full affine remainder on helper empties and exact matrices in mt_bind_matrices. Blender constraint evaluation has no established output-space error bound; the axis-scale decomposition's rest residual of {analysis.MaximumResidual * rootScale:R} m is not used as that bound."),
+                BlendFidelityBounds.Position(options.Scale)));
+        }
+    }
+
+    private static void AddNodeRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        var worlds = WorldMatrices(document);
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = document.Nodes[index];
+            var target = new SceneElementRef(SceneElementKind.Node, index);
+            rows.Add(TransformRow(target, node));
+            if (node.Role is { } role && role != SceneNodeRole.Transform)
+                rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
+                    F($"Role {role} kept as mt_role; the object is created like any other node.")));
+            if (node.Presentation is { } presentation)
+                rows.Add(Row(target, "presentation", ModelFidelityOutcome.Metadata, BlendReasonCodes.PresentationProperties,
+                    F($"Sky {presentation.IsSky}{(presentation.Flipbook is { } frame ? ", flipbook '" + Clip(frame.GroupIdentity) + "' frame " + frame.FrameIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) + " of " + frame.FrameCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")} kept as mt_presentation; offsets stay world-space under the scaled root.")));
+            if (node.Billboard is { } billboard)
+            {
+                if (billboard.Aim is not { } aim)
+                    rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
+                        F($"Unresolved billboard mode {billboard.RawMode}: no constraint; the raw mode stays in mt_native.")));
+                else if (billboard.Rigid is not { } rigid)
+                    rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
+                        F($"Billboard aim {aim} with an unresolved rotation policy: no constraint; the state stays in mt_native.")));
+                else if (!BillboardIsExact(billboard, aim, rigid, worlds[index]))
+                    rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardApproximated,
+                        F($"Aim {aim}, {(rigid ? "non-minimized" : "minimum-arc")} rotation{(billboard.LockedAxis is null ? "" : " with a locked axis")}: the importer approximates it with a damped or locked track, or cannot place it; the exact state stays in mt_billboard.")));
+                else
+                    rows.Add(Row(target, "billboard", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardConstraint,
+                        F($"Aim {aim}, {(rigid ? "non-minimized" : "minimum-arc")} rotation{(billboard.LockedAxis is { } axis ? ", locked axis (" + axis.X.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ", " + axis.Y.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ", " + axis.Z.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ")" : "")} as a constraint toward mt_billboard_target; the stored rest pose differs and the aim is reproduced at evaluation.")));
+            }
+            else if (node.Presentation is { Billboard: not SceneBillboardMode.None } legacy)
+            {
+                rows.Add(Row(target, "billboard", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardConstraint,
+                    F($"Legacy {legacy.Billboard} billboard as a constraint toward mt_billboard_target in the normalized +Y-up, +Z-front convention.")));
+            }
+        }
+    }
+
+    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node)
+    {
+        if (node.LocalTrs is { } trs)
+        {
+            return trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0
+                ? Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeReflection,
+                    F($"Authored scale ({trs.Scale.X:R}, {trs.Scale.Y:R}, {trs.Scale.Z:R}) carries a reflection as negative object scale."))
+                : Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeTrs,
+                    "Authored translation, rotation and scale set directly.");
+        }
+        var m = node.LocalTransform;
+        double[] r1 = [m.M11, m.M12, m.M13];
+        double[] r2 = [m.M21, m.M22, m.M23];
+        double[] r3 = [m.M31, m.M32, m.M33];
+        var determinant = r1[0] * (r2[1] * r3[2] - r2[2] * r3[1]) - r1[1] * (r2[0] * r3[2] - r2[2] * r3[0]) + r1[2] * (r2[0] * r3[1] - r2[1] * r3[0]);
+        if (determinant < 0)
+            return Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeReflection,
+                "Authored matrix with a negative determinant carries its reflection as negative object scale.");
+        return HasShear(r1, r2) || HasShear(r1, r3) || HasShear(r2, r3)
+            ? Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeShearParentInverse,
+                "Authored matrix with shear applied through the children's matrix_parent_inverse.")
+            : Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeMatrix,
+                "Authored matrix without shear or reflection set as the local matrix.");
+    }
+
+    private static bool HasShear(double[] a, double[] b)
+    {
+        var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        var scale = Math.Sqrt((a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) * (b[0] * b[0] + b[1] * b[1] + b[2] * b[2]));
+        return scale > 0 && Math.Abs(dot) > 1e-6 * scale;
+    }
+
+    private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var clip = document.Animations[index];
+            rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip", ModelFidelityOutcome.Dropped,
+                BlendReasonCodes.LaterCut1b,
+                F($"Clip '{Clip(clip.Name)}' ({clip.MorphTracks.Count} morph, {clip.TransformTracks.Count} transform, {clip.MatrixTracks.Count} matrix tracks) is not written in cut 1a.")));
+        }
+    }
+
+    private static string Describe(SceneBlendEquation equation) =>
+        F($"{Describe(equation.SourceFactor)}/{Describe(equation.DestinationFactor)} {equation.Operation}{(equation.Clamp ? " clamped" : "")}");
+
+    private static string Describe(SceneBlendTerm term) =>
+        F($"({term.Constant.X:R},{term.Constant.Y:R},{term.Constant.Z:R},{term.Constant.W:R})+({term.Scale.X:R},{term.Scale.Y:R},{term.Scale.Z:R},{term.Scale.W:R})*{term.Input}");
+
+    private static ModelFidelityRow Row(SceneElementRef target, string featureId, ModelFidelityOutcome outcome, string reasonCode,
+        string description, ModelFidelityBounds? bounds = null) =>
+        new(target, featureId, outcome, reasonCode, description, bounds);
+
+    private static string F(FormattableString text) => FormattableString.Invariant(text);
+
+    private static string Clip(string text) => text.Length <= ClipLength ? text : text[..ClipLength] + "...";
+
+    /// <summary>Whether <c>Python/import_model.py</c> reproduces this billboard's aim exactly.</summary>
+    /// <remarks>Mirrors <c>_typed_billboard_constraints</c>. Exact: a camera-position billboard whose locked axis, taken
+    /// into node space, lies on a node axis other than the front (a locked track); a rigid camera-plane billboard with the
+    /// default +Z front and +Y up (a world-space rotation copy); and a rigid camera-position billboard with axis-aligned
+    /// front and up, a positive up not parallel to the front and a fixed-up roll (a track-to constraint). Everything else
+    /// the importer builds is a damped-track approximation or no constraint.</remarks>
+    private static bool BillboardIsExact(SceneBillboard billboard, SceneBillboardAim aim, bool rigid, Matrix4x4 world)
+    {
+        if (billboard.Front is not { } declaredFront || billboard.Up is not { } declaredUp) return false;
+        var front = AxisOf(declaredFront);
+        var up = AxisOf(declaredUp);
+        if (front is null || up is null) return false;
+        if (billboard.LockedAxis is { } locked)
+        {
+            if (aim != SceneBillboardAim.CameraPosition || !Matrix4x4.Invert(world, out var inverse)) return false;
+            var lockedAxis = AxisOf(Vector3.TransformNormal(locked, inverse));
+            return lockedAxis is not null && lockedAxis.Value.Axis != front.Value.Axis;
+        }
+        if (!rigid) return false;
+        return aim switch
+        {
+            SceneBillboardAim.CameraPlane => front == (2, 1) && up == (1, 1),
+            SceneBillboardAim.CameraPosition => up.Value.Sign > 0 && up.Value.Axis != front.Value.Axis
+                && billboard.Roll == SceneBillboardRoll.FixedUp,
+            _ => false
+        };
+    }
+
+    /// <summary>The axis index and sign when a direction lies on one coordinate axis after normalization (the other two
+    /// components within 1e-6, as the importer tests), else null.</summary>
+    private static (int Axis, int Sign)? AxisOf(Vector3 direction)
+    {
+        var length = direction.Length();
+        if (!(length > 0) || !float.IsFinite(length)) return null;
+        var unit = direction / length;
+        var components = new[] { unit.X, unit.Y, unit.Z };
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var others = Enumerable.Range(0, 3).Where(other => other != axis).Max(other => Math.Abs(components[other]));
+            if (others <= 1e-6f) return (axis, components[axis] > 0 ? 1 : -1);
+        }
+        return null;
+    }
+
+    /// <summary>Document-space world matrices (row-vector convention, no output root), parents before children.</summary>
+    private static Matrix4x4[] WorldMatrices(ModelDocument document)
+    {
+        var parent = new int[document.Nodes.Count];
+        Array.Fill(parent, -1);
+        for (var index = 0; index < document.Nodes.Count; index++)
+            foreach (var child in document.Nodes[index].Children)
+                parent[child] = index;
+        var worlds = new Matrix4x4[document.Nodes.Count];
+        var done = new bool[document.Nodes.Count];
+        for (var index = 0; index < document.Nodes.Count; index++)
+            Resolve(index);
+        return worlds;
+
+        Matrix4x4 Resolve(int node)
+        {
+            if (done[node]) return worlds[node];
+            var local = document.Nodes[node].LocalTransform;
+            worlds[node] = parent[node] < 0 ? local : local * Resolve(parent[node]);
+            done[node] = true;
+            return worlds[node];
+        }
+    }
+
+    /// <summary>Reports the attribute stream a primitive names as its primary color.</summary>
+    /// <param name="target">The primitive.</param>
+    /// <param name="primitive">The validated primitive.</param>
+    /// <param name="stream">The primary color stream.</param>
+    /// <param name="rows">The rows to append to.</param>
+    /// <param name="cancellationToken">Cancellation checked while scanning samples.</param>
+    /// <remarks>Storage mirrors <see cref="BlendPrimaryColor.Encoding"/> and <c>_write_colors</c> in
+    /// <c>Python/import_model.py</c>; shading mirrors <c>_vertex_color_key</c>: a Linear stream multiplies directly and an
+    /// Srgb stream in the display-encoded space. Unknown gets the same display-encoded multiplication as legacy vertex
+    /// colors, which for a declared stream is a guess, so it is reported. The sRGB curve group clamps its input at zero, so
+    /// a negative or non-finite visible sample loses its value there. The attribute is also kept unchanged as its own
+    /// named attribute (its <c>attributes/</c> row).</remarks>
+    private static void AddPrimaryColorRows(SceneElementRef target, ScenePrimitive primitive, SceneAttributeStream stream,
+        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    {
+        var source = F($"Primary color attribute {primitive.PrimaryColorAttributeIndex} ({stream.ComponentType}{(stream.Normalized ? " normalized" : "")} x{stream.Components}, {stream.Domain} domain, {stream.ColorSpace} space)");
+        rows.Add(stream.ComponentType switch
+        {
+            SceneAttributeComponentType.UInt8 => Row(target, "color/storage", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorByte,
+                source + " stored as BYTE_COLOR with its exact bytes; mt_color_space keeps the declared space."),
+            SceneAttributeComponentType.Float32 => Row(target, "color/storage", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorFloat,
+                source + " stored as FLOAT_COLOR unchanged; mt_color_space keeps the declared space."),
+            _ when BlendPrimaryColor.RoundTrips(stream.ComponentType) => Row(target, "color/storage", ModelFidelityOutcome.Converted,
+                BlendReasonCodes.ColorEncoding, source + " normalized to FLOAT_COLOR; float32 recovers every stored value."),
+            _ => Row(target, "color/storage", ModelFidelityOutcome.Approximated, BlendReasonCodes.ColorEncoding,
+                source + " normalized to FLOAT_COLOR, rounding to float32 (at most 2^-24 relative); the named attribute keeps the raw integers.",
+                BlendFidelityBounds.Color(BlendPrimaryColor.Float32Rounding))
+        });
+        if (stream.ColorSpace == SceneColorSpace.Unknown)
+        {
+            rows.Add(Row(target, "color/shading", ModelFidelityOutcome.Degraded, BlendReasonCodes.ColorSpaceUnknown,
+                source + " declares no color space; the importer multiplies it in the display-encoded space, as it does legacy vertex colors, which is a guess for a declared stream."));
+            return;
+        }
+        if (stream.ColorSpace == SceneColorSpace.Srgb)
+        {
+            for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
+            {
+                if (vertex % 4096 == 0) cancellationToken.ThrowIfCancellationRequested();
+                var sample = BlendPrimaryColor.Read(primitive, stream, vertex);
+                if (sample.X >= 0 && sample.Y >= 0 && sample.Z >= 0 && float.IsFinite(sample.X) && float.IsFinite(sample.Y) && float.IsFinite(sample.Z))
+                    continue;
+                rows.Add(Row(target, "color/shading", ModelFidelityOutcome.Degraded, BlendReasonCodes.ColorShadingClamped,
+                    F($"{source}: vertex {vertex} has a negative or non-finite RGB component, which the sRGB curve node group clamps at zero; the stored value is kept.")));
+                return;
+            }
+        }
+        rows.Add(Row(target, "color/shading", ModelFidelityOutcome.Exact, BlendReasonCodes.ColorShadingGraph,
+            stream.ColorSpace == SceneColorSpace.Linear
+                ? source + ": vertex-color shading multiplies the declared linear values directly."
+                : source + ": vertex-color shading multiplies in the declared sRGB space through the sRGB curve node group."));
+    }
+
+    /// <summary>Counts faces whose corners repeat a Blender vertex: a point when the primitive declares point indices,
+    /// otherwise a vertex. Mirrors <c>_faces_without_repeated_vertices</c> in <c>Python/import_model.py</c>.</summary>
+    /// <returns>The repeated triangles and the repeated faces with more than three corners.</returns>
+    private static (int Triangles, int Polygons) CountRepeatedVertexFaces(ScenePrimitive primitive)
+    {
+        var points = primitive.PointIndices?.Values;
+        int Vertex(int index) => points is null ? index : points[index];
+        int triangles = 0, polygons = 0;
+        if (primitive.Faces is { } faces)
+        {
+            var start = 0;
+            var seen = new HashSet<int>();
+            foreach (var size in faces.FaceSizes)
+            {
+                seen.Clear();
+                var repeats = false;
+                for (var corner = start; corner < start + size; corner++)
+                    repeats |= !seen.Add(Vertex(faces.CornerIndices[corner]));
+                if (repeats)
+                {
+                    if (size == 3) triangles++;
+                    else polygons++;
+                }
+                start += size;
+            }
+            return (triangles, polygons);
+        }
+        var indices = primitive.Indices;
+        for (var corner = 0; corner + 2 < indices.Count; corner += 3)
+        {
+            int a = Vertex(indices[corner]), b = Vertex(indices[corner + 1]), c = Vertex(indices[corner + 2]);
+            if (a == b || b == c || a == c) triangles++;
+        }
+        return (triangles, polygons);
+    }
+}

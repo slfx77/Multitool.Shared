@@ -9,9 +9,10 @@ public sealed class ModelWriteResult
     /// <param name="bytesWritten">Positive committed bytes, or zero when skipped.</param>
     /// <param name="fidelity">Resolved feature rows for a converted result; a skip may retain pending plan rows.</param>
     /// <param name="reason">An explicit skip reason, or optional conversion explanation.</param>
+    /// <param name="writerMemory">Optional external writer observations, separate from the calling process.</param>
     /// <exception cref="ArgumentException">The output, byte count, outcome, skip reason or fidelity is inconsistent.</exception>
     public ModelWriteResult(ModelItemOutcome outcome, string outputPath, long bytesWritten,
-        ModelFidelityReport fidelity, string? reason = null)
+        ModelFidelityReport fidelity, string? reason = null, ModelWriterMemoryUsage? writerMemory = null)
     {
         ArgumentNullException.ThrowIfNull(fidelity);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
@@ -25,6 +26,7 @@ public sealed class ModelWriteResult
         BytesWritten = bytesWritten;
         Fidelity = fidelity;
         Reason = reason;
+        WriterMemory = writerMemory;
     }
 
     /// <summary>Whether output was committed or skipped.</summary>
@@ -37,4 +39,6 @@ public sealed class ModelWriteResult
     public ModelFidelityReport Fidelity { get; }
     /// <summary>The required skip reason or optional conversion explanation.</summary>
     public string? Reason { get; }
+    /// <summary>External writer observations, or null when no external invocation supplied them.</summary>
+    public ModelWriterMemoryUsage? WriterMemory { get; }
 }

@@ -17,6 +17,15 @@ The report keeps test, analyzer, build-tool, and runtime uses visible. Lock-file
 dependency kinds alone do not establish what an application publish directory
 distributes. The final distribution audit must also inspect those artifacts.
 
+`Slfx77.Multitool.Media.Blender` references only Core and Media.Processing. Its
+importer and notice are copied to build/publish output. Blender is an externally
+located tool, minimum version 5.0, and is not bundled. The source provenance and
+owner-authorized 0BSD scope are recorded in
+[the Blender notice](../src/Slfx77.Multitool.Media.Blender/NOTICE.md). Its test project
+uses the existing centrally pinned xUnit and Roslyn packages; these test dependencies
+do not add a Media/SharpGLTF runtime path to the writer. Application distribution
+checks remain required when a consumer adopts it.
+
 Examples from the restored manifests:
 
 | Package | Exact version | Recorded declaration |

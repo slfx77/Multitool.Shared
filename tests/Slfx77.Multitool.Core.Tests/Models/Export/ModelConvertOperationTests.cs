@@ -524,6 +524,43 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
+    /// <summary>External job observations survive execution, retirement and streamed reporting separately from host counters.</summary>
+    [Fact]
+    public async Task PreservesWriterMemoryWithoutReplacingHostMemory()
+    {
+        await using var source = new ModelOutputTestSource();
+        var input = Input(source, "a.nif");
+        var memory = new ModelWriterMemoryUsage(null, 256, 512, 1024);
+        var writer = Writer([]);
+        var publish = writer.OnWrite!;
+        writer.OnWrite = async (request, token) =>
+        {
+            var result = await publish(request, token);
+            return new(result.Outcome, result.OutputPath, result.BytesWritten, result.Fidelity,
+                result.Reason, memory);
+        };
+        var request = new ModelConvertRequest(new([input], At("output"), reportPath: At("reports/conversion.json")),
+            _ => new ModelConversionTestCache("a", []), Estimate);
+
+        var result = await Operation(new(), writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, result.ExitCode);
+        var item = Assert.Single(result.Items);
+        Assert.Same(memory, item.WriterMemory);
+        Assert.NotNull(item.Memory);
+        Assert.Equal(32L * 1024 * 1024, item.Memory.PeakPrivateBytes);
+        Assert.Null(item.WriterMemory.PeakPrivateBytes);
+        await using var report = File.OpenRead(result.ReportPath!);
+        using var json = await JsonDocument.ParseAsync(report, cancellationToken: TestContext.Current.CancellationToken);
+        var entry = json.RootElement.GetProperty("items")[0];
+        var external = entry.GetProperty("writerMemory");
+        Assert.Equal(JsonValueKind.Null, external.GetProperty("peakPrivateBytes").ValueKind);
+        Assert.Equal(256, external.GetProperty("peakWorkingSetBytes").GetInt64());
+        Assert.Equal(512, external.GetProperty("minimumAvailableBytes").GetInt64());
+        Assert.Equal(1024, external.GetProperty("peakJobBytes").GetInt64());
+        Assert.Equal(32L * 1024 * 1024, entry.GetProperty("memory").GetProperty("peakPrivateBytes").GetInt64());
+    }
+
     /// <summary>Creates a named input with a distinct source occurrence and a stable physical mapping.</summary>
     private ModelInputItem Input(ModelOutputTestSource source, string name) =>
         ModelInputItem.File(source.Add(name), At("input/" + name));

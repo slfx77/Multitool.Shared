@@ -230,6 +230,46 @@ public sealed class ModelInfoFormatterTests
         Assert.Equal("Blender path unavailable", verbose.RootElement.GetProperty("writers")[1].GetProperty("failure").GetString());
     }
 
+    /// <summary>Tool location is additive metadata distinct from pure fidelity, optional tools and failed discovery.</summary>
+    [Fact]
+    public void ExecutableAvailabilityPreservesFidelityAndExistingWriterFields()
+    {
+        var fidelity = new ModelFidelityReport(
+        [
+            new(new(SceneElementKind.Image, 0), "alpha", null, "pending-decode", "pending decode")
+        ], TestContext.Current.CancellationToken);
+        var path = Path.Combine(Path.GetTempPath(), "model-info-tools", "blender.exe");
+        var result = Result(Document(), writers:
+        [
+            new("glb", fidelity, new ModelWriterContractTestEnvironment(), null),
+            new("blend", fidelity, new ModelWriterContractTestEnvironment("blend", requiresExecutable: true), null),
+            new("located", fidelity, new ModelWriterContractTestEnvironment("located", requiresExecutable: true, executablePath: path), null),
+            new("failed", null, null, "Tool discovery failed.")
+        ]);
+
+        var text = Text(result);
+        using var json = Json(result);
+        var writers = json.RootElement.GetProperty("writers");
+
+        Assert.Contains("glb.executableAvailability: not required", text, StringComparison.Ordinal);
+        Assert.Contains("blend.executableAvailability: not located", text, StringComparison.Ordinal);
+        Assert.Contains("located.executableAvailability: located (not runtime-verified)", text, StringComparison.Ordinal);
+        Assert.Contains("failed.executableAvailability: unknown", text, StringComparison.Ordinal);
+        Assert.False(writers[0].GetProperty("requiresExecutable").GetBoolean());
+        Assert.False(writers[0].GetProperty("executableLocated").GetBoolean());
+        Assert.True(writers[1].GetProperty("requiresExecutable").GetBoolean());
+        Assert.False(writers[1].GetProperty("executableLocated").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, writers[1].GetProperty("failure").ValueKind);
+        Assert.Equal(JsonValueKind.Null, writers[1].GetProperty("executablePath").ValueKind);
+        Assert.Equal(1, writers[1].GetProperty("fidelity").GetProperty("pending").GetInt32());
+        Assert.True(writers[2].GetProperty("executableLocated").GetBoolean());
+        Assert.Equal(path, writers[2].GetProperty("executablePath").GetString());
+        Assert.Equal(JsonValueKind.Null, writers[2].GetProperty("executableVersion").ValueKind);
+        Assert.Equal(JsonValueKind.Null, writers[3].GetProperty("requiresExecutable").ValueKind);
+        Assert.Equal(JsonValueKind.Null, writers[3].GetProperty("executableLocated").ValueKind);
+        Assert.Equal("Tool discovery failed.", writers[3].GetProperty("failure").GetString());
+    }
+
     /// <summary>Failure and caller cancellation preserve their own status and code alongside independent retirement errors.</summary>
     /// <param name="status">The terminal execution status.</param>
     /// <param name="exitCode">The required shell exit code.</param>

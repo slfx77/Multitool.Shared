@@ -1,0 +1,334 @@
+// SPDX-License-Identifier: 0BSD
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>The invariant reason codes the Blender admission emits; every fidelity row carries exactly one of these.</summary>
+/// <remarks>Codes are stable machine-readable identifiers, never display text. The only Dropped codes cut 1a emits
+/// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
+internal static class BlendReasonCodes
+{
+    /// <summary>Every lit material uses the metallic-roughness model, or no lit material exists.</summary>
+    public const string LightingMetallicRoughness = "lighting-metallic-roughness";
+
+    /// <summary>A Lambert material maps to Principled with roughness one and no specular level.</summary>
+    public const string LightingLambert = "lighting-lambert";
+
+    /// <summary>A Phong or Blinn-Phong response has no exact Principled form; glossiness maps to roughness by sqrt(2/(g+2)).</summary>
+    public const string LightingSpecularModel = "lighting-specular-model";
+
+    /// <summary>The meters-per-unit factor times the output scale is applied once on the root empty, float32-rounded.</summary>
+    public const string UnitsRoot = "units-root";
+
+    /// <summary>The source up direction is rotated to Blender +Z once on the root empty.</summary>
+    public const string BasisRoot = "basis-root";
+
+    /// <summary>A left-handed source basis cannot be corrected by the root rotation alone.</summary>
+    public const string BasisLeftHanded = "basis-left-handed";
+
+    /// <summary>The source identity, format and name are carried as custom properties only.</summary>
+    public const string SourceIdentity = "source-identity";
+
+    /// <summary>A source layer set becomes a collection whose visibility follows the layer selection.</summary>
+    public const string LayerSetCollection = "layer-set-collection";
+
+    /// <summary>The original bytes of an OpenImageIO-readable container are packed unchanged.</summary>
+    public const string ImageOriginal = "image-original";
+
+    /// <summary>A legacy PNG image is packed unchanged.</summary>
+    public const string ImageLegacyPng = "image-original-png";
+
+    /// <summary>The reader-declared lossless standard payload is packed instead of an unreadable original container.</summary>
+    public const string ImageStandardPayload = "image-standard-payload";
+
+    /// <summary>A produced image without an original is packed exactly as the reader produced it.</summary>
+    public const string ImageDerived = "image-derived";
+
+    /// <summary>The original cannot be read and only a recovery output with declared losses is available.</summary>
+    public const string ImageRecovery = "image-recovery";
+
+    /// <summary>The original container is not one Blender's image loader reads and no lossless substitute exists.</summary>
+    public const string ImageContainerUnsupported = "image-container-unsupported";
+
+    /// <summary>A cube map is packed but not wired in cut 1.</summary>
+    public const string ImageCubeMap = "image-cube-map";
+
+    /// <summary>The image content is explicitly missing; only its manifest entry is written.</summary>
+    public const string ImageMissing = "image-missing";
+
+    /// <summary>Per-axis wrapping is reproduced by the shared sampler node group.</summary>
+    public const string SamplerWrapGroup = "sampler-wrap-group";
+
+    /// <summary>Linear or automatic filtering maps to linear image interpolation.</summary>
+    public const string SamplerFilterLinear = "sampler-filter-linear";
+
+    /// <summary>Nearest filtering maps to closest image interpolation.</summary>
+    public const string SamplerFilterClosest = "sampler-filter-closest";
+
+    /// <summary>Mixed or mip-specific filters are retained as sampler metadata; the image node has one interpolation.</summary>
+    public const string SamplerFilterMetadata = "sampler-filter-metadata";
+
+    /// <summary>The exact source material values and layers are carried verbatim as a custom property.</summary>
+    public const string MaterialSource = "material-source";
+
+    /// <summary>An unlit material becomes an emission-only surface.</summary>
+    public const string ShadingUnlit = "shading-unlit";
+
+    /// <summary>A portable opaque material.</summary>
+    public const string AlphaOpaque = "alpha-opaque";
+
+    /// <summary>A portable mask material becomes a comparison against the cutoff.</summary>
+    public const string AlphaMask = "alpha-mask";
+
+    /// <summary>A portable blend material becomes the source-alpha graph.</summary>
+    public const string AlphaBlend = "alpha-blend";
+
+    /// <summary>A portable additive material becomes the graph with unit transmission.</summary>
+    public const string AlphaAdditive = "alpha-additive";
+
+    /// <summary>The declared blend state is disabled, so the surface is opaque.</summary>
+    public const string BlendDisabled = "blend-disabled";
+
+    /// <summary>The blend equations are reproduced by the emission plus transparent graph.</summary>
+    public const string BlendGraph = "blend-graph";
+
+    /// <summary>A Min or Max operation, or a destination factor reading destination color, is not affine in the destination.</summary>
+    public const string BlendNonAffine = "blend-nonaffine";
+
+    /// <summary>A factor reads destination alpha, which no plan-time graph can evaluate.</summary>
+    public const string BlendDestinationAlpha = "blend-destination-alpha";
+
+    /// <summary>The graph's error against the declared equations exceeds the color bound.</summary>
+    public const string BlendOutOfBound = "blend-out-of-bound";
+
+    /// <summary>The alpha comparison is reproduced exactly against the undivided reference.</summary>
+    public const string AlphaTestCompare = "alpha-test-compare";
+
+    /// <summary>The declared alpha test is disabled.</summary>
+    public const string AlphaTestDisabled = "alpha-test-disabled";
+
+    /// <summary>A depth bias becomes a normal offset of half a millimeter at output scale plus a sort offset.</summary>
+    public const string DepthBiasOffset = "depth-bias-offset";
+
+    /// <summary>Depth testing is disabled on geometry that carries no bias.</summary>
+    public const string DepthTestDisabled = "depth-test-disabled";
+
+    /// <summary>The depth comparison is not the less or less-equal test Blender applies.</summary>
+    public const string DepthCompareUnsupported = "depth-compare-unsupported";
+
+    /// <summary>Ordinary depth testing and writing.</summary>
+    public const string DepthState = "depth-state";
+
+    /// <summary>Authored draw priority and sorting are retained as a custom property.</summary>
+    public const string DrawOrder = "draw-order";
+
+    /// <summary>The stencil draw mode becomes backface culling.</summary>
+    public const string StencilDrawMode = "stencil-draw-mode";
+
+    /// <summary>An enabled stencil test has no Blender representation.</summary>
+    public const string StencilTest = "stencil-test";
+
+    /// <summary>The declared stencil test is disabled.</summary>
+    public const string StencilTestDisabled = "stencil-test-disabled";
+
+    /// <summary>Both faces are drawn.</summary>
+    public const string CullNone = "cull-none";
+
+    /// <summary>Back faces are culled through the material setting.</summary>
+    public const string CullBack = "cull-back";
+
+    /// <summary>Front-face culling is reproduced by reversing the winding under backface culling.</summary>
+    public const string CullFront = "cull-front";
+
+    /// <summary>Culling both orientations draws nothing and has no material representation.</summary>
+    public const string CullFrontAndBack = "cull-front-and-back";
+
+    /// <summary>Vertex RGB routing and neutral scale are reproduced by an attribute node into the declared term.</summary>
+    public const string VertexColorSource = "vertex-color-source";
+
+    /// <summary>The view-angle ramp is reproduced by a Layer Weight node.</summary>
+    public const string ViewAngleLayerWeight = "view-angle-layer-weight";
+
+    /// <summary>The declared view-angle ramp is disabled.</summary>
+    public const string ViewAngleDisabled = "view-angle-disabled";
+
+    /// <summary>A base color layer.</summary>
+    public const string LayerBaseColor = "layer-base-color";
+
+    /// <summary>A normal layer with the declared green convention handled in nodes.</summary>
+    public const string LayerNormal = "layer-normal";
+
+    /// <summary>A scalar specular layer.</summary>
+    public const string LayerSpecular = "layer-specular";
+
+    /// <summary>A specular color layer into the Principled specular tint.</summary>
+    public const string LayerSpecularColor = "layer-specular-color";
+
+    /// <summary>A glow layer into emission.</summary>
+    public const string LayerGlow = "layer-glow";
+
+    /// <summary>A detail layer mixed on its own UV set.</summary>
+    public const string LayerDetail = "layer-detail";
+
+    /// <summary>A dark layer mixed on its own UV set.</summary>
+    public const string LayerDark = "layer-dark";
+
+    /// <summary>A decal layer mixed on its own UV set.</summary>
+    public const string LayerDecal = "layer-decal";
+
+    /// <summary>A light map multiplied on its own UV set.</summary>
+    public const string LayerLightMap = "layer-light-map";
+
+    /// <summary>An occlusion layer multiplied into the surface.</summary>
+    public const string LayerOcclusion = "layer-occlusion";
+
+    /// <summary>A packed metallic-roughness layer through its declared swizzle.</summary>
+    public const string LayerMetallicRoughness = "layer-metallic-roughness";
+
+    /// <summary>A parallax layer is packed but not wired.</summary>
+    public const string LayerParallaxUnwired = "layer-parallax-unwired";
+
+    /// <summary>An environment or environment-mask layer is packed but not wired in cut 1.</summary>
+    public const string LayerEnvironmentUnwired = "layer-environment-unwired";
+
+    /// <summary>A texture-coordinate transform becomes a Mapping node.</summary>
+    public const string UvTransformMapping = "uv-transform-mapping";
+
+    /// <summary>A portable texture binding is wired to its Principled input.</summary>
+    public const string TextureSlot = "texture-slot";
+
+    /// <summary>Triangles are created directly.</summary>
+    public const string Triangles = "triangles";
+
+    /// <summary>Source polygons are created as n-gons welded by point identity.</summary>
+    public const string FacesNgon = "faces-ngon";
+
+    /// <summary>Faces that repeat a vertex cannot exist in a Blender mesh and are omitted; triangles among them cover no area.</summary>
+    public const string FacesRepeatVertex = "faces-repeat-vertex";
+
+    /// <summary>A texture-coordinate set becomes one UV map.</summary>
+    public const string UvMap = "uv-map";
+
+    /// <summary>Eight-bit vertex colors are stored as BYTE_COLOR.</summary>
+    public const string ColorByte = "color-byte";
+
+    /// <summary>Floating-point vertex colors are stored as FLOAT_COLOR.</summary>
+    public const string ColorFloat = "color-float";
+
+    /// <summary>Sixteen-bit vertex colors are widened to FLOAT_COLOR, which round-trips every value.</summary>
+    public const string ColorEncoding = "color-encoding";
+
+    /// <summary>Vertex-color shading multiplies in the declared color space through the sRGB curve node group.</summary>
+    public const string ColorShadingGraph = "color-shading-graph";
+
+    /// <summary>A primary color attribute declares no color space, so the display-encoded multiplication is a guess.</summary>
+    public const string ColorSpaceUnknown = "color-space-unknown";
+
+    /// <summary>A negative or non-finite sRGB sample is clamped at zero by the sRGB curve node group; the stored value is kept.</summary>
+    public const string ColorShadingClamped = "color-shading-clamped";
+
+    /// <summary>Authored normals are set as custom normals and retained as an exact corner attribute.</summary>
+    public const string NormalsCustom = "normals-custom";
+
+    /// <summary>Flat shading derives normals from each polygon.</summary>
+    public const string NormalsFlat = "normals-flat";
+
+    /// <summary>Authored tangents are carried as a named attribute; Blender derives shading tangents from UVs.</summary>
+    public const string TangentsAttribute = "tangents-attribute";
+
+    /// <summary>A source attribute stream is stored as a named attribute of the same type.</summary>
+    public const string AttributeNamed = "attribute-named";
+
+    /// <summary>A narrow integer attribute is widened to a 32-bit integer attribute without changing values.</summary>
+    public const string AttributeWidened = "attribute-widened";
+
+    /// <summary>A source attribute has no Blender attribute type that holds its values.</summary>
+    public const string AttributeUnrepresentable = "attribute-unrepresentable";
+
+    /// <summary>A non-render primitive purpose is retained in the manifest and native metadata.</summary>
+    public const string PrimitivePurpose = "primitive-purpose";
+
+    /// <summary>Every influence lane becomes a vertex-group weight.</summary>
+    public const string SkinVertexGroups = "skin-vertex-groups";
+
+    /// <summary>Every vertex's weights sum to one.</summary>
+    public const string WeightsNormalized = "weights-normalized";
+
+    /// <summary>Weight sums deviate from one within the weight bound.</summary>
+    public const string WeightsRenormalized = "weights-renormalized";
+
+    /// <summary>Weight sums deviate from one beyond the weight bound.</summary>
+    public const string WeightsUnnormalized = "weights-unnormalized";
+
+    /// <summary>Absolute morph positions become shape-key coordinates unchanged.</summary>
+    public const string MorphAbsolute = "morph-absolute";
+
+    /// <summary>Integer base positions and deltas below 2^24 sum exactly in float32.</summary>
+    public const string MorphRelativeInteger = "morph-relative-integer";
+
+    /// <summary>Relative deltas are added to the base in float32 with at most half an ulp of rounding.</summary>
+    public const string MorphRelativeSum = "morph-relative-sum";
+
+    /// <summary>Authored normal deltas have no shape-key carrier.</summary>
+    public const string MorphNormalDeltas = "morph-normal-deltas";
+
+    /// <summary>Authored tangent deltas have no shape-key carrier.</summary>
+    public const string MorphTangentDeltas = "morph-tangent-deltas";
+
+    /// <summary>A joint-local identity skin takes its rest pose from the joint nodes.</summary>
+    public const string BindJointLocalIdentity = "bind-joint-local-identity";
+
+    /// <summary>Every inverse bind is rigid and becomes a bone rest pose.</summary>
+    public const string BindRigid = "bind-rigid";
+
+    /// <summary>Non-rigid binds split into a bone rest pose and a helper empty carrying the remainder.</summary>
+    public const string BindHelperEmpty = "bind-helper-empty";
+
+    /// <summary>A non-rigid bind's helper decomposition exceeds the position bound.</summary>
+    public const string BindNonRigid = "bind-non-rigid";
+
+    /// <summary>An inverse bind matrix is singular and has no bind pose.</summary>
+    public const string BindSingular = "bind-singular";
+
+    /// <summary>Authored translation, rotation and scale are set directly.</summary>
+    public const string NodeTrs = "node-trs";
+
+    /// <summary>An authored matrix without shear or reflection is set as the local matrix.</summary>
+    public const string NodeMatrix = "node-matrix";
+
+    /// <summary>A reflection is carried as negative scale.</summary>
+    public const string NodeReflection = "node-reflection";
+
+    /// <summary>Shear is carried through the children's parent-inverse matrices.</summary>
+    public const string NodeShearParentInverse = "node-shear-parent-inverse";
+
+    /// <summary>A non-transform node role is retained as a custom property.</summary>
+    public const string NodeRole = "node-role";
+
+    /// <summary>Sky and flipbook presentation are retained as custom properties.</summary>
+    public const string PresentationProperties = "presentation-properties";
+
+    /// <summary>A resolved billboard becomes a constraint that reproduces the aim at evaluation time.</summary>
+    public const string BillboardConstraint = "billboard-constraint";
+
+    /// <summary>An unresolved billboard mode gets no constraint; its raw mode stays in native metadata.</summary>
+    public const string BillboardUnresolved = "billboard-unresolved";
+
+    /// <summary>A resolved billboard the importer can only approximate (a damped or locked track, or axes it cannot
+    /// reproduce exactly); no plan-time error exists, so it is reported degraded until the owner-run probe measures it.</summary>
+    public const string BillboardApproximated = "billboard-approximated";
+
+    /// <summary>A lit surface under a blend whose source term is not the lit color scaled by one factor in [0, 1], or
+    /// whose transmission reads the source color: the importer draws the unlit color there, so lighting is lost.</summary>
+    public const string BlendLitFallback = "blend-lit-fallback";
+
+    /// <summary>Animation belongs to cut 1b.</summary>
+    public const string LaterCut1b = "later-cut(1b)";
+
+    /// <summary>XnGine content belongs to cut 1c.</summary>
+    public const string LaterCut1c = "later-cut(1c)";
+
+    /// <summary>The feature belongs to cut 2.</summary>
+    public const string LaterCut2 = "later-cut(2)";
+
+    /// <summary>Reserved for a row whose class depends on the located Blender; no cut-1a row uses it.</summary>
+    public const string BlenderNotLocated = "blender-not-located";
+}

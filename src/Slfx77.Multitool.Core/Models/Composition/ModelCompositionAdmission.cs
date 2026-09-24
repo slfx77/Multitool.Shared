@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: 0BSD
+namespace Slfx77.Multitool.Core.Models.Composition;
+
+/// <summary>Bounds new composition storage before allocating remapped rows, validating each reusable model once.</summary>
+internal sealed class ModelCompositionAdmission
+{
+    private long _rows = 1;
+    private long _references;
+    private long _nativeBytes;
+    private long _nativeRows;
+    private long _diagnostics;
+    private long _scopeCharacters;
+    private long _copiedMetadataCharacters;
+
+    /// <summary>Enumerates a bounded placement sequence and caches exact forest roots for each source object.</summary>
+    /// <param name="placements">The caller's borrowed producer, disposed on completion or failure.</param>
+    /// <param name="token">Cancellation observed between every source and graph row.</param>
+    internal ModelCompositionAdmission(IEnumerable<ModelScenePlacement> placements, CancellationToken token)
+    {
+        var copy = new List<ModelScenePlacement>();
+        var identities = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var placement in placements)
+        {
+            token.ThrowIfCancellationRequested();
+            if (copy.Count == ModelSceneComposer.MaximumPlacements) Fail();
+            ArgumentNullException.ThrowIfNull(placement);
+            if (!identities.Add(placement.Identity)) throw new ArgumentException("Composition placement identities must be unique.", nameof(placements));
+            var source = placement.Model;
+            var first = !Roots.ContainsKey(source);
+            // Reserve all cheap source counts before structural validation scans payloads or allocates indices.
+            Rows((long)source.Nodes.Count + source.Skins.Count + source.Animations.Count + source.Scenes.Count +
+                 source.LayerSets.Count + source.NativeStates.Count + source.Diagnostics.Count);
+            if (first)
+            {
+                Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count);
+                foreach (var mesh in source.Meshes)
+                {
+                    token.ThrowIfCancellationRequested();
+                    Rows(mesh.Primitives.Count);
+                    References(mesh.Primitives.Count + (long)(mesh.MorphWeights?.Count ?? 0));
+                    Metadata(mesh.ExtrasJson);
+                }
+                foreach (var material in source.Materials)
+                {
+                    token.ThrowIfCancellationRequested();
+                    Rows(material.Layers.Count);
+                    Metadata(material.ExtrasJson);
+                }
+            }
+            foreach (var node in source.Nodes)
+            {
+                token.ThrowIfCancellationRequested();
+                References(node.Children.Count + (long)(node.MorphWeights?.Count ?? 0));
+                Metadata(node.ExtrasJson);
+                if (node.Presentation?.Flipbook is { } frame) ScopeCharacters(placement.Identity, frame.GroupIdentity);
+            }
+            foreach (var skin in source.Skins)
+            {
+                token.ThrowIfCancellationRequested();
+                References(skin.JointNodeIndices.Count + (long)skin.InverseBindMatrices.Count);
+                Metadata(skin.ExtrasJson);
+            }
+            foreach (var clip in source.Animations)
+            {
+                token.ThrowIfCancellationRequested();
+                Rows((long)clip.MorphTracks.Count + clip.TransformTracks.Count + clip.MatrixTracks.Count + clip.TransformBases.Count);
+                Metadata(clip.ExtrasJson);
+            }
+            foreach (var scene in source.Scenes)
+            {
+                token.ThrowIfCancellationRequested();
+                References(scene.RootNodeIndices.Count);
+                Metadata(scene.ExtrasJson);
+            }
+            References(source.Scenes[placement.SceneIndex].RootNodeIndices.Count);
+            foreach (var layer in source.LayerSets)
+            {
+                token.ThrowIfCancellationRequested();
+                References(layer.Members.Count);
+                ScopeCharacters(placement.Identity, layer.Id);
+                if (layer.ExclusiveGroup is { } group) ScopeCharacters(placement.Identity, group);
+            }
+            foreach (var state in source.NativeStates)
+            {
+                token.ThrowIfCancellationRequested();
+                _nativeBytes += state.RawByteLength + 2L * state.PayloadJson.Length;
+            }
+            _nativeRows += source.NativeStates.Count;
+            _diagnostics += source.Diagnostics.Count;
+            if (_nativeBytes > ModelDocument.MaximumNativePayloadBytes || _nativeRows > ModelDocument.MaximumNativeStates ||
+                _diagnostics > ModelDocument.MaximumDiagnostics) Fail();
+            if (first)
+            {
+                SceneValidation.ValidateStructure(source, token);
+                var hierarchy = new SceneHierarchyIndex(source.Nodes, token);
+                Roots.Add(source, Enumerable.Range(0, source.Nodes.Count).Where(index => hierarchy.Roots[index] == index).ToArray());
+            }
+            Rows(Roots[source].Length);
+            References(Roots[source].Length);
+            copy.Add(placement);
+        }
+        token.ThrowIfCancellationRequested();
+        Placements = copy.AsReadOnly();
+        ModelCompositionMetadata.Admit(Placements);
+    }
+
+    /// <summary>The bounded ordered placement snapshot.</summary>
+    internal IReadOnlyList<ModelScenePlacement> Placements { get; }
+    /// <summary>Original forest roots in source order, including roots outside the selected scene.</summary>
+    internal Dictionary<ModelDocument, int[]> Roots { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Reserves newly allocated rows across all indexed domains without allowing arithmetic wraparound.</summary>
+    private void Rows(long count)
+    {
+        _rows += count;
+        if (_rows > ModelSceneComposer.MaximumRows) Fail();
+    }
+
+    /// <summary>Reserves copied graph or collection entries independently from immutable geometry payloads.</summary>
+    private void References(long count)
+    {
+        _references += count;
+        if (_references > ModelSceneComposer.MaximumReferences) Fail();
+    }
+
+    /// <summary>Bounds newly allocated qualified group identities independently from borrowed source strings.</summary>
+    private void ScopeCharacters(string placement, string source)
+    {
+        _scopeCharacters += placement.Length + (long)source.Length + 24;
+        if (_scopeCharacters > 4 * 1024 * 1024) Fail();
+    }
+
+    /// <summary>Bounds JSON text copied by existing immutable node, material, scene, mesh, skin and clip constructors.</summary>
+    private void Metadata(string? json)
+    {
+        _copiedMetadataCharacters += json?.Length ?? 0;
+        if (_copiedMetadataCharacters > 8 * 1024 * 1024) Fail();
+    }
+
+    /// <summary>Rejects excessive composition instead of truncating source content or returning partial output.</summary>
+    private static void Fail() => throw new NotSupportedException("The composition exceeds its bounded row, reference or native-state budget.");
+}

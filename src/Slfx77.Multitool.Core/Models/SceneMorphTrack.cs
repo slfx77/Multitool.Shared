@@ -14,6 +14,28 @@ public sealed class SceneMorphTrack
         Interpolation = interpolation;
     }
 
+    /// <summary>Shares already owned immutable key buffers while retaining every field except the target node.</summary>
+    /// <param name="source">The original track whose payload remains unchanged.</param>
+    /// <param name="nodeIndex">The validated node index in the composed document.</param>
+    private SceneMorphTrack(SceneMorphTrack source, int nodeIndex)
+    {
+        NodeIndex = nodeIndex;
+        TargetCount = source.TargetCount;
+        Times = source.Times;
+        Weights = source.Weights;
+        Interpolation = source.Interpolation;
+    }
+
+    /// <summary>Retargets this track without copying key times, morph values, or cubic tangents.</summary>
+    /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>
+    /// <returns>A track sharing the original immutable payload and preserving target count and interpolation.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The node index is negative.</exception>
+    internal SceneMorphTrack WithNodeIndex(int nodeIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
+        return new SceneMorphTrack(this, nodeIndex);
+    }
+
     /// <summary>The exact target node, including one specific instance of a shared mesh.</summary>
     public int NodeIndex { get; }
     /// <summary>The number of targets in each key.</summary>

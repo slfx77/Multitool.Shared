@@ -23,6 +23,28 @@ public sealed class SceneMatrixTrack
         CurveDurationSeconds = curveDurationSeconds;
     }
 
+    /// <summary>Shares immutable source keys while retaining the exact matrix sampler and source curve duration.</summary>
+    /// <param name="source">The original track whose payload remains unchanged.</param>
+    /// <param name="nodeIndex">The validated node index in the composed document.</param>
+    private SceneMatrixTrack(SceneMatrixTrack source, int nodeIndex)
+    {
+        NodeIndex = nodeIndex;
+        Times = source.Times;
+        Matrices = source.Matrices;
+        Interpolation = source.Interpolation;
+        CurveDurationSeconds = source.CurveDurationSeconds;
+    }
+
+    /// <summary>Retargets a matrix channel without copying keys, changing interpolation, or decomposing authored transforms.</summary>
+    /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>
+    /// <returns>A track sharing the original immutable matrices and times, including the unchanged native curve duration.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The node index is negative.</exception>
+    internal SceneMatrixTrack WithNodeIndex(int nodeIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
+        return new SceneMatrixTrack(this, nodeIndex);
+    }
+
     /// <summary>The exact target node, independent of repeated labels or mesh instances.</summary>
     public int NodeIndex { get; }
     /// <summary>Source key times in seconds.</summary>

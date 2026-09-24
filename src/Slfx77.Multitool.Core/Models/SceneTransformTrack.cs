@@ -19,6 +19,28 @@ public sealed class SceneTransformTrack
         Interpolation = interpolation;
     }
 
+    /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
+    /// <param name="source">The original track whose payload remains unchanged.</param>
+    /// <param name="nodeIndex">The validated node index in the composed document.</param>
+    private SceneTransformTrack(SceneTransformTrack source, int nodeIndex)
+    {
+        NodeIndex = nodeIndex;
+        Property = source.Property;
+        Times = source.Times;
+        Values = source.Values;
+        Interpolation = source.Interpolation;
+    }
+
+    /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
+    /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>
+    /// <returns>A track sharing the original immutable payload and preserving component and interpolation.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The node index is negative.</exception>
+    internal SceneTransformTrack WithNodeIndex(int nodeIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
+        return new SceneTransformTrack(this, nodeIndex);
+    }
+
     /// <summary>The exact target node; labels are not identities.</summary>
     public int NodeIndex { get; }
     /// <summary>The single authored local component targeted by this channel.</summary>

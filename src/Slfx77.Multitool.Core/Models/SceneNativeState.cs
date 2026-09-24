@@ -45,6 +45,28 @@ public sealed class SceneNativeState
         _rawBytes = rawBytes?.ToArray() ?? [];
     }
 
+    /// <summary>Retains an already validated native payload without copying or reinterpreting its owned storage.</summary>
+    /// <param name="source">The immutable row supplying native state and original source provenance.</param>
+    /// <param name="target">The remapped element within the containing document.</param>
+    /// <exception cref="ArgumentNullException">The replacement target is null.</exception>
+    private SceneNativeState(SceneNativeState source, SceneElementRef target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        Target = target;
+        Kind = source.Kind;
+        Version = source.Version;
+        PayloadJson = source.PayloadJson;
+        SourceLocation = source.SourceLocation;
+        HasRawContent = source.HasRawContent;
+        _rawBytes = source._rawBytes;
+    }
+
+    /// <summary>Remaps the typed document target while sharing the immutable JSON and optional native byte block.</summary>
+    /// <param name="target">The exact replacement element; any indices inside opaque payloads remain source-scoped.</param>
+    /// <returns>A row with unchanged native values, raw-content presence and original source provenance.</returns>
+    /// <exception cref="ArgumentNullException">The replacement target is null.</exception>
+    internal SceneNativeState WithTarget(SceneElementRef target) => new(this, target);
+
     /// <summary>The exact typed element reference.</summary>
     public SceneElementRef Target { get; }
     /// <summary>The invariant application-namespaced native kind, preserved without aliasing.</summary>

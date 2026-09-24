@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: 0BSD
+namespace Slfx77.Multitool.Core.Models.Composition;
+
+/// <summary>Rebases one validated animation clip while sharing its immutable key payloads across scene placements.</summary>
+internal static class ModelCompositionAnimation
+{
+    /// <summary>Offsets every exact node target without resampling channels or changing source clip metadata.</summary>
+    /// <param name="source">The immutable clip whose channel counts and source domains were admitted by composition.</param>
+    /// <param name="nodeOffset">The nonnegative first output index of the appended source node domain.</param>
+    /// <param name="cancellationToken">Cancels between tracks and before returning the completed clip.</param>
+    /// <returns>A clip preserving source order, name, duration, extras, interpolation, matrix values, and shared key buffers.</returns>
+    /// <exception cref="ArgumentNullException">The source clip is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The node offset or a resulting node index is negative.</exception>
+    /// <exception cref="OverflowException">A rebased node index cannot be represented by an Int32.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested; no partial clip is returned.</exception>
+    internal static SceneAnimation Create(SceneAnimation source, int nodeOffset, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(nodeOffset);
+        cancellationToken.ThrowIfCancellationRequested();
+        var morphs = new SceneMorphTrack[source.MorphTracks.Count];
+        for (var index = 0; index < morphs.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var track = source.MorphTracks[index];
+            morphs[index] = track.WithNodeIndex(checked(track.NodeIndex + nodeOffset));
+        }
+        var transforms = new SceneTransformTrack[source.TransformTracks.Count];
+        for (var index = 0; index < transforms.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var track = source.TransformTracks[index];
+            transforms[index] = track.WithNodeIndex(checked(track.NodeIndex + nodeOffset));
+        }
+        var matrices = new SceneMatrixTrack[source.MatrixTracks.Count];
+        for (var index = 0; index < matrices.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var track = source.MatrixTracks[index];
+            matrices[index] = track.WithNodeIndex(checked(track.NodeIndex + nodeOffset));
+        }
+        var bases = new SceneTransformBasis[source.TransformBases.Count];
+        for (var index = 0; index < bases.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var basis = source.TransformBases[index];
+            var nodeIndex = checked(basis.NodeIndex + nodeOffset);
+            ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
+            bases[index] = new SceneTransformBasis(nodeIndex, basis.PostTransform);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = new SceneAnimation(source.Name, morphs, source.ExtrasJson, transforms, matrices,
+            source.DurationSeconds, bases);
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+}

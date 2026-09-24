@@ -40,15 +40,16 @@ public sealed class ScenePrimitive
         AdditionalTextureCoordinates = SceneCollections.Copy(additionalTextureCoordinates ?? []);
     }
 
-    /// <summary>Shares already owned source buffers and metadata while adopting an independently copied target list.</summary>
+    /// <summary>Shares already owned source buffers and metadata while selecting a target list and material identity.</summary>
     /// <param name="source">The immutable primitive whose geometry and attributes are retained.</param>
     /// <param name="morphTargets">An already owned immutable target-list snapshot.</param>
-    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets)
+    /// <param name="materialIndex">The exact material in the containing document, or no material.</param>
+    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets, int? materialIndex)
     {
         Name = source.Name;
         Vertices = source.Vertices;
         Indices = source.Indices;
-        MaterialIndex = source.MaterialIndex;
+        MaterialIndex = materialIndex;
         ColorEncoding = source.ColorEncoding;
         NormalMode = source.NormalMode;
         MorphTargets = morphTargets;
@@ -68,7 +69,17 @@ public sealed class ScenePrimitive
     /// <param name="morphTargets">The complete ordered target domain to snapshot.</param>
     /// <returns>A new primitive retaining every field except its target-list container.</returns>
     internal ScenePrimitive WithMorphTargets(IEnumerable<SceneMorphTarget> morphTargets) =>
-        new(this, SceneCollections.Copy(morphTargets));
+        new(this, SceneCollections.Copy(morphTargets), MaterialIndex);
+
+    /// <summary>Rebinds the material while sharing every already owned geometry, morph and source-attribute buffer.</summary>
+    /// <param name="materialIndex">The replacement document-relative material index, or no material.</param>
+    /// <returns>An immutable primitive differing only in its material identity.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied material index is negative.</exception>
+    internal ScenePrimitive WithMaterialIndex(int? materialIndex)
+    {
+        if (materialIndex < 0) throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        return new(this, MorphTargets, materialIndex);
+    }
 
     /// <summary>The source primitive label.</summary>
     public string Name { get; }

@@ -15,7 +15,33 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE direct-appearance checkpoint:** main-folder source `a317935`, exact
+**Current AWE direct OMT appearance checkpoint:** main-folder source `fa7200f`,
+integration `25a152d` and corrections `d3e51b4`, exact Shared pin `71ad042` unchanged. Models preview,
+cached thumbnails and selected OMT shape capture prepare Shared `ModelDocument`
+directly. Legacy and direct OMT paths reuse polygon/material preparation; ASE and
+OMT share bounded prepared-image registration and wrap application. Original
+parsed shape/material packets remain separate from normalized appearance. Selected
+node order, hidden shapes, alpha/UV/pixels and explicit collision fallback survive;
+ambiguous referenced material/canvas IDs fail explicitly.
+`OmtDirectoryOrdinal` preserves exact occurrences through preview, cache identity,
+prepared/source export naming and capture commands. Capture adds `--shape-ordinal`;
+omitting a preview ordinal retains first-ID lookup, while stale ordinals reject.
+Deferred exports and thumbnail results own their content after bounded source reads
+retire. At `d3e51b4`, portable/Windows Release pass with 25/23 warnings and zero errors;
+170 affected checks pass without skips, including registered GLB readback and
+source/cancellation/cache identity checks. `fa7200f` fixes Windows-only S6618
+in capture identity formatting; `OmtAppearanceGuiBuild02` passes with 22 warnings
+and zero errors. Portable/test receipts stay attached to `d3e51b4`.
+Actual native offscreen capture at `fa7200f` renders the ASE placement fixture and
+Jimmy Neutron's textured DoorPP1 by exact ordinal, with inspected PNGs and normal
+process retirement (`PreparedAppearanceNativeCapture01`). These two smoke samples
+do not establish reference-image or broad corpus parity; interactive Models
+selection/conversion/retirement remains open. Original-source reader fidelity, Levels/entity adoption,
+direct Granny preparation, richer rendering and release/platform gates remain open.
+WORKING-STATE records exact files, limits and `OmtAppearanceBuild02/Tests02/GuiBuild02`
+receipts. No milestone is declared complete.
+
+**Earlier AWE direct ASE appearance checkpoint:** main-folder source `a317935`, exact
 Shared `71ad042`; initial implementation `5e7fbdf`. ASE Models, thumbnails and
 capture prepare Shared `ModelDocument` directly, reusing existing surface/material
 and wrap rules. Copied geometry keeps original frame packets separate from welded

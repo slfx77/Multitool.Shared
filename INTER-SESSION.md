@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `a317935`, exact Shared pin `71ad042`. Direct ASE prepared appearance adopted by Models, thumbnails and capture; portable/Windows Release and 126 affected checks pass. Actual rendered GUI/capture fidelity and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `fa7200f`, exact Shared pin `71ad042`. Direct ASE/OMT prepared appearance integrated into Models, thumbnails and selected capture; portable/Windows Release, 170 affected checks and two native offscreen samples pass at their recorded commits. Interactive Models and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct OMT appearance checkpoint: `fa7200f`, exact Shared `71ad042`.**
+  Initial `25a152d`, scoped corrections `d3e51b4`. Models, thumbnails and selected
+  shape capture prepare Shared ModelDocument directly, with retained parsed source
+  metadata and common ASE/OMT image/wrap helpers. Exact original directory ordinals
+  flow through preview/cache/export names and the new optional `--shape-ordinal`;
+  existing `--shape-id` and omitted-ordinal first-ID defaults remain. Ambiguous
+  referenced material/canvas IDs fail explicitly. Registered exports use retained
+  images/scenes after source retirement. Original-source conversion remains distinct.
+  Portable Release/170 affected checks pass at d3e51b4 (25 warnings, no skips);
+  Windows Release at fa7200f passes (22 warnings, zero errors) after the Windows-only
+  formatting warning fix. Native offscreen CLI capture on that exact payload renders
+  the ASE placement fixture and Jimmy Neutron DoorPP1 by ordinal, with inspected
+  PNGs and normal retirement. These are two smoke samples, not broad fidelity or
+  interactive GUI parity. WORKING-STATE records source files, limits and receipts.
+  Levels/Granny, richer rendering and remaining application/release gates stay open.
+  No Shared runtime/API or pin change; no BMT source/index/branch/pin or peer-edit
+  change. No peer action needed. All jobs terminal, serial/isolated/one node/default
+  4 GiB; AWE and its pin are clean. No public operation, backup or payload copy.
+
 
 - **AWE direct ASE appearance checkpoint: `a317935`, exact Shared `71ad042`.**
   Initial source `5e7fbdf`. Models, cached thumbnails and ASE capture now consume a

@@ -25,7 +25,92 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: direct ASE prepared appearance
+## Current implementation: direct OMT prepared appearance
+
+AWE main-folder source **fa7200f** on `migration/foundation-pin` retains exact
+Shared pin **71ad042**. Initial integration **25a152d** and scoped corrections
+**d3e51b4** are committed in `C:/dev/Multitool/AweMultitool`; **fa7200f** changes
+only the Windows capture identity formatting to resolve S6618. Completed d3e51b4
+receipts record clean application source before and after each check. Framework
+runtime and consumer pins did not change in this slice.
+
+- `Core/Formats/Mesh/Sources/OmtModelAppearanceBuilder` now constructs Shared
+  `ModelDocument` directly for Models preview, cached model thumbnails and selected
+  OMT shape capture. The prepared scene owns its geometry, ordinary materials and
+  PNG images; it does not require a legacy model or GLB encode/import round trip.
+  The builder retains original selected-node order, including meshless hidden
+  shapes, and preserves the existing negated-Z basis, stored-order triangle fan,
+  `1 + V` UV mapping and authored-polygon normal fallback metadata.
+- `OmtPolygonPreparation` and `OmtMaterialPreparation` are shared by the legacy
+  OMT builder and direct preparation. `ModelAppearanceImages` serves ASE and OMT;
+  `ModelTextureWrapPolicy` supplies their common wrap calculation/application.
+  OMT images are keyed by exact canvas occurrence. Alpha modes, untextured diffuse
+  tint and the explicit white, unlit, double-sided collision fallback retain their
+  existing behavior. Ambiguous referenced material or canvas IDs fail explicitly.
+- `ModelPreviewRequest.OmtDirectoryOrdinal`, `OmSceneSource.GetOrdinal` and
+  `ModelsTab` carry the original all-entry directory position through preparation,
+  thumbnails and exports. Identical names and chunk IDs remain distinct; stale
+  ordinals reject, while an omitted ordinal preserves historical first-ID lookup.
+  Capture adds `--shape-ordinal`, mutually exclusive with `--shape-id`. Source
+  conversion retains its separate `--omt-shape-ordinal` option. Prepared GUI/batch
+  exports use `<container>.shape-<ordinal>.glb`; source conversion uses the same
+  occurrence suffix with its selected format. Texture-output source identities
+  and generated capture commands also retain the ordinal.
+- `ModelThumbnailSource` includes `awt-omt-appearance-v1` and the exact ordinal in
+  its existing pixel recipe, separating old prepared appearances and duplicate
+  occurrences. `PrepareThumbnail` fingerprints the exact consumed directory and
+  selected shape/material/canvas reads. Preview and thumbnail preparation close
+  admitted cursors before returning; deferred shared exports use owned content
+  after source retirement, through the existing executable export operation.
+- `OmtAppearanceMetadata` retains versioned `awt.omt.appearance-shape` and
+  `awt.omt.appearance-material` rows with original occurrence identity and exact
+  parsed geometry/material values, including nonfinite normal bits. These packets
+  describe parser output; they do not claim original encoded bytes or unparsed
+  fields. Derived ordinary appearance remains separate from original-source
+  `OmtModelSourceReader` inspection/conversion and its existing coverage ledger.
+
+**Verified at d3e51b4 / 71ad042:** portable Release passes with **25 warnings**;
+Windows Release passes with **23 warnings**; both have zero errors. **170 affected
+checks pass, zero failures/skips**, covering direct-versus-legacy appearance,
+alpha/pixels/wrapping, hidden/collision selection, duplicate occurrences, original
+normal retention, cancellation, source retirement, stable thumbnail fingerprints,
+capture option compatibility and registered GLB readback. ASE, Granny and existing
+OMT stream/preview tests are included. Final receipts are `OmtAppearanceBuild02`,
+`OmtAppearanceTests02` and `OmtAppearanceGuiBuild01` under
+`TestOutput/archive-waveform-20260914/`. The first GUI receipt reports S6618 in
+the new capture identity formatting at `CaptureCommand.cs:693`. **fa7200f**
+corrects that line; Windows `OmtAppearanceGuiBuild02` passes with **22 warnings,
+zero errors**, removing that diagnostic. Portable/test evidence stays attached
+to **d3e51b4**; the formatting correction is Windows-only. Earlier attempt
+receipts remain historical; outstanding existing warnings are not waived.
+
+Admission remains explicit: 65,536 directory entries/native-state rows, a 512 MiB
+geometry working estimate, 64 MiB per parsed-state packet and 128 MiB aggregate
+parsed-state retention, plus a separate 512 MiB encoded-image budget. These limits
+do not establish a measured total peak or eliminate every synchronous decoder
+cost. Original-source fidelity, broader OMT Levels/entity presentation, direct
+Granny preparation, richer lighting/material/animation behavior, private-corpus
+parity and platform/release gates remain open.
+
+**Native offscreen consumer smoke at fa7200f / 71ad042 passes:**
+`PreparedAppearanceNativeCapture01` runs the actual Windows executable with
+`capture --renderer native --width 480 --height 320`. The committed ASE fixture
+renders both separate placements. Jimmy Neutron's existing 182,272-byte
+`doors.omt`, selected with `--shape-ordinal 6` (3DSh ID 2, DoorPP1), renders its
+20-triangle textured door. Both PNGs were inspected; both processes exited zero
+after native retirement. The receipt records source/executable/assembly/image
+hashes and arguments. Peak working set was unavailable (null), not measured zero.
+These are two rendered smoke samples, not a reference-image comparison or broad
+private-corpus parity result. No interactive window was opened.
+
+The next acceptance step is actual Models selection/conversion/retirement against
+the committed payload, alongside remaining Levels/Granny and richer fidelity work.
+Prior ASE and GUI receipts below retain their original commits. All jobs are
+terminal; checks were serial, builds isolated/one node, with the unchanged 4 GiB
+memory admission floor. No new checkout, backup, payload copy or public operation
+was required; Bethesda work remains independently owned and its pin unchanged.
+
+## Earlier checkpoint: direct ASE prepared appearance
 
 AWE main-folder source **a317935** on `migration/foundation-pin` retains exact
 Shared pin **71ad042**. Initial implementation **5e7fbdf**, corrections **a5ca84e**

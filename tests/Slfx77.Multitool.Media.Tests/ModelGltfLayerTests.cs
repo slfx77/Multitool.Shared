@@ -236,7 +236,10 @@ public sealed class ModelGltfLayerTests
         var row = Assert.Single(plan.Fidelity, item => item.FeatureId == "layers/source/0");
 
         Assert.Equal(new SceneElementRef(SceneElementKind.Document), row.Target);
-        Assert.Contains(JsonSerializer.Serialize(id), row.Description, StringComparison.Ordinal);
+        const string prefix = "Source layer ID ";
+        var end = row.Description.IndexOf("; defaultOn=", StringComparison.Ordinal);
+        using var encodedId = JsonDocument.Parse(row.Description[prefix.Length..end]);
+        Assert.Equal(id, encodedId.RootElement.GetString());
         Assert.Contains("defaultOn=false", row.Description, StringComparison.Ordinal);
         Assert.Equal([id], plan.Scenes[0].SelectedLayerIds);
         Assert.Same(layer, plan.Source.LayerSets[0]);

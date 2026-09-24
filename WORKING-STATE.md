@@ -25,6 +25,63 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Shared source checkpoint: reader export integration
+
+The September 24 GLB follow-up ends at source **d871120** and is **implemented
+in source, not built or accepted**. The final correction keeps cancellation
+parameters ordered and disambiguates image types in the new tests.
+These changes are authored in canonical Shared; AWE remains clean at **89d28a9**
+with exact pin **71ad042**. No other application's checkout or pin was changed.
+
+- **G1, recovery images — 7d057f9:** `ModelGltfImages` can select explicit produced
+  PNG/DDS/TGA bytes for an unsupported original container, preserving original
+  ownership and giving supported originals/lossless representations priority.
+  `ModelGltfRecoveryDiagnostics` reports numeric/Boolean loss counters with exact
+  JSON-pointer paths. Recovery stays Degraded, with no equivalence bound. Counters
+  exceeding 256 leaves or the 4,096-character report budget fail explicitly;
+  arbitrary producer strings are not embedded. Original and selected hashes,
+  dimensions, memory admission and source-indexed report rows are retained.
+- **G2, primary colors — 4f419fd:** `ModelGltfGeometry` reports the color lowerer's
+  actual storage outcome for a selected source stream instead of claiming its
+  values were Dropped. Native layout, padding, unused point tuples and identities
+  remain separate actual omissions. `ModelGltfPrimitives` passes its already
+  computed color evidence to avoid another per-vertex admission scan. No custom
+  attributes or weakened raw-data acceptance claims were added.
+- **G5, scalar companions — 6e23e85:** `ModelGltfNormalCompanion` and
+  `ModelGltfMaterials` route a unique explicitly selected specular channel through
+  the existing normal-alpha preparation. Sampling must match; no resampling is
+  inferred. Final normal/specular bindings share the prepared image while other
+  RGB uses retain their own image. Core's strict source summary and original
+  layers stay unchanged. Unknown normal-green conventions remain Degraded.
+- **G6, fidelity resolution — e523397:** public `ModelGlbWriter.ResolvePlan(plan,
+  environment, cancellationToken)` invokes existing bounded lowering and returns
+  resolved evidence without graph encoding, file staging or publication. Exact
+  preflight identity is required. This includes pixel decoding when necessary;
+  it is distinct from metadata-only inspection and rendered-output validation.
+- New tests cover real GLB/image readback, precedence, source retention, counter
+  bounds, sampling mismatches, source attribute reporting, resolver identity and
+  cancellation. **No new test has executed.** The prior Blender projection fixture
+  argument-order repair is committed separately as **b2fa028**.
+
+**Remaining findings:** G3 needs standards-valid static transform lowering and
+independent world/skin reconstruction evidence; a raw sheared node matrix or an
+identity fallback would not preserve accepted interchange behavior. G4's color
+range/corpus finding is still pending. G6's streamed detailed JSON output API is
+still outstanding. DDX block-only relayout during Inspection is consistent with
+the existing no-pixel-decode contract only when bounded source layout/equivalence
+checks and provenance are preserved; no decoder or source recovery is executed
+by the GLB planning method itself. Reader and writer coverage gates stay separate;
+actual raw-data omissions are not reclassified to make a gate pass.
+
+**Next checks when memory permits:** `run-main-check.ps1` in the existing
+`TestOutput/archive-waveform-20260914` directory, with new receipt names
+`ReaderGapsMediaBuild01` / `ReaderGapsMediaTests01` for BuildShared/TestShared and
+the affected ModelGltf/ModelGlb classes, then the pending Blender and AWE checks
+below. All heavy checks remain serial, isolated, one node and at the default
+4 GiB admission floor. Free RAM ranged from 1.08 to 2.71 GiB; no build, test,
+app, admission wait or memory override ran in this turn. Scoped Git whitespace
+checks passed; compilation, analyzer and actual output evidence remain pending.
+
 ## AWE source checkpoint awaiting acceptance: Levels prop integration
 
 AWE main-folder source **89d28a9**, over **ba2abd6**, retains exact Shared
@@ -106,14 +163,8 @@ no override was used. AWE's source/pin and all BMT source/index/branch/pins rema
 unchanged. This supports existing row-6/cut-1a fidelity work; it does not complete
 application adoption or the wider program. Readers must retain original binds.
 
-**Incoming reader-integration findings:** Bethesda's September 24 ~08:40 update
-lists GLB recovery-image derivations, primary-color omission reporting, sheared
-node admission, out-of-range primary colors, Xbox specular/normal routing, and
-public fidelity/report formatting. It also proposes block-only DDX relayout for
-Inspection reads. These G1–G6 findings are recorded against its reviewed source
-`1877ea0`, not established as current defects or resolved by d29887c. Review the
-existing implementations and accepted design before changing these contracts;
-keep original source values and explicit degradation reporting.
+The G1–G6 reader-integration findings received after this Blender checkpoint are
+tracked in the GLB source checkpoint above. They are not resolved by d29887c.
 
 ## Pending acceptance: direct Granny 2 prepared appearance
 

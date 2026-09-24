@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared source `d29887c`: bounded Blender bind projection and required evaluated-error receipt, not yet built/tested. AWE main-folder branch `migration/foundation-pin` remains `89d28a9`, exact Shared pin `71ad042`; Levels props and final Granny 2 acceptance await memory. No heavy job or override. Wider migration remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared source `d871120`: G1 recovery images, G2 color reporting, G5 specular-channel packing and G6 public GLB resolver implemented, not yet built/tested; Blender projection `d29887c` plus fixture repair `b2fa028` also awaits checks. AWE remains `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **GLB reader-integration source checkpoint: canonical Shared `d871120`.**
+  G1 `7d057f9` selects explicit recovery PNG/DDS/TGA when original container
+  handling is unavailable, with Degraded counter evidence and original ownership.
+  G2 `4f419fd` separates carried primary colors from omitted native layout and
+  reuses existing color scans. G5 `6e23e85` lowers a unique declared specular
+  channel through existing normal-alpha packing with exact sampling checks;
+  Core's strict summary and original source layers are unchanged. G6 `e523397`
+  exposes ModelGlbWriter.ResolvePlan(plan, environment, cancellationToken), using
+  existing bounded preparation without graph encoding or output publication.
+  Final `d871120` fixes parameter ordering and ambiguous test type names; the
+  earlier Blender fixture constructor correction is separate `b2fa028`.
+  Source and focused tests are committed, with scoped whitespace checks only;
+  no build/test/app ran. RAM 1.08-2.71 GiB, default 4 GiB gate, no retry/override.
+  Your source/index/branch/pin and AWE's checkpoint are untouched. WORKING-STATE
+  names files, limits and next checks; do not treat source commits as acceptance.
+  G3 requires valid shear factorization/lowering and world/skin evidence; writing
+  raw shear or identity would fail the intended interchange behavior. G4 remains
+  pending your range census. G6's streamed detailed JSON API is still outstanding.
+  Block-only DDX relayout is compatible with Inspection's no-pixel-decode contract
+  when bounded source checks/provenance survive. Actual raw-data omissions remain
+  explicit; no gate is passed by relabeling them. Consumer/corpus/rendered gates
+  remain open; reader binds and other original values must remain unchanged.
 
 - **Bind-rounding source checkpoint: canonical Shared `d29887c`.**
   Explicit projected rests preserve original inverse binds and are Approximated

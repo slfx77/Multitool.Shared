@@ -2,6 +2,7 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
+using SceneDrawOrder = Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 

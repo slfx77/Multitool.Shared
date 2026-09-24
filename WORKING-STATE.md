@@ -27,10 +27,11 @@ milestones and acceptance requirements remain active.
 
 ## Active source work: concurrent level animation and capture
 
-AWE's main checkout is clean at **2acd92f**, with exact Shared pin **19e6033**.
+AWE's main checkout is clean at **0a1f96c**, with exact Shared pin **19e6033**.
 Shared runtime **3497dd6** contains the timeline and layered-capture changes;
 **19e6033** preserves the separately authorized consumer-warning repairs. This
-is a committed source checkpoint, not a completed consumer gate.
+is a committed source checkpoint, not a completed consumer gate. The real native
+presentation probe is committed separately in canonical Shared **7e403c0**.
 
 AWE capture diagnostics were committed at **1c5de2f**.
 Capture now reports retained source codes/text on stderr for either backend;
@@ -43,7 +44,7 @@ Its tool handle disappeared and the 14:43 UTC process inventory contained no
 AWE build/runner. Raw logs and `qualification.txt` remain. This is **not a passed
 build**; prior binaries do not verify 1c5de2f. No follow-up test ran.
 
-Committed source work, **not executed or accepted**:
+Committed implementation and current acceptance:
 
 - Shared `Core/Models/SceneAnimationTimeline*` snapshots up to 4,096 distinct
   clips and samples explicit independent intervals into a reused buffer.
@@ -55,24 +56,37 @@ Committed source work, **not executed or accepted**:
   remains version one/16 KiB; layered version two has separate 512 KiB/4,096-row
   bounds. Native capture receives exact layers and the independent effect time.
 - AWE `LevelAssembler`, `LevelSceneComposition`, `LevelPreviewBuilder/Result`
-  prepare opt-in complete levels through the single EntityPlacer. OMT terrain,
+  prepare complete levels through the single EntityPlacer. OMT terrain,
   sky and Granny 1 use direct producers; ASE and sprites temporarily adapt
   existing prepared data. Composition mappings and timeline accompany the result.
   `CaptureAnimationPolicy` supplies one application timing interpretation for
   composition and offscreen capture, delegating actual sampling to Shared.
+- **0a1f96c** connects the production Levels pane and `NativeModelPresenter` to
+  this preparation and its exact timeline, retaining camera, map and source
+  ownership. Layered `--view-state` capture reconstructs the same composition;
+  original v1/default capture uses its existing source path. Scenario/sky status
+  survives; missing layered clip identities fail before rendering. Native consumer
+  build, real interaction and copied-command replay are still unverified.
 
 `SceneTimelineCoreBuild01` at **3497dd6** timed out at admission without starting
 the compiler or any tests. The 4 GiB default remained in force. After memory
-became available, `LevelCompositionBuild01` started against **2acd92f / 19e6033**;
-its result is pending. No old test payload verifies these new commits.
+became available, `LevelCompositionBuild01` passed against **2acd92f / 19e6033**
+(45 warnings, zero errors). `LevelCompositionTests01` passed **35/35**, without
+skips, covering composition, prop preparation, animation policy and capture
+commands. Two new CA1861 findings in the composition fixture are corrected in
+**0a1f96c**. Existing dependency/project warnings remain quality work. Tests briefly
+waited for admission, then ran; they did not time out. The subsequent Windows
+`LevelTimelineGuiBuild01` against **0a1f96c / 19e6033** timed out at the 4 GiB
+admission gate. No Windows compilation or GUI execution occurred. All foundation
+jobs are terminal; there was no override or repeated admission retry.
 
-Next: AWE composition and capture-diagnostic checks, then actual Levels presenter
-adoption. Shared Core/WinUI/native timeline and capture checks also remain queued.
-Existing live/default whole-level assembly stays in place until that gate. The
-real native probe in `SceneViewProbePresentation` is being extended with a valid
-two-clip fixture for playback, capture and replacement coverage; portable surface
-tests cannot substitute for a real view. Full migration, encoding-3 decoding and
-release readiness remain open.
+Next: finish the Windows consumer build, run current-source layered admission
+checks, and exercise Levels/capture using the built payload. Shared Core/WinUI/
+native timeline checks also remain queued. `SceneViewProbeTimeline` now extends
+the actual presentation probe with valid independent clips, retained-pose checks,
+playback, capture, departure and replacement. It has not been built or run;
+portable surface tests cannot substitute for it. Full migration, encoding-3
+decoding, broader level corpus fidelity and release readiness remain open.
 
 ## Latest completed execution — September 24, 2026
 

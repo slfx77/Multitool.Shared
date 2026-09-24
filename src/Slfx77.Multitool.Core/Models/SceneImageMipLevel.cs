@@ -25,6 +25,8 @@ public sealed class SceneImageMipLevel
     public int Height { get; }
     /// <summary>The encoded byte count, independent of decoded memory requirements.</summary>
     public int ByteLength => _content.Length;
+    /// <summary>Borrows exact encoded bytes for bounded shared serialization without allocating a second image.</summary>
+    internal ReadOnlySpan<byte> Content => _content;
     /// <summary>Returns an independently owned copy of this level's encoded bytes.</summary>
     public byte[] CopyContent() => (byte[])_content.Clone();
 

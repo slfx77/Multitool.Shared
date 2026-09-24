@@ -1,0 +1,51 @@
+# Exact model document JSON
+
+`ModelDocumentJsonWriter.Write` writes UTF-8 to a borrowed stream. The version-one
+envelope is `{"schemaVersion":1,"document":{...}}`. It preserves the model's source
+domain; it does not perform renderer admission, apply units, lower geometry or
+invoke an interchange writer.
+
+Document properties use camel case. Lists preserve original order and identity,
+including duplicate names. Null, empty and absent native payloads remain distinct.
+Vectors and quaternions use `[x,y,z,w]` component order with the applicable length;
+matrices use sixteen row-major numbers. Finite numbers round-trip, including signed
+zero. Source attributes retain their declared component types, domains, strides
+and complete base64 `data`, including padding and opaque floating-point bit patterns.
+
+Images retain their original, standard and derived payloads, legacy PNG data and
+authored mips. Native rows retain metadata and optional raw bytes. `hasRawContent`
+distinguishes no retained block (`rawContent:null`) from an explicitly empty block
+(`rawContent:""`). A dump never substitutes a hash for payload bytes. Source IDs,
+occurrence IDs and paths are not replaced with aliases.
+
+Metadata fields such as `extrasJson` and `payloadJson` remain exact strings, so
+member order, duplicate members and original numeric spelling are retained.
+Valid UTF-16 strings become normal JSON strings. A string containing an isolated
+surrogate uses `{"encoding":"utf16le","codeUnits":"..."}` with exact little-endian
+code units in base64 instead of silently replacing them during UTF-8 encoding.
+
+Diagnostic messages preserve their raw/resource kind, original text or resource
+key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
+value; floating-point arguments also retain IEEE bits, including NaN payloads.
+Decimal arguments retain their four stored words. Temporal values retain ticks
+and applicable kind/offset information. Enum arguments include their qualified
+type, underlying scalar type and numeric value. No language catalog is consulted.
+
+`ModelDumpOperation` composes source recognition, the existing memory gate and
+`ModelReadLifetime` around reading and serialization. It requests pixel-free
+inspection, with metadata native retention by default or full retention on request.
+All state returned by the reader is serialized in either mode. The result carries
+source coverage, completion, memory and cleanup accounting separately; it does
+not retain the decoded graph. Source and companion owners remain with the caller
+through execution and any failed-retirement recovery.
+
+Serialization uses generated metadata with explicit converters, bounded string
+and base64 segments, and a 64 KiB output buffer. The borrowed destination remains
+open. Success flushes the complete envelope once. Failure or cancellation may
+leave partial output; callers needing atomic files must stage their destination.
+Cancellation arriving during retirement does not erase completed output, while
+cleanup failures still produce a failure exit code.
+
+This is a write-only diagnostic schema. Serialization proves that the retained
+document was emitted; reader completeness, rendered fidelity and export parity
+require their separate acceptance checks.

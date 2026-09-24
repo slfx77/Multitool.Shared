@@ -25,7 +25,22 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: shared model package preparation
+## Current implementation: exact model JSON dump
+
+Shared `Core/Models/Inspection/Dump` is being implemented with a generated
+serialization contract, explicit exact-payload converters, bounded output and the
+existing read/memory lifetime. Private byte views and diagnostic expression views
+remain internal. AWE adopts it through `ModelDumpCommand` and `ModelWorkflow`.
+Original byte content, attribute stride padding, raw-native absence, source identity
+and typed diagnostic arguments are retained; hashes and localized display text do
+not replace original state. The CLI writes JSON only to stdout and failures to stderr.
+
+Files and focused tests are under active implementation; this is not a build or
+acceptance checkpoint. No new heavy process has started while memory remains below
+4 GiB. The package/AWE checks below remain pending at their exact recorded sources.
+All six milestones, original requirements and TB1–TB6 remain in scope.
+
+## Previous increment: shared model package preparation
 
 Shared **2aa1358** adds `Media.Blender/Operations/ModelPackageOperation` with
 immutable request/result types and invariant text formatting. It reuses the

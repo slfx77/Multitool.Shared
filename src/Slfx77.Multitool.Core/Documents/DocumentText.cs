@@ -49,6 +49,15 @@ public sealed class DocumentText
     /// <summary>Gets expression nodes including repeated nested occurrences, for bounded resolution and cache accounting.</summary>
     public int TextNodeCount => _nodes;
 
+    /// <summary>Identifies a retained resource expression without resolving its current catalog text.</summary>
+    internal bool IsResource => _resource;
+
+    /// <summary>Borrows the exact raw source text or invariant resource key for shared serialization.</summary>
+    internal string SourceValue => _value;
+
+    /// <summary>Borrows immutable retained arguments in source order without exposing a mutable array.</summary>
+    internal ReadOnlySpan<object?> SourceArguments => _arguments;
+
     /// <summary>Retains source text exactly, including whitespace, braces, and line endings.</summary>
     /// <param name="text">An immutable source string; an empty string is valid.</param>
     /// <returns>A value whose resolution is independent of language.</returns>

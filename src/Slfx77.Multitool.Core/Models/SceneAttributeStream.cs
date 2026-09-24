@@ -104,6 +104,8 @@ public sealed class SceneAttributeStream
     public int ByteStride { get; }
     /// <summary>The exact number of retained bytes, equal to count multiplied by stride.</summary>
     public int ByteLength => _data.Length;
+    /// <summary>Borrows every retained component and padding byte for bounded shared serialization.</summary>
+    internal ReadOnlySpan<byte> Content => _data;
     /// <summary>Whether integer values have normalized interpretation; the original integer bits remain unchanged.</summary>
     public bool Normalized { get; }
     /// <summary>The declared color space; unknown remains unknown even for a color-named attribute.</summary>

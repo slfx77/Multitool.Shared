@@ -81,6 +81,8 @@ public sealed class SceneNativeState
     public bool HasRawContent { get; }
     /// <summary>The exact number of retained raw bytes; inspect HasRawContent to distinguish absent from empty content.</summary>
     public int RawByteLength => _rawBytes.Length;
+    /// <summary>Borrows exact retained bytes; HasRawContent separately distinguishes absent from explicitly empty content.</summary>
+    internal ReadOnlySpan<byte> RawContent => _rawBytes;
 
     /// <summary>Returns independent raw bytes; mutations cannot change the document's retained source state.</summary>
     public byte[] CopyRawContent() => (byte[])_rawBytes.Clone();

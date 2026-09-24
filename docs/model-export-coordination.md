@@ -20,12 +20,13 @@ Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and
 Blender reuse their existing resolvers. Default inspection stays pixel-free.
 AWE **97d2193**, pinned to that exact source, adds the planned `mesh fidelity`
-command through the existing source/memory lifetime and report formatters. Core
-Release/122 cases and Media Release/16 cases pass. Blender compilation timed out
-at the default memory gate; its checks and AWE acceptance remain pending. This
-closes the implementation route for G6 resolution, not consumer or fidelity gates.
-No model file or Blender process is created by resolution. Current evidence and
-next checks are in WORKING-STATE.
+command through existing source/memory ownership and report formatters. Core/122,
+Media/16, Blender/100 and AWE/56 focused cases pass, as do AWE portable/Windows
+Release builds. Both compiled CLI formats resolve all 31 fixture rows without
+output. Blender tests run at **d141691**, whose runtime matches **7c8c00b**.
+This supplies G6's reusable resolution and AWE command; full writer, corpus and
+rendered gates remain open. No Blender process is started by resolution. Exact
+receipts, warnings and remaining work are in WORKING-STATE.
 
 Canonical Shared **ff3fd6c** adds static affine GLB helper lowering for G3.
 Original nodes retain mesh/joint/morph identity beneath appended TRS parents;

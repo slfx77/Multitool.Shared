@@ -25,50 +25,59 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active checkpoint: resolved writer fidelity
-
-Canonical Shared **7c8c00b** (implementation **6e8f88a**) adds
-`IModelFidelityResolver`, registry dispatch and opt-in
-`ModelInfoRequest.ResolveFidelity`. The existing inspection operation now resolves
-one writer through conversion preparation without writing output; default
-`mesh info` remains pixel-free and its schema is unchanged. GLB and Blender
-reuse their existing resolution implementations. Resolution preserves every
-planned feature identity and uses the existing source lifetime and memory gate.
+## Current verified increment: resolved writer fidelity
 
 AWE main **97d2193**, exact clean Shared pin **7c8c00b**, adds
 `mesh fidelity <input> --format glb|blend --source-meters-per-unit <factor>`.
-It retains source-root, OMT occurrence and explicit Granny animation choices,
-scale, complete text/JSON reports and existing exit conventions. Admission does
-not establish encoded-file, Blender round-trip or rendered parity. The actual
-reader-to-GLB path has a focused two-triangle ASE integration case.
+It retains source-root, OMT occurrence, explicit Granny animation choices, scale,
+complete text/JSON reports and existing exit conventions. It uses Shared's
+existing source lifetime, memory policy and formatters. Default `mesh info`
+remains pixel-free. Admission does not establish encoded-file, Blender round-trip
+or rendered parity.
 
-**Verified Shared:** Core Release and all **122** focused registry, inspection,
-conversion-lifetime and material-preparation cases pass. Media Release and all
-**16** focused GLB writer/resolution/material-preparation cases pass. None were
-skipped. Receipts: `ResolvedFidelityCoreBuild02`, `ResolvedFidelityCoreTests01`,
-`ResolvedFidelityMediaBuild01`, `ResolvedFidelityMediaTests01`, under
-`TestOutput/archive-waveform-20260914/`, all at **7c8c00b**. The first Core build
-failed on two test enum names; the test-only correction is **7c8c00b**. No new
-warnings were reported in the changed fidelity files; existing diagnostics remain.
+Canonical Shared **6e8f88a / 7c8c00b** adds `IModelFidelityResolver`, registry
+dispatch and opt-in `ModelInfoRequest.ResolveFidelity`. Both writer adapters
+reuse their existing resolvers. The registry rejects pending results and changed
+feature identities. Core also clears `CollectMaterialPreparation` CA1859.
+Shared **d141691** fixes a previously unrun material-test helper call and forwards
+test cancellation; runtime source is identical to AWE's **7c8c00b** pin.
 
-**Pending acceptance:** `ResolvedFidelityBlenderBuild01` timed out before
-compilation at the default 4 GiB admission gate (free memory subsequently measured
-2.48 GiB). Blender resolver/material-preparation checks, AWE portable build and
-16 new command/workflow cases, affected existing AWE cases and Windows GUI build
-remain unrun for this checkpoint. Next: resume those serial, isolated checks when
-the unchanged admission gate permits. No memory override or GUI launch occurred.
-The last verified AWE build and 204-case checkpoint remains **bee6a72 / 575891b**
-below; current AWE source is committed and reviewable, not claimed verified.
+**Validation:** all **294 focused cases pass, none skipped**: Core 122, Media 16,
+Blender 100 and AWE 56. This covers the new resolver, original-source ASE-to-GLB
+resolution, inspection defaults, report/CLI compatibility, cancellation/retirement
+and the previously pending material-preparation guards. No full-suite, corpus or
+interactive GUI claim is made. AWE portable Release passes with 41 warnings and
+zero errors; Windows x64 GUI Release passes with 13 warnings and zero errors.
+Changed fidelity files introduce no analyzer warnings. Existing diagnostics remain;
+Blender's build also records an unavailable NuGet vulnerability-service check.
 
-**Current files:** Shared Core Models/Export (`IModelFidelityResolver`,
-`ModelWriterRegistry`) and Models/Inspection (`ModelInfoRequest`,
-`ModelInfoOperation`, `ModelInfoDocument`); GLB/Blender writer adapters and focused
-tests. AWE `ModelWorkflow`, `ModelFidelityCommand`, command registration and
-focused tests. Runtime edits were made only in canonical Shared; no other
-consumer pin moved. All foundation jobs are terminal. All six milestones and
-TB1–TB6 remain active.
+The compiled AWE CLI independently succeeds for both `glb` and `blend` on the
+984-byte two-triangle ASE fixture: valid `multitool.mesh-info/1` JSON, exit zero,
+31 rows per writer and zero pending decisions. No model file is requested or
+written, and Blender is not launched. Main AWE and its submodule remain clean.
 
-## Last verified checkpoint: conversion reports and Granny inspection checks
+**Receipts** under `TestOutput/archive-waveform-20260914/`:
+- Shared **7c8c00b**: `ResolvedFidelityCoreBuild02`, `ResolvedFidelityCoreTests01`,
+  `ResolvedFidelityMediaBuild01`, `ResolvedFidelityMediaTests01`.
+- Shared **d141691**: `ResolvedFidelityBlenderBuild03`, `ResolvedFidelityBlenderTests01`.
+- AWE **97d2193 / 7c8c00b**: `ResolvedFidelityAweBuild01`,
+  `ResolvedFidelityAweTests01`, `ResolvedFidelityAweCli01`, `ResolvedFidelityAweGuiBuild01`.
+
+Earlier evidence is retained: Core Build01 found two invalid test enum names;
+Blender Build01 timed out at memory admission, and Build02 found the inaccessible
+fixture helper. Both test defects are corrected. All runs used the maintained
+coordinator, one isolated build node and the default 4 GiB floor; no overrides.
+
+**Files:** Shared Core Models/Export and Models/Inspection, both writer adapters
+and their tests; AWE `ModelWorkflow`, `ModelFidelityCommand`, command registration,
+focused tests and workflow documentation. Runtime edits are in canonical Shared,
+application edits in main AWE. No other consumer pin moved. All jobs are terminal.
+
+**Next work:** remaining model debug routes from design section 3.7 and AWE
+original-source/native integration; actual GUI/corpus/material/animation/rendered
+acceptance remains separate. All six milestones and TB1–TB6 stay in scope.
+
+## Previous verified checkpoint: conversion reports and Granny inspection checks
 
 AWE main **bee6a72**, exact clean Shared pin **575891b**, exposes `mesh convert
 --json` and `--report` through the existing Shared conversion operation and

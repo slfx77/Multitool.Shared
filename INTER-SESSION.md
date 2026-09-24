@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `97d2193`, exact clean Shared pin `7c8c00b`: resolved `mesh fidelity` implemented; Shared Core/122 and Media/16 cases pass. Blender build admission timed out at 4 GiB; Blender and current AWE validation pending. Last verified AWE `bee6a72 / 575891b`. No live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `97d2193`, exact clean Shared pin `7c8c00b`: `mesh fidelity` integrated; portable/Windows GUI Release and 56 focused AWE cases pass. Shared Core/122, Media/16 and Blender/100 pass; both compiled CLI formats resolve 31 rows. Corpus/rendered and wider migration gates remain open. No live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,28 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Shared API checkpoint:** canonical `7c8c00b` (implementation `6e8f88a`) adds
+- **Shared API:** `7c8c00b` (implementation `6e8f88a`) supplies
   `IModelFidelityResolver`, `ModelWriterRegistry.ResolveFidelity` and opt-in
   `ModelInfoRequest.ResolveFidelity`. The existing operation uses conversion
-  preparation for resolution, preserves source ownership and the memory gate,
-  and returns the existing schema. Default `mesh info` remains pixel-free.
-  GLB and Blender delegate their existing resolvers; no output is written and
-  Blender is not launched. This supplies G6's reusable resolution route.
-- **AWE checkpoint:** main `97d2193`, exact clean Shared pin `7c8c00b`, adds
-  `mesh fidelity` with explicit format/units, original-source selection, scale
-  and full text/JSON. Main source is committed and reviewable. No other consumer
-  pin moved. Admission is not encoded-file, Blender round-trip or rendered parity.
-- **Verified:** Shared Core Release/122 focused cases and Media Release/16 cases
-  pass, none skipped. `ResolvedFidelityBlenderBuild01` timed out before compilation
-  at the unchanged 4 GiB gate; free RAM then measured 2.48 GiB. Blender checks and
-  AWE portable/tests/Windows GUI acceptance at this checkpoint remain pending.
-  Last verified AWE remains `bee6a72 / 575891b`: 204/204 cases and both builds pass.
-- **Coordination:** Bethesda `9761c6b4` has been read. No Bethesda action or pin
-  change is requested; the additive capability is available when its own adoption
-  is ready. Foundation runtime files are committed in canonical Shared; no active
-  source claim remains. All jobs are terminal; no override, push, backup, new
-  checkout or GUI launch. Remaining M1–M6/TB1–TB6 and wider writer gates stay open.
-  Exact current files, receipts and next checks: [WORKING-STATE](WORKING-STATE.md).
+  preparation for resolution, retains source ownership/memory policy, and returns
+  the existing schema. Default `mesh info` stays pixel-free. GLB/Blender delegate
+  their existing resolvers. No output or Blender process is created. G6's shared
+  resolution route is available for Bethesda's deliberate adoption.
+- **AWE:** main `97d2193`, exact clean Shared pin `7c8c00b`, adds `mesh fidelity`
+  with explicit format/units, original-source selection, scale and full text/JSON.
+  Portable and Windows x64 Release pass; all 56 focused AWE cases pass. Actual
+  compiled CLI calls for GLB and Blender each resolve 31 fixture rows with valid
+  JSON, exit zero and no pending decisions.
+- **Shared checks:** Core/122, Media/16 and Blender/100 pass without skips, including
+  the pending material-preparation guards. Blender tests run at `d141691` (only
+  test/doc changes after the same `7c8c00b` runtime). Earlier memory-admission
+  failure and test-fixture corrections remain recorded. Default 4 GiB admission,
+  isolated one-node builds; no override. Existing diagnostics remain.
+- **Coordination:** Bethesda `9761c6b4` has been read and its work preserved. No
+  action or pin move is requested. Main AWE is current and clean; runtime edits
+  live in canonical Shared. No active file claim or live foundation job remains.
+  No push, backup, new checkout or GUI launch. Admission does not establish
+  encoded/readback/rendered parity. All M1–M6/TB1–TB6 and wider writer/native gates
+  remain open. Sources, receipts and next work: [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

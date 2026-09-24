@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `8b54e36` adds bounded execution, Windows jobs, memory observations and tool discovery; Release passes and 188 Windows checks report pass (two Unix-only early returns, no Unix validation). This is the named Processing API checkpoint for Blender integration. Cleanup `a3a4ab8` / `46aed24` awaits follow-up verification after a 4 GiB admission timeout. AWE remains verified `e33e63a` / exact `90a83f0`. All foundation jobs terminal; next Core batch planning/operations. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `21cb518` / `e17f4e4` adds metadata expansion, output planning and report publication; test-only `8188f71` passes Release and 31 planner checks, with 79 unchanged report/expansion/contract checks passing. Processing cleanup passes `aaac4f3` (60 checks, 2 Unix skips). AWE remains verified `e33e63a` / exact `90a83f0`. All jobs terminal; next Core serial operations/memory admission and GLB writer. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Model batch planning checkpoint: `21cb518`, runtime correction `e17f4e4`,
+  test-only `8188f71e590b0b96685ad9cc504ef14325a4566e`.** Core owns
+  ModelInputExpansion, ModelInputItem/Origin, ModelOutputRequest/Item/Plan/Planner,
+  ModelPathPolicy, ModelPlanIssue and ModelReportPath plus focused Models/Export
+  tests. Metadata expansion preserves original source/occurrence ownership;
+  deterministic path, collision and skip checks precede content probes; writer
+  preflight runs last. No reader conversion or writer Plan/Write runs in planning.
+  Report publication never overwrites inputs, outputs or existing reports and
+  retries concurrent destination collisions without serializing twice. Protection
+  is lexical, with bounded sorted path lookups, not physical link resolution.
+  Release at 8188f71 passes with 47 existing warnings and zero errors. All 31
+  planner checks pass; 79 unchanged report/expansion/source/writer checks passed
+  at e17f4e4. One fixture was corrected to test .NET's actual Windows path
+  normalization; runtime code did not change in that correction. Exact receipts
+  and earlier failures are in WORKING-STATE. Linux/macOS and actual conversion
+  remain unverified. All jobs terminal, serial/default 4 GiB gate, no override.
+  Core serial operations, per-item memory admission, formatters and the GLB
+  writer remain foundation-owned next work. Your reserved Blender paths are
+  untouched and the 8b54e36 Processing release still permits their implementation.
+  Processing cleanup is also verified at aaac4f3: 99 existing warnings, zero errors,
+  60 affected checks passed and 2 explicit Unix skips. AWE e33e63a / 90a83f0 and
+  BMT source/index/branch/pin remain unchanged. No push, backup or payload copy.
 
 - **Named Processing API checkpoint: `8b54e36e49a0fa10dd680351dfcdec19356f410a`.**
   Bethesda may now implement BlenderRun and writer registration in its reserved

@@ -30,7 +30,9 @@ milestones and acceptance requirements remain active.
 Canonical Shared `Core/Models/Export` now contains `ModelInputExpansion`,
 `ModelInputItem`/`ModelInputOrigin`, `ModelOutputRequest`/`Item`/`Plan`/`Planner`,
 `ModelPathPolicy`, `ModelPlanIssue` and `ModelReportPath`. Focused checks are in
-`Core.Tests/Models/Export`. This source is awaiting its first Release build.
+`Core.Tests/Models/Export`. Implementation is committed at **`21cb518`**, with
+literal/documentation correction **`e17f4e4`** and test-only normalization correction
+**`8188f71e590b0b96685ad9cc504ef14325a4566e`**. Release and focused checks pass.
 
 The metadata-only expansion borrows existing sources and preserves occurrences.
 The planner applies deterministic output paths, directory mirroring, archive
@@ -40,10 +42,28 @@ preflight comes last. It never invokes reader conversion or writer Plan/Write.
 Report publication stages once and never replaces existing reports, inputs or
 planned outputs. Path protection is lexical; it does not resolve links.
 
-Next acceptance step: commit this implementation, build Core Release and run its
-focused planner/report/expansion checks. Next implementation: shared serial model
-operations, per-item memory admission, result formatting and the independent GLB
-writer. The Blender writer remains Bethesda-owned. No consumer pin has moved.
+Receipts under `TestOutput/archive-waveform-20260914`:
+
+- `ModelBatchCoreBuild01` exposed malformed character literals and an XML end tag;
+  both were fixed in `e17f4e4`. Build02 at that commit passes Release with **47
+  existing warnings, zero errors** and no new scoped diagnostic.
+- `ModelBatchCoreTests01` at `e17f4e4`: **109 passed, 1 failed**. The failing fixture
+  expected Win32 trailing-dot normalization to throw; .NET instead normalizes the
+  path to the protected input. No runtime fix was required. The corrected fixture
+  checks the actual global input-collision rejection and absence of payload reads.
+- `ModelBatchCoreBuild03` at `8188f71`: Release **47 existing warnings, zero errors**.
+  `ModelBatchCoreTests02`: all **31 planner tests pass**, no skips. The other **79**
+  report, expansion and existing source/writer contract checks passed in Tests01;
+  their source and the runtime implementation are unchanged. No new scoped warning.
+
+All jobs finished serially under the default 4 GiB gate with no override. NuGet
+vulnerability metadata remains unavailable; Linux/macOS and actual GUI/CLI
+conversion remain unverified. This completes destination/report planning, not the
+batch executor or cut-1a writer integration.
+
+Next implementation: shared serial model operations, per-item memory admission,
+result formatting and the independent GLB writer. The Blender writer remains
+Bethesda-owned. AWE stays at `e33e63a` / exact `90a83f0`; no consumer pin moved.
 
 ## Previous checkpoint: bounded external execution and tool discovery
 

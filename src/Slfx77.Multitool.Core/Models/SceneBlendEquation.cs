@@ -62,9 +62,28 @@ public sealed record SceneBlendEquation
     /// <exception cref="InvalidDataException">The result is nonfinite or cannot be represented as a finite single.</exception>
     internal float EvaluateComponent(Vector4 source, Vector4 destination, int component)
     {
-        var sourceTerm = SceneBlendTerm.GetComponent(source, component) *
+        ReadOnlySpan<double> sourceValues = [source.X, source.Y, source.Z, source.W];
+        ReadOnlySpan<double> destinationValues = [destination.X, destination.Y, destination.Z, destination.W];
+        return SceneBlendTerm.ToSingle(EvaluateComponent(sourceValues, destinationValues, component));
+    }
+
+    /// <summary>Evaluates an equation while retaining double intermediates for later texture-layer scaling.</summary>
+    /// <param name="source">At least four validated finite source RGBA components.</param>
+    /// <param name="destination">At least four validated finite destination RGBA components.</param>
+    /// <param name="component">The zero-based RGBA component, from zero through three.</param>
+    /// <returns>The finite, optionally clamped output without single-precision rounding.</returns>
+    /// <exception cref="ArgumentException">Either input contains fewer than four components.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The component index is invalid.</exception>
+    /// <exception cref="InvalidDataException">The result is nonfinite or the operation is undefined.</exception>
+    internal double EvaluateComponent(ReadOnlySpan<double> source, ReadOnlySpan<double> destination, int component)
+    {
+        if ((uint)component >= 4) throw new ArgumentOutOfRangeException(nameof(component));
+        if (source.Length < 4) throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        if (destination.Length < 4)
+            throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
+        var sourceTerm = source[component] *
             SourceFactor.EvaluateComponent(source, destination, component);
-        var destinationTerm = SceneBlendTerm.GetComponent(destination, component) *
+        var destinationTerm = destination[component] *
             DestinationFactor.EvaluateComponent(source, destination, component);
         var result = Operation switch
         {
@@ -76,6 +95,6 @@ public sealed record SceneBlendEquation
             _ => throw new InvalidDataException("The blend operation is undefined.")
         };
         if (!double.IsFinite(result)) throw new InvalidDataException("The blend operation produced a nonfinite result.");
-        return SceneBlendTerm.ToSingle(Clamp ? Math.Clamp(result, 0, 1) : result);
+        return Clamp ? Math.Clamp(result, 0, 1) : result;
     }
 }

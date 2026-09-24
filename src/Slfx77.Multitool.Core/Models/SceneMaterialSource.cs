@@ -1,0 +1,160 @@
+using System.Collections.ObjectModel;
+using System.Numerics;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>Retains exact reader-declared material factors and ordered texture layers before portable lowering.</summary>
+/// <remarks>Absent optional values stay undeclared. Finite signed, HDR, and out-of-range factors remain
+/// unchanged; this storage contract does not normalize colors, derive roughness, multiply emission,
+/// infer a lighting model, or establish renderer support. Render state is retained separately by SceneMaterial.</remarks>
+public sealed class SceneMaterialSource
+{
+    /// <summary>The maximum number of source layer occurrences retained by one material.</summary>
+    public const int MaximumLayers = 256;
+
+    /// <summary>Snapshots a bounded ordered layer sequence and retains exact finite source factors.</summary>
+    /// <param name="baseColor">The source RGBA factor, without clamping or color-space conversion.</param>
+    /// <param name="unlit">The explicit source unlit declaration, independent of retained lighting inputs.</param>
+    /// <param name="lightingModel">The reader-declared lighting model, retained even when unlit.</param>
+    /// <param name="layers">Optional ordered layer occurrences; null supplies an empty layer list.</param>
+    /// <param name="ambientColor">Optional exact ambient RGB factor.</param>
+    /// <param name="specularColor">Optional exact specular RGB factor.</param>
+    /// <param name="glossiness">Optional source glossiness, without conversion to roughness.</param>
+    /// <param name="emissiveColor">Optional exact emission RGB factor, separate from its multiplier.</param>
+    /// <param name="emissiveMultiplier">Optional exact emission multiplier, not applied to the RGB factor.</param>
+    /// <param name="indexOfRefraction">Optional exact source index of refraction, without portable-domain restrictions.</param>
+    /// <param name="metallicFactor">Optional exact metalness factor.</param>
+    /// <param name="roughnessFactor">Optional exact roughness factor, independent of glossiness.</param>
+    /// <param name="specularFactor">Optional exact scalar specular factor, separate from its RGB factor.</param>
+    /// <param name="normalScale">Optional exact normal perturbation scale.</param>
+    /// <param name="occlusionStrength">Optional exact occlusion strength.</param>
+    /// <param name="normalGreen">Optional declared normal-channel convention and supporting evidence.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A numeric component is nonfinite, the lighting model
+    /// is undefined, or the layer count exceeds MaximumLayers.</exception>
+    /// <exception cref="ArgumentException">The layer sequence contains a null occurrence.</exception>
+    public SceneMaterialSource(Vector4 baseColor, bool unlit, SceneLightingModel lightingModel,
+        IEnumerable<SceneTextureLayer>? layers = null, Vector3? ambientColor = null,
+        Vector3? specularColor = null, float? glossiness = null, Vector3? emissiveColor = null,
+        float? emissiveMultiplier = null, float? indexOfRefraction = null, float? metallicFactor = null,
+        float? roughnessFactor = null, float? specularFactor = null, float? normalScale = null,
+        float? occlusionStrength = null, SceneNormalGreenConvention? normalGreen = null)
+    {
+        SceneBlendTerm.ValidateColor(baseColor, nameof(baseColor));
+        if (!Enum.IsDefined(lightingModel)) throw new ArgumentOutOfRangeException(nameof(lightingModel));
+        ValidateColor(ambientColor, nameof(ambientColor));
+        ValidateColor(specularColor, nameof(specularColor));
+        ValidateColor(emissiveColor, nameof(emissiveColor));
+        ValidateScalar(glossiness, nameof(glossiness));
+        ValidateScalar(emissiveMultiplier, nameof(emissiveMultiplier));
+        ValidateScalar(indexOfRefraction, nameof(indexOfRefraction));
+        ValidateScalar(metallicFactor, nameof(metallicFactor));
+        ValidateScalar(roughnessFactor, nameof(roughnessFactor));
+        ValidateScalar(specularFactor, nameof(specularFactor));
+        ValidateScalar(normalScale, nameof(normalScale));
+        ValidateScalar(occlusionStrength, nameof(occlusionStrength));
+        BaseColor = baseColor;
+        Unlit = unlit;
+        LightingModel = lightingModel;
+        Layers = CopyLayers(layers);
+        AmbientColor = ambientColor;
+        SpecularColor = specularColor;
+        Glossiness = glossiness;
+        EmissiveColor = emissiveColor;
+        EmissiveMultiplier = emissiveMultiplier;
+        IndexOfRefraction = indexOfRefraction;
+        MetallicFactor = metallicFactor;
+        RoughnessFactor = roughnessFactor;
+        SpecularFactor = specularFactor;
+        NormalScale = normalScale;
+        OcclusionStrength = occlusionStrength;
+        NormalGreen = normalGreen;
+    }
+
+    /// <summary>The exact source RGBA factor.</summary>
+    public Vector4 BaseColor { get; }
+
+    /// <summary>The explicit unlit declaration, which does not remove retained lighting inputs.</summary>
+    public bool Unlit { get; }
+
+    /// <summary>The explicit source lighting model, retained independently of scalar values.</summary>
+    public SceneLightingModel LightingModel { get; }
+
+    /// <summary>The owned ordered layer occurrences, including repeated roles and bindings.</summary>
+    public IReadOnlyList<SceneTextureLayer> Layers { get; }
+
+    /// <summary>The exact ambient RGB factor, or null when undeclared.</summary>
+    public Vector3? AmbientColor { get; }
+
+    /// <summary>The exact specular RGB factor, or null when undeclared.</summary>
+    public Vector3? SpecularColor { get; }
+
+    /// <summary>The exact source glossiness, independent of roughness, or null when undeclared.</summary>
+    public float? Glossiness { get; }
+
+    /// <summary>The exact emission RGB factor, without multiplication, or null when undeclared.</summary>
+    public Vector3? EmissiveColor { get; }
+
+    /// <summary>The exact separate emission multiplier, or null when undeclared.</summary>
+    public float? EmissiveMultiplier { get; }
+
+    /// <summary>The exact source index of refraction, or null when undeclared.</summary>
+    public float? IndexOfRefraction { get; }
+
+    /// <summary>The exact source metalness factor, or null when undeclared.</summary>
+    public float? MetallicFactor { get; }
+
+    /// <summary>The exact source roughness factor, or null when undeclared.</summary>
+    public float? RoughnessFactor { get; }
+
+    /// <summary>The exact scalar specular factor, or null when undeclared.</summary>
+    public float? SpecularFactor { get; }
+
+    /// <summary>The exact source normal perturbation scale, or null when undeclared.</summary>
+    public float? NormalScale { get; }
+
+    /// <summary>The exact source occlusion strength, or null when undeclared.</summary>
+    public float? OcclusionStrength { get; }
+
+    /// <summary>The declared normal green-channel interpretation, or null when undeclared.</summary>
+    public SceneNormalGreenConvention? NormalGreen { get; }
+
+    /// <summary>Rejects nonfinite declared RGB components without changing their magnitude or sign.</summary>
+    /// <param name="value">The optional source RGB factor.</param>
+    /// <param name="parameterName">The constructor parameter identified by a failure.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A declared component is nonfinite.</exception>
+    private static void ValidateColor(Vector3? value, string parameterName)
+    {
+        if (value is { } color &&
+            (!float.IsFinite(color.X) || !float.IsFinite(color.Y) || !float.IsFinite(color.Z)))
+            throw new ArgumentOutOfRangeException(parameterName, "Source color components must be finite.");
+    }
+
+    /// <summary>Rejects a nonfinite declared scalar without imposing a portable material range.</summary>
+    /// <param name="value">The optional source scalar.</param>
+    /// <param name="parameterName">The constructor parameter identified by a failure.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The declared scalar is nonfinite.</exception>
+    private static void ValidateScalar(float? value, string parameterName)
+    {
+        if (value is { } scalar && !float.IsFinite(scalar))
+            throw new ArgumentOutOfRangeException(parameterName, "Source material scalars must be finite.");
+    }
+
+    /// <summary>Copies layer occurrences in source order while bounding storage and enumeration.</summary>
+    /// <param name="layers">The optional source sequence, which is enumerated at most once.</param>
+    /// <returns>An immutable list holding at most MaximumLayers immutable layer descriptors.</returns>
+    /// <exception cref="ArgumentException">A layer occurrence is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The sequence supplies more than MaximumLayers occurrences.</exception>
+    private static ReadOnlyCollection<SceneTextureLayer> CopyLayers(IEnumerable<SceneTextureLayer>? layers)
+    {
+        var copy = new List<SceneTextureLayer>();
+        if (layers is null) return copy.AsReadOnly();
+        foreach (var layer in layers)
+        {
+            if (copy.Count == MaximumLayers)
+                throw new ArgumentOutOfRangeException(nameof(layers), "The source material has too many texture layers.");
+            if (layer is null) throw new ArgumentException("Source material layers cannot contain null entries.", nameof(layers));
+            copy.Add(layer);
+        }
+        return copy.AsReadOnly();
+    }
+}

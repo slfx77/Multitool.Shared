@@ -62,14 +62,33 @@ public sealed record SceneBlendTerm
     /// <exception cref="ArgumentOutOfRangeException">The component index is invalid.</exception>
     internal double EvaluateComponent(Vector4 source, Vector4 destination, int component)
     {
+        ReadOnlySpan<double> sourceValues = [source.X, source.Y, source.Z, source.W];
+        ReadOnlySpan<double> destinationValues = [destination.X, destination.Y, destination.Z, destination.W];
+        return EvaluateComponent(sourceValues, destinationValues, component);
+    }
+
+    /// <summary>Evaluates a factor without rounding an earlier texture-layer stage to single precision.</summary>
+    /// <param name="source">At least four validated finite source RGBA components.</param>
+    /// <param name="destination">At least four validated finite destination RGBA components.</param>
+    /// <param name="component">The zero-based RGBA component, from zero through three.</param>
+    /// <returns>The unrounded affine factor, which may exceed the single-precision range.</returns>
+    /// <exception cref="ArgumentException">Either input contains fewer than four components.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The component index is invalid.</exception>
+    /// <exception cref="InvalidDataException">The input selector is undefined.</exception>
+    internal double EvaluateComponent(ReadOnlySpan<double> source, ReadOnlySpan<double> destination, int component)
+    {
+        if ((uint)component >= 4) throw new ArgumentOutOfRangeException(nameof(component));
+        if (source.Length < 4) throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        if (destination.Length < 4)
+            throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
         double input = Input switch
         {
             SceneBlendInput.Zero => 0,
-            SceneBlendInput.SourceColor => GetComponent(source, component),
-            SceneBlendInput.DestinationColor => GetComponent(destination, component),
-            SceneBlendInput.SourceAlpha => source.W,
-            SceneBlendInput.DestinationAlpha => destination.W,
-            SceneBlendInput.SourceAlphaSaturate => component == 3 ? 1 : Math.Min(source.W, 1.0 - destination.W),
+            SceneBlendInput.SourceColor => source[component],
+            SceneBlendInput.DestinationColor => destination[component],
+            SceneBlendInput.SourceAlpha => source[3],
+            SceneBlendInput.DestinationAlpha => destination[3],
+            SceneBlendInput.SourceAlphaSaturate => component == 3 ? 1 : Math.Min(source[3], 1.0 - destination[3]),
             _ => throw new InvalidDataException("The blend input is undefined.")
         };
         return GetComponent(Constant, component) + GetComponent(Scale, component) * input;

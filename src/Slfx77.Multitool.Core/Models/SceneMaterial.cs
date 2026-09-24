@@ -45,6 +45,36 @@ public sealed class SceneMaterial
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 
+    /// <summary>Optional exact source scalar values and ordered layers from which Shared derives portable fields.</summary>
+    /// <remarks>Legacy adapters may supply both forms; structural validation checks their agreement.
+    /// Current renderers and exporters reject source materials until explicit writer lowering.</remarks>
+    public SceneMaterialSource? Source { get; init; }
+
+    /// <summary>The source layer sequence, or no layers for an existing portable material.</summary>
+    public IReadOnlyList<SceneTextureLayer> Layers => Source?.Layers ?? Array.Empty<SceneTextureLayer>();
+
+    /// <summary>Original glossiness, independent of the derived portable roughness factor.</summary>
+    public float? Glossiness => Source?.Glossiness;
+
+    /// <summary>Original linear specular color, independent of its portable factor.</summary>
+    public Vector3? SpecularColor => Source?.SpecularColor;
+
+    /// <summary>The source normal-map green convention and supporting evidence, without changing pixels.</summary>
+    public SceneNormalGreenConvention? NormalGreen => Source?.NormalGreen;
+
+    /// <summary>Creates one material through Shared's deterministic source-to-summary implementation.</summary>
+    /// <param name="name">The source label, independent of material identity.</param>
+    /// <param name="source">Owned exact scalar values and layer programs; never modified.</param>
+    /// <param name="renderState">Optional exact blend, test and raster state.</param>
+    /// <param name="extrasJson">Optional object-shaped source metadata.</param>
+    /// <returns>A material retaining the source and derived fields; derivation issues are available through <see cref="SceneMaterialSummary.Derive"/>.</returns>
+    /// <exception cref="ArgumentNullException">The label or source is null.</exception>
+    /// <exception cref="ArgumentException">Metadata is not an object.</exception>
+    /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
+    public static SceneMaterial FromSource(string name, SceneMaterialSource source,
+        SceneRenderState? renderState = null, string? extrasJson = null) =>
+        SceneMaterialSummary.Derive(name, source, renderState, extrasJson).Material;
+
     /// <summary>Optional exact source render state, independent of the existing portable material fields.</summary>
     /// <remarks>Structural validation retains this state; legacy validation rejects it until an explicit
     /// material-summary/lowering step establishes consumer support. No native property kind is interpreted here.</remarks>

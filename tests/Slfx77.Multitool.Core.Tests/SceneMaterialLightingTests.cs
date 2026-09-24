@@ -48,7 +48,7 @@ public sealed class SceneMaterialLightingTests
     /// <param name="value">An unsupported numeric policy.</param>
     [Theory]
     [InlineData(-1)]
-    [InlineData(2)]
+    [InlineData(4)]
     [InlineData(int.MaxValue)]
     public void UndefinedLightingModelsAreRejected(int value)
     {
@@ -56,6 +56,18 @@ public sealed class SceneMaterialLightingTests
             { LightingModel = (SceneLightingModel)value };
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Document(material),
             TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Source specular lighting is structurally representable but cannot silently enter an existing renderer.</summary>
+    /// <param name="model">A source lighting response without an admitted legacy implementation.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Phong)]
+    [InlineData(SceneLightingModel.BlinnPhong)]
+    public void SourceLightingModelsRequireExplicitLowering(SceneLightingModel model)
+    {
+        var document = Document(new SceneMaterial("source", Vector4.One, unlit: false) { LightingModel = model });
+        SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
+        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Every emission component is checked for the finite unit range defined by core glTF.</summary>

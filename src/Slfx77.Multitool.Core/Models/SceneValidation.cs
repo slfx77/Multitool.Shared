@@ -162,10 +162,25 @@ public static class SceneValidation
             cancellationToken.ThrowIfCancellationRequested();
             if (requireLegacyInterpretation && material.RenderState is not null)
                 Fail("Source render state requires explicit lowering before legacy material consumption.");
+            if (requireLegacyInterpretation && material.Source is not null)
+                Fail("Source material values and layers require explicit lowering before legacy material consumption.");
+            if (material.Source is { } source)
+            {
+                var summary = SceneMaterialSummary.Derive(material.Name, source, material.RenderState, material.ExtrasJson);
+                if (!SceneMaterialSummary.Matches(material, summary.Material))
+                    Fail("Portable material fields must agree with the shared derivation of their source values and layers.");
+                foreach (var layer in source.Layers)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    RequireBinding(document, layer.Binding, "source material layer");
+                }
+            }
             if (!(requireLegacyInterpretation ? IsUnitColor(material.BaseColor) : IsFinite(material.BaseColor)) || !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
+            if (requireLegacyInterpretation && material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
+                Fail("Source specular lighting models require explicit lowering before legacy consumption.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
             if (requireLegacyInterpretation && material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                   material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
@@ -229,6 +244,11 @@ public static class SceneValidation
             RequireTextureCoordinates(primitive, source.SpecularColorTexture);
             RequireTextureCoordinates(primitive, source.OcclusionTexture);
             RequireTextureCoordinates(primitive, source.EmissiveTexture);
+            foreach (var layer in source.Layers)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RequireTextureCoordinates(primitive, layer.Binding);
+            }
         }
         if (!Enum.IsDefined(primitive.NormalMode)) Fail("Unknown scene normal mode.");
         if (!Enum.IsDefined(primitive.ColorEncoding)) Fail("Unknown vertex color encoding.");

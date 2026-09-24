@@ -18,6 +18,8 @@ public sealed class SceneSourceAdmissionTests
     [InlineData("collision-node")]
     [InlineData("joint-local")]
     [InlineData("authored-weights")]
+    [InlineData("material-source")]
+    [InlineData("source-lighting")]
     public void LegacyWritersRejectSourceBehaviorBeforePreparingOutput(string feature)
     {
         var document = Source(feature);
@@ -32,7 +34,8 @@ public sealed class SceneSourceAdmissionTests
             SceneGltfBuilder.Build(document, GltfExportIntent.InterchangeWithMatrixSidecar, cancellation));
         Assert.Throws<InvalidDataException>(() => SceneAdditiveInterchange.Prepare(document, cancellation));
 
-        Assert.Equal(SceneAlphaMode.Additive, Assert.Single(document.Materials).AlphaMode);
+        Assert.Equal(feature == "material-source" ? SceneAlphaMode.Opaque : SceneAlphaMode.Additive,
+            Assert.Single(document.Materials).AlphaMode);
         Assert.Equal(TriangleIndices, document.Meshes[0].Primitives[0].Indices);
         SceneValidation.ValidateStructure(document, cancellation);
     }
@@ -44,8 +47,11 @@ public sealed class SceneSourceAdmissionTests
     private static ModelDocument Source(string feature)
     {
         var skinned = feature is "joint-local" or "authored-weights";
-        var material = new SceneMaterial("surface", Vector4.One, alphaMode: SceneAlphaMode.Additive)
+        var material = feature == "material-source"
+            ? SceneMaterial.FromSource("surface", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))
+            : new SceneMaterial("surface", Vector4.One, alphaMode: SceneAlphaMode.Additive)
         {
+            LightingModel = feature == "source-lighting" ? SceneLightingModel.Phong : SceneLightingModel.Lambert,
             RenderState = feature == "render-state"
                 ? new SceneRenderState(depth: new SceneDepthState(test: false, write: true, SceneCompareFunction.Always))
                 : null
@@ -71,7 +77,8 @@ public sealed class SceneSourceAdmissionTests
         var layers = feature == "layer-set"
             ? new[] { new SceneLayerSet("hidden", "Hidden alternative", [0], false, "fixture.hidden") }
             : [];
-        if (feature is not ("render-state" or "layer-set" or "collision-node" or "joint-local" or "authored-weights"))
+        if (feature is not ("render-state" or "layer-set" or "collision-node" or "joint-local" or "authored-weights" or
+            "material-source" or "source-lighting"))
             throw new ArgumentOutOfRangeException(nameof(feature));
         return new ModelDocument("fixture", "source admission",
             [new SceneDefinition("scene", skinned ? [0, 1] : [0])],

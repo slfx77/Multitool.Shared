@@ -74,6 +74,16 @@ acceptance; remaining `mesh dump`/`mesh package` routes and later census work;
 GUI/corpus/platform/release gates and every outstanding M1–M6/TB1–TB6 requirement.
 These diagnostics do not complete AWE migration.
 
+**Next concrete runtime slice:** Granny 2 conversion currently records an
+unsupported authored texture in `Gr2ModelBuilder.TextureIndex` but allows a null
+texture slot to become a plain white material. Carry that unresolved source
+requirement through `Gr2PreparedModel.SourceMaterials` into conversion/native
+admission, preserving successful companion/codec precedence and retained source
+identity. `NativeSceneMaterialAdmission` also needs to honor selected materials'
+`RequiredPreparation`. Existing encoding-3 fixtures and recorded biologist white
+surfaces cover the defect. This fixes truthful preparation/admission; actual
+encoding-3 decoding and textured rendered parity remain separate required work.
+
 ## Previous verified increment: resolved writer fidelity
 
 AWE main **97d2193**, exact clean Shared pin **7c8c00b**, adds

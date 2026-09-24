@@ -25,14 +25,42 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current source: exact render state and source presentation
+## Current source: exact material layers and shared summary
+
+Canonical Shared `main` contains material implementation **`2d37b74`** and the
+test-only analyzer cleanup **`83ea2f005840a18ce1b8034e51590d70edd19770`**.
+`SceneMaterialSource`, `SceneTextureLayer` and channel swizzles retain exact factors,
+ordered layer equations, glossiness, emission and normal-green provenance.
+`SceneMaterial.FromSource` uses one shared `SceneMaterialSummary` derivation;
+structural validation rejects conflicting ordinary fields and checks every source
+binding. Unsupported stacks, channels, lighting responses and alpha combinations
+remain explicit limitations. Legacy exporters reject these source declarations
+until a writer performs explicit lowering; no new renderer fidelity is claimed.
+
+At exact `83ea2f0`, Release Core and Media builds pass with **47 and 71 warnings**,
+respectively, and **zero errors**. No new scoped diagnostic remains. **218 Core**
+and **99 Media** checks pass with no failures or skips. They cover source ownership,
+layer algebra, summary agreement, malformed bindings, legacy source rejection and
+existing material/additive exports. Receipts under
+`TestOutput/archive-waveform-20260914`: `SourceMaterialCoreBuild02`,
+`SourceMaterialCoreTests01`, `SourceMaterialMediaBuild01`, `SourceMaterialMediaTests01`.
+The earlier `SourceMaterialCoreBuild01` at `2d37b74` had one test-array warning,
+fixed by `83ea2f0`. All jobs are terminal; default 4 GiB admission was retained.
+
+AWE remains at verified **`e33e63a` / `90a83f0`**. No application pin moved.
+Next cut-1a implementation is the source/writer contracts, shared plans and operations,
+and Processing extraction needed by the independent writers. Their integration and
+owner-run fidelity gates remain open. Animation/timing and palettes stay in later cuts.
+
+## Previous checkpoint: exact render state and source presentation
 
 Canonical Shared `main` has committed render-state implementation **`b191c63`**.
 `SceneMaterial.RenderState` retains independent blend equations, alpha testing,
 depth/stencil state, culling, draw order, vertex-color interpretation and view-angle
 opacity. Signed/HDR inputs and disabled declarations remain intact. Structural
 validation accepts them; legacy pose/export paths reject unlowered render state.
-Portable material-summary derivation and rendering integration remain unfinished.
+Material-summary derivation is implemented above; writer lowering and rendering
+integration remain unfinished.
 
 Under `TestOutput/archive-waveform-20260914`, `SourceRenderStateCoreBuild01`
 passes Release with 47 warnings and zero errors; `SourceRenderStateCoreTests01`
@@ -75,8 +103,8 @@ All jobs are terminal and retained default 4 GiB admission. No application pin m
 All unlowered behavior-bearing source forms remain rejected by legacy consumers.
 Reader mappings, general billboard conversion and rendering parity are outstanding.
 AWE remains on the verified checkpoint below; Bethesda owns its application adoption.
-Next cut-1a work is source material layers and portable-summary derivation, then
-source/writer/operation contracts and Processing. Timing/curve and palette additions
+The material work above closes the next source-contract slice. Source/writer/operation
+contracts and Processing remain. Timing/curve and palette additions
 remain assigned to the later animation and classic-format cuts in the approved design.
 
 ## Latest verified AWE adoption: polygon topology, attributes and source textures
@@ -132,8 +160,9 @@ is LegacyModelDocument. AWE and its submodule are clean. All jobs are terminal;
 all builds/tests/probes retained default 4 GiB admission. Prior denied-admission
 receipts remain historical evidence rather than current blockers.
 
-Remaining row-3 work includes render/material state, node/layer/skin/timing and
-palette vocabulary, source/writer contracts, and associated admission/lowering.
+Render/material state and node/layer/skin vocabulary are now implemented above.
+Source/writer contracts and associated admission/lowering remain, with timing and
+palette vocabulary assigned to later cuts.
 The Processing extraction, GLB and Blender writers and owner-run fidelity gates
 remain outstanding. Neither this contract slice nor a successful build completes
 an application migration or release gate.

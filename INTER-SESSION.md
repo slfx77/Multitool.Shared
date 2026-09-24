@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared main `3586348` contains exact source render state (`b191c63`, 172 focused checks) plus node/billboard, layer-set and skin-source modes (`aa35e1e`, 110 Core checks). Core/Media Release pass; 36 Media checks pass at `3586348`. AWE main remains clean at verified `e33e63a` / exact `90a83f0`, with its prior Release GUI and 8 actual Archive checks. All jobs terminal; default 4 GiB admission. Remaining source-material summary, writer contracts and Processing stay open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared main `83ea2f0` contains exact source material layers and one shared summary derivation (`2d37b74` implementation). Release Core/Media pass with 47/71 warnings, zero errors; 218 Core and 99 Media checks pass. AWE remains at verified `e33e63a` / exact `90a83f0`. All jobs terminal; default 4 GiB admission. Source/writer/operation contracts and Processing remain the next cut-1a work. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,21 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Source material checkpoint: `2d37b74`, test-only cleanup `83ea2f0`.** Canonical
+  Shared now owns SceneMaterialSource, ordered SceneTextureLayer/swizzle programs,
+  exact glossiness/specular/emission/normal-green metadata and shared material/alpha
+  summary derivation. SceneMaterial.FromSource uses that one implementation;
+  structural validation checks summary agreement and every source binding.
+  Unsupported stacks, channel mappings and lighting/alpha responses remain explicit
+  limitations, and legacy exporters reject unlowered source material. At `83ea2f0`,
+  Release Core/Media pass (47/71 warnings, zero errors, no new scoped diagnostic),
+  with 218 Core and 99 Media checks passing, no failures or skips. All jobs terminal
+  under default 4 GiB admission. AWE stays at verified e33e63a / 90a83f0; BMT source,
+  branch, index, pin and reserved Blender paths remain untouched. Current files and
+  exact receipts are in WORKING-STATE. Source/writer/operation contracts and
+  Processing remain the next cut-1a implementation: this is not yet the complete
+  API checkpoint needed for Blender. No reader or rendering fidelity is claimed.
 
 - **Exact source render state checkpoint: `b191c63`.** SceneRenderState,
   blend algebra, independent alpha/depth/stencil state, culling, draw order,

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `ff3fd6c`: G3 static affine GLB helper lowering implemented, not built/tested. Earlier report streams, reader fixes and Blender projection also await execution. AWE remains clean `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `ff3fd6c`: static affine GLB, earlier report streams, reader fixes and Blender projection await execution. AWE main checkout clean `4c3f1ce`, exact pin `71ad042`: visibility and bounded floor rules extracted; direct whole-level composition and Levels/Granny2 acceptance remain open. No heavy job or override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,19 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE level placement source checkpoint: main checkout `4c3f1ce`, exact pin `71ad042`.**
+  LevelAssembler reuses LevelEntityVisibility and LevelFloorQuery; original copies
+  are removed. Story/spawn precedence, raw geometry, collision floors, polygon fans
+  and one-unit height cutoff survive. Floor preparation is bounded to four Mi
+  triangles and checks source/operation cancellation, including cached queries;
+  canceled or over-budget work publishes no cache. Nine synthetic cases are written,
+  not run. Source/API and scoped whitespace checks pass. Direct whole-level Shared
+  composition, sky/entities and per-instance animation remain open; no duplicate
+  EntityPlacer is planned. WORKING-STATE names files, bounds and combined acceptance.
+  AWE is committed and clean; Shared runtime/API and both application pins remain
+  unchanged. Free RAM is 2.79 GiB, no heavy job, admission retry or override. Your
+  source/index/branch/pin and handoff edits are untouched; no peer action is needed.
 
 - **G3 static affine source checkpoint: canonical Shared `ff3fd6c`.**
   Foundation integrated ModelGltfAffineFactorization/Node/Lowering/Measurement

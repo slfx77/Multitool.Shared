@@ -25,6 +25,35 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Active AWE checkpoint: reusable level placement rules
+
+Main checkout **4c3f1ce**, exact Shared pin **71ad042**, is committed and clean.
+`LevelAssembler` now uses `LevelEntityVisibility` and `LevelFloorQuery`; the old
+copies are removed. Spawn/story precedence, original property spellings, raw
+engine coordinates, collision geometry, polygon fans and the one-unit floor
+cutoff remain. The floor cache now observes both cancellation lifetimes on cached
+queries and rejects more than four Mi triangles instead of growing indefinitely.
+Completed data owns its positions; canceled or over-budget preparation never
+publishes a partial cache. The existing partial-I/O behavior remains explicit.
+
+Nine focused synthetic cases cover the floor rules, source retirement, both
+cancellation lifetimes and budget rejection. Source/API and scoped whitespace
+checks pass; **builds and tests have not run**. The numeric cache capacity ceiling
+is 144 MiB, with up to 216 MiB during array growth, excluding the source, parsed
+shape and collection overhead. Observed free RAM is 2.79 GiB; no admission retry,
+override, build, test or app was started.
+
+This extracts application-owned game rules for reuse; **direct whole-level
+Shared scene composition is unfinished**. Sky, placed templates, per-instance
+animation and game material behavior still need integration. Do not introduce a
+second EntityPlacer or describe the extraction as completed level migration.
+
+Next acceptance: include `LevelFloorQueryTests` and unchanged `LevelAssemblyTests`
+in the pending current-source AWE build/test pass below, alongside Levels prop and
+Granny 2 coverage. The Shared report-stream, affine and Blender execution backlog
+remains first in the serial queue when the default 4 GiB floor admits it. Consumer
+pins and the peer Bethesda checkout remain unchanged.
+
 ## Shared source checkpoint: static affine GLB transforms
 
 Canonical Shared **ff3fd6c** adds static affine lowering. **Source and

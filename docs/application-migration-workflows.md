@@ -15,6 +15,15 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Active AWE whole-level preparation:** main-folder source `4c3f1ce`, exact
+Shared pin `71ad042`. Existing assembly now reuses extracted entity visibility and
+bounded raw-floor queries; duplicate rules were removed. Nine synthetic cases
+cover floor semantics, borrowed-source retirement, cancellation and cache limits,
+but are not executed. Direct whole-level Shared composition, sky/entities and
+per-instance animation remain unfinished. This checkpoint and earlier Levels prop
+and Granny 2 source still require the combined current-source acceptance pass.
+See WORKING-STATE for current files, bounds and the serial validation backlog.
+
 **Current AWE Levels prop integration:** main-folder source `89d28a9`,
 over `ba2abd6`, exact Shared pin `71ad042` unchanged. Catalog rows now retain full
 OMT directory ordinals, distinguishing duplicate IDs/names after sorting. Levels

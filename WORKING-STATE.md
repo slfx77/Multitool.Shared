@@ -25,6 +25,43 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Shared source checkpoint: detailed JSON report streams
+
+Canonical Shared **1ee0d63**, over **2b4a22e**, implements the remaining G6 stream
+API. This is **source-complete for the API, not built, tested or consumer-adopted**.
+AWE remains at **89d28a9** / exact Shared **71ad042**; peer source and pins are
+unchanged. Free RAM stayed between 2.67 and 2.84 GiB during this work, so no build,
+test, app or admission retry started. Scoped Git whitespace checks passed.
+
+- `ModelConvertRequest.ReportStream` is an optional caller-owned destination.
+  Existing calls retain their defaults. A stream can coexist with a report file;
+  the operation neither seeks, truncates nor closes it. Callers keep exclusive
+  write access through execution and report retirement.
+- `ModelConvertOperation` invokes one serial conversion loop and streams each
+  item's detailed evidence before starting the next item. Both destinations use
+  `ModelConvertReportWriter` and the unchanged version-one JSON schema. Detailed
+  rows are not accumulated across items or exposed through a duplicate formatter.
+- `ModelConvertReportSink` isolates each destination's initialization, write,
+  completion and cleanup failures. Read-only/failed streams do not stop models or
+  a healthy file report. Report-file planning errors retain existing global error
+  behavior; later file publication failures can still reach a healthy stream.
+  Reports finalize independently of item cancellation, retaining committed outputs.
+- `ModelConvertReportWriter` releases its buffer if header construction fails.
+  Faulted disposal discards pending bytes instead of retrying a broken stream or
+  writing a success footer. Partial external JSON is possible after a failure;
+  `ModelConvertResult.ReportFailure` and its exit policy remain authoritative.
+  A file already published cannot include a later external-stream failure.
+- Six new operation tests cover progressive output, dual-report equivalence,
+  independent failures, cancellation and read-only ownership. A header-flush test
+  and stronger faulted-disposal assertion cover writer cleanup. **None has run.**
+
+**Next acceptance:** `ReportStreamCoreBuild01` / `ReportStreamCoreTests01` using
+BuildCore/TestCore in the existing `run-main-check.ps1`, with ModelConvertOperation,
+ModelConvertReportStream, ModelConvertReportWriter and ModelReportPath classes.
+Then execute the pending Media, Blender and AWE gates below, serially under the
+default 4 GiB floor. Actual CLI stdout integration, correct separation of progress
+messages from JSON, and published-binary checks still require consumer adoption.
+
 ## Shared source checkpoint: reader export integration
 
 The September 24 GLB follow-up ends at source **d871120** and is **implemented
@@ -66,8 +103,9 @@ with exact pin **71ad042**. No other application's checkout or pin was changed.
 **Remaining findings:** G3 needs standards-valid static transform lowering and
 independent world/skin reconstruction evidence; a raw sheared node matrix or an
 identity fallback would not preserve accepted interchange behavior. G4's color
-range/corpus finding is still pending. G6's streamed detailed JSON output API is
-still outstanding. DDX block-only relayout during Inspection is consistent with
+range/corpus finding is still pending. G6's stream API is now implemented at the
+checkpoint above; consumer adoption and execution evidence remain outstanding.
+DDX block-only relayout during Inspection is consistent with
 the existing no-pixel-decode contract only when bounded source layout/equivalence
 checks and provenance are preserved; no decoder or source recovery is executed
 by the GLB planning method itself. Reader and writer coverage gates stay separate;

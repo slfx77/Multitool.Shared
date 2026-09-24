@@ -16,6 +16,16 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 ## Current AWE integration
 
+Canonical Shared **1ee0d63** adds an optional borrowed `ModelConvertRequest.ReportStream`
+for detailed JSON output using the same serial operation and version-one report writer
+as file reports. Both destinations can coexist and fail independently while model
+outputs remain committed. The operation leaves the external stream open, finalizes
+partial batch accounting after item cancellation, and retains only compact per-item
+results. This is an API source checkpoint; tests, CLI stdout adoption and consumer
+pins are unchanged. The public GLB `ResolvePlan` checkpoint is **e523397**; unlike
+metadata-only inspection, resolution performs admitted pixel preparation. Current
+acceptance work and remaining transform gaps are in WORKING-STATE.
+
 Shared `763e299` adds native conversion options and compact billboard/normal
 provenance carriers. AWE `bc128fd` pins that implementation and connects Models
 source conversion to the existing export job owner and the same Shared operation

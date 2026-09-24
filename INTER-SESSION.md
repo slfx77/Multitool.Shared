@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared source `d871120`: G1 recovery images, G2 color reporting, G5 specular-channel packing and G6 public GLB resolver implemented, not yet built/tested; Blender projection `d29887c` plus fixture repair `b2fa028` also awaits checks. AWE remains `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `1ee0d63`: G6 detailed report streams implemented, not built/tested. Prior GLB reader fixes `d871120` and Blender projection also await execution. AWE remains `89d28a9`, exact pin `71ad042`; Levels/final Granny2 acceptance pending. No heavy job or override; full migration remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **G6 detailed stream API source checkpoint: canonical Shared `1ee0d63`.**
+  ModelConvertRequest accepts optional reportStream; the caller owns it, and an
+  existing report file can coexist. Both use the existing version-one detailed
+  JSON writer within one serial conversion loop. ModelConvertReportSink isolates
+  failures; no successful model output is rolled back, no conversion is repeated,
+  and partial batch accounting survives item cancellation. Header initialization
+  and faulted disposal now release JSON buffers without retrying a failed stream.
+  The returned ReportFailure covers late failures that an earlier published file
+  cannot predict. Your mesh convert --json adapter can use this after deliberate
+  adoption; progress/logging must use another destination. The public GLB resolver
+  remains e523397. Six new operation tests plus header/cleanup coverage are written,
+  not executed. Scoped whitespace checks pass; builds, tests and actual CLI use
+  remain pending at the default 4 GiB gate (2.67-2.84 GiB observed). No admission
+  retry, override, process launch or AWE/BMT source/index/branch/pin change.
+  WORKING-STATE records exact files and next checks; this is not a passed gate.
 
 - **GLB reader-integration source checkpoint: canonical Shared `d871120`.**
   G1 `7d057f9` selects explicit recovery PNG/DDS/TGA when original container

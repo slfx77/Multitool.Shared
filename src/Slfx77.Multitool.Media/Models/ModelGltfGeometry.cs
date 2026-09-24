@@ -367,8 +367,8 @@ internal static class ModelGltfGeometry
             rows.Add(new(target, "geometry/source-purpose", ModelFidelityOutcome.Dropped, "geometry.source-purpose-omitted",
                 "The source geometry purpose is omitted; no collision, shadow, occlusion, helper, or no-draw behavior is implemented by the strict render primitive. Writer admission must account for the original purpose."));
         if (source.NormalProvenance is not null)
-            rows.Add(new(target, "geometry/source-normal-provenance", ModelFidelityOutcome.Dropped, "geometry.normal-provenance-omitted",
-                "The authored or derived normal provenance and derivation rule declaration are omitted from the strict primitive; conversion evidence separately describes the actual retained normals."));
+            rows.Add(new(target, "geometry/source-normal-provenance", ModelFidelityOutcome.Metadata, "geometry.normal-provenance-retained",
+                "The exact authored or derived normal provenance and smoothing recipe are retained in the source-indexed multitoolFidelity carrier. Conversion evidence separately describes the retained normal vectors."));
         if (source.ExtrasJson is not null)
             rows.Add(new(target, "geometry/source-extras", ModelFidelityOutcome.Dropped, "geometry.arbitrary-extras-omitted",
                 "Arbitrary source extras are not copied into strict GLB geometry and are not treated as implementation of their possible semantics."));

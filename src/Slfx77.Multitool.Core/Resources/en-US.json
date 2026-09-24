@@ -219,5 +219,9 @@
   "Layers.ShowAll": "Show all",
   "Layers.HideAll": "Hide all",
   "Layers.Count": "{0:N0} of {1:N0} layers selected",
-  "Layers.Empty": "No layers in this source."
+  "Layers.Empty": "No layers in this source.",
+  "ModelConversion.Format": "Output format",
+  "ModelConversion.Scale": "Output scale",
+  "ModelConversion.ScaleHelp": "Multiplier applied after source coordinates are converted to meters.",
+  "ModelConversion.Overwrite": "Replace existing outputs"
 }

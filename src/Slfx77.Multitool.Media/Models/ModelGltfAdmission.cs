@@ -106,7 +106,7 @@ internal static class ModelGltfAdmission
             if (node.Billboard is not null || node.Presentation is { IsSky: true } ||
                 node.Presentation?.Billboard is not (null or SceneBillboardMode.None))
                 yield return new(new(SceneElementKind.Node, index), "presentation/static", ModelFidelityOutcome.Degraded,
-                    "presentation.static-source-pose", "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation.");
+                    "presentation.static-source-pose", "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation. Declared billboard state is retained separately in multitoolBillboard without claiming dynamic behavior.");
             if (node.Presentation?.Flipbook is not null)
             {
                 const string reason = "Flipbook visibility needs animation-pointer/visibility integration before model GLB export.";

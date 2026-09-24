@@ -104,6 +104,8 @@ internal static class ModelGltfCarriers
             ["multitoolRenderState"] = RenderStates(source, rows, cancellationToken),
             ["multitoolFidelity"] = Fidelity(source, rows, cancellationToken)
         };
+        if (Billboards(source, cancellationToken) is { } billboards)
+            extras["multitoolBillboard"] = billboards;
         if (source.SourceProvenance is { } provenance)
             extras["multitoolSource"] = new JsonObject
             {
@@ -145,6 +147,8 @@ internal static class ModelGltfCarriers
             ReserveText(ref reserved, row.Description);
             ReserveText(ref reserved, row.Bounds?.Domain);
             ReserveText(ref reserved, row.Bounds?.Unit);
+            if (NormalProvenance(source, row) is { } normals)
+                ReserveText(ref reserved, normals.RuleId);
             if (row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
                 degradedMaterials.Add(row.Target.Index!.Value) && source.Materials[row.Target.Index.Value].RenderState is { } state)
             {
@@ -152,6 +156,12 @@ internal static class ModelGltfCarriers
                 Reserve(ref reserved, 8192);
                 ReserveText(ref reserved, state.ViewAngleOpacity?.Evidence);
             }
+        }
+        foreach (var node in source.Nodes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            // The fixed typed schema has only enum names, numeric vectors and booleans.
+            if (HasBillboard(node)) Reserve(ref reserved, 2048);
         }
         foreach (var layer in source.LayerSets)
         {
@@ -243,6 +253,49 @@ internal static class ModelGltfCarriers
         ["normalizedByReader"] = basis?.NormalizedByReader,
         ["provenance"] = (basis?.Provenance ?? SceneValueProvenance.Unknown).ToString(), ["evidence"] = basis?.Evidence
     };
+
+    /// <summary>Checks for a typed source billboard or a declared legacy presentation policy without guessing native kinds.</summary>
+    /// <param name="node">The original indexed node.</param>
+    /// <returns>Whether a billboard declaration needs a metadata carrier.</returns>
+    private static bool HasBillboard(SceneNode node) => node.Billboard is not null ||
+        node.Presentation?.Billboard is not (null or SceneBillboardMode.None);
+
+    /// <summary>Retains exact billboard declarations separately from the static transforms drawn by generic GLB viewers.</summary>
+    /// <param name="source">The original document defining node identities and source coordinates.</param>
+    /// <param name="cancellationToken">Cancellation observed for each node.</param>
+    /// <returns>A source-indexed carrier, or null when no billboard is declared.</returns>
+    /// <remarks>Source pivots, directions and raw modes are not normalized, scaled or interpreted. Legacy
+    /// normalized presentation remains a distinct declaration and does not invent absent source state.</remarks>
+    private static JsonObject? Billboards(ModelDocument source, CancellationToken cancellationToken)
+    {
+        JsonArray? nodes = null;
+        for (var index = 0; index < source.Nodes.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = source.Nodes[index];
+            if (!HasBillboard(node)) continue;
+            nodes ??= new JsonArray();
+            nodes.Add(new JsonObject
+            {
+                ["sourceNodeIndex"] = index,
+                ["source"] = node.Billboard is { } billboard ? new JsonObject
+                {
+                    ["coordinateScope"] = "SourceDeclaration",
+                    ["aim"] = billboard.Aim?.ToString(), ["lockedAxis"] = Vector(billboard.LockedAxis),
+                    ["rigid"] = billboard.Rigid, ["pivot"] = Vector(billboard.Pivot),
+                    ["anchor"] = Vector(billboard.Anchor), ["rawMode"] = billboard.RawMode,
+                    ["front"] = Vector(billboard.Front), ["up"] = Vector(billboard.Up),
+                    ["roll"] = billboard.Roll?.ToString()
+                } : null,
+                ["presentation"] = node.Presentation is { } presentation ? new JsonObject
+                {
+                    ["coordinateConvention"] = "YUpZFront",
+                    ["billboard"] = presentation.Billboard.ToString(), ["isSky"] = presentation.IsSky
+                } : null
+            });
+        }
+        return nodes is null ? null : new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
+    }
 
     /// <summary>Retains source declarations and, when supplied, the separately applied output-layer selection.</summary>
     /// <param name="source">The original layer declarations and node domain.</param>
@@ -415,7 +468,7 @@ internal static class ModelGltfCarriers
         foreach (var row in rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            features.Add(new JsonObject
+            var feature = new JsonObject
             {
                 ["target"] = Target(row.Target), ["featureId"] = row.FeatureId, ["outcome"] = row.Outcome?.ToString() ?? "Pending",
                 ["reasonCode"] = row.ReasonCode, ["description"] = row.Description,
@@ -424,10 +477,25 @@ internal static class ModelGltfCarriers
                     ["domain"] = bounds.Domain, ["unit"] = bounds.Unit, ["maximumError"] = bounds.MaximumError,
                     ["observedError"] = bounds.ObservedError
                 } : null
-            });
+            };
+            if (NormalProvenance(source, row) is { } normals)
+                feature["sourceNormalProvenance"] = new JsonObject
+                {
+                    ["kind"] = normals.Kind.ToString(), ["ruleId"] = normals.RuleId
+                };
+            features.Add(feature);
         }
         return new JsonObject { ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features };
     }
+
+    /// <summary>Resolves only the fixed normal-provenance feature to its exact original primitive declaration.</summary>
+    /// <param name="source">The original source defining validated primitive targets.</param>
+    /// <param name="row">A source-indexed fidelity row already checked by the metadata reservation.</param>
+    /// <returns>The small typed provenance record, or null for any other feature.</returns>
+    private static SceneNormalProvenance? NormalProvenance(ModelDocument source, ModelFidelityRow row) =>
+        row.Target.Kind == SceneElementKind.Primitive && row.FeatureId == "geometry/source-normal-provenance"
+            ? source.Meshes[row.Target.Index!.Value].Primitives[row.Target.PrimitiveIndex!.Value].NormalProvenance
+            : null;
 
     /// <summary>Serializes an original document target without substituting names for its nested identity.</summary>
     /// <param name="target">The validated source target.</param>

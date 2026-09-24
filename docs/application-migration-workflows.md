@@ -22,7 +22,19 @@ before treating ordinary material summaries as executable. Defaults for existing
 materials are unchanged. Twenty-one new cases are unrun; source checks pass.
 The AWE integration below adopts this source; execution remains pending.
 
-**Current AWE source:** main **38a0350**, exact clean Shared **575891b**, adds
+**Current AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
+Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and
+explicit animation share the conversion producer. External candidates and every
+embedded image/mip constituent retain separate source identities and original
+bytes. Missing/unsupported content and unresolved materials remain explicit;
+inspection does not choose a successful decoder or infer alpha. Retention limits
+cover encoded bytes, constituent counts and aggregate metadata. Thirty-eight added
+cases cover source preparation and the actual Shared inspection operation; they
+are unrun. Source checks pass and the main tree is clean. Free RAM was 2.03 then
+1.09 GiB; no build admission or override occurred. Current-source builds, focused
+checks and GUI/corpus acceptance remain pending. No other application's pin moved.
+
+**Previous AWE source:** main **38a0350**, exact clean Shared **575891b**, adds
 Granny 1 no-pixel inspection through the existing geometry/rig/animation producer.
 Embedded records and ordered external candidates remain encoded, including malformed
 bodies; textured materials explicitly require preparation. The source adapter reuses

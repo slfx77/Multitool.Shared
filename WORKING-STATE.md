@@ -25,7 +25,43 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: Granny 1 inspection integration
+## Current checkpoint: Granny 2 inspection integration
+
+AWE main **182cb95**, exact clean Shared pin **575891b**, extends original model
+inspection to Granny 2. Both Granny readers now advertise inspection without pixel
+decoding. The Granny 2 reader shares conversion's geometry, placement, skeleton and
+explicit animation preparation; conversion retains its existing material path.
+
+Encoded external candidates and embedded image/mip constituents remain separate.
+Mappings retain original section/object addresses, occurrence identities and ordinals.
+Missing content, unknown encodings and malformed pixel bodies stay explicit, while
+malformed reflected tables fail. Referenced materials require
+`awt.gr2.material-preparation`; Shared inspection reports the requirement and writers
+reject unresolved appearance. No proprietary codec is added.
+
+The collector bounds retained encoded bytes to 512 MiB and image constituents to
+65,536, with separate 16,777,216-character budgets for image metadata and native
+mapping text. Per-texture preflight and existing companion limits also apply.
+These are retention bounds, not a process-memory cap. Prepared output owns no
+source tree, decoder or resolver callback.
+
+Changed files: `Gr2TextureInspection`, `Gr2MaterialInspection`, `Gr2ModelBuilder`,
+`Gr2PreparedModel`, `Gr2ModelAppearanceBuilder`, `Gr2ModelSourceReader`, common Granny
+validation, fixtures, four new test classes and Granny format documentation.
+**38 added cases** cover all-image/mip retention, malformed and missing content,
+source ownership, address identity, bounds/cancellation, geometry/rig/animation
+continuity and the actual Shared inspection operation. They are **unrun**.
+
+The application main checkout is committed and clean; source whitespace checks
+pass. RAM was 2.03 GiB at continuation start and 1.09 GiB at the later check.
+No build admission, compiler, test or app started. No memory override or pin move.
+Next: current-source Shared Core/Media/Blender preparation checks, AWE `BuildAwt`,
+the pending original Granny/CLI/source-root tests plus Granny 1/2 inspection and
+appearance/preparation classes, then `BuildGui`, serial and isolated at the default
+4 GiB floor. Earlier successful payloads do not verify this source. GUI/corpus and
+all remaining migration gates are still open.
+
+## Previous checkpoint: Granny 1 inspection integration
 
 AWE main **38a0350**, exact clean Shared pin **575891b**, implements the original
 Granny 1 inspection path. `GrnModelSourceReader` now admits inspection through the

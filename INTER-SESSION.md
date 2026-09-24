@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `97d2193`, exact clean Shared pin `7c8c00b`: `mesh fidelity` integrated; portable/Windows GUI Release and 56 focused AWE cases pass. Shared Core/122, Media/16 and Blender/100 pass; both compiled CLI formats resolve 31 rows. Corpus/rendered and wider migration gates remain open. No live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `4fbacd4`, exact clean Shared pin `30f1de5`: mesh formats/validate integrated; Core39 and AWE70 focused cases, portable/Windows GUI Release and actual CLI checks pass. Native/corpus/rendered and wider migration gates remain open. No live foundation builds/tests. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,38 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Active next work:** planned model diagnostics. AWE `mesh validate` reuses
-  the existing Shared read/structure-validation lifetime with no writers. Shared
-  gains a bounded registry-backed format catalog, source unit/revision metadata
-  and static writer-admission descriptions for AWE `mesh formats`. Claimed files:
-  new Core model catalog contracts/formatters/tests, additive reader/writer
-  metadata and GLB/Blender descriptions; AWE workflow, new CLI routes and focused
-  tests. Existing registries and operation owners remain. No Bethesda edits or
-  pin changes are requested.
-
-- **Shared API:** `7c8c00b` (implementation `6e8f88a`) supplies
-  `IModelFidelityResolver`, `ModelWriterRegistry.ResolveFidelity` and opt-in
-  `ModelInfoRequest.ResolveFidelity`. The existing operation uses conversion
-  preparation for resolution, retains source ownership/memory policy, and returns
-  the existing schema. Default `mesh info` stays pixel-free. GLB/Blender delegate
-  their existing resolvers. No output or Blender process is created. G6's shared
-  resolution route is available for Bethesda's deliberate adoption.
-- **AWE:** main `97d2193`, exact clean Shared pin `7c8c00b`, adds `mesh fidelity`
-  with explicit format/units, original-source selection, scale and full text/JSON.
-  Portable and Windows x64 Release pass; all 56 focused AWE cases pass. Actual
-  compiled CLI calls for GLB and Blender each resolve 31 fixture rows with valid
-  JSON, exit zero and no pending decisions.
-- **Shared checks:** Core/122, Media/16 and Blender/100 pass without skips, including
-  the pending material-preparation guards. Blender tests run at `d141691` (only
-  test/doc changes after the same `7c8c00b` runtime). Earlier memory-admission
-  failure and test-fixture corrections remain recorded. Default 4 GiB admission,
-  isolated one-node builds; no override. Existing diagnostics remain.
-- **Coordination:** Bethesda `9761c6b4` has been read and its work preserved. No
-  action or pin move is requested. Main AWE is current and clean; runtime edits
-  live in canonical Shared. No active file claim or live foundation job remains.
-  No push, backup, new checkout or GUI launch. Admission does not establish
-  encoded/readback/rendered parity. All M1–M6/TB1–TB6 and wider writer/native gates
-  remain open. Sources, receipts and next work: [WORKING-STATE](WORKING-STATE.md).
+- **Shared checkpoint:** `30f1de5` adds `Models/Catalog`: optional source/writer
+  metadata providers, immutable bounded descriptions, registry-backed capture and
+  shared text/JSON (`multitool.mesh-formats/1`). It keeps nonparticipating
+  registrations visible with unavailable metadata, enforces identity/budget checks,
+  and performs no probe/read/preflight/plan/tool lookup. GLB and Blender own their
+  conditional descriptions. Existing reader/writer interfaces remain compatible.
+- **AWE:** main `4fbacd4`, exact clean Shared pin `30f1de5`, adds `mesh formats`
+  and `mesh validate`. Validation uses the existing pixel-free read/structure
+  lifetime with an empty writer list. Units stay unknown unless explicitly assumed;
+  source selection, memory policy, cancellation and cleanup are retained.
+- **Verified:** Core Release/39 cases, AWE portable Release/70 cases and Windows
+  x64 GUI Release pass; no skips. Compiled CLI output lists the four actual readers
+  and two writers, accepts intact ASE and rejects a missing vertex with exit one.
+  All use the unchanged 4 GiB gate; no memory override or GUI launch. Existing
+  warnings remain. No other consumer pin moved; main AWE is clean and reviewable.
+- **Available earlier:** shared resolved fidelity API `7c8c00b`, retained unchanged;
+  Bethesda may adopt either optional catalog metadata or resolution deliberately.
+  No peer action is required. Bethesda `9761c6b4` work remains preserved.
+- **Scope:** no active file claim or live foundation build/test. No push, backup,
+  new checkout or payload copy. These diagnostics do not prove complete source
+  interpretation, native adoption or rendered parity. All M1–M6/TB1–TB6 and wider
+  gates remain open. Exact files, receipts and next work:
+  [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

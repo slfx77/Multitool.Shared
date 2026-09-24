@@ -25,18 +25,56 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active implementation: model validation and format catalog
+## Current verified increment: model validation and registered formats
 
-AWE is adding the planned `mesh validate` route through the existing pixel-free
-Shared read/structure-validation lifetime with no writers. Shared now contains
-an additive registry-backed format catalog with bounded immutable metadata and
-common text/JSON formatters; GLB/Blender own their static admission descriptions.
-AWE supplies four original-reader revision/unit descriptions and `mesh formats`.
-Current files: Core `Models/Catalog`, both writer classes/metadata helpers,
-AWE `ModelWorkflow`, four readers, new commands and their focused tests.
-Compilation and consumer checks are pending; the prior verified source is below.
+AWE main **4fbacd4**, exact clean Shared pin **30f1de5**, adds the accepted
+`mesh validate` and `mesh formats` routes. Main application source is committed
+and reviewable; no other consumer pin changed.
 
-## Current verified increment: resolved writer fidelity
+Validation uses the existing Shared read/structure-validation lifetime with an
+explicit empty writer list. It retains source-root, OMT and Granny selection,
+unknown or explicitly assumed units, cancellation, memory admission and resource
+retirement. It invokes no writer discovery, planning or pixel decoding. It reports
+normalized-document structure, not complete source-byte coverage or renderability.
+
+Shared's new `Models/Catalog` captures actual registry IDs/order and implemented
+inspection/resolution capabilities. Optional reader/writer metadata remains
+explicitly unavailable for implementations without providers. Metadata is
+immutable, count/field bounded, and capped at eight MiB of retained UTF-16 text.
+Shared owns invariant text and `multitool.mesh-formats/1` JSON formatting; capture
+opens no source and performs no tool discovery or model operation. GLB/Blender
+own conditional admission descriptions. AWE supplies only its four registered
+original-source reader profiles; all retain Unknown physical units by default.
+
+**Verification:** Core Release and **39/39** catalog/lifetime cases pass. AWE
+portable Release and **70/70** command/workflow cases pass. Windows x64 GUI Release
+passes. No cases were skipped. Build warning totals are Core 39, portable AWE 41
+and GUI 13; these are scoped incremental builds, not a repository warning census.
+No new catalog/validation-file warnings were reported; existing findings remain.
+
+The actual compiled CLI emits clean text/JSON catalogs with four readers and two
+writers. `mesh validate` accepts the checked-in two-triangle ASE with exit zero
+and no writer reports; a tiny malformed copy fails with exit one and
+`Missing vertex index 3 at offset 470.` Payload hashes and reports are retained.
+Receipts under `TestOutput/archive-waveform-20260914/`:
+`ModelDiagnosticsCoreBuild01`, `ModelDiagnosticsCoreTests01`,
+`ModelDiagnosticsAweBuild01`, `ModelDiagnosticsAweTests01`,
+`ModelDiagnosticsAweCli01`, `ModelDiagnosticsAweGuiBuild01`.
+Shared runs use **30f1de5**; consumer runs use **4fbacd4 / 30f1de5**. All used
+serial isolated builds and default 4 GiB admission; no override or GUI launch.
+
+**Changed files:** Shared `Models/Catalog`, both writer classes and static
+metadata helpers, focused Core tests; AWE `ModelWorkflow`, four original-source
+readers, `AweModelFormatMetadata`, `ModelFormatsCommand`, `ModelValidateCommand`,
+registration/banner handling and focused tests/docs. Shared runtime edits were
+made only in the canonical repository. All builds and tests are terminal.
+
+**Remaining:** AWE native Models/Levels integration and material/animation/rendered
+acceptance; remaining `mesh dump`/`mesh package` routes and later census work;
+GUI/corpus/platform/release gates and every outstanding M1–M6/TB1–TB6 requirement.
+These diagnostics do not complete AWE migration.
+
+## Previous verified increment: resolved writer fidelity
 
 AWE main **97d2193**, exact clean Shared pin **7c8c00b**, adds
 `mesh fidelity <input> --format glb|blend --source-meters-per-unit <factor>`.

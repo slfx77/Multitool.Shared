@@ -16,6 +16,15 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 ## Current AWE integration
 
+Shared **30f1de5** supplies a bounded registry-backed format catalog and shared
+text/JSON formatting. Reader descriptions and static writer admission conditions
+remain separate from document fidelity. AWE **4fbacd4** pins it and adds `mesh
+formats` plus `mesh validate` over the existing pixel-free structural-validation
+lifetime with no writers. Core/39 and AWE/70 focused cases and both AWE Release
+builds pass; actual CLI catalogs and valid/malformed ASE behavior pass. These
+complete the scoped diagnostic routes from section 3.7, not native adoption or
+writer parity. Dump/package and later census routes remain outstanding.
+
 Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and
 Blender reuse their existing resolvers. Default inspection stays pixel-free.

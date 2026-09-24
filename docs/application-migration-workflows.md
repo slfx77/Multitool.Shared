@@ -15,27 +15,25 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **97d2193**, exact clean Shared **7c8c00b**, adds
-`mesh fidelity` with explicit output format/source units, source-root and original
-occurrence selection, Granny animation choices, scale and full text/JSON rows.
-It executes Shared's new optional fidelity resolver through the existing source
-lifetime and memory gate; ordinary `mesh info` stays pixel-free. Main AWE and its
-pin are clean. No other application's pin moved.
+**Current AWE source:** main **4fbacd4**, exact clean Shared **30f1de5**, adds
+`mesh validate` using Shared's existing read/structure-validation lifetime without
+writers, and `mesh formats` using the new bounded registry-backed Shared catalog.
+Optional descriptions retain unavailable metadata explicitly; AWE declares only
+its four current original-source readers and Unknown physical units. Shared owns
+formatting and GLB/Blender conditional admission descriptions.
 
-**Verified integration:** AWE portable and Windows x64 Release pass; **56/56**
-focused cases pass, including 16 new cases and the actual ASE-to-GLB route. Both
-compiled CLI formats (`glb`, `blend`) return valid JSON with 31 resolved rows and
-no pending decisions for the checked-in two-triangle fixture. Shared Core/122,
-Media/16 and Blender/100 focused cases also pass, including the formerly pending
-material-preparation guards. Shared **d141691** contains only test/doc changes
-beyond AWE's **7c8c00b** runtime. No cases were skipped.
+**Verified integration:** Core Release/39 cases, AWE portable Release/70 cases and
+Windows x64 GUI Release pass, none skipped. Compiled CLI catalogs list four readers
+and two writers; intact ASE validation succeeds and malformed ASE validation fails
+with its missing-vertex error and exit one. Source, pin and application tree remain
+clean. No other consumer pin moved. Exact receipts and current files are in
+[WORKING-STATE](../WORKING-STATE.md).
 
-This is resolved admission, not encoded-file or rendered parity. Actual GUI,
-corpus, richer native/material/animation and release gates remain open. Remaining
-model debug routes stay in the accepted design. Exact sources, corrected initial
-failures, warnings, receipts and current files are in
-[WORKING-STATE](../WORKING-STATE.md). The previous **bee6a72 / 575891b** checkpoint
-retains its separate 204-case conversion-report/Granny inspection evidence.
+These commands do not prove complete source interpretation or rendered fidelity.
+Native Models/Levels integration, richer materials/animation, actual GUI/corpus and
+release gates remain open, alongside remaining dump/package/census routes. The
+previous **97d2193 / 7c8c00b** checkpoint retains its resolved-fidelity evidence,
+and **bee6a72 / 575891b** retains its 204-case Granny/report evidence.
 
 **Previous AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
 Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and

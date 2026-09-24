@@ -17,7 +17,7 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source geometry and images verified; remaining writer contracts incomplete.
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source/writer contracts and bounded Processing verified; batch planning in progress, writers and application gates incomplete.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
@@ -25,7 +25,27 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: bounded external execution and tool discovery
+## Current implementation: model batch destination and report planning
+
+Canonical Shared `Core/Models/Export` now contains `ModelInputExpansion`,
+`ModelInputItem`/`ModelInputOrigin`, `ModelOutputRequest`/`Item`/`Plan`/`Planner`,
+`ModelPathPolicy`, `ModelPlanIssue` and `ModelReportPath`. Focused checks are in
+`Core.Tests/Models/Export`. This source is awaiting its first Release build.
+
+The metadata-only expansion borrows existing sources and preserves occurrences.
+The planner applies deterministic output paths, directory mirroring, archive
+filename preservation, nested-output exclusions, global file/directory collisions,
+and existing-output skips before opening bounded content probes. Writer dependency
+preflight comes last. It never invokes reader conversion or writer Plan/Write.
+Report publication stages once and never replaces existing reports, inputs or
+planned outputs. Path protection is lexical; it does not resolve links.
+
+Next acceptance step: commit this implementation, build Core Release and run its
+focused planner/report/expansion checks. Next implementation: shared serial model
+operations, per-item memory admission, result formatting and the independent GLB
+writer. The Blender writer remains Bethesda-owned. No consumer pin has moved.
+
+## Previous checkpoint: bounded external execution and tool discovery
 
 Canonical Shared `src/Slfx77.Multitool.Media.Processing/Processes` now contains
 opt-in execution limits, whole-run deadlines, Windows job ownership, memory
@@ -53,16 +73,17 @@ Receipts under `TestOutput/archive-waveform-20260914`:
   unchanged 4 GiB admission gate. Last low-memory observation was 1.37 GiB. No
   repeated admission attempt or override; all foundation jobs are terminal.
 
-Current Shared `main` includes cleanup **`a3a4ab8a953bda0c17df7bdfb7f9bfe3485f70fc`**
-and platform-reporting correction **`46aed24fd00b51dcf073a977b4a0ad11c5fabfe4`**.
-Their follow-up build and affected tests remain pending, separately from the
-verified implementation. The process-policy signatures are unchanged. AWE remains
-at verified `e33e63a` / `90a83f0`; Bethesda's source and pin remain peer-owned.
+Cleanup `a3a4ab8` and platform-reporting correction `46aed24` are now verified
+at exact **`aaac4f3cc1540de57e5bbcc0004f0968eb0570b9`**:
 
-Next implementation: `ModelOutputPlanner`, `ModelOutputPlan`, `ModelReportPath`
-and serial model operations in Core. Plan destinations/collisions and existing
-output skips before opening even the bounded content probe; retain source leases
-through writing. Finish the pending scoped cleanup check when admission permits.
+- `ProcessLimitsMediaBuild03`: Release, **99 existing warnings, zero errors**;
+  all six scoped warnings are gone. Memory recovered to 6.58 GiB before admission.
+- `ProcessLimitsMediaTests02`: **60 passed, 2 explicit Unix-only skips, 0 failed**,
+  covering the four affected execution/job/tool test classes in 16.6 seconds.
+
+All jobs finished under the unchanged 4 GiB gate with no override. Linux/macOS
+execution remains unverified. The process-policy signatures are unchanged. AWE
+remains at verified `e33e63a` / `90a83f0`; Bethesda's source and pin remain peer-owned.
 
 ## Previous checkpoint: reader/writer contracts and Processing separation
 

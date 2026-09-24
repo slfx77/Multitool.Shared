@@ -40,4 +40,7 @@ public sealed class MediaProcessOptions
 
     /// <summary>The caller's stable diagnostic label; it does not select an executable or alter serialized identifiers.</summary>
     public string DiagnosticName { get; }
+
+    /// <summary>Optional whole-run deadline and memory ownership. Null preserves the legacy streaming-friendly policy.</summary>
+    public MediaProcessExecutionLimits? ExecutionLimits { get; init; }
 }

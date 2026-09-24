@@ -16,6 +16,11 @@ bounded binary output capture. The runner uses platform process and pipe APIs;
 it contains no FFmpeg executable, codec implementation, game reader or output
 publisher. External decoder identification and distribution remain separate.
 
+The execution-limit, memory-observation and Windows-job helpers added in this
+directory are newly authored Shared code under the repository's 0BSD license.
+They use operating-system interfaces; no external process library or executable
+is distributed. Existing donor-derived files retain the terms identified above.
+
 The Media.Processing project notice rules copy these files into build, publish
 and package output. The verbatim donor license includes a Blender distribution
 notice; this extraction contains no Blender binary or exporter helper.

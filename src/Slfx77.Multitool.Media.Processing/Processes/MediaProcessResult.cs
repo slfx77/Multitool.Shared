@@ -22,4 +22,7 @@ public sealed class MediaProcessResult
 
     /// <summary>Owned captured binary bytes exposed read-only; callers must validate exit status and content before use.</summary>
     public ReadOnlyMemory<byte> StandardOutput { get; }
+
+    /// <summary>Observed memory when execution limits were selected, otherwise null. Samples do not establish an exact peak.</summary>
+    public MediaProcessMemoryUsage? MemoryUsage { get; internal init; }
 }

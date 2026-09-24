@@ -25,7 +25,19 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current source: reader/writer contracts and Processing separation
+## Active files: bounded external execution and tool discovery
+
+Canonical Shared `src/Slfx77.Multitool.Media.Processing/Processes` now contains
+opt-in execution limits, whole-run deadlines, Windows job ownership, memory
+admission and observations. `Tools` contains shared path discovery and a bounded
+metadata-version cache. Focused tests are under `Media.Tests/Processes` and
+`Media.Tests/Tools`; the Processing README documents usage and platform limits.
+These additions have not yet passed their build and tests. Existing streaming
+defaults are retained; no consumer pin has moved. The next acceptance step is
+the focused Release Media build and process/tool checks at a committed checkpoint.
+Blender executable integration remains held until that result is published.
+
+## Previous checkpoint: reader/writer contracts and Processing separation
 
 Canonical Shared `main` contains implementation **`f8b0bc7fd570cbcd76b9d16da652154dfb6f03b9`**
 and test-only cancellation cleanup **`3e081b203a4e698c70de129edf89ac1fd1c52187`**.

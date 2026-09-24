@@ -1,0 +1,101 @@
+using System.Diagnostics;
+
+namespace Slfx77.Multitool.Media.Processes;
+
+/// <summary>Owns the optional execution deadline, memory observer and Windows process job for one runner call.</summary>
+internal sealed class MediaProcessExecution : IAsyncDisposable
+{
+    private readonly MediaProcessExecutionLimits _limits;
+    private readonly CancellationTokenSource _deadline;
+    private readonly CancellationTokenSource _execution;
+    private readonly CancellationTokenSource _monitorCancellation;
+    private readonly TaskCompletionSource _failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly ProcessMemoryWatchdog _watchdog = new();
+    private WindowsJobObject? _job;
+    private Task? _monitor;
+
+    /// <summary>Checks physical-memory admission before starting the operation deadline.</summary>
+    /// <param name="limits">Validated immutable execution policy.</param>
+    /// <param name="diagnosticName">Stable operation label used in failure text.</param>
+    /// <param name="cancellationToken">Caller cancellation linked to execution and monitoring.</param>
+    /// <exception cref="ProcessMemoryLimitException">Available memory is below the fixed admission requirement.</exception>
+    public MediaProcessExecution(MediaProcessExecutionLimits limits, string diagnosticName,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var available = SystemAvailableMemory.GetAvailablePhysicalMemoryBytes();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (available < limits.RequiredAvailablePhysicalMemoryBytes)
+            throw new ProcessMemoryLimitException($"{diagnosticName} process was not started: available physical memory " +
+                $"{available} bytes is below the required {limits.RequiredAvailablePhysicalMemoryBytes} bytes.");
+        _limits = limits;
+        _deadline = new CancellationTokenSource(limits.Deadline);
+        _execution = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _deadline.Token);
+        _monitorCancellation = CancellationTokenSource.CreateLinkedTokenSource(_execution.Token);
+    }
+
+    /// <summary>Cancellation from the caller or whole-run deadline, distinct from a pipe-completion timeout.</summary>
+    public CancellationToken Token => _execution.Token;
+
+    /// <summary>Whether the whole-run deadline expired.</summary>
+    public bool DeadlineExpired => _deadline.IsCancellationRequested;
+
+    /// <summary>A signal that faults only when observation fails; successful parent exit leaves it pending.</summary>
+    public Task Failure => _failure.Task;
+
+    /// <summary>Immediately assigns the launched Windows process and starts independent memory observation.</summary>
+    /// <param name="process">The exact process just started by the runner.</param>
+    public void Attach(Process process)
+    {
+        if (OperatingSystem.IsWindows()) _job = WindowsJobObject.Assign(process, _limits.MaximumMemoryBytes);
+        _monitor = ObserveAsync(process);
+    }
+
+    /// <summary>Stops sampling after successful pipe completion and returns actual observations.</summary>
+    /// <returns>Nullable parent observations and the Windows job peak when available.</returns>
+    public async Task<MediaProcessMemoryUsage> CompleteObservationsAsync()
+    {
+        await _monitorCancellation.CancelAsync().ConfigureAwait(false);
+        if (_monitor is not null) await _monitor.ConfigureAwait(false);
+        if (_failure.Task.IsCompleted) await _failure.Task.ConfigureAwait(false);
+        var sampled = _watchdog.LastSnapshot.HasValue;
+        return new MediaProcessMemoryUsage(sampled ? _watchdog.PeakPrivateMemoryBytes : null,
+            sampled ? _watchdog.PeakWorkingSetBytes : null, _watchdog.MinimumAvailablePhysicalMemoryBytes,
+            OperatingSystem.IsWindows() ? _job?.GetPeakMemoryBytes() : null);
+    }
+
+    /// <summary>Closes the job even if the parent exited, then joins canceled observation before process disposal.</summary>
+    public async Task StopAsync()
+    {
+        if (OperatingSystem.IsWindows()) _job?.Dispose();
+        await _monitorCancellation.CancelAsync().ConfigureAwait(false);
+        if (_monitor is not null) await _monitor.ConfigureAwait(false);
+        _ = _failure.Task.Exception;
+    }
+
+    /// <summary>Retires any remaining job and observation ownership, then releases cancellation registrations.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync().ConfigureAwait(false);
+        _monitorCancellation.Dispose();
+        _execution.Dispose();
+        _deadline.Dispose();
+    }
+
+    /// <summary>Routes observation failures to a separate task so quiet output and held pipes cannot mask them.</summary>
+    /// <param name="process">The exact process whose lifetime is owned by the runner.</param>
+    private async Task ObserveAsync(Process process)
+    {
+        try
+        {
+            await _watchdog.ObserveAsync(process, _limits.MaximumMemoryBytes,
+                _limits.MinimumAvailablePhysicalMemoryBytes, _limits.MemoryPollInterval,
+                _monitorCancellation.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_monitorCancellation.IsCancellationRequested)
+        {
+            // Caller cancellation, deadlines and normal cleanup are observed separately by the runner.
+        }
+        catch (Exception error) { _failure.TrySetException(error); }
+    }
+}

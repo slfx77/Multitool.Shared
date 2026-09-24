@@ -4,7 +4,8 @@ using System.Diagnostics;
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns one media process, its diagnostic pipe and optional bounded binary stdout capture.</summary>
-/// <remarks>Inputs and output files remain caller-owned. Quiet execution has no overall deadline; completion
+/// <remarks>Inputs and output files remain caller-owned. By default quiet execution has no overall deadline;
+/// optional execution limits add a deadline, memory admission and observation, and a Windows job. Completion
 /// grace begins after an output pipe reaches EOF or the parent exits. Redirected stdin is unsupported.</remarks>
 public static class MediaProcessRunner
 {
@@ -20,7 +21,8 @@ public static class MediaProcessRunner
     /// <returns>The original exit code and independently owned bounded output after all active output pipes complete.</returns>
     /// <exception cref="ArgumentException">Redirection, shell or window settings violate the selected profile.</exception>
     /// <exception cref="InvalidDataException">Captured stdout exceeds its explicit limit.</exception>
-    /// <exception cref="TimeoutException">A parent or output pipe does not complete within grace after the first completion event.</exception>
+    /// <exception cref="TimeoutException">The selected deadline or output-completion grace expires.</exception>
+    /// <exception cref="ProcessMemoryLimitException">Selected memory admission or observation rejects execution.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; the exception retains the original caller token.</exception>
     public static async Task<MediaProcessResult> RunAsync(ProcessStartInfo startInfo, MediaProcessOptions? options = null,
         CancellationToken cancellationToken = default)
@@ -30,7 +32,10 @@ public static class MediaProcessRunner
         options ??= DefaultOptions;
         ValidateStartInfo(startInfo, options);
         var completionGrace = options.CompletionGrace ?? TimeSpan.FromSeconds(30);
-        using var ioCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await using var execution = options.ExecutionLimits is { } limits
+            ? new MediaProcessExecution(limits, options.DiagnosticName, cancellationToken) : null;
+        var executionToken = execution?.Token ?? cancellationToken;
+        using var ioCancellation = CancellationTokenSource.CreateLinkedTokenSource(executionToken);
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         var exit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var pipeFailure = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -45,9 +50,10 @@ public static class MediaProcessRunner
         Task? completion = null;
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            executionToken.ThrowIfCancellationRequested();
             started = process.Start();
             if (!started) throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
+            execution?.Attach(process);
 
             // Parent exit remains independent of pipe EOF; inherited write handles can outlive it.
             if (process.HasExited) exit.TrySetResult();
@@ -65,13 +71,16 @@ public static class MediaProcessRunner
             }
             var all = drains.Append(exit.Task).ToArray();
             completion = Task.WhenAll(all);
-            var first = await Task.WhenAny(all).WaitAsync(cancellationToken).ConfigureAwait(false);
+            var observed = execution is null ? all : all.Append(execution.Failure).ToArray();
+            var first = await Task.WhenAny(observed).WaitAsync(executionToken).ConfigureAwait(false);
             await first.ConfigureAwait(false);
             try
             {
                 // Watch faults independently: WhenAll can otherwise hide a failed pipe behind a held peer.
-                var finished = await Task.WhenAny(completion, pipeFailure.Task)
-                    .WaitAsync(completionGrace, cancellationToken).ConfigureAwait(false);
+                var pending = execution is null ? [completion, pipeFailure.Task]
+                    : new[] { completion, pipeFailure.Task, execution.Failure };
+                var finished = await Task.WhenAny(pending)
+                    .WaitAsync(completionGrace, executionToken).ConfigureAwait(false);
                 await finished.ConfigureAwait(false);
             }
             catch (TimeoutException ex)
@@ -80,19 +89,26 @@ public static class MediaProcessRunner
                 throw new TimeoutException($"{options.DiagnosticName} process timed out while completing after {trigger}. " +
                     diagnostics.GetText(), ex);
             }
-            cancellationToken.ThrowIfCancellationRequested();
+            executionToken.ThrowIfCancellationRequested();
             var bytes = outputDrain is null ? Array.Empty<byte>() : await outputDrain.ConfigureAwait(false);
             var standardError = diagnostics.GetText();
-            cancellationToken.ThrowIfCancellationRequested();
-            return new MediaProcessResult(process.ExitCode, standardError, bytes);
+            var memory = execution is null ? null : await execution.CompleteObservationsAsync().ConfigureAwait(false);
+            executionToken.ThrowIfCancellationRequested();
+            return new MediaProcessResult(process.ExitCode, standardError, bytes) { MemoryUsage = memory };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw new OperationCanceledException(cancellationToken);
         }
+        catch (OperationCanceledException error) when (execution?.DeadlineExpired == true)
+        {
+            throw new TimeoutException($"{options.DiagnosticName} process exceeded its whole-run deadline. " +
+                diagnostics.GetText(), error);
+        }
         finally
         {
             await ioCancellation.CancelAsync().ConfigureAwait(false);
+            if (execution is not null) await execution.StopAsync().ConfigureAwait(false);
             if (started)
             {
                 try

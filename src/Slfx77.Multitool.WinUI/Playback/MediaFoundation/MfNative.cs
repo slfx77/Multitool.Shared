@@ -312,7 +312,7 @@ internal static unsafe partial class MfNative
 
     /// <summary>Identifies the loaded module containing an actual COM method without calling that method.</summary>
     /// <returns>The module path, bounded loaded PE headers and method offset; no native reference escapes.</returns>
-    internal static (string Path, byte[] Headers, uint MethodOffset)? MethodModule(nint instance, int slot)
+    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? MethodModule(nint instance, int slot)
     {
         var address = (nint)Table(instance)[slot];
         if (address == 0 || GetModuleHandleExW(4, address, out var module) == 0) return null;
@@ -321,7 +321,7 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Observes an already-loaded pipeline DLL, without loading a replacement or probing registrations.</summary>
-    internal static (string Path, byte[] Headers, uint MethodOffset)? LoadedModule(string name)
+    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? LoadedModule(string name)
     {
         fixed (char* text = name)
         {
@@ -332,7 +332,7 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Copies at most one page of PE headers while the loader reference is held, rejecting unusual layouts.</summary>
-    private static (string Path, byte[] Headers, uint MethodOffset)? ModuleEvidence(nint module, nint method)
+    private static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? ModuleEvidence(nint module, nint method)
     {
         var name = new char[32768];
         uint length;
@@ -349,7 +349,7 @@ internal static unsafe partial class MfNative
         if (headerSize < optional + 68 || headerSize > 4096 || offset >= imageSize) return null;
         var headers = new byte[headerSize];
         Marshal.Copy(module, headers, 0, headers.Length);
-        return (new string(name, 0, (int)length), headers, (uint)offset);
+        return (new string(name, 0, (int)length), headers, (uint)offset, (ulong)(nuint)module);
     }
 
     /// <summary>Reads an event's operation status without confusing it with the status of the attribute call itself.</summary>

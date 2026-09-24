@@ -4,18 +4,20 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Selects actual ordinary draw resources from a layer plan without dispatching on application-native kinds.</summary>
+/// <summary>Selects ordinary draw resources and their required image preparation inputs without dispatching on application-native kinds.</summary>
 internal static class ModelGltfDrawSelection
 {
-    /// <summary>Resolves selected node instances, Render primitives, and only their sampled ordinary material bindings.</summary>
+    /// <summary>Resolves selected node instances, Render primitives, ordinary material bindings, and recognized normal-companion inputs.</summary>
     /// <param name="document">The immutable original source document.</param>
     /// <param name="layers">The exact document-bound layer plan; this implementation does not change hierarchy visibility.</param>
     /// <param name="cancellationToken">Cancels graph, primitive, binding, and evidence scans.</param>
     /// <returns>Immutable source-to-output maps, with an explicit unsupported result for invalidated morph targets.</returns>
     /// <exception cref="ArgumentException">The layer plan belongs to another source document.</exception>
     /// <exception cref="InvalidDataException">A relevant source index, purpose, role, or fidelity budget is invalid.</exception>
-    /// <remarks>No vertex or pixel data is read. Source-only unprojected material layers remain material-admission
-    /// issues and do not cause their images to be embedded. Their images remain available in Source for preparation.</remarks>
+    /// <remarks>No vertex or pixel data is read. A writer-recognized normal-companion recipe retains its scalar
+    /// input for preparation and remapping; material admission still validates the recipe. Final resource compaction
+    /// omits original images consumed only by derived outputs. Other unprojected source layers remain material-admission
+    /// issues and do not cause their images to be prepared or embedded.</remarks>
     internal static ModelGltfDrawPlan Plan(ModelDocument document, ModelGltfLayerPlan layers,
         CancellationToken cancellationToken = default)
     {
@@ -73,6 +75,8 @@ internal static class ModelGltfDrawSelection
             Include(source.OcclusionTexture, usedImages);
             Include(source.EmissiveTexture, usedImages);
             Include(source.TransmissionTexture, usedImages);
+            var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
+            if (packedLayer is not null) Include(companion!.Material.SpecularTexture, usedImages);
         }
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
         var materialMap = Map(usedMaterials, cancellationToken, out var materialIndices);
@@ -162,8 +166,8 @@ internal static class ModelGltfDrawSelection
         return map;
     }
 
-    /// <summary>Marks a standard sampled image without interpreting source-only texture layers or derivation inputs as output bindings.</summary>
-    /// <param name="binding">The existing ordinary material binding.</param>
+    /// <summary>Marks an image used by an ordinary binding or an explicitly recognized preparation recipe.</summary>
+    /// <param name="binding">The ordinary binding or required scalar-companion input.</param>
     /// <param name="images">The source image membership domain.</param>
     private static void Include(SceneTextureBinding? binding, bool[] images)
     {
@@ -232,7 +236,7 @@ internal static class ModelGltfDrawSelection
             token.ThrowIfCancellationRequested();
             if (images[image] < 0)
                 Add(rows, new(new(SceneElementKind.Image, image), "draw/image", ModelFidelityOutcome.Dropped,
-                    "draw.image-unsampled", "No retained ordinary material binding samples this image. Unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
+                    "draw.image-unsampled", "No retained ordinary material binding or recognized normal-companion recipe uses this image. Other unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
         }
     }
 

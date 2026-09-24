@@ -39,7 +39,7 @@ internal static class ModelGltfAdmission
     /// <param name="layers">The scene/layer selection.</param>
     /// <param name="draw">The drawn-resource maps.</param>
     /// <param name="materials">Receives used material metadata plans.</param>
-    /// <param name="images">Receives sampled image metadata plans.</param>
+    /// <param name="images">Receives sampled image and recognized recipe-input metadata plans.</param>
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
@@ -92,9 +92,11 @@ internal static class ModelGltfAdmission
         foreach (var material in materials.Values)
         {
             token.ThrowIfCancellationRequested();
-            if (material.NormalMapPlan is { RequiresPixelChanges: true } normal &&
-                !images[normal.Normal.ImageIndex].CanPreparePixels)
+            if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
+            if (!images[normal.Normal.ImageIndex].CanPreparePixels)
                 limitations.Add("The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
+            if (normal.Specular is { } companion && !images[companion.ImageIndex].CanPreparePixels)
+                limitations.Add("The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
         }
         for (var index = 0; index < source.Nodes.Count; index++)
         {

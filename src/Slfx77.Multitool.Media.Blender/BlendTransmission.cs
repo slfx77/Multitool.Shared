@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;

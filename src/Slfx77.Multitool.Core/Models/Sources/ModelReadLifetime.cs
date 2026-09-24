@@ -3,21 +3,21 @@ namespace Slfx77.Multitool.Core.Models.Sources;
 /// <summary>Owns one model input and fresh cache through reading, consumption and ordered retirement.</summary>
 /// <remarks>The operation retains source and companion leases. This helper never acquires or releases a source owner.
 /// Call <see cref="RetireAsync"/> in a finally block after reading and all document consumers have stopped.</remarks>
-internal sealed class ModelReadLifetime
+public sealed class ModelReadLifetime
 {
     private int _started;
 
     /// <summary>Creates an empty lifetime for one model read.</summary>
-    internal ModelReadLifetime() { }
+    public ModelReadLifetime() { }
 
     /// <summary>The independently classified census after exact occurrence validation, even if structure validation fails.</summary>
-    internal ModelSourceCoverage? Coverage { get; private set; }
+    public ModelSourceCoverage? Coverage { get; private set; }
     /// <summary>The opened input until successful retirement; its caller must retain the source lease if retirement fails.</summary>
-    internal Stream? UnretiredInput { get; private set; }
+    public Stream? UnretiredInput { get; private set; }
     /// <summary>The exclusively acquired per-item cache until successful retirement.</summary>
-    internal IModelReadCacheScope? UnretiredCache { get; private set; }
+    public IModelReadCacheScope? UnretiredCache { get; private set; }
     /// <summary>Bounded ordinary retirement diagnostics without retained exception graphs.</summary>
-    internal string? CleanupFailure { get; private set; }
+    public string? CleanupFailure { get; private set; }
 
     /// <summary>Opens one exact occurrence, reads full source state and validates identity and structure.</summary>
     /// <param name="item">The exact already-retained source occurrence.</param>
@@ -34,7 +34,7 @@ internal sealed class ModelReadLifetime
     /// <exception cref="NotSupportedException">The reader has not declared inspection without pixel decoding.</exception>
     /// <exception cref="InvalidDataException">The cache is missing or reused, or the reader returns invalid source state.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled the read.</exception>
-    internal async Task<ModelReadResult> ReadAsync(ModelSourceItem item, IModelSourceReader reader,
+    public async Task<ModelReadResult> ReadAsync(ModelSourceItem item, IModelSourceReader reader,
         Func<IModelReadCacheScope> createCache, Func<IModelReadCacheScope, bool> tryAcquireCache,
         ModelNativeDetail nativeDetail, IReadOnlyDictionary<string, string>? appOptions,
         ModelCompanionResolver? companionResolver, ModelReadPurpose purpose, CancellationToken cancellationToken)
@@ -75,7 +75,7 @@ internal sealed class ModelReadLifetime
     /// <returns>Completion after both ordinary retirement attempts; process-corrupting faults propagate.</returns>
     /// <remarks>Call only after reading and every consumer has stopped. Successful handles are cleared, so later calls
     /// do not dispose them again. Failed handles remain available to the caller for explicit retirement recovery.</remarks>
-    internal async Task RetireAsync()
+    public async Task RetireAsync()
     {
         if (UnretiredInput is { } input)
         {

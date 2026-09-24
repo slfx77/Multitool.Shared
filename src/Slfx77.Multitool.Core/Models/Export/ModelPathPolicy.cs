@@ -4,16 +4,16 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Applies the model program's lexical output identity and explicit filename validation.</summary>
 /// <remarks>Full-path normalization does not resolve links or prove physical-file identity.</remarks>
-internal static class ModelPathPolicy
+public static class ModelPathPolicy
 {
     /// <summary>Compares output paths without case on Windows and macOS, and ordinally on other platforms.</summary>
-    internal static StringComparer Comparer => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+    public static StringComparer Comparer => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
         ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     /// <summary>Normalizes a caller path once, rejecting empty or unbounded path text.</summary>
     /// <param name="path">A relative or absolute filesystem path.</param>
     /// <returns>The full path, with redundant trailing separators removed except on filesystem roots.</returns>
-    internal static string NormalizeAbsolute(string path)
+    public static string NormalizeAbsolute(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (path.Length > 32768) throw new ArgumentException("The filesystem path exceeds the model path budget.", nameof(path));

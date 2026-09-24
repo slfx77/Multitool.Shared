@@ -91,6 +91,13 @@ same committed consumer and pin, then the remaining portrait and Models/Levels g
 
 ## Current Shared repair: Blender package-only preflight
 
+**Active implementation:** add a reusable `Media.Blender/Operations/ModelPackage*`
+operation and AWE's `ModelWorkflow`/`ModelPackageCommand` adoption. The operation
+reuses the existing `ModelReadLifetime`, memory gate, bounded option snapshot and
+output-path policy; it owns recognition, retirement and atomic package publication.
+Only those Core helpers gain public access; their behavior remains unchanged.
+Source work and focused tests are in progress. No consumer pin has moved yet.
+
 Shared **5c10f4a** adds `ModelBlendWriter.PreflightPackage`, which validates the ordinary option syntax without
 consulting settings, PATH, executable files or versions. Its plan can be passed
 to `WritePackageAsync`; ordinary `.blend` conversion still needs normal preflight

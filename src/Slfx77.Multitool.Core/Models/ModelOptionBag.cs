@@ -3,13 +3,13 @@ using System.Collections.ObjectModel;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Copies bounded adapter options without interpreting their invariant keys or values.</summary>
-internal static class ModelOptionBag
+public static class ModelOptionBag
 {
     /// <summary>Owns an ordinal snapshot so later caller mutations cannot alter an admitted operation.</summary>
     /// <param name="values">Optional options; null supplies an empty snapshot.</param>
     /// <returns>A read-only dictionary retaining exact strings.</returns>
     /// <exception cref="ArgumentException">An entry is null, blank, duplicated or exceeds the bounded option budget.</exception>
-    internal static IReadOnlyDictionary<string, string> Copy(IReadOnlyDictionary<string, string>? values)
+    public static IReadOnlyDictionary<string, string> Copy(IReadOnlyDictionary<string, string>? values)
     {
         var copy = new Dictionary<string, string>(StringComparer.Ordinal);
         var characters = 0;

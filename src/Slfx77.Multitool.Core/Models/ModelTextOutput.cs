@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Provides one line-safe representation of untrusted source identities and model-operation diagnostics.</summary>
-internal static class ModelTextOutput
+public static class ModelTextOutput
 {
     /// <summary>Returns a complete escaped field, preserving printable text and using a question mark for an unknown value.</summary>
     /// <param name="value">The original field, or null when its value is unknown.</param>
@@ -28,7 +28,7 @@ internal static class ModelTextOutput
     /// <exception cref="OperationCanceledException">Writing is canceled; an already written prefix remains available.</exception>
     /// <exception cref="IOException">The destination cannot accept further text.</exception>
     /// <exception cref="ObjectDisposedException">The destination has been closed by its owner.</exception>
-    internal static void Write(TextWriter destination, string? value, int maximumCharacters,
+    public static void Write(TextWriter destination, string? value, int maximumCharacters,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(destination);

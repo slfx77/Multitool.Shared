@@ -20,6 +20,21 @@ executable and still declares the `.blend` writer's executable requirement; it c
 be used to bypass ordinary conversion preflight or launch Blender. Package generation
 retains its existing document validation, fidelity and output behavior.
 
+`Operations.ModelPackageOperation` composes that path with registered model readers
+and the existing model memory gate. Supply a `ModelPackageRequest` containing the
+exact retained input occurrence, ZIP destination, fresh cache factory, memory
+estimate and reader options. The operation owns source recognition, the full read,
+input/cache retirement and staged publication; it never acquires or releases the
+caller's source or companion lease. Existing files are skipped unless the captured
+conversion options request overwrite. Retain those leases until execution and any
+returned failed-cleanup handles have retired.
+
+The result distinguishes ZIP publication from planned Blender fidelity. A package
+does not prove Blender import, rendered materials or animation parity. Publication
+survives a late cancellation or cleanup failure in the result accounting; a failed
+cleanup remains an error even when the ZIP was committed. Package generation uses
+the same serializer as ordinary `.blend` conversion and never launches Blender.
+
 Planning classifies the static scene, materials and source metadata without decoding
 images. Writing produces a deterministic package, runs the copied
 `blender/import_model.py` through `MediaProcessRunner`, validates a staged blend file,

@@ -120,11 +120,18 @@ public sealed class DecodedMediaVideoPosterTests
         await using var session = new DecodedMediaTimelineTestSession(
             Description(TimeSpan.Zero, null, DecodedMediaSeekKind.Indexed), new("video", null));
         session.AddVideo("video", TimeSpan.Zero, TimeSpan.FromSeconds(1));
-        session.AfterRead = () => Assert.True(session.SeekAsync(new(TimeSpan.Zero, new("video", "audio")),
-            TestContext.Current.CancellationToken).IsCompletedSuccessfully);
+        Task<DecodedMediaSeekResult>? seek = null;
+        session.AfterRead = () =>
+        {
+            seek = session.SeekAsync(new(TimeSpan.Zero, new("video", "audio")),
+                TestContext.Current.CancellationToken).AsTask();
+            Assert.True(seek.IsCompletedSuccessfully);
+        };
 
         await Assert.ThrowsAsync<InvalidDataException>(() =>
             DecodedMediaVideoPoster.ReadAsync(session, 8, 8, TestContext.Current.CancellationToken).AsTask());
+        Assert.NotNull(seek);
+        await seek;
 
         Assert.Equal(1, session.Reads["video"]);
         Assert.Equal(0, session.LiveSamples);

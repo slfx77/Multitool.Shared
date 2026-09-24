@@ -30,7 +30,7 @@ public sealed class ModelFidelityResolverTests
         Assert.Same(plan, writer.LastPlan);
         Assert.Equal(0, resolved.PendingCount);
         Assert.Equal(1, resolved.Count(ModelFidelityOutcome.Exact));
-        Assert.Equal(1, resolved.Count(ModelFidelityOutcome.NativeOnly));
+        Assert.Equal(1, resolved.Count(ModelFidelityOutcome.Metadata));
         Assert.Same(writer.PlannedFidelity, plan.Fidelity);
         Assert.Equal(1, plan.Fidelity.PendingCount);
         Assert.Equal(1, writer.ResolveCalls);

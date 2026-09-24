@@ -14,7 +14,7 @@ internal sealed class ModelFidelityResolverTestWriter : IModelWriter, IModelFide
         Inner = new ModelWriterContractTestWriter(format);
         PlannedFidelity = new ModelFidelityReport(
             [new(new(SceneElementKind.Document), "fixture/decoded-evidence", null, "pending.fixture", "The fixture requires resolution."),
-             new(new(SceneElementKind.Scene, 0), "fixture/native", ModelFidelityOutcome.NativeOnly, "native.fixture", "The fixture retains native state.")]);
+             new(new(SceneElementKind.Scene, 0), "fixture/native", ModelFidelityOutcome.Metadata, "native.fixture", "The fixture retains nonvisual native state as metadata.")]);
         Inner.OnPlan = (document, environment, options, token) =>
             new ModelWriterContractTestPlan(document, environment, options, PlannedFidelity, token);
     }

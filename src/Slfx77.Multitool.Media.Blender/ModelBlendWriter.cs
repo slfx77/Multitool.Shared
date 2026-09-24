@@ -129,7 +129,7 @@ public sealed class ModelBlendWriter : IModelWriter
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.
             return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
-                run.StandardError, cancellationToken, memory);
+                run.StandardError, memory, cancellationToken);
         }
         finally
         {

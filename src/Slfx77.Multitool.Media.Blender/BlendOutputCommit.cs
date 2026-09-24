@@ -47,7 +47,7 @@ internal static class BlendOutputCommit
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication; the stage is removed.</exception>
     /// <remarks>The staged file never survives this call.</remarks>
     public static ModelWriteResult Commit(string stagedPath, string outputPath, bool overwrite, ModelFidelityReport fidelity,
-        string diagnostics, CancellationToken cancellationToken = default, ModelWriterMemoryUsage? writerMemory = null)
+        string diagnostics, ModelWriterMemoryUsage? writerMemory = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);

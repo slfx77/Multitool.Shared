@@ -55,32 +55,23 @@ public sealed class BlendAdmissionGeometryRowTests
         Assert.Equal(0, plan.Fidelity.PendingCount);
     }
 
-    /// <summary>Pending rows appear only for the null executable, carry blender-not-located, and resolve against located metadata.</summary>
+    /// <summary>Static metadata admission remains complete without Blender and resolves against its exact environment.</summary>
     [Fact]
-    public async Task PendingRowsExistOnlyWithoutAnExecutableAndResolveClearsThem()
+    public async Task StaticAdmissionDoesNotRequireALocatedExecutable()
     {
         using var tree = new BlendTestTree();
         var writer = BlendTestWriter.Create(tree);
         var document = BlendTestScenes.Single(BlendTestScenes.Quad(additionalUvSets: 8));
-        var nullEnvironment = await BlendTestWriter.NullEnvironmentAsync(writer);
-        var pendingPlan = writer.Plan(document, nullEnvironment, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
-        Assert.All(pendingPlan.Fidelity.Rows.Where(row => row.IsPending), row => Assert.Equal("blender-not-located", row.ReasonCode));
-        Assert.SkipWhen(pendingPlan.Fidelity.PendingCount == 0,
-            "The admission has no version-dependent rows; the pending path was dropped per plan §1.8.");
+        var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
+        var plan = writer.Plan(document, environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
 
-        var executable = tree.TryCreateVersionedExecutable();
-        Assert.SkipWhen(executable is null, "No executable with readable version metadata is available on this host.");
-        var located = await writer.PreflightAsync(new Dictionary<string, string>(StringComparer.Ordinal) { ["blender"] = executable! },
-            TestContext.Current.CancellationToken);
-        Assert.Equal(executable, located.ExecutablePath);
-        Assert.NotNull(located.ExecutableVersion);
-
-        var locatedPlan = writer.Plan(document, located, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
-        Assert.Equal(0, locatedPlan.Fidelity.PendingCount);
-        var resolved = ModelBlendWriter.ResolvePlan(pendingPlan, located, TestContext.Current.CancellationToken);
-        Assert.Equal(0, resolved.PendingCount);
-        Assert.Equal(pendingPlan.Fidelity.Rows.Select(row => (row.Target, row.FeatureId)).ToHashSet(),
-            resolved.Rows.Select(row => (row.Target, row.FeatureId)).ToHashSet());
+        Assert.True(environment.RequiresExecutable);
+        Assert.Null(environment.ExecutablePath);
+        Assert.NotEmpty(plan.Fidelity.Rows);
+        Assert.Equal(0, plan.Fidelity.PendingCount);
+        var resolved = ModelBlendWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken);
+        Assert.Same(plan.Fidelity, resolved);
+        Assert.All(resolved.Rows, row => Assert.False(row.IsPending));
     }
 
     /// <summary>A Float32 stream is exact; a UInt16 stream widens to INT without changing a value (Converted); a primitive without streams has none.</summary>

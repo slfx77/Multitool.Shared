@@ -25,33 +25,42 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: explicit animation in model inspection
+## Current checkpoint: conversion reports and Granny inspection checks
 
-AWE main **f66db3c**, exact clean Shared pin **575891b**, exposes the same explicit
-Granny animation options on `mesh info` and `mesh convert`. One application CLI
-helper owns their declarations and token-based usage validation. Existing command
-signatures, defaults, output schemas and source-root behavior remain. Inspection
-still permits unknown units and defaults to the rest pose.
+AWE main **bee6a72**, exact clean Shared pin **575891b**, exposes `mesh convert
+--json` and `--report` through the existing Shared conversion operation and
+version-one report schema. File and borrowed-stream reports remain independent;
+existing reports are preserved regardless of model overwrite, stdout JSON stays
+free of text, and file publication paths and report failures use stderr. Existing
+text output, signatures, source-root ownership and conversion exit codes remain.
+The implementation is **431dd94**; **bee6a72** fixes consumed report-option flags,
+corrects two synthetic inspection checks and clears this batch's analyzer findings.
 
-`ModelWorkflow.CreateInspectionRequest` snapshots the selected source occurrence
-and reader options, using conversion's external-animation memory allowance when
-needed. The loose-file overload retains the existing folder owner and cleanup.
-Four workflow cases exercise immutable capture, memory-policy parity, actual Shared
-inspection with own/external clips, occurrence selection and cancellation. Parser
-coverage adds five cases while retaining conversion checks. All nine are unrun.
+The pending Granny 1/2 encoded inspection, explicit inspection animation and
+source-root work now compile and pass focused consumer checks. **204/204 cases
+pass, none skipped**, across 19 classes covering original readers, geometry/rig/
+material preparation, encoded companions, animation selection, source ownership,
+ASE/OMT regressions, CLI parsing and reports. The first run at **431dd94** passed
+201/204; its CLI missing-path bug and two fixture/assertion defects are corrected.
+Strict external-skeleton validation remains intact.
 
-**Build attempt:** free RAM measured 4.04 GiB, then the maintained isolated one-node
-`OriginalGrannyAweBuild05` request at **182cb95 / 575891b** timed out before admission
-(2026-09-24 18:19:51–18:21:53 UTC). No compiler or test started; the source stayed
-clean during the attempt. Receipt: `TestOutput/archive-waveform-20260914/OriginalGrannyAweBuild05/result.json`;
-`stderr.txt` records the admission timeout. No override or repeated attempt.
+**Verification:** `OriginalGrannyAweBuild07` at **bee6a72 / 575891b** passes portable
+Release with 24 warnings and zero errors. This is an incremental build, not a
+whole-repository warning census. `OriginalGrannyAweTests03` records the passing
+204 cases. Receipts and logs remain under `TestOutput/archive-waveform-20260914/`.
+All runs use the maintained coordinator, one isolated node and the default 4 GiB
+floor. Earlier Build05 admission failure and Build06/Tests02 evidence remain.
 
-Current source is committed and clean, with whitespace checks passing. Active files
-are `ModelWorkflow`, `ModelInfoCommand`, `ModelConvertCommand`,
-`GrannyModelCommandOptions`, the two focused test classes and Granny format docs.
-Current-source build/test/GUI acceptance remains open. Next checks remain Shared
-preparation tests, AWE `BuildAwt`, pending Granny/CLI/source-root tests including
-`ModelInspectionSelectionTests`, then `BuildGui`. Other consumer pins did not move.
+**Windows GUI:** `OriginalGrannyAweGuiBuild01` passes x64 Release at the same
+**bee6a72 / 575891b** source, with 13 warnings and zero errors. No GUI launch or
+corpus/rendered acceptance is claimed. The separate 21 Shared material-preparation
+cases and broader writer/corpus gates still need execution. The current build also
+identifies Core `ModelInfoDocument.CollectMaterialPreparation` CA1859 for the next
+canonical Shared cleanup; consumer submodule source remains untouched.
+Main application source is committed and reviewable. Files changed in this batch:
+`ModelWorkflow`, `ModelConvertCommand`, Granny inspection helpers, focused tests
+and format/workflow documentation. No Shared runtime edit or foundation move of
+another consumer pin. All jobs are terminal; all six milestones and TB1–TB6 remain open.
 
 ## Previous checkpoint: Granny 2 inspection integration
 

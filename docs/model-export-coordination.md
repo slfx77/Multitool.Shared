@@ -31,8 +31,10 @@ for detailed JSON output using the same serial operation and version-one report 
 as file reports. Both destinations can coexist and fail independently while model
 outputs remain committed. The operation leaves the external stream open, finalizes
 partial batch accounting after item cancellation, and retains only compact per-item
-results. This is an API source checkpoint; tests, CLI stdout adoption and consumer
-pins are unchanged. The public GLB `ResolvePlan` checkpoint is **e523397**; unlike
+results. AWE **431dd94 / bee6a72** adopts this API through `mesh convert --json`
+and `--report`, using exact Shared **575891b**. Its portable build and all 204 focused
+Granny/source/CLI cases pass; Windows GUI Release compiles. GUI interaction,
+corpus and wider writer gates remain separate. The public GLB `ResolvePlan` checkpoint is **e523397**; unlike
 metadata-only inspection, resolution performs admitted pixel preparation. Current
 acceptance work and remaining transform gaps are in WORKING-STATE.
 

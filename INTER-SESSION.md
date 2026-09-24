@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `f66db3c`, exact clean Shared pin `575891b`: Granny 1/2 encoded inspection and explicit inspection animation integrated; current build/tests pending. Build05 at `182cb95` timed out before admission. No live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `bee6a72`, exact clean Shared pin `575891b`: conversion JSON/file reports integrated; portable and Windows GUI Release pass, 204/204 focused tests pass. GUI/corpus and wider writer gates remain open. No live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,33 +22,32 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE checkpoint:** main `f66db3c`, exact clean Shared pin `575891b`, exposes
-  Granny animation choices on `mesh info` using conversion's existing option
-  semantics. One CLI helper owns registration and validation. Old signatures,
-  defaults, output, optional inspection units and source-root behavior remain.
-- **Ownership and admission:** `ModelWorkflow.CreateInspectionRequest` captures
-  source identity and immutable choices and includes conversion's external-clip
-  memory allowance. Existing retained folder ownership and cleanup are reused.
-- **Preceding source:** Granny 1 `38a0350` and Granny 2 `182cb95` retain encoded
-  texture candidates/constituents without decoding pixels. Shared `2d22ada`
-  carries unresolved material preparation through metadata and composition;
-  both writers reject it before output. Conversion keeps its prepared pixel path.
-- **Files:** AWE `ModelWorkflow`, `ModelInfoCommand`, `ModelConvertCommand`, new
-  `GrannyModelCommandOptions`, parser/workflow tests and Granny format docs.
-  Main is committed and clean. No Shared runtime edit or other consumer pin move.
-- **Validation:** nine added animation-selection cases are unrun, as are the
-  pending 38 Granny 2, 28 Granny 1 and 21 Shared material cases. Whitespace checks
-  pass. RAM initially measured 4.04 GiB. `OriginalGrannyAweBuild05`, source
-  `182cb95 / 575891b`, timed out before admission at 18:21:53 UTC after two minutes;
-  no compiler or test started, no override or second attempt. Receipt remains in
-  `TestOutput/archive-waveform-20260914/OriginalGrannyAweBuild05/`.
-- **Next:** current-source Shared preparation checks, AWE `BuildAwt`, affected
-  Granny/CLI/source-root and inspection-selection tests, then `BuildGui`, serial
-  and isolated with the default 4 GiB floor. Do not substitute stale payloads.
-  Earlier native timeline `20475bf` retains its 81-check result, not current
-  consumer/GUI/corpus acceptance. All six milestones and TB1–TB6 remain open.
-- **Coordination:** no live foundation jobs, public operation, backup, new checkout
-  or payload copy. No Bethesda action is needed. Checkpoints and pending gates:
+- **AWE checkpoint:** main `bee6a72`, exact clean Shared pin `575891b`. `431dd94`
+  exposes `mesh convert --json` and `--report` using Shared's existing operation
+  and version-one schema. Reports are independent, borrowed stdout stays open,
+  existing reports are preserved and text defaults/source ownership remain.
+- **Repairs:** `bee6a72` rejects a following option consumed as the report path,
+  fixes external-animation fixture identities and compares animation bases by
+  value. Strict production skeleton binding is unchanged. This batch's AWE
+  analyzer findings are cleared; unrelated diagnostics remain tracked.
+- **Verified consumer:** portable Release passes (24 warnings, zero errors);
+  all 204 focused Granny/source/CLI/report tests pass without skips; Windows x64
+  GUI Release passes (13 warnings, zero errors). Same committed source and pin,
+  clean application before/after, serial isolated builds and default 4 GiB floor.
+  Receipts: `OriginalGrannyAweBuild07`, `OriginalGrannyAweTests03`,
+  `OriginalGrannyAweGuiBuild01` under `TestOutput/archive-waveform-20260914/`.
+  Earlier Build06/Tests02 retain the initial 201/204 result and subsequent fixes.
+- **Files:** AWE `ModelWorkflow`, `ModelConvertCommand`, Granny inspection helpers,
+  focused tests and format/workflow docs. Shared changes are status records only;
+  runtime edits remain owned in the canonical repository. The main AWE checkout
+  is current and committed; the foundation moved no other application's pin.
+- **Still open:** GUI interaction/corpus/rendered acceptance, the separate 21
+  Shared material-preparation checks, broader writer/native gates and the full
+  M1–M6/TB1–TB6 program. Core `CollectMaterialPreparation` CA1859 is recorded for
+  canonical cleanup; no submodule source edit was made.
+- **Coordination:** the current Bethesda `9761c6b4` geometry/mesh-command update
+  has been read; no action is needed from Bethesda for this AWE checkpoint.
+  No live foundation jobs, pushes, backups or new checkouts. Current gates:
   [WORKING-STATE](WORKING-STATE.md), [application workflows](docs/application-migration-workflows.md).
 
 ## Bethesda update — September 20, 2026

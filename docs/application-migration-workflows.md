@@ -22,15 +22,18 @@ before treating ordinary material summaries as executable. Defaults for existing
 materials are unchanged. Twenty-one new cases are unrun; source checks pass.
 The AWE integration below adopts this source; execution remains pending.
 
-**Current AWE source:** main **f66db3c**, exact clean Shared **575891b**, exposes
-explicit Granny own/external animation and occurrence selection on `mesh info`
-through the same CLI option owner as conversion. `CreateInspectionRequest` retains
-immutable choices and reserves the same external companion allowance. Default
-rest pose, optional inspection units, existing overloads/output and source-root
-ownership remain. Nine additional cases are unrun; source checks pass and main is
-clean. Build05 at **182cb95 / 575891b** timed out before admission despite the initial
-4.04 GiB observation; no compiler/test started, override or second attempt occurred.
-Current build/GUI/corpus acceptance and the pending checks remain open.
+**Current AWE source:** main **bee6a72**, exact clean Shared **575891b**, adds
+`mesh convert --json` and `--report` through Shared's existing executable operation.
+File/stream reporting, report collision handling, source ownership and existing
+text/exit conventions are retained. The current portable Release build passes
+(24 warnings, zero errors); **204/204 focused consumer cases pass, none skipped**.
+This includes pending Granny 1/2 encoded inspection, explicit inspection animation,
+source-root ownership and ASE/OMT compatibility. The earlier 201/204 run led to a
+report-option guard and two fixture/assertion corrections without weakening readers.
+Windows x64 GUI Release also passes (13 warnings, zero errors). GUI interaction,
+corpus, separate Shared writer checks and release gates remain open. Exact receipts
+are in [WORKING-STATE](../WORKING-STATE.md). The foundation did not move another
+application's pin.
 
 **Previous AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
 Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and

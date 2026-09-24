@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `ddb4751`, exact Shared pin `71ad042`. ASE surface rules extracted for reuse; unclaimed clip donor lookup fixed. Portable/Windows Release and 76 affected checks pass. Direct derived appearance and GUI conversion/rendered fidelity remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `a317935`, exact Shared pin `71ad042`. Direct ASE prepared appearance adopted by Models, thumbnails and capture; portable/Windows Release and 126 affected checks pass. Actual rendered GUI/capture fidelity and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct ASE appearance checkpoint: `a317935`, exact Shared `71ad042`.**
+  Initial source `5e7fbdf`. Models, cached thumbnails and ASE capture now consume a
+  directly prepared Shared ModelDocument, retaining copied/welded geometry, donor
+  rules, rest normals, PNGs/mips, relative morphs and separate original frame data.
+  Existing source conversion remains independent. Shared GLB encoding is lazy;
+  retained-image texture exports use existing jobs and per-item failure handling.
+  Prepared GLBs gain derivation metadata; actual reopened geometry/material parity
+  replaces their old byte assertion. Legacy/direct-GLB byte checks remain. Portable
+  and Windows Release pass with existing 26/23 warnings, no new scoped diagnostic;
+  all 126 affected checks pass without skips. WORKING-STATE records exact receipts,
+  initial fixes and bounded-allocation limits. Current native GUI/capture interaction,
+  rendered/private-corpus fidelity and broader OMT/Granny migration remain open.
+  No Shared runtime/API or pin change; no BMT source/index/branch/pin or peer-edit
+  change. No action needed by your role. AWE and its pin are clean. All jobs terminal,
+  serial/isolated/one node/default 4 GiB; no public operation, backup or payload copy.
+
 
 - **AWE surface-preparation checkpoint: `ddb4751`, exact Shared `71ad042`.**
   The main-folder application now delegates the existing twelve ASE surface routines

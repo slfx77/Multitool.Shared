@@ -25,42 +25,75 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: reusable ASE surface preparation
+## Current implementation: direct ASE prepared appearance
 
-AWE main-folder source **ddb4751** retains exact Shared pin **71ad042**.
-`AseSurfacePreparation` now owns the existing boundary welding, donor pairing,
-topology admission, face-visibility and rest-normal routines; `AseSceneBuilder`
-delegates to that implementation. Mutation and operation order remain explicit.
-The direct ASE reader also resolves unclaimed clips, including content recognized
-under another extension. The shared-job memory estimate reserves donor parsing
-independently of engine membership or filename. Three additional source-reader
-cases check exact donor provenance and unchanged original geometry.
+AWE main-folder source **a317935** on `migration/foundation-pin` retains exact
+Shared pin **71ad042**. Initial implementation **5e7fbdf**, corrections **a5ca84e**
+and **2ba0a1e**, exported-payload assertions **a317935**. The application and its
+submodule are clean; all code is reviewable in the existing main checkout.
 
-Portable and Windows Release builds pass at **ddb4751**, with the existing
-26/23 warnings, zero errors and no changed-file diagnostic. **70 affected ASE,
-native animation and job checks pass**, and **six OMT reader/conversion checks
-pass** under the changed common memory estimate; no tests skip. Receipts are
+- `Core/Formats/Mesh/Sources/AseModelAppearanceBuilder` constructs Shared
+  `ModelDocument` directly for Models, cached thumbnails and ASE capture. It
+  copies positions before welding and preserves donor pairing/topology/UV rules,
+  rest normals, ordinary unlit materials and relative pose animation. Original
+  object ordinals survive, including hidden rig and empty nodes; parsed original
+  and borrowed frame packets remain separate from derived geometry.
+- `AseMaterialPreparation`, `AseAppearanceMaterials` and `ModelTextureWrapPolicy`
+  share existing material, first-name image registration and UV-wrap decisions.
+  Direct presentation retains owned PNGs, authored mips and alpha classification.
+  `AseSurfacePreparation` adds cancellation and bounded boundary comparisons.
+- `ModelPreviewBuilder/Preparation` retains the immutable Shared scene and defers
+  its Shared GLB encoding until requested. `ModelsTab`, `ModelThumbnailSource`,
+  details and `CaptureCommand` consume it. The thumbnail recipe invalidates older
+  ASE appearance images. Native presentation no longer requires a legacy model
+  or a GLB encode/import round trip for this format.
+- `ModelTextureExportRequest/Operation` accepts retained Shared images through
+  the existing executable job, output naming and atomic PNG publication. Each
+  item copies only its own image on execution; failures retain successful outputs
+  and relative identities. Original-source inspection/conversion remains on
+  `AseModelSourceReader`; legacy ASE CLI/interchange callers remain supported.
+
+Prepared ASE GLBs now include explicit appearance-derivation metadata and are
+not byte-identical to the old prepared representation. Registered export tests
+reopen actual files and compare geometry, normals, UVs, colors, indices, placement
+matrices and materials, retaining path/count checks. Direct input GLBs and legacy
+interchange requests retain their existing exact-byte regression assertions.
+Physical units remain unknown; the declared prepared basis describes the already
+normalized Y-up document. This is derived appearance, not a lossless source reader.
+
+**Verified at a317935 / 71ad042:** portable and Windows Release builds pass with
+26/23 existing warnings and no new scoped diagnostic. **126 affected checks pass,
+zero failures/skips**, including donors, rest normals, morph timing/seek replay,
+source-buffer ownership, allocation admission, texture bytes, partial export
+failures, cancellation, existing OMT/Granny wrapping and capture command behavior.
+Final receipts are `AseAppearanceBuild04`, `AseAppearanceTests03` and
+`AseAppearanceGuiBuild01` under `TestOutput/archive-waveform-20260914/`.
+Earlier attempts remain recorded: Build01 caught three test API errors and four
+new analyzer warnings; Tests01 exposed the incorrect source-versus-prepared basis;
+Tests02 exposed the obsolete prepared-GLB byte assertion. The corresponding fixes
+preserve the strict Shared validator and check actual payload semantics.
+
+Limits remain explicit: source point domains must agree across poses; derived
+geometry is admitted before allocation against its 512 MiB estimate, including
+rest topology times every pose even if later face arrays are empty. Original raw
+packets have separate 64 MiB/frame and 128 MiB aggregate limits; images have a
+separate 512 MiB encoded retention limit. These are component admission limits,
+not a measured total peak. The existing synchronous texture decoder only checks
+cancellation before/after lookup. Rendered private-corpus fidelity, richer material
+behavior, broader direct OMT/Granny migration and release/platform gates remain open.
+
+The next acceptance step is actual Models/native/capture interaction with this
+payload. This turn built the GUI but did not launch it. The previous
+`ModelsConversionGui02` attempt used **65a31ce / 71ad042**: native monitor capture
+failed (`0x80070057`), no source/conversion was exercised, and Alt+F4 retired the
+owned process normally. It does not establish current rendered fidelity.
+The prior surface extraction at **ddb4751** and its 76 passing checks remain in
 `AseSurfaceBuild01`, `AseSurfaceTests01`, `AseSurfaceGuiBuild01` and
-`AseSurfaceOmtRegression01` under `TestOutput/archive-waveform-20260914/`.
-All jobs are terminal, serial/isolated/one node/default 4 GiB; AWE and its pin
-are clean.
-Derived appearance composition into the direct Shared model remains next; this
-extraction does not replace the original-source conversion or complete native
-preview migration. In particular, source positions need owned copies before
-welding, donor topology admission follows welding, and the existing rig-object
-ordinal and rest-normal rules must survive integration.
+`AseSurfaceOmtRegression01` receipts.
 
-The attempted current GUI check, `ModelsConversionGui02`, used the earlier
-**65a31ce / 71ad042** payload. The native tool read AWE's expected controls but
-captured a black frame and then failed with
-`IGraphicsCaptureItemInterop.CreateForMonitor` (`0x80070057`). No source was
-accepted and no conversion was exercised. Alt+F4 closed the owned process normally;
-the coordinator lease was released. This establishes process retirement only,
-not successful Models interaction or rendered fidelity. Its source/payload hashes
-and result are under `TestOutput/archive-waveform-20260914/ModelsConversionGui02`.
-
-No Shared runtime or consumer pin changed. Bethesda's source, index, branch, pin
-and reserved edits remain untouched. No new checkout, backup or payload copy.
+All jobs are terminal, serial/isolated/one node/default 4 GiB. No Shared runtime
+or application pin changed. Bethesda source/index/branch/pin and reserved edits
+remain untouched. No new checkout, backup, payload copy or public operation.
 
 ## Earlier checkpoint: direct OMT inspection and conversion
 

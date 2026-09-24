@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main Shared runtime `4f231e4`; AWE main-folder `08cba24` / exact pin `4f231e4`, committed and clean. Decoded posters/Archive adapter implemented; first build timed out before compilation at default 4 GiB admission. Current validation pending; prior `bd305f5` / `d5fc955` retains passing Release and 17 actual Audio checks. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared source `094b834`: additive model provenance/native-state/absolute-morph contracts committed, unbuilt and untested. AWE main `08cba24` retains exact Shared `4f231e4` with decoded posters, also pending validation. Prior `bd305f5` / `d5fc955` retains passing Release and 17 actual Audio checks. No active jobs; last memory observation 0.81 GiB, below 4 GiB admission. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Additive model contracts checkpoint: `094b834` (unverified source).** Canonical
+  Shared main now owns source units/basis with evidence, exact SceneElementRef /
+  SceneSourceLocation and bounded owned SceneNativeState, optional document fields,
+  and absolute morph positions. ValidateStructure accepts well-formed source forms;
+  existing strict validation / pose evaluation reject unlowered coordinates and
+  absolute morphs. SceneAdditiveInterchange preserves native/coordinate metadata.
+  Focused tests are written but have not run. This implements part of design row 3
+  while memory prevents the prior poster checks; it does not publish the complete
+  Core/Processing API needed by Blender. Remaining render/image/topology/timing
+  vocabulary, source/writer/operation contracts, Processing and rename are pending.
+  No rename freeze is active. AWE `08cba24` still pins `4f231e4`; BMT source/index/
+  branch/pin and peer edits are untouched. Last free-memory observation 0.81 GiB;
+  no heavy job or repeated admission wait started below the non-overridable 4 GiB
+  gate. All foundation jobs terminal. WORKING-STATE and model-export-coordination
+  identify source, remaining work and pending acceptance. No pushes or backups.
 
 - **ModelDocument / `mesh` design and file claims accepted (September 23).** R1–R24
   and the full revision-3 design are preserved in canonical Shared

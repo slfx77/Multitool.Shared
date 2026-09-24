@@ -17,13 +17,42 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; implementation pending.
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; additive contracts partially implemented, validation pending.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
+
+## Current Shared source: additive model contracts
+
+Canonical Shared `main` contains source checkpoint **`094b8348e1a36afc70e4bfac78b48ffc576265c9`**.
+This is a partial implementation of design row 3; it is **unbuilt and untested**.
+AWE remains `08cba24` with Shared pin `4f231e4`; no consumer adopts this slice yet.
+
+- Core `Models/SceneUnits.cs`, `SceneSourceBasis.cs`, `SceneHandedness.cs` and
+  `SceneValueProvenance.cs` preserve declared source coordinates and their evidence.
+- `SceneElementRef.cs`, `SceneElementKind.cs`, `SceneSourceLocation.cs` and
+  `SceneNativeState.cs` retain exact element occurrences, optional original asset/
+  byte provenance and independently owned raw state with per-row/document limits.
+- `SceneDocument.cs` carries those fields; `SceneDocumentMetadataValidation.cs`
+  checks nested target ranges. `SceneMorphTarget.cs` owns absolute positions.
+  `SceneValidation.ValidateStructure` accepts well-formed source declarations;
+  existing strict validation and pose evaluation reject unlowered coordinates and
+  absolute morphs. Existing callers without these declarations keep their defaults.
+- Media `Models/SceneAdditiveInterchange.cs` preserves the metadata when it copies
+  a document. Focused source-coordinate, native-state, absolute-morph and additive
+  clone tests are written; **none have run**. Whitespace checks pass only.
+
+Free memory was observed at 2.63 GiB, then 0.81 GiB, below the non-overridable
+4 GiB admission gate. No heavy job or repeated admission wait was started.
+The pending rename, remaining render/image/topology/timing vocabulary, writer/
+operation contracts and Processing extraction remain open. This is not the full
+contract checkpoint required for Blender integration; no rename freeze is active.
+When admission permits, build Core and run the new focused tests plus existing
+pose/deformation coverage, then validate Media and the pending poster increment
+below. Consumer adoption and fidelity gates remain separate.
 
 ## Current source: shared decoded posters and AWE Archive adoption
 

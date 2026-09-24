@@ -16,7 +16,8 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 | Design rows | Owner | State and boundary |
 | --- | --- | --- |
 | 2 | Foundation | Pending mechanical `SceneDocument` → `ModelDocument` root-type/file rename. Refresh all current references, including tests/tools; preserve serialized names and other `Scene*` types. No rename freeze is active yet. |
-| 3–4 | Foundation | Pending additive Core vocabulary, source/writer contracts, plans, operations and shared external-tool settings. Extend existing ownership and operation machinery. |
+| 3 | Foundation | Partial additive Core implementation; source-only and unverified. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Remaining render/image/topology/timing vocabulary and source/writer contracts are pending. |
+| 4 | Foundation | Pending plans, operations and shared external-tool settings. Extend existing ownership and operation machinery. |
 | 5 | Foundation | Pending `Media.Processing` extraction, deadlines, watchdog and external-tool services. Preserve current streaming, bounded pipes, cancellation and ordered retirement. |
 | 6 | Bethesda | Reserved: new `src/Slfx77.Multitool.Media.Blender/**`, including its project file, writer, package, Python importer and notices; `tools/blender/readback.py`. Begin executable integration after the Foundation contract checkpoint. |
 | 7 | Foundation | Pending GLB admission/lowering/writer/carriers and BC4/BC5 processing. Existing strict exporter behavior remains covered separately. |
@@ -29,6 +30,26 @@ submodules or another worktree. The Foundation integrates exact agreed files;
 neither session stages or moves the other's unrelated edits, branch or pin.
 Blender must consume the published Core and Processing APIs: no private substitute
 contracts, temporary reference to Media/SharpGLTF, or GLB-to-Blender conversion path.
+
+## Additive contract progress
+
+A bounded source slice is implemented in canonical Shared, with its exact checkpoint
+and validation state tracked in [WORKING-STATE.md](../WORKING-STATE.md):
+
+- `SceneUnits` and `SceneSourceBasis` retain source-coordinate provenance.
+- `SceneElementRef`, `SceneSourceLocation` and owned, bounded `SceneNativeState`
+  retain document element identity and native payloads through `SceneDocument` fields.
+- `SceneMorphTarget.AbsolutePositions` and `SceneValidation.ValidateStructure`
+  permit structural validation before lowering. Strict legacy validation rejects
+  unlowered coordinates and absolute morph forms; additive interchange cloning
+  preserves the new metadata.
+
+This work is source-only and unverified. It proceeded independently while pending
+poster validation could not meet the non-overridable 4 GiB memory gate. Row 3 remains
+partial: the remaining render/image/topology/timing vocabulary, source/writer
+contracts, Processing extraction and root-type rename are pending. There is no
+complete contract checkpoint for Blender, active rename freeze or consumer pin
+change from this slice.
 
 ## Integration conditions and next step
 

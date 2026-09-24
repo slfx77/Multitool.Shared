@@ -30,7 +30,7 @@ public static class SceneValidation
         SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
-        ValidateMaterials(document, cancellationToken);
+        ValidateMaterials(document, requireLegacyInterpretation, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
         {
@@ -142,14 +142,9 @@ public static class SceneValidation
     }
 
     /// <summary>Validates encoded-image format, sampling values and material bindings.</summary>
-    private static void ValidateMaterials(ModelDocument document, CancellationToken cancellationToken)
+    private static void ValidateMaterials(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
-        foreach (var image in document.Images)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!image.HasPngSignature()) Fail("This scene increment requires encoded PNG images.");
-            image.ValidateMipLevels(cancellationToken);
-        }
+        SceneImageSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken);
         foreach (var sampler in document.Samplers)
         {
             cancellationToken.ThrowIfCancellationRequested();

@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>An owned PNG image and optional authored lower mip levels; no decoder or source stream is retained.</summary>
+/// <summary>An owned legacy PNG or exact source image; no decoder or source stream is retained.</summary>
 public sealed class SceneImage
 {
     private readonly byte[] _content;
@@ -23,17 +23,41 @@ public sealed class SceneImage
             throw new ArgumentException("A two-dimensional image cannot have more than 30 lower mip levels.", nameof(mipLevels));
     }
 
+    /// <summary>Retains exact encoded source state without making a PNG rendering copy.</summary>
+    /// <param name="name">Original source label, independent of byte identity.</param>
+    /// <param name="source">Immutable original content, format metadata and derivation evidence.</param>
+    /// <param name="extrasJson">Optional object-shaped portable metadata.</param>
+    /// <remarks>Structural validation accepts this form. Legacy rendering/export requires explicit lowering;
+    /// <see cref="CopyContent"/> cannot reinterpret its source bytes as PNG.</remarks>
+    /// <exception cref="ArgumentNullException">The name or source is null.</exception>
+    /// <exception cref="ArgumentException">Metadata is not an object.</exception>
+    /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
+    public SceneImage(string name, SceneImageSource source, string? extrasJson = null)
+        : this(name, ReadOnlySpan<byte>.Empty, extrasJson)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Source = source;
+    }
+
     /// <summary>The image label; it is not a deduplication key.</summary>
     public string Name { get; }
-    /// <summary>The encoded byte count of level zero; lower levels expose their own byte counts.</summary>
+    /// <summary>The legacy PNG level-zero byte count, zero for a source image; source payloads expose their own counts.</summary>
     public int ByteLength => _content.Length;
+    /// <summary>The exact encoded source form, or null for the existing PNG constructor.</summary>
+    public SceneImageSource? Source { get; }
     /// <summary>Authored lower levels, excluding level zero, in decreasing dimension order.</summary>
     /// <remarks>Pixels are never refiltered or interpreted as a different color space during ownership transfer.</remarks>
     public IReadOnlyList<SceneImageMipLevel> MipLevels { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
-    /// <summary>Returns a new owned copy of the encoded bytes.</summary>
-    public byte[] CopyContent() => (byte[])_content.Clone();
+    /// <summary>Returns a new owned copy of the legacy PNG bytes.</summary>
+    /// <exception cref="InvalidOperationException">The image retains a source form that requires explicit lowering.</exception>
+    public byte[] CopyContent()
+    {
+        if (Source is not null)
+            throw new InvalidOperationException("Source images require explicit lowering before copying legacy PNG content.");
+        return (byte[])_content.Clone();
+    }
 
     /// <summary>Checks the encoded format without allocating a second image copy.</summary>
     internal bool HasPngSignature()

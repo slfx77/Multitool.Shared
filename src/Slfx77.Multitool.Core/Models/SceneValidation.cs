@@ -158,21 +158,23 @@ public static class SceneValidation
         foreach (var material in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!IsUnitColor(material.BaseColor) || !Enum.IsDefined(material.AlphaMode) ||
+            if (requireLegacyInterpretation && material.RenderState is not null)
+                Fail("Source render state requires explicit lowering before legacy material consumption.");
+            if (!(requireLegacyInterpretation ? IsUnitColor(material.BaseColor) : IsFinite(material.BaseColor)) || !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
-            if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
+            if (requireLegacyInterpretation && material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                   material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
                                   material.IndexOfRefraction != 1.5f))
                 Fail("An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength or index of refraction.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
-                                                       || !IsUnitFactor(material.EmissiveFactor.X)
-                                                       || !IsUnitFactor(material.EmissiveFactor.Y)
-                                                       || !IsUnitFactor(material.EmissiveFactor.Z)
+                                                       || !(requireLegacyInterpretation
+                                                           ? IsUnitFactor(material.EmissiveFactor.X) && IsUnitFactor(material.EmissiveFactor.Y) && IsUnitFactor(material.EmissiveFactor.Z)
+                                                           : IsFinite(material.EmissiveFactor))
                                                        || !float.IsFinite(material.NormalScale))
                 Fail("Material factors require finite values, and unit range where the format defines one.");
             if (!IsFinite(material.SpecularColorFactor) || material.SpecularColorFactor.X < 0 ||

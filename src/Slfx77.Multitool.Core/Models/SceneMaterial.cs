@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>A normalized portable surface after the app has applied its rendering policy.</summary>
+/// <summary>A surface retaining portable factors and optional exact source render state.</summary>
 /// <remarks>
 ///     Texture bindings and factors retain the adapter's interpretation without synthesizing maps or
 ///     inferring a lighting model from factor values. Unlit presentation takes precedence over
@@ -28,7 +28,7 @@ public sealed class SceneMaterial
 
     /// <summary>The material label.</summary>
     public string Name { get; }
-    /// <summary>Linear RGBA factor applied to vertex and texture color.</summary>
+    /// <summary>RGBA factor applied to vertex and texture color; legacy consumers require linear unit-range values.</summary>
     public Vector4 BaseColor { get; }
     /// <summary>The exact image and sampler binding, if any.</summary>
     public SceneTextureBinding? Texture { get; }
@@ -44,6 +44,11 @@ public sealed class SceneMaterial
     public SceneLightingModel LightingModel { get; init; } = SceneLightingModel.Lambert;
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
+
+    /// <summary>Optional exact source render state, independent of the existing portable material fields.</summary>
+    /// <remarks>Structural validation retains this state; legacy validation rejects it until an explicit
+    /// material-summary/lowering step establishes consumer support. No native property kind is interpreted here.</remarks>
+    public SceneRenderState? RenderState { get; init; }
 
     /// <summary>The tangent-space normal map binding, if any.</summary>
     public SceneTextureBinding? NormalTexture { get; init; }
@@ -76,7 +81,7 @@ public sealed class SceneMaterial
 
     /// <summary>The emissive sRGB texture binding, if any; alpha is ignored and a missing texture supplies white RGB.</summary>
     public SceneTextureBinding? EmissiveTexture { get; init; }
-    /// <summary>Finite linear RGB emission multipliers in [0,1], defaulting to no emitted light.</summary>
+    /// <summary>Finite source RGB emission multipliers, defaulting to no emitted light; legacy consumers require linear values in [0,1].</summary>
     public Vector3 EmissiveFactor { get; init; } = Vector3.Zero;
     /// <summary>Finite nonnegative multiplier applied to linear emission after its RGB factor and texture; values above one retain HDR emission.</summary>
     public float EmissiveStrength { get; init; } = 1f;
@@ -84,7 +89,7 @@ public sealed class SceneMaterial
     /// <summary>Whether this surface carries any map that only a lit shading model can consume.</summary>
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
-    ///     <see cref="SceneValidation"/> rejects these maps, active specular color, emission, nondefault emission strength
+    ///     <see cref="SceneValidation.Validate"/> rejects these maps, active specular color, emission, nondefault emission strength
     ///     and nondefault index of refraction on an unlit material to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null

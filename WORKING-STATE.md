@@ -27,7 +27,12 @@ milestones and acceptance requirements remain active.
 
 ## Active source work: concurrent level animation and capture
 
-AWE capture diagnostics are committed at **1c5de2f**, retaining Shared **71ad042**.
+AWE's main checkout is clean at **2acd92f**, with exact Shared pin **19e6033**.
+Shared runtime **3497dd6** contains the timeline and layered-capture changes;
+**19e6033** preserves the separately authorized consumer-warning repairs. This
+is a committed source checkpoint, not a completed consumer gate.
+
+AWE capture diagnostics were committed at **1c5de2f**.
 Capture now reports retained source codes/text on stderr for either backend;
 normal stdout and exit codes remain. The shared GUI already presents those
 diagnostics. Biologist checks explicitly require its unsupported encoding-3
@@ -38,7 +43,7 @@ Its tool handle disappeared and the 14:43 UTC process inventory contained no
 AWE build/runner. Raw logs and `qualification.txt` remain. This is **not a passed
 build**; prior binaries do not verify 1c5de2f. No follow-up test ran.
 
-Current source work, **not executed or accepted**:
+Committed source work, **not executed or accepted**:
 
 - Shared `Core/Models/SceneAnimationTimeline*` snapshots up to 4,096 distinct
   clips and samples explicit independent intervals into a reused buffer.
@@ -56,13 +61,18 @@ Current source work, **not executed or accepted**:
   `CaptureAnimationPolicy` supplies one application timing interpretation for
   composition and offscreen capture, delegating actual sampling to Shared.
 
-Next: committed Shared Core/WinUI/native builds and focused timeline, clock and
-capture tests, AWE pin adoption/build and composition fixtures, then actual Levels
-presenter adoption. Existing live/default whole-level assembly stays in place
-until that gate. The existing real native probe in `SceneViewProbePresentation`
-needs a two-clip fixture for lifecycle coverage; portable surface tests cannot
-substitute for a real view. Last free memory was about 1.1 GiB; no heavy-job retry
-or override. Full migration, encoding-3 decoding and release readiness remain open.
+`SceneTimelineCoreBuild01` at **3497dd6** timed out at admission without starting
+the compiler or any tests. The 4 GiB default remained in force. After memory
+became available, `LevelCompositionBuild01` started against **2acd92f / 19e6033**;
+its result is pending. No old test payload verifies these new commits.
+
+Next: AWE composition and capture-diagnostic checks, then actual Levels presenter
+adoption. Shared Core/WinUI/native timeline and capture checks also remain queued.
+Existing live/default whole-level assembly stays in place until that gate. The
+real native probe in `SceneViewProbePresentation` is being extended with a valid
+two-clip fixture for playback, capture and replacement coverage; portable surface
+tests cannot substitute for a real view. Full migration, encoding-3 decoding and
+release readiness remain open.
 
 ## Latest completed execution — September 24, 2026
 

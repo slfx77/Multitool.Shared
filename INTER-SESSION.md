@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `4ea7634` (companion repair `872deb4`): Core 90, Media 116, Blender 102 and Python 8 checks pass. AWE main clean `6f2d9db`, exact pin `71ad042`: portable/Windows Release, 31 GAM/floor/corpus and 19 Granny 2 checks pass; native captures and direct whole-level integration remain open. All jobs terminal, default 4 GiB, no override. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `3497dd6`, current `19e6033`; AWE main clean `2acd92f`, exact pin `19e6033`: independent timelines, layered capture state and opt-in complete level composition committed. New execution gates pending; current AWE build `LevelCompositionBuild01`. Last verified AWE source `6f2d9db / 71ad042`; see WORKING-STATE for scoped receipts. Default 4 GiB, no override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Committed independent animation and level-composition source: September 24.**
+  Canonical runtime `3497dd6` adds Core scene-animation timelines, native shared
+  playback/presenter integration and layered capture state. Single-clip APIs and
+  capture JSON v1 remain; explicit layered v2 retains per-clip sampled times and
+  weights. AWE main `2acd92f` pins `19e6033` and prepares complete opt-in levels
+  through its existing EntityPlacer. The separately authorized runtime-warning
+  repairs in `19e6033` are preserved. Both source checkpoints still need execution.
+  `SceneTimelineCoreBuild01` timed out before admission; no compiler or tests ran.
+  `LevelCompositionBuild01` is now building the committed AWE source at the default
+  4 GiB floor, with no override. Existing live Levels assembly is unchanged pending
+  that gate. Foundation is extending the real `SceneViewProbe*` presentation probe
+  with independent-clip playback, capture and replacement coverage.
+  AWE `1c5de2f` reports source diagnostics during capture. Biologist idle captures
+  retain the unsupported Granny texture encoding-3 white fallback; they establish
+  geometry/motion only. No Bethesda source, index, branch or pin changed here.
+  New APIs are additive, but adoption acceptance is not yet established.
 
 - **AWE GAM and queued Shared validation checkpoint — September 24.**
   Main-folder AWE `bc01ac2` / final `6f2d9db`, unchanged pin `71ad042`, replaces

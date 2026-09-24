@@ -15,11 +15,14 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** capture-diagnostic checkpoint **1c5de2f**, with the
-composition/timeline slice described in [WORKING-STATE](../WORKING-STATE.md).
-The interrupted follow-up build is unverified. Source code and focused tests
-now cover independent clip timelines, layered capture state and opt-in level
-composition; live Levels adoption and execution gates remain pending.
+**Current AWE source:** **2acd92f**, exact Shared pin **19e6033**, in the main
+checkout. Capture diagnostics (**1c5de2f**) and opt-in complete level composition
+are committed; Shared **3497dd6** supplies independent animation timelines and
+layered capture state. Pin adoption is complete; execution and live Levels
+adoption remain pending. `LevelCompositionBuild01` is the current consumer build.
+The earlier diagnostic build was interrupted and the Core timeline build timed
+out before admission; neither verifies this source. Exact files and results are
+in [WORKING-STATE](../WORKING-STATE.md).
 
 **Last completed AWE build/test source:** **6f2d9db**, exact Shared **71ad042**.
 The GAM parser now shares bounded span/stream logic across Levels, Scripts and

@@ -135,8 +135,8 @@ internal static class ModelGltfLowering
                 token.ThrowIfCancellationRequested();
                 var original = mesh.Primitives[primitiveIndex];
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
-                var prepared = ModelGltfPrimitives.Apply(original, target, plan.Coordinates.RequestedFactor, token);
                 var reverse = ModelGltfWinding.RequiresReversal(plan.Document, original);
+                var prepared = ModelGltfPrimitives.Apply(original, target, plan.Coordinates.RequestedFactor, reverse, token);
                 foreach (var row in prepared.Fidelity) fidelity.Replace(ModelGltfWinding.Classify(row, reverse));
                 var shading = Shading(original, target, plan, images, token);
                 if (shading is not null) fidelity.Replace(shading);

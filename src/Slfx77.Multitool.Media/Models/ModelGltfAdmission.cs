@@ -63,10 +63,10 @@ internal static class ModelGltfAdmission
             foreach (var primitiveIndex in draw.KeptPrimitiveIndices[meshIndex])
             {
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
-                var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
-                    coordinates.IsSupported ? coordinates.RequestedFactor : 1, token);
-                if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
                 var reverse = ModelGltfWinding.RequiresReversal(source, mesh.Primitives[primitiveIndex]);
+                var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
+                    coordinates.IsSupported ? coordinates.RequestedFactor : 1, reverse, token);
+                if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
                 foreach (var row in primitive.Fidelity) yield return ModelGltfWinding.Classify(row, reverse);
             }
         }

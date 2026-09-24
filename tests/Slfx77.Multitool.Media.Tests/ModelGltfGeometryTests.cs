@@ -110,26 +110,33 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
     }
 
-    /// <summary>Zero authored vertex normals cannot be fabricated, while explicitly flat geometry preserves its mode.</summary>
+    /// <summary>Recoverable zero vertex normals use incident triangles with explicit loss, while flat geometry preserves its mode.</summary>
     /// <param name="flat">Whether normals are deliberately unused by the source normal mode.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ZeroNormalsRequireAnExplicitFlatDomain(bool flat)
+    public void RecoverableZeroNormalsAreReconstructedUnlessTheDomainIsFlat(bool flat)
     {
         var source = new ScenePrimitive("zero", Vertices().Select(vertex => vertex with { Normal = Vector3.Zero }),
             [0, 1, 2], normalMode: flat ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
         var plan = ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken);
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
 
         if (flat)
-            Assert.Equal(SceneNormalMode.Flat, ModelGltfGeometry.Apply(source, Target, 1,
-                TestContext.Current.CancellationToken).Primitive.NormalMode);
+        {
+            Assert.Equal(SceneNormalMode.Flat, result.Primitive.NormalMode);
+            Assert.All(result.Primitive.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
+            Assert.Equal(ModelFidelityOutcome.Exact, Row(plan, "geometry/normals").Outcome);
+        }
         else
         {
-            Assert.Equal(ModelFidelityOutcome.Degraded, Row(plan, "geometry/normals").Outcome);
-            Assert.Throws<InvalidDataException>(() => ModelGltfGeometry.Apply(source, Target, 1,
-                TestContext.Current.CancellationToken));
+            var normals = Row(plan, "geometry/normals");
+            Assert.Equal(ModelFidelityOutcome.Degraded, normals.Outcome);
+            Assert.Equal("geometry.zero-normals-reconstructed", normals.ReasonCode);
+            Assert.Null(normals.Bounds);
+            Assert.All(result.Primitive.Vertices, vertex => Assert.Equal(Vector3.UnitZ, vertex.Normal));
         }
+        Assert.Equal(plan, result.Fidelity);
         Assert.All(source.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
     }
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: 0BSD
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
@@ -35,11 +36,11 @@ public static class SceneVertexNormals
             var normal = input.Normal;
             if (normal == Vector3.Zero) zeroCount++;
             else if (MathF.Abs(normal.LengthSquared() - 1) > 0.0001f)
-                normal = Normalize(normal.X, normal.Y, normal.Z);
+                normal = SceneMissingNormalAccumulator.Normalize(normal.X, normal.Y, normal.Z);
             normals[vertex] = normal;
         }
 
-        (double X, double Y, double Z)[] sums = zeroCount == 0 ? [] : new (double, double, double)[vertices.Length];
+        var missing = zeroCount == 0 ? null : new SceneMissingNormalAccumulator(vertices.Length, reverseWinding: false);
         for (var triangle = 0; triangle < indices.Length; triangle += 3)
         {
             if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -48,25 +49,7 @@ public static class SceneVertexNormals
             var third = indices[triangle + 2];
             if ((uint)first >= (uint)vertices.Length || (uint)second >= (uint)vertices.Length || (uint)third >= (uint)vertices.Length)
                 throw new InvalidDataException("A triangle references a vertex outside the supplied vertex array.");
-            if (zeroCount == 0) continue;
-            var a = vertices[first].Position;
-            var b = vertices[second].Position;
-            var c = vertices[third].Position;
-            var ux = (double)b.X - a.X; var uy = (double)b.Y - a.Y; var uz = (double)b.Z - a.Z;
-            var vx = (double)c.X - a.X; var vy = (double)c.Y - a.Y; var vz = (double)c.Z - a.Z;
-            var x = uy * vz - uz * vy;
-            var y = uz * vx - ux * vz;
-            var z = ux * vy - uy * vx;
-            if (x == 0 && y == 0 && z == 0) continue;
-            for (var corner = 0; corner < 3; corner++)
-            {
-                var vertex = indices[triangle + corner];
-                if (normals[vertex] != Vector3.Zero) continue;
-                ref var sum = ref sums[vertex];
-                sum.X += x;
-                sum.Y += y;
-                sum.Z += z;
-            }
+            missing?.AddTriangle(first, vertices[first], second, vertices[second], third, vertices[third]);
         }
 
         if (zeroCount > 0)
@@ -75,10 +58,9 @@ public static class SceneVertexNormals
             {
                 if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 if (normals[vertex] != Vector3.Zero) continue;
-                var sum = sums[vertex];
-                if (sum.X == 0 && sum.Y == 0 && sum.Z == 0)
+                if (!missing!.TryGetNormal(vertex, out var normal))
                     throw new InvalidDataException($"Vertex {vertex} has no nonzero incident area sum for its missing normal.");
-                normals[vertex] = Normalize(sum.X, sum.Y, sum.Z);
+                normals[vertex] = normal;
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
@@ -87,22 +69,64 @@ public static class SceneVertexNormals
         return zeroCount;
     }
 
-    /// <summary>Normalizes a nonzero finite direction after rescaling, preserving very small or large source magnitudes.</summary>
-    /// <param name="x">The accumulated or authored X component.</param>
-    /// <param name="y">The accumulated or authored Y component.</param>
-    /// <param name="z">The accumulated or authored Z component.</param>
-    /// <returns>A finite Float32 unit direction within the shared validation tolerance.</returns>
-    /// <exception cref="InvalidDataException">Arithmetic did not produce a nonzero finite direction.</exception>
-    private static Vector3 Normalize(double x, double y, double z)
+    /// <summary>Measures reconstructible missing directions without allocating or modifying source vertex buffers.</summary>
+    /// <param name="vertices">Borrowed immutable source vertices, including exact authored nonzero normals.</param>
+    /// <param name="indices">Complete indexed source triangles; coincident vertices retain independent identities.</param>
+    /// <param name="reverseWinding">Whether only reconstructed directions follow reversed, clockwise source fronts.</param>
+    /// <param name="cancellationToken">Cancels validation, area accumulation and reconstruction before any result is returned.</param>
+    /// <returns>Scratch normals in source vertex order, with only originally zero lanes filled; null when a missing
+    /// normal has no nonzero incident area sum. With no missing directions, returns an all-zero scratch array.</returns>
+    /// <exception cref="ArgumentNullException">A source collection is null.</exception>
+    /// <exception cref="InvalidDataException">Positions or normals are nonfinite, triangle references are invalid,
+    /// the index count is incomplete, or accumulated arithmetic cannot produce a finite direction.</exception>
+    /// <exception cref="OperationCanceledException">The operation is canceled without modifying either source collection.</exception>
+    /// <remarks>Work is O(vertices + triangles), with O(vertices) scratch normals and double-precision area sums.
+    /// No authored nonzero normal is normalized or copied into the result; this is a missing-direction recipe only.</remarks>
+    internal static Vector3[]? ReconstructMissing(IReadOnlyList<SceneVertex> vertices, IReadOnlyList<int> indices,
+        bool reverseWinding, CancellationToken cancellationToken)
     {
-        var scale = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
-        if (scale == 0 || !double.IsFinite(scale))
-            throw new InvalidDataException("Vertex normal preparation did not produce a finite nonzero direction.");
-        x /= scale;
-        y /= scale;
-        z /= scale;
-        var length = Math.Sqrt(x * x + y * y + z * z);
-        return new Vector3((float)(x / length), (float)(y / length), (float)(z / length));
+        ArgumentNullException.ThrowIfNull(vertices);
+        ArgumentNullException.ThrowIfNull(indices);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (indices.Count % 3 != 0)
+            throw new InvalidDataException("Vertex normal preparation requires complete indexed triangles.");
+        var zeroCount = 0;
+        for (var vertex = 0; vertex < vertices.Count; vertex++)
+        {
+            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var input = vertices[vertex];
+            if (!IsFinite(input.Position) || !IsFinite(input.Normal))
+                throw new InvalidDataException("Vertex normal preparation requires finite positions and normals.");
+            if (input.Normal == Vector3.Zero) zeroCount++;
+        }
+        var missing = zeroCount == 0 ? null : new SceneMissingNormalAccumulator(vertices.Count, reverseWinding);
+        for (var triangle = 0; triangle < indices.Count; triangle += 3)
+        {
+            if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var first = indices[triangle];
+            var second = indices[triangle + 1];
+            var third = indices[triangle + 2];
+            if ((uint)first >= (uint)vertices.Count || (uint)second >= (uint)vertices.Count || (uint)third >= (uint)vertices.Count)
+                throw new InvalidDataException("A triangle references a vertex outside the supplied vertex array.");
+            missing?.AddTriangle(first, vertices[first], second, vertices[second], third, vertices[third]);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var normals = new Vector3[vertices.Count];
+        if (missing is not null)
+        {
+            for (var vertex = 0; vertex < vertices.Count; vertex++)
+            {
+                if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if (vertices[vertex].Normal != Vector3.Zero) continue;
+                if (!missing.TryGetNormal(vertex, out normals[vertex]))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return null;
+                }
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return normals;
     }
 
     /// <summary>Checks all source coordinates before any geometry arithmetic or published normal changes.</summary>

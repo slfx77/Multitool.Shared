@@ -29,13 +29,24 @@ internal static class ModelGltfPrimitives
     /// <exception cref="ArgumentException">The source, target, or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
     internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+
+    /// <summary>Composes color and geometry conversion with the exact material's output-winding policy.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
+    /// <returns>Combined geometry and color evidence using the same source identities.</returns>
+    internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
         var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, cancellationToken);
+            colors.StorageFidelity, reverseWinding, cancellationToken);
         var limitation = geometry.Limitation;
         if (!colors.IsSupported)
         {
@@ -59,7 +70,18 @@ internal static class ModelGltfPrimitives
     /// primary colors never fall back to legacy vertex placeholders. Material-dependent shading remains pending,
     /// and the existing scene builder still performs full strict document and material validation.</remarks>
     internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        Apply(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+
+    /// <summary>Composes color and geometry conversion with the exact material's output-winding policy.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
+    /// <returns>Combined geometry and color evidence using the same source identities.</returns>
+    internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
@@ -67,7 +89,7 @@ internal static class ModelGltfPrimitives
         if (!colors.IsSupported)
             throw new NotSupportedException($"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, cancellationToken);
+            colors.StorageFidelity, reverseWinding, cancellationToken);
         var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
         if (colors.Colors is null) return new(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;

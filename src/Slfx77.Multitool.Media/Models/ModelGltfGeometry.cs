@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Lowers source primitive geometry without welding, pruning influences, or guessing attribute semantics.</summary>
 /// <remarks>Callers perform document structural validation and separately lower primary colors and materials.
-/// Planning scans input with bounded evidence storage and creates no output geometry buffers.</remarks>
+/// Planning scans input with bounded evidence storage and creates no output geometry buffers. Missing-normal
+/// reconstruction uses O(vertices) scratch storage and O(vertices + triangles) work, shared with native preparation.</remarks>
 internal static class ModelGltfGeometry
 {
     private const double MaximumNormalDegrees = 0.1;
@@ -39,7 +40,7 @@ internal static class ModelGltfGeometry
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, null, cancellationToken);
+        PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, null, false, cancellationToken);
 
     /// <summary>Measures geometry while reusing the composite caller's existing primary-color storage evidence.</summary>
     /// <param name="primitive">The immutable, structurally validated source primitive used for color admission.</param>
@@ -47,14 +48,15 @@ internal static class ModelGltfGeometry
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
     /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source by the color lowerer;
     /// null keeps independent geometry calls self-contained.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
     /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
     /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
     /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, CancellationToken cancellationToken)
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, primaryColorStorage,
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, primaryColorStorage, reverseWinding,
             cancellationToken, out _, out var limitation);
         return new(rows, limitation);
     }
@@ -65,10 +67,10 @@ internal static class ModelGltfGeometry
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
     /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
     /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
-    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced from the retained source geometry.</exception>
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        Apply(primitive, primitiveTarget, outputMetersPerUnit, null, cancellationToken);
+        Apply(primitive, primitiveTarget, outputMetersPerUnit, null, false, cancellationToken);
 
     /// <summary>Creates derived geometry and reuses storage evidence from color application to the same immutable source.</summary>
     /// <param name="primitive">The structurally validated source retained by the composite caller.</param>
@@ -76,13 +78,14 @@ internal static class ModelGltfGeometry
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
     /// <param name="primaryColorStorage">Optional storage row from color application to this same source;
     /// its exact outcome, reason and bound are reused without scanning color tuples again.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
     /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
     /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
-    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced from the retained source geometry.</exception>
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, CancellationToken cancellationToken)
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, primaryColorStorage,
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, primaryColorStorage, reverseWinding,
             cancellationToken, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
@@ -93,12 +96,13 @@ internal static class ModelGltfGeometry
     /// <param name="scale">The output meters per input position unit.</param>
     /// <param name="apply">Whether derived geometry storage is permitted.</param>
     /// <param name="primaryColorStorage">Already computed primary color evidence, or null for independent admission.</param>
+    /// <param name="reverseWinding">Whether reconstructed normals must follow reversed output triangles.</param>
     /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
-        double scale, bool apply, ModelFidelityRow? primaryColorStorage, CancellationToken token,
+        double scale, bool apply, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken token,
         out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -118,7 +122,7 @@ internal static class ModelGltfGeometry
         var rows = new List<ModelFidelityRow>();
         unsupported = null;
         lowered = null;
-        var vertices = NormalizeNormals(source, target, rows, apply, token, ref unsupported, out var normalsChanged);
+        var vertices = NormalizeNormals(source, target, rows, apply, reverseWinding, token, ref unsupported, out var normalsChanged);
         CheckTangents(source, target, rows, token, ref unsupported);
         var influences = NormalizeWeights(source, target, rows, apply, token, ref unsupported);
         var morphs = LowerMorphs(source, target, scale, rows, apply, normalsChanged, token, ref unsupported);
@@ -148,17 +152,18 @@ internal static class ModelGltfGeometry
         return rows.AsReadOnly();
     }
 
-    /// <summary>Normalizes nonunit directions using double arithmetic and measures the actual rounded direction.</summary>
+    /// <summary>Normalizes nonunit directions and explicitly reconstructs missing directions from incident geometry.</summary>
     /// <param name="source">The source primitive.</param>
     /// <param name="target">Its exact identity.</param>
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether a changed vertex buffer may be allocated.</param>
-    /// <param name="token">Cancels the vertex scan.</param>
+    /// <param name="reverseWinding">Whether missing directions follow reversed output triangles; authored directions stay unchanged.</param>
+    /// <param name="token">Cancels the vertex and incident-triangle scans.</param>
     /// <param name="unsupported">Receives a reason when no source direction exists.</param>
-    /// <param name="changed">Whether any nonunit vertex normal needs normalization.</param>
+    /// <param name="changed">Whether any base normal needs normalization or successful geometric reconstruction.</param>
     /// <returns>A derived buffer only when requested and changed.</returns>
     private static SceneVertex[]? NormalizeNormals(ScenePrimitive source, SceneElementRef target,
-        List<ModelFidelityRow> rows, bool apply, CancellationToken token, ref string? unsupported, out bool changed)
+        List<ModelFidelityRow> rows, bool apply, bool reverseWinding, CancellationToken token, ref string? unsupported, out bool changed)
     {
         SceneVertex[]? vertices = null;
         changed = false;
@@ -187,9 +192,31 @@ internal static class ModelGltfGeometry
         }
         if (invalid)
         {
-            unsupported ??= "Zero vertex normals have no direction; geometry lowering cannot invent one.";
-            rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.normal-direction-absent",
-                "A zero vertex normal cannot be normalized without inventing a direction. Application is unsupported."));
+            // Reconstruct only absent directions from the effective output winding. Planning uses
+            // normal scratch storage, never an output vertex buffer; source attributes stay borrowed.
+            var repaired = SceneVertexNormals.ReconstructMissing(source.Vertices, source.Indices, reverseWinding, token);
+            if (repaired is null)
+            {
+                unsupported ??= "A zero vertex normal has no nonzero incident area sum; no arbitrary direction is substituted.";
+                rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.normal-direction-absent",
+                    "At least one zero normal has degenerate, cancelling or no incident triangles. Reconstruction is unavailable; application is unsupported."));
+            }
+            else
+            {
+                changed = true;
+                var repairedCount = 0;
+                for (var index = 0; index < source.Vertices.Count; index++)
+                {
+                    if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+                    if (source.Vertices[index].Normal != Vector3.Zero) continue;
+                    repairedCount++;
+                    if (!apply) continue;
+                    vertices ??= source.Vertices.ToArray();
+                    vertices[index] = source.Vertices[index] with { Normal = repaired[index] };
+                }
+                rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.zero-normals-reconstructed",
+                    FormattableString.Invariant($"Reconstructed {repairedCount} zero normal(s) from area-weighted incident triangles in output winding, without welding seams. Authored unit normals are unchanged; nonunit directions are normalized. The source supplied no direction for repaired lanes, so no angular error bound is claimed.")));
+            }
         }
         else if (changed)
             rows.Add(new(target, "geometry/normals", maximumDegrees <= MaximumNormalDegrees
@@ -305,7 +332,7 @@ internal static class ModelGltfGeometry
     /// <param name="scale">Output meters per source unit.</param>
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether target buffers may be created.</param>
-    /// <param name="normalsChanged">Whether the base normal domain was normalized.</param>
+    /// <param name="normalsChanged">Whether the base normal domain was normalized or reconstructed.</param>
     /// <param name="token">Cancels every target and vertex scan.</param>
     /// <param name="unsupported">Receives a reason when float32 deltas cannot be represented.</param>
     /// <returns>Derived targets only when application was requested.</returns>
@@ -321,7 +348,7 @@ internal static class ModelGltfGeometry
             if (normalsChanged && morph.NormalDeltas is not null)
                 rows.Add(new(identity, "geometry/morph-normal-deformation", ModelFidelityOutcome.Degraded,
                     "geometry.normalized-base-morph-unbounded",
-                    "Relative normal deltas are retained exactly, but normalizing the base changes weighted normal deformation. An arbitrary animation-weight range has no established direction bound."));
+                    "Relative normal deltas are retained exactly, but normalizing or reconstructing the base changes weighted normal deformation. An arbitrary animation-weight range has no established direction bound."));
             if (morph.AbsolutePositions is not { } absolute)
             {
                 rows.Add(new(identity, "geometry/morph-positions", ModelFidelityOutcome.Exact, "geometry.relative-morph-preserved",

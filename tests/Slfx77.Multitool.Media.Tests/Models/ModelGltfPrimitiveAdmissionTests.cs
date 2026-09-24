@@ -10,9 +10,9 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks typed primitive failures are available before image preparation without changing existing row APIs.</summary>
 public sealed class ModelGltfPrimitiveAdmissionTests
 {
-    /// <summary>A missing normal direction produces an explicit unsupported flag through both geometry and composed admission.</summary>
+    /// <summary>Recoverable missing directions are admitted with explicit degraded evidence before geometry application.</summary>
     [Fact]
-    public void ZeroNormalIsUnsupportedBeforeApplicationWithUnchangedEvidence()
+    public void RecoverableZeroNormalIsSupportedWithMatchingDegradedEvidence()
     {
         var source = new ScenePrimitive("zero normal", Vertices(Vector3.Zero), [0, 1, 2]);
         var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
@@ -20,18 +20,60 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         var geometry = ModelGltfGeometry.PlanDetailed(source, target, 1, TestContext.Current.CancellationToken);
         var primitive = ModelGltfPrimitives.PlanDetailed(source, target, 1, TestContext.Current.CancellationToken);
 
+        Assert.True(geometry.IsSupported);
+        Assert.True(primitive.IsSupported);
+        Assert.Null(geometry.Limitation);
+        Assert.Null(primitive.Limitation);
+        Assert.Equal(geometry.Fidelity, primitive.Fidelity);
+        Assert.Equal(ModelGltfGeometry.Plan(source, target, 1, TestContext.Current.CancellationToken), geometry.Fidelity);
+        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken), primitive.Fidelity);
+        var normals = Assert.Single(primitive.Fidelity, row => row.Target == target && row.FeatureId == "geometry/normals");
+        Assert.Equal(ModelFidelityOutcome.Degraded, normals.Outcome);
+        Assert.Equal("geometry.zero-normals-reconstructed", normals.ReasonCode);
+        Assert.Null(normals.Bounds);
+        var applied = ModelGltfPrimitives.Apply(source, target, 1, TestContext.Current.CancellationToken);
+        Assert.Equal(primitive.Fidelity, applied.Fidelity);
+        Assert.All(applied.Primitive.Vertices, vertex => Assert.Equal(Vector3.UnitZ, vertex.Normal));
+        Assert.All(source.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
+    }
+
+    /// <summary>Degenerate, canceling or absent incident faces cannot invent a usable direction for a zero vertex normal.</summary>
+    /// <param name="kind">The independently constructed unrecoverable incident-triangle domain.</param>
+    [Theory]
+    [InlineData("degenerate")]
+    [InlineData("opposing")]
+    [InlineData("unreferenced")]
+    public void UnrecoverableZeroNormalsRemainUnsupported(string kind)
+    {
+        var vertices = Vertices(Vector3.Zero);
+        int[] indices = [0, 1, 2];
+        switch (kind)
+        {
+            case "degenerate": vertices[2] = vertices[2] with { Position = 2 * Vector3.UnitX }; break;
+            case "opposing": indices = [0, 1, 2, 0, 2, 1]; break;
+            case "unreferenced":
+                vertices = Vertices(Vector3.UnitZ).Append(new SceneVertex(new(2, 2, 0), Vector3.Zero,
+                    Vector4.One, Vector2.One)).ToArray();
+                break;
+            default: throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+        var source = new ScenePrimitive("unrecoverable", vertices, indices);
+        var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
+        var token = TestContext.Current.CancellationToken;
+
+        var geometry = ModelGltfGeometry.PlanDetailed(source, target, 1, token);
+        var primitive = ModelGltfPrimitives.PlanDetailed(source, target, 1, token);
+
         Assert.False(geometry.IsSupported);
         Assert.False(primitive.IsSupported);
         Assert.NotNull(geometry.Limitation);
         Assert.Equal(geometry.Limitation, primitive.Limitation);
         Assert.Equal(geometry.Fidelity, primitive.Fidelity);
-        Assert.Equal(ModelGltfGeometry.Plan(source, target, 1, TestContext.Current.CancellationToken), geometry.Fidelity);
-        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken), primitive.Fidelity);
         Assert.Contains(primitive.Fidelity, row => row.Target == target && row.FeatureId == "geometry/normals" &&
             row.Outcome == ModelFidelityOutcome.Degraded);
-        Assert.All(source.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
-        Assert.Throws<InvalidDataException>(() => ModelGltfPrimitives.Apply(source, target, 1,
-            TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => ModelGltfPrimitives.Apply(source, target, 1, token));
+        Assert.Equal(vertices, source.Vertices);
+        Assert.Equal(indices, source.Indices);
     }
 
     /// <summary>Unknown selected color interpretation blocks composed admission while valid geometry remains independently supported.</summary>

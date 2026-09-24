@@ -27,7 +27,9 @@ milestones and acceptance requirements remain active.
 
 ## Current implementation: Blender writer integration
 
-Foundation is integrating the handed-off row-6 source in this canonical checkout.
+Canonical Shared `f8c43e76b1491bb560c3812c4104a2fb0aa28a52` integrates the handed-off
+row-6 source, followed by dependency lock `d3cd267`, Blender correction `562d456`,
+and Core test cleanup `35af989a6494f433446faa209fb2897867cd80b3` on `main`.
 The original 118 source/test hashes matched the peer's manifest before integration.
 Only test source was copied from its named draft directory; no sandbox, payload
 copy, application pin update or backup was created.
@@ -37,7 +39,7 @@ Active files are `src/Slfx77.Multitool.Media.Blender`, `tools/blender/readback.p
 writer/environment/result/inspection changes. The writer references Core and
 Media.Processing only, with no Media/SharpGLTF or GLB intermediate. Common planning
 already owns known-output skips (G7); direct writes now skip before preparation too.
-The package/writer fixes preserve cancellation and primary cleanup failures, capture
+Package/writer fixes preserve cancellation and primary cleanup failures, capture
 output length before publication, and prevent observer failures after publication.
 
 Core's additive `RequiresExecutable` contract resolves G15: a missing required tool
@@ -46,16 +48,40 @@ availability. `ModelWriterMemoryUsage` and `WriterMemory` on writer/item results
 resolve G3b for completed invocations; report counters retain nulls and stay separate
 from host observations. Foundation owns the integrated tests (G14).
 
-Canonical compilation and checks are pending. The peer's 258 passed / 1 skipped
-tests were from an earlier sandbox, not this source. The static cut explicitly
-drops animation clips for the approved later animation cut. Real Blender execution,
-sampled rendered/readback fidelity and consumer adoption remain open. Shared bounds/
-reason-code consistency (G8), safe single structural validation (G12), and later
-animation vocabulary (G13) remain outstanding. Standalone Plan still validates input.
-Blend algebra now uses conservative polynomial bounds instead of finite samples.
-Near-rigid binds retain their affine remainder, missing billboard axes remain
-explicit limitations, and omitted source face data is reported as Dropped. These
-corrections do not claim real Blender fidelity.
+Blend algebra uses conservative polynomial bounds instead of finite samples.
+Near-rigid binds retain their affine remainder; unverified non-rigid constraint
+behavior remains Degraded. Missing billboard axes remain explicit limitations,
+and omitted source face/corner records are Dropped, leaving their acceptance gate
+open. These changes do not claim real Blender fidelity. The static cut explicitly
+drops animation clips for the approved later animation cut.
+
+**Verified canonical component checks.** Blender Release at `562d456` passes with
+8 emitted warnings, zero errors and no scoped Blender source/test diagnostic;
+all **275 Blender tests pass**, with no skips. Core Release at `35af989` passes
+with 47 emitted warnings, zero errors and no scoped model-contract/inspection
+warning; all **147 affected Core tests pass**, with no skips. Warning counts are
+for these incremental build graphs, not a full-tree diagnostic census. Broader
+existing findings and unavailable NuGet vulnerability metadata remain quality gaps.
+All execution was serial, isolated, one node, at the unchanged 4 GiB admission
+floor. All jobs are terminal; no admission override was used.
+
+Exact local receipts under `TestOutput/archive-waveform-20260914/`:
+- `BlenderIntegrationRestore01/result.json` records initial test-lock generation;
+  the subsequent builds use the committed lock in locked mode.
+- `BlenderIntegrationBuild02/result.json` and `BlenderIntegrationTests02/result.json`.
+- `BlenderContractsCoreBuild02/result.json` and `BlenderContractsCoreTests02/result.json`.
+The first Blender run passed 274 with one obsolete pending-row test skipped; that
+case now verifies complete static admission without a located executable. The first
+build's seven new cancellation diagnostics are fixed. The first Core run passed
+147; five scoped assertion/nullability diagnostics were then corrected. All original
+receipts remain; no test failure was concealed or fixture requirement removed.
+
+The peer's earlier 258 passed / 1 skipped sandbox result is historical. Real Blender
+execution, owner-run rendered/readback fidelity, complete animation and consumer
+adoption remain open. Shared bounds/reason-code consistency (G8), safe single
+structural validation (G12), and later animation vocabulary (G13) remain outstanding.
+Standalone Plan still validates input. AWE `e33e63a` / `90a83f0` and BMT's peer-owned
+source/branch/index/pin remain unchanged. No public publication or release occurred.
 
 ## Verified prior implementation: direct model GLB writer
 

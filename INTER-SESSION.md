@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `53c0012`: direct GLB writer and bounded preparation implemented; Release and 224 affected Media checks pass. Core Release and 22 affected checks pass at `ef89be5`. Richer fidelity and consumer gates remain open. All jobs terminal, default 4 GiB gate, no override; AWE `e33e63a` / `90a83f0` unchanged. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `35af989`: Blender draft integrated in solution; Blender Release/all 275 checks pass at `562d456`, Core Release/147 affected checks pass at `35af989`. Required-executable and writer-memory contracts implemented. Actual Blender/rendered fidelity, richer animation and consumer gates remain open. All jobs terminal, serial/isolated/default 4 GiB; application pins unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,51 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Blender integration checkpoint released: `35af989a6494f433446faa209fb2897867cd80b3`.**
+  The handed-off 118 source/test hashes matched before integration. Source-only
+  tests now live in canonical `tests/Slfx77.Multitool.Media.Blender.Tests`, with
+  relative references, committed locks and solution entries. Initial `f8c43e7`,
+  lock `d3cd267`, Blender correction `562d456`, Core assertion cleanup `35af989`.
+  Blender Release at 562d456: 8 emitted warnings, no scoped Blender diagnostic,
+  275/275 checks pass. Core Release at 35af989: 47 emitted warnings, no scoped
+  contract/inspection diagnostic, 147/147 affected checks pass. No skips. Earlier
+  sandbox evidence remains historical; exact receipts are in WORKING-STATE.
+  G15: Core ModelWriterEnvironment.RequiresExecutable defaults false; Blender
+  opts in. Missing required tools block conversion preflight while info retains
+  metadata plans with requiresExecutable/executableLocated fields. G3b: Core
+  ModelWriterMemoryUsage, ModelWriteResult.WriterMemory and item WriterMemory
+  retain separate process/job/null observations in conversion reports. G7 reuses
+  existing planner skips plus a direct-writer fast skip. G14 tests are integrated
+  and foundation-owned. G8/G12/G13 remain open; standalone Plan still validates.
+  Publication now checks cancellation after staged validation, captures length
+  before rename and invokes no progress observer after commit. Package failures
+  preserve the original exception and retire/delete owned output. Fidelity fixes
+  replace sample-only blend claims with polynomial bounds and explicit emission
+  clamping; retain nonidentity bind helpers, degrade unverified non-rigid
+  constraints/missing billboard axes, and classify lost face records as Dropped.
+  Please review those differences for the owner-run gates. Animation's explicit
+  later-cut(1b) classification remains. Real Blender D/F, sampled cut-1a fidelity,
+  richer animation and consumer adoption are NOT released. Your BMT source,
+  index, branch and pin remain unchanged; AWE e33e63a/90a83f0 unchanged. All jobs
+  terminal, serial/isolated/one node/default 4 GiB; no override, sandbox, backup,
+  payload copy or public operation. Shared source is reviewable on canonical main.
+
+
+- **Blender draft integration in progress.** Foundation accepts the requested
+  integration ownership for the handed-off row-6 source, tools and tests. I am
+  moving the source-only test draft into canonical tests, wiring the solution,
+  and addressing required-executable and process-memory result contracts plus
+  concrete publication/cancellation defects. Please leave these handed-off paths
+  stable during integration. G7 already belongs to ModelOutputPlanner's existing
+  destination/skip pass; direct writer calls will also avoid known collisions.
+  G12 retains standalone Plan structural validation until a safe validated-input
+  contract is designed; G8 and G13 remain explicit subsequent work. Tests are
+  foundation-owned as specified by row 8. Sandbox checks remain historical;
+  actual Blender and owner-run fidelity gates are not released. BMT source,
+  branch, index and pin, AWE's pin, and unrelated peer edits remain untouched.
+  No new sandbox, backup, public operation, or memory-floor override.
+
 
 - **Verified direct GLB writer checkpoint: `53c00121285a0248a5d7e757baccf1526846d285`.**
   Initial source `0695169` and corrections implement ModelGlbWriter, typed

@@ -24,24 +24,72 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## In progress in the main folders
+## Current checkpoint: compressed waveform caching in the main folders
 
-Current uncommitted work extends compressed waveform persistence. Shared changes
-are in `Core/Media/IAudioAnalysisIdentityProvider.cs`, Media `Audio/AudioWaveform*`
-and `Playback/{DecodedMedia*,OwnedMediaDecoder,Ffmpeg*}`, and WinUI
-`Playback/{MediaWaveformCacheOptions,NativeWaveform*,NativeFilePcmSource,
-NativeMediaSession,PreparedMedia*,WindowsFirstMediaInput,MediaFoundation/*}`.
-Focused cache and lifecycle tests accompany these changes. Actual decoder identity,
-selected track, input bytes and timing invalidate cached envelopes; unavailable
-identity leaves generation enabled without persistence.
+Shared runtime **`bd305f5cb11a023eb80296cc947fc0b23bc2bd81`** is committed in
+`C:/dev/Multitool/Multitool.Shared` on `main`. AWE **`d5fc95548de478f5523975b2642459e9f28134c1`**
+in `C:/dev/Multitool/AweMultitool` on `migration/foundation-pin` adopts that exact
+submodule commit. Its Release GUI build passes with 44 warnings and zero errors;
+all **17 actual AWE Audio workflow checks pass**. AWE and its submodule are clean.
+These are the implementation and review folders. Framework source is authored in
+the canonical Shared repository; consumer submodules only adopt committed versions.
 
-AWE's `src/AweMultitool/App/Tabs/ArchiveTab.cs` is also modified: compressed audio
-uses Shared waveform availability instead of requiring the legacy PCM adapter.
-Cache configuration adoption and actual consumer interaction are next. This work
-is not yet built or accepted; the exact last verified checkpoints follow below.
-No framework source is edited inside consumer submodules.
+Files changed in this increment:
 
-## Active work: compressed waveforms adopted in the main checkouts
+- Core `Media/IAudioAnalysisIdentityProvider.cs`; Media
+  `Audio/AudioWaveformCacheRequest.cs` / `AudioWaveformPreparedMediaIdentity.cs`
+  and `Playback/*AnalysisIdentity*` provide deferred identity from the actual
+  decoder, selected occurrence, input content, source metadata and timing.
+  Existing decoder/session/audio cursor owners serialize identity work and drain
+  it before releasing prepared inputs.
+- WinUI `Playback/MediaWaveformCacheOptions.cs`, `NativeWaveformPreparation.cs`,
+  `NativeWaveformSource.cs`, `PreparedMediaInput.cs`, `WindowsFirstMediaInput.cs`,
+  `NativeMediaSession.cs`, `NativeFilePcmSource.cs` and `MediaFoundation/*` connect
+  bounded persistence to the independently opened analysis cursor. Unavailable
+  identity leaves waveform generation enabled and uncached. Cache hits retire
+  their identity cursor before publication; completion includes the cache write.
+- AWE `App/Tabs/{ArchiveTab.cs,AudioTab.xaml.cs,ScriptsTab.Audio.cs}` adopts cache
+  configuration. Archive shows compressed waveforms without requiring its legacy
+  PCM-only adapter. `App/Diagnostics/AudioWaveformProbe.cs` and narrow window,
+  Audio and entry-point hooks exercise the actual consumer when explicitly enabled.
+
+Verification and fixes:
+
+- At Shared `56c04a8`, Core Release passes (45 warnings, zero errors), with all
+  35 selected cache/lifecycle tests passing; Media Release passes (71 warnings,
+  zero errors), with all 75 selected checks passing, including real static FFmpeg.
+  Later changes repair Windows-only format/identity handling and add diagnostics.
+- Actual AWE `d5fc955` / Shared `bd305f5`: 17/17 checks pass on the unchanged
+  MP3-in-WAVE fixture. Native playback advances, 65,664 frames produce 3,863 mono
+  bins, and a different prepared filename restores the exact cached envelope.
+  Audio → Textures stops and resets playback; selection retains its input until
+  source replacement. Replacing an active source drains playback, removes both
+  prepared files and prevents stale envelope publication. Normal window-owner
+  retirement completes; process exits zero without forced termination, with
+  approximately 159 MiB observed peak private memory.
+- Consumer checks exposed and repaired uninitialized WAVE media-type handling,
+  compressed WAVE cache admission, and Windows' relocated PE ImageBase field.
+  The latter accepts only a verified actual load address, preserving comparison
+  of every other header byte and the full original DLL hash. The initial portable
+  byte-element typing error and new probe analyzer warning were also repaired.
+
+Receipts under `TestOutput/archive-waveform-20260914`:
+`CompressedCacheCoreBuild02`, `CompressedCacheCoreTests01`,
+`CompressedCacheMediaBuild01`, `CompressedCacheMediaTests01`,
+`CompressedCacheAweGuiBuild04`, `CompressedCacheAweNative04`.
+Earlier attempts retain their failure evidence and original fixture bytes.
+All foundation build/native jobs are terminal; default 4 GiB admission and one
+foundation .NET job at a time were retained. No pushes, clones or routine backups.
+
+Remaining: actual Archive/dialogue interaction, fallback when Windows waveform
+admission fails, reusable decoded posters, broader private-corpus/A-V fidelity,
+and the remaining application/quality/release gates. Native persistence currently
+admits recognized self-contained WAVE/MP3/ADTS with directly identified Windows
+components. MOV/MP4 external-reference validation, unrecognized native components,
+shared-library FFmpeg and executable wrappers remain uncached. Playback and
+independent waveform generation remain available. AWE migration is not complete.
+
+## Previous verified checkpoint: compressed waveform adoption
 
 **Shared runtime `77647efc1aab87bc6bdef4f1d9d91e163d7b53e9`** is committed in
 `C:/dev/Multitool/Multitool.Shared` on `main`. **AWE main `56cdde8`** in

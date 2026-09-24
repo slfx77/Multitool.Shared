@@ -15,22 +15,25 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current implementation increment:** Shared main `77647ef` adds independent
-Windows and decoded-provider waveforms to the existing native session. Complete
-catalog binding keeps Windows playback IDs separate from Media Foundation source
-IDs and rejects ambiguous occurrences. All 45 affected portable tests (recorded
-at their implementation commits) and 29 actual native track/waveform checks pass.
-AAC peaks match independent decoding; selected stereo/mono tracks retain exact
-frames, channels and original unknown duration. Existing seeking, playback,
-source retirement and pane-departure checks still pass. Gallery Release passes
-with 39 warnings and zero errors.
-AWE main `56cdde8` adopts exact Shared `77647ef` and shared Windows-first Audio and
-dialogue preparation, preserving WAVE caching and application resolution. Its
-Release build passes with 44 warnings and zero errors; AWE and its submodule are
-clean. Actual Archive/Audio/dialogue interaction, compressed
-waveform persistence and native-admission fallback, reusable decoded posters,
-private-corpus fidelity and release acceptance remain open. Prior timeline
-checkpoint `fef62ab` / AWE `62ed508` retains its passing build and test receipts.
+**Current implementation increment:** Shared runtime `bd305f5` and AWE main-folder
+checkpoint `d5fc955` provide bounded compressed waveform persistence through the
+existing Windows-first native player. Actual decoder identity, selected occurrence,
+content and timing invalidate envelopes; incomplete identity leaves generation
+uncached. Archive, Audio and dialogue use the shared configuration. Windows-only
+fixes cover uninitialized WAVE formats, compressed WAVE admission and verified
+loader relocation during DLL fingerprinting. Existing initialized source behavior
+and decoder restrictions remain.
+
+All 35 affected Core and 75 Media checks pass at `56c04a8`, including real FFmpeg.
+AWE `d5fc955` / exact Shared `bd305f5` Release passes with 44 warnings and zero
+errors. All 17 actual Audio workflow checks pass: cold generation, exact warm-cache
+reuse through a new prepared filename, native playback, pane-departure stop/reset,
+source replacement and ordered cleanup. Both AWE and its submodule are clean.
+See WORKING-STATE.md for current files, exact evidence, failed-attempt corrections
+and unsupported cache paths. Actual Archive/dialogue interactions, waveform-provider
+fallback, decoded posters, broader codec/corpus fidelity and release checks remain.
+The previous `77647ef` / AWE `56cdde8` checkpoint retains its 45 portable and 29
+native multitrack checks; these were not rerun as part of the Audio cache increment.
 
 Framework edits belong in the canonical Shared main checkout; AWE implementation
 belongs in its main folder. Consumer submodules advance to tested exact commits.

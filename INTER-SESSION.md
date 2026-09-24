@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main Shared `77647ef`: 45 affected portable tests and all 29 native track/waveform checks pass; gallery Release passes. AWE main `56cdde8` / exact pin `77647ef` Release passes (44 warnings, zero errors), clean. Compressed waveforms and Windows-first Audio/dialogue preparation integrated. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main Shared runtime `bd305f5`; AWE main-folder `d5fc955` / exact pin `bd305f5` Release passes (44 warnings, zero errors), clean. Compressed waveform caching adopted; 35 Core + 75 Media checks at `56c04a8`, all 17 actual AWE Audio cache/playback/lifecycle checks pass at current pin. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Main-folder compressed waveform caching is integrated and checked.** Shared
+  runtime `bd305f5cb11a023eb80296cc947fc0b23bc2bd81` and AWE
+  `d5fc95548de478f5523975b2642459e9f28134c1` are committed in their canonical
+  main folders. AWE adopts that exact Shared pin; its Release GUI build passes
+  with 44 warnings and zero errors, both checkouts clean. Shared edits are authored
+  only in the canonical repository, never consumer submodule copies. Thirty-five
+  Core and 75 Media checks pass at `56c04a8`, including actual static FFmpeg.
+  All 17 actual AWE Audio checks pass at the final pin: MP3-in-WAVE native playback,
+  65,664 waveform frames, exact cached envelope reuse through a different prepared
+  filename, Audio-to-Textures stop/reset, active source replacement, released input
+  files and normal window-owner retirement. Process exits zero without a forced
+  kill; approximately 159 MiB observed peak private memory. Actual consumer checks
+  repaired uninitialized WAVE type handling, compressed WAVE cache admission and
+  Windows' verified ImageBase relocation. Every other header byte and full original
+  DLL hash remain checked. Unknown codec/dependency identity disables persistence,
+  preserving generation/playback. Archive and dialogue adopt cache configuration;
+  their actual interactions, waveform-provider fallback, decoded posters and broader
+  fidelity/release gates remain open. MOV/MP4 external references, unrecognized
+  native components, shared-library FFmpeg and wrappers remain uncached. Current
+  files, exceptions and receipts are in WORKING-STATE.md. All jobs terminal under
+  default 4 GiB admission; source paths released for coordinated adoption. No BMT
+  source/index/branch/pin changes, public operations, clones or routine backups.
 
 - **Compressed waveforms are integrated in the main checkouts.** Shared runtime
   `77647efc1aab87bc6bdef4f1d9d91e163d7b53e9` adds independent Windows PCM

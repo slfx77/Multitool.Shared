@@ -25,17 +25,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active files: bounded external execution and tool discovery
+## Current checkpoint: bounded external execution and tool discovery
 
 Canonical Shared `src/Slfx77.Multitool.Media.Processing/Processes` now contains
 opt-in execution limits, whole-run deadlines, Windows job ownership, memory
 admission and observations. `Tools` contains shared path discovery and a bounded
 metadata-version cache. Focused tests are under `Media.Tests/Processes` and
 `Media.Tests/Tools`; the Processing README documents usage and platform limits.
-These additions have not yet passed their build and tests. Existing streaming
-defaults are retained; no consumer pin has moved. The next acceptance step is
-the focused Release Media build and process/tool checks at a committed checkpoint.
-Blender executable integration remains held until that result is published.
+Implementation **`8b54e36e49a0fa10dd680351dfcdec19356f410a`** passes Release and
+the focused Windows checks. Existing streaming defaults are retained; no consumer
+pin has moved. This is the named Processing API checkpoint for Bethesda's reserved
+Blender execution integration, in addition to its already-released static work.
+It is not completed Blender conversion, batch orchestration, or consumer parity.
+
+Receipts under `TestOutput/archive-waveform-20260914`:
+
+- `ProcessLimitsMediaBuild01` at `8b54e36`: **105 warnings, zero errors**. Six new
+  warnings were addressed by cleanup `a3a4ab8`; the others are existing diagnostics.
+- `ProcessLimitsMediaTests01` at `8b54e36`: **188 reported passes, zero failures**
+  in 42.7 seconds. Actual Windows deadlines, original cancellation tokens, memory
+  observations, parent-exited descendant cleanup, old process/streaming behavior,
+  type forwarding, FFmpeg probing and tool metadata checks are included. Two
+  Unix-only tool cases returned early on this Windows host; they did not validate
+  Unix behavior. Test-only `46aed24` now reports unavailable platforms as explicit
+  skips. Linux and macOS execution remain unverified.
+- `ProcessLimitsMediaBuild02` at `a3a4ab8`: **timed out before compilation** at the
+  unchanged 4 GiB admission gate. Last low-memory observation was 1.37 GiB. No
+  repeated admission attempt or override; all foundation jobs are terminal.
+
+Current Shared `main` includes cleanup **`a3a4ab8a953bda0c17df7bdfb7f9bfe3485f70fc`**
+and platform-reporting correction **`46aed24fd00b51dcf073a977b4a0ad11c5fabfe4`**.
+Their follow-up build and affected tests remain pending, separately from the
+verified implementation. The process-policy signatures are unchanged. AWE remains
+at verified `e33e63a` / `90a83f0`; Bethesda's source and pin remain peer-owned.
+
+Next implementation: `ModelOutputPlanner`, `ModelOutputPlan`, `ModelReportPath`
+and serial model operations in Core. Plan destinations/collisions and existing
+output skips before opening even the bounded content probe; retain source leases
+through writing. Finish the pending scoped cleanup check when admission permits.
 
 ## Previous checkpoint: reader/writer contracts and Processing separation
 

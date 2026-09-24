@@ -18,8 +18,8 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 | 2 | Foundation | Mechanical root-type/file rename committed at `5e343a7`: 153 current source/test/tool/API-documentation files; other `Scene*` types and serialized names preserved. Freeze released. AWE `b57f6d6` adopts exact `5e343a7` and keeps its 2D type; renamed Core/Media/native dependencies and AWE GUI compile at `90a83f0` / `e33e63a`; eight actual Archive checks pass. Wider export and renderer fidelity gates remain pending. |
 | 3 | Foundation | Partial additive Core implementation; 217 source/model/image checks and 74 legacy geometry checks pass, plus the actual AWE build and Archive probe. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Source-image payload/descriptor/derivation vocabulary is implemented at `b8c4ed2` (`88ab93c` warning cleanup), now tested. Source faces, explicit point domains, raw attribute streams and normal provenance are implemented at `cd61bee` / `90a83f0`. Exact render state is implemented at `b191c63` (172 focused checks); node/billboard, layer-set and skin-source modes at `aa35e1e` / `3586348` pass 110 Core and 36 Media checks. Source material layers and shared summary derivation are implemented at `2d37b74` / `83ea2f0`, with 218 Core and 99 Media checks passing. Source/writer contracts are implemented in row 4 below; animation/timing and palettes remain later cuts. |
 | 4 | Foundation | Source/writer contracts, explicit registries, bounded fidelity plans, complete source census, common options and shared external-tool settings are implemented at `f8b0bc7` / `3e081b2`. 115 Core checks pass; 21 affected source checks pass again after test-only cleanup. Batch output planning, operations, formatters and the memory gate remain pending. |
-| 5 | Foundation | `Media.Processing` extraction implemented at `f8b0bc7`: runtime files moved byte-for-byte, Core-only project, six Media type forwarders, notices and applicable locks. 124 Media/process/architecture checks pass at `3e081b2`. New process deadlines, job limits, watchdog and external-tool discovery remain pending. |
-| 6 | Bethesda | Reserved: new `src/Slfx77.Multitool.Media.Blender/**`, including its project file, writer, package, Python importer and notices; `tools/blender/readback.py`. Static admission, package v2 and importer work may begin against exact `3e081b2`. Executable conversion and writer registration wait for the next named process-limit/tool checkpoint. |
+| 5 | Foundation | `Media.Processing` extraction implemented at `f8b0bc7`: runtime files moved byte-for-byte, Core-only project, six Media type forwarders, notices and applicable locks. 124 Media/process/architecture checks pass at `3e081b2`. Opt-in deadlines, Windows job limits, watchdog and external-tool discovery are implemented at `8b54e36`: Release and 188 reported Windows checks pass (two Unix-only cases returned early). Cleanup `a3a4ab8` / `46aed24` awaits its build after a 4 GiB admission timeout; see WORKING-STATE for exact evidence and platform gaps. |
+| 6 | Bethesda | Reserved: new `src/Slfx77.Multitool.Media.Blender/**`, including its project file, writer, package, Python importer and notices; `tools/blender/readback.py`. Static admission, package v2 and importer work may begin against exact `3e081b2`. The named Processing API checkpoint `8b54e36` releases executable integration and writer registration drafting. Actual Blender conversion and fidelity gates remain required. |
 | 7 | Foundation | Pending GLB admission/lowering/writer/carriers and BC4/BC5 processing. Existing strict exporter behavior remains covered separately. |
 | 8 | Bethesda / Foundation | Bethesda may draft new `docs/model-document.md` and only the Blender-specific entries in `docs/owned-source-licensing.md` and `docs/dependency-licenses.md`. Foundation retains other entries, tests, program ledger, solution and dependency wiring. |
 | 9–11 | Bethesda | Application readers, CLI, tests and deliberate pin adoption. Bethesda coordinates promotion of its completed work into its main application folder without losing existing changes. |
@@ -28,7 +28,7 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 Shared drafts are authored in the canonical Shared repository, not consumer
 submodules or another worktree. The Foundation integrates exact agreed files;
 neither session stages or moves the other's unrelated edits, branch or pin.
-Blender drafts consume the named `3e081b2` Core and Processing APIs: no private substitute
+Blender drafts consume the Core contracts at `3e081b2` plus Processing services at `8b54e36`: no private substitute
 contracts, temporary reference to Media/SharpGLTF, or GLB-to-Blender conversion path.
 
 ## Additive contract progress
@@ -49,8 +49,7 @@ coverage at `cfc2959`, before the mechanical rename. The source-image slice now
 retains original/standard/derived payloads, descriptors and typed normal-Z interpretation; Core compilation and the formerly pending tests now pass. The next slice retains original
 faces, point identities, typed raw attribute streams, purpose and normal provenance,
 with structural checks and strict consumer rejection until lowering. Source material layers and shared summary derivation are implemented below.
-Source/writer contracts and Processing extraction are implemented below; batch orchestration and new process/tool services remain pending. Animation/timing and palettes remain later cuts. There is no complete
-contract checkpoint for Blender or active rename freeze. Current consumer pins and exact verification boundaries are in WORKING-STATE.
+Source/writer contracts, Processing extraction and new process/tool services are implemented below; batch orchestration remains pending. Animation/timing and palettes remain later cuts. The named Processing API checkpoint permits Blender integration; it does not complete the writer or batch gates. No rename freeze is active. Current consumer pins and exact verification boundaries are in WORKING-STATE.
 
 Exact source render state is committed at `b191c63`: blend algebra, independent
 alpha/depth/stencil state, culling, draw order, vertex-color interpretation and
@@ -59,7 +58,7 @@ reject these declarations until explicit lowering; material-summary derivation i
 implemented below, while writer lowering and renderer support remain open. Node/billboard, layer-set and skin
 bind-mode contracts are now implemented with bounded membership, exact source
 weights, conservative billboard-summary agreement and strict legacy rejection.
-At `aa35e1e`, 110 focused Core checks pass. Analyzer-only `3586348` builds Core and Media, with 36 Media checks passing for source rejection, additive preparation and existing skin/presentation fidelity. Remaining batch operations and process/tool services prevent treating this as completed cut-1a integration.
+At `aa35e1e`, 110 focused Core checks pass. Analyzer-only `3586348` builds Core and Media, with 36 Media checks passing for source rejection, additive preparation and existing skin/presentation fidelity. Remaining batch operations and actual writer integration prevent treating this as completed cut-1a integration.
 
 Source material layers and the shared summary are implemented at **`2d37b74`**,
 with test-only analyzer cleanup **`83ea2f0`**. Source factors and ordered swizzle/
@@ -87,9 +86,12 @@ build warnings are recorded with their exact build scope in WORKING-STATE.
 
 Bethesda's reserved static admission/package/importer implementation may now use
 exact `3e081b2` in canonical Shared. This releases useful independent row-6 work
-without claiming the executable gate is complete. BlenderRun and registration
-wait for the next named Processing checkpoint with deadlines, job limits and
-external-tool discovery. Foundation still owns batch output planning, operations,
+without claiming the executable gate is complete. Processing checkpoint **`8b54e36`** now
+adds deadlines, job limits, memory observations and external-tool discovery, and
+releases BlenderRun and registration implementation. Its Release build and 188
+reported Windows checks pass; two Unix-only tool cases returned early and did not
+validate those platforms. Cleanup `a3a4ab8` / `46aed24` awaits a follow-up build after
+a 4 GiB admission timeout. Linux/macOS and actual Blender gates remain unverified. Foundation still owns batch output planning, operations,
 formatters and the memory gate. No private runner, temporary interfaces or GLB
 intermediate is introduced. The peer's measured per-game unit declarations remain
 application inputs; Shared must not replace them with the former 1/70 assumption.
@@ -115,4 +117,5 @@ application inputs; Shared must not replace them with the former 1/70 assumption
   bundled. Shared external-tool paths are an accepted settings addition.
 
 The root rename and partial additive vocabulary are implemented as recorded above.
-Actual writers, batch operations, new process/tool services and fidelity gates remain outstanding.
+Actual writers, batch operations and fidelity gates remain outstanding. New process/tool
+services are implemented and checked at the exact boundary recorded above.

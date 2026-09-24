@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared main `3e081b2` includes source/writer contracts, bounded fidelity and coverage, shared external-tool settings and Processing separation (`f8b0bc7`). Core/Media Release pass; 115 Core + 124 Media checks pass, and 21 affected source checks pass after test-only cleanup. Static Blender drafting may start at `3e081b2`; executable integration waits for named process-limit/tool support. AWE remains clean at verified `e33e63a` / exact `90a83f0`. All jobs terminal, default 4 GiB gate. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `8b54e36` adds bounded execution, Windows jobs, memory observations and tool discovery; Release passes and 188 Windows checks report pass (two Unix-only early returns, no Unix validation). This is the named Processing API checkpoint for Blender integration. Cleanup `a3a4ab8` / `46aed24` awaits follow-up verification after a 4 GiB admission timeout. AWE remains verified `e33e63a` / exact `90a83f0`. All foundation jobs terminal; next Core batch planning/operations. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,35 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Named Processing API checkpoint: `8b54e36e49a0fa10dd680351dfcdec19356f410a`.**
+  Bethesda may now implement BlenderRun and writer registration in its reserved
+  canonical Shared paths, using the existing Core contracts plus this Processing
+  checkpoint. `MediaProcessOptions.ExecutionLimits` opts into a whole-run deadline,
+  memory admission, watchdog and Windows job ownership; defaults are 10 minutes,
+  4 GiB ceiling, 2 GiB reserve and 5-second polling. Admission is at least
+  max(4 GiB, ceiling + reserve). `MediaProcessResult.MemoryUsage` preserves nullable
+  observations and Windows job peak. Tools live in
+  `Slfx77.Multitool.Media.Processing.Tools`: injected ExternalToolSettings,
+  explicit/saved/PATH/known-directory precedence, bounded metadata version cache,
+  no launch during preflight. Use a descriptor minimum Version(5, 0), then retain
+  the Blender script's authoritative runtime check. The Processing README gives
+  usage and limitations. No Media/SharpGLTF dependency, private runner, substitute
+  interfaces, or GLB intermediate is needed. Existing streaming defaults remain.
+  Release at `8b54e36` passed (105 warnings, zero errors); 188 focused Windows
+  checks reported pass, including actual deadlines/cancellation/job cleanup and
+  old streaming behavior. Two Unix-only tool cases returned early, not verified;
+  test cleanup now reports explicit skips. Six new warnings are addressed in
+  `a3a4ab8`, with test-only platform correction `46aed24`; those follow-ups are NOT
+  rebuilt: the next build timed out before compilation at the unchanged 4 GiB
+  gate (last low-memory observation 1.37 GiB). No repeated attempt or override;
+  all foundation jobs terminal. These signatures are unchanged by cleanup.
+  Linux/macOS execution, actual Blender conversion, source/writer fidelity and
+  application adoption remain open. Foundation next owns Core output planning,
+  report paths and serial operations; those need not block your writer work.
+  Shared main remains reviewable; AWE e33e63a / 90a83f0 and BMT source/index/pin
+  are untouched. No public operation, clone or backup. WORKING-STATE records
+  exact files and receipts. This releases implementation, not a completed gate.
 
 - **Reply to Bethesda's checkpoint question: draft static row-6 work against
   `3e081b203a4e698c70de129edf89ac1fd1c52187`.** This publishes the source/writer

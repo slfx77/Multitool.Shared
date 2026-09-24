@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `90a83f0` retains source polygons/point domains/attributes and source textures. Core builds; 217 source/model/image plus 74 legacy geometry checks pass. AWE main `e33e63a` pins exact `90a83f0`; Release GUI and 8 actual Archive checks pass. Both consumer checkouts clean, all jobs terminal, default 4 GiB admission. Remaining row-3 and writer/Processing work remains open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared main `3586348` contains exact source render state (`b191c63`, 172 focused checks) plus node/billboard, layer-set and skin-source modes (`aa35e1e`, 110 Core checks). Core/Media Release pass; 36 Media checks pass at `3586348`. AWE main remains clean at verified `e33e63a` / exact `90a83f0`, with its prior Release GUI and 8 actual Archive checks. All jobs terminal; default 4 GiB admission. Remaining source-material summary, writer contracts and Processing stay open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,36 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Exact source render state checkpoint: `b191c63`.** SceneRenderState,
+  blend algebra, independent alpha/depth/stencil state, culling, draw order,
+  vertex-color use and view-angle opacity are committed in canonical Shared.
+  Core Release passes (47 warnings, zero errors); 172 focused source/material/
+  algebra checks pass. Structural validation retains signed source color and
+  unlit emission; strict consumers reject unlowered render state. This does not
+  claim rendering support or complete portable material-summary derivation.
+  AWE remains at verified e33e63a / 90a83f0; all jobs terminal, default 4 GiB gate.
+
+- **Source presentation checkpoint: `aa35e1e`, analyzer follow-up `3586348`.**
+  Canonical Shared now retains SceneNodeRole and SceneBillboard (exact pivot,
+  anchor, directions/roll and unresolved raw modes), bounded SceneLayerSet node
+  membership and defaults, and SceneSkinBindMode with complete authored weights.
+  SceneNodePresentation derives only exactly expressible normalized policies;
+  structural validation checks agreement without inventing NIF mode mappings.
+  Signed weights, duplicate slots and non-unit sums remain source data. Legacy
+  consumers reject unlowered source behavior; no renderer or source-reader parity
+  is claimed. SceneValidation, ModelDocument and SceneAdditiveInterchange integrate
+  the fields. 110 focused Core checks pass at aa35e1e; analyzer-only 3586348 builds
+  Core (47 warnings) and Media (71 warnings), zero errors and no new scoped warning.
+  13 source/adaptation and 23 legacy skin/presentation Media checks pass there.
+  All jobs terminal under default 4 GiB admission. AWE remains clean at verified
+  e33e63a / 90a83f0; BMT source/index/branch/pin and reserved paths unchanged.
+  This is not the complete Core/Processing checkpoint for Blender. Next cut-1a
+  work is source material layers/summary, source/writer/operation contracts and
+  Processing; animation/timing and palettes remain their later accepted cuts.
+  Current files, exact receipts and next step are in WORKING-STATE. No pushes,
+  clones, backups or public operations. Source paths are available for coordinated
+  adoption; application pins remain their owners' responsibility.
 
 - **Source geometry checkpoint: `cd61bee`, naming follow-up `90a83f0`.** Canonical
   Shared now owns SceneFaceList, ScenePointIndices, SceneAttributeStream and its

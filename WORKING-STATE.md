@@ -40,8 +40,8 @@ passes **172/172**, with no skips. The checks cover blend algebra, source-state
 validation and affected existing material/image/geometry behavior. Both receipts
 identify exact `b191c63` and default 4 GiB admission. All jobs are terminal.
 
-The next source slice is implemented in canonical Shared `Core/Models` and awaits
-compilation and tests:
+Source-presentation implementation **`aa35e1e`**, with analyzer-only follow-up
+**`3586348a357e4c3dcc9da1492e3e1fa222d746f0`**, is committed and checked:
 
 - `SceneNode` retains source roles and `SceneBillboard` state, including exact
   pivot/anchor, direction and roll declarations and unknown raw modes. One
@@ -57,9 +57,27 @@ compilation and tests:
   New Core tests cover ownership, malformed input and presentation agreement;
   `SceneSourceAdmissionTests` checks all legacy export intents and additive preparation.
 
+Focused evidence in the same output directory:
+
+- `SourcePresentationCoreBuild01` / `SourcePresentationCoreTests01` at `aa35e1e`:
+  Release, zero errors, **110 passed**, no skips. This includes the new source
+  contracts and existing billboard, flipbook, hierarchy and deformation checks.
+- `SourcePresentationCoreBuild02` at `3586348`: Release, **47 warnings, zero errors**.
+  The seven new findings are fixed through private parameter ordering, a concrete
+  private collection return type and reusable assertion arrays; behavior is unchanged.
+- `SourcePresentationMediaBuild01` at `3586348`: Release, **71 warnings, zero errors**,
+  with no diagnostic in the new source-admission test or changed runtime files.
+- `SourcePresentationMediaTests01`: **13 passed** for source rejection and additive
+  preparation. `SourcePresentationLegacyMediaTests01`: **23 passed** for existing
+  skin fidelity and billboard/sky/flipbook export. No skips in either run.
+
+All jobs are terminal and retained default 4 GiB admission. No application pin moved.
 All unlowered behavior-bearing source forms remain rejected by legacy consumers.
 Reader mappings, general billboard conversion and rendering parity are outstanding.
 AWE remains on the verified checkpoint below; Bethesda owns its application adoption.
+Next cut-1a work is source material layers and portable-summary derivation, then
+source/writer/operation contracts and Processing. Timing/curve and palette additions
+remain assigned to the later animation and classic-format cuts in the approved design.
 
 ## Latest verified AWE adoption: polygon topology, attributes and source textures
 

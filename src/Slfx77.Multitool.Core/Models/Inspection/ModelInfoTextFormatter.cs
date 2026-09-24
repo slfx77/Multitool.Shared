@@ -162,7 +162,10 @@ public static class ModelInfoTextFormatter
     private static string Vector(Vector3? value) => value is { } vector
         ? FormattableString.Invariant($"{vector.X:R},{vector.Y:R},{vector.Z:R}") : "?";
     /// <summary>Quotes ambiguous texture labels as one field, without interpreting their contents.</summary>
+    /// <remarks>Escapes exactly as the default JSON serializer writes a string, but through <see cref="JsonEncodedText" />,
+    /// which needs no reflection metadata: a trimmed consumer disables reflection-based serialization, and a
+    /// backslash-separated source path (every NIF texture) would otherwise throw here.</remarks>
     private static string Name(string value) => value.Length == 0 || value.Any(character => char.IsWhiteSpace(character) || char.IsControl(character) ||
         char.GetUnicodeCategory(character) == UnicodeCategory.Format || character is '"' or '\\')
-        ? JsonSerializer.Serialize(value) : value;
+        ? "\"" + JsonEncodedText.Encode(value).Value + "\"" : value;
 }

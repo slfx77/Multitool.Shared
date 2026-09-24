@@ -24,7 +24,8 @@ public sealed class ScenePoseEvaluator
     /// <param name="document">Already owned source data; it is retained without mutation or a GLB intermediate.</param>
     /// <param name="cancellationToken">Cancellation observed during validation and preparation.</param>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
-    /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid.</exception>
+    /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
+    /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(SceneDocument document, CancellationToken cancellationToken = default)
     {

@@ -76,7 +76,8 @@ public static class SceneAdditiveInterchange
         cancellationToken.ThrowIfCancellationRequested();
         var prepared = new SceneDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
             document.Meshes, materials, images, document.Samplers, document.Animations, document.DefaultSceneIndex,
-            document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics);
+            document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
+            document.Units, document.SourceBasis, document.NativeStates);
         cancellationToken.ThrowIfCancellationRequested();
         return prepared;
     }

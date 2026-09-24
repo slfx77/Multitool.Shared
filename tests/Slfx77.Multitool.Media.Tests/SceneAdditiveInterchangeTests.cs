@@ -14,6 +14,36 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks the explicit additive approximation against independent pixels and immutable scene identities.</summary>
 public sealed class SceneAdditiveInterchangeTests
 {
+    /// <summary>Cloning for additive export preserves coordinate evidence, exact native payloads and existing document extras.</summary>
+    [Fact]
+    public void AdditiveClonePreservesNativeStateAndCoordinateProvenance()
+    {
+        var original = Document([new SceneMaterial("scalar", Vector4.One, alphaMode: SceneAlphaMode.Additive)], []);
+        var units = new SceneUnits(1, SceneValueProvenance.Authored, " authored meter scale ");
+        var basis = new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+            normalizedByReader: true, provenance: SceneValueProvenance.ReverseEngineered, evidence: " exact source axes ", right: Vector3.UnitX);
+        var native = new SceneNativeState(new(SceneElementKind.Material, 0), "awt.material.flags", 2,
+            "{\"blendMode\":7,\"sourceFlags\":4294967295}", new SceneSourceLocation("original-input", "material:12", 48, 3), new byte[] { 1, 128, 255 });
+        const string extras = "{\"source\":\"ordinary extras\",\"nativeState\":17}";
+        var source = new SceneDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes, original.Meshes,
+            original.Materials, original.Images, original.Samplers, extrasJson: extras,
+            units: units, sourceBasis: basis, nativeStates: [native]);
+
+        var prepared = SceneAdditiveInterchange.Prepare(source, TestContext.Current.CancellationToken);
+
+        Assert.NotSame(source, prepared);
+        Assert.Equal(SceneAlphaMode.Blend, prepared.Materials[0].AlphaMode);
+        Assert.Equal(SceneAlphaMode.Additive, source.Materials[0].AlphaMode);
+        Assert.Same(units, prepared.Units);
+        Assert.Same(basis, prepared.SourceBasis);
+        Assert.Same(native, Assert.Single(prepared.NativeStates));
+        Assert.Equal(native.PayloadJson, prepared.NativeStates[0].PayloadJson);
+        Assert.Equal(new byte[] { 1, 128, 255 }, prepared.NativeStates[0].CopyRawContent());
+        Assert.Equal(extras, prepared.ExtrasJson);
+        Assert.Equal(extras, source.ExtrasJson);
+        SceneValidation.Validate(prepared, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Shared additive users reuse one derived image while opaque users keep the exact original image.</summary>
     [Fact]
     public void SharedImagesAreBakedByIndexWithoutChangingOpaqueUsesOrSourceAlpha()

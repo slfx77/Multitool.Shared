@@ -6,10 +6,28 @@ namespace Slfx77.Multitool.Core.Models;
 public static class SceneValidation
 {
     /// <summary>Rejects invalid references, topology, transforms, materials and morph timing.</summary>
-    public static void Validate(SceneDocument document, CancellationToken cancellationToken = default)
+    /// <remarks>Legacy consumers require relative morph positions and already lowered units and basis.</remarks>
+    public static void Validate(SceneDocument document, CancellationToken cancellationToken = default) =>
+        ValidateCore(document, requireLegacyInterpretation: true, cancellationToken);
+
+    /// <summary>Validates source structure and numeric domains while retaining absolute morphs and declared source coordinates.</summary>
+    /// <param name="document">Owned source state; no geometry, units, basis or morph values are changed.</param>
+    /// <param name="cancellationToken">Cancellation observed throughout graph and buffer traversal.</param>
+    /// <remarks>This does not establish legacy writer or renderer support. Those consumers must continue calling
+    /// <see cref="Validate"/> after explicit lowering. Existing material, topology and animation checks remain in force.</remarks>
+    /// <exception cref="InvalidDataException">An index, source domain or numeric value is invalid.</exception>
+    public static void ValidateStructure(SceneDocument document, CancellationToken cancellationToken = default) =>
+        ValidateCore(document, requireLegacyInterpretation: false, cancellationToken);
+
+    /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
+    /// <param name="document">The complete immutable source graph.</param>
+    /// <param name="requireLegacyInterpretation">Whether absolute morphs and unlowered coordinates are unsupported.</param>
+    /// <param name="cancellationToken">Cancellation checked across graph and buffer domains.</param>
+    private static void ValidateCore(SceneDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
+        SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
         ValidateMaterials(document, cancellationToken);
@@ -22,7 +40,7 @@ public static class SceneValidation
             targetCounts[meshIndex] = mesh.Primitives[0].MorphTargets.Count;
             ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
-                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], cancellationToken);
+                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation, cancellationToken);
         }
 
         foreach (var node in document.Nodes)
@@ -197,7 +215,7 @@ public static class SceneValidation
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>
     private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials, int targetCount,
-        CancellationToken cancellationToken)
+        bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         if (primitive.MaterialIndex is { } material)
         {
@@ -270,7 +288,15 @@ public static class SceneValidation
         }
         foreach (var target in primitive.MorphTargets)
         {
-            ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
+            if (target.AbsolutePositions is { } absolute)
+            {
+                if (target.PositionDeltas.Count != 0)
+                    Fail("Absolute morph positions cannot be combined with position deltas.");
+                ValidateAbsoluteMorphPositions(absolute, primitive.Vertices.Count, cancellationToken);
+                if (requireLegacyInterpretation)
+                    Fail("Absolute morph positions require explicit lowering before legacy scene validation or pose evaluation.");
+            }
+            else ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
             if (target.NormalDeltas is { } normalDeltas)
             {
                 if (primitive.NormalMode == SceneNormalMode.Flat) Fail("Flat primitives cannot author normal morph deltas without a base normal domain.");
@@ -291,6 +317,21 @@ public static class SceneValidation
     {
         if (binding is { } texture && texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
             Fail($"Texture-coordinate set {texture.EffectiveTextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
+    }
+
+    /// <summary>Checks absolute source positions without converting them to relative deltas.</summary>
+    /// <param name="positions">Owned absolute positions; no conversion to deltas is performed.</param>
+    /// <param name="vertexCount">The exact primitive vertex domain.</param>
+    /// <param name="cancellationToken">Cancellation checked during potentially large source arrays.</param>
+    private static void ValidateAbsoluteMorphPositions(IReadOnlyList<Vector3> positions, int vertexCount,
+        CancellationToken cancellationToken)
+    {
+        if (positions.Count != vertexCount) Fail("Absolute morph positions must match the exact primitive vertex domain.");
+        for (var index = 0; index < positions.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (!IsFinite(positions[index])) Fail("Absolute morph positions must be finite.");
+        }
     }
 
     /// <summary>Validates one optional or required morph direction domain without inventing missing values.</summary>

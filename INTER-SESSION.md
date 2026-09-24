@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `20475bf`: actual native timeline probe passes 81 checks and retires all sources/device. AWE main `b9f8a42`, exact pin `5927e81`: original Granny conversion, GUI/CLI selection; preceding `6b3bef2` portable build passes, 75/83 tests pass. Eight failures fixed in current source but rebuild timed out before 4 GiB admission; tests/GUI compile pending. All jobs terminal; no override. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `20475bf`: mounted native timeline probe passes 81 checks and retires all sources/device. AWE main `3e9b7fe`, exact pin `5927e81`: original Granny conversion, GUI/CLI selection and explicit companion roots. Preceding `6b3bef2` portable build passes, 75/83 tests pass; current fixes and root adoption await build/tests/GUI compile. RAM 1.07–2.61 GiB this continuation, no admission retry or override. No live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,22 +22,22 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Integrated source checkpoint — September 24:** AWE main `b9f8a42`,
-  implementation `8c9362f`, unchanged pin `5927e81`, registers original Granny 1/2
-  conversion and explicit GUI/CLI animation selection through Shared's existing
-  operation/writers. Native records, source occurrences/hashes and companion
-  precedence survive; typed appearance interpretation remains explicit. No-pixel
-  inspection remains unsupported. Canonical Shared `da5c6c9` adds an opt-in native
-  probe run/close mode; `20475bf` fixes its temporary-versus-adopted token assertion.
-  Current x64 gallery Release passes; the actual mounted probe passes 81 checks,
-  with all sources and GPU leases/device retired. No independent pixel-oracle claim.
-  AWE portable Release passes at `6b3bef2`; 83 affected tests pass 75 and fail eight.
-  Current `b9f8a42` fixes source-unit validation, malformed CLI option handling,
-  the synthetic GR2 layout and new test warnings. Its rebuild timed out before
-  admission; current tests and Windows compile remain unverified. All jobs terminal,
-  default 4 GiB, no override (1.81 GiB free observed). WORKING-STATE has exact files,
-  receipts and next commands. No Shared runtime/API break or Bethesda source,
-  index, branch or pin move; no peer action needed. No public operation or backup.
+- **Source-root integration — September 24:** AWE main `3e9b7fe`, unchanged
+  Shared pin `5927e81`, adds optional `--source-root` to `mesh info` and `mesh convert`.
+  `ModelFileSource` retains the explicit companion folder; GUI mapping reuses its
+  existing borrowed-source path. Input/output resolution and named-output basenames
+  stay unchanged; root traversal/outside-model requests are rejected. Existing
+  overloads/defaults survive. Six ownership/path and two parser cases are unrun.
+  This includes original Granny conversion `8c9362f` and repairs `b9f8a42`;
+  metadata-only Granny inspection remains unsupported. Preceding `6b3bef2` passed
+  portable Release with 75/83 affected tests; the eight failures are fixed in source
+  but not revalidated. No stale test payload was run. Current memory stayed below
+  the 4 GiB gate (1.07–2.61 GiB observed); no retry, override, app or heavy job.
+  Shared runtime/API is unchanged. Its actual timeline run at `20475bf` passed
+  81 checks with clean source/GPU retirement; pixel-oracle and consumer parity are
+  still separate gates. WORKING-STATE lists current files and exact next commands.
+  No Bethesda source/index/branch/pin or peer handoff changed; no peer action needed.
+  No public operation, backup, new checkout or payload copy.
 
 - **Verified source checkpoint — September 24:** Shared `bfe9683` includes
   absolute unknown-duration seeking (`917f99a`) and bounded cancellable source

@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Current checkpoint: original Granny conversion and native timeline execution
 
-AWE main **b9f8a42**, implementation **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
+AWE main **3e9b7fe**, original conversion **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
 Granny 1/2 readers to `ModelWorkflow`. Models and `mesh convert` pass immutable,
 explicit own/external animation choices to the same Shared conversion operation.
 Inputs retain source occurrences, hashes, independent section/tag coverage and
@@ -35,10 +35,23 @@ native records; existing complete appearance producers remain the typed model
 implementation. External textures preserve existing loose-art precedence and
 exclude unrelated actor portraits. No new exporter or application playback clock.
 
+AWE **3e9b7fe** adds optional `--source-root` to `mesh info` and `mesh convert`.
+Both retain one explicit folder owner through the existing Shared operation and
+cleanup. The original input/output path resolution and named output basename stay
+unchanged; the broader root supplies only companion scope. Models outside the root
+are rejected, and omitted roots preserve the containing-folder default. GUI file
+mapping reuses the extracted `ModelFileSource` mapping without acquiring another
+browser source. Existing workflow/CLI overloads remain. Six ownership/path cases
+and two parser cases are added, unrun. Source is committed and the AWE tree clean.
+
+This continuation observed 1.07–2.61 GiB free RAM and no live compiler or test.
+No build admission retry, test, app or memory override was attempted. The prior
+fixes and this source-root increment still require a current-source build.
+
 Active files are the Granny source readers/helpers in
 `src/AweMultitool/Core/Formats/Mesh/Sources`, `ModelWorkflow`,
 `Core/Operations/GrannyConversionSelection`, ModelsTab, ModelConvertCommand,
-common application strings and focused tests. All are committed in the main
+ModelFileSource, ModelInfoCommand, application strings and focused tests. All are committed in the main
 application checkout. Original inspection without pixel decoding is still
 unsupported. Synchronous parser/decoder cancellation remains at call boundaries;
 encoded, expanded and pixel limits are not hard process-memory caps. Full original
@@ -77,8 +90,9 @@ the first compiler error and all three new runtime analyzer findings. Other buil
 warnings remain quality work, including NU1900 vulnerability-service availability.
 
 Next commands use the existing coordinated runner: `BuildAwt`, then `TestAwt`
-with the six classes in `OriginalGrannyAweTests01/result.json`, then `BuildGui`.
-Do not run the stale test binary as evidence for b9f8a42. Free RAM fell to 1.81 GiB
+with the six classes in `OriginalGrannyAweTests01/result.json` plus
+`AweMultitool.Tests.Core.Formats.Mesh.ModelFileSourceTests`, then `BuildGui`.
+Do not run the stale test binary as evidence for b9f8a42 or 3e9b7fe. Free RAM fell to 1.81 GiB
 after Build03 timed out; no retry or override. All foundation jobs are terminal.
 All execution retained one isolated node and the default 4 GiB floor. No public
 operation, backup, new checkout or payload copy occurred.

@@ -18,7 +18,7 @@ public sealed class ModelMemoryUsage
         if (peakPrivateBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakPrivateBytes));
         if (peakWorkingSetBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakWorkingSetBytes));
         if (minimumAvailableBytes < 0) throw new ArgumentOutOfRangeException(nameof(minimumAvailableBytes));
-        if (admissionWait < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(admissionWait));
+        ArgumentOutOfRangeException.ThrowIfLessThan(admissionWait, TimeSpan.Zero);
         Estimate = estimate;
         PeakPrivateBytes = peakPrivateBytes;
         PeakWorkingSetBytes = peakWorkingSetBytes;

@@ -79,7 +79,7 @@ public sealed class ModelMemoryGate
         using var monitorStop = new CancellationTokenSource();
         using var monitorWait = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, monitorStop.Token);
         var monitorReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var monitor = MonitorAsync(state, itemCancellation, monitorStop.Token, monitorWait.Token, cancellationToken, monitorReady);
+        var monitor = MonitorAsync(state, itemCancellation, monitorReady, monitorStop.Token, monitorWait.Token, cancellationToken);
         T? result = default;
         Exception? actionFailure = null;
         try
@@ -102,7 +102,7 @@ public sealed class ModelMemoryGate
 
     /// <summary>Samples immediately and every five seconds, requesting and draining cancellation on pressure, observer failure or caller cancellation.</summary>
     private async Task MonitorAsync(ModelMemoryRunState state, CancellationTokenSource itemCancellation,
-        CancellationToken stopToken, CancellationToken waitToken, CancellationToken callerToken, TaskCompletionSource ready)
+        TaskCompletionSource ready, CancellationToken stopToken, CancellationToken waitToken, CancellationToken callerToken)
     {
         try
         {

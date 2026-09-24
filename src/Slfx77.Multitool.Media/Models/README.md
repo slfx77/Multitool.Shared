@@ -5,9 +5,9 @@
 tools. Planning binds the original document, common options and environment;
 writing skips existing destinations before pixel processing, prepares selected
 content, then uses the existing `GltfExporter` for one atomic publication.
-The implementation builds in Release and passes the 224 affected Media checks
-at `53c0012`, including actual GLB readback; consumer adoption and full
-source-fidelity gates remain open.
+The implementation builds in Release and passes 433 affected Media checks
+at `1154f77`, including actual GLB readback; consumer adoption and full
+source-fidelity gates remain open. Exact source and receipts are in WORKING-STATE.
 
 `ModelGltfAdmission` combines typed geometry/material limitations and metadata-only
 image recipes. `ModelGltfLowering` resolves the exact planned feature keys,
@@ -28,9 +28,28 @@ filtering or rasterized interpolation parity.
 Bounded root carriers retain explicit `SceneSourceProvenance`, units, basis,
 source/selected layers, render limitations and fidelity. Arbitrary source extras,
 native payloads and opaque identities are excluded. Matrix/Granny animation,
-nonportable rest transforms, source layer baking, transmission, several alpha
-rules and known texture-transfer mismatches require further integration; the
+nonportable rest transforms, source layer baking, several alpha rules and known
+texture-transfer mismatches require further integration; the
 writer rejects them before publication. Existing viewer/capture paths remain.
+
+Ordinary `SceneMaterial.TransmissionFactor` and the independent linear-red
+`TransmissionTexture` round-trip through `KHR_materials_transmission`, preserving
+sampler, coordinate-set and transform identity. They require a lit material;
+Core rejects incompatible unlit declarations rather than discarding the extension.
+
+For admitted source RGB blends, `ModelGltfBlendPlan/Preparation` creates separate
+materials when primitive colors differ. Separable unlit contributions use emission
+plus background transmission with unit transmission, unit IOR, zero roughness and
+zero specular. Derived squared-color, color-times-alpha and inverse-alpha PNGs share
+the bounded image workspace. Lit or nonseparable vertex contributions use the
+explicit degraded brightness-alpha fallback. Existing public additive preparation
+keeps its behavior. Metadata-only planning leaves blend preparation pending.
+
+The resulting blend rows remain Degraded until renderer parity is measured.
+Stored-texel quantization is measured separately; it is not a bound on nonlinear
+filtering, mip generation or final output. Source framebuffer alpha, output clamping,
+sorting and repurposed color storage remain explicit limitations. The native renderer
+does not yet support transmission and refuses it during capability admission.
 
 The internal `ModelGltf*` components prepare the exact `ModelDocument` source
 form for the model writer. They are separate from the legacy builder entry point:

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `35af989`: Blender draft integrated in solution; Blender Release/all 275 checks pass at `562d456`, Core Release/147 affected checks pass at `35af989`. Required-executable and writer-memory contracts implemented. Actual Blender/rendered fidelity, richer animation and consumer gates remain open. All jobs terminal, serial/isolated/default 4 GiB; application pins unchanged. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `9534150`: transmission/source-blend implementation `3fd5b90`, Media/Core verified at `1154f77`, Blender at `d75e952`, native portable admission tests at `9534150`. 433 Media + 135 Core + 282 Blender + 78 native + 4 Python checks pass. Actual rendering/consumer gates remain open; application pins unchanged. All jobs terminal; serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,35 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Transmission checkpoint released: `9534150c60f9d04a1438be67ad7251479a488e5e`.**
+  Implementation `3fd5b90` adds Core ordinary transmission factor/map, validation,
+  GLB import/export transport and per-primitive RGB source-blend preparation with
+  bounded derived PNG reuse. Lit/nonseparable contributions use an explicit degraded
+  brightness-alpha fallback. Ordinary Blender transmission reaches Principled Weight;
+  unsupported combined closures fail before staging. Source-schema summaries still
+  require zero/null ordinary transmission; existing source blend graphs stay separate.
+  Native admission refuses transmission until rendering is implemented. Media/Core
+  Release and 433/135 affected checks pass at `1154f77`; Blender Release/282 checks
+  and four Python graph checks pass at `d75e952`; portable native build/78 checks
+  pass at `9534150`. No changed-file diagnostics in final builds. Native test aliases
+  fix the earlier Core/native SceneDrawOrder collision without changing assertions.
+  WORKING-STATE records exact receipts, including initial failed and zero-test runs.
+  Renderer retention, framebuffer alpha, clamping/filtering, actual Blender D/F,
+  richer animation and consumer adoption remain open. No app pin/branch/index move,
+  public operation, backup or payload copy. All jobs terminal, serial/isolated/4 GiB.
+
+
+- **Transmission implementation in progress in canonical Shared.** Foundation owns
+  additive SceneMaterial transmission fields/validation, GLB import/export transport,
+  per-primitive GLB source-blend lowering and bounded derived images, Blender ordinary
+  transmission mapping/admission, and native explicit unsupported admission. Existing
+  source-schema summaries remain zero/null for these ordinary fields; no source blend
+  reinterpretation is added to Core. Tests are source-only until the next checkpoint;
+  actual rendered parity and consumer gates stay open. Application pins and your BMT
+  source/index remain unchanged. No further peer action is needed for the integrated
+  Blender draft. Root will run focused serial/isolated/default-4-GiB checks only.
+
 
 - **Blender integration checkpoint released: `35af989a6494f433446faa209fb2897867cd80b3`.**
   The handed-off 118 source/test hashes matched before integration. Source-only

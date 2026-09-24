@@ -25,7 +25,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: Blender writer integration
+## Current implementation: transmission and source blend preparation
+
+Canonical Shared `main` contains implementation **3fd5b9089ea58237da5e3d3faae5c4a02c62e5de**,
+test disambiguation `1154f77`, SPDX correction `d75e952`, and native test alias repair
+**9534150c60f9d04a1438be67ad7251479a488e5e**. All framework edits are in this repository.
+AWE's source and Shared pin remain `e33e63a` / `90a83f0`; peer BMT source/index/pin
+and its documentation/license edits are preserved.
+
+- Core adds `SceneMaterial.TransmissionFactor` and `TransmissionTexture`, including
+  validation, summary agreement and binding/UV checks. Existing defaults are zero/null.
+- Media transports ordinary transmission through GLB import/export and resource
+  remapping. `ModelGltfBlendPlan/Preparation` implement per-primitive emission and
+  transmission for separable unlit source blend equations. The bounded image
+  workspace caches squared-color, color-times-alpha and inverse-alpha PNGs. It
+  removes unused originals and reports genuine omissions separately from derived images.
+- Lit or nonseparable vertex contributions use the explicit degraded brightness-alpha
+  fallback. Framebuffer alpha, clamping, filtering, source-color storage changes,
+  compositing order and unverified renderer behavior remain visible fidelity limitations.
+- Blender's ordinary factor and linear-red map feed Principled Transmission Weight.
+  Unsupported combined closures fail before staging/import. Existing source blend
+  graphs remain independent. Native admission explicitly rejects transmission until
+  its rendering implementation is available.
+
+**Verified:** Media Release / **433 checks** and Core Release / **135 checks** at
+`1154f77`; Blender Release / **282 checks**, plus **4 Python importer checks**, at
+`d75e952`; native portable test build / **78 checks** at `9534150`. No failures or
+skips in those final runs. Incremental builds emitted 97/21/8/28 warnings respectively,
+zero errors and no changed-file diagnostics; these are not full diagnostic censuses.
+NuGet vulnerability metadata remained unavailable. All execution was serial and
+isolated through the unchanged 4 GiB admission gate. All jobs are terminal.
+
+Receipts are under `TestOutput/archive-waveform-20260914/`: `TransmissionMediaBuild02`
+and `TransmissionMediaTests01`; `TransmissionCoreBuild01` and `TransmissionCoreTests01`;
+`TransmissionBlenderBuild02` and `TransmissionBlenderTests02`; `TransmissionPythonTests01`;
+`TransmissionNativeBuild02` and `TransmissionNativeTests02`. Earlier receipts retain
+the test-only image-name ambiguity, missing owned-source SPDX header and the native
+test collision with the earlier Core `SceneDrawOrder` type. Native Tests01 ran zero
+tests after its failed build and is not acceptance evidence. Native aliases repair
+compilation without changing assertions.
+
+Actual Blender/importer execution, owner-run rendered fidelity, native transmission,
+richer layer/animation lowering and application adoption remain outstanding. The next
+integration gate is the accepted source-reader/writer slice with actual consumer and
+rendered evidence; these component checks do not complete row 7 or a migration.
+No public operation, backup, clone, worktree or payload copy was created.
+
+## Prior verified implementation: Blender writer integration
 
 Canonical Shared `f8c43e76b1491bb560c3812c4104a2fb0aa28a52` integrates the handed-off
 row-6 source, followed by dependency lock `d3cd267`, Blender correction `562d456`,

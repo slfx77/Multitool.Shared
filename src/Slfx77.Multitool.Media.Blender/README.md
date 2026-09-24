@@ -18,6 +18,14 @@ and publishes beside the requested destination. Native process ownership, timeou
 memory limits and cancellation belong to Processing. External process/job memory is
 returned separately from host observations through `ModelWriteResult.WriterMemory`.
 
+Ordinary transmission maps its factor times the texture's linear red channel to
+Principled Transmission Weight. The package retains independent sampling identity.
+This path currently requires a lit, source-free metallic-roughness material with
+Opaque/Mask alpha and no enabled source blend. Unsupported combinations are reported
+and rejected before staging/import; the existing source blend graph stays separate.
+Package inspection alone remains available. Python graph tests use a fake graph,
+not an actual Blender render.
+
 This is the static cut-1a implementation. Animation clips are explicitly reported
 as dropped for the later animation cut. Degraded or omitted features remain visible
 in fidelity rows; no unsupported animation or rendering behavior is considered a

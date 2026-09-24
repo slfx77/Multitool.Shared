@@ -125,12 +125,13 @@ internal static class ModelGltfLowering
                 var original = mesh.Primitives[primitiveIndex];
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
                 var prepared = ModelGltfPrimitives.Apply(original, target, plan.Coordinates.RequestedFactor, token);
-                foreach (var row in prepared.Fidelity) fidelity.Replace(row);
+                var reverse = ModelGltfWinding.RequiresReversal(plan.Document, original);
+                foreach (var row in prepared.Fidelity) fidelity.Replace(ModelGltfWinding.Classify(row, reverse));
                 var shading = Shading(original, target, plan, images, token);
                 if (shading is not null) fidelity.Replace(shading);
                 var value = prepared.Primitive;
                 var material = value.MaterialIndex is { } index ? (int?)plan.Draw.MaterialMap[index] : null;
-                primitives.Add(new ScenePrimitive(value.Name, value.Vertices, value.Indices, material,
+                primitives.Add(new ScenePrimitive(value.Name, value.Vertices, ModelGltfWinding.Indices(value.Indices, reverse, token), material,
                     value.ColorEncoding, value.MorphTargets, skinInfluences: value.SkinInfluences,
                     tangents: value.Tangents, additionalTextureCoordinates: value.AdditionalTextureCoordinates,
                     normalMode: value.NormalMode));

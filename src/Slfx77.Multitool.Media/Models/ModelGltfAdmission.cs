@@ -61,14 +61,15 @@ internal static class ModelGltfAdmission
                 var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
                     coordinates.IsSupported ? coordinates.RequestedFactor : 1, token);
                 if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
-                foreach (var row in primitive.Fidelity) yield return row;
+                var reverse = ModelGltfWinding.RequiresReversal(source, mesh.Primitives[primitiveIndex]);
+                foreach (var row in primitive.Fidelity) yield return ModelGltfWinding.Classify(row, reverse);
             }
         }
         var sourceLighting = false;
         foreach (var index in draw.UsedMaterialIndices)
         {
             token.ThrowIfCancellationRequested();
-            var material = ModelGltfMaterials.Plan(source, index, token);
+            var material = ModelGltfMaterials.PlanForWriter(source, index, token);
             materials.Add(index, material);
             sourceLighting |= material.RequiresDocumentLightingApproximation;
             foreach (var limitation in material.Limitations) limitations.Add(limitation.Description);

@@ -18,7 +18,25 @@ internal static class ModelGltfMaterials
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The material index is outside the original document.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    internal static ModelGltfMaterialPlan Plan(ModelDocument source, int materialIndex, CancellationToken cancellationToken = default)
+    internal static ModelGltfMaterialPlan Plan(ModelDocument source, int materialIndex, CancellationToken cancellationToken = default) =>
+        PlanCore(source, materialIndex, false, cancellationToken);
+
+    /// <summary>Admits front-face conversion only for the writer that reverses the consuming primitive's triangle indices.</summary>
+    /// <param name="source">The original document supplying material and resource domains.</param>
+    /// <param name="materialIndex">The exact source material index.</param>
+    /// <param name="cancellationToken">Cancels material planning.</param>
+    /// <returns>A material plan whose clockwise admission requires coordinated geometry lowering.</returns>
+    internal static ModelGltfMaterialPlan PlanForWriter(ModelDocument source, int materialIndex,
+        CancellationToken cancellationToken = default) => PlanCore(source, materialIndex, true, cancellationToken);
+
+    /// <summary>Plans the same material rules with an explicit caller promise of coordinated winding conversion.</summary>
+    /// <param name="source">The original document.</param>
+    /// <param name="materialIndex">The exact material index.</param>
+    /// <param name="coordinateWinding">Whether the enclosing writer converts each consuming primitive's front-face winding.</param>
+    /// <param name="cancellationToken">Cancels source traversal.</param>
+    /// <returns>The candidate material and its supported or blocking feature evidence.</returns>
+    private static ModelGltfMaterialPlan PlanCore(ModelDocument source, int materialIndex, bool coordinateWinding,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(materialIndex);
@@ -61,7 +79,7 @@ internal static class ModelGltfMaterials
 
         var blendPlan = ModelGltfBlendPlan.TryCreate(original);
         Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
-        Raster(original, materialIndex, rows, limitations, ref doubleSided);
+        Raster(original, materialIndex, rows, limitations, coordinateWinding, ref doubleSided);
         var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null, cancellationToken);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);
         ModelGltfNormalMapPlan? normal = null;
@@ -252,9 +270,10 @@ internal static class ModelGltfMaterials
     /// <param name="index">The source material identity.</param>
     /// <param name="rows">All feature evidence.</param>
     /// <param name="limitations">Blocking feature evidence.</param>
+    /// <param name="coordinateWinding">Whether the enclosing writer reverses clockwise primitive indices.</param>
     /// <param name="doubleSided">The admitted ordinary face-visibility setting.</param>
     private static void Raster(SceneMaterial source, int index, List<ModelFidelityRow> rows,
-        List<ModelFidelityRow> limitations, ref bool doubleSided)
+        List<ModelFidelityRow> limitations, bool coordinateWinding, ref bool doubleSided)
     {
         if (source.RenderState is not { } state) return;
         if (state.Depth is not null)
@@ -283,9 +302,12 @@ internal static class ModelGltfMaterials
         }
         if (state.FrontFace is { } winding)
         {
-            if (winding == SceneFaceWinding.Clockwise)
+            if (winding == SceneFaceWinding.Clockwise && !coordinateWinding)
                 Block(rows, limitations, index, "render-state/front-face", "material.winding-lowering-unavailable",
                     "Clockwise source front faces require coordinated geometry and normal handling; this stage does not reverse them.");
+            else if (winding == SceneFaceWinding.Clockwise)
+                Add(rows, index, "render-state/front-face", ModelFidelityOutcome.Converted, "material.front-face-index-reversal",
+                    "The enclosing GLB writer reverses each consuming primitive's triangle indices to counterclockwise fronts. Authored shading channels stay unchanged; flat normals derive from the reversed faces. Coordinate parents remain independent.");
             else
                 Add(rows, index, "render-state/front-face", ModelFidelityOutcome.Exact, "material.front-face-retained",
                     "The source counterclockwise front-face declaration agrees with glTF; document transform handling remains separate.");
@@ -296,6 +318,9 @@ internal static class ModelGltfMaterials
             if (stencil.DrawMode == SceneStencilDrawMode.Clockwise)
                 Block(rows, limitations, index, "render-state/stencil-orientation", "material.stencil-winding-unavailable",
                     "Clockwise-only stencil draw orientation requires explicit winding conversion, which is not implemented here.");
+            else if (stencil.DrawMode == SceneStencilDrawMode.CounterClockwise && state.FrontFace == SceneFaceWinding.Clockwise)
+                Block(rows, limitations, index, "render-state/stencil-orientation", "material.orientation-conflict",
+                    "Counterclockwise-only stencil draw orientation conflicts with reversing clockwise material fronts. The independent projected-face restriction is not lowered.");
             else if (state.Cull is not null && doubleSided != expectedDoubleSided)
                 Block(rows, limitations, index, "render-state/stencil-orientation", "material.orientation-conflict",
                     "The separate cull and stencil draw-orientation declarations do not project to one doubleSided choice.");

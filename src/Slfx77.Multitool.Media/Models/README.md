@@ -61,6 +61,12 @@ form for the model writer. They are separate from the legacy builder entry point
   vertex order, triangles, UV sets, tangents and every skin influence, measures
   normalization/morph error, and clears source-only declarations from the derived
   primitive. The source document remains unchanged.
+- `ModelGltfWinding` coordinates clockwise-front declarations with writer output:
+  it reverses triangle corner order per affected primitive while preserving
+  authored normals, tangents, morphs and influences. Flat normals derive from the
+  corrected faces. Coordinate-parent reflection stays separate. Isolated material
+  lowering still refuses clockwise fronts; unsupported stencil orientations and
+  front/all-face culling remain explicit limitations.
 - `ScenePrimitive.PrimaryColorAttributeIndex` identifies an exact source stream;
   duplicate names and semantic labels do not choose it. sRGB RGB becomes linear
   FLOAT color, with alpha unchanged. Storage conversion and material-dependent

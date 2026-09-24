@@ -207,7 +207,7 @@ public sealed class BlendBindProjectionReceiptTests
                 new SceneNode("second joint", Matrix4x4.Identity)],
             skins: [new SceneSkin("first", [1], [nearRigid]), new SceneSkin("rigid", [1], [Matrix4x4.Identity]),
                 new SceneSkin("second", [3], [nearRigid])], units: BlendTestScenes.NifUnits, basis: BlendTestScenes.ZUp);
-        SceneValidation.Validate(source, TestContext.Current.CancellationToken);
+        source.ValidateStructure(TestContext.Current.CancellationToken);
         var plan = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(scale: scale),
             TestContext.Current.CancellationToken);
         Assert.Equal(3, plan.Recipe.BindProjections.Count);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -668,7 +669,7 @@ internal static class BlendAdmission
     /// <param name="rows">The feature rows receiving one bind classification per skin.</param>
     /// <param name="cancellationToken">Cancels hierarchy, joint and influenced-vertex analysis.</param>
     /// <returns>Skin-ordered projection decisions; null retains the existing rigid, singular or affine-helper path.</returns>
-    private static IReadOnlyList<BlendBindProjection?> AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
+    private static ReadOnlyCollection<BlendBindProjection?> AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
         List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var projections = new BlendBindProjection?[document.Skins.Count];

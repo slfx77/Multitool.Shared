@@ -1,11 +1,14 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Maintains a grouped, sortable and filterable table projection without mutating its source.</summary>
 /// <remarks>Call on one presentation thread. The scheduler must enqueue callbacks on that same thread; selected rows retain identity Move notifications.</remarks>
+[SuppressMessage("Design", "CA1010:Generic interface should also be implemented",
+    Justification = "WinUI item controls bind this non-generic IList with INotifyCollectionChanged; adding a generic list interface would change the projected collection contract.")]
 public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposable
 {
     private readonly Func<Action, bool> _tryEnqueue;
@@ -63,6 +66,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         set => throw new NotSupportedException();
     }
 
+    /// <summary>Raised on the presentation thread for a projection reset, identity move, insertion or removal.</summary>
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
     /// <summary>Changes the invariant sort path and uses identity moves when an existing selection survives.</summary>

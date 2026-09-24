@@ -77,7 +77,7 @@ internal static class PamVideoPosterDecoder
     /// <param name="maximum">The caller's admitted dimension.</param>
     /// <returns>The positive dimension within the requested bound.</returns>
     /// <exception cref="InvalidDataException">The dimension is absent, invalid or too large.</exception>
-    private static int Dimension(IReadOnlyDictionary<string, string> fields, string name, int maximum)
+    private static int Dimension(Dictionary<string, string> fields, string name, int maximum)
     {
         if (!fields.TryGetValue(name, out var text) || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture,
                 out var value) || value <= 0 || value > maximum || value > VideoPoster.MaximumDimension)

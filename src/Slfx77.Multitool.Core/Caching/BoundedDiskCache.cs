@@ -82,7 +82,7 @@ internal sealed class BoundedDiskCache<T> where T : class
         FileStream? lease = null;
         try
         {
-            EnsureDirectory(shard.Directory);
+            EnsureDirectory(shard.Directory, cancellationToken);
             lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             EnsureCatalog(shard, cancellationToken);
             var value = ReadEntry(shard, key, cancellationToken);
@@ -119,7 +119,7 @@ internal sealed class BoundedDiskCache<T> where T : class
         FileStream? lease = null;
         try
         {
-            EnsureDirectory(shard.Directory);
+            EnsureDirectory(shard.Directory, cancellationToken);
             lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             EnsureCatalog(shard, cancellationToken);
             if (ReadEntry(shard, key, cancellationToken) is not null) return true;
@@ -169,7 +169,7 @@ internal sealed class BoundedDiskCache<T> where T : class
         foreach (var shard in _shards)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            EnsureDirectory(shard.Directory);
+            EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             var epoch = BeginMutation(shard);
             foreach (var path in Directory.EnumerateFiles(shard.Directory))

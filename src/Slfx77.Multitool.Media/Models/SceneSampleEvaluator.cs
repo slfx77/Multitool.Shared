@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -57,6 +58,8 @@ public sealed class SceneSampleEvaluator
     /// payload counts within half the budget; those exact counts bound the second pair. No sampled data is
     /// published during allocation. Numeric pose payload excludes headers; normal payload includes its
     /// masks, diagnostic arrays and reference slots, but excludes headers and borrowed source storage.</remarks>
+    [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
+        Justification = "The published positional order is retained for existing callers; the optional layer capacity follows the token.")]
     public SceneSampleWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes,
         CancellationToken cancellationToken = default, int? maximumAnimationLayers = null)
     {

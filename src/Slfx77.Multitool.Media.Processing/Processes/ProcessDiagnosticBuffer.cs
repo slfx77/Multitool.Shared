@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Slfx77.Multitool.Media.Processes;
@@ -45,7 +46,7 @@ internal sealed class ProcessDiagnosticBuffer
             var result = new StringBuilder(_head.ToString());
             var omitted = _totalLength - _head.Length - _tailLength;
             if (omitted > 0)
-                result.Append($"\n[stderr truncated; {omitted} characters omitted]\n");
+                result.Append(CultureInfo.InvariantCulture, $"\n[stderr truncated; {omitted} characters omitted]\n");
             if (_tail != null)
             {
                 var start = _tailLength == HalfCapacity ? _tailPosition : 0;

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
@@ -88,6 +89,8 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="InvalidOperationException">The required numeric payload exceeds the caller's budget.</exception>
     /// <exception cref="OverflowException">The selected instance domain or byte count is not representable.</exception>
     /// <exception cref="OperationCanceledException">Creation was canceled.</exception>
+    [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
+        Justification = "The published positional order is retained for existing callers; the optional layer capacity follows the token.")]
     public ScenePoseWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes, CancellationToken cancellationToken = default,
         int? maximumAnimationLayers = null)
     {

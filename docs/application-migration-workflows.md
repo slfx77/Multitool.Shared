@@ -15,7 +15,17 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current implementation increment:** Shared runtime `bd305f5` and AWE main-folder
+**Current source, awaiting verification:** canonical Shared `4f231e4` and AWE
+main-folder `08cba24` (exact Shared pin `4f231e4`) add shared Windows-first decoded
+posters and the actual Archive adapter. The optional decoder identity, selected
+video-only poster seek, bounded pixels/cache and unsupported-track diagnostics
+are implemented. An opt-in real Archive check and tiny authored cabinet fixture
+are ready. The first Media build could not obtain default 4 GiB admission within
+two minutes; compilation, focused tests and actual GUI checks have not run for this
+increment. Both AWE and its submodule are clean; current files and next commands
+are in WORKING-STATE.md. The following passing results belong to the prior source.
+
+**Last verified implementation increment:** Shared runtime `bd305f5` and AWE main-folder
 checkpoint `d5fc955` provide bounded compressed waveform persistence through the
 existing Windows-first native player. Actual decoder identity, selected occurrence,
 content and timing invalidate envelopes; incomplete identity leaves generation
@@ -36,7 +46,8 @@ The previous `77647ef` / AWE `56cdde8` checkpoint retains its 45 portable and 29
 native multitrack checks; these were not rerun as part of the Audio cache increment.
 
 Framework edits belong in the canonical Shared main checkout; AWE implementation
-belongs in its main folder. Consumer submodules advance to tested exact commits.
+belongs in its main folder. Consumer submodules adopt exact committed source deliberately; current development
+source and its completed build/acceptance checks are recorded separately.
 Current files, source boundaries and next work are listed in
 [WORKING-STATE.md](../WORKING-STATE.md).
 

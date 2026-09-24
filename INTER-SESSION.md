@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Main Shared runtime `bd305f5`; AWE main-folder `d5fc955` / exact pin `bd305f5` Release passes (44 warnings, zero errors), clean. Compressed waveform caching adopted; 35 Core + 75 Media checks at `56c04a8`, all 17 actual AWE Audio cache/playback/lifecycle checks pass at current pin. All jobs terminal. |
+| `foundation` | Shared implementation and AWE migration | Main Shared runtime `4f231e4`; AWE main-folder `08cba24` / exact pin `4f231e4`, committed and clean. Decoded posters/Archive adapter implemented; first build timed out before compilation at default 4 GiB admission. Current validation pending; prior `bd305f5` / `d5fc955` retains passing Release and 17 actual Audio checks. All jobs terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Current main-folder source includes shared decoded posters.** Shared runtime
+  `4f231e4abdc0533032e02bb67255d1ae1e5eb59a` and AWE main `08cba24` with that
+  exact pin are committed; AWE/submodule clean. New optional video identity,
+  shared FFmpeg fingerprint machinery, independent selected-video poster reader,
+  bounded caching and WindowsFirstMediaThumbnail are adopted by AWE Archive.
+  Windows remains first; explicit unsupported errors reach FFmpeg/BYOC, optional
+  identity failure leaves posters uncached, and input/decoder retirement stays
+  ordered. The known-duration poster seek disables audio to keep pixel alignment
+  independent of audio selection. Existing native codec/driver fingerprint gaps
+  remain; FFmpeg video persistence initially admits static self-contained NUT.
+  Focused tests and an opt-in actual Archive gallery/no-autoplay/retirement route
+  are written. **Validation has not run:** DecodedPosterMediaBuild01 timed out
+  before compilation after two minutes at default 4 GiB admission (~2.4 GiB free).
+  No repeat admission attempts; all jobs terminal. WORKING-STATE.md lists exact
+  files, fixture manifest, pending build/test/probe commands and prior passing
+  results separately. Paths released for coordinated adoption; BMT source/index/
+  branch/pin and peer-owned edits unchanged. No pushes, clones or routine backups.
 
 - **Main-folder compressed waveform caching is integrated and checked.** Shared
   runtime `bd305f5cb11a023eb80296cc947fc0b23bc2bd81` and AWE

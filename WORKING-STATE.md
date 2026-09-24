@@ -24,18 +24,64 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active edits: shared decoded posters and AWE Archive adoption
+## Current source: shared decoded posters and AWE Archive adoption
 
-Work remains in the canonical main folders listed below. Current uncommitted
-Shared edits add `IVideoAnalysisIdentityProvider`, reuse FFmpeg identity machinery,
-and add `DecodedMediaVideoPoster`, `DecodedVideoPosterCachePolicy` and
-`WindowsFirstMediaThumbnail` with focused tests. AWE adapts its existing
-`ArchiveThumbnailProducer`/`ArchiveTab` and common localization catalog; a narrow
-opt-in Archive probe is being added for actual thumbnail/source-retirement checks.
-No framework source is authored in submodule copies. These edits are not yet a
-verified consumer checkpoint; the last passing commits and results follow.
+Shared runtime **`4f231e4abdc0533032e02bb67255d1ae1e5eb59a`** is committed in
+`C:/dev/Multitool/Multitool.Shared` on `main`. AWE **`08cba24`** is committed in
+`C:/dev/Multitool/AweMultitool` on `migration/foundation-pin`, adopting that exact
+Shared commit. AWE and its submodule are clean. These main folders contain the
+current implementation for review, including work awaiting validation; Shared
+source is never authored in consumer submodule copies.
 
-## Current checkpoint: compressed waveform caching in the main folders
+Implemented in this increment:
+
+- Core `Media/IVideoAnalysisIdentityProvider.cs` exposes optional actual pixel-decoder
+  identity. Existing decoded-session and retained-input owners serialize and drain it.
+- Media `Video/DecodedMediaVideoPoster.cs` uses the selected video, original timeline
+  and 10%-capped-at-one-second policy. Its independent seek disables audio so audio
+  alignment cannot change cached video pixels. One retained sample and bounded
+  preroll produce owned, display-aspect-correct pixels through `VideoPosterPixels`.
+- Media `Playback/FfmpegAnalysisIdentity.cs` shares existing bounded executable
+  evidence between unchanged audio identity and `FfmpegVideoAnalysisIdentity`.
+  Video requires scaler evidence; initially only self-contained NUT can persist.
+  Unknown identity, external-reference containers and wrappers generate uncached.
+  `Video/DecodedVideoPosterCachePolicy.cs` retains original track, timing and geometry.
+- WinUI `Playback/WindowsFirstMediaThumbnail.cs` and `MediaThumbnailResult.cs` own
+  prepared input through Windows admission, optional FFmpeg/BYOC fallback, cache
+  work and retirement. Only explicit native unsupported errors trigger fallback;
+  capture failures retain browse metadata. Present unsupported tracks stay visible.
+  Existing native cache identity still omits separate codec/driver updates; that
+  earlier limitation is preserved, not newly verified as complete identity.
+- AWE `App/Tabs/ArchiveThumbnailProducer.cs`/`ArchiveTab.cs` share the same decoder
+  chain as playback, retaining image/WAVE paths, exact source leases and bounded
+  localized diagnostics. `App/Diagnostics/ArchiveMediaProbe.cs`, narrow window/
+  entry-point hooks and `Resources/en-US.json` provide the opt-in actual consumer check.
+- Focused tests cover owned pixels, aspect, origin, video-only seek, stale generations,
+  cancellation, cache identity, audio-key compatibility and identity retirement.
+
+**Validation pending.** `DecodedPosterMediaBuild01` waited the default two minutes
+for 4 GiB admission and timed out before compilation; about 2.4 GiB was free.
+No tests or actual Archive probe ran for this source. No compiler or test pass is
+claimed. The previous passing AWE build and 17 Audio checks remain listed below.
+No foundation build/native process remains active. No repeated admission attempts,
+new clones, worktrees, backups or public operations were made.
+
+Next acceptance steps, in order (all paths under `TestOutput/archive-waveform-20260914`):
+
+1. Run `run-main-check.ps1` in `BuildShared` mode with a fresh run name; then selected
+   `DecodedMediaVideoPosterTests`, `DecodedVideoPosterCachePolicyTests`,
+   `VideoAnalysisIdentityTests`, existing `VideoPosterTests`/`CachedVideoPosterTests`
+   and `FfmpegAudioAnalysisIdentityTests` against that build. Repair actual failures.
+2. Run `BuildGui` against AWE `08cba24` / Shared `4f231e4` (or its verified repair).
+3. Run `awe-archive-poster-run-probe.ps1` against that exact successful build.
+   `ArchivePosterFixture/fixture.json` records the small independently authored IS5
+   table and exact bytes: Windows H.264 `windows.mp4` and NUT RGBA `fallback.vid`,
+   plus a replacement cabinet containing one text record. The opt-in route expects
+   eight real gallery/metadata/no-autoplay/source-retirement/window-close checks.
+   These expected checks are **not results**. Broader cache/A-V/corpus/release gates
+   and the full completion program remain outstanding.
+
+## Last verified checkpoint: compressed waveform caching in the main folders
 
 Shared runtime **`bd305f5cb11a023eb80296cc947fc0b23bc2bd81`** is committed in
 `C:/dev/Multitool/Multitool.Shared` on `main`. AWE **`d5fc95548de478f5523975b2642459e9f28134c1`**

@@ -15,13 +15,14 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current package increment:** AWE **5508909** pins Shared **2aa1358** and adds
-`mesh package` through Shared's owning preparation/publication operation. Explicit
+**Current package increment:** AWE **283d98e** (feature **5508909**) pins Shared
+**2aa1358** and adds `mesh package` through Shared's owning operation. Explicit
 units, source-root/OMT/Granny choices, no-overwrite behavior and terminal accounting
-are preserved. Package preflight never discovers or launches Blender. Its 16 AWE
-and 35 Shared cases are written; compilation and execution remain pending memory
-admission. This is implementation/adoption, not verified acceptance. See
-[WORKING-STATE](../WORKING-STATE.md) for current receipts.
+are preserved. Package preflight never discovers or launches Blender. Shared
+Release and 75 affected cases pass at documentation commit **e7e2eaf**. AWE portable
+Release passes at **5508909**; **283d98e** fixes four new analyzer warnings. The
+16 AWE cases, final GUI build and native captures remain pending memory admission.
+See [WORKING-STATE](../WORKING-STATE.md) for exact current receipts.
 
 **Previous verified AWE implementation:** **8c0751e** (thumbnail change **a877395**), exact Shared **f01a27d**, implements
 managed Granny 2 Bink texture decoding in the existing preparation/export paths.

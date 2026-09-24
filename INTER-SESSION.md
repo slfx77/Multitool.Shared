@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `5508909`, exact clean Shared `2aa1358`: shared model package operation and `mesh package` adoption committed. 35 Shared + 16 AWE cases written; build timed out before compilation at default 4 GiB. Earlier texture/thumbnail checks remain valid at their recorded commits; final GUI/native acceptance pending. All root handles terminal. |
+| `foundation` | Shared implementation and AWE migration | AWE main `283d98e` (feature `5508909`), exact clean Shared `2aa1358`. Shared Release + 75 affected cases pass at `e7e2eaf`; AWE portable Release passes at `5508909`. Four analyzer warnings fixed in `283d98e`; its rebuild and all 16 AWE package cases timed out before execution at default 4 GiB. GUI/native acceptance pending; all root handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,7 +22,7 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current checkpoint:** canonical Shared main `2aa1358`; AWE main `5508909`
+- **Current checkpoint:** Shared implementation `2aa1358`; AWE main `283d98e` (feature `5508909`)
   pins exactly `2aa1358`. `mesh package <input> <output.zip>` now uses Shared's
   `ModelPackageOperation`. Explicit source units, OMT/Granny choices and companion
   ownership are retained. Only AWE's pin moved; your BMT source/index/pin is untouched.
@@ -41,12 +41,18 @@ and locally checked. Never move another session's branch or submodule underneath
   ordinary preflight; the environment retains RequiresExecutable=true with no
   executable. The owning operation uses this route. BMT can adopt either API
   deliberately after its own pin/build checks; no private SearchOptions seam is needed.
-- **Acceptance pending:** 11 preflight + 24 operation cases and 16 AWE cases are
-  written, not run. `ModelPackageBuild01` at `2aa1358` timed out at the unchanged
-  default 4 GiB gate (21:46:57-21:48:59 UTC), before compilation. No override,
-  compiler/test child or live root handle remains. Current AWE portable/GUI builds
-  and native textured captures are pending. Package creation is not evidence of
-  Blender import or rendered parity.
+- **Shared verified:** Release passes at documentation commit `e7e2eaf` (runtime
+  `2aa1358`), and all 75 affected preflight/package/publication cases pass, no skips.
+  Receipts `ModelPackageBuild02` / `ModelPackageTests02`. The build's single NU1900
+  warning records unavailable NuGet vulnerability data. Tests01 rejected an invalid
+  filter before discovery; Tests02 uses valid filters and includes all 35 new cases.
+- **AWE verified/pending:** portable Release passes at `5508909 / 2aa1358`.
+  `283d98e` fixes four new analyzer warnings (adjacent overloads, async ZIP test reads).
+  All 16 AWE cases remain unrun: `AwtModelPackageTests01` timed out at default 4 GiB
+  before execution. `AwtModelPackageBuild02` at `283d98e` likewise timed out before
+  compilation (21:57:59-22:00:01 UTC). Current-source GUI and textured captures remain
+  pending. All root handles are terminal; no admission override or extra child.
+  Package creation still does not establish Blender import or rendered parity.
 - **Preserved texture/thumbnail result:** AWE `a877395` / Shared `f01a27d` passes
   portable Release and 37/37 additional checks, including all 1,480 supported
   texture exports; earlier `93aeec0` passes 122/122 and 1,453 native comparisons.

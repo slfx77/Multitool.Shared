@@ -36,8 +36,16 @@ builds pass; actual CLI catalogs and valid/malformed ASE behavior pass. These
 complete the scoped diagnostic routes from section 3.7, not native adoption or
 writer parity. AWE **5508909 / 2aa1358** now implements package preparation
 through Shared's `ModelPackageOperation`, retaining source ownership, the normal
-memory policy and staged publication without discovering Blender. Build/tests
-remain pending; package acceptance, dump and later census work stay outstanding.
+memory policy and staged publication without discovering Blender. Shared Release and 75 affected tests pass at documentation commit `e7e2eaf`.
+AWE portable Release passes at `5508909`; four analyzer repairs are in `283d98e`.
+The 16 application cases and final GUI/native acceptance remain pending; dump and
+later census work stay outstanding.
+
+The remaining `mesh dump` follows section 3.7's exact JSON contract. BMT's existing
+text/hash diagnostic is not that serializer: bulk bytes, attribute stride padding,
+native absent-versus-empty state and diagnostic resource expressions must remain
+recoverable. Reuse the shared read lifetime through serialization; do not use the
+summary-only `ModelInfoResult` or report hashes as retained exact values.
 
 Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and

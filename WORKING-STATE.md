@@ -36,7 +36,7 @@ Committed output stays recorded after late cancellation; cleanup failures remain
 independent and return failed handles. Packages retain planned fidelity, not a
 claim of successful Blender import or rendered parity.
 
-AWE **5508909**, exact clean Shared **2aa1358**, adopts the operation through
+AWE **283d98e** (feature **5508909**), exact clean Shared **2aa1358**, adopts the operation through
 `mesh package <input> <output.zip> --source-meters-per-unit <value>` and its existing
 `ModelWorkflow`. It preserves OMT/Granny source choices, resolves relative output
 from the invocation directory, and retains the companion source through cleanup.
@@ -49,19 +49,28 @@ Blender. Normal `.blend` conversion still requires ordinary executable preflight
 The peer's zero-normal lowering question remains open; no implicit normal repair
 is included.
 
-**Acceptance pending:** 11 package-preflight cases, 24 operation/ownership cases
-and 16 AWE cases are written but have not run. `ModelPackageBuild01` timed out at
-the default 4 GiB admission gate before compilation (21:46:57-21:48:59 UTC). No
-compiler/test child ran; all root handles are terminal. AWE's portable/GUI builds and native textured
-captures are also pending. Earlier `BlenderPackagePreflightBuild01` and the final
-Granny GUI rebuild timed out before compilation. No acceptance is inferred from
-source review or the preceding binary.
+**Verified Shared scope:** `ModelPackageBuild02` at documentation commit
+**e7e2eaf** / runtime **2aa1358** passes Release with zero compiler errors. Its
+one NU1900 warning records unavailable NuGet vulnerability metadata. All **75/75**
+affected package/preflight/publication tests pass without skips in
+`ModelPackageTests02`, including all 35 new cases. Tests01 rejected an invalid
+wildcard expression before discovery; the corrected Tests02 ran the intended
+classes. Build01 remains the earlier 4 GiB admission timeout.
+
+**Consumer acceptance:** AWE `5508909 / 2aa1358` passes portable Release in
+`AwtModelPackageBuild01`. Four new analyzer warnings are corrected in **283d98e**:
+keep overloads adjacent and await the test ZIP reads. `AwtModelPackageTests01`
+timed out before test execution at default 4 GiB (21:54:40-21:56:42 UTC); all 16
+AWE package cases remain unrun. `AwtModelPackageBuild02` also timed out before
+compilation at default 4 GiB (21:57:59-22:00:01 UTC). All root handles are terminal.
+The corrected 283d98e build, Windows GUI and current-source native captures remain pending.
+No texture rendering or platform-release acceptance is inferred from package tests.
 
 **Current files:** Shared `Core/Models` reuse helpers, `Media.Blender/Operations`,
 its README and focused package tests; AWE `ModelPackageCommand`, `ModelWorkflow`,
 command registration, focused tests and `docs/model-package-workflow.md`.
-File claims are released. Next: compile Shared, run affected tests, compile/test
-AWE against the recorded pin, then complete its native texture/pose captures.
+File claims are released. Next: finish the corrected AWE build, run its 16 package
+cases, then build Windows GUI and complete native texture/pose captures.
 No push, backup, new checkout or public release.
 
 ## Previous verified increment: managed Granny 2 Bink texture decoding

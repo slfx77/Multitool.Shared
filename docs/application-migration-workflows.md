@@ -15,17 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current source, awaiting verification:** canonical Shared `4f231e4` and AWE
-main-folder `08cba24` (exact Shared pin `4f231e4`) add shared Windows-first decoded
-posters and the actual Archive adapter. The optional decoder identity, selected
-video-only poster seek, bounded pixels/cache and unsupported-track diagnostics
-are implemented. An opt-in real Archive check and tiny authored cabinet fixture
-are ready. The first Media build could not obtain default 4 GiB admission within
-two minutes; compilation, focused tests and actual GUI checks have not run for this
-increment. Both AWE and its submodule are clean; current files and next commands
-are in WORKING-STATE.md. The following passing results belong to the prior source.
+**Current main-folder checkpoint:** Shared `90a83f0` and AWE `e33e63a` with that
+exact submodule pin. Shared retains original texture payloads, polygon faces, point
+identities and typed attribute streams, with strict rejection before unsupported
+legacy consumption. The root ModelDocument rename is adopted in AWE; its separate
+2D SceneDocument remains intact. Core/Media and the actual AWE Release GUI compile;
+217 source/model/image checks and 74 legacy geometry checks pass. The actual AWE
+Archive probe passes all eight poster, metadata, no-autoplay, replacement and
+retirement checks against the current payload. All jobs are terminal and AWE is
+clean. Remaining source/writer contracts and material/rendering fidelity remain
+open; this checkpoint does not complete AWE migration. See WORKING-STATE.md for
+exact commits, evidence and next work.
 
-**Last verified implementation increment:** Shared runtime `bd305f5` and AWE main-folder
+**Earlier verified audio increment:** Shared runtime `bd305f5` and AWE main-folder
 checkpoint `d5fc955` provide bounded compressed waveform persistence through the
 existing Windows-first native player. Actual decoder identity, selected occurrence,
 content and timing invalidate envelopes; incomplete identity leaves generation

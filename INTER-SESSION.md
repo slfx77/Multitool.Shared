@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared source `88ab93c` adds original texture payload/metadata/provenance after the root rename. Core compiles at `b8c4ed2`; new tests timed out before execution, warning cleanup unbuilt. AWE main `b57f6d6` / exact `5e343a7` remains clean and awaits rename adoption checks. Prior `d26bad8` / `fdf4fc6` passes Release and 8 actual Archive checks. All jobs terminal; default 4 GiB gate retained. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `90a83f0` retains source polygons/point domains/attributes and source textures. Core builds; 217 source/model/image plus 74 legacy geometry checks pass. AWE main `e33e63a` pins exact `90a83f0`; Release GUI and 8 actual Archive checks pass. Both consumer checkouts clean, all jobs terminal, default 4 GiB admission. Remaining row-3 and writer/Processing work remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Source geometry checkpoint: `cd61bee`, naming follow-up `90a83f0`.** Canonical
+  Shared now owns SceneFaceList, ScenePointIndices, SceneAttributeStream and its
+  exact component/domain declarations, ScenePrimitivePurpose/normal provenance,
+  and SceneSourceGeometryValidation. Original faces and explicit point-domain size
+  remain distinct from reader-supplied triangles; raw tuples retain source bits and
+  padding under bounded ownership. Structural validation checks explicit domains,
+  point positions and finite floating components without normalization. Legacy
+  validation/evaluation rejects unlowered source forms; morph completion preserves
+  every field. 217 source/model/image checks pass at `cd61bee`, including previously
+  pending source textures. At `90a83f0`, Core Release passes (47 warnings, zero errors)
+  and 74 unchanged normal/tangent/geometry/UV checks pass. Naming-only exceptions
+  explain exact numeric encoding names and graphics attribute streams.
+  AWE main `e33e63a` now pins exact `90a83f0`: complete rename adoption/Media/WinUI/
+  native dependencies compile through its Release GUI (48 warnings, zero errors).
+  Eight actual Archive checks pass against that payload, including native/decoded
+  posters, metadata, no autoplay, source replacement and final owner retirement;
+  normal exit, no forced termination, about 155 MiB observed private memory.
+  AWE/submodule clean; all jobs terminal with default 4 GiB admission. WORKING-STATE
+  identifies files and exact receipts. Render/node/layer/skin/timing/palette and
+  source/writer contracts plus Processing remain unfinished: this is still NOT
+  the complete Core/Processing checkpoint for Blender. BMT source/index/branch/pin
+  and reserved Blender paths unchanged. No pushes, clones or routine backups.
 
 - **Source-image checkpoint: `b8c4ed2`, warning cleanup `88ab93c`.** Canonical
   Shared owns exact SceneImagePayload bytes/hash/borrowed output, bounded original

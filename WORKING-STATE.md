@@ -17,7 +17,7 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; additive contracts partially implemented, validation pending.
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; source geometry and images verified; remaining writer contracts incomplete.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
@@ -25,72 +25,70 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current Shared source: original texture data and provenance
+## Current source: polygon topology, attributes and source textures
 
-Canonical Shared `main` is **`88ab93c8ffc11cea1c895e36f61dd467bd48b8e6`**.
-Implementation commit `b8c4ed2` adds the source-image portion of design row 3;
-`88ab93c` addresses its six new compiler/analyzer warnings. AWE remains
-`b57f6d6` / exact Shared `5e343a7`; this image slice is not adopted there yet.
+Canonical Shared `main` contains implementation `cd61bee` and naming-only
+follow-up **`90a83f0889a5987bda07793c4c314026873b6a2b`**. AWE main-folder
+**`e33e63a`** adopts that exact Shared pin after its complete root-rename
+checkpoint `b57f6d6`. Framework source is authored only in canonical Shared;
+consumer submodules adopt committed versions. Bethesda's source and pin are unchanged.
 
-- `Models/SceneImagePayload.cs` owns exact encoded bytes and SHA-256. Its default
-  512 MiB per-payload limit is caller-adjustable, checked before allocation;
-  asynchronous writes borrow the destination without another payload copy.
-- `SceneTextureDescriptor`, `SceneTextureMip` and their enums preserve format codes,
-  dimensions, channel layout, color-space evidence and authored/missing/unknown
-  mip declarations. Per-face/array completeness and palette interpretation remain
-  reader work; aggregate mip declarations do not claim those details are covered.
-- `SceneImageSource`, `SceneStandardImagePayload` and `SceneImageDerivation` keep
-  original data, reader-declared lossless re-containerization and produced recovery
-  output separate. Explicit missing reasons, platform-companion origin and exact
-  input-image indices survive. Standard-payload evidence is a reader declaration;
-  the contract does not prove encoded-content equivalence or complete the DDX gate.
-- `SceneImageDisplayTransform` / `SceneNormalZReconstruction` describe unbaked normal
-  reconstruction. Palette cycling and other display transforms remain outstanding.
-- `SceneImage` adds a source-only constructor; the legacy PNG constructor remains.
-  `SceneImageSourceValidation` validates derivation indices/cycles iteratively.
-  Structural validation accepts exact source forms; strict validation/evaluation
-  rejects them until explicit writer lowering. CopyContent cannot return raw source
-  bytes as though they were a PNG. Existing PNG defaults remain unchanged.
+- `SceneFaceList` retains original polygon sizes and ordered corners;
+  `ScenePointIndices` retains explicit point-domain size and vertex identities,
+  including unused points. Readers still supply triangulation. Structural checks
+  establish domains, not polygon/triangle geometric equivalence.
+- `SceneAttributeStream` retains exact little-endian component bytes, tuple
+  padding, element domain, normalization and color-space evidence. Storage copies
+  are bounded; validation checks finite floating components without copying data
+  or interpreting padding. Vertex, point, face and face-corner domains stay distinct.
+- `ScenePrimitive` owns the source fields, purpose and normal provenance.
+  `SceneSourceGeometryValidation` checks domains and point-position agreement;
+  morph completion retains every new field. Legacy validation and pose evaluation
+  reject unlowered source forms. Structural validation preserves finite source
+  colors and normal/tangent lengths without clamping or normalizing them.
+- Earlier `b8c4ed2` / `88ab93c` retains original texture bytes and hashes, exact
+  descriptors/mips, independent standard and recovery payloads, provenance and
+  unbaked normal-Z interpretation. The previously pending image tests now pass.
+  Standard-payload evidence remains a reader declaration, not proof of losslessness.
 
-`SourceImageCoreBuild01` passed at `b8c4ed2` (51 warnings, zero errors), compiling
-Core and the earlier root rename through the selected test-project graph.
-`SourceImageCoreTests01` timed out before execution at the default 4 GiB admission
-gate. **No new image tests ran.** The six scoped warning fixes in `88ab93c` have
-not been rebuilt. All foundation jobs are terminal; no repeat admission after the
-timeout. This partial vocabulary does not complete source readers, GLB/Blender
-writers, Processing or any fidelity gate.
+Validation under `TestOutput/archive-waveform-20260914`:
 
-Next: build current Core, run the image/mip/material/ownership checks listed in the
-failed-admission receipt, then Media and the existing AWE rename adoption checks.
-Keep the exact prior consumer evidence below separate from this unverified source.
+- `SourceGeometryCoreBuild01` at `cd61bee`: Release, 58 warnings, zero errors.
+- `SourceGeometryCoreTests01` at `cd61bee`: **217 passed, zero failed or skipped**;
+  source faces/attributes/geometry, morph retention, source images/mips, material
+  interpretation, native state, coordinates and pose deformation.
+- `SourceGeometryCoreBuild02` at `90a83f0`: Release, 47 warnings, zero errors.
+  The 11 new naming diagnostics have narrowly scoped explanations: scalar encoding
+  names identify their widths, and graphics attribute streams are not IO streams.
+  No runtime code changed after the 217-test pass.
 
-## Model root rename and AWE adoption
+- `SourceGeometryLegacyTests01` at `90a83f0`: **74 passed**, covering unchanged
+  normal, tangent, geometry fidelity, morph-direction and UV-domain validation.
+- `SourceGeometryAweGuiBuild01` at exact `e33e63a` / `90a83f0`: **Release passed**,
+  48 warnings, zero errors, clean source before and after. This compiles the complete
+  AWE rename adoption, current Media, shared WinUI and native viewer dependencies.
+- `SourceGeometryAweNative01` at the same source/payload: **8/8 actual Archive
+  checks passed**, normal exit zero, no forced termination, about 155 MiB observed
+  peak private memory. Native and decoded posters, metadata, no tile autoplay,
+  source replacement, bitmap release and window-owner retirement pass.
 
-Canonical Shared `main` contains **`5e343a7c968588f1d6fdd37f3c1d3ec899e7ad7b`**:
-the approved one-commit `SceneDocument` → `ModelDocument` root/file rename across
-153 source/test/tool/current API-documentation files. Other `Scene*` names,
-serialized fields, historical receipts and the accepted design copy are unchanged.
-The short rename freeze is released. Core compilation through `SourceImageCoreBuild01`
-passes; the complete AWE/renderer/tool compilation and consumer checks are pending.
-AWE **`b57f6d69fc698ef46ad603e17d43bb1adad75e13`** in its main checkout adopts
-that exact Shared pin. Its separate 2D `SceneDocument` remains byte-unchanged,
-and the old mesh conversion type is `LegacyModelDocument`. The adoption contains
-103 logical C# file changes plus the pin. AWE and its submodule are clean; this
-complete adoption checkpoint has not yet been built or tested.
+The accepted root rename is implemented across current Shared and AWE source.
+AWE's separate 2D SceneDocument remains unchanged; its old mesh conversion type
+is LegacyModelDocument. AWE and its submodule are clean. All jobs are terminal;
+all builds/tests/probes retained default 4 GiB admission. Prior denied-admission
+receipts remain historical evidence rather than current blockers.
 
-All foundation authoring remains in the canonical main folders; framework changes
-are not authored in consumer submodules. No BMT source, branch, index or pin moved.
-No heavy job remains active. The earlier attempted AWE diagnostic-only rebuild
-(`DecodedPosterAweGuiBuild03`, `b62a465` / `d26bad8`) timed out before compilation
-at the unchanged 4 GiB admission gate; last free-memory observation was 3.1 GiB.
-No repeated admission attempt was made after that timeout.
+Remaining row-3 work includes render/material state, node/layer/skin/timing and
+palette vocabulary, source/writer contracts, and associated admission/lowering.
+The Processing extraction, GLB and Blender writers and owner-run fidelity gates
+remain outstanding. Neither this contract slice nor a successful build completes
+an application migration or release gate.
 
 ## Implemented additive model contracts
 
 Source checkpoint **`094b834`**, carried through the rename, partially implements
 design row 3. Core Release and **88 focused model checks passed at `cfc2959`**;
-affected additive Media clone checks passed there too. The renamed Core graph now
-compiles; post-rename tests have not run.
+affected additive Media clone checks passed there too. The renamed contracts are included in the current focused checks above.
 
 - Core `Models/SceneUnits.cs`, `SceneSourceBasis.cs`, `SceneHandedness.cs` and
   `SceneValueProvenance.cs` preserve declared source coordinates and evidence.
@@ -103,7 +101,7 @@ compiles; post-rename tests have not run.
   strict validation and pose evaluation reject unlowered coordinates and absolute
   morphs. Media `Models/SceneAdditiveInterchange.cs` preserves metadata on copies.
 
-Remaining render/topology/timing vocabulary, palette and richer image interpretation,
+Remaining render/timing vocabulary, palette and richer image interpretation,
 writer/operation contracts and Processing extraction remain open. This is not the complete API checkpoint needed
 for Blender integration. Source-hashed reviews affected by renaming require the
 normal M6 refresh; old review records were not rewritten as current evidence.
@@ -157,9 +155,9 @@ Windows H.264 `windows.mp4`, NUT RGBA `fallback.vid`, and a replacement cabinet.
 The extension is only a scheduling hint; byte-based decoder admission still applies.
 No routine backups, clones, worktrees or public operations were added.
 
-Next: compile the renamed Core/Media source, build the complete AWE adoption and
-run its focused model checks plus the existing actual Archive probe against that
-exact built payload. The previous Audio checks below remain historical, separate
+The current renamed Core/Media and AWE GUI compilation and exact-payload Archive
+probe now pass as recorded above. Wider model/export and renderer fidelity checks
+remain outstanding. The previous Audio checks below remain historical, separate
 results. AWE migration and the wider completion program remain incomplete.
 
 ## Last verified checkpoint: compressed waveform caching in the main folders

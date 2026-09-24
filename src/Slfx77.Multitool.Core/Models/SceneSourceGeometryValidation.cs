@@ -1,0 +1,87 @@
+using System.Collections.ObjectModel;
+using static Slfx77.Multitool.Core.Models.SceneValidation;
+
+namespace Slfx77.Multitool.Core.Models;
+
+/// <summary>Checks source topology and attribute domains without triangulating, welding or interpreting raw values.</summary>
+internal static class SceneSourceGeometryValidation
+{
+    /// <summary>The maximum number of source attribute streams retained by one primitive.</summary>
+    internal const int MaximumAttributeStreams = 256;
+    /// <summary>The aggregate byte budget for source attribute streams attached to one primitive.</summary>
+    internal const long MaximumAttributeBytes = 512L * 1024 * 1024;
+
+    /// <summary>Snapshots attribute references under count and aggregate-byte limits; each stream already owns its data.</summary>
+    /// <param name="attributes">The source sequence to retain without reordering or merging equal labels.</param>
+    /// <returns>An independent read-only list sharing only immutable stream objects.</returns>
+    /// <exception cref="ArgumentException">A stream is null or a declared primitive budget is exceeded.</exception>
+    internal static ReadOnlyCollection<SceneAttributeStream> CopyAttributes(IEnumerable<SceneAttributeStream> attributes)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+        var copy = new List<SceneAttributeStream>();
+        long bytes = 0;
+        foreach (var stream in attributes)
+        {
+            if (stream is null) throw new ArgumentException("A source attribute cannot be null.", nameof(attributes));
+            if (copy.Count == MaximumAttributeStreams || (bytes += stream.ByteLength) > MaximumAttributeBytes)
+                throw new ArgumentOutOfRangeException(nameof(attributes), "Source attributes exceed the primitive budget.");
+            copy.Add(stream);
+        }
+        return copy.AsReadOnly();
+    }
+
+    /// <summary>Validates exact source domains and rejects unlowered source forms at the existing legacy consumer boundary.</summary>
+    /// <param name="primitive">The primitive and its reader-supplied triangulation.</param>
+    /// <param name="requireLegacyInterpretation">Whether only the existing portable geometry form is admitted.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout source index and attribute traversal.</param>
+    /// <exception cref="InvalidDataException">An index, parallel domain or interpretation is unsupported.</exception>
+    internal static void Validate(ScenePrimitive primitive, bool requireLegacyInterpretation, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Enum.IsDefined(primitive.Purpose)) Fail("Unknown source primitive purpose.");
+        if (primitive.NormalProvenance is { } provenance &&
+            (provenance.Kind == SceneNormalProvenanceKind.Flat) != (primitive.NormalMode == SceneNormalMode.Flat))
+            Fail("Normal provenance and the primitive normal mode must agree.");
+        if (primitive.Faces is { } faces)
+        {
+            for (var index = 0; index < faces.CornerCount; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                RequireIndex(faces.CornerIndices[index], primitive.Vertices.Count, "source face corner vertex");
+            }
+        }
+        if (primitive.PointIndices is { } points)
+        {
+            if (points.Values.Count != primitive.Vertices.Count)
+                Fail("Source point indices must match the complete primitive vertex domain.");
+            var positions = new Dictionary<int, System.Numerics.Vector3>();
+            for (var index = 0; index < points.Values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var point = points.Values[index];
+                var position = primitive.Vertices[index].Position;
+                if (positions.TryGetValue(point, out var previous) && previous != position)
+                    Fail("Vertices with the same source point identity must retain the same position.");
+                positions.TryAdd(point, position);
+            }
+        }
+        foreach (var stream in primitive.Attributes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            stream.ValidateFiniteValues(cancellationToken);
+            int? expected = stream.Domain switch
+            {
+                SceneAttributeDomain.Vertex => primitive.Vertices.Count,
+                SceneAttributeDomain.Point => primitive.PointIndices?.PointCount,
+                SceneAttributeDomain.Face => primitive.Faces?.FaceCount,
+                SceneAttributeDomain.FaceCorner => primitive.Faces?.CornerCount,
+                _ => null
+            };
+            if (expected is null || stream.Count != expected.Value)
+                Fail("Source attribute counts must match an explicitly declared vertex, point, face or face-corner domain.");
+        }
+        if (requireLegacyInterpretation && (primitive.Faces is not null || primitive.PointIndices is not null ||
+            primitive.Attributes.Count != 0 || primitive.Purpose != ScenePrimitivePurpose.Render || primitive.NormalProvenance is not null))
+            Fail("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.");
+    }
+}

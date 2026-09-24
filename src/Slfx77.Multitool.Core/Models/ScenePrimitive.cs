@@ -1,8 +1,9 @@
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Owned triangle geometry with exact indices, material binding and morph target order.</summary>
+/// <summary>Owned geometry with reader-supplied triangles, optional source topology and exact attribute domains.</summary>
 public sealed class ScenePrimitive
 {
+    private IReadOnlyList<SceneAttributeStream> _attributes = Array.Empty<SceneAttributeStream>();
     /// <summary>Copies source geometry without dropping triangles or merging vertices.</summary>
     /// <param name="name">The source primitive label, independent of its index.</param>
     /// <param name="vertices">Vertices in authored order, including coincident positions.</param>
@@ -55,6 +56,11 @@ public sealed class ScenePrimitive
         SkinInfluences = source.SkinInfluences;
         Tangents = source.Tangents;
         AdditionalTextureCoordinates = source.AdditionalTextureCoordinates;
+        Faces = source.Faces;
+        PointIndices = source.PointIndices;
+        _attributes = source._attributes;
+        Purpose = source.Purpose;
+        NormalProvenance = source.NormalProvenance;
     }
 
     /// <summary>Copies a replacement target list while sharing this primitive's already owned immutable data.</summary>
@@ -83,6 +89,24 @@ public sealed class ScenePrimitive
     public SceneTangents? Tangents { get; }
     /// <summary>Consecutive immutable texture-coordinate sets: list ordinal zero represents UV1, followed by UV2 and so on.</summary>
     public IReadOnlyList<SceneTextureCoordinates> AdditionalTextureCoordinates { get; }
+    /// <summary>Original polygon sizes and ordered vertex corners, independent of the reader's triangulation.</summary>
+    /// <remarks>The contract checks index domains, not whether the triangles geometrically reproduce the polygons.
+    /// Readers supply that triangulation; writer admission and fidelity checks establish correspondence.</remarks>
+    public SceneFaceList? Faces { get; init; }
+    /// <summary>Explicit source point identities for every split vertex, including the original point-domain size.</summary>
+    public ScenePointIndices? PointIndices { get; init; }
+    /// <summary>Owned typed source streams in original order; duplicate names retain independent list identities.</summary>
+    public IReadOnlyList<SceneAttributeStream> Attributes
+    {
+        /// <summary>Returns the owned ordered source attribute snapshot.</summary>
+        get => _attributes;
+        /// <summary>Copies immutable stream references under the primitive's count and byte limits.</summary>
+        init => _attributes = SceneSourceGeometryValidation.CopyAttributes(value);
+    }
+    /// <summary>The source geometry's intended use; defaults preserve ordinary legacy render geometry.</summary>
+    public ScenePrimitivePurpose Purpose { get; init; } = ScenePrimitivePurpose.Render;
+    /// <summary>Optional source normal provenance, separate from the legacy shading mode.</summary>
+    public SceneNormalProvenance? NormalProvenance { get; init; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

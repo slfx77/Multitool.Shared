@@ -10,11 +10,12 @@ public static class SceneValidation
     public static void Validate(ModelDocument document, CancellationToken cancellationToken = default) =>
         ValidateCore(document, requireLegacyInterpretation: true, cancellationToken);
 
-    /// <summary>Validates source structure and numeric domains while retaining absolute morphs and declared source coordinates.</summary>
+    /// <summary>Validates source structure and finite numeric domains without lowering topology, attributes or source coordinates.</summary>
     /// <param name="document">Owned source state; no geometry, units, basis or morph values are changed.</param>
     /// <param name="cancellationToken">Cancellation observed throughout graph and buffer traversal.</param>
     /// <remarks>This does not establish legacy writer or renderer support. Those consumers must continue calling
-    /// <see cref="Validate"/> after explicit lowering. Existing material, topology and animation checks remain in force.</remarks>
+    /// <see cref="Validate"/> after explicit lowering. Raw attribute bits remain uninterpreted, while source colors
+    /// and normal/tangent directions may require range or length conversion before legacy consumption.</remarks>
     /// <exception cref="InvalidDataException">An index, source domain or numeric value is invalid.</exception>
     public static void ValidateStructure(ModelDocument document, CancellationToken cancellationToken = default) =>
         ValidateCore(document, requireLegacyInterpretation: false, cancellationToken);
@@ -212,6 +213,7 @@ public static class SceneValidation
     private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials, int targetCount,
         bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
+        SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation, cancellationToken);
         if (primitive.MaterialIndex is { } material)
         {
             RequireIndex(material, materials.Count, "primitive material");
@@ -239,12 +241,15 @@ public static class SceneValidation
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             var vertex = primitive.Vertices[index];
-            if (!IsFinite(vertex.Position) || !IsFinite(vertex.Normal) || !IsUnitColor(vertex.Color) ||
+            if (!IsFinite(vertex.Position) || !IsFinite(vertex.Normal) || !IsFinite(vertex.Color) ||
                 !float.IsFinite(vertex.TexCoord.X) || !float.IsFinite(vertex.TexCoord.Y))
-                Fail("Vertices must be finite, with unit-range portable colors.");
+                Fail("Vertex positions, normals, colors and texture coordinates must be finite.");
+            if (requireLegacyInterpretation && !IsUnitColor(vertex.Color))
+                Fail("Portable vertex colors must remain within the unit range.");
             // Native adapters normalize before this boundary. Permit single-precision roundoff,
             // but never invent a direction for a zero vector or silently rescale authored data.
-            if (primitive.NormalMode == SceneNormalMode.Vertex && MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
+            if (requireLegacyInterpretation && primitive.NormalMode == SceneNormalMode.Vertex &&
+                MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
         }
         foreach (var coordinates in primitive.AdditionalTextureCoordinates)
@@ -273,11 +278,11 @@ public static class SceneValidation
                     Fail("Tangents must be finite.");
                 // Same tolerance and reasoning as vertex normals: adapters normalize before this
                 // boundary, so accept single-precision roundoff but never rescale authored data.
-                if (MathF.Abs(direction.LengthSquared() - 1) > 0.0001f)
+                if (requireLegacyInterpretation && MathF.Abs(direction.LengthSquared() - 1) > 0.0001f)
                     Fail("Tangent directions must be unit length within 0.0001 squared-length tolerance.");
                 // glTF defines TANGENT.w as the bitangent sign. A source that authored no handedness
                 // must have one chosen by its adapter rather than smuggled through as zero.
-                if (tangent.W != 1f && tangent.W != -1f)
+                if (requireLegacyInterpretation && tangent.W != 1f && tangent.W != -1f)
                     Fail("Tangent handedness must be exactly +1 or -1.");
             }
         }
@@ -355,6 +360,12 @@ public static class SceneValidation
     /// <summary>Checks all vector components without normalization.</summary>
     internal static bool IsFinite(Vector3 value) =>
         float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+
+    /// <summary>Checks every four-component source value without applying color or tangent interpretation.</summary>
+    /// <param name="value">The exact source tuple.</param>
+    /// <returns>Whether every component is finite.</returns>
+    private static bool IsFinite(Vector4 value) =>
+        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
 
     /// <summary>Checks finite standard glTF color factors without clamping native values.</summary>
     private static bool IsUnitColor(Vector4 value) =>

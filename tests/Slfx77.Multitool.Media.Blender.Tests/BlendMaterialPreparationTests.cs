@@ -79,6 +79,6 @@ public sealed class BlendMaterialPreparationTests
         var material = SceneMaterial.FromSource("material", source);
         return BlendTestScenes.Single(BlendTestScenes.Quad(materialIndex: 0), materials: [material],
             images: [missingImage ? BlendTestScenes.MissingImage("texture") : BlendTestScenes.PngImage("texture")],
-            samplers: [BlendTestScenes.RepeatSampler()]);
+            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
     }
 }

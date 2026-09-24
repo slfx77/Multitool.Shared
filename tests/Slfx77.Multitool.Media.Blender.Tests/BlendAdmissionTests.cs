@@ -22,8 +22,8 @@ public sealed class BlendAdmissionTests
         Assert.Same(environment, plan.Environment);
         Assert.Same(options, plan.Options);
         Assert.Equal(0, plan.Fidelity.PendingCount);
-        Assert.Same(plan.Fidelity, BlendAdmission.Resolve(plan, environment));
-        Assert.Throws<ArgumentException>(() => BlendAdmission.Resolve(plan, UnlocatedEnvironment()));
+        Assert.Same(plan.Fidelity, BlendAdmission.Resolve(plan, environment, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => BlendAdmission.Resolve(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>A structurally invalid document fails in Plan, not later.</summary>

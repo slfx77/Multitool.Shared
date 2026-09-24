@@ -310,6 +310,7 @@ public sealed class ModelBlendWriterTests : IDisposable
         var environment = UnlocatedEnvironment();
         var plan = _writer.Plan(Single(), environment, Options(), TestContext.Current.CancellationToken);
         Assert.Same(plan.Fidelity, ModelBlendWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
+        Assert.Same(plan.Fidelity, new ModelWriterRegistry([_writer]).ResolveFidelity(plan, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => ModelBlendWriter.ResolvePlan(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
     }
 }

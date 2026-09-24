@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// then fails before any staging file or temporary directory exists. Every exception keeps its identity:
 /// <see cref="TimeoutException"/>, <see cref="Media.Processes.ProcessMemoryLimitException"/> and
 /// <see cref="OperationCanceledException"/> are never wrapped. Only a no-overwrite collision at commit becomes a skip.</remarks>
-public sealed class ModelBlendWriter : IModelWriter
+public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver
 {
     /// <summary>The message thrown by a write attempt without a located Blender.</summary>
     public const string NotLocatedMessage = "Blender was not located; run with --blender or save its path in the shared external-tools settings.";
@@ -142,6 +142,18 @@ public sealed class ModelBlendWriter : IModelWriter
             if (stagedPath is not null) BlendOutputCommit.DeleteStaged(stagedPath);
             if (temporaryDirectory is not null) DeleteTemporaryDirectory(temporaryDirectory);
         }
+    }
+
+    /// <summary>Resolves the registered Blender plan without staging a package or starting Blender.</summary>
+    /// <param name="plan">The exact document, options and environment retained by Blender admission.</param>
+    /// <param name="cancellationToken">Cancels validation before returning the complete feature report.</param>
+    /// <returns>The resolved admission report; actual Blender import and rendered output remain separate validation.</returns>
+    /// <exception cref="ArgumentException">The plan or its environment belongs to another output format.</exception>
+    /// <exception cref="InvalidOperationException">The current Blender implementation cannot resolve a pending row.</exception>
+    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return ResolvePlan(plan, plan.Environment, cancellationToken);
     }
 
     /// <summary>Returns the write-time report for a plan without staging or running anything, for fidelity commands.</summary>

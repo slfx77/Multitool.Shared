@@ -14,18 +14,20 @@ public sealed class ModelInfoRequest
     /// <param name="nativeDetail">Requested native-state retention during the full read.</param>
     /// <param name="appOptions">Opaque reader options copied into a bounded snapshot.</param>
     /// <param name="companionResolver">Borrowed resolution policy; null uses the retained source.</param>
+    /// <param name="resolveFidelity">When true, prepare the source for conversion and resolve writer fidelity without output; false retains pixel-free inspection.</param>
     /// <exception cref="ArgumentException">An option, writer identity or enumeration bound is invalid.</exception>
     public ModelInfoRequest(ModelInputItem input, Func<ModelInputItem, IModelReadCacheScope> createCache,
         Func<ModelInputItem, ModelMemoryEstimate> estimateMemory, IEnumerable<ModelConvertOptions>? writers = null,
         ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
-        IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null)
+        IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null,
+        bool resolveFidelity = false)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(createCache);
         ArgumentNullException.ThrowIfNull(estimateMemory);
         if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
         Input = input; CreateCache = createCache; EstimateMemory = estimateMemory; NativeDetail = nativeDetail;
-        AppOptions = ModelOptionBag.Copy(appOptions); CompanionResolver = companionResolver;
+        AppOptions = ModelOptionBag.Copy(appOptions); CompanionResolver = companionResolver; ResolveFidelity = resolveFidelity;
         if (writers is null) return;
         var copy = new List<ModelConvertOptions>();
         var formats = new HashSet<string>(StringComparer.Ordinal);
@@ -51,4 +53,6 @@ public sealed class ModelInfoRequest
     public IReadOnlyDictionary<string, string> AppOptions { get; }
     /// <summary>The optional borrowed companion resolver.</summary>
     public ModelCompanionResolver? CompanionResolver { get; }
+    /// <summary>Whether source conversion preparation and complete writer fidelity assessment are requested without output.</summary>
+    public bool ResolveFidelity { get; }
 }

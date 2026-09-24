@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Slfx77.Multitool.Core.Models.Inspection;
 
 /// <summary>Retains inspection metadata without retaining geometry, encoded images, animation keys or native payloads.</summary>
@@ -87,7 +89,7 @@ public sealed class ModelInfoDocument
     /// <param name="cancellationToken">Cancels before each source material is visited.</param>
     /// <returns>Ordered immutable metadata identified by original material ordinal.</returns>
     /// <exception cref="InvalidDataException">The row or aggregate text budget is exceeded.</exception>
-    private static IReadOnlyList<ModelMaterialPreparationInfo> CollectMaterialPreparation(ModelDocument document,
+    private static ReadOnlyCollection<ModelMaterialPreparationInfo> CollectMaterialPreparation(ModelDocument document,
         CancellationToken cancellationToken)
     {
         var result = new List<ModelMaterialPreparationInfo>();

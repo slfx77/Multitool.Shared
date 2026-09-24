@@ -22,6 +22,15 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
+- **Active Shared work:** add optional writer fidelity-resolution capability and
+  opt-in resolved analysis to `ModelWriterRegistry`, `ModelInfoRequest` and
+  `ModelInfoOperation`; GLB/Blender adapters delegate their existing resolvers.
+  Default `mesh info` remains pixel-free with unchanged result schemas. AWE gains
+  `mesh fidelity` through this operation. Claimed files: Core Models/Export and
+  Models/Inspection additions/implementations and their tests, both writer classes
+  and focused tests; AWE ModelWorkflow/new CLI command and tests. No Bethesda edit
+  or pin move is requested. Existing source ownership and memory gates remain.
+
 - **AWE checkpoint:** main `bee6a72`, exact clean Shared pin `575891b`. `431dd94`
   exposes `mesh convert --json` and `--report` using Shared's existing operation
   and version-one schema. Reports are independent, borrowed stdout stays open,

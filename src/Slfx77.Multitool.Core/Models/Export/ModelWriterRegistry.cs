@@ -87,6 +87,32 @@ public sealed class ModelWriterRegistry
         return plan;
     }
 
+    /// <summary>Resolves planned fidelity through an explicitly capable writer without writing an output.</summary>
+    /// <param name="plan">The exact document, environment and immutable options retained by writer admission.</param>
+    /// <param name="cancellationToken">Cancels preparation, assessment or returned-report validation.</param>
+    /// <returns>The complete resolved report with every planned feature identity preserved.</returns>
+    /// <exception cref="ArgumentException">The plan's environment and options select different formats.</exception>
+    /// <exception cref="NotSupportedException">The selected writer is absent or does not implement fidelity resolution.</exception>
+    /// <exception cref="InvalidDataException">The writer returns no report, leaves pending work or changes the feature census.</exception>
+    /// <remarks>Resolution may decode pixels but must finish its work before returning. Unlike committed output,
+    /// a report has no publication boundary that supersedes caller cancellation.</remarks>
+    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (!StringComparer.Ordinal.Equals(plan.Environment.Format, plan.Options.Format))
+            throw new ArgumentException("The environment selects a different model writer.", nameof(plan));
+        cancellationToken.ThrowIfCancellationRequested();
+        if (GetRequired(plan.Options.Format) is not IModelFidelityResolver resolver)
+            throw new NotSupportedException($"The model writer '{plan.Options.Format}' does not support fidelity resolution.");
+        var report = resolver.ResolveFidelity(plan, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (report is null || report.PendingCount != 0)
+            throw new InvalidDataException("The model writer returned no complete resolved fidelity report.");
+        ValidateFeatureIdentities(plan.Fidelity, report, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return report;
+    }
+
     /// <summary>Executes the registered writer and verifies destination and complete feature-report correspondence.</summary>
     /// <param name="request">The retained source-bound plan, absolute destination and optional progress sink.</param>
     /// <param name="cancellationToken">Cancels writer work before publication; a committed result wins later cancellation.</param>
@@ -101,15 +127,33 @@ public sealed class ModelWriterRegistry
         var result = await GetRequired(request.Plan.Options.Format).WriteAsync(request, cancellationToken).ConfigureAwait(false);
         if (result is null || !StringComparer.Ordinal.Equals(result.OutputPath, request.OutputPath))
             throw new InvalidDataException("The model writer returned a result for a different destination.");
-        var planned = request.Plan.Fidelity.Rows;
-        if (result.Fidelity.Rows.Count != planned.Count)
+        ValidateFeatureIdentities(request.Plan.Fidelity, result.Fidelity, CancellationToken.None);
+        return result;
+    }
+
+    /// <summary>Checks the complete planned element/feature census independently from classification or row order.</summary>
+    /// <param name="planned">The immutable report established by admission.</param>
+    /// <param name="resolved">The returned report to validate.</param>
+    /// <param name="cancellationToken">Resolution lifetime, or None after a writer's output commit boundary.</param>
+    /// <exception cref="InvalidDataException">A planned identity is missing or a new identity appears.</exception>
+    private static void ValidateFeatureIdentities(ModelFidelityReport planned, ModelFidelityReport resolved,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (resolved.Rows.Count != planned.Rows.Count)
             throw new InvalidDataException("The model writer's final report does not account for every planned feature.");
         var identities = new HashSet<(SceneElementRef, string)>();
-        foreach (var row in planned) identities.Add((row.Target, row.FeatureId));
-        foreach (var row in result.Fidelity.Rows)
+        foreach (var row in planned.Rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            identities.Add((row.Target, row.FeatureId));
+        }
+        foreach (var row in resolved.Rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!identities.Remove((row.Target, row.FeatureId)))
                 throw new InvalidDataException("The model writer's final report changes a planned feature identity.");
-        return result;
+        }
     }
 
     /// <summary>Validates a safe invariant format that is also usable as a filename extension.</summary>

@@ -23,7 +23,7 @@ internal static class BlendBindProjectionReceipt
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(run);
         token.ThrowIfCancellationRequested();
-        var report = BlendAdmission.Resolve(plan, plan.BlendEnvironment);
+        var report = BlendAdmission.Resolve(plan, plan.BlendEnvironment, token);
         var rowIndices = ValidatePlan(plan, report, token);
         if (rowIndices.All(static index => index < 0)) return report;
         var errors = ReadReceipt(run.StandardOutput, plan.Recipe.BindProjections, token);

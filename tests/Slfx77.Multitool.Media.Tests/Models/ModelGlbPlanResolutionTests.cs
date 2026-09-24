@@ -27,7 +27,7 @@ public sealed class ModelGlbPlanResolutionTests
         var originalRows = plan.Fidelity.Rows.ToArray();
         Assert.True(plan.Fidelity.PendingCount > 0);
 
-        var resolved = ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken);
+        var resolved = new ModelWriterRegistry([writer]).ResolveFidelity(plan, TestContext.Current.CancellationToken);
         var repeated = ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, resolved.PendingCount);
@@ -64,6 +64,8 @@ public sealed class ModelGlbPlanResolutionTests
         Assert.Throws<ArgumentNullException>(() => ModelGlbWriter.ResolvePlan(plan, null!, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => ModelGlbWriter.ResolvePlan(plan, sameWriterReplacement, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => ModelGlbWriter.ResolvePlan(plan, otherEnvironment, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => new ModelWriterRegistry([otherWriter])
+            .ResolveFidelity(plan, TestContext.Current.CancellationToken));
         Assert.True(plan.Fidelity.PendingCount > 0);
     }
 
@@ -78,7 +80,7 @@ public sealed class ModelGlbPlanResolutionTests
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await canceled.CancelAsync();
 
-        Assert.Throws<OperationCanceledException>(() => ModelGlbWriter.ResolvePlan(plan, environment, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => new ModelWriterRegistry([writer]).ResolveFidelity(plan, canceled.Token));
         Assert.True(plan.Fidelity.PendingCount > 0);
         Assert.Equal(0, ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken).PendingCount);
     }

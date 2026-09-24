@@ -25,7 +25,18 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: conversion reports and Granny inspection checks
+## Active implementation: resolved writer fidelity
+
+Shared's writer registry and inspection operation are gaining an explicit no-write
+fidelity-resolution capability. GLB and Blender reuse their existing resolvers;
+ordinary inspection keeps its pixel-free default and result schema. AWE is adding
+`mesh fidelity` through the same source lifetime, memory policy and formatters.
+Active files are Core Models/Export and Models/Inspection, both writer classes,
+their focused tests, and AWE ModelWorkflow/new CLI registration and tests. Runtime
+changes are in canonical Shared, consumer changes in the main AWE checkout. The
+last verified checkpoint remains below until current builds and tests finish.
+
+## Last verified checkpoint: conversion reports and Granny inspection checks
 
 AWE main **bee6a72**, exact clean Shared pin **575891b**, exposes `mesh convert
 --json` and `--report` through the existing Shared conversion operation and

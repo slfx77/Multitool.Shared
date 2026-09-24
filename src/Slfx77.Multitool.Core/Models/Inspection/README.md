@@ -19,6 +19,13 @@ metadata, retain encoded image content, and do not decode pixels. If a source va
 cannot satisfy that contract, throw `NotSupportedException`; do not silently perform
 conversion instead. Existing conversion calls retain `ModelReadPurpose.Conversion`.
 
+Set the request's final optional `resolveFidelity` argument to `true` for an explicit
+resolved-fidelity assessment. This uses `ModelReadPurpose.Conversion`, allowing the
+reader to finish required texture selection and pixel-dependent material preparation;
+it does not require the reader's pixel-free inspection capability. The input is still
+read once within the same memory admission, cache, companion and retirement lifetime.
+The default remains `false`, including when existing callers omit the new argument.
+
 If texture choice or material behavior depends on deferred reader preparation,
 retain a `SceneMaterialPreparationRequirement` on `SceneMaterialSource.RequiredPreparation`.
 Its invariant code and reason are bounded to 128 and 4,096 UTF-16 characters.
@@ -37,10 +44,22 @@ characters are retained, without decoder, image or source ownership.
 
 The operation probes bounded content, enforces full-read memory admission, validates
 the source census and structure, and invokes each selected writer's `PreflightAsync`
-and pure `Plan`. It never invokes `WriteAsync` or launches a writer. Pixel-dependent
-fidelity remains explicitly pending. A failed writer plan does not suppress successful
-plans or the model summary. Optional writer settings use `ModelConvertOptions`; null
-selects every registered writer with defaults, and an empty list selects none.
+and pure `Plan`. Default inspection leaves pixel-dependent fidelity explicitly pending.
+An explicit resolved-fidelity request then calls `ModelWriterRegistry.ResolveFidelity`
+for each plan. The registered writer must implement `IModelFidelityResolver`; otherwise
+that writer reports an unsupported assessment. Resolution may decode pixels and prepare
+conversions, but must not write files, launch tools, alter the source document or retain
+unfinished work. The registry requires a non-null report with no pending rows and the
+same complete `(Target, FeatureId)` census as the plan. It checks cancellation throughout
+assessment; the separate write path still preserves an already committed output when
+cancellation races with completion.
+
+Neither inspection mode invokes `WriteAsync`. A failed writer plan or resolution does
+not suppress other successful assessments or the model summary. Combined row and text
+limits apply to the reports actually returned, including resolved descriptions. Optional
+writer settings use `ModelConvertOptions`; null selects every registered writer with
+defaults, and an empty list selects none. Result, text and JSON shapes are shared between
+the two modes; only explicitly requested preparation and resulting classifications differ.
 
 Results retain metadata and bounded coverage/fidelity rows. They do not retain model
 geometry, image bytes, animation keys, native payloads, writer plans or environments.

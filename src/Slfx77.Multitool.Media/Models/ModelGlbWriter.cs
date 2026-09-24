@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>Register this instance with ModelWriterRegistry for the shared GUI/CLI operation.
 /// Unsupported features remain explicit in Plan and prevent conversion rather than becoming placeholder output.
 /// This writer does not change application commands or register itself as a renderer capability.</remarks>
-public sealed class ModelGlbWriter : IModelWriter
+public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver
 {
     private readonly long _maximumImageWorkingBytes;
 
@@ -56,6 +56,21 @@ public sealed class ModelGlbWriter : IModelWriter
             options.Format != Format || options.WriterOptions.Count != 0)
             throw new ArgumentException("The GLB plan requires this writer's preflight environment and options.", nameof(environment));
         return ModelGltfAdmission.Plan(document, glb, options, cancellationToken);
+    }
+
+    /// <summary>Resolves this registered writer's exact plan through the same bounded preparation used for GLB output.</summary>
+    /// <param name="plan">The source-bound plan issued under this writer instance's preflight environment.</param>
+    /// <param name="cancellationToken">Cancels preparation before a complete report is returned.</param>
+    /// <returns>The resolved feature report without retaining prepared pixels or creating an output file.</returns>
+    /// <exception cref="ArgumentException">The plan belongs to another writer instance or format.</exception>
+    /// <remarks>The caller retains the source document and leases until resolution finishes. Resolution is
+    /// admission evidence; it does not validate an encoded file or a rendered image.</remarks>
+    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan.Environment is not ModelGlbEnvironment environment || !ReferenceEquals(environment.Owner, this))
+            throw new ArgumentException("The plan does not belong to this GLB writer.", nameof(plan));
+        return ResolvePlan(plan, environment, cancellationToken);
     }
 
     /// <summary>Resolves preparation-dependent fidelity without encoding a graph, staging files or publishing output.</summary>

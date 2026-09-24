@@ -25,7 +25,46 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current increment: managed Granny 2 Bink texture decoding
+## Current increment: shared model package preparation
+
+Shared **2aa1358** adds `Media.Blender/Operations/ModelPackageOperation` with
+immutable request/result types and invariant text formatting. It reuses the
+existing source registry, memory gate, read lifetime, option snapshot and path
+policy. Recognition, conversion-purpose preparation, staged ZIP publication and
+input/cache retirement now have one implementation. Source owners remain borrowed.
+Committed output stays recorded after late cancellation; cleanup failures remain
+independent and return failed handles. Packages retain planned fidelity, not a
+claim of successful Blender import or rendered parity.
+
+AWE **5508909**, exact clean Shared **2aa1358**, adopts the operation through
+`mesh package <input> <output.zip> --source-meters-per-unit <value>` and its existing
+`ModelWorkflow`. It preserves OMT/Granny source choices, resolves relative output
+from the invocation directory, and retains the companion source through cleanup.
+Terminal reporting preserves the operation's outcome if cancellation arrives late.
+Only AWE's pin moved; BMT, NMT and OTV remain independently owned checkpoints.
+
+Shared **5c10f4a** supplies the underlying package-only preflight. It validates
+ordinary option syntax without settings, PATH, executable probing or launching
+Blender. Normal `.blend` conversion still requires ordinary executable preflight.
+The peer's zero-normal lowering question remains open; no implicit normal repair
+is included.
+
+**Acceptance pending:** 11 package-preflight cases, 24 operation/ownership cases
+and 16 AWE cases are written but have not run. `ModelPackageBuild01` timed out at
+the default 4 GiB admission gate before compilation (21:46:57-21:48:59 UTC). No
+compiler/test child ran; all root handles are terminal. AWE's portable/GUI builds and native textured
+captures are also pending. Earlier `BlenderPackagePreflightBuild01` and the final
+Granny GUI rebuild timed out before compilation. No acceptance is inferred from
+source review or the preceding binary.
+
+**Current files:** Shared `Core/Models` reuse helpers, `Media.Blender/Operations`,
+its README and focused package tests; AWE `ModelPackageCommand`, `ModelWorkflow`,
+command registration, focused tests and `docs/model-package-workflow.md`.
+File claims are released. Next: compile Shared, run affected tests, compile/test
+AWE against the recorded pin, then complete its native texture/pose captures.
+No push, backup, new checkout or public release.
+
+## Previous verified increment: managed Granny 2 Bink texture decoding
 
 AWE implementation **8c0751e** (thumbnail change **a877395**), exact clean Shared pin **f01a27d**, implements encoding-3
 texture decoding for both entropy revisions. The bounded managed codec lives in
@@ -88,31 +127,6 @@ in the existing program.
 the application string catalog, codec/export and thumbnail tests. Shared runtime
 remains unchanged. The next acceptance step is actual native rendering at the
 same committed consumer and pin, then the remaining portrait and Models/Levels gates.
-
-## Current Shared repair: Blender package-only preflight
-
-**Active implementation:** add a reusable `Media.Blender/Operations/ModelPackage*`
-operation and AWE's `ModelWorkflow`/`ModelPackageCommand` adoption. The operation
-reuses the existing `ModelReadLifetime`, memory gate, bounded option snapshot and
-output-path policy; it owns recognition, retirement and atomic package publication.
-Only those Core helpers gain public access; their behavior remains unchanged.
-Source work and focused tests are in progress. No consumer pin has moved yet.
-
-Shared **5c10f4a** adds `ModelBlendWriter.PreflightPackage`, which validates the ordinary option syntax without
-consulting settings, PATH, executable files or versions. Its plan can be passed
-to `WritePackageAsync`; ordinary `.blend` conversion still needs normal preflight
-and a resolved executable. `RequiresExecutable` remains true, describing the
-`.blend` writer rather than implying that a package environment can execute it.
-
-This addresses Bethesda's reported stale/unreadable tool-setting failure during
-package inspection. Existing package fidelity/publication behavior is unchanged.
-Files: `Media.Blender/ModelBlendWriter.cs`, its README and
-`ModelBlendPackagePreflightTests.cs` (11 cases). Implementation and focused checks
-are committed. `BlenderPackagePreflightBuild01` timed out at the default 4 GiB
-admission gate before compilation; the 11 new cases have not run. No native or
-test child was launched. Current-source build/test acceptance is pending.
-No application adopts the new API or changes pins yet. The zero-normal lowering
-question from Bethesda remains open; no silent normal replacement was added.
 
 ## Previous verified increment: unresolved Granny 2 texture preparation
 
@@ -205,7 +219,7 @@ registration/banner handling and focused tests/docs. Shared runtime edits were
 made only in the canonical repository. All builds and tests are terminal.
 
 **Remaining:** AWE native Models/Levels integration and material/animation/rendered
-acceptance; remaining `mesh dump`/`mesh package` routes and later census work;
+acceptance; remaining `mesh dump`, package acceptance and later census work;
 GUI/corpus/platform/release gates and every outstanding M1–M6/TB1–TB6 requirement.
 These diagnostics do not complete AWE migration.
 

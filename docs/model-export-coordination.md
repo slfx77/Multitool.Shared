@@ -34,7 +34,10 @@ formats` plus `mesh validate` over the existing pixel-free structural-validation
 lifetime with no writers. Core/39 and AWE/70 focused cases and both AWE Release
 builds pass; actual CLI catalogs and valid/malformed ASE behavior pass. These
 complete the scoped diagnostic routes from section 3.7, not native adoption or
-writer parity. Dump/package and later census routes remain outstanding.
+writer parity. AWE **5508909 / 2aa1358** now implements package preparation
+through Shared's `ModelPackageOperation`, retaining source ownership, the normal
+memory policy and staged publication without discovering Blender. Build/tests
+remain pending; package acceptance, dump and later census work stay outstanding.
 
 Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
 `ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and

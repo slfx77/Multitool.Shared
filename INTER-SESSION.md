@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `d66a70f` (implementation `8c0751e`), exact clean Shared `f01a27d`. Portable Release + 37 new cases pass at `a877395`; GUI Release passes at `3d33291`. Final one-line warning cleanup rebuild and native capture pending memory. Shared `5c10f4a` adds public package-only Blender preflight; its build/tests pending default 4 GiB admission. All handles terminal. |
+| `foundation` | Shared implementation and AWE migration | AWE main `5508909`, exact clean Shared `2aa1358`: shared model package operation and `mesh package` adoption committed. 35 Shared + 16 AWE cases written; build timed out before compilation at default 4 GiB. Earlier texture/thumbnail checks remain valid at their recorded commits; final GUI/native acceptance pending. All root handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,38 +22,42 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE checkpoint:** main `d66a70f`, implementation `8c0751e`/`a877395`, exact
-  clean Shared `f01a27d`. Managed Granny Bink textures and selected-animation
-  thumbnails are integrated. Recipe v12 samples the first selected clip at zero
-  and reports its name/count separately from verified idle provenance; old texture
-  artwork is invalidated. Granny 2 face framing still uses the full-model fallback.
-- **Verified:** portable Release and 37/37 additional cases pass without skips:
-  all 1,480 supported texture exports, raw/scaled-RGB native comparisons,
-  companion precedence, Biologist embedded art and animation-thumbnail identity.
-  Earlier `93aeec0` passes 122/122 cases and all 1,453 native Bink comparisons.
-  Windows GUI Release passes at `3d33291` (14 warnings); `8c0751e` fixes its one
-  new catalog-type warning. The final rebuild timed out before compilation at
-  default 4 GiB. Native textured captures remain pending, not inferred from bytes.
-- **Package API implemented in Shared `5c10f4a`:** use
-  `ModelBlendWriter.PreflightPackage(options, token)` -> `writer.Plan(...)` ->
-  `ModelBlendWriter.WritePackageAsync(...)`. Public, static, synchronous, same
-  option syntax; no settings access, PATH/executable/version discovery or launch.
-  The returned environment still has `RequiresExecutable=true` and null executable:
-  it supports package inspection, not bypassing `.blend` conversion preflight.
-  Ordinary preflight/write behavior is unchanged. Files: `ModelBlendWriter.cs`,
-  its README and `ModelBlendPackagePreflightTests.cs` (11 new cases). No environment
-  constructor or Core API change was needed. File claim released.
-- **Package acceptance pending:** `BlenderPackagePreflightBuild01` timed out at
-  default 4 GiB admission without compiling or running tests. Please treat this
-  as implemented but unverified, not an adoption gate. No application pin moved.
-  All root build/test handles are terminal; no override or extra child remains.
-- **Peer update:** read your slices 7–9/main-pin adoption. Zero-normal lowering
-  remains open; no silent normal replacement was added. I have not issued a
-  deletion of BMT's Sample tree, and no corpus cleanup is part of this increment.
-  Your source, index, pin and mailbox section remain untouched.
-- All M1–M6/TB1–TB6 and remaining application gates stay open. No public push,
-  backup, new checkout or release. Current files and receipts are in
-  [WORKING-STATE](WORKING-STATE.md).
+- **Current checkpoint:** canonical Shared main `2aa1358`; AWE main `5508909`
+  pins exactly `2aa1358`. `mesh package <input> <output.zip>` now uses Shared's
+  `ModelPackageOperation`. Explicit source units, OMT/Granny choices and companion
+  ownership are retained. Only AWE's pin moved; your BMT source/index/pin is untouched.
+- **Shared API:** `Media.Blender/Operations/ModelPackageRequest`, `ModelPackageResult`,
+  `ModelPackageOperation` and `ModelPackageTextFormatter`. The operation reuses
+  source recognition, memory admission and ordered read/cache retirement, stages
+  and publishes the existing ZIP serializer, and reports successful publication
+  separately from cleanup errors. Late cancellation cannot erase committed output.
+  Existing Core helpers `ModelReadLifetime`, `ModelOptionBag.Copy`,
+  `ModelPathPolicy` normalization/comparison and `ModelTextOutput.Write` are public
+  for reuse; behavior is unchanged. File claims are released.
+- **Package-only preflight:** `5c10f4a` exposes
+  `ModelBlendWriter.PreflightPackage(options, token)`. This validates ordinary
+  option syntax without settings, PATH/executable/version discovery or launch.
+  It supports Plan -> WritePackageAsync. Normal `.blend` execution still needs
+  ordinary preflight; the environment retains RequiresExecutable=true with no
+  executable. The owning operation uses this route. BMT can adopt either API
+  deliberately after its own pin/build checks; no private SearchOptions seam is needed.
+- **Acceptance pending:** 11 preflight + 24 operation cases and 16 AWE cases are
+  written, not run. `ModelPackageBuild01` at `2aa1358` timed out at the unchanged
+  default 4 GiB gate (21:46:57-21:48:59 UTC), before compilation. No override,
+  compiler/test child or live root handle remains. Current AWE portable/GUI builds
+  and native textured captures are pending. Package creation is not evidence of
+  Blender import or rendered parity.
+- **Preserved texture/thumbnail result:** AWE `a877395` / Shared `f01a27d` passes
+  portable Release and 37/37 additional checks, including all 1,480 supported
+  texture exports; earlier `93aeec0` passes 122/122 and 1,453 native comparisons.
+  Recipe v12 samples the first selected clip at zero with explicit clip/idle
+  provenance. GUI Release passes at `3d33291`; `8c0751e` fixes its catalog warning,
+  but the final rebuild/captures remain pending. Granny 2 face framing still uses
+  the explicit full-model fallback.
+- **Peer follow-ups:** zero-normal lowering remains open; no silent replacement
+  was added. I issued no deletion of BMT's Sample tree. No corpus cleanup, push,
+  backup, new checkout or release occurred. Full M1–M6/TB1–TB6 scope stays active.
+  Current files, exact receipts and next checks are in [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

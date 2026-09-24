@@ -57,6 +57,32 @@ public sealed class ModelGlbWriter : IModelWriter
         return ModelGltfAdmission.Plan(document, glb, options, cancellationToken);
     }
 
+    /// <summary>Resolves preparation-dependent fidelity without encoding a graph, staging files or publishing output.</summary>
+    /// <param name="plan">The exact source-bound plan produced by this writer implementation.</param>
+    /// <param name="environment">The same preflight environment retained by the plan, including its image budget.</param>
+    /// <param name="cancellationToken">Cancels geometry, image preparation and fidelity resolution.</param>
+    /// <returns>The fully resolved report with the plan's original feature identities.</returns>
+    /// <exception cref="ArgumentNullException">The plan or environment is null.</exception>
+    /// <exception cref="ArgumentException">The plan is not a GLB plan or its exact environment differs.</exception>
+    /// <exception cref="NotSupportedException">Required source behavior has not been implemented.</exception>
+    /// <exception cref="InvalidDataException">Preparation fails source, fidelity or memory admission.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before resolution completes.</exception>
+    /// <remarks>This uses the same lowering implementation as WriteAsync, including pixel decoding when required.
+    /// The caller retains the original document and source leases through completion. The derived document is not
+    /// retained by the returned report. Resolution does not establish encoded-file or rendered-output validation.</remarks>
+    public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(environment);
+        if (plan is not ModelGlbPlan glbPlan)
+            throw new ArgumentException("The plan was not produced by the GLB writer.", nameof(plan));
+        if (environment is not ModelGlbEnvironment glbEnvironment || !ReferenceEquals(plan.Environment, environment))
+            throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.", nameof(environment));
+        cancellationToken.ThrowIfCancellationRequested();
+        return ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken).Fidelity;
+    }
+
     /// <summary>Prepares admitted content once and atomically publishes to the exact planned destination.</summary>
     /// <param name="request">The retained plan, absolute destination and optional progress observer.</param>
     /// <param name="cancellationToken">Cancels preparation and staging before the atomic rename.</param>

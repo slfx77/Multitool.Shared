@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `ff3fd6c`: static affine GLB, earlier report streams, reader fixes and Blender projection await execution. AWE main checkout clean `4c3f1ce`, exact pin `71ad042`: visibility and bounded floor rules extracted; direct whole-level composition and Levels/Granny2 acceptance remain open. No heavy job or override. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `ac2bda3`: normalized model composition implemented; report streams, affine GLB, reader fixes and Blender projection await execution. AWE main checkout clean `4c3f1ce`, exact pin `71ad042`: direct whole-level integration and Levels/Granny2 acceptance remain open. No heavy job or override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Shared normalized composition source checkpoint: canonical `ac2bda3`.**
+  Core/Models/Composition now exposes ModelSceneComposer/Placement/Result/Map.
+  It shares immutable resources by original model object, clones complete node/joint
+  forests and targets per placement, retains alternate scenes, full skin lanes,
+  exact animation keys, material fields, layers, flipbooks and source-index scopes.
+  Small internal clones in ScenePrimitive/SceneNativeState and three track types
+  avoid geometry/native/key payload copies. Original opaque indices are carried
+  with explicit source ranges; units/basis transforms remain adapter-supplied.
+  Six focused cases are written, not run. Scoped whitespace and source checks pass.
+  WORKING-STATE names paths, bounds, corrections and pending Core commands. RAM
+  briefly reached 3.96 GiB, then fell to 3.45 GiB; no heavy job, admission retry or
+  override started. AWE remains clean 4c3f1ce / 71ad042. Direct whole-level consumer
+  preparation and simultaneous template animation still need integration. APIs
+  are additive; no writer, BMT source/index/branch/pin or peer handoff change here.
+  Adopt only after current-source execution; no peer action is required now.
 
 - **AWE level placement source checkpoint: main checkout `4c3f1ce`, exact pin `71ad042`.**
   LevelAssembler reuses LevelEntityVisibility and LevelFloorQuery; original copies

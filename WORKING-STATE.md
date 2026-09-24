@@ -25,6 +25,53 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Active Shared checkpoint: normalized scene composition
+
+Canonical Shared **ac2bda3** implements `Core/Models/Composition`: public
+`ModelSceneComposer`, `ModelScenePlacement`, `ModelCompositionResult` and exact
+forward/reverse `ModelCompositionMap`; internal admission, resource, animation,
+metadata and graph builders. AWE remains clean **4c3f1ce** / **71ad042**. Neither
+application pin nor Bethesda source was changed.
+
+- Identical immutable source objects share meshes, material preparation, images
+  and samplers. Independent sources with equal labels retain separate domains.
+  Small sharing constructors in `ScenePrimitive`, `SceneNativeState`,
+  `SceneMorphTrack`, `SceneTransformTrack` and `SceneMatrixTrack` retain owned
+  geometry, native bytes and animation keys without multiplying those payloads.
+- Every placement gets its complete node/joint forest, independent skins and
+  animation targets. Helpers apply its explicit affine transform to every forest
+  root, including joints outside the selected scene. Scene zero combines selected
+  roots; every original alternative scene remains available. Authored TRS,
+  matrix/shear channels, full skin lanes, default morphs and material fields survive.
+- Layers/exclusive groups and source-node flipbooks get injective placement scopes.
+  Native targets are remapped; opaque payload indices remain original. Version-one
+  `multitoolComposition` extras retain source declarations, original extras as JSON
+  text, provenance and indexed ranges. Document-level native rows are qualified by
+  their placement's native-row range; shared resources require the picked placement
+  for unambiguous inspection. Units/basis conversion is explicit in the supplied
+  placement transform, never inferred or silently applied again.
+- Admission limits 4,096 placements, 65,536 aggregate indexed rows, 16 Mi copied
+  reference entries, 4 Mi scoped-identity characters, 8 Mi copied metadata characters
+  and the existing native-payload limits. Carrier source text is capped at one Mi
+  UTF-16 characters and output at sixteen MiB. These bound identified allocations,
+  not total process memory or caller-owned source payloads. Renderer admission and
+  source-layer lowering remain separate. Placement-root flipbooks are rejected;
+  authored node flipbooks remain supported.
+
+Six focused synthetic facts cover actual rest/animated poses, outside-scene joints,
+independent/shared identities, source mappings, original payloads, layers/flipbooks,
+cancellation and bounded producer disposal. **None has executed.** Scoped whitespace
+checks and targeted source review pass. RAM reached 3.96 GiB, then fell to 3.45 GiB;
+no build, test, app, admission retry or override started. Source is checkpointed.
+
+Next acceptance: the pending `ReportStreamCoreBuild01` builds this current Core;
+add `ModelSceneComposerTests`, `SceneMorphDefaultsTests` and `SceneNativeStateTests`
+to its existing report-stream test pass. Media/Blender and AWE gates remain queued
+serially. After execution, AWE can adopt the composer and finish direct terrain,
+sky and entity preparation using its single placement implementation. Simultaneous
+per-template animation selection, full-level consumer integration, rendered parity
+and release readiness remain unfinished; this API checkpoint does not pass them.
+
 ## Active AWE checkpoint: reusable level placement rules
 
 Main checkout **4c3f1ce**, exact Shared pin **71ad042**, is committed and clean.

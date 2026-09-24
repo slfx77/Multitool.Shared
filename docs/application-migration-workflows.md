@@ -15,6 +15,13 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Shared composition prerequisite:** canonical source `ac2bda3` adds the actual
+normalized model composer, sharing template resources while retaining independent
+node/joint forests, clips, source mappings, layers and flipbooks per placement.
+Six synthetic facts are written, not executed. AWE stays at `4c3f1ce` / `71ad042`;
+its direct whole-level adapter and simultaneous template animation still require
+integration after the pending Core validation and deliberate pin adoption.
+
 **Active AWE whole-level preparation:** main-folder source `4c3f1ce`, exact
 Shared pin `71ad042`. Existing assembly now reuses extracted entity visibility and
 bounded raw-floor queries; duplicate rules were removed. Nine synthetic cases

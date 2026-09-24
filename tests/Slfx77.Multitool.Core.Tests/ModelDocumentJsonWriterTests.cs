@@ -25,7 +25,8 @@ public sealed class ModelDocumentJsonWriterTests
 
         using var json = Dump(source);
         var root = json.RootElement;
-        Assert.Equal(new[] { "schemaVersion", "document" }, root.EnumerateObject().Select(property => property.Name));
+        string[] expectedRootProperties = ["schemaVersion", "document"];
+        Assert.Equal(expectedRootProperties, root.EnumerateObject().Select(property => property.Name));
         Assert.Equal(1, root.GetProperty("schemaVersion").GetInt32());
         var document = root.GetProperty("document");
         Assert.Equal(" Native.Format ", document.GetProperty("sourceFormat").GetString());
@@ -40,7 +41,8 @@ public sealed class ModelDocumentJsonWriterTests
         Assert.Equal(0, document.GetProperty("defaultSceneIndex").GetInt32());
         foreach (var name in new[] { "materials", "images", "samplers", "animations", "skins", "diagnostics", "nativeStates", "layerSets" })
             Assert.Empty(document.GetProperty(name).EnumerateArray());
-        Assert.Equal(new[] { 0 }, Integers(document.GetProperty("scenes")[0].GetProperty("rootNodeIndices")));
+        int[] expectedRootNodeIndices = [0];
+        Assert.Equal(expectedRootNodeIndices, Integers(document.GetProperty("scenes")[0].GetProperty("rootNodeIndices")));
         Assert.Single(document.GetProperty("nodes").EnumerateArray());
         Assert.Single(document.GetProperty("meshes").EnumerateArray());
     }
@@ -76,11 +78,15 @@ public sealed class ModelDocumentJsonWriterTests
         };
         using var json = Dump(ScenePoseTestScenes.Single(mesh: new SceneMesh("same", [primitive])));
         var written = Primitive(json);
-        Assert.Equal(new[] { 2, 1, 0 }, Integers(written.GetProperty("indices")));
-        Assert.Equal(new[] { 3, 4 }, Integers(written.GetProperty("faces").GetProperty("faceSizes")));
-        Assert.Equal(new[] { 2, 1, 0, 0, 1, 2, 0 }, Integers(written.GetProperty("faces").GetProperty("cornerIndices")));
+        int[] expectedIndices = [2, 1, 0];
+        int[] expectedFaceSizes = [3, 4];
+        int[] expectedCornerIndices = [2, 1, 0, 0, 1, 2, 0];
+        int[] expectedPointIndices = [6, 1, 4];
+        Assert.Equal(expectedIndices, Integers(written.GetProperty("indices")));
+        Assert.Equal(expectedFaceSizes, Integers(written.GetProperty("faces").GetProperty("faceSizes")));
+        Assert.Equal(expectedCornerIndices, Integers(written.GetProperty("faces").GetProperty("cornerIndices")));
         Assert.Equal(7, written.GetProperty("pointIndices").GetProperty("pointCount").GetInt32());
-        Assert.Equal(new[] { 6, 1, 4 }, Integers(written.GetProperty("pointIndices").GetProperty("values")));
+        Assert.Equal(expectedPointIndices, Integers(written.GetProperty("pointIndices").GetProperty("values")));
         Assert.Equal("Collision", written.GetProperty("purpose").GetString());
         var streams = written.GetProperty("attributes");
         Assert.Equal(3, streams.GetArrayLength());

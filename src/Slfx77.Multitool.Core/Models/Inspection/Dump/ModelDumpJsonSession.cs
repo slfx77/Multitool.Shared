@@ -18,7 +18,9 @@ internal sealed class ModelDumpJsonSession : IDisposable
     internal ModelDumpJsonSession(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
-        Context = new ModelDumpJsonContext();
+        // Parameterless contexts use bare runtime options, not the generated attribute defaults.
+        // Copy those defaults so every write retains its converter set and private session identity.
+        Context = new ModelDumpJsonContext(new JsonSerializerOptions(ModelDumpJsonContext.Default.Options));
         Sessions.Add(Context.Options, this);
     }
 

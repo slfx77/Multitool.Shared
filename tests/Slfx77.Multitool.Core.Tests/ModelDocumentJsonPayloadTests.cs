@@ -49,7 +49,8 @@ public sealed class ModelDocumentJsonPayloadTests
         Payload(derived, "png", actual.GetProperty("derivation").GetProperty("payload"));
         Assert.Equal(" rewrap only ", actual.GetProperty("standardPayload").GetProperty("note").GetString());
         Assert.Equal(" known lossless layout ", actual.GetProperty("standardPayload").GetProperty("evidence").GetString());
-        Assert.Equal(new[] { 1, 1 }, Integers(actual.GetProperty("derivation").GetProperty("inputImageIndices")));
+        int[] expectedInputImageIndices = [1, 1];
+        Assert.Equal(expectedInputImageIndices, Integers(actual.GetProperty("derivation").GetProperty("inputImageIndices")));
         Assert.Equal(details, actual.GetProperty("derivation").GetProperty("detailsJson").GetString());
         Assert.Equal(" native.recover ", actual.GetProperty("derivation").GetProperty("recipe").GetString());
         Assert.Equal(" retained repair ", actual.GetProperty("derivation").GetProperty("reason").GetString());

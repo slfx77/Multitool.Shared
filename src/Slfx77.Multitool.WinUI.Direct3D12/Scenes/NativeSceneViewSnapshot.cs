@@ -34,6 +34,10 @@ public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long Re
     public bool? PlaybackLoop { get; init; }
     /// <summary>Gets successful absolute presentation time; automatic clip loops retain effect phases.</summary>
     public double PresentationTimeSeconds { get; init; }
+    /// <summary>Gets the immutable concurrent-clip selection, or null for single-clip/rest mode.</summary>
+    /// <remarks>Use PresentationTimeSeconds for this mode; Position and ClipIndex retain their legacy meaning.
+    /// The policy and committed time can reconstruct layers without exposing a reused sample buffer.</remarks>
+    public SceneAnimationTimeline? AnimationTimeline { get; init; }
     /// <summary>Gets whether this exact source request remains current and uncanceled before queued notifications run.</summary>
     public bool IsSourceCurrent { get; init; }
     /// <summary>Gets the current appearance's triangle-edge mode without exposing a mutable renderer.</summary>

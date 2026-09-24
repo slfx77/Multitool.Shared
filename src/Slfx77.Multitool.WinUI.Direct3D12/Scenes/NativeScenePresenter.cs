@@ -255,7 +255,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _adoptedOperation = operation;
         _adoptedCancellation = cancellationToken;
         _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
-        BindAnimations(sceneDocument, operation, cancellationToken);
+        BindAnimations(admitted, operation, cancellationToken);
         _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _diagnosticControls?.Bind(sceneDocument, cancellationToken);
@@ -393,12 +393,23 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     }
 
     /// <summary>Offers exact source clips through shared controls, selecting the first paused without starting playback.</summary>
-    /// <param name="document">The immutable scene just adopted by the native view.</param>
+    /// <param name="presentation">The exact adopted scene and its optional independent clip policy.</param>
     /// <param name="operation">The current presenter request, rechecked after native sample and binding callbacks.</param>
     /// <param name="cancellationToken">The admitted source and selection lifetime.</param>
     /// <exception cref="InvalidOperationException">The initial clip cannot produce a complete native sample.</exception>
-    private void BindAnimations(ModelDocument document, long operation, CancellationToken cancellationToken)
+    private void BindAnimations(NativeScenePresentation presentation, long operation, CancellationToken cancellationToken)
     {
+        if (presentation.AnimationTimeline is { } timeline)
+        {
+            if (!_view.SeekTimeline(timeline, 0, cancellationToken))
+                throw _view.Snapshot.Failure ?? new InvalidOperationException("The initial timeline sample is unavailable.");
+            RequireCurrent(operation, cancellationToken);
+            _animationControls.BindTimeline(_view, timeline, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _animationControls.Visibility = Visibility.Visible;
+            return;
+        }
+        var document = presentation.Document;
         if (document.Animations.Count == 0) return;
         var clips = document.Animations.Select((clip, index) =>
             new NativeSceneAnimationClip(index, clip.DurationSeconds)).ToArray();

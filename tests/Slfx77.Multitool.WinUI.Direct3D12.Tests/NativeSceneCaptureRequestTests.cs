@@ -64,6 +64,28 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Throws<ArgumentNullException>(() => NativeSceneCaptureRequest.FromState(null!));
     }
 
+    /// <summary>Portable layered captures preserve exact independent local times and weights instead of reverting to rest.</summary>
+    [Fact]
+    public void PortableLayeredStateKeepsEverySampleAndIndependentEffectClock()
+    {
+        var appearance = Appearance();
+        SceneAnimationLayer[] layers = [new(3, .25f, .5f), new(3, 1.75f, .25f), new(1, 9, 0)];
+        var expected = layers.ToArray();
+        var captured = new SceneCaptureState(0, 320, 200, appearance.Camera, appearance.Lens, appearance.Background,
+            appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, false, null, 0, 17.25,
+            animationLayers: layers);
+        var state = SceneCaptureStateJson.FromJson(SceneCaptureStateJson.ToJson(captured));
+        var request = NativeSceneCaptureRequest.FromState(state);
+        Array.Fill(layers, new SceneAnimationLayer(99, 99));
+        Assert.Equal(expected, request.AnimationLayers);
+        Assert.NotSame(state.AnimationLayers, request.AnimationLayers);
+        Assert.Null(request.ClipIndex);
+        Assert.Equal(17.25, request.TimeSeconds);
+        Assert.False(request.LoopClip);
+        Assert.True(request.IgnoreOutputAlpha);
+        Assert.Same(state.Camera, request.Appearance.Camera);
+    }
+
     [Fact]
     public void DefaultsAreOpaqueRestPoseWithBoundedBudgets()
     {

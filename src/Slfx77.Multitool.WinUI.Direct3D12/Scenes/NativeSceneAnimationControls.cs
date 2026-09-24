@@ -15,6 +15,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneAnimationControls : UserControl, IDisposable
 {
     private readonly ComboBox _selector = new() { MinWidth = 120, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly Grid _clipCommands = new() { ColumnSpacing = 8 };
     private readonly Button _rest = new();
     private readonly ToggleButton _loop = new();
     private readonly ExternalPlaybackTransport _transport = new()
@@ -27,6 +28,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     private int _scene;
     private CancellationToken _sourceCancellation;
     private NativeScenePlaybackSession? _session;
+    private SceneAnimationTimeline? _timeline;
     private LocalizationController? _localization;
     private IStringCatalog _strings = SharedStrings.Create();
     private string? _error;
@@ -37,7 +39,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <summary>Creates native clip, rest and loop controls without acquiring a scene or creating a clock.</summary>
     public NativeSceneAnimationControls()
     {
-        var commands = new Grid { ColumnSpacing = 8 };
+        var commands = _clipCommands;
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -59,6 +61,36 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         RefreshAvailability();
     }
 
+    /// <summary>Binds the shared transport to an already selected simultaneous timeline without changing its pose or clock.</summary>
+    /// <param name="view">The owning window's native view.</param>
+    /// <param name="timeline">The exact selected document and independently timed clips.</param>
+    /// <param name="sourceCancellation">The same source lifetime used to open the view.</param>
+    /// <exception cref="InvalidOperationException">The view has no usable current sample of this timeline.</exception>
+    /// <exception cref="OperationCanceledException">The source or binding is replaced before publication.</exception>
+    /// <remarks>Per-clip intervals remain adapter policy. The single-clip selector and aggregate loop switch are
+    /// hidden; the existing transport observes continuous elapsed time without fabricating a total duration.</remarks>
+    public void BindTimeline(NativeSceneView view, SceneAnimationTimeline timeline, CancellationToken sourceCancellation = default)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(timeline);
+        sourceCancellation.ThrowIfCancellationRequested();
+        var snapshot = view.Snapshot;
+        if (!snapshot.IsSourceCurrent || !ReferenceEquals(snapshot.AnimationTimeline, timeline) ||
+            !ReferenceEquals(snapshot.Document, timeline.Document) || snapshot.SceneIndex is not { } scene ||
+            snapshot.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
+            throw new InvalidOperationException("Adopt and sample the exact timeline before binding its transport.");
+        var generation = ClearBindingCore();
+        RequireGeneration(generation);
+        _view = view; _document = timeline.Document; _request = snapshot.RequestIdentity; _scene = scene;
+        _timeline = timeline; _sourceCancellation = sourceCancellation;
+        _view.StateChanged += OnViewChanged;
+        RequireBinding(generation, view);
+        AttachSession(generation, view);
+        RequireBinding(generation, view);
+        RefreshCaptions();
+    }
+
     /// <summary>Binds explicit clip intervals to an already adopted source without sampling or starting it.</summary>
     /// <param name="view">The window-owned native view.</param>
     /// <param name="clips">Original clip indices and authored or explicitly verified interval ends.</param>
@@ -77,6 +109,8 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         if (!snapshot.IsSourceCurrent || snapshot.Document is not { } document || snapshot.SceneIndex is not { } scene ||
             snapshot.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
             throw new InvalidOperationException("Adopt a usable scene before binding animation controls.");
+        if (snapshot.AnimationTimeline is not null)
+            throw new ArgumentException("Use timeline binding for an independently timed clip selection.", nameof(view));
         var rows = clips.ToArray();
         var indices = new HashSet<int>();
         foreach (var clip in rows)
@@ -137,7 +171,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     {
         var generation = checked(++_bindingGeneration);
         if (_view is not null) _view.StateChanged -= OnViewChanged;
-        _view = null; _document = null; _request = 0; _sourceCancellation = default;
+        _view = null; _document = null; _request = 0; _sourceCancellation = default; _timeline = null;
         try { DetachSession(); }
         finally
         {
@@ -198,6 +232,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         if (_disposed || _view is null || _sourceCancellation.IsCancellationRequested) return false;
         var snapshot = _view.Snapshot;
         return snapshot.IsSourceCurrent && snapshot.RequestIdentity == _request && ReferenceEquals(snapshot.Document, _document) &&
+            ReferenceEquals(snapshot.AnimationTimeline, _timeline) &&
             snapshot.SceneIndex == _scene && snapshot.State is NativeSceneViewState.Prepared or NativeSceneViewState.Presented;
     }
 
@@ -217,6 +252,12 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         RequireBinding(generation, view);
         DetachSession();
         RequireBinding(generation, view);
+        if (_timeline is { } timeline)
+        {
+            _session = new NativeScenePlaybackSession(view, _request, _document!, _scene, timeline, _sourceCancellation);
+            _transport.Session = _session;
+            return;
+        }
         if (!IsCurrent() || SelectedClip is not { IntervalEndSeconds: > 0 } clip || _view!.Snapshot.ClipIndex != clip.ClipIndex) return;
         _session = new NativeScenePlaybackSession(_view, _request, _document!, _scene, clip,
             _loop.IsChecked == true, _sourceCancellation);
@@ -336,9 +377,9 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         var snapshot = _view!.Snapshot;
         if (_error is not null && snapshot.Failure is null && snapshot.SampleRevision > _errorSampleRevision)
             _error = null;
-        if (snapshot.ClipIndex != SelectedClip?.ClipIndex ||
+        if (_timeline is null && (snapshot.ClipIndex != SelectedClip?.ClipIndex ||
             snapshot.PlaybackIntervalEndSeconds is { } interval &&
-            (SelectedClip?.IntervalEndSeconds != interval || snapshot.PlaybackLoop != (_loop.IsChecked == true)))
+            (SelectedClip?.IntervalEndSeconds != interval || snapshot.PlaybackLoop != (_loop.IsChecked == true))))
         {
             // An independent command owner selected another clip or interval policy. Require an explicit rebind.
             ClearBinding(); return;
@@ -350,6 +391,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     private void RefreshAvailability()
     {
         var current = IsCurrent();
+        _clipCommands.Visibility = _timeline is null ? Visibility.Visible : Visibility.Collapsed;
         _selector.IsEnabled = current && _selector.Items.Count > 0;
         _rest.IsEnabled = current;
         _loop.IsEnabled = current && SelectedClip?.IntervalEndSeconds is > 0;

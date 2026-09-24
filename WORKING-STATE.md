@@ -25,7 +25,46 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Latest execution — September 24, 2026
+## Active source work: concurrent level animation and capture
+
+AWE capture diagnostics are committed at **1c5de2f**, retaining Shared **71ad042**.
+Capture now reports retained source codes/text on stderr for either backend;
+normal stdout and exit codes remain. The shared GUI already presents those
+diagnostics. Biologist checks explicitly require its unsupported encoding-3
+texture fallback; the supported trashcan requires a bound 256×256 image.
+
+`Gr2CaptureDiagnosticsBuild01` was interrupted without a completion receipt.
+Its tool handle disappeared and the 14:43 UTC process inventory contained no
+AWE build/runner. Raw logs and `qualification.txt` remain. This is **not a passed
+build**; prior binaries do not verify 1c5de2f. No follow-up test ran.
+
+Current source work, **not executed or accepted**:
+
+- Shared `Core/Models/SceneAnimationTimeline*` snapshots up to 4,096 distinct
+  clips and samples explicit independent intervals into a reused buffer.
+- Shared native renderer, clock, controller, view, snapshot, borrowed transport,
+  controls and presenter support this timeline through one continuous clock.
+  Paired pose/normal publication remains atomic. Navigation resets global time;
+  no channels are merged and no aggregate loop period is invented.
+- `SceneCaptureState` retains sampled indices, times and weights. Legacy JSON
+  remains version one/16 KiB; layered version two has separate 512 KiB/4,096-row
+  bounds. Native capture receives exact layers and the independent effect time.
+- AWE `LevelAssembler`, `LevelSceneComposition`, `LevelPreviewBuilder/Result`
+  prepare opt-in complete levels through the single EntityPlacer. OMT terrain,
+  sky and Granny 1 use direct producers; ASE and sprites temporarily adapt
+  existing prepared data. Composition mappings and timeline accompany the result.
+  `CaptureAnimationPolicy` supplies one application timing interpretation for
+  composition and offscreen capture, delegating actual sampling to Shared.
+
+Next: committed Shared Core/WinUI/native builds and focused timeline, clock and
+capture tests, AWE pin adoption/build and composition fixtures, then actual Levels
+presenter adoption. Existing live/default whole-level assembly stays in place
+until that gate. The existing real native probe in `SceneViewProbePresentation`
+needs a two-clip fixture for lifecycle coverage; portable surface tests cannot
+substitute for a real view. Last free memory was about 1.1 GiB; no heavy-job retry
+or override. Full migration, encoding-3 decoding and release readiness remain open.
+
+## Latest completed execution — September 24, 2026
 
 Receipts are under `TestOutput/archive-waveform-20260914/`. All jobs used the
 maintained coordinator, one node, isolated builds and the default 4 GiB floor.
@@ -40,6 +79,7 @@ No overrides, payload copies, backups, pushes or consumer pin changes.
 | AWE bounded GAM/floor rules and existing GAM/script corpus | 6f2d9db / 71ad042 | LevelsPropBuild02 / GamFloorFinalTests01 | Release, 31/31 |
 | AWE Granny 2 appearance/metadata/corpus | 6f2d9db / 71ad042 | Gr2AppearanceFinalTests02 | 19/19 |
 | AWE Windows GUI | 6f2d9db / 71ad042 | GamLevelsGuiBuild01 | Release, 23 warnings, zero errors; not launched |
+| AWE Granny 2 native capture | 6f2d9db / 71ad042 | Gr2AppearanceNativeCapture01 | Two idle captures exit 0 and retire; white unsupported-texture fallback, not textured parity |
 
 **Repairs found by execution:** `AffineMediaTests01` passed 75/81; six unchanged
 companion tests exposed missing image preparation/remapping inputs. **872deb4**
@@ -441,10 +481,17 @@ remains unchanged. Later admission allowed `LevelsPropBuild02` and
 including the corrected 54-track / 28-bone corpus assertions. The exact-source
 Windows `GamLevelsGuiBuild01` also passes (23 warnings, zero errors).
 
-**Next acceptance:** native capture with `FixtureSet=Granny2Idle`,
-`ExpectedCommit=6f2d9dbbabb5004ef47c09db091b19e144ee9295` and
-`BuildRun=GamLevelsGuiBuild01`, followed by inspected image correspondence and
-retirement evidence. Actual interactive GUI and broader fidelity remain open.
+**Subsequent native evidence:** `Gr2AppearanceNativeCapture01` on exact
+**6f2d9db/71ad042**, from `GamLevelsGuiBuild01`, renders 480×320 samples at
+idle times 0 and 0.5 seconds. Both exit zero and retire normally. Inspected
+images show different poses but white surfaces: the known
+`granny.texture.unsupported-encoding` applies to its 256×256 encoding-3 image.
+Production supports encodings 1/2. No matching model-art companion is resolved;
+the unrelated UI cutout remains excluded. This is a codec gap, not a texture
+dropped by migration. Peak working set was not captured; exact payload, source
+and image hashes remain in the receipt. The prior empty-image comparison did
+not establish textured fidelity and is corrected at 1c5de2f. Interactive GUI,
+encoding-3 decoding and broader fidelity remain open.
 
 Budgets are independent: **512 MiB each** for prepared geometry, encoded images
 and animation; **64 MiB per native-state packet**, **128 MiB aggregate raw plus

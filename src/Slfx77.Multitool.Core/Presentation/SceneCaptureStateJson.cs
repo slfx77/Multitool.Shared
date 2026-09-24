@@ -2,22 +2,27 @@ using System.Buffers;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
-/// <summary>Reads and writes bounded, invariant version-one scene capture state without application or native dependencies.</summary>
+/// <summary>Reads and writes bounded, invariant legacy or layered scene capture state without application or native dependencies.</summary>
 public static class SceneCaptureStateJson
 {
-    /// <summary>The maximum admitted UTF-8 JSON payload, including whitespace.</summary>
+    /// <summary>The unchanged maximum version-one UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumUtf8Bytes = 16 * 1024;
+    /// <summary>The maximum explicit version-two layered UTF-8 JSON payload, including whitespace.</summary>
+    public const int MaximumLayeredUtf8Bytes = 512 * 1024;
     private static readonly string[] StateFields = ["version", "sceneIndex", "width", "height", "camera", "lens",
         "background", "lightDirection", "ambient", "lightIntensity", "wireframe", "clipIndex", "clipTimeSeconds", "presentationTimeSeconds"];
+    private static readonly string[] LayeredStateFields = [.. StateFields, "animationLayers"];
+    private static readonly string[] LayerFields = ["clipIndex", "timeSeconds", "weight"];
     private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
     private static readonly string[] LensFields = ["kind", "verticalExtent", "near", "far"];
 
     /// <summary>Writes one compact, invariant capture state with explicit camera basis and independent clocks.</summary>
     /// <param name="state">The already validated immutable scene specification.</param>
-    /// <returns>Version-one JSON with numeric values independent of the current display language or culture.</returns>
+    /// <returns>Unchanged version-one JSON for legacy selection, or version two for explicit layers; numbers remain culture invariant.</returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     public static string ToJson(SceneCaptureState state)
     {
@@ -26,7 +31,7 @@ public static class SceneCaptureStateJson
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", state.AnimationLayers is null ? 1 : 2);
             writer.WriteNumber("sceneIndex", state.SceneIndex);
             writer.WriteNumber("width", state.Width);
             writer.WriteNumber("height", state.Height);
@@ -51,26 +56,48 @@ public static class SceneCaptureStateJson
             else writer.WriteNull("clipIndex");
             writer.WriteNumber("clipTimeSeconds", state.ClipTimeSeconds);
             writer.WriteNumber("presentationTimeSeconds", state.PresentationTimeSeconds);
+            if (state.AnimationLayers is { } layers)
+            {
+                writer.WriteStartArray("animationLayers");
+                foreach (var layer in layers)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber("clipIndex", layer.ClipIndex);
+                    writer.WriteNumber("timeSeconds", layer.TimeSeconds);
+                    writer.WriteNumber("weight", layer.Weight);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+            }
             writer.WriteEndObject();
         }
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
-    /// <summary>Parses exactly one complete version-one specification and rejects ambiguous or unsupported input.</summary>
-    /// <param name="json">At most 16 KiB of UTF-8 JSON, including whitespace.</param>
+    /// <summary>Parses one complete supported specification and rejects ambiguous, oversized or unsupported input.</summary>
+    /// <param name="json">At most 16 KiB for legacy version one, or 512 KiB for explicit layered version two, including whitespace.</param>
     /// <returns>A validated immutable specification, retaining exact serialized camera basis components.</returns>
     /// <exception cref="ArgumentNullException">The JSON is null.</exception>
     /// <exception cref="FormatException">Input is oversized, malformed, incomplete, duplicated, unknown-versioned or outside the capture domains.</exception>
     public static SceneCaptureState FromJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        if (json.Length > MaximumUtf8Bytes || Encoding.UTF8.GetByteCount(json) > MaximumUtf8Bytes)
-            throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
+        if (json.Length > MaximumLayeredUtf8Bytes)
+            throw new FormatException("Scene capture state exceeds the 512 KiB JSON limit.");
+        var byteCount = Encoding.UTF8.GetByteCount(json);
+        if (byteCount > MaximumLayeredUtf8Bytes)
+            throw new FormatException("Scene capture state exceeds the 512 KiB JSON limit.");
         try
         {
             using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
-            var root = ReadObject(document.RootElement, StateFields);
-            if (root["version"].GetInt32() != 1) throw new FormatException("Unsupported scene capture state version.");
+            var element = document.RootElement;
+            var layered = element.ValueKind == JsonValueKind.Object && element.TryGetProperty("version", out var version) &&
+                version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) && number == 2;
+            if (!layered && byteCount > MaximumUtf8Bytes)
+                throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
+            var root = ReadObject(element, layered ? LayeredStateFields : StateFields);
+            if (root["version"].GetInt32() != (layered ? 2 : 1))
+                throw new FormatException("Unsupported scene capture state version.");
             var camera = ReadObject(root["camera"], CameraFields);
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));
@@ -79,7 +106,8 @@ public static class SceneCaptureStateJson
                 pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]), ReadVector(root["ambient"]),
                 ReadFloat(root["lightIntensity"]), root["wireframe"].GetBoolean(),
                 root["clipIndex"].ValueKind == JsonValueKind.Null ? null : root["clipIndex"].GetInt32(),
-                ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]));
+                ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]),
+                animationLayers: layered ? ReadLayers(root["animationLayers"]) : null);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException or ArithmeticException)
         {
@@ -89,7 +117,7 @@ public static class SceneCaptureStateJson
 
     /// <summary>Reads an exact field set, rejecting duplicate, omitted and unknown property names at every object level.</summary>
     /// <param name="element">The required object.</param>
-    /// <param name="fields">Its case-sensitive version-one field names.</param>
+    /// <param name="fields">Its exact case-sensitive field names for the selected version.</param>
     /// <returns>A bounded field lookup referencing the parser's document lifetime.</returns>
     /// <exception cref="FormatException">The element is not an object or its field set is not exact.</exception>
     private static Dictionary<string, JsonElement> ReadObject(JsonElement element, ReadOnlySpan<string> fields)
@@ -103,6 +131,23 @@ public static class SceneCaptureStateJson
         }
         if (result.Count != fields.Length) throw new FormatException("Capture state omits required properties.");
         return result;
+    }
+
+    /// <summary>Reads exact ordered layer samples without accepting unknown fields, duplicate properties or excess rows.</summary>
+    /// <param name="element">A required version-two layer array.</param>
+    /// <returns>Bounded samples subsequently owned and domain-validated by the capture state.</returns>
+    /// <exception cref="FormatException">The shape, fields, numeric values or row count are invalid.</exception>
+    private static SceneAnimationLayer[] ReadLayers(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() > SceneCaptureState.MaximumAnimationLayers)
+            throw new FormatException("Capture state requires a bounded animation layer array.");
+        var layers = new SceneAnimationLayer[element.GetArrayLength()];
+        for (var index = 0; index < layers.Length; index++)
+        {
+            var row = ReadObject(element[index], LayerFields);
+            layers[index] = new SceneAnimationLayer(row["clipIndex"].GetInt32(), ReadFloat(row["timeSeconds"]), ReadFloat(row["weight"]));
+        }
+        return layers;
     }
 
     /// <summary>Reads one lens without inferring a named view or replacing its clipping distances.</summary>

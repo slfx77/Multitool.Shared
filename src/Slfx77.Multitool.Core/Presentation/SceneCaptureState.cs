@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
@@ -12,6 +14,8 @@ public sealed class SceneCaptureState
     public const int MaximumDimension = 16384;
     /// <summary>The maximum tightly packed RGBA8 image payload, matching the default native color-target allowance.</summary>
     public const long MaximumPixelBytes = 256L * 1024 * 1024;
+    /// <summary>The maximum number of independently sampled animation layers retained by one capture.</summary>
+    public const int MaximumAnimationLayers = 4096;
 
     /// <summary>Validates a complete capture specification without acquiring a source or native resources.</summary>
     /// <param name="sceneIndex">Nonnegative original scene index.</param>
@@ -24,16 +28,19 @@ public sealed class SceneCaptureState
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
     /// <param name="lightIntensity">Finite nonnegative directional intensity.</param>
     /// <param name="wireframe">Whether the scene uses triangle-edge rendering.</param>
-    /// <param name="clipIndex">A nonnegative original clip index, or null for authored rest.</param>
+    /// <param name="clipIndex">A nonnegative original clip index, or null for authored rest or explicit layers.</param>
     /// <param name="clipTimeSeconds">Finite nonnegative exact clip-local time; zero for authored rest.</param>
     /// <param name="presentationTimeSeconds">Finite nonnegative independent scene clock within the native capture time range.</param>
+    /// <param name="animationLayers">Optional bounded ordered samples; null uses the legacy clip selection, and empty explicitly selects rest.</param>
     /// <exception cref="ArgumentNullException">Camera or lens is null.</exception>
+    /// <exception cref="ArgumentException">A legacy clip and explicit animation layers are both selected.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dimension, identity, color, direction or time is invalid.</exception>
     /// <exception cref="ArithmeticException">The camera cannot form finite matrices at the requested image aspect.</exception>
     /// <remarks>Native allocation alignment and driver overhead are checked by the renderer independently.</remarks>
     public SceneCaptureState(int sceneIndex, int width, int height, CameraPose camera, CameraLens lens,
         Vector3 background, Vector3 lightDirection, Vector3 ambient, float lightIntensity, bool wireframe,
-        int? clipIndex, float clipTimeSeconds, double presentationTimeSeconds)
+        int? clipIndex, float clipTimeSeconds, double presentationTimeSeconds,
+        IEnumerable<SceneAnimationLayer>? animationLayers = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sceneIndex);
         if (width is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(width));
@@ -56,6 +63,9 @@ public sealed class SceneCaptureState
             throw new ArgumentOutOfRangeException(nameof(clipTimeSeconds));
         if (!double.IsFinite(presentationTimeSeconds) || presentationTimeSeconds < 0 || presentationTimeSeconds > float.MaxValue)
             throw new ArgumentOutOfRangeException(nameof(presentationTimeSeconds));
+        if (animationLayers is not null && clipIndex is not null)
+            throw new ArgumentException("A capture selects a legacy clip or explicit animation layers, not both.", nameof(animationLayers));
+        AnimationLayers = animationLayers is null ? null : CopyLayers(animationLayers);
         SceneIndex = sceneIndex;
         Width = width;
         Height = height;
@@ -91,10 +101,33 @@ public sealed class SceneCaptureState
     public float LightIntensity { get; }
     /// <summary>Whether to render triangle edges.</summary>
     public bool Wireframe { get; }
-    /// <summary>The selected original clip, or null for authored rest.</summary>
+    /// <summary>The selected original clip, or null for authored rest or explicit layers.</summary>
     public int? ClipIndex { get; }
     /// <summary>The selected clip's exact local time, independent of the scene clock.</summary>
     public float ClipTimeSeconds { get; }
     /// <summary>The absolute scene clock used for effects and presentation.</summary>
     public double PresentationTimeSeconds { get; }
+    /// <summary>Owned ordered explicit samples; null retains legacy selection, while empty selects rest at the effect clock.</summary>
+    /// <remarks>Repeated original clip indices may sample distinct local times and weights. Source bounds remain an adapter responsibility.</remarks>
+    public IReadOnlyList<SceneAnimationLayer>? AnimationLayers { get; }
+
+    /// <summary>Copies bounded layer values while rejecting invalid indices, times and weights before publication.</summary>
+    /// <param name="layers">Potentially lazy samples in exact evaluation order.</param>
+    /// <returns>A privately owned read-only collection; duplicate clip indices are preserved.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A sample is invalid or the row limit is exceeded.</exception>
+    /// <remarks>Enumeration costs O(n) time and retained space for n samples and disposes the producer on failure.</remarks>
+    private static ReadOnlyCollection<SceneAnimationLayer> CopyLayers(IEnumerable<SceneAnimationLayer> layers)
+    {
+        var copy = new List<SceneAnimationLayer>();
+        foreach (var layer in layers)
+        {
+            if (copy.Count == MaximumAnimationLayers)
+                throw new ArgumentOutOfRangeException(nameof(layers), "The capture exceeds its animation layer limit.");
+            if (layer.ClipIndex < 0 || !float.IsFinite(layer.TimeSeconds) || layer.TimeSeconds < 0 ||
+                !float.IsFinite(layer.Weight) || layer.Weight < 0)
+                throw new ArgumentOutOfRangeException(nameof(layers), "Capture layers require valid indices, finite nonnegative times and weights.");
+            copy.Add(layer);
+        }
+        return Array.AsReadOnly(copy.ToArray());
+    }
 }

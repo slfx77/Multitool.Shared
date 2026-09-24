@@ -92,6 +92,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 PlaybackIntervalEndSeconds = playback?.PlaybackIntervalEndSeconds,
                 PlaybackLoop = playback?.PlaybackLoop,
                 PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
+                AnimationTimeline = playback?.Timeline,
                 IsSourceCurrent = request is not null && IsCurrent(request),
                 Wireframe = playback?.Appearance.Wireframe == true
             };
@@ -153,9 +154,16 @@ internal sealed class NativeSceneController : IAsyncDisposable
             throw new InvalidOperationException("Native state capture requires a current, active, visible and fully presented scene.");
         request.Token.ThrowIfCancellationRequested();
         var appearance = request.Playback!.Appearance;
+        SceneAnimationLayer[]? layers = null;
+        if (snapshot.AnimationTimeline is { } timeline)
+        {
+            layers = new SceneAnimationLayer[timeline.Clips.Count];
+            timeline.Sample(snapshot.PresentationTimeSeconds, layers, request.Token);
+        }
         var state = new SceneCaptureState(request.Prepared!.SceneIndex, checked((int)surface.PixelWidth), checked((int)surface.PixelHeight),
             camera.Pose, camera.Lens, appearance.Background, appearance.LightDirection, appearance.Ambient,
-            appearance.LightIntensity, appearance.Wireframe, snapshot.ClipIndex, snapshot.Position, snapshot.PresentationTimeSeconds);
+            appearance.LightIntensity, appearance.Wireframe, snapshot.ClipIndex, snapshot.Position, snapshot.PresentationTimeSeconds,
+            animationLayers: layers);
         request.Token.ThrowIfCancellationRequested();
         return state;
     }
@@ -594,6 +602,28 @@ internal sealed class NativeSceneController : IAsyncDisposable
         return FinishSample(request, request.Playback!.Play(clipIndex, durationSeconds, loop));
     }
 
+    /// <summary>Seeks a simultaneous selection through the current source's existing sample and retirement owner.</summary>
+    /// <param name="timeline">The immutable policy for the exact prepared document.</param>
+    /// <param name="seconds">Finite nonnegative global time.</param>
+    /// <param name="cancellationToken">Additional sample cancellation.</param>
+    /// <returns>Whether a complete layer sample and clock position published.</returns>
+    internal bool SeekTimeline(SceneAnimationTimeline timeline, double seconds, CancellationToken cancellationToken)
+    {
+        var request = RequirePrepared();
+        return FinishSample(request, request.Playback!.SeekTimeline(timeline, seconds, cancellationToken));
+    }
+
+    /// <summary>Starts concurrent clips only while the retained presentation is current, active and visible.</summary>
+    /// <param name="timeline">The exact source's immutable concurrent selection.</param>
+    /// <returns>False when presentation is inactive or a complete starting sample fails.</returns>
+    internal bool PlayTimeline(SceneAnimationTimeline timeline)
+    {
+        VerifyAccess();
+        var request = _current;
+        if (!CanPlay(request)) return false;
+        return FinishSample(request, request.Playback!.PlayTimeline(timeline));
+    }
+
     /// <summary>Pauses at the last successfully sampled frame.</summary>
     internal void Pause() { RequirePrepared().Playback!.Pause(); QueueState(); }
 
@@ -763,7 +793,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
         _cameraInput?.InvalidateForLifecycle(clearBinding: false);
         if (_disposed || _current is not { } request || !IsCurrent(request) || request.Playback is not { } playback)
             return;
-        if (!playback.IsPlaying && playback.Position == 0) return;
+        if (!playback.IsPlaying && playback.Position == 0 &&
+            (playback.Timeline is null || playback.PresentationTimeSeconds == 0)) return;
         try { FinishSample(request, playback.Stop()); }
         catch (Exception failure) { _failure = failure; QueueState(); }
     }

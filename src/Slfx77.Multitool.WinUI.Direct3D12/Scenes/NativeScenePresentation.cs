@@ -8,6 +8,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>This value owns no source session, source lease, camera or native resource.</remarks>
 public sealed class NativeScenePresentation
 {
+    private SceneAnimationTimeline? _animationTimeline;
     /// <summary>Retains the exact normalized scene and explicit initial-camera policy after adapter admission.</summary>
     /// <param name="document">Owned immutable normalized scene data.</param>
     /// <param name="bounds">Bounds measured from this document's selected scene.</param>
@@ -53,6 +54,20 @@ public sealed class NativeScenePresentation
     public object Identity { get; }
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
+
+    /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
+    /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>
+    /// <exception cref="ArgumentException">The policy refers to another document.</exception>
+    public SceneAnimationTimeline? AnimationTimeline
+    {
+        get => _animationTimeline;
+        init
+        {
+            if (value is not null && !ReferenceEquals(value.Document, Document))
+                throw new ArgumentException("The animation timeline belongs to another presentation document.", nameof(value));
+            _animationTimeline = value;
+        }
+    }
 
     /// <summary>Formats a reproducible command using this exact source's captured options and the current render state.</summary>
     /// <remarks>The callback is synchronous and borrows no additional source owner. Null hides command copying.

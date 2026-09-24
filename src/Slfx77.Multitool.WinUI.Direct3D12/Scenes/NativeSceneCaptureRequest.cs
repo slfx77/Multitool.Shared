@@ -40,7 +40,7 @@ public sealed class NativeSceneCaptureRequest
 
     /// <summary>Reproduces portable render state using explicit local clip time and an independent scene-effect clock.</summary>
     /// <param name="state">The validated camera, physical dimensions, appearance and source indices.</param>
-    /// <returns>A native request with fixed camera, opaque background, no implicit wrapping and one selected layer or authored rest.</returns>
+    /// <returns>A native request with fixed camera, opaque background, no implicit wrapping and exact selected layers or authored rest.</returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     /// <remarks>The caller must acquire the correct source and select <see cref="SceneCaptureState.SceneIndex"/>
     /// on its input. Native allocation limits and source clip identity remain independently validated.
@@ -50,7 +50,7 @@ public sealed class NativeSceneCaptureRequest
         ArgumentNullException.ThrowIfNull(state);
         return new NativeSceneCaptureRequest(state.Width, state.Height, NativeSceneAppearance.FromCaptureState(state))
         {
-            AnimationLayers = state.ClipIndex is { } clip ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)] : [],
+            AnimationLayers = state.AnimationLayers ?? (state.ClipIndex is { } clip ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)] : []),
             TimeSeconds = state.PresentationTimeSeconds,
             LoopClip = false,
             IgnoreOutputAlpha = true

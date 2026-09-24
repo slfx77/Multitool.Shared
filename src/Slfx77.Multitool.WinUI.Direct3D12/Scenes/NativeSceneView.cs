@@ -5,6 +5,7 @@ using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -192,6 +193,19 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <returns>False for an inactive/hidden view or a failed starting sample.</returns>
     public bool Play(int clipIndex, float durationSeconds, bool loop = false) =>
         _controller.Play(clipIndex, durationSeconds, loop);
+
+    /// <summary>Samples independently timed clips together using the existing native source and paired pose workspace.</summary>
+    /// <param name="timeline">The exact adopted document's immutable clip selection.</param>
+    /// <param name="seconds">Finite nonnegative global time before independent wrapping or clamping.</param>
+    /// <param name="cancellationToken">Additional synchronous sample cancellation.</param>
+    /// <returns>True after the complete sample publishes; only the same timeline retains prior play intent.</returns>
+    public bool SeekTimeline(SceneAnimationTimeline timeline, double seconds, CancellationToken cancellationToken = default) =>
+        _controller.SeekTimeline(timeline, seconds, cancellationToken);
+
+    /// <summary>Starts or resumes one native presentation clock without imposing an aggregate clip loop period.</summary>
+    /// <param name="timeline">The exact adopted document's immutable simultaneous selection.</param>
+    /// <returns>False when inactive, hidden, canceled or unable to prepare a complete starting sample.</returns>
+    public bool PlayTimeline(SceneAnimationTimeline timeline) => _controller.PlayTimeline(timeline);
 
     /// <summary>Pauses at the last complete sample without restarting on navigation or remount.</summary>
     public void Pause() => _controller.Pause();

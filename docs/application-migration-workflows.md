@@ -15,7 +15,13 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main-folder **6f2d9db**, exact Shared **71ad042**.
+**Current AWE source:** capture-diagnostic checkpoint **1c5de2f**, with the
+composition/timeline slice described in [WORKING-STATE](../WORKING-STATE.md).
+The interrupted follow-up build is unverified. Source code and focused tests
+now cover independent clip timelines, layered capture state and opt-in level
+composition; live Levels adoption and execution gates remain pending.
+
+**Last completed AWE build/test source:** **6f2d9db**, exact Shared **71ad042**.
 The GAM parser now shares bounded span/stream logic across Levels, Scripts and
 CLI; source cancellation reaches story-gate discovery and entity reads. Existing
 entity visibility and raw-floor queries remain single application implementations.
@@ -23,7 +29,10 @@ Portable Release passes, as do 31 parser/floor/GAM-script corpus checks and 19
 Granny 2 appearance/metadata/corpus checks. `LevelsPropTests01` also passed 65
 related portable checks before the scoped warning cleanup. Windows Release
 `GamLevelsGuiBuild01` passes with 23 warnings and zero errors; GUI/capture were
-not launched. Limits and exact receipts are in WORKING-STATE.
+not launched interactively. Later offscreen biologist captures show idle motion
+and normal retirement but retain the known unsupported encoding-3 white texture
+fallback. This does not establish textured fidelity. Exact receipts and source
+files are in WORKING-STATE.
 
 **Shared whole-level prerequisite:** canonical composer **ac2bda3** is verified
 by the 90-check Core pass at **bc36a03**. Shared media repair **872deb4** passes

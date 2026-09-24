@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Rendering;
 
@@ -21,6 +22,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     private bool _cameraDirty;
     private bool _operating;
     private bool _disposed;
+    private SceneAnimationLayer[] _timelineLayers = [];
 
     /// <summary>Retains one complete initial source and constructs its exclusively owned native renderer.</summary>
     /// <param name="prepared">Borrowed complete rest sample and images, retained through native retirement.</param>
@@ -51,6 +53,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     public event EventHandler? StateChanged;
     /// <summary>Gets the selected exact clip index, or null for the rest sample.</summary>
     internal int? ClipIndex { get; private set; }
+    /// <summary>Gets the exact immutable simultaneous-clip policy, or null in the legacy single-clip/rest mode.</summary>
+    internal SceneAnimationTimeline? Timeline { get; private set; }
     /// <summary>Gets the last completely sampled time, independent of a failed proposed frame.</summary>
     internal float Position => _clock.Position;
     /// <summary>Gets the successfully sampled scene time, independent of automatic clip wrapping.</summary>
@@ -127,8 +131,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         _clock.Pause();
-        var succeeded = TrySample(null, 0, 0, cancellationToken);
-        if (succeeded) { ClipIndex = null; _clock.Seek(0); }
+        var succeeded = TrySample(null, 0, 0, cancellationToken: cancellationToken);
+        if (succeeded) { ClipIndex = null; ClearTimeline(); _clock.Seek(0); }
         NotifyState();
         return succeeded;
     }
@@ -143,8 +147,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         ValidateClip(clipIndex, seconds);
         _clock.Pause();
-        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken);
-        if (succeeded) { ClipIndex = clipIndex; _clock.Seek(seconds); }
+        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken: cancellationToken);
+        if (succeeded) { ClipIndex = clipIndex; ClearTimeline(); _clock.Seek(seconds); }
         NotifyState();
         return succeeded;
     }
@@ -166,10 +170,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         cancellationToken.ThrowIfCancellationRequested();
         _sourceCancellation.ThrowIfCancellationRequested();
         var playing = ClipIndex == clipIndex && _clock.IsPlaying;
-        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken);
+        var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken: cancellationToken);
         if (succeeded)
         {
             ClipIndex = clipIndex;
+            ClearTimeline();
             _clock.SeekPlayback(seconds, durationSeconds, loop, playing, Stopwatch.GetTimestamp());
         }
         NotifyState();
@@ -193,17 +198,90 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         if (ClipIndex != clipIndex || Position >= durationSeconds)
         {
             _clock.Pause();
-            if (!TrySample(clipIndex, 0, 0, CancellationToken.None))
+            if (!TrySample(clipIndex, 0, 0))
             {
                 NotifyState();
                 return false;
             }
             ClipIndex = clipIndex;
+            ClearTimeline();
             _clock.Seek(0);
         }
         _clock.Play(durationSeconds, loop, Stopwatch.GetTimestamp());
         NotifyState();
         return true;
+    }
+
+    /// <summary>Samples every selected clip at one absolute time while preserving only this same timeline's play intent.</summary>
+    /// <param name="timeline">An immutable policy bound to the exact prepared document.</param>
+    /// <param name="seconds">Finite nonnegative absolute time before individual clip wrapping or clamping.</param>
+    /// <param name="cancellationToken">Additional cancellation during the complete paired sample.</param>
+    /// <returns>Whether layers, pose, normals and timeline identity publish together; failure pauses the old selection.</returns>
+    internal bool SeekTimeline(SceneAnimationTimeline timeline, double seconds, CancellationToken cancellationToken)
+    {
+        VerifyIdle();
+        ValidateTimeline(timeline, seconds);
+        cancellationToken.ThrowIfCancellationRequested();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        var same = ReferenceEquals(Timeline, timeline);
+        var playing = same && _clock.IsPlaying;
+        var layers = same ? _timelineLayers : new SceneAnimationLayer[timeline.Clips.Count];
+        var succeeded = TrySample(null, 0, seconds, timeline, layers, cancellationToken);
+        if (succeeded)
+        {
+            Timeline = timeline;
+            _timelineLayers = layers;
+            ClipIndex = null;
+            _clock.SeekTimeline(seconds, playing, Stopwatch.GetTimestamp());
+        }
+        NotifyState();
+        return succeeded;
+    }
+
+    /// <summary>Starts or resumes one continuous native clock with independent clip intervals.</summary>
+    /// <param name="timeline">The exact prepared document's immutable selection.</param>
+    /// <returns>False when cancellation or the initial complete sample prevents playback.</returns>
+    /// <remarks>There is no aggregate loop period. Navigation and Stop reset the shared absolute time.</remarks>
+    internal bool PlayTimeline(SceneAnimationTimeline timeline)
+    {
+        VerifyIdle();
+        ValidateTimeline(timeline, 0);
+        if (_sourceCancellation.IsCancellationRequested) { _clock.Pause(); return false; }
+        if (!ReferenceEquals(Timeline, timeline))
+        {
+            _clock.Pause();
+            var layers = new SceneAnimationLayer[timeline.Clips.Count];
+            if (!TrySample(null, 0, 0, timeline, layers))
+            {
+                NotifyState();
+                return false;
+            }
+            Timeline = timeline;
+            _timelineLayers = layers;
+            ClipIndex = null;
+            _clock.SeekTimeline(0, false, Stopwatch.GetTimestamp());
+        }
+        _clock.PlayTimeline(Stopwatch.GetTimestamp());
+        NotifyState();
+        return true;
+    }
+
+    /// <summary>Rejects foreign source policies and invalid global time before altering the previous play intent.</summary>
+    /// <param name="timeline">The exact source-document policy.</param>
+    /// <param name="seconds">Finite nonnegative presentation time.</param>
+    private void ValidateTimeline(SceneAnimationTimeline timeline, double seconds)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        if (!ReferenceEquals(timeline.Document, _prepared.Document))
+            throw new ArgumentException("The animation timeline belongs to another prepared document.", nameof(timeline));
+        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+    }
+
+    /// <summary>Releases only the prior layer scratch array after a successful switch to single-clip or rest sampling.</summary>
+    private void ClearTimeline()
+    {
+        Timeline = null;
+        _timelineLayers = [];
     }
 
     /// <summary>Stops play intent at the last complete sample without restarting on remount.</summary>
@@ -216,8 +294,13 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 
     /// <summary>Stops playback and samples the selected clip's start, or rest when no clip was selected.</summary>
     /// <returns>Whether the reset sample succeeded; cancellation preserves the prior complete sample.</returns>
-    internal bool Stop() => ClipIndex is { } clip
-        ? Seek(clip, 0, CancellationToken.None) : SampleRest(CancellationToken.None);
+    internal bool Stop()
+    {
+        VerifyIdle();
+        _clock.Pause();
+        return Timeline is { } timeline ? SeekTimeline(timeline, 0, CancellationToken.None) :
+            ClipIndex is { } clip ? Seek(clip, 0, CancellationToken.None) : SampleRest(CancellationToken.None);
+    }
 
     /// <summary>Calculates one absolute animation sample and draws through the actual shared native renderer.</summary>
     /// <param name="surface">Current native surface borrowed through the session.</param>
@@ -232,12 +315,22 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
-            if (_clock.IsPlaying && ClipIndex is { } clip)
+            if (_clock.IsPlaying && Timeline is { } timeline)
+            {
+                try
+                {
+                    var proposed = _clock.ProposeTimeline(frame.Timestamp);
+                    if (TrySample(null, 0, proposed, timeline, _timelineLayers))
+                        _clock.CommitTimeline(proposed);
+                }
+                catch (Exception failure) { SamplingFailure = failure; _clock.Pause(); }
+            }
+            else if (_clock.IsPlaying && ClipIndex is { } clip)
             {
                 try
                 {
                     var proposed = _clock.Propose(frame.Timestamp);
-                    if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds, CancellationToken.None))
+                    if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds))
                         _clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
                 }
                 catch (Exception failure) { SamplingFailure = failure; _clock.Pause(); }
@@ -263,8 +356,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <param name="seconds">Clip-local time for a pose sample.</param>
     /// <param name="presentationSeconds">Continuous scene time for effects, reset only by explicit repositioning.</param>
     /// <param name="cancellationToken">Additional sample cancellation.</param>
+    /// <param name="timeline">Optional simultaneous-clip policy; null retains ordinary clip/rest sampling.</param>
+    /// <param name="layers">Private reusable scratch slots for that exact policy, never published through a snapshot.</param>
     /// <returns>Whether the paired sample was successfully published.</returns>
-    private bool TrySample(int? clipIndex, float seconds, double presentationSeconds, CancellationToken cancellationToken)
+    private bool TrySample(int? clipIndex, float seconds, double presentationSeconds,
+        SceneAnimationTimeline? timeline = null, SceneAnimationLayer[]? layers = null, CancellationToken cancellationToken = default)
     {
         CancellationTokenSource? linked = null;
         try
@@ -275,7 +371,12 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 linked = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation, cancellationToken);
                 token = linked.Token;
             }
-            if (clipIndex is { } clip) _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
+            if (timeline is not null)
+            {
+                timeline.Sample(presentationSeconds, layers, token);
+                _prepared.Evaluator.EvaluateLayers(_prepared.Samples, layers!, presentationSeconds, token);
+            }
+            else if (clipIndex is { } clip) _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
             else _prepared.Evaluator.EvaluateRest(_prepared.Samples, token);
             SamplingFailure = null;
             return true;

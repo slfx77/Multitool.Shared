@@ -43,10 +43,15 @@ not derived vertex buffers. Degenerate, cancelling or unreferenced missing norma
 remain unsupported. Public `SceneVertexNormals.NormalizeAndRepair` retains its
 normalization threshold, exception behavior and atomic publication.
 
-**State:** implementation committed, **not yet built or tested**. No consumer pin
-has adopted this repair. Focused tests add actual GLB readback, winding, split-vertex,
-morph, source-immutability and non-reconstructible cases; existing normal tests must
-also run. This is not a claim that the reported BMT corpus item now converts.
+**Verified:** Shared Release at documentation checkpoint **2edd2d2** (runtime
+**71e647b**) passes with 95 warnings and zero errors; all **99/99** affected normal,
+primitive admission, GLB geometry and writer cases pass, no skips. Actual GLB
+readback covers mixed authored/reconstructed normals, clockwise fronts, split
+vertices and retained morph deltas. Receipts: `ZeroNormalMediaBuild01` and
+`ZeroNormalMediaTests01`. The 22 warnings surfaced beyond the earlier 73-warning
+Media receipt are 17 existing vendored SharpGLTF diagnostics and the five already
+documented source-generator span diagnostics; edited paths add no warning.
+No consumer pin has adopted this repair. BMT corpus acceptance remains separate.
 
 **Files:** Shared Media `SceneVertexNormals`, new `SceneMissingNormalAccumulator`,
 `ModelGltfGeometry`/`ModelGltfGeometryPlan`, `ModelGltfPrimitives`,
@@ -55,16 +60,17 @@ and new `SceneMissingNormalRepairTests`/`ModelGlbZeroNormalTests`.
 All source claims are released. AWE main remains **0f9545e / e0379b3** below;
 BMT source, staging and pin remain peer-owned and untouched.
 
-**Execution constraint:** default 4 GiB admission still prevents validation.
+**Earlier execution constraint:** default 4 GiB admission initially prevented validation.
 `PortraitAnatomyCoreTests02` and `AwtGrannyPortraitBuild02` each timed out after
-120 seconds before test/build execution. All root handles are terminal. No
-minimum-memory override was used. Do not rerun already-passing historical checks;
-run the affected pending checks when admission permits.
+120 seconds before test/build execution. Memory later allowed the Shared build
+and tests above without an override. The pending AWE portable build is now
+`AwtGrannyPortraitBuild03`; do not treat earlier timeouts as compilation failures.
 
-Next: build Shared Media tests at this committed source and run
-`*SceneVertexNormals*;*SceneMissingNormal*;*ModelGltfGeometry*;*ModelGltfPrimitiveAdmission*;*ModelGlbZeroNormal*;*SceneNormal*`.
-Then finish the pending Core portrait tests, AWE portable build/tests and Windows
-portrait capture at AWE's recorded source. No further consumer migration gate has
+The pending Core portrait checks also pass: **51/51**, no skips, in
+`PortraitAnatomyCoreTests03`. They execute the binaries built at **e0379b3**;
+Core/portrait source is unchanged through **2edd2d2**. The receipt's
+`source-correspondence.json` records that scope and exact DLL hashes.
+Next: AWE portable build/tests and Windows portrait capture at its recorded source. No further consumer migration gate has
 passed, and all six milestones/TB1–TB6 remain active.
 
 ## Pending acceptance: shared portrait anatomy and AWE bindings

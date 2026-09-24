@@ -25,9 +25,10 @@ clockwise output winding, and retains explicit normal-morph deformation loss.
 Missing directions without usable incident area remain unsupported. Planning and
 application share the same recipe without allocating output vertices during planning.
 
-Implementation and focused tests are committed; build/test and BMT corpus acceptance
-are pending the existing memory admission gate. No application pin has adopted this
-repair. The earlier verified writer evidence does not establish this new behavior.
+Shared Release and **99/99** focused cases pass at **2edd2d2 / 71e647b**, including
+actual GLB readback, normal/morph evidence, winding and source immutability. No
+application pin has adopted this repair; the reported BMT corpus item still needs
+consumer acceptance. Receipts and warning context are in WORKING-STATE.
 
 ## Current AWE integration
 
